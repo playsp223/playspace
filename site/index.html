@@ -6,14 +6,15 @@
 <!--CONTEUDO-->
 <title>Play Space</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Passeie por dentro da Play Space: toque em um canto do salão e a câmera leva você até a brincadeira.">
+<meta name="description" content="Passeie por dentro da Play Space: arraste para olhar em volta e toque em um canto para chegar mais perto.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 <style>
-/* Layout: um passeio. A página abre já entrando na loja; no salão, pontos de luz marcam os
-   cantos. Tocar em um leva a câmera até lá em dois segundos e o que se faz ali sobe por baixo. */
+/* Layout: um passeio. O salão é uma panorâmica que se arrasta para olhar em volta; pontos de
+   luz marcam os cantos. Tocar em um vira a câmera para lá e entra; o que se faz ali sobe por baixo. */
 :root {
   color-scheme: dark;
   --carvao: #1b1716;
+  --carvao-2: #2a2321;
   --vermelho: #c8202a;
   --mostarda: #e6aa2f;
   --creme: #f7ecd6;
@@ -31,32 +32,36 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--creme); outline-offset: 3px; }
 
 .app { position: relative; height: 100%; overflow: hidden; container-type: size; }
-.desfoque { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(34px) brightness(.45); }
+.desfoque { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(34px) brightness(.5); }
 
-/* ---------- o mundo: foto do salão e, por cima, os trechos de câmera ---------- */
+/* ---------- o mundo ---------- */
 .palco {
   position: absolute; left: 50%; top: 0; height: 100cqh; aspect-ratio: 9 / 16;
-  transform: translateX(-50%); overflow: hidden;
+  transform: translateX(-50%); overflow: hidden; background: var(--carvao);
+  touch-action: none; cursor: grab;
 }
-.palco > img, .palco > video {
+.palco.arrastando { cursor: grabbing; }
+.palco > img, .palco > canvas, .palco > video {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
   user-select: none; -webkit-user-drag: none;
 }
-.palco > video { opacity: 0; transition: opacity .28s ease; pointer-events: none; }
+.palco > canvas { opacity: 0; transition: opacity .9s ease; }
+.palco > canvas.pronto { opacity: 1; }
+.palco > video { opacity: 0; transition: opacity .3s ease; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
 
 /* ---------- pontos de luz ---------- */
-.pontos { position: absolute; inset: 0; transition: opacity .3s ease; }
-.pontos.apagados { opacity: 0; pointer-events: none; }
+.pontos { position: absolute; inset: 0; transition: opacity .3s ease; pointer-events: none; }
+.pontos.apagados { opacity: 0; }
+.pontos.apagados .ponto { pointer-events: none; }
 .ponto {
-  position: absolute; transform: translate(-50%, -14px);
+  position: absolute; transform: translate(-50%, -14px); pointer-events: auto;
   display: grid; justify-items: center; gap: 9px;
   padding: 8px 6px; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .ponto .luz {
-  position: relative; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--creme);
+  position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--creme);
   box-shadow: 0 0 0 5px rgb(247 236 214 / .22), 0 0 22px 8px rgb(230 170 47 / .55);
   transition: transform .2s ease;
 }
@@ -67,14 +72,14 @@ button { font: inherit; color: inherit; }
 @keyframes onda { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
 .ponto .nome {
   padding: 5px 10px 3px; border-radius: 999px;
-  background: rgb(20 14 12 / .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgb(20 14 12 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   color: var(--creme); font: 600 11px/1.3 var(--titulo); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
   transition: background .2s ease;
 }
 .ponto:hover .luz, .ponto:focus-visible .luz { transform: scale(1.35); }
-.ponto:hover .nome, .ponto:focus-visible .nome { background: rgb(20 14 12 / .75); }
+.ponto:hover .nome, .ponto:focus-visible .nome { background: rgb(20 14 12 / .8); }
 
-/* ---------- marca, discreta ---------- */
+/* ---------- marca e dica, discretas ---------- */
 .topo {
   position: absolute; inset: 0 0 auto; z-index: 2; display: grid; justify-items: center; gap: 4px;
   padding-block: 16px 46px; padding-left: var(--lado-e); padding-right: var(--lado-d);
@@ -92,28 +97,30 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity .4s ease;
 }
 .dica.apagada { opacity: 0; }
+.dica i { display: inline-block; font-style: normal; animation: vai-e-vem 1.8s ease-in-out infinite; }
+@keyframes vai-e-vem { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 
-/* ---------- chegada: o que se faz naquele canto ---------- */
-.destino {
-  position: absolute; left: 50%; top: 0; z-index: 3; height: 100%;
+/* ---------- chegada ---------- */
+.destino, .giro {
+  position: absolute; left: 50%; top: 0; height: 100%;
   width: min(100cqw, 100cqh * 9 / 16); transform: translateX(-50%);
-  display: grid; grid-template-rows: auto 1fr; pointer-events: none;
 }
+.destino { z-index: 3; display: grid; grid-template-rows: auto 1fr; pointer-events: none; }
 .voltar {
   justify-self: start; margin-top: 14px; margin-left: var(--lado-e);
   min-height: 44px; padding: 4px 16px 2px 12px; border-radius: 999px; cursor: pointer; pointer-events: auto;
-  border: 1px solid rgb(247 236 214 / .5); background: rgb(20 14 12 / .42);
+  border: 1px solid rgb(247 236 214 / .5); background: rgb(20 14 12 / .5);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   font: 600 12px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
   animation: surge .3s ease backwards;
 }
-.voltar:hover { background: rgb(20 14 12 / .75); }
+.voltar:hover { background: rgb(20 14 12 / .8); }
 .folha {
   align-self: end; min-height: 0; max-height: 100%; overflow-y: auto; pointer-events: auto;
   display: grid; gap: 12px;
   padding-block: 70px calc(22px + env(safe-area-inset-bottom, 0px));
   padding-left: var(--lado-e); padding-right: var(--lado-d);
-  background: linear-gradient(rgb(20 14 12 / 0), rgb(20 14 12 / .82) 70px, rgb(20 14 12 / .94));
+  background: linear-gradient(rgb(20 14 12 / 0), rgb(20 14 12 / .82) 70px, rgb(20 14 12 / .95));
   animation: sobe .38s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 @keyframes sobe { from { opacity: 0; transform: translateY(26px); } }
@@ -124,53 +131,87 @@ button { font: inherit; color: inherit; }
 .brincadeiras li { padding: 10px 0; border-top: 1px solid var(--linha); min-width: 0; }
 .brincadeiras strong { font: 700 15px/1.3 var(--texto); }
 .brincadeiras span { color: var(--creme-fraco); font-size: 14px; }
-.zap {
-  justify-self: start; min-height: 46px; padding: 4px 22px 2px; border-radius: 999px;
+.botao {
+  min-height: 46px; padding: 4px 22px 2px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--mostarda); color: var(--carvao); text-decoration: none;
-  font: 700 13px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase; display: inline-flex; align-items: center;
+  font: 700 13px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
 }
+.botao:hover { background: var(--creme); }
+.botao.fino { background: none; color: var(--creme); border: 1px solid rgb(247 236 214 / .5); }
+.botao.fino:hover { background: rgb(247 236 214 / .12); }
+.zap { justify-self: start; }
 
-/* cabideiro: as peças penduradas numa barra, para passar com o dedo */
-.cabideiro { display: grid; gap: 8px; min-width: 0; }
+/* ---------- cabideiro: cada peça num cabide, com nome e preço ---------- */
+.cabideiro { display: grid; gap: 14px; min-width: 0; }
 .cab-janela { position: relative; min-width: 0; margin-left: calc(-1 * var(--lado-e)); margin-right: calc(-1 * var(--lado-d)); }
 .cab-barra {
-  position: absolute; inset: 9px 0 auto; height: 7px;
-  background: linear-gradient(#f6d27a, var(--mostarda) 45%, #8a6316);
-  box-shadow: 0 4px 10px rgb(0 0 0 / .5);
+  position: absolute; inset: 8px 0 auto; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--mostarda) 12%, var(--mostarda) 88%, transparent);
 }
 .cab-trilho {
-  position: relative; display: flex; margin: 0; padding: 0 calc(50% - 70px) 10px; list-style: none;
+  position: relative; display: flex; margin: 0; padding: 0 calc(50% - 82px) 6px; list-style: none;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
 }
 .cab-trilho::-webkit-scrollbar { display: none; }
-.cab-trilho li { flex: none; width: 140px; scroll-snap-align: center; }
+.cab-trilho li { flex: none; width: 164px; scroll-snap-align: center; }
 .cab-peca {
-  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 8px; transform: rotate(var(--balanco, 0deg)) scale(.76);
-  opacity: .5; filter: saturate(.7) brightness(.7);
-  transition: transform .5s cubic-bezier(.3, 1.7, .5, 1), opacity .25s, filter .25s;
+  display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0 6px; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 8px; transform: rotate(var(--balanco, 0deg)) scale(.74);
+  opacity: .5; filter: saturate(.7) brightness(.75);
+  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), opacity .25s, filter .25s;
   -webkit-tap-highlight-color: transparent;
 }
-.cab-peca.escolhida { transform: rotate(var(--balanco, 0deg)) scale(1); opacity: 1; filter: drop-shadow(0 10px 22px rgb(230 170 47 / .35)); }
-.cab-peca img { display: block; width: 100%; height: 190px; object-fit: contain; object-position: 50% 0; animation: pendura .55s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-origin: 50% 0; }
+.cab-peca.escolhida { transform: rotate(var(--balanco, 0deg)) scale(1); opacity: 1; filter: none; }
+.cab-peca img { display: block; width: 100%; height: 200px; object-fit: contain; object-position: 50% 0; animation: pendura .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-origin: 50% 0; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .45)); }
 @keyframes pendura { from { transform: translateX(140%) rotate(14deg); opacity: 0; } }
-.cab-escolha { text-align: center; }
-.cab-escolha strong { display: block; font: 700 17px/1.2 var(--titulo); letter-spacing: .06em; color: var(--creme); }
+.cab-peca .etiqueta {
+  margin-top: 4px; padding: 5px 12px 3px; border-radius: 6px;
+  background: var(--creme); color: var(--carvao);
+  font: 700 14px/1.2 var(--titulo); letter-spacing: .04em; font-variant-numeric: tabular-nums;
+  opacity: 0; transition: opacity .25s;
+}
+.cab-peca.escolhida .etiqueta { opacity: 1; }
+.cab-escolha { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.cab-escolha strong { display: block; font: 700 18px/1.2 var(--titulo); letter-spacing: .06em; color: var(--creme); }
 .cab-escolha span { display: block; color: var(--creme-fraco); font-size: 14px; line-height: 1.4; }
+.cab-conta { font: 600 11px/1 var(--titulo); letter-spacing: .2em; color: var(--creme-fraco); font-variant-numeric: tabular-nums; }
 
+/* ---------- giro 360 de uma peça ---------- */
+.giro {
+  z-index: 4; display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
+  background: var(--carvao); animation: surge .25s ease backwards;
+  padding-block: 14px calc(26px + env(safe-area-inset-bottom, 0px));
+  padding-left: var(--lado-e); padding-right: var(--lado-d);
+}
+.giro .fechar {
+  justify-self: end; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgb(247 236 214 / .4); background: none; font: 400 24px/1 var(--texto);
+}
+.giro .quadro {
+  align-self: center; height: min(100%, 62cqh); aspect-ratio: 9 / 14; max-width: 100%;
+  background-repeat: no-repeat; background-size: 600% 600%;
+  touch-action: none; cursor: ew-resize;
+}
+.giro .legenda { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.giro .legenda strong { font: 700 22px/1.2 var(--titulo); letter-spacing: .06em; color: var(--mostarda); text-transform: uppercase; }
+.giro .legenda b { font: 700 18px/1.2 var(--titulo); font-variant-numeric: tabular-nums; }
+.giro .legenda span { margin-top: 8px; font: 600 11px/1.3 var(--titulo); letter-spacing: .18em; text-transform: uppercase; color: var(--creme-fraco); }
+
+.captura .topo, .captura .dica, .captura .pontos, .captura .desfoque { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .luz::after, .folha, .voltar, .cab-peca img { animation: none; }
+  .ponto .luz::after, .folha, .voltar, .cab-peca img, .dica i, .giro { animation: none; }
   .cab-peca { transition: none; }
 }
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <div class="desfoque" style="background-image: url('img/salao.jpg')"></div>
 
   <div class="palco" id="palco">
-    <img src="img/salao.jpg" alt="O salão da Play Space: brinquedão de redes à esquerda, teatro de fantoches e castelo das princesas ao fundo, pet shop à direita." draggable="false">
-    <video class="vivo visivel" src="video/salao-vivo.mp4" poster="img/salao.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
+    <img src="img/salao.jpg" alt="O salão da Play Space à meia-luz: castelo das princesas ao fundo, teatro de fantoches, prateleiras de pelúcias, e, para os lados, o brinquedão de redes com a piscina de bolinhas e a cozinha." draggable="false">
+    <canvas id="mundo" aria-hidden="true"></canvas>
     <div class="pontos apagados" id="pontos"></div>
   </div>
 
@@ -178,71 +219,210 @@ button { font: inherit; color: inherit; }
     <h1>PLAY SPACE</h1>
     <span>DESDE 1998</span>
   </header>
-  <p class="dica apagada" id="dica">Toque em um ponto de luz para chegar mais perto</p>
+  <p class="dica apagada" id="dica"><i>&harr;</i>&ensp;Arraste para olhar em volta</p>
 
   <section class="destino" id="destino" hidden>
     <button class="voltar" id="voltar" type="button">&larr; Salão</button>
     <div class="folha" id="folha">
-      <h2 id="destino-titulo" tabindex="-1"></h2>
+      <h2 id="destino-titulo"></h2>
       <p class="resumo" id="destino-resumo"></p>
       <div class="cabideiro" id="cabideiro" hidden>
         <div class="cab-janela">
           <div class="cab-barra" aria-hidden="true"></div>
           <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Passe o dedo para ver as peças"></ul>
         </div>
-        <div class="cab-escolha" aria-live="polite"><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+        <div class="cab-escolha" aria-live="polite">
+          <div><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+          <button class="botao fino" id="cab-girar" type="button">Girar 360&deg;</button>
+          <span class="cab-conta" id="cab-conta"></span>
+        </div>
       </div>
       <ul class="brincadeiras" id="destino-lista"></ul>
-      <a class="zap" id="destino-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
+      <a class="botao zap" id="destino-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
     </div>
+  </section>
+
+  <section class="giro" id="giro" hidden aria-label="Peça em 360 graus">
+    <button class="fechar" id="giro-fechar" type="button" aria-label="Fechar">&times;</button>
+    <div class="quadro" id="giro-quadro" role="img"></div>
+    <div class="legenda"><strong id="giro-nome"></strong><b id="giro-preco"></b><span>Arraste para girar</span></div>
   </section>
 </div>
 
 <script>
 /* ===== Conteúdo: edite aqui =====
-   x, y = posição do ponto de luz na foto do salão, em % (0 a 100).
-   Cada canto usa dois vídeos sem som em video/: ida-<id>.mp4 (a câmera vai) e volta-<id>.mp4 (a câmera volta). */
+   u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
+   video  = true quando existem video/ida-<id>.mp4 e video/volta-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
+   preco  = texto da etiqueta. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 const CANTOS = [
-  { id: "redes", nome: "Brinquedão", x: 19, y: 45,
-    resumo: "Um labirinto de redes vermelhas e azuis para subir, atravessar e se perder de tanto rir.",
+  { id: "redes", nome: "Brinquedão", u: 0.215, v: 0.36, video: true,
+    resumo: "Por dentro das redes, de túnel em túnel, até cair na piscina de bolinhas.",
     brincadeiras: [
-      ["Escalar as redes", "com as mãos e os pés, até lá em cima."],
-      ["Atravessar os túneis", "de um lado ao outro, por dentro."],
+      ["Atravessar os túneis", "de rede em rede, lá no alto."],
+      ["Escorregar", "e mergulhar na piscina de bolinhas."],
       ["Pega-pega nas alturas", "atrás dos amigos pelo labirinto."],
     ] },
-  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", x: 36, y: 56,
-    resumo: "A casinha de madeira com cortina vermelha é um teatro: quem entra vira artista.",
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.452, v: 0.535, video: true,
+    resumo: "Hoje em cartaz: o Lobo Mau e os Três Porquinhos.",
     brincadeiras: [
-      ["Fazer o espetáculo", "escolher os fantoches e inventar a história."],
-      ["Abrir a cortina", "a peça vai começar."],
-      ["Ser plateia", "sentar na frente e aplaudir os amigos."],
+      ["Contar a história", "cada um escolhe um fantoche e uma voz."],
+      ["Soprar a casinha", "a parte preferida de quem faz o lobo."],
+      ["Ser plateia", "sentar na frente e torcer pelos porquinhos."],
     ] },
-  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", x: 54, y: 44,
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.502, v: 0.44, video: true,
     resumo: "Atrás do castelo fica o camarim. Passe o dedo e escolha o vestido.",
     cabideiro: [
-      { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", img: "img/vestidos/rosa.webp" },
-      { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", img: "img/vestidos/azul.webp" },
-      { nome: "Dourado do baile", texto: "Cetim amarelo em camadas, com rosinhas douradas.", img: "img/vestidos/dourado.webp" },
-      { nome: "Lilás estrelado", texto: "Saia de tule com estrelas que brilham.", img: "img/vestidos/lilas.webp" },
-      { nome: "Vermelho rubi", texto: "Veludo vermelho com bordado dourado.", img: "img/vestidos/rubi.webp" },
-      { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", img: "img/vestidos/verde.webp" },
+      { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: "R$ 00,00", img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
+      { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", preco: "R$ 00,00", img: "img/vestidos/azul.webp", giro: "img/giro/azul.webp" },
+      { nome: "Dourado do baile", texto: "Cetim amarelo em camadas, com rosinhas douradas.", preco: "R$ 00,00", img: "img/vestidos/dourado.webp", giro: "img/giro/dourado.webp" },
+      { nome: "Lilás estrelado", texto: "Saia de tule com estrelas que brilham.", preco: "R$ 00,00", img: "img/vestidos/lilas.webp", giro: "img/giro/lilas.webp" },
+      { nome: "Vermelho rubi", texto: "Veludo vermelho com bordado dourado.", preco: "R$ 00,00", img: "img/vestidos/rubi.webp", giro: "img/giro/rubi.webp" },
+      { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: "R$ 00,00", img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "petshop", nome: "Pet shop", x: 78, y: 51,
+  { id: "pelucias", nome: "Pelúcias", u: 0.592, v: 0.5, video: true,
     resumo: "Uma prateleira cheia de bichinhos de pelúcia esperando por um dono.",
     brincadeiras: [
       ["Adotar um bichinho", "escolher o seu e dar um nome."],
       ["Banho e escova", "cuidar, pentear e deixar bonito."],
       ["Passear pelo salão", "levar o novo amigo para brincar junto."],
     ] },
+  { id: "cozinha", nome: "Cozinha", u: 0.815, v: 0.57, video: false,
+    resumo: "Fogão, forno e pia de madeira, com bolos prontos para decorar.",
+    brincadeiras: [
+      ["Cozinhar", "panelinhas no fogão e comidinha no forno."],
+      ["Decorar bolos", "montar os andares e enfeitar a festa."],
+      ["Servir a mesa", "chamar os amigos para o lanche."],
+    ] },
 ];
 /* ===== Fim do conteúdo ===== */
 
 const $ = (id) => document.getElementById(id);
-const palco = $("palco"), pontos = $("pontos"), destino = $("destino");
+const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
+const CAPTURA = new URLSearchParams(location.search).get("captura");
+if (CAPTURA) app.classList.add("captura");
 
-/* um <video> por trecho, empilhados sobre a foto: trocar de trecho não pisca */
+/* ---------- câmera sobre a panorâmica (um cilindro de 180°) ---------- */
+const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66, PROP = 9 / 16;
+const cam = { yaw: 0, zoom: 1, vel: 0 };
+const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
+const limite = () => ARCO / 2 - meioCampo() - 0.01;
+const prender = (y) => Math.max(-limite(), Math.min(limite(), y));
+
+const gl = tela.getContext("webgl", { antialias: false, alpha: false });
+let prog = null, uni = {}, texturas = 0;
+if (gl) {
+  const fazer = (tipo, fonte) => { const s = gl.createShader(tipo); gl.shaderSource(s, fonte); gl.compileShader(s); return s; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
+  gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
+    varying vec2 p; uniform sampler2D e, d; uniform float yaw, tanv, t, brilho;
+    float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    void main(){
+      float x = p.x * tanv * ${PROP.toFixed(5)}, y = p.y * tanv;
+      float ang = yaw + atan(x, 1.0), alt = y / sqrt(x * x + 1.0);
+      float u = clamp(ang / ${ARCO.toFixed(5)} + 0.5, 0.0, 1.0), v = clamp(0.5 - alt / ${(2 * ALT).toFixed(5)}, 0.0, 1.0);
+      vec3 c = u < 0.5 ? texture2D(e, vec2(u * 2.0, v)).rgb : texture2D(d, vec2(u * 2.0 - 1.0, v)).rgb;
+      /* pontinhos de luz que acendem e apagam, presos ao salão */
+      vec2 g = vec2(ang, alt) * 30.0, cel = floor(g), f = fract(g);
+      float r = h(cel);
+      vec2 centro = vec2(h(cel + 1.7), h(cel + 9.2)) * 0.6 + 0.2;
+      float pisca = pow(max(0.0, sin(t * (0.5 + r * 1.6) + r * 40.0)), 8.0);
+      c += vec3(1.0, 0.8, 0.45) * smoothstep(0.075, 0.0, length(f - centro)) * pisca * step(0.62, r) * brilho;
+      gl_FragColor = vec4(c, 1.0);
+    }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  ["e", "d", "yaw", "tanv", "t", "brilho"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
+    const img = new Image();
+    img.onload = () => {
+      gl.activeTexture(gl.TEXTURE0 + i);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.uniform1i(uni[nome], i);
+      if (++texturas === 2) comecar();
+    };
+    img.onerror = () => { if (!comecou) comecar(); };
+    img.src = arq;
+  });
+}
+function medir() {
+  const h = palco.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  tela.height = Math.round(h * dpr); tela.width = Math.round(h * dpr * PROP);
+  if (gl) gl.viewport(0, 0, tela.width, tela.height);
+}
+let visto = 0;
+function desenhar(t) {
+  visto = cam.yaw;
+  if (!gl || texturas < 2) return;
+  visto = cam.yaw + (balancar ? Math.sin(t * 0.00035) * 0.014 : 0);
+  gl.uniform1f(uni.yaw, visto);
+  gl.uniform1f(uni.tanv, TANV / cam.zoom);
+  gl.uniform1f(uni.t, t / 1000);
+  gl.uniform1f(uni.brilho, CAPTURA ? 0 : 1);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+/* cada ponto de luz acompanha a câmera */
+const botoes = [];
+function posicionar() {
+  const tv = TANV / cam.zoom;
+  CANTOS.forEach((c, i) => {
+    const d = (c.u - 0.5) * ARCO - visto, b = botoes[i];
+    if (Math.abs(d) > 1.2) { b.hidden = true; return; }
+    const dx = Math.tan(d), x = dx / (tv * PROP), y = (0.5 - c.v) * 2 * ALT * Math.sqrt(dx * dx + 1) / tv;
+    b.hidden = Math.abs(x) > 1.25;
+    b.style.left = ((x + 1) * 50).toFixed(2) + "%"; b.style.top = ((1 - y) * 50).toFixed(2) + "%";
+  });
+}
+
+/* ---------- arrastar para olhar em volta ---------- */
+let estado = "abrindo", balancar = false, arrasto = null, moveu = false, jaArrastou = false;
+palco.addEventListener("pointerdown", (e) => {
+  if (estado !== "salao" || e.target.closest(".ponto")) return;
+  arrasto = { x: e.clientX, t: performance.now() }; cam.vel = 0; moveu = false;
+  palco.setPointerCapture(e.pointerId); palco.classList.add("arrastando");
+});
+palco.addEventListener("pointermove", (e) => {
+  if (!arrasto) return;
+  const porRad = palco.clientWidth / (2 * meioCampo());
+  const dx = e.clientX - arrasto.x, agora = performance.now();
+  if (Math.abs(dx) > 2) moveu = true;
+  const antes = cam.yaw; cam.yaw = prender(cam.yaw - dx / porRad);
+  cam.vel = (cam.yaw - antes) / Math.max(1, agora - arrasto.t) * 16;
+  arrasto = { x: e.clientX, t: agora };
+  if (moveu && !jaArrastou) { jaArrastou = true; $("dica").classList.add("apagada"); }
+});
+const soltar = () => { arrasto = null; palco.classList.remove("arrastando"); };
+palco.addEventListener("pointerup", soltar); palco.addEventListener("pointercancel", soltar);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { if (!$("giro").hidden) fecharGiro(); else voltar(); }
+  if (estado !== "salao") return;
+  if (e.key === "ArrowLeft") cam.vel = -0.035;
+  if (e.key === "ArrowRight") cam.vel = 0.035;
+});
+
+function quadroAQuadro(t) {
+  if (estado === "salao" && !arrasto && Math.abs(cam.vel) > 0.0002) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.93; }
+  if (estado !== "destino") { desenhar(t); posicionar(); }
+  requestAnimationFrame(quadroAQuadro);
+}
+/* leva a câmera de onde está até (yaw, zoom) em `ms` */
+function mover(yaw, zoom, ms, depois) {
+  const y0 = cam.yaw, z0 = cam.zoom, t0 = performance.now();
+  (function passo(t) {
+    const k = Math.min(1, (t - t0) / ms), s = 1 - Math.pow(1 - k, 3);
+    cam.zoom = z0 + (zoom - z0) * s; cam.yaw = y0 + (yaw - y0) * s;
+    if (k < 1) requestAnimationFrame(passo); else { cam.yaw = prender(cam.yaw); depois && depois(); }
+  })(t0);
+}
+
+/* ---------- trechos de vídeo de cada canto ---------- */
 function trecho(arquivo, antecipar) {
   const v = document.createElement("video");
   v.src = arquivo; v.muted = true; v.playsInline = true; v.preload = antecipar ? "auto" : "metadata";
@@ -250,44 +430,43 @@ function trecho(arquivo, antecipar) {
   palco.insertBefore(v, pontos);
   return v;
 }
-/* toca um trecho do começo e chama `fim` quando termina (ou se não puder tocar) */
 function tocar(v, fim) {
   let feito = false;
   const acabar = () => { if (feito) return; feito = true; v.removeEventListener("ended", acabar); clearTimeout(guarda); fim(); };
-  const guarda = setTimeout(acabar, 9000);
+  const guarda = setTimeout(acabar, 12000);
   v.addEventListener("ended", acabar);
   v.currentTime = 0;
   const p = v.play();
   if (p) p.then(() => v.classList.add("visivel")).catch(acabar); else v.classList.add("visivel");
 }
-
-const abertura = trecho("video/abertura.mp4", true);
 CANTOS.forEach((c, i) => {
-  c.ida = trecho(`video/ida-${c.id}.mp4`, true);
-  c.volta = trecho(`video/volta-${c.id}.mp4`, false);
+  c.yaw = (c.u - 0.5) * ARCO;
+  if (c.video) { c.ida = trecho(`video/ida-${c.id}.mp4`, true); c.volta = trecho(`video/volta-${c.id}.mp4`, false); }
   const b = document.createElement("button");
-  b.type = "button"; b.className = "ponto";
-  b.style.left = c.x + "%"; b.style.top = c.y + "%";
+  b.type = "button"; b.className = "ponto"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
   b.innerHTML = `<span class="luz"></span><span class="nome">${c.curto || c.nome}</span>`;
   b.addEventListener("click", () => ir(i));
-  pontos.appendChild(b);
+  pontos.appendChild(b); botoes.push(b);
 });
 
-let ocupado = true, atual = -1, jaTocou = false;
+let atual = -1;
 function noSalao() {
-  ocupado = false; atual = -1;
-  pontos.classList.remove("apagados");
-  $("topo").classList.remove("apagado");
-  if (!jaTocou) $("dica").classList.remove("apagada");
+  estado = "salao"; atual = -1; balancar = true;
+  pontos.classList.remove("apagados"); $("topo").classList.remove("apagado");
+  if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 function ir(i) {
-  if (ocupado) return;
-  ocupado = true; atual = i; jaTocou = true;
+  if (estado !== "salao" || moveu && arrasto) return;
+  estado = "indo"; atual = i; balancar = false; cam.vel = 0;
   const c = CANTOS[i];
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado");
-  c.volta.preload = "auto";
-  tocar(c.ida, () => { c.ida.classList.add("visivel"); chegar(c); });
+  if (c.volta) c.volta.preload = "auto";
+  const alvo = prender(c.yaw), giro = Math.abs(alvo - cam.yaw);
+  mover(alvo, 1, 220 + giro * 500, () => {
+    if (c.ida) tocar(c.ida, () => { c.ida.classList.add("visivel"); chegar(c); });
+    else mover(alvo, 1.7, 650, () => chegar(c));
+  });
 }
 function chegar(c) {
   $("destino-titulo").textContent = c.nome;
@@ -299,27 +478,23 @@ function chegar(c) {
   zap.hidden = !WHATSAPP;
   if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
     encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
-  destino.hidden = false;
-  $("folha").scrollTop = 0;
+  destino.hidden = false; $("folha").scrollTop = 0;
   if (c.cabideiro) { trilho.scrollLeft = 0; escolhida = -1; marcarPeca(); }
-  ocupado = false;
+  estado = c.ida ? "destino" : "perto";
 }
 function voltar() {
-  if (ocupado || atual < 0) return;
-  ocupado = true;
+  if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
   const c = CANTOS[atual];
-  destino.hidden = true;
-  c.volta.classList.add("visivel");
-  tocar(c.volta, () => {
-    c.ida.classList.remove("visivel"); c.volta.classList.remove("visivel");
-    noSalao();
-  });
-  setTimeout(() => c.ida.classList.remove("visivel"), 320);
+  estado = "voltando"; destino.hidden = true;
+  if (c.volta) {
+    c.volta.classList.add("visivel");
+    tocar(c.volta, () => { c.ida.classList.remove("visivel"); c.volta.classList.remove("visivel"); noSalao(); });
+    setTimeout(() => c.ida.classList.remove("visivel"), 340);
+  } else mover(cam.yaw, 1, 450, noSalao);
 }
 $("voltar").addEventListener("click", voltar);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") voltar(); });
 
-/* cabideiro: a peça do meio fica escolhida; ao arrastar, as peças balançam na barra */
+/* ---------- cabideiro ---------- */
 const trilho = $("cab-trilho");
 let pecas = [], escolhida = -1, ultimoScroll = 0, repouso = 0, quadro = 0;
 function montarCabideiro(lista) {
@@ -327,8 +502,9 @@ function montarCabideiro(lista) {
   trilho.innerHTML = ""; pecas = lista || [];
   pecas.forEach((p, i) => {
     const li = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome);
-    b.innerHTML = `<img src="${p.img}" alt="" style="animation-delay:${120 + i * 70}ms" draggable="false">`;
+    b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome + (p.preco ? ", " + p.preco : ""));
+    b.innerHTML = `<img src="${p.img}" alt="" style="animation-delay:${120 + i * 70}ms" draggable="false">` +
+      (p.preco ? `<span class="etiqueta">${p.preco}</span>` : "");
     b.addEventListener("click", () => irParaPeca(i));
     li.appendChild(b); trilho.appendChild(li);
   });
@@ -350,12 +526,14 @@ function marcarPeca() {
   [...trilho.children].forEach((li, i) => li.firstChild.classList.toggle("escolhida", i === melhor));
   $("cab-nome").textContent = pecas[melhor].nome;
   $("cab-texto").textContent = pecas[melhor].texto;
+  $("cab-conta").textContent = (melhor + 1) + " / " + pecas.length;
+  $("cab-girar").hidden = !pecas[melhor].giro;
 }
 trilho.addEventListener("scroll", () => {
   cancelAnimationFrame(quadro);
   quadro = requestAnimationFrame(() => {
     const d = trilho.scrollLeft - ultimoScroll; ultimoScroll = trilho.scrollLeft;
-    trilho.style.setProperty("--balanco", Math.max(-13, Math.min(13, d * 0.9)) + "deg");
+    trilho.style.setProperty("--balanco", Math.max(-11, Math.min(11, d * 0.8)) + "deg");
     marcarPeca();
     clearTimeout(repouso);
     repouso = setTimeout(() => trilho.style.setProperty("--balanco", "0deg"), 90);
@@ -366,8 +544,52 @@ trilho.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(escolhida - 1); }
 });
 
-/* abertura: a página já abre entrando na loja, sem botão */
-tocar(abertura, () => { abertura.classList.remove("visivel"); noSalao(); });
+/* ---------- giro 360: 36 quadros numa folha 6×6, o dedo escolhe o quadro ---------- */
+const QUADROS = 36, giroQuadro = $("giro-quadro");
+let giroAtual = 0, giroArrasto = null, giroSozinho = 0;
+function mostrarQuadro(n) {
+  giroAtual = ((n % QUADROS) + QUADROS) % QUADROS;
+  const q = Math.round(giroAtual) % QUADROS;
+  giroQuadro.style.backgroundPosition = ((q % 6) * 20) + "% " + (Math.floor(q / 6) * 20) + "%";
+}
+function abrirGiro() {
+  const p = pecas[escolhida]; if (!p || !p.giro) return;
+  giroQuadro.style.backgroundImage = `url("${p.giro}")`;
+  giroQuadro.setAttribute("aria-label", p.nome + " girando");
+  $("giro-nome").textContent = p.nome; $("giro-preco").textContent = p.preco || "";
+  $("giro").hidden = false; mostrarQuadro(0);
+  clearInterval(giroSozinho);
+  giroSozinho = setInterval(() => mostrarQuadro(giroAtual + 1), 90);
+}
+function fecharGiro() { clearInterval(giroSozinho); $("giro").hidden = true; }
+$("cab-girar").addEventListener("click", abrirGiro);
+$("giro-fechar").addEventListener("click", fecharGiro);
+giroQuadro.addEventListener("pointerdown", (e) => {
+  clearInterval(giroSozinho); giroArrasto = { x: e.clientX, n: giroAtual }; giroQuadro.setPointerCapture(e.pointerId);
+});
+giroQuadro.addEventListener("pointermove", (e) => {
+  if (giroArrasto) mostrarQuadro(giroArrasto.n - (e.clientX - giroArrasto.x) / 9);
+});
+["pointerup", "pointercancel"].forEach((ev) => giroQuadro.addEventListener(ev, () => { giroArrasto = null; }));
+
+/* ---------- abertura: a câmera varre o salão e para no meio ---------- */
+let comecou = false;
+function comecar() {
+  if (comecou) return; comecou = true;
+  medir(); window.addEventListener("resize", medir);
+  if (!gl || texturas < 2) tela.hidden = true;
+  requestAnimationFrame(quadroAQuadro);
+  if (CAPTURA) {
+    const c = CANTOS.find((x) => x.id === CAPTURA);
+    cam.yaw = prender(c ? c.yaw : Number(CAPTURA) || 0); tela.classList.add("pronto"); tela.style.transition = "none";
+    requestAnimationFrame(() => requestAnimationFrame(() => { window.pronto = true; }));
+    return;
+  }
+  cam.yaw = limite() * 0.75; cam.zoom = 1.22;
+  tela.classList.add("pronto");
+  mover(0, 1, 2400, noSalao);
+}
+if (!gl) comecar();
 </script>
 </body>
 </html>
