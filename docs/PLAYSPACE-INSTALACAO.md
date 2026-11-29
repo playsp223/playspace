@@ -1301,6 +1301,24 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Pacotão: a comemoração do pacote de 30 horas (3.47)
+
+Pedido do dono (29/11): "faça uma animação quando vender mais de 30 horas, um efeito especial. Algo muito ... O de 10 é foguetinho. Me dê sugestões pro de 30. Mas já pode fazer."
+
+**Quando.** A venda com pacote de **30 horas ou mais** (somando os pacotes da mesma venda). De 10 a 29 horas continuam os foguetinhos de sempre; abaixo de 10, nada.
+
+**Como é (uns 7 segundos).**
+- a tela escurece e dois holofotes varrem de um lado para o outro;
+- o **foguete gigante** cruza a tela, do canto de baixo até o meio, e explode: clarão, a tela treme e voa ouro para todo lado;
+- aparece a **coroa de ouro** balançando, com raios girando atrás, o **"PACOTÃO!"** letra por letra e o recado "Pacote de 30 horas vendido!" com o nome do cliente;
+- os dois cantos de baixo disparam **canhões de confete** (duas rajadas), caem **estrelas e moedas de ouro** e estouram **fogos**.
+
+Como os foguetinhos, não segura nada: a tela continua por baixo e dá para tocar nela. No celular, menos confete. Com os bonequinhos quietos (Ajustes → Aparência → Bonequinhos neste aparelho: Quietos, ou o Automático num computador com as animações do Windows desligadas), só a coroa e o recado, parados, por uns 4 segundos.
+
+**Para ver sem vender:** Ajustes → Aparência → **Comemoração da venda de pacote**: "Ver a de 10 horas" e "Ver a de 30 horas (Pacotão)".
+
+**Conferido:** t450 (qual comemoração em cada venda: 9h, 10h, 29h, 30h, 20h + 10h e 50h; o foguete, a explosão, a coroa, o recado com o nome, os confetes, a chuva e os fogos; não segura a tela; some sozinho; quieto; o botão dos Ajustes; o celular), t449 e t445.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora em destaque e o jeito de tirar a data, o site e a margem branca (3.46)
 
 Pedidos do dono (29/11), com a foto do cupom da Casa Tom impresso: "você tá vendo essa margem branca? Eu quero tirar ela ... Como é que eu faço para tirar esse site ... Se você já quiser subir a configuração também para o sistema" e "no comprovante é importante aumentar a fonte do horário. Tipo, deixa ele mais destacado."

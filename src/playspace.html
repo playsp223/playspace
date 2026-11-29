@@ -2085,6 +2085,42 @@ body.quieto .a-card, body.quieto .conv, body.quieto .oficina, body.quieto .tiles
 .fog-msg b { display: block; font-family: var(--display); font-size: 24px; line-height: 1.15; } .fog-msg small { display: block; color: var(--tinta-2); font-weight: 700; font-size: 14px; margin-top: 2px; }
 @keyframes fog-msg { from { opacity: 0; transform: translate(-50%, -38%) scale(.75); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
 :root[data-anim="leve"] .fog-msg { animation: none; }
+/* 3.47: o Pacotão (pacote de 30 horas ou mais): a tela escurece, dois holofotes, o foguete gigante cruza a tela e explode no meio, a coroa
+   de ouro com os raios girando, o "PACOTÃO!" letra por letra, os canhões de confete dos dois cantos, a chuva de estrelas e moedas e os fogos */
+.mega { position: fixed; inset: 0; z-index: 91; pointer-events: none; overflow: hidden; transition: opacity .6s; }
+.mega.sai { opacity: 0; }
+.mega.treme { animation: mega-treme .45s linear; }
+@keyframes mega-treme { 20% { transform: translate(-7px, 4px); } 40% { transform: translate(6px, -5px); } 60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } }
+.mega-fundo { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, rgba(62, 32, 100, .58), rgba(16, 9, 30, .84)); animation: mega-aparece .5s ease-out both; }
+@keyframes mega-aparece { from { opacity: 0; } to { opacity: 1; } }
+.mega-luz { position: absolute; bottom: -8%; width: 30vmax; height: 125vmax; margin-left: -15vmax; transform-origin: 50% 100%; background: linear-gradient(to top, rgba(255, 236, 170, .42), rgba(255, 236, 170, 0) 85%); clip-path: polygon(44% 100%, 56% 100%, 100% 0, 0 0); animation: mega-luz 2.4s ease-in-out infinite alternate; }
+.mega-luz.l1 { left: 10%; --a: -32deg; --b: 16deg; } .mega-luz.l2 { left: 90%; --a: 32deg; --b: -16deg; animation-delay: -1.2s; }
+@keyframes mega-luz { from { transform: rotate(var(--a)); } to { transform: rotate(var(--b)); } }
+.mega-fog { position: absolute; left: 50%; top: 42%; width: 70px; height: 126px; margin: -63px 0 0 -35px; animation: mega-fog 1.15s cubic-bezier(.45, 0, .7, .45) both; }
+.mega-fog svg { display: block; width: 70px; height: 126px; position: relative; z-index: 1; }
+.mega-fog::after { content: ''; position: absolute; left: 50%; top: 88%; width: 12px; height: 260px; transform: translateX(-50%); border-radius: 6px; background: linear-gradient(rgba(255, 200, 90, .95), rgba(255, 120, 60, .5) 40%, rgba(255, 181, 71, 0)); filter: blur(1px); }
+@keyframes mega-fog { 0% { transform: translate(-48vw, 72vh) rotate(42deg) scale(.6); opacity: 0; } 8% { opacity: 1; } 100% { transform: translate(0, 0) rotate(42deg) scale(1.3); opacity: 1; } }
+.mega-flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, #fff, rgba(255, 240, 200, .7) 28%, rgba(255, 240, 200, 0) 72%); animation: mega-flash .8s ease-out forwards; }
+@keyframes mega-flash { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+.mega-raios { position: absolute; left: 50%; top: 42%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; background: repeating-conic-gradient(rgba(255, 214, 102, .26) 0 7deg, rgba(255, 214, 102, 0) 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 0, #000 14%, transparent 52%); mask: radial-gradient(circle, #000 0, #000 14%, transparent 52%); animation: mega-aparece .7s ease-out both, mega-gira 10s linear infinite; }
+@keyframes mega-gira { to { transform: rotate(360deg); } }
+.mega-card { position: absolute; left: 50%; top: 42%; display: flex; flex-direction: column; align-items: center; text-align: center; transform: translate(-50%, -50%); }
+.mega-coroa { animation: mega-pula .75s var(--spring) both; }
+.mega-coroa svg { display: block; width: 128px; height: 102px; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .4)); animation: mega-balanca 1.4s ease-in-out .75s infinite alternate; }
+@keyframes mega-pula { from { opacity: 0; transform: translateY(-60px) scale(.2) rotate(-25deg); } to { opacity: 1; transform: none; } }
+@keyframes mega-balanca { from { transform: rotate(-7deg) translateY(0); } to { transform: rotate(7deg) translateY(-7px); } }
+.mega-tit { display: flex; margin-top: 4px; font-family: var(--display); font-weight: 900; font-size: clamp(46px, 9vw, 104px); line-height: 1; letter-spacing: .02em; color: #FFD45C; -webkit-text-stroke: 2px #7A3E00; text-shadow: 0 5px 0 #B4661A, 0 14px 30px rgba(0, 0, 0, .5); white-space: nowrap; }
+.mega-tit i { font-style: normal; display: inline-block; animation: mega-letra .6s var(--spring) both; }
+@keyframes mega-letra { from { opacity: 0; transform: translateY(46px) scale(.3) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.mega-sub { margin-top: 14px; padding: 10px 24px 11px; border-radius: 999px; background: #fff; color: #3B2A12; font-family: var(--display); font-weight: 800; font-size: clamp(17px, 2.4vw, 25px); line-height: 1.2; box-shadow: 0 14px 34px rgba(0, 0, 0, .35); animation: mega-pula .6s var(--spring) both; }
+.mega-sub small { display: block; margin-top: 2px; font-size: .68em; color: #8A6A3A; font-weight: 700; }
+.mega-cf { position: absolute; width: 9px; height: 15px; margin: -7px -4px; border-radius: 2px; animation: mega-cf var(--t, 2.8s) both; }
+.mega-cf.r { width: 10px; height: 10px; margin: -5px; border-radius: 50%; }
+@keyframes mega-cf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; animation-timing-function: cubic-bezier(.15, .75, .4, 1); } 42% { transform: translate(calc(var(--dx) * .78), var(--dy)) rotate(calc(var(--rot) * .45)); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .9, .65); } 100% { transform: translate(var(--dx), calc(var(--dy) + 70vh)) rotate(var(--rot)); opacity: .2; } }
+.mega-est { position: absolute; top: -44px; line-height: 1; color: #FFD45C; text-shadow: 0 0 12px rgba(255, 212, 92, .9); animation: mega-cai var(--t, 3s) linear both; }
+.mega-est.moeda { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFF5C2, #F2B33D 55%, #C27A12); border: 2px solid #A0620E; box-shadow: 0 0 10px rgba(255, 212, 92, .7); }
+@keyframes mega-cai { from { transform: translateY(0) rotate(0); } to { transform: translateY(calc(100vh + 90px)) rotate(var(--rot)); } }
+:root[data-anim="leve"] .mega *, :root[data-anim="leve"] .mega { animation: none !important; }
 .aval { position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(34, 30, 27, 0); transition: background .3s; pointer-events: none; }   /* não trava a tela: só o cartão pega o toque */
 .aval.on { background: rgba(34, 30, 27, .18); } .aval.sai { background: rgba(34, 30, 27, 0); }
 .aval-card { pointer-events: auto; width: min(420px, 100%); padding: 26px 26px 22px; border-radius: 30px; background: var(--card); color: var(--tinta); text-align: center; box-shadow: 0 30px 70px rgba(59, 59, 59, .3); transform: translateY(16px) scale(.94); opacity: 0; transition: transform .45s var(--spring), opacity .3s; }
@@ -2541,7 +2577,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.46';
+const VERSAO = '3.47';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -12221,7 +12257,8 @@ function telaAjustes() {
       ${gestor() ? cartaoLimpeza() : ''}
       <div class="card"><div class="sec-cab"><h2 style="font-size:18px">Aparência</h2></div>${seg('tema', [['sistema', 'Como o celular'], ['claro', 'Claro'], ['escuro', 'Escuro']], cfg.tema)}
         ${gestor() ? `<div class="campo"><label>Ao abrir, neste aparelho</label>${seg('inicioGestor', [['painel', 'Painel'], ['aprovar', 'Aprovações'], ['horas', 'Lista do espaço']], inicioGestorCfg())}<span class="explica">O <b>Painel</b> é o dia da loja: quem está no espaço, as entradas, o caixa e os cancelamentos, com a unidade que você escolher. As <b>Aprovações</b> são só os pedidos esperando a sua resposta. No celular, com esta escolha em Painel, havendo pedido esperando o sistema já abre nas Aprovações. A lista continua na aba Espaço.</span></div>` : ''}
-        <div class="campo"><label>Bonequinhos neste aparelho</label>${seg('anim', [['auto', 'Automático'], ['cheia', 'Animados'], ['leve', 'Quietos']], animEscolha())}<span class="explica">No automático, o sistema segue o aparelho: se as animações dele estiverem desligadas (comum em Windows ajustado para ficar mais rápido), os bonequinhos ficam quietos.${semMovimento() ? ' <b>Neste aparelho elas estão desligadas.</b>' : ''} Em Animados, eles se mexem sempre.</span></div></div>
+        <div class="campo"><label>Bonequinhos neste aparelho</label>${seg('anim', [['auto', 'Automático'], ['cheia', 'Animados'], ['leve', 'Quietos']], animEscolha())}<span class="explica">No automático, o sistema segue o aparelho: se as animações dele estiverem desligadas (comum em Windows ajustado para ficar mais rápido), os bonequinhos ficam quietos.${semMovimento() ? ' <b>Neste aparelho elas estão desligadas.</b>' : ''} Em Animados, eles se mexem sempre.</span></div>
+        <div class="campo"><label>Comemoração da venda de pacote</label><div class="acoes"><button type="button" class="bt tap" data-act="ver-foguetes">Ver a de 10 horas</button><button type="button" class="bt tap" data-act="ver-pacotao">Ver a de 30 horas (Pacotão)</button></div><span class="explica">Pacote de 10 horas ou mais: os foguetinhos. De 30 horas ou mais: o Pacotão (o foguete gigante, a coroa de ouro, os canhões de confete e a chuva de estrelas).</span></div></div>
     </div>
   </div>
   `;
@@ -12345,7 +12382,7 @@ const ACOES = {
   'cpf-escolher': el => { const i = $('#f-cpf'); if (!i) return; i.value = cpfFmt(el.dataset.cpf); i.dispatchEvent(new Event('input', { bubbles: true })); const n = $('#f-nome'); if (n && !n.value) n.focus(); },   /* escolheu o cliente pelo começo do CPF: o cadastro traz o resto */
   'papel-imprimir': () => { if (!PAPEL) return; imprimirPapel(PAPEL.vias); fecharFolha(); },
   'papel-reimprimir': el => folhaReimprimir(+el.dataset.id), 'papel-guardado': el => abrirPapelGuardado(+el.dataset.id), 'papel-imprimir-cliente': () => { if (!PAPEL || !PAPEL.vias[1]) return; imprimirPapel([PAPEL.vias[1]]); fecharFolha(); },   /* 1.14: reimprimir o cupom */
-  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(!!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'papel-atalho': () => baixarAtalhoImp(), 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
+  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(!!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'papel-atalho': () => baixarAtalhoImp(), 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'ver-foguetes': () => foguetes(10, null), 'ver-pacotao': () => pacotao(30, null),   /* 3.47 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
   'papel-ajuste-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac(), 'Comando do Mac', el); },
   'papel-modelo': el => { const v = el.dataset.v; if (!MODELOS_PAPEL.some(x => x[0] === v) || v === temaPapel()) return; if (MODO === 'servidor' && !gestor()) { toast('Só o gestor muda o modelo do cupom'); return; }   /* 3.42 */
     const antes = S.cfg.cupomTema, nome = MODELOS_PAPEL.find(x => x[0] === v)[1], marca = () => { $$('#tk-mod [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === temaPapel()))); const t = $('#tk-mod-txt'); if (t) t.textContent = TXT_MODELO[temaPapel()]; amostraTam(); };
@@ -13093,7 +13130,9 @@ FX.comecar();
 const FOGUETE_H = 10;
 const horasPacote = L => (L || []).filter(l => l.pac != null && l.min > 0).reduce((t, l) => t + l.min, 0) / 60;
 const horasTxt = h => (Math.round(h * 10) / 10).toLocaleString('pt-BR') + (h === 1 ? ' hora' : ' horas');
-function celebrarPacote(L, c) { const h = horasPacote(L); if (h >= FOGUETE_H) foguetes(h, c); }
+/* 3.47: de 30 horas para cima, o Pacotão (o foguete gigante, a coroa, os canhões de confete); de 10 a 29, os foguetinhos de sempre */
+const PACOTAO_H = 30;
+function celebrarPacote(L, c) { const h = horasPacote(L); if (h >= PACOTAO_H) pacotao(h, c); else if (h >= FOGUETE_H) foguetes(h, c); }
 const FOG_SVG = '<svg viewBox="0 0 40 72" aria-hidden="true"><g class="fog-chama"><path d="M13 51 Q20 75 27 51 Z" fill="#FFB547"/><path d="M16 51 Q20 66 24 51 Z" fill="#FF6B3D"/></g><path d="M10 37 L2 52 L10 48 Z M30 37 L38 52 L30 48 Z" fill="#F2B33D" stroke="#3B3B3B" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 2 C31 12 32 30 30 50 L10 50 C8 30 9 12 20 2 Z" fill="#FFF8EF" stroke="#3B3B3B" stroke-width="1.6"/><path d="M20 2 C25 7 28 13 29.4 20 L10.6 20 C12 13 15 7 20 2 Z" fill="#E25B3F" stroke="#3B3B3B" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="31" r="5.2" fill="#6FC3B2" stroke="#3B3B3B" stroke-width="1.6"/></svg>';
 function foguetes(h, c) {
   document.querySelectorAll('.fog').forEach(x => x.remove());
@@ -13111,6 +13150,48 @@ function estouro(box, x, y) {
   if (!box.isConnected) return; const cores = ['#E25B3F', '#F2B33D', '#6FC3B2', '#B9A6F0', '#FF8FB1', '#5FB8F0'];
   for (let k = 0; k < 18; k++) { const s = document.createElement('i'), a = (k * 20 + Math.random() * 12) * Math.PI / 180, dist = 55 + Math.random() * 60;
     s.className = 'fog-f' + (k % 3 === 0 ? ' tira' : ''); s.style.cssText = `left:${x}px;top:${y}px;background:${cores[k % cores.length]};--dx:${Math.round(Math.cos(a) * dist)}px;--dy:${Math.round(Math.sin(a) * dist)}px`; box.appendChild(s); }
+}
+/* ---------- 3.47: o Pacotão ----------
+   Pedido do dono: "faça uma animação quando vender mais de 30 horas, um efeito especial. Algo muito ... O de 10 é foguetinho".
+   A venda com pacote de 30 horas ou mais (somando os pacotes da venda): a tela escurece e dois holofotes varrem; o foguete gigante cruza a
+   tela e explode no meio (clarão e tremida); aparece a coroa de ouro com os raios girando atrás, o "PACOTÃO!" letra por letra e o recado
+   "Pacote de 30 horas vendido!" com o nome do cliente; os dois cantos de baixo disparam confete (duas vezes), caem estrelas e moedas de ouro
+   e estouram fogos. Uns 7 segundos. Como os foguetinhos, não segura nada: a tela continua por baixo e dá para tocar nela. Com os
+   bonequinhos quietos (Animações: leves), só a coroa e o recado, parados, por uns 4 segundos. */
+const COROA_SVG = '<svg viewBox="0 0 120 96" aria-hidden="true"><defs><linearGradient id="mg-ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE98F"/><stop offset=".55" stop-color="#F5B83A"/><stop offset="1" stop-color="#D2861A"/></linearGradient></defs>'
+  + '<path d="M14 72 L7 24 L36 47 L60 9 L84 47 L113 24 L106 72 Z" fill="url(#mg-ouro)" stroke="#7A3E00" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M22 64 L18 38 L37 54 L60 22" fill="none" stroke="#FFF6C8" stroke-width="3" stroke-linecap="round" opacity=".7"/>'
+  + '<rect x="12" y="68" width="96" height="21" rx="5" fill="url(#mg-ouro)" stroke="#7A3E00" stroke-width="3"/>'
+  + '<circle cx="7" cy="23" r="7" fill="#FFE98F" stroke="#7A3E00" stroke-width="2.6"/><circle cx="60" cy="9" r="7.5" fill="#FFE98F" stroke="#7A3E00" stroke-width="2.6"/><circle cx="113" cy="23" r="7" fill="#FFE98F" stroke="#7A3E00" stroke-width="2.6"/>'
+  + '<circle cx="34" cy="78.5" r="5.5" fill="#E25B3F" stroke="#7A3E00" stroke-width="2"/><circle cx="60" cy="78.5" r="6.5" fill="#6FC3B2" stroke="#7A3E00" stroke-width="2"/><circle cx="86" cy="78.5" r="5.5" fill="#B9A6F0" stroke="#7A3E00" stroke-width="2"/></svg>';
+function pacotao(h, c) {
+  document.querySelectorAll('.fog, .mega').forEach(x => x.remove());
+  const leve = document.documentElement.dataset.anim === 'leve', W = innerWidth, H = innerHeight, pouco = W < 600, quem = c ? MAI(primeiro(c.resp || c.nome)) : '';
+  const box = document.createElement('div'); box.className = 'mega'; box.setAttribute('role', 'status');
+  const vez = (ms, f) => setTimeout(() => { if (box.isConnected) f(); }, ms), el = (cls, css, html) => { const e = document.createElement('div'); e.className = cls; if (css) e.style.cssText = css; if (html) e.innerHTML = html; box.appendChild(e); return e; };
+  const cartao = atraso => { el('mega-raios'); const k = el('mega-card');
+    k.innerHTML = `<div class="mega-coroa">${COROA_SVG}</div><div class="mega-tit" aria-label="Pacotão!">${[...'PACOTÃO!'].map((l, i) => `<i style="animation-delay:${atraso + 250 + i * 75}ms">${l}</i>`).join('')}</div><div class="mega-sub" style="animation-delay:${atraso + 900}ms">Pacote de ${horasTxt(h)} vendido!${quem ? `<small>${esc(quem)}</small>` : ''}</div>`; };
+  el('mega-fundo'); document.body.appendChild(box);
+  if (leve) { cartao(0); vez(3600, () => box.classList.add('sai')); setTimeout(() => box.remove(), 4300); return; }
+  el('mega-luz l1'); el('mega-luz l2');
+  const fog = el('mega-fog', '', FOG_SVG);
+  vez(1150, () => { fog.remove(); el('mega-flash'); cartao(0); box.classList.add('treme'); vez(460, () => box.classList.remove('treme'));
+    /* a explosão do foguete: ouro para todo lado */
+    const cx = W / 2, cy = H * 0.42, ouro = ['#FFD45C', '#F2B33D', '#FFF1B0', '#E25B3F', '#FFFFFF'];
+    for (let k = 0; k < (pouco ? 26 : 44); k++) { const a = (k * (360 / (pouco ? 26 : 44)) + Math.random() * 8) * Math.PI / 180, d = 120 + Math.random() * 190, f = document.createElement('i');
+      f.className = 'fog-f' + (k % 3 === 0 ? ' tira' : ''); f.style.cssText = `left:${cx}px;top:${cy}px;background:${ouro[k % ouro.length]};--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px`; box.appendChild(f); }
+    /* os canhões de confete dos dois cantos de baixo, duas vezes */
+    const cores = ['#E25B3F', '#F2B33D', '#6FC3B2', '#B9A6F0', '#FF8FB1', '#5FB8F0', '#FFD45C', '#FFFFFF'];
+    const canhao = lado => { const n = pouco ? 28 : 60, x0 = lado < 0 ? W * 0.03 : W * 0.97;
+      for (let k = 0; k < n; k++) { const a = (48 + Math.random() * 36) * Math.PI / 180, v = H * (0.55 + Math.random() * 0.5);
+        el('mega-cf' + (k % 4 === 0 ? ' r' : ''), `left:${Math.round(x0)}px;top:${H + 10}px;background:${cores[k % cores.length]};--dx:${Math.round(-lado * Math.cos(a) * v)}px;--dy:${Math.round(-Math.sin(a) * v)}px;--rot:${Math.round((Math.random() - 0.5) * 1440)}deg;--t:${(2.3 + Math.random() * 1.2).toFixed(2)}s;animation-delay:${Math.round(Math.random() * 220)}ms`); } };
+    canhao(-1); canhao(1); vez(1000, () => { canhao(-1); canhao(1); });
+    /* a chuva de estrelas e moedas de ouro */
+    for (let k = 0; k < (pouco ? 16 : 34); k++) { const moeda = k % 3 === 0, t = (2.4 + Math.random() * 1.6).toFixed(2), x = Math.round(Math.random() * (W - 30));
+      el('mega-est' + (moeda ? ' moeda' : ''), `left:${x}px;font-size:${Math.round(16 + Math.random() * 16)}px;--t:${t}s;--rot:${Math.round((Math.random() - 0.5) * 900)}deg;animation-delay:${Math.round(150 + Math.random() * 2600)}ms`, moeda ? '' : '★'); }
+    /* os fogos */
+    [550, 1150, 1750, 2350, 2950].slice(0, pouco ? 3 : 5).forEach((ms, i) => vez(ms, () => estouro(box, Math.round(W * (i % 2 ? 0.62 + Math.random() * 0.26 : 0.12 + Math.random() * 0.26)), Math.round(H * (0.12 + Math.random() * 0.24))))); });
+  vez(6400, () => box.classList.add('sai')); setTimeout(() => box.remove(), 7100);
 }
 let AVAL_T = 0;
 function fimCliente(c) {
