@@ -1301,6 +1301,20 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A aba Festas do mês redistribuída (3.50)
+
+Pedido do dono (29/11), com a foto da aba no iPad: "essa parte aí você precisa consertar, tá? No site, os campos estão mal distribuídos".
+
+**Como ficou.**
+- **No alto:** o mês com as setas à esquerda e as unidades à direita (Todas · Anália Franco · Morumbi), cada nome numa linha só (antes "ANÁLIA FRANCO" quebrava em 2 linhas).
+- **4 números do mesmo tamanho:** Festas (e quantas estão sem os custos), Vendido (e os upgrades, ou a média por festa), **Custos** (novo) e **Lucro real** em verde, com a **margem** em %. No celular, 2 a 2.
+- **A lista em colunas**, com o nome de cada coluna no alto: **Data · Festa · Vendido · Custos · Lucro**. Os valores ficam um embaixo do outro, alinhados. O lucro de cada festa vem com a margem em %; sem os custos, "falta lançar".
+- **A festa da planilha** (que não tem o nome do aniversariante) mostra a **unidade** no título, com a etiqueta "planilha", e embaixo quem vendeu (antes era "Festa da planilha" + "planilha" repetido). A festa vendida no sistema mostra o aniversariante e, embaixo, a unidade, quem vendeu, o tema e a hora; os upgrades continuam em vermelho embaixo.
+- **"Importar a planilha das festas"** desceu para o pé da aba.
+- **No celular:** a festa em cima e os 3 valores embaixo dela, cada um com o seu nome.
+
+**Conferido:** t455 (no iPad, no computador e no celular: as unidades sem quebrar nem encostar, os 4 números, as 9 festas sem valor cortado e sem rolar para o lado, as colunas alinhadas, a festa da planilha e a do sistema, o botão de importar) e t445.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora da faixa na letra do valor, sem círculo (3.49)
 
 Pedidos do dono (29/11), olhando a 3.48: "diminui um pouquinho ... uns 2 graus aí da fonte. A hora.", "faz na mesma fonte do valor" e "tira o círculo também".

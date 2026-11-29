@@ -1813,22 +1813,37 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .esp-it .acoes-e { grid-column: 3; grid-row: 1 / span 2; position: relative; display: flex; align-items: center; gap: 5px; }
 .esp-it .acoes-e .bt { height: 32px; padding: 0 10px; border-radius: 10px; font-size: 12px; gap: 5px; }
 /* 3.37: a aba das festas do mês (só o gestor) */
-.fms { display: flex; flex-direction: column; gap: 12px; } .fms-fil { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.fms { display: flex; flex-direction: column; gap: 14px; } .fms-fil { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.fms-fil .seg { flex: 0 1 auto; max-width: 100%; } .fms-fil .seg button { flex: 0 0 auto; min-width: 0; width: auto; white-space: nowrap; padding-left: 16px; padding-right: 16px; }   /* 3.50: o nome da unidade numa linha só */
 .fms-mes { display: inline-flex; align-items: center; gap: 8px; } .fms-mes button { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--borda-2); background: var(--creme-2); display: inline-flex; align-items: center; justify-content: center; color: var(--tinta); }
 .fms-mes b { font-size: 17px; min-width: 150px; text-align: center; }
-.fms-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .fms-tot > div { background: var(--branco, #fff); border: 1px solid var(--borda); border-radius: 14px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
-.fms-tot small { color: var(--tinta-2); font-size: 12px; font-weight: 700; } .fms-tot b { font-size: 19px; } .fms-tot b.neg { color: var(--erro); }
-.fms-lista { display: flex; flex-direction: column; gap: 8px; }
-.fms-it { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--borda); background: var(--branco, #fff); color: var(--tinta); font: inherit; width: 100%; }
+.fms-tot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .fms-tot > div { background: var(--branco, #fff); border: 1px solid var(--borda); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fms-tot .fms-luc { background: #EEF7EF; border-color: #CFE6D2; } .fms-tot .fms-luc b { color: var(--ok); } .fms-tot .fms-luc b.neg { color: var(--erro); } .fms-aviso { color: #B8402A; }
+@media (max-width: 620px) { .fms-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fms-tot small { color: var(--tinta-2); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fms-tot > div > small:first-child { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; } .fms-tot b { font-size: 19px; white-space: nowrap; } .fms-tot b.neg { color: var(--erro); }
+/* 3.50: a lista em colunas: data · festa · vendido · custos · lucro (com o nome das colunas no alto); no celular, os valores em 2 linhas */
+.fms-tab { --fms-col: 52px minmax(0, 1fr) 112px 112px 124px; background: var(--branco, #fff); border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; }
+.fms-cab { display: grid; grid-template-columns: var(--fms-col); gap: 12px; padding: 10px 16px; background: var(--creme-2); border-bottom: 1px solid var(--borda); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-2); }
+.fms-cab span:nth-child(n+3) { text-align: right; } .fms-r { display: none; }
+.fms-lista { display: flex; flex-direction: column; }
+.fms-it { display: grid; grid-template-columns: var(--fms-col); gap: 12px; align-items: center; text-align: left; padding: 10px 16px; border: 0; border-bottom: 1px solid var(--borda); border-radius: 0; background: transparent; color: var(--tinta); font: inherit; width: 100%; }
+.fms-it:last-child { border-bottom: 0; } .fms-it:not([disabled]):hover { background: var(--creme-2); }
+.fms-c { display: flex; flex-direction: column; align-items: flex-end; text-align: right; min-width: 0; } .fms-c b { font-size: 14.5px; white-space: nowrap; } .fms-cl b.ok { color: var(--ok); } .fms-cl b.neg { color: var(--erro); }
+.fms-m { font-size: 11.5px; font-weight: 700; color: var(--tinta-2); } .fms-falta { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); white-space: nowrap; }
+.fms-pe { display: flex; justify-content: center; padding-bottom: 4px; }
+@media (max-width: 620px) {   /* no celular: a data, a festa e, embaixo dela, os 3 valores lado a lado com o nome de cada um */
+  .fms-cab { display: none; } .fms-it { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); row-gap: 6px; }
+  .fms-it .fms-d { grid-row: 1 / span 2; } .fms-it .txt { grid-column: 2 / span 3; } .fms-c { align-items: flex-start; text-align: left; } .fms-r { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-2); }
+}
 .fms-it[disabled] { opacity: 1; cursor: default; }
 .fms-d { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #FCE3D8; } .fms-d b { font-size: 16px; line-height: 1; } .fms-d small { font-size: 10.5px; font-weight: 700; color: var(--tinta-2); }
 .fms-it .txt { display: flex; flex-direction: column; min-width: 0; } .fms-it .txt b { font-size: 14px; } .fms-it .txt small { color: var(--tinta-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fms-it .txt small.fms-up { color: #B8402A; font-weight: 700; }
-.fms-imp { order: 3; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; } .fsp-u { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; } .fsp-u div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fms-imp { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; } .fsp-u { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; } .fsp-u div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fsp-u i { width: 10px; height: 10px; border-radius: 50%; background: var(--coral, #E25B3F); display: inline-block; }
 .fms-pl { font-style: normal; font-size: 10.5px; font-weight: 800; color: #B8402A; background: #FDECE8; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
-.fms-v { display: flex; flex-direction: column; align-items: flex-end; text-align: right; } .fms-v small { font-size: 12px; font-weight: 700; } .fms-v small.ok { color: var(--ok); } .fms-v small.neg { color: var(--erro); } .fms-v small.falta { color: var(--tinta-2); }
-@media (max-width: 600px) { .fms-tot { grid-template-columns: 1fr 1fr; } .fms-tot > div:last-child { grid-column: 1 / -1; } .fms-mes b { min-width: 120px; } }
+
+@media (max-width: 600px) { .fms-mes b { min-width: 120px; } }   /* 3.50: os 4 números ficam 2 a 2 (a regra de cima) */
 .esp-it .nf-l { flex: none; display: inline-flex; align-items: center; height: 19px; padding: 0 7px; margin-left: 6px; border-radius: 999px; border: 1.3px solid #F3B8AC; background: #FDECE8; color: #B8402A; font: 800 10.5px/1 var(--texto); letter-spacing: .04em; cursor: pointer; vertical-align: middle; position: relative; z-index: 1; } .esp-it .nf-l:hover, .esp-it .nf-l:focus-visible { background: #FAD9D1; }   /* 3.36: o NF da lista, ao lado do nome do responsável */
 .esp-it.chegou { animation: chegou .8s var(--spring); }
 .esp-fora { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
@@ -2586,7 +2601,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.49';
+const VERSAO = '3.50';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -8875,19 +8890,34 @@ function telaFestasMes() { if (!gestor()) return ''; setTimeout(() => { if (FMS.
   const U = unidades().filter(u => !ehCasaTom(u.id)), [a, m] = fmsMes().split('-').map(Number);
   const selU = U.length > 1 ? `<div class="seg" role="group" aria-label="Unidade">${[[0, 'Todas'], ...U.map(x => [x.id, x.nome])].map(([id, n]) => `<button type="button" class="tap" data-act="fms-uni" data-v="${id}" aria-pressed="${FMS.u === id}">${esc(n)}</button>`).join('')}</div>` : '';
   return faixa('Festas do mês', 'Só o gestor · todas as festas das unidades, com o valor e o lucro', '') + `<section class="fms">
-    <div class="fms-fil"><button type="button" class="link tap fms-imp" data-act="fsp-abrir">${ic(IC.subir, 16)} Importar planilha</button><div class="fms-mes"><button type="button" class="tap" data-act="fms-mes" data-n="-1" aria-label="Mês anterior">${ic(IC.volta, 18)}</button><b>${MESES[m - 1]} ${a}</b><button type="button" class="tap" data-act="fms-mes" data-n="1" aria-label="Mês seguinte" style="transform:scaleX(-1)">${ic(IC.volta, 18)}</button></div>${selU}</div>
-    <div id="fms-corpo">${fmsCorpo()}</div></section>`; }
+    <div class="fms-fil"><div class="fms-mes"><button type="button" class="tap" data-act="fms-mes" data-n="-1" aria-label="Mês anterior">${ic(IC.volta, 18)}</button><b>${MESES[m - 1]} ${a}</b><button type="button" class="tap" data-act="fms-mes" data-n="1" aria-label="Mês seguinte" style="transform:scaleX(-1)">${ic(IC.volta, 18)}</button></div>${selU}</div>
+    <div id="fms-corpo">${fmsCorpo()}</div>
+    <div class="fms-pe"><button type="button" class="link tap fms-imp" data-act="fsp-abrir">${ic(IC.subir, 16)} Importar a planilha das festas</button></div></section>`; }
 function fmsCorpo() {
   if (FMS.k !== fmsMes() || (FMS.busca && !FMS.R)) return '<p class="explica">Buscando as festas…</p>';
   if (FMS.erro) return `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(FMS.erro)}</span></div>`;
   const L = ((FMS.R || {}).festas || []).filter(f => !FMS.u || +f.u === FMS.u);
   if (!L.length) return `<div class="card vazio">${ic(IC.chapeu, 26)}<b>Nenhuma festa neste mês</b><button type="button" class="bt claro tap" data-act="fsp-abrir" style="margin-top:10px">${ic(IC.subir, 18)} Importar planilha das festas</button></div>`;   /* 3.38 */
+  /* 3.50 (o dono: "os campos estão mal distribuídos"): no alto, 4 números do mesmo tamanho (festas, vendido, custos, lucro real com a
+     margem); embaixo, uma linha por festa em colunas fixas, com o nome de cada coluna no alto: a data, a festa (o aniversariante ou, na
+     da planilha, a unidade; embaixo, quem vendeu, o tema e a hora), o vendido, os custos e o lucro. No celular, a festa em 2 linhas */
   const s = k => L.reduce((t, f) => t + (+f[k] || 0), 0), bruto = s('bruto'), lucro = s('lucro'), up = s('upgrades'), faltam = L.filter(f => f.falta).length;
-  return `<div class="fms-tot"><div><small>Festas</small><b class="num">${L.length}</b></div><div><small>Vendido</small><b class="num">${brl2(bruto)}</b>${up > 0.004 ? `<small>${brl2(up)} de upgrades</small>` : ''}</div><div><small>Lucro real</small><b class="num${lucro < -0.004 ? ' neg' : ''}">${brl2(lucro)}</b>${faltam ? `<small>${faltam} sem os custos lançados</small>` : ''}</div></div>
-    <div class="fms-lista">${L.map(f => `<button type="button" class="fms-it tap" ${festaPorId(f.id) ? `data-act="festa-ver" data-id="${f.id}"` : 'disabled'}>
+  const comC = L.filter(f => !f.falta), custos = comC.reduce((t, f) => t + (+f.custos || 0), 0), baseM = comC.reduce((t, f) => t + (+f.bruto || 0), 0), margem = baseM > 0.004 ? Math.round(comC.reduce((t, f) => t + (+f.lucro || 0), 0) * 100 / baseM) : null;
+  const pct = (a, b) => b > 0.004 ? Math.round(a * 100 / b) + '%' : '';
+  const linha = f => { const tit = f.aniv || (FMS.u ? 'Festa' : nomeUni(f.u) || 'Festa'), sub = [f.aniv && !FMS.u && unidades().length > 1 ? esc(nomeUni(f.u)) : '', f.vendedora ? 'vendida por ' + esc(f.vendedora) : '', f.tema ? esc(f.tema) : '', f.hora ? esc(f.hora) : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="fms-it tap" ${festaPorId(f.id) ? `data-act="festa-ver" data-id="${f.id}"` : 'disabled'}>
       <span class="fms-d"><b>${+f.data.slice(8)}</b><small>${SEMANA[new Date(f.data + 'T12:00').getDay()].slice(0, 3)}</small></span>
-      <span class="txt"><b>${esc(f.aniv || (f.imp ? 'Festa da planilha' : 'Festa'))}${f.imp ? ' <em class="fms-pl">planilha</em>' : ''}</b><small>${[unidades().length > 1 ? esc(nomeUni(f.u)) : '', f.tema ? esc(f.tema) : '', f.hora ? esc(f.hora) : '', f.vendedora ? 'vendida por ' + esc(f.vendedora) : ''].filter(Boolean).join(' · ')}</small>${(f.ups || []).length ? `<small class="fms-up">${f.ups.map(x => (x.tipo === 'Adicional' ? 'adicional ' : 'upgrade ') + brl2(x.v) + (x.em ? ' em ' + x.em.slice(8, 10) + '/' + x.em.slice(5, 7) : ' · sem data')).join(' · ')}</small>` : ''}</span>
-      <span class="fms-v"><b class="num">${brl2(f.bruto)}</b><small class="${f.falta ? 'falta' : f.lucro < -0.004 ? 'neg' : 'ok'}">${f.falta ? 'sem os custos' : 'lucro ' + brl2(f.lucro)}</small></span></button>`).join('')}</div>`;
+      <span class="txt"><b>${esc(tit)}${f.imp ? ' <em class="fms-pl">planilha</em>' : ''}</b>${sub ? `<small>${sub}</small>` : ''}${(f.ups || []).length ? `<small class="fms-up">${f.ups.map(x => (x.tipo === 'Adicional' ? 'adicional ' : 'upgrade ') + brl2(x.v) + (x.em ? ' em ' + x.em.slice(8, 10) + '/' + x.em.slice(5, 7) : ' · sem data')).join(' · ')}</small>` : ''}</span>
+      <span class="fms-c fms-cv"><small class="fms-r">Vendido</small><b class="num">${brl2(f.bruto)}</b></span>
+      <span class="fms-c fms-cc"><small class="fms-r">Custos</small>${f.falta ? '<i class="fms-falta">falta lançar</i>' : `<b class="num">${brl2(+f.custos || 0)}</b>`}</span>
+      <span class="fms-c fms-cl"><small class="fms-r">Lucro</small>${f.falta ? '<i class="fms-falta">–</i>' : `<b class="num ${f.lucro < -0.004 ? 'neg' : 'ok'}">${brl2(f.lucro)}</b><small class="fms-m">${pct(f.lucro, f.bruto)}</small>`}</span></button>`; };
+  return `<div class="fms-tot">
+      <div><small>Festas</small><b class="num">${L.length}</b><small>${faltam ? `<span class="fms-aviso">${faltam} sem os custos</span>` : 'todas com os custos'}</small></div>
+      <div><small>Vendido</small><b class="num">${brl2(bruto)}</b><small>${up > 0.004 ? brl2(up) + ' de upgrades' : 'média ' + brl2(L.length ? bruto / L.length : 0) + ' por festa'}</small></div>
+      <div><small>Custos</small><b class="num">${brl2(custos)}</b><small>${comC.length === L.length ? 'de todas as festas' : 'de ' + comC.length + (comC.length === 1 ? ' festa' : ' festas')}</small></div>
+      <div class="fms-luc"><small>Lucro real</small><b class="num${lucro < -0.004 ? ' neg' : ''}">${brl2(lucro)}</b><small>${margem != null ? 'margem de ' + margem + '%' : ''}</small></div></div>
+    <div class="fms-tab"><div class="fms-cab" aria-hidden="true"><span>Data</span><span>Festa</span><span>Vendido</span><span>Custos</span><span>Lucro</span></div>
+    <div class="fms-lista">${L.map(linha).join('')}</div></div>`;
 }
 /* ---------- 3.38 (o dono: "Esse importar planilha pode ficar no configurações" · "ele tem que criar a planilha no formato que eu te mandei"):
    a planilha das festas pelos Ajustes (e pela aba Festas do mês), só o gestor. Lê todas as abas do Excel no formato da "Planilha detalhada de
