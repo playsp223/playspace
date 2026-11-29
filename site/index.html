@@ -53,6 +53,7 @@ button { font: inherit; color: inherit; }
   user-select: none; -webkit-user-drag: none;
   animation: respira 16s ease-in-out infinite alternate;
 }
+.palco > .vivo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes respira { from { transform: scale(1); } to { transform: scale(1.045); } }
 
 /* ---------- pontos ---------- */
@@ -180,6 +181,41 @@ button { font: inherit; color: inherit; }
 .painel .corpo { overflow-y: auto; padding: 22px 26px 8px; display: grid; gap: 14px; }
 .painel h2 { margin: 0; padding-right: 44px; font: 700 clamp(26px, 6vw, 34px)/1.05 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--mostarda); text-wrap: balance; }
 .painel .resumo { margin: 0; max-width: 58ch; font-size: 17px; }
+/* cabideiro: as peças penduradas numa barra, para passar com o dedo */
+.cabideiro { display: grid; gap: 10px; min-width: 0; }
+.cab-titulo { margin: 6px 0 0; font: 600 12px/1 var(--titulo); letter-spacing: .3em; text-transform: uppercase; color: var(--creme-fraco); }
+.cab-janela { position: relative; margin-inline: -26px; min-width: 0; }
+.cab-barra {
+  position: absolute; inset: 9px 0 auto; height: 9px; border-radius: 5px;
+  background: linear-gradient(#f6d27a, var(--mostarda) 45%, #8a6316);
+  box-shadow: 0 4px 10px rgb(0 0 0 / .5);
+}
+.cab-trilho {
+  position: relative; display: flex; margin: 0; padding: 0 calc(50% - 75px) 14px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.cab-trilho::-webkit-scrollbar { display: none; }
+.cab-trilho li { flex: none; width: 150px; scroll-snap-align: center; }
+.cab-peca {
+  display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 8px;
+  transform: rotate(var(--balanco, 0deg)) scale(.78);
+  opacity: .55; filter: saturate(.7) brightness(.7);
+  transition: transform .55s cubic-bezier(.3, 1.7, .5, 1), opacity .3s, filter .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cab-peca.escolhida { transform: rotate(var(--balanco, 0deg)) scale(1); opacity: 1; filter: drop-shadow(0 10px 22px rgb(230 170 47 / .35)); }
+.cab-peca img { display: block; width: 100%; height: 215px; object-fit: contain; object-position: 50% 0; animation: pendura .7s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-origin: 50% 0; }
+@keyframes pendura { from { transform: translateX(160%) rotate(16deg); opacity: 0; } }
+.cab-escolha { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; text-align: center; }
+.cab-escolha strong { display: block; font: 700 20px/1.2 var(--titulo); letter-spacing: .05em; color: var(--mostarda); }
+.cab-escolha span { display: block; color: var(--creme-fraco); font-size: 14.5px; line-height: 1.4; }
+.cab-seta {
+  width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--linha); background: none; color: var(--creme); font: 400 18px/1 var(--texto);
+}
+.cab-seta:hover { border-color: var(--mostarda); color: var(--mostarda); }
+
 .brincadeiras { margin: 4px 0 0; padding: 0; list-style: none; display: grid; }
 .brincadeiras li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--linha); min-width: 0; }
 .brincadeiras svg { width: 22px; height: 22px; margin-top: 1px; }
@@ -205,10 +241,12 @@ button { font: inherit; color: inherit; }
 @media (max-width: 640px) {
   .painel { width: 100%; max-height: 82%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
   .painel .corpo { padding: 18px var(--lado-d) 6px var(--lado-e); }
+  .cab-janela { margin-left: calc(-1 * var(--lado-e)); margin-right: calc(-1 * var(--lado-d)); }
   .painel .rodape { padding-left: var(--lado-e); padding-right: var(--lado-d); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .eng svg, .ponto .eng::before, .palco > img, .painel[open], .painel::backdrop { animation: none; }
+  .ponto .eng svg, .ponto .eng::before, .palco > img, .painel[open], .painel::backdrop, .cab-peca img { animation: none; }
+  .cab-peca { transition: none; }
 }
 </style>
 </head>
@@ -218,7 +256,8 @@ button { font: inherit; color: inherit; }
   <div class="cena" id="cena">
     <div class="desfoque" style="background-image: url('img/salao.jpg')"></div>
     <div class="palco" id="palco">
-      <img src="img/salao.jpg" alt="O salão da Play Space: brinquedão de redes à esquerda, castelo das princesas ao fundo e pet shop à direita." draggable="false">
+      <img src="img/salao.jpg" alt="O salão da Play Space: brinquedão de redes à esquerda, teatro de fantoches e castelo das princesas ao fundo, pet shop à direita." draggable="false">
+      <video class="vivo" src="video/salao-vivo.mp4" poster="img/salao.jpg" autoplay muted loop playsinline aria-hidden="true"></video>
     </div>
   </div>
 
@@ -263,6 +302,18 @@ button { font: inherit; color: inherit; }
     <div class="corpo">
       <h2 id="painel-titulo"></h2>
       <p class="resumo" id="painel-resumo"></p>
+      <div class="cabideiro" id="cabideiro" hidden>
+        <p class="cab-titulo" id="cab-titulo"></p>
+        <div class="cab-janela">
+          <div class="cab-barra" aria-hidden="true"></div>
+          <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Peças do cabideiro"></ul>
+        </div>
+        <div class="cab-escolha" aria-live="polite">
+          <button class="cab-seta" id="cab-anterior" type="button" aria-label="Peça anterior">&larr;</button>
+          <div><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+          <button class="cab-seta" id="cab-proxima" type="button" aria-label="Próxima peça">&rarr;</button>
+        </div>
+      </div>
       <ul class="brincadeiras" id="painel-lista"></ul>
     </div>
     <div class="rodape">
@@ -279,21 +330,36 @@ button { font: inherit; color: inherit; }
    video = arquivo em video/ que toca quando a pessoa toca na engrenagem. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 const CANTOS = [
-  { id: "redes", nome: "Brinquedão", x: 20, y: 45, video: "video/redes.mp4",
+  { id: "redes", nome: "Brinquedão", x: 18, y: 43, video: "video/redes.mp4",
     resumo: "Um labirinto de redes vermelhas e azuis para subir, atravessar e se perder de tanto rir.",
     brincadeiras: [
       ["Escalar as redes", "Subir com as mãos e os pés até lá em cima."],
       ["Atravessar os túneis", "Passagens de rede de um lado ao outro."],
       ["Pega-pega nas alturas", "Correr atrás dos amigos por dentro do labirinto."],
     ] },
-  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", x: 52, y: 57, video: "video/camarim.mp4",
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", x: 55, y: 46, video: "video/camarim.mp4",
     resumo: "Atrás do castelo fica o camarim: vestido, coroa e um espelho só para elas e eles.",
+    cabideiro: { titulo: "Passe o dedo e escolha o vestido", pecas: [
+      { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", img: "img/vestidos/rosa.webp" },
+      { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", img: "img/vestidos/azul.webp" },
+      { nome: "Dourado do baile", texto: "Cetim amarelo em camadas, com rosinhas douradas.", img: "img/vestidos/dourado.webp" },
+      { nome: "Lilás estrelado", texto: "Saia de tule com estrelas que brilham.", img: "img/vestidos/lilas.webp" },
+      { nome: "Vermelho rubi", texto: "Veludo vermelho com bordado dourado.", img: "img/vestidos/rubi.webp" },
+      { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", img: "img/vestidos/verde.webp" },
+    ] },
     brincadeiras: [
       ["Escolher o vestido", "Uma arara inteira de fantasias."],
       ["Coroa e varinha", "Os acessórios que completam o personagem."],
       ["Desfile no castelo", "Sair pela porta do castelo para a foto."],
     ] },
-  { id: "petshop", nome: "Pet shop", x: 80, y: 44, video: "video/petshop.mp4",
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", x: 33, y: 57, video: "video/fantoches.mp4",
+    resumo: "A casinha de madeira com cortina vermelha é um teatro: quem entra vira artista.",
+    brincadeiras: [
+      ["Fazer o espetáculo", "Escolher os fantoches e inventar a história."],
+      ["Abrir a cortina", "A hora mais esperada: a peça vai começar."],
+      ["Ser plateia", "Sentar na frente e aplaudir os amigos."],
+    ] },
+  { id: "petshop", nome: "Pet shop", x: 80, y: 58, video: "video/petshop.mp4",
     resumo: "Uma prateleira cheia de bichinhos de pelúcia esperando por um dono.",
     brincadeiras: [
       ["Adotar um bichinho", "Escolher o seu e dar um nome."],
@@ -353,12 +419,67 @@ function mostrarPainel() {
   $("painel-resumo").textContent = c.resumo;
   $("painel-lista").innerHTML = c.brincadeiras.map(([t, d]) =>
     `<li>${svgEng()}<div><strong>${t}</strong><span>${d}</span></div></li>`).join("");
+  montarCabideiro(c.cabideiro);
   const zap = $("painel-zap");
   zap.hidden = !WHATSAPP;
   if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
     encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
   if (!painel.open) painel.showModal();
+  if (c.cabideiro) { trilho.scrollLeft = 0; marcarPeca(); }
 }
+
+/* cabideiro: a peça do meio fica escolhida; ao arrastar, as peças balançam na barra */
+const trilho = $("cab-trilho");
+let pecas = [], escolhida = 0, ultimoScroll = 0, repouso = 0, quadro = 0;
+function montarCabideiro(dados) {
+  $("cabideiro").hidden = !dados;
+  trilho.innerHTML = ""; pecas = dados ? dados.pecas : [];
+  if (!dados) return;
+  $("cab-titulo").textContent = dados.titulo;
+  pecas.forEach((p, i) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome);
+    b.innerHTML = `<img src="${p.img}" alt="" style="animation-delay:${i * 80}ms" draggable="false">`;
+    b.addEventListener("click", () => irParaPeca(i));
+    li.appendChild(b); trilho.appendChild(li);
+  });
+  escolhida = -1;
+}
+function irParaPeca(i) {
+  i = Math.max(0, Math.min(pecas.length - 1, i));
+  const li = trilho.children[i]; if (!li) return;
+  trilho.scrollTo({ left: li.offsetLeft - (trilho.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
+}
+function marcarPeca() {
+  const meio = trilho.scrollLeft + trilho.clientWidth / 2;
+  let melhor = 0, dist = Infinity;
+  [...trilho.children].forEach((li, i) => {
+    const d = Math.abs(li.offsetLeft + li.offsetWidth / 2 - meio);
+    if (d < dist) { dist = d; melhor = i; }
+  });
+  if (melhor === escolhida || !pecas[melhor]) return;
+  escolhida = melhor;
+  [...trilho.children].forEach((li, i) => li.firstChild.classList.toggle("escolhida", i === melhor));
+  $("cab-nome").textContent = pecas[melhor].nome;
+  $("cab-texto").textContent = pecas[melhor].texto;
+}
+trilho.addEventListener("scroll", () => {
+  cancelAnimationFrame(quadro);
+  quadro = requestAnimationFrame(() => {
+    const d = trilho.scrollLeft - ultimoScroll; ultimoScroll = trilho.scrollLeft;
+    trilho.style.setProperty("--balanco", Math.max(-13, Math.min(13, d * 0.9)) + "deg");
+    marcarPeca();
+    clearTimeout(repouso);
+    repouso = setTimeout(() => trilho.style.setProperty("--balanco", "0deg"), 90);
+  });
+}, { passive: true });
+$("cab-anterior").addEventListener("click", () => irParaPeca(escolhida - 1));
+$("cab-proxima").addEventListener("click", () => irParaPeca(escolhida + 1));
+trilho.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") { e.preventDefault(); irParaPeca(escolhida + 1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(escolhida - 1); }
+});
+
 function voltarAoSalao() {
   if (mergulho.hidden) return;
   mergulho.classList.add("saindo");
