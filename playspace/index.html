@@ -1732,6 +1732,9 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .papel .c-via { margin: 2.9mm 0 2.6mm; padding: 1.25mm 0 1.15mm; border-top-width: 1.5px; border-bottom-width: 1.5px; }
 .papel .c-via span:first-child { letter-spacing: .14em; }
 .papel .c-resp b { font-size: 13.5px; }
+/* 3.46: a hora em destaque ("aumentar a fonte do horário ... mais destacado") */
+.papel .c-h { font-size: 1.35em; font-weight: 900; letter-spacing: .02em; }
+.papel .c-via .c-h { font-size: 17px; } .tam-compacto .papel .c-via .c-h, .tam-economico .papel .c-via .c-h { font-size: 14px; } .papel-previa .papel .c-via .c-h { font-size: 14px; }
 .papel .c-doc { margin-top: .5mm; font-size: 11.5px; }
 .papel .c-div { margin: 2.5mm 0; }
 .papel .c-esp { height: 2.6mm; }
@@ -2554,7 +2557,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.45';
+const VERSAO = '3.46';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -6035,6 +6038,10 @@ const formasPapel = L => !L || !L.length ? '' : L.length === 1 ? nomeForma(L[0].
 //    total só quando há mais de um item, o nome e o CPF na mesma linha da assinatura.
 // Cada linha da venda chega com o tipo dela (t): 'tempo' (recreação), 'pacote', 'aluguel' (sai da loja e volta), 'produto', 'voucher' ou 'outro'.
 const dataCurta = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${hora(d)}`;   // na faixa da via: 12/11/2026 16:05
+/* 3.46 (o dono, com a foto do cupom: "no comprovante é importante aumentar a fonte do horário. Tipo, deixa ele mais destacado"): no cupom, a
+   hora vai maior e mais forte: na faixa da via, ao lado da data, e nas linhas de entrada, saída e devolução */
+const hPapel = d => `<b class="c-h">${hora(d)}</b>`;
+const dataPapel = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${hPapel(d)}`;
 // 1.10: n é como o item aparece na tabela do comprovante e q a quantidade. O que é vendido por tempo (a recreação, o fusquinha) conta
 // como um item, com o tempo no nome; o produto e o que é vendido por unidade levam a quantidade; o pacote vai pelo nome dele, e as
 // horas que ele dá (min) e o produto que vem junto (com) descem para a linha de baixo, como o tempo do carrinho.
@@ -6051,7 +6058,7 @@ function htmlPapel0(spec, via = 'loja') {
   const div = '<p class="c-div"></p>', anos = x => loja && idadeTxt(x) ? ` (${idadeTxt(x)})` : '';
   const ctP = PAPEL_CT != null ? PAPEL_CT : (S.balcao && c.id === S.balcao.id) || modoCT(), natP = temaPapel() === 'natal';   /* 3.42: o Especial de Natal */   /* 2.00: o cupom da Casa Tom sai com a logo e o nome dela */
   const topo = `<div class="c-topo">${natP ? `<span class="c-logo c-nat">${natImg(ctP ? 'topoTom' : 'topoPlay')}</span>` : `<span class="c-logo cor">${ctP ? LOGO_CT : LOGO}</span><span class="c-logo pb">${ctP ? LOGO_CT_PB : LOGO_PB}</span>`}<div class="c-quem"><p class="c-loja">${esc(ctP ? 'CASA TOM' : L.nome)}</p>${uniP ? `<p class="c-uni">${esc(uniP)}</p>` : ''}${L.tel ? `<p class="c-fone">${esc(L.tel)}</p>` : ''}</div></div>
-    <p class="c-via"><span>{{VIA}}</span><span>${dataCurta(agoraJa())}</span></p>`, cli = `
+    <p class="c-via"><span>{{VIA}}</span><span>${dataPapel(agoraJa())}</span></p>`, cli = `
     ${S.balcao && c.id === S.balcao.id ? '' : `<p class="c-resp">Responsável: <b>${esc(c.resp)}</b></p>`}${fones(c) ? `<p class="c-tel">Tel.: <b>${esc(fones(c))}</b></p>` : ''}${loja && docTxt(c) ? `<p class="c-doc">${esc(docTxt(c))}</p>` : ''}`, cab = topo + cli;   // 1.56: o telefone nas duas vias (para ligar para o cliente pela notinha)
   // o que foi vendido e como foi pago: uma linha por item (com o detalhe dele embaixo, se houver), o total quando há mais de uma linha, e a forma
   // 1.10: o pagamento no jeito de um comprovante: a tabela (com a quantidade, quando os itens têm), o subtotal e o desconto só quando
@@ -6069,7 +6076,7 @@ function htmlPapel0(spec, via = 'loja') {
     const I = spec.itens || [], um = new Set(I.map(y => (crianca(y.cid) || {}).resp || '')).size === 1;   /* um = todos do mesmo responsável: ele assina */
     /* 2.65 (o dono: "ele pode imprimir todos juntos, com o nome do cliente, né?"): de clientes diferentes, cada carrinho começa pelo nome do
        cliente (o responsável), em destaque, e embaixo o carrinho, a criança e o telefone; na tabela, o carrinho e o cliente */
-    const bl = I.map((y, i) => { const k = crianca(y.cid) || {}; return `${i ? '<p class="c-esp"></p>' : ''}${um ? `<p class="c-bt"><b>${esc(y.item)}</b> · ${esc(k.nome || '')}</p>` : `<p class="c-bt c-cli"><b>${esc(k.resp || k.nome || '')}</b></p><p>${esc(y.item)} · ${esc(k.nome || '')}</p>${fones(k) ? `<p>Tel.: ${esc(fones(k))}</p>` : ''}`}<p>Saiu ${y.outroDia ? dataHora(y.saiu) : hora(y.saiu)}${spec.voltou ? ' · voltou ' + hora(spec.voltou) : ''}${y.fixo ? ' · preço do dia' : y.ficou ? ' · ficou ' + dur(y.ficou) : ''}</p>`; }).join('');
+    const bl = I.map((y, i) => { const k = crianca(y.cid) || {}; return `${i ? '<p class="c-esp"></p>' : ''}${um ? `<p class="c-bt"><b>${esc(y.item)}</b> · ${esc(k.nome || '')}</p>` : `<p class="c-bt c-cli"><b>${esc(k.resp || k.nome || '')}</b></p><p>${esc(y.item)} · ${esc(k.nome || '')}</p>${fones(k) ? `<p>Tel.: ${esc(fones(k))}</p>` : ''}`}<p>Saiu ${y.outroDia ? dataHora(y.saiu) : hPapel(y.saiu)}${spec.voltou ? ' · voltou ' + hPapel(spec.voltou) : ''}${y.fixo ? ' · preço do dia' : y.ficou ? ' · ficou ' + dur(y.ficou) : ''}</p>`; }).join('');
     const itens = I.filter(y => y.v > 0).map(y => { const k = crianca(y.cid) || {}; return { n: `${y.item} · ${um ? k.nome || '' : k.resp || k.nome || ''}`, v: y.v }; });
     return `<div class="papel loja">${topo.replace('{{VIA}}', spec.voltou ? 'VIA DE DEVOLUÇÃO' : 'VIA DA LOJA')}${um ? cli : ''}${div}<p class="c-tit c-bt">${spec.voltou ? 'DEVOLUÇÃO · ' : ''}${I.length} ${I.length === 1 ? 'CARRINHO' : 'CARRINHOS'}</p>${bl}${itens.length ? '<p class="c-esp"></p><p>Pago na entrada</p>' : ''}
       ${pago(itens, spec.formas)}${pe('', um)}</div>`;
@@ -6079,18 +6086,18 @@ function htmlPapel0(spec, via = 'loja') {
     const itens = xa ? [{ n: `${spec.item} · ${dur(xa.min)}`, v: xa.valor, sub: `${xa.q > 1 ? xa.q + ' carrinhos · ' : ''}${xa.n} × ${xa.per} min · ${brl2(xa.un)} cada` }]
       : [spec.pend > 0 ? { n: spec.item + (spec.comprou ? ' · ' + dur(spec.comprou) : ''), v: spec.pend } : null, spec.extra && spec.extra.valor > 0 ? { n: `Tempo a mais: ${dur(spec.extra.min)}`, v: spec.extra.valor } : null].filter(Boolean);
     return `<div class="papel ${loja ? 'loja' : 'cliente'}">${cab.replace('{{VIA}}', loja ? 'VIA DE DEVOLUÇÃO' : 'VIA DO CLIENTE')}${div}<p class="c-tit c-bt">DEVOLUÇÃO · ${esc(spec.item)}</p>
-      <p>Saiu ${spec.outroDia ? dataHora(spec.saiu) : hora(spec.saiu)} · voltou ${hora(spec.voltou)} · ${spec.fixo ? 'preço do dia' : 'ficou ' + dur(spec.ficou)}</p>${spec.comprou ? `<p>Tempo comprado: ${dur(spec.comprou)}</p>` : ''}${spec.pagoAntes ? `<p>Pago na entrada: ${esc(spec.pagoAntes)}</p>` : ''}
+      <p>Saiu ${spec.outroDia ? dataHora(spec.saiu) : hPapel(spec.saiu)} · voltou ${hPapel(spec.voltou)} · ${spec.fixo ? 'preço do dia' : 'ficou ' + dur(spec.ficou)}</p>${spec.comprou ? `<p>Tempo comprado: ${dur(spec.comprou)}</p>` : ''}${spec.pagoAntes ? `<p>Pago na entrada: ${esc(spec.pagoAntes)}</p>` : ''}
       ${pago(itens, spec.formas, { desc: spec.desc })}${pe('', true)}</div>`;
   }
   if (spec.tipo === 'saida') { // 1.07: spec.grupo = a saída em conjunto: cada criança com a visita dela, e um pagamento só
     const A = spec.alug || [], G = spec.grupo && (spec.grupo.length || A.length) ? spec.grupo : [spec], varias = G.length > 1, quem = x => varias ? crianca(x.id) || c : c, nomes = G.length + A.length > 1;   // 1.25: A = os carrinhos da conta do responsável
     const bloco = (x, i) => { const k = quem(x); return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>SAÍDA · ${esc(k.nome)}</b>${anos(k)}${loja ? ' · cadastro ' + k.id : ''}</p>
-      <p>Entrada ${hora(x.entrou)} · saída ${hora(x.saiu)} · ficou ${dur(ficouMin(x.min))}</p>
+      <p>Entrada ${hPapel(x.entrou)} · saída ${hPapel(x.saiu)} · ficou ${dur(ficouMin(x.min))}</p>
       <p>${x.plano === 'festa' ? 'Festa · sem desconto de horas' : (x.plano === 'pacote' && !x.n && !x.av && x.deb > 0 ? 'Tempo descontado: ' : 'Tempo contado: ') + dur(x.deb)}</p>`; };   // 1.30: sem o saldo de horas do cliente, só o tempo descontado
     const pcdIt = (k, i) => { const d = pcdDesc(); return k && k.pcd && d > 0 && d < 100 && i.v > 0.004 ? { ...i, cheio: centavos(i.v * 100 / (100 - d)) } : i; };   /* 2.55: o valor cheio da recreação da criança PCD */
     const itens = G.flatMap(x => { const de = varias ? ' · ' + quem(x).nome : ''; return [...(x.pendi && x.pendi.length ? soPacoteNoCupom(x.pendi.map(i => ({ n: (i.t === 'pacote' && i.pn ? semHorasPac(i.pn) : i.n) + de, v: i.v, t: i.t || '', ...(i.ch > i.v + 0.004 ? { cheio: i.ch } : {}) }))) : [x.pend > 0 ? { n: 'O que ficou para pagar na saída' + de, v: x.pend } : null]), x.n ? pcdIt(quem(x), { n: `${x.plano === 'pacote' ? 'Além do pacote' : (st ? st.n : 'RECREAÇÃO') + ' avulsa'} · ${dur(x.n * p)}${de}`, v: centavos(x.valor - (x.pend || 0) - (x.av ? x.av.valor : 0)) }) : null, x.av ? pcdIt(quem(x), { n: `${st ? st.n : 'RECREAÇÃO'} avulsa · ${dur(x.av.min)}${de}`, v: x.av.valor }) : null]; }).filter(Boolean);   // 1.10: o desconto sai na linha dele, embaixo do subtotal
     const deA = y => nomes && crianca(y.id) ? ' · ' + crianca(y.id).nome : '';
-    const blocoA = (y, i) => `${i || G.length ? '<p class="c-esp"></p>' : ''}<p class="c-bt c-bd"><b>DEVOLUÇÃO · ${esc(y.item)}</b>${esc(deA(y))}</p><p>Saiu ${y.outroDia ? dataHora(y.saiu) : hora(y.saiu)} · voltou ${hora(y.voltou)} · ${y.fixo ? 'preço do dia' : 'ficou ' + dur(y.ficou)}</p>${y.comprou ? `<p>Tempo comprado: ${dur(y.comprou)}</p>` : ''}`;
+    const blocoA = (y, i) => `${i || G.length ? '<p class="c-esp"></p>' : ''}<p class="c-bt c-bd"><b>DEVOLUÇÃO · ${esc(y.item)}</b>${esc(deA(y))}</p><p>Saiu ${y.outroDia ? dataHora(y.saiu) : hPapel(y.saiu)} · voltou ${hPapel(y.voltou)} · ${y.fixo ? 'preço do dia' : 'ficou ' + dur(y.ficou)}</p>${y.comprou ? `<p>Tempo comprado: ${dur(y.comprou)}</p>` : ''}`;
     const itensA = A.flatMap(y => { const xa = y.extra && y.extra.aberto && y.extra.valor > 0 ? y.extra : null, de = deA(y);
       return xa ? [{ n: `${y.item} · ${dur(xa.min)}${de}`, v: xa.valor, sub: `${xa.q > 1 ? xa.q + ' carrinhos · ' : ''}${xa.n} × ${xa.per} min · ${brl2(xa.un)} cada` }]
         : [y.pend > 0 ? { n: y.item + (y.comprou ? ' · ' + dur(y.comprou) : '') + de, v: y.pend } : null, y.extra && y.extra.valor > 0 ? { n: `Tempo a mais: ${dur(y.extra.min)}${de}`, v: y.extra.valor } : null].filter(Boolean); });
@@ -6109,7 +6116,7 @@ function htmlPapel0(spec, via = 'loja') {
   // ja = o tempo que a criança já tinha ao entrar e não é de pacote (o voucher, um resto de tempo comprado): aparece ao lado da entrada
   const bloco = (x, i) => { const pac = planoDe(x) === 'pacote', ja = x.entrou && !pac ? Math.max(0, saldoMin(x) - (x.atraso ? x.atraso.n : 0) * p) : 0;
     return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>${esc(x.nome)}</b>${anos(x)}</p>${loja && x.entrou ? `<p>Cadastro ${x.id}${x.sapateira ? ' · Sapateira ' + x.sapateira : ''}</p>` : ''}
-    ${x.entrou ? `<p>Entrada ${hora(x.entrou)} · ${pac ? 'pacote de horas' : (st ? esc(st.n) + ' avulsa' : 'acerto na saída') + (x.pcd ? ' · ' + rotPcd() : '')}</p>` : ''}
+    ${x.entrou ? `<p>Entrada ${hPapel(x.entrou)} · ${pac ? 'pacote de horas' : (st ? esc(st.n) + ' avulsa' : 'acerto na saída') + (x.pcd ? ' · ' + rotPcd() : '')}</p>` : ''}
     ${st && x.entrou ? (pac ? `<p>Acabando as horas${x.pcd ? ' · ' + rotPcd() : ''}: ${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min</p>`
       : `<p>${ja > 0 ? dur(ja) + (temVoucher(x) ? ' do voucher' : ' já comprado') + ' · depois, ' : ''}${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min, na saída</p>`) : ''}`; };
   // embaixo de cada item, o que interessa dele: o que sai da loja e volta leva a hora em que saiu e até quando devolver; o pacote, as
@@ -6121,8 +6128,8 @@ function htmlPapel0(spec, via = 'loja') {
     if ((i.t === 'tempo' || i.t === 'pacote' || i.t === 'voucher') && !quem.length && !disse) { disse = true; sub.push(`Para ${c.nome}`); }   /* 2.07: sem as horas guardadas do cliente (o dono: "tira de todos os comprovantes ... a quantidade de horas do pacote que o cliente tem") */
     return sub.length ? { ...i, sub } : i; });
   const naDev = (sv, q = 1) => sv ? ` · ${brl2(sv.v)} a cada ${sv.min || 30} min${q > 1 ? ', cada um' : ''}, na devolução` : '';   // 1.20: o que acerta na devolução diz o preço de cada período
-  const soFora = !festa && !vendeu && !quem.length ? fora.map(a => `<p class="c-bt"><b>${esc(alugNome(a))}</b></p><p>Saída ${alugHoje(a) ? hora(a.ini) : dataHora(a.ini)}${a.min > 0 && alugHoje(a) ? ' · devolver até ' + ate(a.ini, a.min) : ''}${alugAberto(a) ? naDev(servicoDe(a.s), a.q) : ''}</p>`).join('') : '';
-  const blocoAberto = emAberto.map(i => { const a = (S.alugueis || []).find(a => a.crianca === c.id && a.s === i.s), ini = a && a.ini ? a.ini : new Date(); return `<p class="c-bt"><b>${i.q > 1 ? i.q + ' × ' : ''}${esc(i.n)}</b></p><p>Saída ${hora(ini)}${i.dev ? ' · ' + brl2(i.dev) + ' a receber na devolução' : naDev(servicoDe(i.s), i.q)}</p>`; }).join('');   /* 1.47: i.dev */
+  const soFora = !festa && !vendeu && !quem.length ? fora.map(a => `<p class="c-bt"><b>${esc(alugNome(a))}</b></p><p>Saída ${alugHoje(a) ? hPapel(a.ini) : dataHora(a.ini)}${a.min > 0 && alugHoje(a) ? ' · devolver até <b class="c-h">' + ate(a.ini, a.min) + '</b>' : ''}${alugAberto(a) ? naDev(servicoDe(a.s), a.q) : ''}</p>`).join('') : '';
+  const blocoAberto = emAberto.map(i => { const a = (S.alugueis || []).find(a => a.crianca === c.id && a.s === i.s), ini = a && a.ini ? a.ini : new Date(); return `<p class="c-bt"><b>${i.q > 1 ? i.q + ' × ' : ''}${esc(i.n)}</b></p><p>Saída ${hPapel(ini)}${i.dev ? ' · ' + brl2(i.dev) + ' a receber na devolução' : naDev(servicoDe(i.s), i.q)}</p>`; }).join('');   /* 1.47: i.dev */
   const entrou = quem.some(x => x.entrou), sai = itens.some(i => i.t === 'aluguel') || !!soFora || !!blocoAberto, pagou = (spec.formas || []).length > 0;
   return `<div class="papel ${loja ? 'loja' : 'cliente'}">${cab.replace('{{VIA}}', entrou ? (loja ? 'VIA DE ENTRADA' : 'VIA DO CLIENTE') : festa ? 'VIA DA FESTA' : sai ? (loja ? 'VIA DE SAÍDA DO CARRINHO' : 'VIA DO CLIENTE') : 'VIA DE PAGAMENTO')}${quem.length ? div + quem.map(bloco).join('') : ''}${soFora ? div + soFora : ''}${blocoAberto ? div + blocoAberto : ''}${pago(soPacoteNoCupom(itens), spec.formas, { desc: spec.desc, titulo: pagou && !entrou && !sai ? 'COMPROVANTE DE PAGAMENTO' : '' })}${pe(entrou ? L.aviso + (L.aviso && tol ? ' ' : '') + (tol ? `TOLERÂNCIA DE ${tol} MINUTOS.` : '') : '', entrou || sai || festa)}</div>`;
 }
@@ -6232,9 +6239,24 @@ const htmlModeloPapel = pode => `<div class="campo" id="tk-mod-campo"><label>Mod
 const papelTesteCT = () => { PAPEL_CT = true; try { return papelTeste(); } finally { PAPEL_CT = null; } };
 const htmlTamPapel = pode => `<div class="campo" id="tk-tam-campo"><label>Tamanho do cupom</label><div class="seg" id="tk-tam">${TAMS_PAPEL.map(([v, n]) => `<button type="button" data-act="papel-tam" data-v="${v}" aria-pressed="${v === tamPapel()}"${pode ? '' : ' disabled'}>${n}</button>`).join('')}</div>
     <span class="explica" id="tk-tam-txt">${TXT_TAM[tamPapel()]}</span>${pode ? '' : '<span class="explica">Só o gestor muda o tamanho.</span>'}<div class="tk-amostra" id="tk-amostra"></div><p class="explica" id="tk-tam-cm"></p></div>
-  <details class="outro" id="tk-chrome"><summary>A data, o endereço do site e o papel em branco no cupom</summary><p class="explica" style="margin-top:8px">A data e "Play Space Horas" em cima, o endereço do site e o "1/1" embaixo, e as margens (que encolhem o cupom e deixam papel em branco) vêm da <b>configuração de impressão do Chrome</b>, e a impressão direta repete a última usada. Para acertar uma vez, neste computador:<br>
-    1. Feche a janela do Play Space.<br>2. Abra o <b>Ajuste da impressão</b> (o botão aqui embaixo): o Play Space abre sem a impressão direta, nesta folha.<br>3. Toque em <b>Imprimir um cupom de teste</b>. Na janela do Chrome, em <b>Mais configurações</b>: <b>Margens: Nenhuma</b>, <b>Escala: Padrão</b>, e desmarque <b>Cabeçalhos e rodapés</b>. Imprima.<br>4. Feche e abra de novo pelo ícone <b>Play Space</b>. Daí em diante o cupom sai sem a data, sem o site e sem o papel em branco.</p>
-    <div class="acoes"><button type="button" class="bt tap" data-act="papel-ajuste-win">${ic(IC.baixa)} Baixar o ajuste da impressão (Windows)</button><button type="button" class="bt tap" data-act="papel-ajuste-mac">${ic(IC.copia, 16, 2.4)} Copiar o comando (Mac)</button></div></details>`;
+  <details class="outro" id="tk-chrome"><summary>Tirar a data, o site e a margem branca do cupom</summary><p class="explica" style="margin-top:8px">A data e "Play Space Horas" em cima, o endereço do site e o "1/1" embaixo, e a margem branca (que encolhe o cupom) vêm do <b>Chrome</b>, não do Play Space. Faça uma vez em cada computador que imprime o cupom:</p>
+    <p class="explica"><b>1. A data e o site (Windows).</b> Toque em <b>Tirar a data e o site</b>, abra o arquivo baixado e responda <b>Sim</b> nas perguntas do Windows (se pedir, a senha de administrador do computador). Feche e abra o Play Space pelo ícone. Daí em diante, o Chrome e o Edge deste computador não imprimem mais a data nem o site. O Chrome passa a mostrar "Gerenciado pela sua organização": é este ajuste.</p>
+    <div class="acoes"><button type="button" class="bt tap" data-act="papel-sem-cabec">${ic(IC.baixa)} Tirar a data e o site (Windows)</button></div>
+    <p class="explica"><b>2. A margem branca.</b> Feche a janela do Play Space e abra o <b>Ajuste da impressão</b> (o botão aqui embaixo): o Play Space abre sem a impressão direta, nesta folha. Toque em <b>Imprimir um cupom de teste</b>. Na janela do Chrome, em <b>Mais configurações</b>: <b>Margens: Nenhuma</b> e <b>Escala: Padrão</b> (no Mac, desmarque também <b>Cabeçalhos e rodapés</b>). Imprima. Feche e abra de novo pelo ícone <b>Play Space</b>: o Chrome guarda essa escolha e o cupom sai do tamanho do papel.</p>
+    <div class="acoes"><button type="button" class="bt tap" data-act="papel-ajuste-win">${ic(IC.baixa)} Baixar o ajuste da impressão (Windows)</button><button type="button" class="bt tap" data-act="papel-ajuste-mac">${ic(IC.copia, 16, 2.4)} Copiar o comando (Mac)</button></div>
+    <p class="explica">Para a data e o site voltarem: <button type="button" class="link" data-act="papel-com-cabec">baixar o arquivo que desfaz o passo 1</button>.</p></details>`;
+/* 3.46 (o dono, com a foto do cupom: "você tá vendo essa margem branca? Eu quero tirar ela ... Se você já quiser subir a configuração
+   também para o sistema"): nenhum site desliga sozinho os cabeçalhos e rodapés do Chrome (a data, o título, o endereço e o "1/1"); quem
+   desliga de vez é a regra PrintHeaderFooter do Chrome e do Edge, no Registro do Windows. O sistema entrega o arquivo pronto (.reg): dois
+   cliques, Sim, e vale para o computador todo, com ou sem a impressão direta. O outro arquivo desfaz (apaga a regra) */
+const ARQ_SEM_CABEC = 'Play Space - tirar data e site do cupom.reg', ARQ_COM_CABEC = 'Play Space - voltar data e site do cupom.reg';
+const textoRegCabec = tira => ['Windows Registry Editor Version 5.00', '', `; Play Space: ${tira ? 'tira do cupom' : 'volta ao cupom'} a data, o titulo, o endereco do site e o 1/1 que o Chrome e o Edge imprimem (cabecalhos e rodapes).`, '; Vale para o computador todo. Depois, feche e abra o Play Space.', '',
+  '[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome]', `"PrintHeaderFooter"=${tira ? 'dword:00000000' : '-'}`, '', '[HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge]', `"PrintHeaderFooter"=${tira ? 'dword:00000000' : '-'}`, '', ''].join('\r\n');
+function baixarRegCabec(tira) { const t = '\uFEFF' + textoRegCabec(tira), u = new Uint8Array(t.length * 2);
+  for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); u[2 * i] = c & 255; u[2 * i + 1] = c >> 8; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' })); a.download = tira ? ARQ_SEM_CABEC : ARQ_COM_CABEC;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast(tira ? 'Baixado. Abra o arquivo, responda Sim e depois feche e abra o Play Space.' : 'Baixado. Abra o arquivo e responda Sim: a data e o site voltam.'); }
 /* o "Ajuste da impressão": o Play Space no mesmo perfil do ícone, mas sem a impressão direta, aberto em Ajustes → Cupom impresso */
 const ATALHO_AJUSTE = 'Ajuste da impressao do Play Space.bat';
 const textoAjusteImp = () => ['@echo off', 'rem Play Space: abre o sistema SEM a impressao direta, para acertar uma vez a impressao do Chrome (margens, cabecalhos e rodapes).', 'rem Feche antes a janela do Play Space. Depois do cupom de teste, feche e abra de novo pelo icone Play Space.',
@@ -12339,7 +12361,7 @@ const ACOES = {
   'cpf-escolher': el => { const i = $('#f-cpf'); if (!i) return; i.value = cpfFmt(el.dataset.cpf); i.dispatchEvent(new Event('input', { bubbles: true })); const n = $('#f-nome'); if (n && !n.value) n.focus(); },   /* escolheu o cliente pelo começo do CPF: o cadastro traz o resto */
   'papel-imprimir': () => { if (!PAPEL) return; imprimirPapel(PAPEL.vias); fecharFolha(); },
   'papel-reimprimir': el => folhaReimprimir(+el.dataset.id), 'papel-guardado': el => abrirPapelGuardado(+el.dataset.id), 'papel-imprimir-cliente': () => { if (!PAPEL || !PAPEL.vias[1]) return; imprimirPapel([PAPEL.vias[1]]); fecharFolha(); },   /* 1.14: reimprimir o cupom */
-  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(!!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'papel-atalho': () => baixarAtalhoImp(), 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */
+  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(!!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'papel-atalho': () => baixarAtalhoImp(), 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
   'papel-ajuste-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac(), 'Comando do Mac', el); },
   'papel-modelo': el => { const v = el.dataset.v; if (!MODELOS_PAPEL.some(x => x[0] === v) || v === temaPapel()) return; if (MODO === 'servidor' && !gestor()) { toast('Só o gestor muda o modelo do cupom'); return; }   /* 3.42 */
     const antes = S.cfg.cupomTema, nome = MODELOS_PAPEL.find(x => x[0] === v)[1], marca = () => { $$('#tk-mod [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === temaPapel()))); const t = $('#tk-mod-txt'); if (t) t.textContent = TXT_MODELO[temaPapel()]; amostraTam(); };

@@ -1301,6 +1301,26 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora em destaque e o jeito de tirar a data, o site e a margem branca (3.46)
+
+Pedidos do dono (29/11), com a foto do cupom da Casa Tom impresso: "você tá vendo essa margem branca? Eu quero tirar ela ... Como é que eu faço para tirar esse site ... Se você já quiser subir a configuração também para o sistema" e "no comprovante é importante aumentar a fonte do horário. Tipo, deixa ele mais destacado."
+
+**A hora em destaque.** Em todo cupom (entrada, as 2 vias, saída, devolução, carrinhos), a hora vai maior e em negrito forte:
+- na faixa da via, ao lado da data: **28/11/2026 14:00** (a hora com 17 px, a data continua com 11,5 px);
+- nas linhas: "Entrada **14:00**", "Entrada **12:30** · saída **14:00**", "Saiu **13:20** · voltou **14:00**", "Saída **13:00** · devolver até **13:30**" (a hora 1,35 vez maior que o texto).
+No Compacto e no Econômico, a hora da faixa com 14 px. Tudo cabe nos 72 mm do papel.
+
+**A data, o site e a margem branca.** Vêm do Chrome, não do Play Space: nenhum site consegue desligar sozinho os cabeçalhos e rodapés do Chrome. Em **Ajustes → Cupom impresso → "Tirar a data, o site e a margem branca do cupom"**, uma vez em cada computador que imprime:
+
+1. **A data e o site (Windows):** o botão **Tirar a data e o site** baixa o arquivo `Play Space - tirar data e site do cupom.reg`. Abrir o arquivo e responder **Sim** (o Windows pode pedir a senha de administrador). Ele liga a regra `PrintHeaderFooter` desligada do Chrome e do Edge (no Registro, em `HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome` e `...\Microsoft\Edge`). Depois, fechar e abrir o Play Space pelo ícone: o Chrome e o Edge desse computador não imprimem mais a data, o título, o site nem o "1/1", com ou sem a impressão direta. O Chrome passa a mostrar "Gerenciado pela sua organização": é por causa dessa regra.
+2. **A margem branca:** fechar o Play Space e abrir o **Ajuste da impressão** (o arquivo que abre o Play Space sem a impressão direta). Imprimir um cupom de teste e, em **Mais configurações**: **Margens: Nenhuma** e **Escala: Padrão** (no Mac, desmarcar também **Cabeçalhos e rodapés**). O Chrome guarda essa escolha para a impressão direta.
+
+Para a data e o site voltarem: o link **baixar o arquivo que desfaz o passo 1** (`Play Space - voltar data e site do cupom.reg`, que apaga a regra).
+
+Se ainda sobrar papel em branco no fim do cupom depois dos 2 passos, é a configuração da impressora no Windows (Impressoras → a impressora do cupom → Preferências de impressão: o tamanho do papel e a densidade).
+
+**Conferido:** t449 (a hora em destaque nos 5 cupons, o tamanho no Normal, Compacto e Econômico, nada passa dos 72 mm, a faixa numa linha só, o cupom de teste impresso, os 2 arquivos .reg no formato do Editor do Registro), t448 (o cupom de Natal) e t445.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os desenhos do cupom de Natal mais escuros (3.45)
 
 Pedido do dono (29/11), com a foto do cupom de Natal impresso na Bematech: "tem como deixar o ursinho e o play space ali mais escuro, fazer com que ... fique mais detalhado nessa impressora de cupom?"
