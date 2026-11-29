@@ -1309,10 +1309,7 @@ Pedido do dono (29/11): "eu preciso trocar de GitHub".
 
 **Como ficou.** O Play Space tem agora um repositório só dele, **público**: **https://github.com/playsp223/playspace** (conta playsp223). Nele vão só as partes do Play Space: a pasta `playspace/` (o que vai para o servidor), `src/playspace.html` (a tela), `tools/build_playspace.py`, o site "Play Space no Palco" (`palco/` e `tools/build_palco.py`) e este documento. Nada do Simplificando, nenhuma senha, nenhum dado de cliente. Da 3.44 em diante, o botão de atualizar (e a atualização sozinha dos outros computadores) busca as versões no ramo `main` de **playsp223/playspace**.
 
-**A primeira vez (só uma).** O servidor que está na 3.41 ainda procura no repositório antigo. Para ele chegar na 3.44, um dos dois:
-
-- **A:** deixar o repositório antigo público por uns minutos e tocar no número da versão → "Atualizar agora" (a 3.44 também está no ramo de trabalho do antigo). Depois, pode voltar a ser privado.
-- **B:** no painel da hospedagem (Gerenciador de Arquivos), abrir `atualizar.php` da pasta do Play Space e trocar a linha `const REPO = 'simplificandoeduca/simplificando-site';` por `const REPO = 'playsp223/playspace';` e a linha `const RAMOS = ['main', 'claude/determined-tesla-vn2e2k'];` por `const RAMOS = ['main'];`. Salvar e tocar no número da versão → "Atualizar agora".
+**A primeira vez (só uma).** O servidor que está na 3.41 ainda procura no repositório antigo, que ficou privado (e a 3.44 não está lá: o acesso a ele foi perdido na troca). Então, no painel da hospedagem (cPanel → Gerenciador de Arquivos), abrir `atualizar.php` da pasta do Play Space e trocar a linha `const REPO = 'simplificandoeduca/simplificando-site';` por `const REPO = 'playsp223/playspace';` e a linha `const RAMOS = ['main', 'claude/determined-tesla-vn2e2k'];` por `const RAMOS = ['main'];`. Salvar e tocar no número da versão → "Atualizar agora".
 
 Daí em diante, tudo atualiza pelo GitHub novo.
 
