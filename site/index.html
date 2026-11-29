@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--CONTEUDO-->
+<title>Play Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Conheça o espaço da Play Space: toque em cada canto e veja do que as crianças brincam.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+/* Layout: a foto do espaço ocupa a tela inteira e é o próprio menu. Engrenagens marcam
+   cada canto; o toque abre um painel escuro com letras douradas, como o letreiro da loja. */
+:root {
+  color-scheme: dark;
+  --carvao: #1b1716;
+  --carvao-2: #2a2321;
+  --vermelho: #c8202a;
+  --mostarda: #e6aa2f;
+  --creme: #f7ecd6;
+  --creme-fraco: #cbbfa8;
+  --linha: #4a3f3a;
+  --titulo: "Josefin Sans", "Century Gothic", "Trebuchet MS", sans-serif;
+  --texto: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --lado-e: max(16px, env(safe-area-inset-left, 0px));
+  --lado-d: max(16px, env(safe-area-inset-right, 0px));
+}
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--carvao);
+  color: var(--creme);
+  font: 400 16px/1.5 var(--texto);
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--creme); outline-offset: 3px; }
+
+.app { position: relative; height: 100%; overflow: hidden; }
+
+/* ---------- cena ---------- */
+.cena {
+  position: absolute; inset: 0;
+  container-type: size;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  cursor: grab;
+}
+.cena::-webkit-scrollbar { display: none; }
+.cena.arrastando { cursor: grabbing; }
+.palco {
+  position: absolute; left: 0; top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  transform: translateY(-50%);
+}
+.palco > img {
+  display: block; width: 100%; height: 100%; max-width: none;
+  object-fit: cover;
+  user-select: none; -webkit-user-drag: none;
+}
+
+/* ---------- pontos ---------- */
+.ponto {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 6px;
+  padding: 6px; border: 0; background: none; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ponto .eng {
+  position: relative; width: 52px; height: 52px;
+  display: grid; place-items: center;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / .55));
+}
+.ponto .eng svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gira 14s linear infinite; }
+.ponto .eng svg path { fill: var(--mostarda); stroke: var(--carvao); stroke-width: 3; stroke-linejoin: round; }
+.ponto .eng::after {
+  content: "+"; position: relative;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--carvao); color: var(--creme);
+  font: 700 20px/1 var(--titulo); padding-top: 2px; box-sizing: border-box;
+}
+.ponto .nome {
+  padding: 5px 11px 3px; border-radius: 999px;
+  background: var(--carvao); color: var(--creme);
+  font: 600 13px/1.3 var(--titulo); letter-spacing: .08em; text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .45);
+}
+.ponto:hover .eng svg path, .ponto:focus-visible .eng svg path { fill: var(--creme); }
+.ponto:hover .nome, .ponto:focus-visible .nome { background: var(--vermelho); }
+@keyframes gira { to { transform: rotate(360deg); } }
+
+/* ---------- topo ---------- */
+.topo {
+  position: absolute; inset: 0 0 auto; z-index: 2;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px;
+  padding-block: 18px 56px;
+  padding-left: var(--lado-e); padding-right: var(--lado-d);
+  background: linear-gradient(rgb(20 14 12 / .88), rgb(20 14 12 / .55) 55%, rgb(20 14 12 / 0));
+  pointer-events: none;
+}
+.marca { display: grid; gap: 2px; color: var(--mostarda); }
+.marca .nome-marca {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 0; font: 700 clamp(26px, 3.4vw, 40px)/1 var(--titulo); letter-spacing: .14em;
+}
+.marca .nome-marca svg { width: .7em; height: .7em; margin-top: -.12em; flex: none; }
+.marca .desde { font: 600 12px/1 var(--titulo); letter-spacing: .34em; padding-left: 2px; }
+.chamada {
+  margin: 0; max-width: 30ch;
+  font: 600 clamp(15px, 1.5vw, 19px)/1.35 var(--texto);
+  text-wrap: balance; text-shadow: 0 1px 6px rgb(0 0 0 / .7);
+}
+
+/* ---------- barra de cantos ---------- */
+.barra {
+  position: absolute; inset: auto 0 0; z-index: 2;
+  padding-block: 44px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(rgb(20 14 12 / 0), rgb(20 14 12 / .7) 45%, rgb(20 14 12 / .92));
+  pointer-events: none;
+}
+.dica {
+  margin: 0 0 10px; text-align: center;
+  font: 600 13px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase; color: var(--creme);
+  text-shadow: 0 1px 6px rgb(0 0 0 / .8);
+  transition: opacity .4s;
+}
+.dica.some { opacity: 0; }
+.cantos {
+  display: flex; gap: 8px; margin: 0; list-style: none;
+  padding-block: 4px;
+  padding-left: var(--lado-e); padding-right: var(--lado-d);
+  overflow-x: auto; scrollbar-width: none; pointer-events: auto;
+}
+.cantos::-webkit-scrollbar { display: none; }
+.cantos li { flex: none; }
+.cantos li:first-child { margin-left: auto; }
+.cantos li:last-child { margin-right: auto; }
+.cantos button {
+  min-height: 44px; padding: 4px 16px 2px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--mostarda); background: rgb(27 23 22 / .82); color: var(--creme);
+  font: 600 14px/1.2 var(--titulo); letter-spacing: .06em; white-space: nowrap;
+}
+.cantos button:hover { background: var(--mostarda); color: var(--carvao); }
+
+/* ---------- painel ---------- */
+.painel {
+  width: min(720px, calc(100% - 32px)); max-width: none; max-height: min(86%, 760px);
+  margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
+  background: var(--carvao); color: var(--creme);
+  box-shadow: 0 30px 80px rgb(0 0 0 / .6);
+}
+.painel[open] { display: flex; flex-direction: column; animation: sobe .32s cubic-bezier(.2, .8, .2, 1); }
+.painel::backdrop {
+  background: rgb(20 14 12 / .5);
+  -webkit-backdrop-filter: blur(14px) saturate(.85); backdrop-filter: blur(14px) saturate(.85);
+  animation: escurece .3s ease-out;
+}
+@keyframes sobe { from { opacity: 0; transform: translateY(24px); } }
+@keyframes escurece { from { opacity: 0; } }
+.painel .foto {
+  flex: none; aspect-ratio: 16 / 7; max-height: 36vh; width: 100%;
+  background-color: var(--carvao-2); background-repeat: no-repeat;
+}
+.painel .faixa {
+  flex: none; height: 10px;
+  background: repeating-linear-gradient(90deg, var(--mostarda) 0 12px, var(--carvao) 12px 24px);
+  border-block: 3px solid var(--vermelho);
+}
+.painel .corpo { overflow-y: auto; padding: 22px 26px 8px; display: grid; gap: 14px; }
+.painel .olho { margin: 0; font: 600 12px/1 var(--titulo); letter-spacing: .3em; text-transform: uppercase; color: var(--creme-fraco); }
+.painel h2 { margin: 0; font: 700 clamp(26px, 5vw, 36px)/1.05 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--mostarda); text-wrap: balance; }
+.painel .resumo { margin: 0; max-width: 58ch; font-size: 17px; }
+.brincadeiras { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
+.brincadeiras li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--linha); min-width: 0; }
+.brincadeiras svg { width: 22px; height: 22px; margin-top: 1px; }
+.brincadeiras svg path { fill: var(--vermelho); }
+.brincadeiras strong { display: block; font: 700 16px/1.3 var(--texto); }
+.brincadeiras span { color: var(--creme-fraco); font-size: 14.5px; line-height: 1.4; }
+.painel .rodape {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 26px calc(18px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linha);
+}
+.painel .rodape button, .painel .rodape a {
+  min-height: 44px; padding: 4px 16px 2px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--linha); background: none; color: var(--creme);
+  font: 600 14px/1.2 var(--titulo); letter-spacing: .06em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.painel .rodape button:hover { border-color: var(--mostarda); color: var(--mostarda); }
+.painel .rodape a { background: var(--vermelho); border-color: var(--vermelho); }
+.painel .fechar {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; cursor: pointer; background: rgb(27 23 22 / .85); color: var(--creme);
+  font: 400 26px/1 var(--texto); display: grid; place-items: center;
+}
+.painel .fechar:hover { background: var(--vermelho); }
+
+@media (max-width: 640px) {
+  .topo { padding-block: 14px 44px; }
+  .chamada { max-width: none; }
+  .ponto .eng { width: 46px; height: 46px; }
+  .painel { width: 100%; max-height: 88%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+  .painel .corpo { padding: 18px var(--lado-d) 6px var(--lado-e); }
+  .painel .rodape { padding-left: var(--lado-e); padding-right: var(--lado-d); }
+  .painel .rodape .lado { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ponto .eng svg, .painel[open], .painel::backdrop { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="cena" id="cena">
+    <div class="palco" id="palco">
+      <img src="img/fundo-3200.jpg" srcset="img/fundo-1920.jpg 1920w, img/fundo-3200.jpg 3200w" sizes="max(100vw, 178vh)"
+           alt="Vista geral do salão da Play Space: penteadeira, hospital, mercadinho, cozinha, tobogã vermelho, piscina de bolinhas e teatro de fantoches." draggable="false">
+    </div>
+  </div>
+
+  <header class="topo">
+    <div class="marca">
+      <h1 class="nome-marca">PLAY SPACE
+        <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 17h20M3 14 1.5 4l6 5L12 1.5 16.500 9l6-5L21 14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      </h1>
+      <span class="desde">DESDE 1998</span>
+    </div>
+    <p class="chamada">Toque em uma engrenagem e veja do que seu filho vai brincar em cada canto.</p>
+  </header>
+
+  <nav class="barra" aria-label="Cantos do espaço">
+    <p class="dica" id="dica" hidden>Arraste para os lados e passeie pelo espaço</p>
+    <ul class="cantos" id="cantos"></ul>
+  </nav>
+
+  <dialog class="painel" id="painel" aria-labelledby="painel-titulo">
+    <button class="fechar" id="painel-fechar" type="button" aria-label="Fechar">&times;</button>
+    <div class="foto" id="painel-foto" role="img"></div>
+    <div class="faixa" aria-hidden="true"></div>
+    <div class="corpo">
+      <p class="olho" id="painel-olho"></p>
+      <h2 id="painel-titulo"></h2>
+      <p class="resumo" id="painel-resumo"></p>
+      <ul class="brincadeiras" id="painel-lista"></ul>
+    </div>
+    <div class="rodape">
+      <button type="button" id="painel-anterior"></button>
+      <a id="painel-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
+      <button type="button" id="painel-proximo"></button>
+    </div>
+  </dialog>
+
+</div>
+
+<script>
+/* ===== Conteúdo: edite aqui =====
+   x, y  = posição do ponto na foto, em % (0 a 100).
+   zoom  = quanto a foto aproxima no topo do painel. */
+const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
+const FOTO = "img/fundo-3200.jpg";
+const CANTOS = [
+  { id: "penteadeira", nome: "Penteadeira", x: 10, y: 66, zoom: 4,
+    resumo: "O cantinho do salão de beleza, com espelho e cadeira de cabeleireiro.",
+    brincadeiras: [
+      ["Maquiagem", "Sombra, blush e batom de brincadeira."],
+      ["Colorir o cabelo", "Mechas coloridas que saem no banho."],
+      ["Penteados", "Tranças, presilhas e laços na frente do espelho."],
+    ] },
+  { id: "hospital", nome: "Hospital", x: 25.5, y: 50, zoom: 3,
+    resumo: "Um consultório de faz de conta para cuidar de quem precisa.",
+    brincadeiras: [
+      ["Ser médico por um dia", "Maletinha, estetoscópio e plantão montado."],
+      ["Cuidar dos bonecos", "Exame, curativo e remédio de mentirinha."],
+      ["Atender os amigos", "Um vira paciente, o outro vira doutor."],
+    ] },
+  { id: "mercadinho", nome: "Mercadinho", x: 41, y: 63, zoom: 4.5,
+    resumo: "Uma vendinha com caixa registradora, balança e prateleiras.",
+    brincadeiras: [
+      ["Fazer compras", "Escolher os produtos e encher a cesta."],
+      ["Passar no caixa", "Registrar, cobrar e dar o troco."],
+      ["Pesar na balança", "Frutas e legumes de brinquedo."],
+    ] },
+  { id: "cozinha", nome: "Cozinha e confeitaria", x: 30, y: 77, zoom: 3.2,
+    resumo: "Fogãozinho, forno e bolos para montar, com mesa para servir.",
+    brincadeiras: [
+      ["Cozinhar", "Panelinhas no fogão e comidinha no forno."],
+      ["Decorar bolos", "Montar os andares e enfeitar a festa."],
+      ["Servir a mesa", "Chamar os amigos para o lanche."],
+    ] },
+  { id: "princesas", nome: "Mesinha das princesas", x: 58, y: 64, zoom: 5.5,
+    resumo: "Uma mesinha baixa com castelos e bonecas, no fundo do salão.",
+    brincadeiras: [
+      ["Castelo e bonecas", "Histórias inventadas na hora."],
+      ["Chá das princesas", "Xícaras, banquinhos e convidados."],
+    ] },
+  { id: "toboga", nome: "Tobogã", x: 64.5, y: 42, zoom: 2.3,
+    resumo: "O tubo vermelho em espiral que desce do alto do brinquedão.",
+    brincadeiras: [
+      ["Descer em espiral", "Curva atrás de curva até chegar embaixo."],
+      ["Subir e descer de novo", "Quantas vezes a energia aguentar."],
+    ] },
+  { id: "bolinhas", nome: "Piscina de bolinhas", x: 75.5, y: 67, zoom: 3.6,
+    resumo: "Bolinhas pretas, brancas e cinza, com degraus macios para entrar.",
+    brincadeiras: [
+      ["Mergulhar", "Pular e sumir no meio das bolinhas."],
+      ["Chuva de bolinhas", "Jogar para cima e brincar junto."],
+    ] },
+  { id: "fantoches", nome: "Teatro de fantoches", x: 88, y: 70, zoom: 3.2,
+    resumo: "Uma casinha de madeira com cortina vermelha e palco de verdade.",
+    brincadeiras: [
+      ["Fazer o espetáculo", "Escolher os fantoches e inventar a peça."],
+      ["Ser plateia", "Sentar na frente e assistir aos amigos."],
+    ] },
+  { id: "brinquedao", nome: "Brinquedão", x: 84, y: 27, zoom: 2.4,
+    resumo: "O circuito lá no alto, com passagens, redes e janelas de engrenagem.",
+    brincadeiras: [
+      ["Circuito no alto", "Atravessar de um lado ao outro por dentro."],
+      ["Espiar pelas janelas", "Dar tchau lá de cima para quem ficou embaixo."],
+      ["Chegar ao tobogã", "O caminho termina na descida em espiral."],
+    ] },
+];
+/* ===== Fim do conteúdo ===== */
+
+const $ = (id) => document.getElementById(id);
+const cena = $("cena"), palco = $("palco"), painel = $("painel");
+
+function engrenagem(dentes, rFora, rDentro) {
+  const p = [], passo = (Math.PI * 2) / dentes;
+  for (let i = 0; i < dentes; i++) {
+    const a = i * passo;
+    [[rDentro, -0.25], [rFora, -0.14], [rFora, 0.14], [rDentro, 0.25]].forEach(([r, d]) => {
+      const t = a + d * passo * 2;
+      p.push((50 + r * Math.cos(t)).toFixed(1) + " " + (50 + r * Math.sin(t)).toFixed(1));
+    });
+  }
+  return "M" + p.join("L") + "Z";
+}
+const ENG = engrenagem(9, 47, 36);
+const svgEng = () => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${ENG}"/></svg>`;
+
+CANTOS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "ponto";
+  b.style.left = c.x + "%"; b.style.top = c.y + "%";
+  b.setAttribute("aria-label", "Ver brincadeiras: " + c.nome);
+  b.innerHTML = `<span class="eng">${svgEng()}</span><span class="nome">${c.nome}</span>`;
+  b.querySelector("svg").style.animationDelay = (-i * 1.3) + "s";
+  b.addEventListener("click", () => { if (!arrastou) abrir(i); });
+  palco.appendChild(b);
+
+  const li = document.createElement("li"), chip = document.createElement("button");
+  chip.type = "button"; chip.textContent = c.nome;
+  chip.addEventListener("click", () => { centralizar(i); abrir(i); });
+  li.appendChild(chip); $("cantos").appendChild(li);
+});
+
+function centralizar(i, suave = true) {
+  const alvo = palco.offsetWidth * CANTOS[i].x / 100 - cena.clientWidth / 2;
+  cena.scrollTo({ left: alvo, behavior: suave ? "smooth" : "auto" });
+}
+
+let atual = 0;
+const pos = (v, z) => Math.min(100, Math.max(0, ((v / 100) * z - 0.5) / (z - 1) * 100));
+function abrir(i) {
+  atual = (i + CANTOS.length) % CANTOS.length;
+  const c = CANTOS[atual];
+  const foto = $("painel-foto");
+  foto.style.backgroundImage = `url("${FOTO}")`;
+  foto.style.backgroundSize = (c.zoom * 100) + "% auto";
+  foto.style.backgroundPosition = pos(c.x, c.zoom) + "% " + pos(c.y, c.zoom * 9 / 7) + "%";
+  foto.setAttribute("aria-label", "Foto aproximada: " + c.nome);
+  $("painel-olho").textContent = "Canto " + (atual + 1) + " de " + CANTOS.length;
+  $("painel-titulo").textContent = c.nome;
+  $("painel-resumo").textContent = c.resumo;
+  $("painel-lista").innerHTML = c.brincadeiras.map(([t, d]) =>
+    `<li>${svgEng()}<div><strong>${t}</strong><span>${d}</span></div></li>`).join("");
+  const ant = CANTOS[(atual - 1 + CANTOS.length) % CANTOS.length], prox = CANTOS[(atual + 1) % CANTOS.length];
+  $("painel-anterior").innerHTML = `&larr; <span class="lado">${ant.nome}</span>`;
+  $("painel-anterior").setAttribute("aria-label", "Canto anterior: " + ant.nome);
+  $("painel-proximo").innerHTML = `<span class="lado">${prox.nome}</span> &rarr;`;
+  $("painel-proximo").setAttribute("aria-label", "Próximo canto: " + prox.nome);
+  const zap = $("painel-zap");
+  zap.hidden = !WHATSAPP;
+  if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
+    encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
+  document.querySelector(".painel .corpo").scrollTop = 0;
+  if (!painel.open) painel.showModal();
+}
+$("painel-fechar").addEventListener("click", () => painel.close());
+$("painel-anterior").addEventListener("click", () => { abrir(atual - 1); centralizar(atual); });
+$("painel-proximo").addEventListener("click", () => { abrir(atual + 1); centralizar(atual); });
+painel.addEventListener("click", (e) => { if (e.target === painel) painel.close(); });
+
+/* passeio pela foto: toque arrasta sozinho; no mouse, arrastar com o botão */
+let arrastou = false, inicioX = 0, inicioScroll = 0, apertado = false;
+cena.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  apertado = true; arrastou = false; inicioX = e.clientX; inicioScroll = cena.scrollLeft;
+});
+window.addEventListener("pointermove", (e) => {
+  if (!apertado) return;
+  const d = e.clientX - inicioX;
+  if (Math.abs(d) > 6) { arrastou = true; cena.classList.add("arrastando"); }
+  if (arrastou) cena.scrollLeft = inicioScroll - d;
+});
+window.addEventListener("pointerup", () => {
+  apertado = false; cena.classList.remove("arrastando");
+  setTimeout(() => { arrastou = false; }, 0);
+});
+
+const dica = $("dica");
+function ajustar() {
+  const sobra = palco.offsetWidth - cena.clientWidth;
+  dica.hidden = sobra < 40;
+  cena.style.cursor = sobra < 40 ? "default" : "";
+}
+function iniciar() {
+  ajustar();
+  cena.scrollLeft = (palco.offsetWidth - cena.clientWidth) / 2;
+  ["pointerdown", "touchstart", "wheel"].forEach((ev) =>
+    cena.addEventListener(ev, () => dica.classList.add("some"), { once: true, passive: true }));
+}
+window.addEventListener("resize", ajustar);
+iniciar();
+</script>
+</body>
+</html>
