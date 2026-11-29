@@ -201,6 +201,44 @@ button { font: inherit; color: inherit; }
 }
 .painel .fechar:hover { background: var(--vermelho); }
 
+/* ---------- entrada: o vídeo de quem chega pelo corredor ---------- */
+.entrada {
+  position: absolute; inset: 0; z-index: 5; overflow: hidden;
+  background: var(--carvao); transition: opacity .9s ease;
+}
+.entrada.saindo { opacity: 0; pointer-events: none; }
+.entrada .fundo {
+  position: absolute; inset: -40px; background: center / cover no-repeat;
+  filter: blur(28px) brightness(.55);
+}
+.entrada video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+@media (max-aspect-ratio: 3/4) { .entrada video { object-fit: cover; } }
+.entrada .convite {
+  position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 18px;
+  padding-block: 24px calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-left: var(--lado-e); padding-right: var(--lado-d);
+  text-align: center;
+  background: linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .2) 40%, rgb(20 14 12 / .88));
+  transition: opacity .5s ease;
+}
+.entrada.tocando .convite { opacity: 0; pointer-events: none; }
+.entrada .marca { justify-items: center; }
+.entrada .marca .nome-marca { font-size: clamp(34px, 9vw, 64px); }
+.entrada .frase { margin: 0; max-width: 26ch; font: 600 clamp(17px, 2.4vw, 22px)/1.35 var(--texto); text-wrap: balance; }
+.entrada .entrar {
+  min-height: 56px; padding: 6px 34px 2px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--mostarda); color: var(--carvao);
+  font: 700 18px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .5);
+}
+.entrada .entrar:hover { background: var(--creme); }
+.entrada .pular {
+  position: absolute; z-index: 1; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  min-height: 44px; padding: 4px 18px 2px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--creme); background: rgb(27 23 22 / .6); color: var(--creme);
+  font: 600 13px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
+}
+
 @media (max-width: 640px) {
   .topo { padding-block: 14px 44px; }
   .chamada { max-width: none; }
@@ -239,6 +277,20 @@ button { font: inherit; color: inherit; }
     <p class="dica" id="dica" hidden>Arraste para os lados e passeie pelo espaço</p>
     <ul class="cantos" id="cantos"></ul>
   </nav>
+
+  <section class="entrada" id="entrada" aria-label="Entrada da Play Space">
+    <div class="fundo" style="background-image: url('img/entrada-capa.jpg')"></div>
+    <video id="entrada-video" src="video/entrada.mp4" poster="img/entrada-capa.jpg" playsinline muted preload="auto"></video>
+    <div class="convite">
+      <div class="marca">
+        <p class="nome-marca">PLAY SPACE</p>
+        <span class="desde">DESDE 1998</span>
+      </div>
+      <p class="frase">Venha por aqui. A brincadeira começa no fim do corredor.</p>
+      <button class="entrar" id="entrar" type="button">Entrar</button>
+    </div>
+    <button class="pular" id="pular" type="button" hidden>Pular</button>
+  </section>
 
   <dialog class="painel" id="painel" aria-labelledby="painel-titulo">
     <button class="fechar" id="painel-fechar" type="button" aria-label="Fechar">&times;</button>
@@ -429,6 +481,23 @@ function iniciar() {
 }
 window.addEventListener("resize", ajustar);
 iniciar();
+
+/* entrada: toca o vídeo do corredor e, no fim, abre o salão */
+const entrada = $("entrada"), filme = $("entrada-video");
+function chegar() {
+  if (entrada.classList.contains("saindo")) return;
+  entrada.classList.add("saindo");
+  setTimeout(() => { filme.pause(); entrada.hidden = true; }, 950);
+}
+$("entrar").addEventListener("click", () => {
+  entrada.classList.add("tocando");
+  $("pular").hidden = false;
+  filme.currentTime = 0;
+  filme.play().catch(chegar);
+});
+$("pular").addEventListener("click", chegar);
+filme.addEventListener("ended", chegar);
+filme.addEventListener("error", () => { if (entrada.classList.contains("tocando")) chegar(); });
 </script>
 </body>
 </html>
