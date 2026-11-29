@@ -1301,6 +1301,24 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os desenhos do cupom de Natal mais escuros (3.45)
+
+Pedido do dono (29/11), com a foto do cupom de Natal impresso na Bematech: "tem como deixar o ursinho e o play space ali mais escuro, fazer com que ... fique mais detalhado nessa impressora de cupom?"
+
+**A causa.** Na 3.42 cada desenho ia com o dobro de pontos da impressora. Na hora de imprimir, o Chrome reduzia pela metade e o traço fino virava **cinza**; a impressora térmica não imprime cinza, então pontilha e o desenho sai claro e apagado.
+
+**Como ficou.**
+- Cada desenho já vai na **resolução exata da impressora** (8 pontos por mm): o de cima com 64 mm (512 pontos), o da assinatura com 28 mm (a rena) e 30 mm (o soldadinho), os flocos com 22 mm. 1 ponto do desenho = 1 ponto da impressora.
+- Só **preto puro ou branco**, nada de cinza, e o corte do preto mais generoso: o sombreado leve também sai preto, e o traço fica mais firme.
+- Na impressão, o desenho vai sem suavizar (cada ponto preto ou branco).
+- O desenho de cima ficou um pouco maior (64 mm, antes 60 mm). No Compacto, 48 mm.
+
+**Se ainda sair claro:** no Windows, Impressoras → Bematech MP-4200 TH → Preferências de impressão, aumentar a **densidade** (ou "intensidade") da impressão. Isso escurece tudo o que a impressora imprime.
+
+**A data e o endereço do site no cupom** (na foto, em cima e embaixo): é o Chrome. Ajustes → Cupom impresso → "A data, o endereço do site e o papel em branco no cupom" → Ajuste da impressão: Margens **Nenhuma** e **desmarcar** "Cabeçalhos e rodapés".
+
+**Conferido:** t448 (o t446 com os tamanhos novos: Ajustes, amostra, teste da Play e da Casa Tom com as 2 vias, altura da página, Compacto, Econômico, entrada de verdade, reimpressão, celular), t445 e o PDF que vai para a impressora: cada desenho dentro dele com 203 pontos por polegada (a resolução da impressora), sem suavizar.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O GitHub novo do Play Space: playsp223/playspace (3.44)
 
 Pedido do dono (29/11): "eu preciso trocar de GitHub".
