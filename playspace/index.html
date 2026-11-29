@@ -1735,6 +1735,15 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 3.46: a hora em destaque ("aumentar a fonte do horário ... mais destacado") */
 .papel .c-h { font-size: 1.35em; font-weight: 900; letter-spacing: .02em; }
 .papel .c-via .c-h { font-size: 17px; } .tam-compacto .papel .c-via .c-h, .tam-economico .papel .c-via .c-h { font-size: 14px; } .papel-previa .papel .c-via .c-h { font-size: 14px; }
+/* 3.48: a hora circulada (só a Play): o nome da via em cima, a data pequena embaixo, e a hora grande num círculo à direita */
+.papel .c-via:has(> .c-roda) { display: grid; grid-template-columns: 1fr auto; column-gap: 3mm; row-gap: .4mm; align-items: center; }
+.papel .c-via:has(> .c-roda) > span:first-child { grid-column: 1; grid-row: 1; align-self: end; } .papel .c-via:has(> .c-roda) .c-dia { grid-column: 1; grid-row: 2; align-self: start; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.papel .c-via .c-roda { grid-column: 2; grid-row: 1 / span 2; display: inline-block; padding: 1.3mm 3.2mm 1.4mm; border: 2.5px solid currentColor; border-radius: 999px; font-size: 24px; line-height: 1; letter-spacing: .03em; }
+/* 3.48: a nota fiscal no cupom: o título, o QR no meio e a chave de acesso */
+.papel .nfc-tit { text-align: center; font-size: 11.5px; letter-spacing: .04em; margin-top: 1mm; }
+.papel .nfc-qr { display: flex; justify-content: center; margin: 3mm 0 1.5mm; } .papel .nfc-qr-i { display: block; height: auto; image-rendering: pixelated; }
+.papel .nfc-cons { margin-top: 1mm; text-align: center; font-size: 10.5px; line-height: 1.3; } .papel .nfc-chave { margin-top: 1.2mm; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .02em; word-spacing: .4mm; }
+.tam-compacto .papel .c-via .c-roda, .tam-economico .papel .c-via .c-roda { font-size: 19px; padding: 1mm 2.6mm 1.1mm; border-width: 2px; } .papel-previa .papel .c-via .c-roda { font-size: 21px; }
 .papel .c-doc { margin-top: .5mm; font-size: 11.5px; }
 .papel .c-div { margin: 2.5mm 0; }
 .papel .c-esp { height: 2.6mm; }
@@ -2593,7 +2602,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.47';
+const VERSAO = '3.48';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -6078,6 +6087,11 @@ const dataCurta = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYe
    hora vai maior e mais forte: na faixa da via, ao lado da data, e nas linhas de entrada, saída e devolução */
 const hPapel = d => `<b class="c-h">${hora(d)}</b>`;
 const dataPapel = d => `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${hPapel(d)}`;
+/* 3.48 (o dono: "deixa a hora em mais evidência, deixa ela circulada ... um pouco maior ... na casa tom não precisa, só no play"): no
+   cupom da Play, a faixa da via leva a hora grande dentro de um círculo, à direita, e a data pequena embaixo do nome da via. O nome da via
+   continua sozinho no primeiro <span> e o <p class="c-via"> sem outra classe (o sistema reconhece a via por eles; o jeito da faixa vem do :has). A Casa Tom fica como na 3.46 */
+const viaPapel = (d, roda) => roda ? `<p class="c-via"><span>{{VIA}}</span><span class="c-dia">${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}</span><b class="c-h c-roda">${hora(d)}</b></p>`
+  : `<p class="c-via"><span>{{VIA}}</span><span>${dataPapel(d)}</span></p>`;
 // 1.10: n é como o item aparece na tabela do comprovante e q a quantidade. O que é vendido por tempo (a recreação, o fusquinha) conta
 // como um item, com o tempo no nome; o produto e o que é vendido por unidade levam a quantidade; o pacote vai pelo nome dele, e as
 // horas que ele dá (min) e o produto que vem junto (com) descem para a linha de baixo, como o tempo do carrinho.
@@ -6093,8 +6107,8 @@ function htmlPapel0(spec, via = 'loja') {
   const c = spec.c || crianca(spec.id); if (!c) return ''; const L = lojaPapel(), st = servicoTempo(), p = periodo(), tol = tolCupom(), loja = via !== 'cliente', uniP = nomeUni(spec.uni) || nomeUni(c.uni) || nomeUni(minhaUni());   // 1.06: a unidade da visita (ou a deste aparelho)
   const div = '<p class="c-div"></p>', anos = x => loja && idadeTxt(x) ? ` (${idadeTxt(x)})` : '';
   const ctP = PAPEL_CT != null ? PAPEL_CT : (S.balcao && c.id === S.balcao.id) || modoCT(), natP = temaPapel() === 'natal';   /* 3.42: o Especial de Natal */   /* 2.00: o cupom da Casa Tom sai com a logo e o nome dela */
-  const topo = `<div class="c-topo">${natP ? `<span class="c-logo c-nat">${natImg(ctP ? 'topoTom' : 'topoPlay')}</span>` : `<span class="c-logo cor">${ctP ? LOGO_CT : LOGO}</span><span class="c-logo pb">${ctP ? LOGO_CT_PB : LOGO_PB}</span>`}<div class="c-quem"><p class="c-loja">${esc(ctP ? 'CASA TOM' : L.nome)}</p>${uniP ? `<p class="c-uni">${esc(uniP)}</p>` : ''}${L.tel ? `<p class="c-fone">${esc(L.tel)}</p>` : ''}</div></div>
-    <p class="c-via"><span>{{VIA}}</span><span>${dataPapel(agoraJa())}</span></p>`, cli = `
+  const agP = agoraJa(), topo = `<div class="c-topo">${natP ? `<span class="c-logo c-nat">${natImg(ctP ? 'topoTom' : 'topoPlay')}</span>` : `<span class="c-logo cor">${ctP ? LOGO_CT : LOGO}</span><span class="c-logo pb">${ctP ? LOGO_CT_PB : LOGO_PB}</span>`}<div class="c-quem"><p class="c-loja">${esc(ctP ? 'CASA TOM' : L.nome)}</p>${uniP ? `<p class="c-uni">${esc(uniP)}</p>` : ''}${L.tel ? `<p class="c-fone">${esc(L.tel)}</p>` : ''}</div></div>
+    ${viaPapel(agP, !ctP)}`, cli = `
     ${S.balcao && c.id === S.balcao.id ? '' : `<p class="c-resp">Responsável: <b>${esc(c.resp)}</b></p>`}${fones(c) ? `<p class="c-tel">Tel.: <b>${esc(fones(c))}</b></p>` : ''}${loja && docTxt(c) ? `<p class="c-doc">${esc(docTxt(c))}</p>` : ''}`, cab = topo + cli;   // 1.56: o telefone nas duas vias (para ligar para o cliente pela notinha)
   // o que foi vendido e como foi pago: uma linha por item (com o detalhe dele embaixo, se houver), o total quando há mais de uma linha, e a forma
   // 1.10: o pagamento no jeito de um comprovante: a tabela (com a quantidade, quando os itens têm), o subtotal e o desconto só quando
@@ -10185,7 +10199,7 @@ function nflPdfHtml() {
   if (p.st !== 'ok') return `<div class="nf-pdf esp">${ic(IC.sino, 18)} <span>${esc(p.msg || 'A nota não carregou.')}</span><button type="button" class="bt tap" data-act="nfl-pdf">${ic(IC.refaz || IC.check, 16)} Tentar de novo</button></div>`;
   const toque = matchMedia('(pointer: coarse)').matches;
   return `<div class="nf-pdf"><span class="nf-pdf-tit">${ic(IC.cupom, 18)} A nota</span>${p.comp ? nfCompAviso(NFL && NFL.feito && NFL.feito.nota && NFL.feito.nota.chave) + nfCompModelos(p.mod || nfModelo(), 'nfl-mod') : ''}
-    <div class="nf-pdf-bts"><button type="button" class="bt tap" data-act="nfl-imprimir">${ic(IC.cupom, 16)} Imprimir</button><button type="button" class="bt nf-zap tap" data-act="nfl-whats">${ic(IC.zap, 16)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="nfl-salvar">${ic(IC.baixar, 16)} Salvar a nota</button></div>
+    <div class="nf-pdf-bts"><button type="button" class="bt tap" data-act="nfl-imprimir">${ic(IC.cupom, 16)} Imprimir a nota</button><button type="button" class="bt tap" data-act="nfl-cupom">${ic(IC.cupom, 16)} Imprimir no cupom</button><button type="button" class="bt nf-zap tap" data-act="nfl-whats">${ic(IC.zap, 16)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="nfl-salvar">${ic(IC.baixar, 16)} Salvar a nota</button></div>
     ${toque ? '' : `<iframe class="nf-pdf-v" id="nfl-pdf-v" src="${p.url}#view=FitH" title="A nota fiscal (PDF)"></iframe>`}</div>`;
 }
 function nflPdfPinta() { const a = $('#nfl-pdf'); if (a) { a.innerHTML = nflPdfHtml(); nfRelogioLiga(); } }
@@ -10304,13 +10318,13 @@ function nfPdfHtml(v) {
   if (x.st === 'gov') { const ch = String(x.nota.chave || '');   /* 2.83: a nota do governo pela Consulta Pública (a página do QR) */
     return `<div class="nf-pdf nf-gov"><span class="nf-pdf-tit">${ic(IC.cupom, 18)} A nota nº ${esc(String(x.nota.numero))} no governo</span>
     <p class="explica">Abre a página do governo (a mesma do QR da nota): lá dá para imprimir ou baixar o PDF.</p>
-    <div class="nf-pdf-bts"><a class="bt forte tap nf-gov-abrir" href="${esc(nfUrlConsulta(ch))}" target="_blank" rel="noopener">${ic(IC.cupom, 16)} Abrir a nota do governo</a><button type="button" class="bt tap" data-act="nf-pdf-comp">Ver o comprovante</button></div>
+    <div class="nf-pdf-bts"><a class="bt forte tap nf-gov-abrir" href="${esc(nfUrlConsulta(ch))}" target="_blank" rel="noopener">${ic(IC.cupom, 16)} Abrir a nota do governo</a><button type="button" class="bt tap" data-act="nf-pdf-comp">Ver o comprovante</button><button type="button" class="bt tap" data-act="nf-pdf-cupom">${ic(IC.cupom, 16)} Imprimir no cupom</button></div>
     <p class="explica nf-chave">Chave de acesso: <b class="num">${esc(ch.replace(/(\d{4})(?=\d)/g, '$1 '))}</b> <button type="button" class="link tap" data-act="nf-chave-copiar" data-ch="${esc(ch)}">Copiar</button></p></div>`; }
   if (x.st === 'semgov') return `<div class="nf-pdf esp nf-semgov">${ic(IC.sino, 18)} <span>${esc(x.msg)}</span><button type="button" class="bt tap" data-act="nf-pdf-recarregar">${ic(IC.refaz || IC.check, 16)} Tentar de novo</button><button type="button" class="link tap" data-act="nf-pdf-comp">Ver o comprovante</button></div>`;   /* 2.82 */
   if (x.st !== 'ok') return `<div class="nf-pdf esp">${ic(IC.sino, 18)} <span>${esc(x.msg || 'A nota não carregou.')}</span><button type="button" class="bt tap" data-act="nf-pdf-recarregar">${ic(IC.refaz || IC.check, 16)} Tentar de novo</button></div>`;
   const toque = matchMedia('(pointer: coarse)').matches;   /* (no celular o PDF não abre dentro da folha: ficam os botões) */
   return `<div class="nf-pdf">${de}${x.nota && String(x.nota.numero) !== String((nfDaVenda(v) || {}).numero || '') ? ` <small>· no governo, nº ${esc(x.nota.numero)}</small>` : ''}</span>${x.comp ? nfCompAviso(x.nota && x.nota.chave) + nfCompModelos(x.mod || nfModelo(), 'nf-pdf-mod') + (x.busca ? `<p class="explica nf-busca">Ainda buscando o PDF oficial no governo ${nfRelogio(x.busca)} · quando chegar, troca sozinho.</p>` : '') : ''}
-    <div class="nf-pdf-bts"><button type="button" class="bt tap" data-act="nf-pdf-imprimir">${ic(IC.cupom, 16)} Imprimir</button><button type="button" class="bt nf-zap tap" data-act="nf-pdf-whats">${ic(IC.zap, 16)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="nf-pdf-salvar">${ic(IC.baixar, 16)} Salvar a nota</button></div>
+    <div class="nf-pdf-bts"><button type="button" class="bt tap" data-act="nf-pdf-imprimir">${ic(IC.cupom, 16)} Imprimir a nota</button><button type="button" class="bt tap" data-act="nf-pdf-cupom">${ic(IC.cupom, 16)} Imprimir no cupom</button><button type="button" class="bt nf-zap tap" data-act="nf-pdf-whats">${ic(IC.zap, 16)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="nf-pdf-salvar">${ic(IC.baixar, 16)} Salvar a nota</button></div>
     ${toque ? '' : `<iframe class="nf-pdf-v" id="nf-pdf-v" src="${x.url}#view=FitH" title="A nota fiscal (PDF)"></iframe>`}</div>`;   /* (os botões em cima: à vista sem rolar) */
 }
 const nfDocL = x => String(x == null ? '' : x).toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -10573,6 +10587,27 @@ const NF_SVG = (() => {
     rena: ['10 -16 108 86', '<ellipse cx="70" cy="66" rx="44" ry="3.6" fill="#000" opacity=".2"/><ellipse cx="72" cy="50" rx="38" ry="14.5" fill="#A0673D"/><ellipse cx="76" cy="57" rx="26" ry="6.4" fill="#E8CBA8"/><g fill="#F3E2CC" opacity=".8"><circle cx="86" cy="42" r="2"/><circle cx="96" cy="46" r="1.6"/><circle cx="78" cy="40" r="1.4"/></g><ellipse cx="109" cy="44" rx="4.4" ry="3.4" fill="#F3E2CC"/><rect x="40" y="57" width="22" height="7.4" rx="3.7" fill="#8A5530"/><rect x="38" y="57" width="6" height="7.4" rx="2.6" fill="#4A3020"/><rect x="84" y="57" width="20" height="7.4" rx="3.7" fill="#8A5530"/><rect x="100" y="57" width="6" height="7.4" rx="2.6" fill="#4A3020"/><path d="M44 48 Q35 32 39 19" stroke="#A0673D" stroke-width="14" stroke-linecap="round" fill="none"/><path d="M38 7 Q36 -5 30 -11 M34.4 -1 Q28.6 -1.4 24.6 -5.4 M32.6 -6.8 Q29.6 -9.6 30.4 -13.6 M43 7 Q47 -5 53 -11 M46.6 -1 Q52.4 -1.4 56.4 -5.4 M48.4 -6.8 Q51.4 -9.6 50.6 -13.6" stroke="#7A4A2A" stroke-width="2.8" stroke-linecap="round" fill="none"/><ellipse cx="47" cy="9" rx="5.4" ry="2.8" fill="#8A5530" transform="rotate(-25 47 9)"/><ellipse cx="30" cy="9.6" rx="5" ry="2.6" fill="#8A5530" transform="rotate(25 30 9.6)"/><ellipse cx="38" cy="17" rx="12.4" ry="10.4" fill="#A0673D"/><ellipse cx="28" cy="21" rx="8.6" ry="6.8" fill="#C99A6E"/><circle cx="21.4" cy="19.6" r="4.4" fill="#E0242F"/><circle cx="20.2" cy="18.2" r="1.3" fill="#fff" opacity=".8"/><circle cx="36.4" cy="14" r="2" fill="#2B2B2B"/><circle cx="35.8" cy="13.3" r=".7" fill="#fff"/><circle cx="41" cy="20" r="2.4" fill="#E98C7E" opacity=".55"/><path d="M29 24.6 q2.6 1.8 5 0" stroke="#5A3A24" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M35 30 Q45 35 53 28 L55.6 32.6 Q46 39.6 33.4 34.4Z" fill="#2E7D4F"/><path d="M39.6 32.4 l1 3.6 M45 33.2 l.4 3.6 M50 31.4 l1.4 3.2" stroke="#E0B04A" stroke-width="1.2"/><path d="M50.6 31 l3.6 8.6 l-3.4 1 l-2.6 -8.4z" fill="#2E7D4F"/>'],
     est: ['0 0 24 24', '<path d="M12 2.5 l2.8 5.9 6.4 .8 -4.7 4.4 1.2 6.4 L12 16.9 6.3 20 7.5 13.6 2.8 9.2 9.2 8.4 Z" fill="#F6C453" stroke="#F6C453" stroke-width="1.6" stroke-linejoin="round"/>'] };
 })();
+/* ---------- 3.48: a nota fiscal no cupom ----------
+   Pedido do dono: "eu quero que saia o QR Code da nota fiscal, as informações da nota fiscal no cupom fiscal, se eu quiser imprimir o cupom
+   fiscal em vez da nota fiscal quando eu colocar para imprimir". Na nota emitida (e na nota da compra), além de "Imprimir a nota" (o PDF), o
+   botão "Imprimir no cupom": a impressora do cupom (80 mm) imprime o resumo da NFS-e: quem prestou (nome, CNPJ, inscrição, município), o
+   número, a data e a hora, o tomador, o serviço, os valores (serviço, ISS, total), a chave de acesso e o QR Code da consulta no site do
+   governo (o mesmo QR do PDF). O QR vai na resolução da impressora (cada quadradinho com pontos inteiros), sem suavizar. A nota oficial
+   continua sendo a do governo: o cupom é o resumo dela, com o QR para conferir. */
+function htmlPapelNota(n, e) {
+  e = e || {}; const ch = String(n.chave || ''), d = n.data ? new Date(n.data) : agoraJa(), num = String(n.numero || '').padStart(4, '0');
+  const lin = (rot, val, cls = '') => `<p class="c-linha c-pt${cls}"><span>${rot}</span><i></i><span>${val}</span></p>`, div = '<p class="c-div"></p>';
+  const aviso = [n.status === 'cancelada' ? 'NOTA CANCELADA' : '', n.exemplo ? 'EXEMPLO · SEM VALOR FISCAL' : +n.ambiente === 1 || n.ambiente == null ? '' : 'AMBIENTE DE TESTE · SEM VALOR FISCAL'].filter(Boolean).join(' · ');
+  let qr = ''; if (ch && n.status !== 'cancelada') try { const tam = NFQR.gerar(nfUrlConsulta(ch)).tamanho, esc_ = Math.max(3, Math.floor(232 / (tam + 4))), px = (tam + 4) * esc_;
+    qr = `<div class="nfc-qr"><img class="nfc-qr-i" src="${NFQR.png(nfUrlConsulta(ch), esc_, 2)}" width="${px}" height="${px}" style="width:${px / 8}mm" alt="QR Code da nota"></div>`; } catch (z) { qr = ''; }
+  return `<div class="papel loja nfc"><div class="c-topo"><span class="c-logo cor">${LOGO}</span><span class="c-logo pb">${LOGO_PB}</span><div class="c-quem"><p class="c-loja">${esc(e.nome || 'PLAY SPACE')}</p>${e.cnpj ? `<p class="c-uni">CNPJ ${esc(e.cnpj)}</p>` : ''}${e.im ? `<p class="c-fone">Inscrição municipal ${esc(e.im)}</p>` : ''}${e.municipio ? `<p class="c-fone">${esc(e.municipio)}</p>` : ''}</div></div>
+    <p class="c-titulo nfc-tit">NOTA FISCAL DE SERVIÇO ELETRÔNICA · NFS-e</p>
+    <p class="c-via"><span>NOTA Nº ${esc(num)}</span><span>${dataPapel(d)}</span></p>${aviso ? `<p class="c-areceber"><b>${esc(aviso)}</b></p>` : ''}
+    <p class="c-bt"><b>TOMADOR DO SERVIÇO</b></p><p>${esc(n.clienteNome || '-')}</p><p>${soDig(n.clienteDoc).length === 14 ? 'CNPJ' : 'CPF'} ${esc(n.clienteDoc || '-')}</p>${div}
+    <p class="c-bt"><b>SERVIÇO</b></p><p>${esc(n.servicoNome || '')}${n.codigo ? ' · cód. ' + esc(n.codigo) : ''}</p>${n.descricao ? `<p class="c-sub">${esc(n.descricao)}</p>` : ''}${div}
+    ${lin('Valor do serviço', brl2(+n.valor || 0))}${lin(`ISS ${esc(String(n.aliquota || 0).replace('.', ','))}%${n.retido ? ' (retido)' : ''}`, brl2(+n.iss || 0))}${lin('Total da nota', brl2(+(n.liquido != null ? n.liquido : n.valor) || 0), ' c-total')}
+    ${qr}${ch ? `<p class="nfc-cons">Consulte a nota no site do governo (www.nfse.gov.br/ConsultaPublica) pelo QR Code ou pela chave de acesso:</p><p class="nfc-chave num">${esc(ch.replace(/(\d{4})(?=\d)/g, '$1 '))}</p>` : ''}</div>`;
+}
 const NF_PNG = {};
 async function nfSvgPng(k) {
   if (NF_PNG[k]) return NF_PNG[k]; const [vb, corpo] = NF_SVG[k] || [];
@@ -12653,7 +12688,7 @@ const ACOES = {
   nf: el => folhaNF(el.dataset.id), 'nf-ficha': el => nfDaFicha(+el.dataset.id),   /* 2.54 */
   'nf-lista': el => nfDaFicha(+el.dataset.id, String(el.dataset.v || '').split(',').map(Number).filter(Boolean)),   /* 3.36 */
   'nf-fim': el => nfDaFicha(+el.dataset.id, String(el.dataset.v || '').split(',').map(Number).filter(Boolean)),   /* 2.60 */
-  'nf-livre': el => folhaNFLivre(+el.dataset.id), 'nfl-emitir': el => emitirNFLivre(el), 'nfl-pdf': () => nflPdfCarregar(), 'nfl-imprimir': () => nflImprimir(), 'nfl-whats': () => nflWhats(), 'nfl-salvar': () => nflSalvar(),   /* 2.55 */ 'nf-notas': () => nfAbrirNotasComPonte(),   /* 2.78 */ 'nf-pdf-imprimir': () => nfPdfImprimir(), 'nf-pdf-whats': () => nfPdfWhats(), 'nf-pdf-salvar': () => { if (nfPdfSalvar()) toast('A nota foi salva (na pasta Downloads)'); },
+  'nf-livre': el => folhaNFLivre(+el.dataset.id), 'nfl-emitir': el => emitirNFLivre(el), 'nfl-pdf': () => nflPdfCarregar(), 'nfl-imprimir': () => nflImprimir(), 'nfl-cupom': () => { const x = NFL; if (x && x.feito && x.feito.nota) imprimirPapel([htmlPapelNota(x.feito.nota, x.feito.ed)]); },   /* 3.48 */ 'nfl-whats': () => nflWhats(), 'nfl-salvar': () => nflSalvar(),   /* 2.55 */ 'nf-notas': () => nfAbrirNotasComPonte(),   /* 2.78 */ 'nf-pdf-imprimir': () => nfPdfImprimir(), 'nf-pdf-cupom': () => { const x = NFPDF; if (x && x.nota) imprimirPapel([htmlPapelNota(x.nota, x.empresa)]); },   /* 3.48 */ 'nf-pdf-whats': () => nfPdfWhats(), 'nf-pdf-salvar': () => { if (nfPdfSalvar()) toast('A nota foi salva (na pasta Downloads)'); },
   'nf-conferir': () => nfConferirDeNovo(),   /* 2.68 */
   'nf-pdf-comp': () => nfPdfComp(),   /* 2.82 */ 'nf-pdf-mod': el => nfPdfMod(el.dataset.v), 'nfl-mod': el => nflMod(el.dataset.v),   /* 3.21: o modelo do comprovante, só daquela vez */
   'nf-modelos': () => folhaNfModelos(), 'nfm-ver': el => nfmPinta(el.dataset.v), 'nfm-usar': el => nfmUsar(el.dataset.v), 'nfm-abrir': () => { if (NFM && NFM.url) window.open(NFM.url, '_blank'); },   /* 3.21 */ 'nf-chave-copiar': el => copiarTexto(el.dataset.ch, 'chave', el),   /* 2.83 */

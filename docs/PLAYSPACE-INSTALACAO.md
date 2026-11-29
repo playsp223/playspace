@@ -1301,6 +1301,25 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora circulada no cupom da Play e a nota fiscal no cupom (3.48)
+
+Pedidos do dono (29/11): "deixa a hora em mais evidência, deixa ela circulada ... um pouco maior ... na casa tom não precisa, só no play" e "eu quero que saia o QR Code da nota fiscal, as informações da nota fiscal no cupom fiscal, se eu quiser imprimir o cupom fiscal em vez da nota fiscal quando eu colocar para imprimir".
+
+**A hora circulada (só a Play).** Na faixa da via (VIA DE ENTRADA, VIA DO CLIENTE, VIA DE SAÍDA, DEVOLUÇÃO...), a hora vai grande (24 px) dentro de um círculo, à direita; o nome da via fica em cima e a data pequena embaixo dele. No Compacto e no Econômico, o círculo com 19 px. O cupom da **Casa Tom** continua como na 3.46 (a data e a hora em negrito, sem círculo). As horas das linhas (Entrada **14:00**, Saiu, voltou) continuam em negrito, maiores.
+
+**A nota fiscal no cupom.** Na nota emitida (a folha da nota) e na nota da compra, os botões agora são **Imprimir a nota** (o PDF de sempre) e **Imprimir no cupom** (também na tela da nota do governo). O "Imprimir no cupom" manda para a impressora do cupom (80 mm) o resumo da NFS-e:
+- quem prestou: nome, CNPJ, inscrição municipal, município (com a logo);
+- "NOTA FISCAL DE SERVIÇO ELETRÔNICA · NFS-e", o número, a data e a hora;
+- o tomador (nome e CPF/CNPJ), o serviço (com o código) e a descrição;
+- o valor do serviço, o ISS e o total;
+- o **QR Code** da consulta no site do governo (o mesmo do PDF), na resolução da impressora, e a **chave de acesso**;
+- os avisos: nota cancelada (sem QR), exemplo ou ambiente de teste.
+A nota oficial continua sendo a do governo; o cupom é o resumo dela, com o QR para o cliente conferir.
+
+**Conferido:** t453 (o círculo nas 2 vias da Play e não na Casa Tom; cabe nos 72 mm nos 3 tamanhos; a entrada continua com 2 vias; os botões da nota; "Imprimir no cupom" manda 1 cupom com o QR pronto e todos os dados; o QR do cupom impresso a 203 pontos por polegada foi lido de volta e abre a consulta da nota), t448, t445 e t452 (a baixa separada: ver abaixo).
+
+**Conferido também (pergunta do dono: "quando eu dou baixa num carrinho, tá dando baixa na criança automático"):** no Devolveu do carrinho, quando o responsável tem criança no espaço, abre a conta do responsável com tudo junto (as crianças dele e os carrinhos). Cada linha tem o **Tirar**: tirando as crianças, só o carrinho é devolvido e elas continuam no espaço. Do mesmo jeito, na Saída da criança, o **Tirar** no carrinho deixa o carrinho fora. t452 conferiu os dois casos (com 2 irmãs no espaço e um fusquinha fora).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Pacotão: a comemoração do pacote de 30 horas (3.47)
 
 Pedido do dono (29/11): "faça uma animação quando vender mais de 30 horas, um efeito especial. Algo muito ... O de 10 é foguetinho. Me dê sugestões pro de 30. Mas já pode fazer."
