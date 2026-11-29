@@ -1301,6 +1301,14 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora da faixa na letra do valor, sem círculo (3.49)
+
+Pedidos do dono (29/11), olhando a 3.48: "diminui um pouquinho ... uns 2 graus aí da fonte. A hora.", "faz na mesma fonte do valor" e "tira o círculo também".
+
+**Como ficou (só a Play).** Na faixa da via, a hora fica à direita **sem o círculo**, com a **mesma letra do valor do total** ("Total pago no Pix R$ 80,00"): 15 px, negrito, Arial. No Compacto e no Econômico, 13 px, como o valor do total neles. O nome da via continua em cima e a data pequena embaixo dele. A Casa Tom fica como na 3.46.
+
+**Conferido:** t454 (a hora com a mesma letra do valor do total, sem borda; cabe nos 72 mm nos 3 tamanhos; a entrada com 2 vias; a nota no cupom), t448 e t445.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A hora circulada no cupom da Play e a nota fiscal no cupom (3.48)
 
 Pedidos do dono (29/11): "deixa a hora em mais evidência, deixa ela circulada ... um pouco maior ... na casa tom não precisa, só no play" e "eu quero que saia o QR Code da nota fiscal, as informações da nota fiscal no cupom fiscal, se eu quiser imprimir o cupom fiscal em vez da nota fiscal quando eu colocar para imprimir".

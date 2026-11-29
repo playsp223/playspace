@@ -1738,12 +1738,12 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 3.48: a hora circulada (só a Play): o nome da via em cima, a data pequena embaixo, e a hora grande num círculo à direita */
 .papel .c-via:has(> .c-roda) { display: grid; grid-template-columns: 1fr auto; column-gap: 3mm; row-gap: .4mm; align-items: center; }
 .papel .c-via:has(> .c-roda) > span:first-child { grid-column: 1; grid-row: 1; align-self: end; } .papel .c-via:has(> .c-roda) .c-dia { grid-column: 1; grid-row: 2; align-self: start; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
-.papel .c-via .c-roda { grid-column: 2; grid-row: 1 / span 2; display: inline-block; padding: 1.3mm 3.2mm 1.4mm; border: 2.5px solid currentColor; border-radius: 999px; font-size: 24px; line-height: 1; letter-spacing: .03em; }
+.papel .c-via .c-roda { grid-column: 2; grid-row: 1 / span 2; display: inline-block; padding: 0; border: 0; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1; letter-spacing: 0; }   /* 3.49 (o dono: "diminui ... uns 2 graus" e "faz na mesma fonte do valor"): a mesma letra do valor do total (15 px, negrito 800), sem o círculo ("tira o círculo também") */
 /* 3.48: a nota fiscal no cupom: o título, o QR no meio e a chave de acesso */
 .papel .nfc-tit { text-align: center; font-size: 11.5px; letter-spacing: .04em; margin-top: 1mm; }
 .papel .nfc-qr { display: flex; justify-content: center; margin: 3mm 0 1.5mm; } .papel .nfc-qr-i { display: block; height: auto; image-rendering: pixelated; }
 .papel .nfc-cons { margin-top: 1mm; text-align: center; font-size: 10.5px; line-height: 1.3; } .papel .nfc-chave { margin-top: 1.2mm; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .02em; word-spacing: .4mm; }
-.tam-compacto .papel .c-via .c-roda, .tam-economico .papel .c-via .c-roda { font-size: 19px; padding: 1mm 2.6mm 1.1mm; border-width: 2px; } .papel-previa .papel .c-via .c-roda { font-size: 21px; }
+.tam-compacto .papel .c-via .c-roda, .tam-economico .papel .c-via .c-roda { font-size: 13px; } .papel-previa .papel .c-via .c-roda { font-size: 14px; }
 .papel .c-doc { margin-top: .5mm; font-size: 11.5px; }
 .papel .c-div { margin: 2.5mm 0; }
 .papel .c-esp { height: 2.6mm; }
@@ -2602,7 +2602,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.48';
+const VERSAO = '3.49';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
