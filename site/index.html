@@ -6,11 +6,11 @@
 <!--CONTEUDO-->
 <title>Play Space</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Conheça o espaço da Play Space: toque em cada canto e veja do que as crianças brincam.">
+<meta name="description" content="Entre na Play Space: caminhe pelo corredor, chegue ao salão e mergulhe em cada brincadeira.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 <style>
-/* Layout: a foto do espaço ocupa a tela inteira e é o próprio menu. Engrenagens marcam
-   cada canto; o toque abre um painel escuro com letras douradas, como o letreiro da loja. */
+/* Layout: tudo é uma tela só, em pé como o celular. Entrada em vídeo pelo corredor, depois o
+   salão; cada engrenagem dispara um mergulho em vídeo e, no fim dele, as brincadeiras. */
 :root {
   color-scheme: dark;
   --carvao: #1b1716;
@@ -27,10 +27,8 @@
 }
 html, body { height: 100%; }
 body {
-  margin: 0;
-  overflow: hidden;
-  background: var(--carvao);
-  color: var(--creme);
+  margin: 0; overflow: hidden;
+  background: var(--carvao); color: var(--creme);
   font: 400 16px/1.5 var(--texto);
 }
 [hidden] { display: none !important; }
@@ -39,101 +37,80 @@ button { font: inherit; color: inherit; }
 
 .app { position: relative; height: 100%; overflow: hidden; }
 
-/* ---------- cena ---------- */
-.cena {
-  position: absolute; inset: 0;
-  container-type: size;
-  overflow-x: auto; overflow-y: hidden;
-  scrollbar-width: none;
-  overscroll-behavior: contain;
-  cursor: grab;
+/* ---------- salão ---------- */
+.cena { position: absolute; inset: 0; container-type: size; overflow: hidden; }
+.cena .desfoque {
+  position: absolute; inset: -40px; background: center / cover no-repeat;
+  filter: blur(30px) brightness(.5);
 }
-.cena::-webkit-scrollbar { display: none; }
-.cena.arrastando { cursor: grabbing; }
 .palco {
-  position: absolute; left: 0; top: 50%;
-  width: max(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
-  transform: translateY(-50%);
+  position: absolute; left: 50%; top: 0;
+  height: 100cqh; aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
 }
 .palco > img {
-  display: block; width: 100%; height: 100%; max-width: none;
-  object-fit: cover;
+  display: block; width: 100%; height: 100%; max-width: none; object-fit: cover;
   user-select: none; -webkit-user-drag: none;
+  animation: respira 16s ease-in-out infinite alternate;
 }
+@keyframes respira { from { transform: scale(1); } to { transform: scale(1.045); } }
 
 /* ---------- pontos ---------- */
 .ponto {
-  position: absolute;
-  transform: translate(-50%, -50%);
+  position: absolute; transform: translate(-50%, -50%);
   display: grid; justify-items: center; gap: 6px;
   padding: 6px; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .ponto .eng {
-  position: relative; width: 52px; height: 52px;
-  display: grid; place-items: center;
-  filter: drop-shadow(0 3px 6px rgb(0 0 0 / .55));
+  position: relative; width: 58px; height: 58px; display: grid; place-items: center;
+  filter: drop-shadow(0 3px 8px rgb(0 0 0 / .6));
 }
+.ponto .eng::before {
+  content: ""; position: absolute; inset: -8px; border-radius: 50%;
+  border: 2px solid var(--mostarda); opacity: 0; animation: pulsa 2.4s ease-out infinite;
+}
+@keyframes pulsa { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
 .ponto .eng svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gira 14s linear infinite; }
 .ponto .eng svg path { fill: var(--mostarda); stroke: var(--carvao); stroke-width: 3; stroke-linejoin: round; }
-.ponto .eng::after {
-  content: "+"; position: relative;
-  width: 24px; height: 24px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: var(--carvao); color: var(--creme);
-  font: 700 20px/1 var(--titulo); padding-top: 2px; box-sizing: border-box;
+.ponto .eng i {
+  position: relative; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--carvao); display: grid; place-items: center;
+}
+.ponto .eng i::after {
+  content: ""; margin-left: 3px;
+  border-left: 10px solid var(--creme); border-block: 6px solid transparent;
 }
 .ponto .nome {
-  padding: 5px 11px 3px; border-radius: 999px;
+  padding: 6px 12px 3px; border-radius: 999px;
   background: var(--carvao); color: var(--creme);
-  font: 600 13px/1.3 var(--titulo); letter-spacing: .08em; text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgb(0 0 0 / .45);
+  font: 600 13px/1.3 var(--titulo); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .5);
 }
 .ponto:hover .eng svg path, .ponto:focus-visible .eng svg path { fill: var(--creme); }
 .ponto:hover .nome, .ponto:focus-visible .nome { background: var(--vermelho); }
 @keyframes gira { to { transform: rotate(360deg); } }
 
-/* ---------- topo ---------- */
+/* ---------- topo e barra ---------- */
 .topo {
   position: absolute; inset: 0 0 auto; z-index: 2;
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 32px;
-  padding-block: 18px 56px;
-  padding-left: var(--lado-e); padding-right: var(--lado-d);
-  background: linear-gradient(rgb(20 14 12 / .88), rgb(20 14 12 / .55) 55%, rgb(20 14 12 / 0));
+  display: grid; justify-items: center; gap: 10px; text-align: center;
+  padding-block: 18px 60px; padding-left: var(--lado-e); padding-right: var(--lado-d);
+  background: linear-gradient(rgb(20 14 12 / .9), rgb(20 14 12 / .55) 55%, rgb(20 14 12 / 0));
   pointer-events: none;
 }
-.marca { display: grid; gap: 2px; color: var(--mostarda); }
-.marca .nome-marca {
-  display: flex; align-items: flex-start; gap: 10px;
-  margin: 0; font: 700 clamp(26px, 3.4vw, 40px)/1 var(--titulo); letter-spacing: .14em;
-}
-.marca .nome-marca svg { width: .7em; height: .7em; margin-top: -.12em; flex: none; }
-.marca .desde { font: 600 12px/1 var(--titulo); letter-spacing: .34em; padding-left: 2px; }
-.chamada {
-  margin: 0; max-width: 30ch;
-  font: 600 clamp(15px, 1.5vw, 19px)/1.35 var(--texto);
-  text-wrap: balance; text-shadow: 0 1px 6px rgb(0 0 0 / .7);
-}
-
-/* ---------- barra de cantos ---------- */
+.marca { display: grid; gap: 4px; justify-items: center; color: var(--mostarda); }
+.marca .nome-marca { margin: 0; font: 700 clamp(26px, 6vw, 38px)/1 var(--titulo); letter-spacing: .16em; }
+.marca .desde { font: 600 12px/1 var(--titulo); letter-spacing: .34em; }
+.chamada { margin: 0; max-width: 28ch; font: 600 16px/1.35 var(--texto); text-wrap: balance; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
 .barra {
   position: absolute; inset: auto 0 0; z-index: 2;
-  padding-block: 44px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding-block: 50px calc(14px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(rgb(20 14 12 / 0), rgb(20 14 12 / .7) 45%, rgb(20 14 12 / .92));
   pointer-events: none;
 }
-.dica {
-  margin: 0 0 10px; text-align: center;
-  font: 600 13px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase; color: var(--creme);
-  text-shadow: 0 1px 6px rgb(0 0 0 / .8);
-  transition: opacity .4s;
-}
-.dica.some { opacity: 0; }
 .cantos {
-  display: flex; gap: 8px; margin: 0; list-style: none;
-  padding-block: 4px;
+  display: flex; gap: 8px; margin: 0; list-style: none; padding-block: 4px;
   padding-left: var(--lado-e); padding-right: var(--lado-d);
   overflow-x: auto; scrollbar-width: none; pointer-events: auto;
 }
@@ -141,42 +118,69 @@ button { font: inherit; color: inherit; }
 .cantos li { flex: none; }
 .cantos li:first-child { margin-left: auto; }
 .cantos li:last-child { margin-right: auto; }
-.cantos button {
+.pilula {
   min-height: 44px; padding: 4px 16px 2px; border-radius: 999px; cursor: pointer;
   border: 1.5px solid var(--mostarda); background: rgb(27 23 22 / .82); color: var(--creme);
   font: 600 14px/1.2 var(--titulo); letter-spacing: .06em; white-space: nowrap;
 }
-.cantos button:hover { background: var(--mostarda); color: var(--carvao); }
+.pilula:hover { background: var(--mostarda); color: var(--carvao); }
+
+/* ---------- telas de vídeo (entrada e mergulhos) ---------- */
+.tela {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--carvao); transition: opacity .7s ease;
+}
+.tela.saindo { opacity: 0; pointer-events: none; }
+.tela .fundo { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(30px) brightness(.5); }
+.tela video { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 9 / 16; transform: translateX(-50%); object-fit: cover; }
+.tela .acoes {
+  position: absolute; z-index: 1; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 8px;
+}
+.tela .acoes .pilula { border-color: var(--creme); background: rgb(27 23 22 / .6); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.entrada { z-index: 5; }
+.mergulho { z-index: 4; }
+.entrada .convite {
+  position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 18px;
+  padding-block: 24px calc(48px + env(safe-area-inset-bottom, 0px));
+  padding-left: var(--lado-e); padding-right: var(--lado-d); text-align: center;
+  background: linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .2) 40%, rgb(20 14 12 / .88));
+  transition: opacity .5s ease;
+}
+.entrada.tocando .convite { opacity: 0; pointer-events: none; }
+.entrada .marca .nome-marca { font-size: clamp(34px, 9vw, 64px); }
+.entrada .frase { margin: 0; max-width: 26ch; font: 600 clamp(17px, 2.4vw, 22px)/1.35 var(--texto); text-wrap: balance; }
+.entrar {
+  min-height: 56px; padding: 6px 34px 2px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--mostarda); color: var(--carvao);
+  font: 700 18px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .5);
+}
+.entrar:hover { background: var(--creme); }
 
 /* ---------- painel ---------- */
 .painel {
-  width: min(720px, calc(100% - 32px)); max-width: none; max-height: min(86%, 760px);
+  width: min(560px, calc(100% - 32px)); max-width: none; max-height: min(80%, 640px);
   margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: hidden;
-  background: var(--carvao); color: var(--creme);
-  box-shadow: 0 30px 80px rgb(0 0 0 / .6);
+  background: var(--carvao); color: var(--creme); box-shadow: 0 30px 80px rgb(0 0 0 / .6);
 }
 .painel[open] { display: flex; flex-direction: column; animation: sobe .32s cubic-bezier(.2, .8, .2, 1); }
 .painel::backdrop {
-  background: rgb(20 14 12 / .5);
-  -webkit-backdrop-filter: blur(14px) saturate(.85); backdrop-filter: blur(14px) saturate(.85);
+  background: rgb(20 14 12 / .45);
+  -webkit-backdrop-filter: blur(14px) saturate(.9); backdrop-filter: blur(14px) saturate(.9);
   animation: escurece .3s ease-out;
 }
 @keyframes sobe { from { opacity: 0; transform: translateY(24px); } }
 @keyframes escurece { from { opacity: 0; } }
-.painel .foto {
-  flex: none; aspect-ratio: 16 / 7; max-height: 36vh; width: 100%;
-  background-color: var(--carvao-2); background-repeat: no-repeat;
-}
 .painel .faixa {
   flex: none; height: 10px;
   background: repeating-linear-gradient(90deg, var(--mostarda) 0 12px, var(--carvao) 12px 24px);
   border-block: 3px solid var(--vermelho);
 }
 .painel .corpo { overflow-y: auto; padding: 22px 26px 8px; display: grid; gap: 14px; }
-.painel .olho { margin: 0; font: 600 12px/1 var(--titulo); letter-spacing: .3em; text-transform: uppercase; color: var(--creme-fraco); }
-.painel h2 { margin: 0; font: 700 clamp(26px, 5vw, 36px)/1.05 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--mostarda); text-wrap: balance; }
+.painel h2 { margin: 0; padding-right: 44px; font: 700 clamp(26px, 6vw, 34px)/1.05 var(--titulo); letter-spacing: .06em; text-transform: uppercase; color: var(--mostarda); text-wrap: balance; }
 .painel .resumo { margin: 0; max-width: 58ch; font-size: 17px; }
-.brincadeiras { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; }
+.brincadeiras { margin: 4px 0 0; padding: 0; list-style: none; display: grid; }
 .brincadeiras li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 0; border-top: 1px solid var(--linha); min-width: 0; }
 .brincadeiras svg { width: 22px; height: 22px; margin-top: 1px; }
 .brincadeiras svg path { fill: var(--vermelho); }
@@ -186,70 +190,25 @@ button { font: inherit; color: inherit; }
   flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 14px 26px calc(18px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--linha);
 }
-.painel .rodape button, .painel .rodape a {
-  min-height: 44px; padding: 4px 16px 2px; border-radius: 999px; cursor: pointer;
-  border: 1.5px solid var(--linha); background: none; color: var(--creme);
-  font: 600 14px/1.2 var(--titulo); letter-spacing: .06em; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 8px;
+.painel .rodape a {
+  min-height: 44px; padding: 4px 18px 2px; border-radius: 999px;
+  background: var(--vermelho); color: var(--creme); text-decoration: none;
+  font: 600 14px/1.2 var(--titulo); letter-spacing: .06em; display: inline-flex; align-items: center;
 }
-.painel .rodape button:hover { border-color: var(--mostarda); color: var(--mostarda); }
-.painel .rodape a { background: var(--vermelho); border-color: var(--vermelho); }
 .painel .fechar {
-  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
-  border: 0; cursor: pointer; background: rgb(27 23 22 / .85); color: var(--creme);
+  position: absolute; top: 20px; right: 14px; width: 44px; height: 44px; border-radius: 50%;
+  border: 0; cursor: pointer; background: var(--carvao-2); color: var(--creme);
   font: 400 26px/1 var(--texto); display: grid; place-items: center;
 }
 .painel .fechar:hover { background: var(--vermelho); }
 
-/* ---------- entrada: o vídeo de quem chega pelo corredor ---------- */
-.entrada {
-  position: absolute; inset: 0; z-index: 5; overflow: hidden;
-  background: var(--carvao); transition: opacity .9s ease;
-}
-.entrada.saindo { opacity: 0; pointer-events: none; }
-.entrada .fundo {
-  position: absolute; inset: -40px; background: center / cover no-repeat;
-  filter: blur(28px) brightness(.55);
-}
-.entrada video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-@media (max-aspect-ratio: 3/4) { .entrada video { object-fit: cover; } }
-.entrada .convite {
-  position: absolute; inset: 0; display: grid; align-content: end; justify-items: center; gap: 18px;
-  padding-block: 24px calc(48px + env(safe-area-inset-bottom, 0px));
-  padding-left: var(--lado-e); padding-right: var(--lado-d);
-  text-align: center;
-  background: linear-gradient(rgb(20 14 12 / .15), rgb(20 14 12 / .2) 40%, rgb(20 14 12 / .88));
-  transition: opacity .5s ease;
-}
-.entrada.tocando .convite { opacity: 0; pointer-events: none; }
-.entrada .marca { justify-items: center; }
-.entrada .marca .nome-marca { font-size: clamp(34px, 9vw, 64px); }
-.entrada .frase { margin: 0; max-width: 26ch; font: 600 clamp(17px, 2.4vw, 22px)/1.35 var(--texto); text-wrap: balance; }
-.entrada .entrar {
-  min-height: 56px; padding: 6px 34px 2px; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--mostarda); color: var(--carvao);
-  font: 700 18px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
-  box-shadow: 0 10px 30px rgb(0 0 0 / .5);
-}
-.entrada .entrar:hover { background: var(--creme); }
-.entrada .pular {
-  position: absolute; z-index: 1; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
-  min-height: 44px; padding: 4px 18px 2px; border-radius: 999px; cursor: pointer;
-  border: 1.5px solid var(--creme); background: rgb(27 23 22 / .6); color: var(--creme);
-  font: 600 13px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
-}
-
 @media (max-width: 640px) {
-  .topo { padding-block: 14px 44px; }
-  .chamada { max-width: none; }
-  .ponto .eng { width: 46px; height: 46px; }
-  .painel { width: 100%; max-height: 88%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+  .painel { width: 100%; max-height: 82%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
   .painel .corpo { padding: 18px var(--lado-d) 6px var(--lado-e); }
   .painel .rodape { padding-left: var(--lado-e); padding-right: var(--lado-d); }
-  .painel .rodape .lado { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .eng svg, .painel[open], .painel::backdrop { animation: none; }
+  .ponto .eng svg, .ponto .eng::before, .palco > img, .painel[open], .painel::backdrop { animation: none; }
 }
 </style>
 </head>
@@ -257,28 +216,34 @@ button { font: inherit; color: inherit; }
 <div class="app">
 
   <div class="cena" id="cena">
+    <div class="desfoque" style="background-image: url('img/salao.jpg')"></div>
     <div class="palco" id="palco">
-      <img src="img/fundo-3200.jpg" srcset="img/fundo-1920.jpg 1920w, img/fundo-3200.jpg 3200w" sizes="max(100vw, 178vh)"
-           alt="Vista geral do salão da Play Space: penteadeira, hospital, mercadinho, cozinha, tobogã vermelho, piscina de bolinhas e teatro de fantoches." draggable="false">
+      <img src="img/salao.jpg" alt="O salão da Play Space: brinquedão de redes à esquerda, castelo das princesas ao fundo e pet shop à direita." draggable="false">
     </div>
   </div>
 
   <header class="topo">
     <div class="marca">
-      <h1 class="nome-marca">PLAY SPACE
-        <svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 17h20M3 14 1.5 4l6 5L12 1.5 16.500 9l6-5L21 14z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      </h1>
+      <h1 class="nome-marca">PLAY SPACE</h1>
       <span class="desde">DESDE 1998</span>
     </div>
-    <p class="chamada">Toque em uma engrenagem e veja do que seu filho vai brincar em cada canto.</p>
+    <p class="chamada">Toque em uma engrenagem e mergulhe na brincadeira.</p>
   </header>
 
-  <nav class="barra" aria-label="Cantos do espaço">
-    <p class="dica" id="dica" hidden>Arraste para os lados e passeie pelo espaço</p>
+  <nav class="barra" aria-label="Brincadeiras do espaço">
     <ul class="cantos" id="cantos"></ul>
   </nav>
 
-  <section class="entrada" id="entrada" aria-label="Entrada da Play Space">
+  <section class="tela mergulho" id="mergulho" aria-label="Vídeo da brincadeira" hidden>
+    <div class="fundo" style="background-image: url('img/salao.jpg')"></div>
+    <video id="mergulho-video" playsinline preload="none"></video>
+    <div class="acoes">
+      <button class="pilula" id="mergulho-som" type="button" aria-pressed="true">Som ligado</button>
+      <button class="pilula" id="mergulho-pular" type="button">Pular</button>
+    </div>
+  </section>
+
+  <section class="tela entrada" id="entrada" aria-label="Entrada da Play Space">
     <div class="fundo" style="background-image: url('img/entrada-capa.jpg')"></div>
     <video id="entrada-video" src="video/entrada.mp4" poster="img/entrada-capa.jpg" playsinline muted preload="auto"></video>
     <div class="convite">
@@ -289,23 +254,20 @@ button { font: inherit; color: inherit; }
       <p class="frase">Venha por aqui. A brincadeira começa no fim do corredor.</p>
       <button class="entrar" id="entrar" type="button">Entrar</button>
     </div>
-    <button class="pular" id="pular" type="button" hidden>Pular</button>
+    <div class="acoes"><button class="pilula" id="pular" type="button" hidden>Pular</button></div>
   </section>
 
   <dialog class="painel" id="painel" aria-labelledby="painel-titulo">
-    <button class="fechar" id="painel-fechar" type="button" aria-label="Fechar">&times;</button>
-    <div class="foto" id="painel-foto" role="img"></div>
     <div class="faixa" aria-hidden="true"></div>
+    <button class="fechar" id="painel-fechar" type="button" aria-label="Fechar">&times;</button>
     <div class="corpo">
-      <p class="olho" id="painel-olho"></p>
       <h2 id="painel-titulo"></h2>
       <p class="resumo" id="painel-resumo"></p>
       <ul class="brincadeiras" id="painel-lista"></ul>
     </div>
     <div class="rodape">
-      <button type="button" id="painel-anterior"></button>
+      <button class="pilula" type="button" id="painel-rever">Ver o vídeo de novo</button>
       <a id="painel-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
-      <button type="button" id="painel-proximo"></button>
     </div>
   </dialog>
 
@@ -313,75 +275,36 @@ button { font: inherit; color: inherit; }
 
 <script>
 /* ===== Conteúdo: edite aqui =====
-   x, y  = posição do ponto na foto, em % (0 a 100).
-   zoom  = quanto a foto aproxima no topo do painel. */
+   x, y  = posição da engrenagem na foto do salão, em % (0 a 100).
+   video = arquivo em video/ que toca quando a pessoa toca na engrenagem. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
-const FOTO = "img/fundo-3200.jpg";
 const CANTOS = [
-  { id: "penteadeira", nome: "Penteadeira", x: 10, y: 66, zoom: 4,
-    resumo: "O cantinho do salão de beleza, com espelho e cadeira de cabeleireiro.",
+  { id: "redes", nome: "Brinquedão", x: 20, y: 45, video: "video/redes.mp4",
+    resumo: "Um labirinto de redes vermelhas e azuis para subir, atravessar e se perder de tanto rir.",
     brincadeiras: [
-      ["Maquiagem", "Sombra, blush e batom de brincadeira."],
-      ["Colorir o cabelo", "Mechas coloridas que saem no banho."],
-      ["Penteados", "Tranças, presilhas e laços na frente do espelho."],
+      ["Escalar as redes", "Subir com as mãos e os pés até lá em cima."],
+      ["Atravessar os túneis", "Passagens de rede de um lado ao outro."],
+      ["Pega-pega nas alturas", "Correr atrás dos amigos por dentro do labirinto."],
     ] },
-  { id: "hospital", nome: "Hospital", x: 25.5, y: 50, zoom: 3,
-    resumo: "Um consultório de faz de conta para cuidar de quem precisa.",
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", x: 52, y: 57, video: "video/camarim.mp4",
+    resumo: "Atrás do castelo fica o camarim: vestido, coroa e um espelho só para elas e eles.",
     brincadeiras: [
-      ["Ser médico por um dia", "Maletinha, estetoscópio e plantão montado."],
-      ["Cuidar dos bonecos", "Exame, curativo e remédio de mentirinha."],
-      ["Atender os amigos", "Um vira paciente, o outro vira doutor."],
+      ["Escolher o vestido", "Uma arara inteira de fantasias."],
+      ["Coroa e varinha", "Os acessórios que completam o personagem."],
+      ["Desfile no castelo", "Sair pela porta do castelo para a foto."],
     ] },
-  { id: "mercadinho", nome: "Mercadinho", x: 41, y: 63, zoom: 4.5,
-    resumo: "Uma vendinha com caixa registradora, balança e prateleiras.",
+  { id: "petshop", nome: "Pet shop", x: 80, y: 44, video: "video/petshop.mp4",
+    resumo: "Uma prateleira cheia de bichinhos de pelúcia esperando por um dono.",
     brincadeiras: [
-      ["Fazer compras", "Escolher os produtos e encher a cesta."],
-      ["Passar no caixa", "Registrar, cobrar e dar o troco."],
-      ["Pesar na balança", "Frutas e legumes de brinquedo."],
-    ] },
-  { id: "cozinha", nome: "Cozinha e confeitaria", x: 30, y: 77, zoom: 3.2,
-    resumo: "Fogãozinho, forno e bolos para montar, com mesa para servir.",
-    brincadeiras: [
-      ["Cozinhar", "Panelinhas no fogão e comidinha no forno."],
-      ["Decorar bolos", "Montar os andares e enfeitar a festa."],
-      ["Servir a mesa", "Chamar os amigos para o lanche."],
-    ] },
-  { id: "princesas", nome: "Mesinha das princesas", x: 58, y: 64, zoom: 5.5,
-    resumo: "Uma mesinha baixa com castelos e bonecas, no fundo do salão.",
-    brincadeiras: [
-      ["Castelo e bonecas", "Histórias inventadas na hora."],
-      ["Chá das princesas", "Xícaras, banquinhos e convidados."],
-    ] },
-  { id: "toboga", nome: "Tobogã", x: 64.5, y: 42, zoom: 2.3,
-    resumo: "O tubo vermelho em espiral que desce do alto do brinquedão.",
-    brincadeiras: [
-      ["Descer em espiral", "Curva atrás de curva até chegar embaixo."],
-      ["Subir e descer de novo", "Quantas vezes a energia aguentar."],
-    ] },
-  { id: "bolinhas", nome: "Piscina de bolinhas", x: 75.5, y: 67, zoom: 3.6,
-    resumo: "Bolinhas pretas, brancas e cinza, com degraus macios para entrar.",
-    brincadeiras: [
-      ["Mergulhar", "Pular e sumir no meio das bolinhas."],
-      ["Chuva de bolinhas", "Jogar para cima e brincar junto."],
-    ] },
-  { id: "fantoches", nome: "Teatro de fantoches", x: 88, y: 70, zoom: 3.2,
-    resumo: "Uma casinha de madeira com cortina vermelha e palco de verdade.",
-    brincadeiras: [
-      ["Fazer o espetáculo", "Escolher os fantoches e inventar a peça."],
-      ["Ser plateia", "Sentar na frente e assistir aos amigos."],
-    ] },
-  { id: "brinquedao", nome: "Brinquedão", x: 84, y: 27, zoom: 2.4,
-    resumo: "O circuito lá no alto, com passagens, redes e janelas de engrenagem.",
-    brincadeiras: [
-      ["Circuito no alto", "Atravessar de um lado ao outro por dentro."],
-      ["Espiar pelas janelas", "Dar tchau lá de cima para quem ficou embaixo."],
-      ["Chegar ao tobogã", "O caminho termina na descida em espiral."],
+      ["Adotar um bichinho", "Escolher o seu e dar um nome."],
+      ["Banho e escova", "Cuidar, pentear e deixar bonito."],
+      ["Passear pelo salão", "Levar o novo amigo para brincar junto."],
     ] },
 ];
 /* ===== Fim do conteúdo ===== */
 
 const $ = (id) => document.getElementById(id);
-const cena = $("cena"), palco = $("palco"), painel = $("painel");
+const palco = $("palco"), painel = $("painel");
 
 function engrenagem(dentes, rFora, rDentro) {
   const p = [], passo = (Math.PI * 2) / dentes;
@@ -401,93 +324,65 @@ CANTOS.forEach((c, i) => {
   const b = document.createElement("button");
   b.type = "button"; b.className = "ponto";
   b.style.left = c.x + "%"; b.style.top = c.y + "%";
-  b.setAttribute("aria-label", "Ver brincadeiras: " + c.nome);
-  b.innerHTML = `<span class="eng">${svgEng()}</span><span class="nome">${c.nome}</span>`;
-  b.querySelector("svg").style.animationDelay = (-i * 1.3) + "s";
-  b.addEventListener("click", () => { if (!arrastou) abrir(i); });
+  b.setAttribute("aria-label", "Entrar: " + c.nome);
+  b.innerHTML = `<span class="eng">${svgEng()}<i></i></span><span class="nome">${c.curto || c.nome}</span>`;
+  b.querySelector("svg").style.animationDelay = (-i * 1.7) + "s";
+  b.addEventListener("click", () => mergulhar(i));
   palco.appendChild(b);
 
   const li = document.createElement("li"), chip = document.createElement("button");
-  chip.type = "button"; chip.textContent = c.nome;
-  chip.addEventListener("click", () => { centralizar(i); abrir(i); });
+  chip.type = "button"; chip.className = "pilula"; chip.textContent = c.nome;
+  chip.addEventListener("click", () => mergulhar(i));
   li.appendChild(chip); $("cantos").appendChild(li);
 });
 
-function centralizar(i, suave = true) {
-  const alvo = palco.offsetWidth * CANTOS[i].x / 100 - cena.clientWidth / 2;
-  cena.scrollTo({ left: alvo, behavior: suave ? "smooth" : "auto" });
+/* mergulho: toca o vídeo do canto e, no fim, mostra as brincadeiras */
+const mergulho = $("mergulho"), clipe = $("mergulho-video"), botaoSom = $("mergulho-som");
+let atual = 0, comSom = true, revendo = false;
+function mergulhar(i) {
+  atual = i;
+  mergulho.hidden = false; mergulho.classList.remove("saindo");
+  clipe.muted = !comSom;
+  clipe.src = CANTOS[i].video;
+  clipe.play().catch(() => { clipe.muted = true; clipe.play().catch(mostrarPainel); });
 }
-
-let atual = 0;
-const pos = (v, z) => Math.min(100, Math.max(0, ((v / 100) * z - 0.5) / (z - 1) * 100));
-function abrir(i) {
-  atual = (i + CANTOS.length) % CANTOS.length;
+function mostrarPainel() {
   const c = CANTOS[atual];
-  const foto = $("painel-foto");
-  foto.style.backgroundImage = `url("${FOTO}")`;
-  foto.style.backgroundSize = (c.zoom * 100) + "% auto";
-  foto.style.backgroundPosition = pos(c.x, c.zoom) + "% " + pos(c.y, c.zoom * 9 / 7) + "%";
-  foto.setAttribute("aria-label", "Foto aproximada: " + c.nome);
-  $("painel-olho").textContent = "Canto " + (atual + 1) + " de " + CANTOS.length;
+  clipe.pause();
   $("painel-titulo").textContent = c.nome;
   $("painel-resumo").textContent = c.resumo;
   $("painel-lista").innerHTML = c.brincadeiras.map(([t, d]) =>
     `<li>${svgEng()}<div><strong>${t}</strong><span>${d}</span></div></li>`).join("");
-  const ant = CANTOS[(atual - 1 + CANTOS.length) % CANTOS.length], prox = CANTOS[(atual + 1) % CANTOS.length];
-  $("painel-anterior").innerHTML = `&larr; <span class="lado">${ant.nome}</span>`;
-  $("painel-anterior").setAttribute("aria-label", "Canto anterior: " + ant.nome);
-  $("painel-proximo").innerHTML = `<span class="lado">${prox.nome}</span> &rarr;`;
-  $("painel-proximo").setAttribute("aria-label", "Próximo canto: " + prox.nome);
   const zap = $("painel-zap");
   zap.hidden = !WHATSAPP;
   if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
     encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
-  document.querySelector(".painel .corpo").scrollTop = 0;
   if (!painel.open) painel.showModal();
 }
+function voltarAoSalao() {
+  if (mergulho.hidden) return;
+  mergulho.classList.add("saindo");
+  setTimeout(() => { mergulho.hidden = true; clipe.removeAttribute("src"); clipe.load(); }, 720);
+}
+clipe.addEventListener("ended", mostrarPainel);
+clipe.addEventListener("error", () => { if (clipe.getAttribute("src")) mostrarPainel(); });
+$("mergulho-pular").addEventListener("click", mostrarPainel);
+botaoSom.addEventListener("click", () => {
+  comSom = !comSom; clipe.muted = !comSom;
+  botaoSom.textContent = comSom ? "Som ligado" : "Som desligado";
+  botaoSom.setAttribute("aria-pressed", String(comSom));
+});
 $("painel-fechar").addEventListener("click", () => painel.close());
-$("painel-anterior").addEventListener("click", () => { abrir(atual - 1); centralizar(atual); });
-$("painel-proximo").addEventListener("click", () => { abrir(atual + 1); centralizar(atual); });
+$("painel-rever").addEventListener("click", () => { revendo = true; painel.close(); mergulhar(atual); });
 painel.addEventListener("click", (e) => { if (e.target === painel) painel.close(); });
-
-/* passeio pela foto: toque arrasta sozinho; no mouse, arrastar com o botão */
-let arrastou = false, inicioX = 0, inicioScroll = 0, apertado = false;
-cena.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "mouse" || e.button !== 0) return;
-  apertado = true; arrastou = false; inicioX = e.clientX; inicioScroll = cena.scrollLeft;
-});
-window.addEventListener("pointermove", (e) => {
-  if (!apertado) return;
-  const d = e.clientX - inicioX;
-  if (Math.abs(d) > 6) { arrastou = true; cena.classList.add("arrastando"); }
-  if (arrastou) cena.scrollLeft = inicioScroll - d;
-});
-window.addEventListener("pointerup", () => {
-  apertado = false; cena.classList.remove("arrastando");
-  setTimeout(() => { arrastou = false; }, 0);
-});
-
-const dica = $("dica");
-function ajustar() {
-  const sobra = palco.offsetWidth - cena.clientWidth;
-  dica.hidden = sobra < 40;
-  cena.style.cursor = sobra < 40 ? "default" : "";
-}
-function iniciar() {
-  ajustar();
-  cena.scrollLeft = (palco.offsetWidth - cena.clientWidth) / 2;
-  ["pointerdown", "touchstart", "wheel"].forEach((ev) =>
-    cena.addEventListener(ev, () => dica.classList.add("some"), { once: true, passive: true }));
-}
-window.addEventListener("resize", ajustar);
-iniciar();
+painel.addEventListener("close", () => { if (revendo) { revendo = false; return; } voltarAoSalao(); });
 
 /* entrada: toca o vídeo do corredor e, no fim, abre o salão */
 const entrada = $("entrada"), filme = $("entrada-video");
 function chegar() {
   if (entrada.classList.contains("saindo")) return;
   entrada.classList.add("saindo");
-  setTimeout(() => { filme.pause(); entrada.hidden = true; }, 950);
+  setTimeout(() => { filme.pause(); entrada.hidden = true; }, 750);
 }
 $("entrar").addEventListener("click", () => {
   entrada.classList.add("tocando");
