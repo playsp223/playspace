@@ -514,6 +514,7 @@ button { font: inherit; color: inherit; }
   transition: opacity .4s ease;
 }
 .fachada.focando .fach-dica, .fachada.com-painel .fach-dica, .fachada.com-painel .fach-titulo, .fachada.com-painel .fach-voltar { opacity: 0; pointer-events: none; }
+.so-vitrine .fach-voltar, .so-vitrine .palco, .so-vitrine .desfoque { display: none; }
 @media (prefers-reduced-motion: reduce) { .eng svg, .lume, .fach-item .bicho { animation: none; } }
 
 .cobrindo .sacola-botao { display: none; }
@@ -822,6 +823,9 @@ const prender = (y) => gl ? Math.max(-limite(), Math.min(limite(), y)) : JANELA;
 
 let gl = null;
 try { gl = tela.getContext("webgl", { antialias: false, alpha: false }) || tela.getContext("experimental-webgl", { antialias: false, alpha: false }); } catch (e) { gl = null; }
+/* window.INICIO = "vitrine" (ou ?vitrine no endereço): a página abre direto na vitrine da loja, sem carregar o salão */
+const SO_VITRINE = window.INICIO === "vitrine" || /[?&#]vitrine\b/.test(location.search + location.hash);
+if (SO_VITRINE) gl = null;
 let prog = null, uni = {}, texturas = 0;
 /* placas de vídeo de celulares simples não fazem conta de alta precisão: nesse caso usa a média */
 const precisao = gl && gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0 ? "highp" : "mediump";
@@ -1884,6 +1888,7 @@ function comecar() {
     requestAnimationFrame(() => requestAnimationFrame(() => { window.pronto = true; }));
     return;
   }
+  if (SO_VITRINE) { app.classList.add("so-vitrine"); estado = "salao"; abrirFachada(); return; }
   if (!comCortina || texturas < 2) { abrirSemCortina(); return; }
   /* por baixo da cortina, o salão já fica de frente, no mesmo enquadramento do fim do vídeo */
   cam.yaw = 0; cam.zoom = Math.max(1, PROP / PROP_FILME);
