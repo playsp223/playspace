@@ -70,7 +70,7 @@ button { font: inherit; color: inherit; }
 .formatos {
   position: absolute; z-index: 5; right: var(--lado-d); top: calc(12px + env(safe-area-inset-top, 0px));
   display: flex; gap: 2px; padding: 3px; border-radius: 999px;
-  background: rgb(20 14 12 / .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  background: rgb(20 14 12 / .72);
   transition: opacity .3s ease;
 }
 .formatos.apagado { opacity: 0; pointer-events: none; }
@@ -107,8 +107,7 @@ button { font: inherit; color: inherit; }
 .voltar {
   justify-self: start; margin-top: 14px; margin-left: var(--lado-e);
   min-height: 44px; padding: 4px 16px 2px 12px; border-radius: 999px; cursor: pointer; pointer-events: auto;
-  border: 1px solid rgb(247 236 214 / .5); background: rgb(20 14 12 / .5);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid rgb(247 236 214 / .5); background: rgb(20 14 12 / .68);
   font: 600 12px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
   animation: surge .3s ease backwards;
 }
@@ -215,7 +214,7 @@ button { font: inherit; color: inherit; }
 </head>
 <body>
 <div class="app" id="app">
-  <div class="desfoque" style="background-image: url('img/salao.jpg')"></div>
+  <div class="desfoque" id="desfoque" style="background-image: url('img/salao.jpg')"></div>
 
   <div class="palco" id="palco">
     <img src="img/salao.jpg" alt="O salão da Play Space à meia-luz: castelo das princesas ao fundo, teatro de fantoches, prateleiras de pelúcias, e, para os lados, o brinquedão de redes com a piscina de bolinhas e a cozinha." draggable="false">
@@ -342,7 +341,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
-    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, brilho, penumbra, prop; uniform vec3 tem;
+    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop; uniform vec3 tem;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -371,34 +370,13 @@ if (gl) {
       vec3 apagado = mix(vec3(cinza), c, 0.48) * 0.66;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = mix(vec3(cinza), c, 1.22) * (1.14 + 0.16 * respira);                  /* o que é clicável: mais cor e mais luz, respirando */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
-      /* pontos de luz do globo espelhado correndo pelo teto, pelas paredes e pelo chão */
-      vec2 g2 = vec2(ang + t * 0.035, alt - t * 0.012) * 21.0, cel2 = floor(g2), f2 = fract(g2);
-      float r2 = h(cel2 + 31.0);
-      vec2 centro2 = vec2(h(cel2 + 4.1), h(cel2 + 6.3)) * 0.6 + 0.2;
-      c += vec3(1.0, 0.74, 0.38) * smoothstep(0.10, 0.0, length((f2 - centro2) * vec2(1.0, 1.8))) * step(0.66, r2) * 0.55 * brilho;
-      /* pontinhos de luz que acendem e apagam, presos ao salão */
-      vec2 g = vec2(ang, alt) * 30.0, cel = floor(g), f = fract(g);
-      float r = h(cel);
-      vec2 centro = vec2(h(cel + 1.7), h(cel + 9.2)) * 0.6 + 0.2;
-      float pisca = pow(max(0.0, sin(t * (0.5 + r * 1.6) + r * 40.0)), 8.0);
-      c += vec3(1.0, 0.8, 0.45) * smoothstep(0.075, 0.0, length(f - centro)) * pisca * step(0.62, r) * brilho;
-      /* bolhas de sabão subindo devagar */
-      for (int i = 0; i < 7; i++) {
-        float k = float(i), sobe = fract(t * (0.035 + 0.012 * h(vec2(k, 3.0))) + h(vec2(k, 7.0)));
-        vec2 bc = vec2((h(vec2(k, 1.0)) - 0.5) * 2.6 + 0.05 * sin(t * 0.6 + k), -0.62 + sobe * 1.3);
-        float raio = 0.020 + 0.022 * h(vec2(k, 5.0)), dist = length(vec2(ang, alt) - bc) / raio;
-        float some = smoothstep(0.0, 0.08, sobe) * smoothstep(1.0, 0.85, sobe);
-        float aro = smoothstep(1.0, 0.86, dist) * smoothstep(0.62, 0.98, dist);
-        float reflexo = smoothstep(0.30, 0.0, length(vec2(ang, alt) - bc - vec2(-0.35, 0.35) * raio) / raio);
-        c += (vec3(0.75, 0.9, 1.0) * aro * 0.5 + vec3(1.0) * reflexo * 0.6) * some * brilho;
-      }
       gl_FragColor = vec4(c, 1.0);
     }`));
   gl.linkProgram(prog); gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "brilho", "tem", "penumbra", "prop"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -425,7 +403,9 @@ if (gl && !CAPTURA) JANELAS.forEach((w, n) => {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni[w.nome], 2 + n);
-  v.addEventListener("playing", () => { w.pronto = true; });
+  v.addEventListener("playing", () => { w.pronto = true; w.novo = true; });
+  if (v.requestVideoFrameCallback) { const avisa = () => { w.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
+  else setInterval(() => { w.novo = true; }, 42);
   v.addEventListener("error", () => { w.pronto = false; w.semArquivo = true; });
 });
 /* formato: automático enche a tela (celular em pé, Duo aberto ou computador); os botões forçam um dos três */
@@ -439,8 +419,11 @@ function medir() {
   const w = Math.min(cw, ch * PROP), h = w / PROP;
   app.style.setProperty("--pw", w.toFixed(1) + "px"); app.style.setProperty("--ph", h.toFixed(1) + "px");
   palco.classList.toggle("largo", PROP > 1);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5), teto = 4096 / Math.max(w, h);
-  tela.width = Math.round(w * Math.min(dpr, teto)); tela.height = Math.round(h * Math.min(dpr, teto));
+  /* nitidez limitada a 2x e a cerca de 2,4 milhões de pontos: acima disso o celular engasga e o olho não vê diferença */
+  const dpr = CAPTURA ? 2 : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (w * h)));
+  tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
+  $("desfoque").hidden = w >= cw - 1 && h >= ch - 1;
+  sujo = true;
   if (gl) gl.viewport(0, 0, tela.width, tela.height);
   const ativo = formato === "auto" ? qualFormato(daTela) : formato;
   document.querySelectorAll("#formatos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.formato === ativo)));
@@ -451,29 +434,34 @@ document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener(
   formato = b.dataset.formato === daTela ? "auto" : b.dataset.formato;
   medir();
 }));
-let visto = 0, penumbra = 0;
+let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
+/* desenha só quando algo mudou: a câmera, a luz, ou um quadro novo de algum vídeo */
 function desenhar(t) {
   visto = cam.yaw;
   if (!gl || texturas < 2) return;
-  visto = cam.yaw + (balancar ? Math.sin(t * 0.00035) * 0.014 : 0);
-  gl.uniform1f(uni.yaw, visto);
-  gl.uniform1f(uni.tanv, TANV / cam.zoom);
-  gl.uniform1f(uni.prop, PROP);
-  gl.uniform1f(uni.t, t / 1000);
-  gl.uniform1f(uni.brilho, CAPTURA ? 0 : 1);
-  penumbra += ((estado === "salao" && !CAPTURA ? 1 : 0) - penumbra) * 0.12;   /* some antes de entrar num canto */
-  gl.uniform1f(uni.penumbra, penumbra);
+  const alvo = estado === "salao" && !CAPTURA ? 1 : 0;
+  if (Math.abs(alvo - penumbra) > 0.004) { penumbra += (alvo - penumbra) * 0.14; sujo = true; } else penumbra = alvo;
+  if (cam.yaw !== ultimo.yaw || cam.zoom !== ultimo.zoom || PROP !== ultimo.prop) sujo = true;
   const tem = [0, 0, 0], campo = Math.atan((TANV / cam.zoom) * PROP);
   JANELAS.forEach((w, n) => {
     if (!w.filme || w.semArquivo) return;
     const naTela = Math.abs(w.yaw - visto) < campo + Math.atan(TANV * w.prop) && estado !== "destino";
     if (naTela && w.filme.paused) w.filme.play().catch(() => {});
     if (!naTela && !w.filme.paused) w.filme.pause();
-    if (naTela && w.pronto && w.filme.readyState >= 2) {
+    if (!(naTela && w.pronto && w.filme.readyState >= 2)) { w.naPlaca = false; return; }
+    if (w.novo || !w.naPlaca) {
       gl.activeTexture(gl.TEXTURE2 + n);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, w.filme); tem[n] = 1; } catch (e) { w.semArquivo = true; }
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, w.filme); w.naPlaca = true; w.novo = false; sujo = true; } catch (e) { w.semArquivo = true; return; }
     }
+    tem[n] = 1;
   });
+  if (!sujo) return;
+  sujo = false; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
+  gl.uniform1f(uni.yaw, visto);
+  gl.uniform1f(uni.tanv, TANV / cam.zoom);
+  gl.uniform1f(uni.prop, PROP);
+  gl.uniform1f(uni.t, t / 1000);
+  gl.uniform1f(uni.penumbra, penumbra);
   gl.uniform3f(uni.tem, tem[0], tem[1], tem[2]);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -490,7 +478,9 @@ function posicionar() {
     b.style.width = (c.ru * ARCO * (dx * dx + 1) / (tv * PROP) * 100).toFixed(2) + "%";
     b.style.height = (c.rv * 2 * ALT / tv * 100).toFixed(2) + "%";
   });
+  posto = { yaw: visto, zoom: cam.zoom, prop: PROP };
 }
+let posto = { yaw: 9, zoom: 0, prop: 0 };
 /* qual zona está debaixo do dedo? (-1 = nenhuma) */
 function zonaEm(px, py) {
   const r = palco.getBoundingClientRect(), tv = TANV / cam.zoom;
@@ -505,7 +495,7 @@ function zonaEm(px, py) {
 }
 
 /* ---------- arrastar para olhar em volta ---------- */
-let estado = "abrindo", balancar = false, arrasto = null, moveu = false, jaArrastou = false;
+let estado = "abrindo", arrasto = null, moveu = false, jaArrastou = false;
 palco.addEventListener("pointerdown", (e) => {
   if (estado !== "salao") return;
   arrasto = { x: e.clientX, y: e.clientY, t: performance.now() }; cam.vel = 0; moveu = false;
@@ -536,7 +526,10 @@ document.addEventListener("keydown", (e) => {
 
 function quadroAQuadro(t) {
   if (estado === "salao" && !arrasto && Math.abs(cam.vel) > 0.0002) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.93; }
-  if (estado !== "destino") { desenhar(t); posicionar(); }
+  if (estado !== "destino") {
+    desenhar(t);
+    if (visto !== posto.yaw || cam.zoom !== posto.zoom || PROP !== posto.prop) posicionar();   /* as legendas só se mexem quando a câmera se mexe */
+  }
   requestAnimationFrame(quadroAQuadro);
 }
 /* leva a câmera de onde está até (yaw, zoom) em `ms` */
@@ -568,7 +561,10 @@ function tocar(v, fim) {
 }
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
-  if (c.video) { c.ida = trecho(`video/ida-${c.id}.mp4`, true); c.volta = trecho(`video/volta-${c.id}.mp4`, false); }
+  if (c.video) {
+    c.ida = trecho(`video/ida-${c.id}.mp4`, true); c.volta = trecho(`video/volta-${c.id}.mp4`, false);
+    c.fica = trecho(`video/fica-${c.id}.mp4`, false); c.fica.loop = true;
+  }
   const b = document.createElement("button");
   b.type = "button"; b.className = "zona"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
@@ -579,19 +575,23 @@ CANTOS.forEach((c, i) => {
 
 let atual = -1;
 function noSalao() {
-  estado = "salao"; atual = -1; balancar = true;
+  estado = "salao"; atual = -1;
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado");
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 function ir(i) {
   if (estado !== "salao") return;
-  estado = "indo"; atual = i; balancar = false; cam.vel = 0; palco.style.cursor = "";
+  estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = "";
   const c = CANTOS[i];
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
-  if (c.volta) c.volta.preload = "auto";
+  if (c.volta) { c.volta.preload = "auto"; c.fica.preload = "auto"; }
   const alvo = prender(c.yaw), giro = Math.abs(alvo - cam.yaw);
   mover(alvo, 1, 220 + giro * 500, () => {
-    if (c.ida) tocar(c.ida, () => { c.ida.classList.add("visivel"); chegar(c); });
+    if (c.ida) tocar(c.ida, () => {
+      c.ida.classList.add("visivel"); chegar(c);
+      c.fica.currentTime = 0;
+      const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
+    });
     else mover(alvo, 1.7, 650, () => chegar(c));
   });
 }
@@ -609,6 +609,7 @@ function chegar(c) {
   destino.hidden = false; $("folha").scrollTop = 0;
   if (vitrine) { trilho.scrollLeft = 0; escolhida = -1; marcarPeca(); }
   estado = c.ida ? "destino" : "perto";
+  if (c.ida) JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
 function voltar() {
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
@@ -617,7 +618,7 @@ function voltar() {
   if (c.volta) {
     c.volta.classList.add("visivel");
     tocar(c.volta, () => { c.ida.classList.remove("visivel"); c.volta.classList.remove("visivel"); noSalao(); });
-    setTimeout(() => c.ida.classList.remove("visivel"), 340);
+    setTimeout(() => { c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel"); c.fica.pause(); }, 340);
   } else mover(cam.yaw, 1, 450, noSalao);
 }
 $("voltar").addEventListener("click", voltar);
