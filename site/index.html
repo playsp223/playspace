@@ -652,6 +652,7 @@ button { font: inherit; color: inherit; }
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
    video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
+   mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv).
    preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 /* Pacotes de horas, de 2 a 30. TODOS OS VALORES SÃO FICTÍCIOS: troque pelos reais e acrescente ou tire linhas à vontade.
@@ -682,6 +683,7 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
 </svg>`);
 const CANTOS = [
   { id: "redes", nome: "Pacote de horas", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
+    mais: [{ u: 0.372, v: 0.5, ru: 0.05, rv: 0.16 }],   /* o segundo brinquedão de redes, mais ao fundo: leva ao mesmo lugar */
     resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
@@ -744,6 +746,10 @@ const CANTOS = [
 ];
 /* ===== Fim do conteúdo ===== */
 
+/* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
+const ZONAS = [];
+CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv })));
+
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
 const CAPTURA = new URLSearchParams(location.search).get("captura");
@@ -777,7 +783,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
-    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop, selF; uniform vec3 tem; uniform vec4 sel;
+    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -800,12 +806,29 @@ if (gl) {
       /* luz: o salão fica um pouco na penumbra e cada canto clicável ganha um foco quente */
       vec2 onde = vec2(ang, alt);
       float foco = 0.0;
-      ${CANTOS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
+      ${ZONAS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
       float respira = 0.5 + 0.5 * sin(t * 1.8 + ang * 4.0);
       float cinza = dot(c, vec3(0.299, 0.587, 0.114));
       vec3 apagado = mix(vec3(cinza), c, 0.78) * 0.80;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = mix(vec3(cinza), c, 1.18) * (1.12 + 0.14 * respira);                  /* o que é clicável: mais cor e mais luz, respirando */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
+      /* sem vídeo rodando: pontos de luz que piscam e bolhas de sabão que sobem, desenhados pelo próprio site (nada é esticado) */
+      if (semFilme > 0.01) {
+        vec2 g = vec2(ang, alt) * 26.0, cel = floor(g), f = fract(g);
+        float r = h(cel);
+        vec2 centro = vec2(h(cel + 1.7), h(cel + 9.2)) * 0.6 + 0.2;
+        float pisca = pow(max(0.0, sin(t * (0.6 + r * 1.8) + r * 40.0)), 6.0);
+        c += vec3(1.0, 0.8, 0.45) * smoothstep(0.085, 0.0, length(f - centro)) * pisca * step(0.55, r) * 0.9 * semFilme;
+        for (int i = 0; i < 6; i++) {
+          float k = float(i), sobe = fract(t * (0.04 + 0.014 * h(vec2(k, 3.0))) + h(vec2(k, 7.0)));
+          vec2 bc = vec2((h(vec2(k, 1.0)) - 0.5) * 2.8 + 0.06 * sin(t * 0.6 + k), -0.62 + sobe * 1.3);
+          float raio = 0.022 + 0.024 * h(vec2(k, 5.0)), dist = length(vec2(ang, alt) - bc) / raio;
+          float some = smoothstep(0.0, 0.08, sobe) * smoothstep(1.0, 0.85, sobe);
+          float aro = smoothstep(1.0, 0.86, dist) * smoothstep(0.62, 0.98, dist);
+          float reflexo = smoothstep(0.30, 0.0, length(vec2(ang, alt) - bc - vec2(-0.35, 0.35) * raio) / raio);
+          c += (vec3(0.75, 0.9, 1.0) * aro * 0.5 + vec3(1.0) * reflexo * 0.6) * some * semFilme;
+        }
+      }
       /* clarão no canto que acabou de ser tocado */
       float escolhido = smoothstep(1.5, 0.35, length((vec2(ang, alt) - sel.xy) / sel.zw)) * selF;
       c += c * escolhido * 0.85 + vec3(1.0, 0.8, 0.45) * escolhido * 0.14;
@@ -819,7 +842,7 @@ if (gl) {
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -858,7 +881,9 @@ if (gl && !CAPTURA) JANELAS.forEach((w, n) => {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni[w.nome], 2 + n);
+  v.defaultMuted = true;
   v.addEventListener("playing", () => { w.pronto = true; w.novo = true; });
+  ["loadeddata", "canplay"].forEach((ev) => v.addEventListener(ev, () => { if (v.paused && estado !== "destino" && !coberto) v.play().catch(() => {}); }));
   if (v.requestVideoFrameCallback) { const avisa = () => { w.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
   else setInterval(() => { w.novo = true; }, 42);
   v.addEventListener("error", () => { w.pronto = false; w.semArquivo = true; });
@@ -895,6 +920,7 @@ document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener(
   formato = b.dataset.formato === daTela ? "auto" : b.dataset.formato;
   medir();
 }));
+let semFilme = 0, ultimoQuadro = 0;
 let selF = 0, sel = [0, 0, 1, 1], coberto = false;   // coberto = um vídeo de canto tapa o salão: não desenhar nem tocar nada por baixo
 let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
 /* desenha só quando algo mudou: a câmera, a luz, ou um quadro novo de algum vídeo */
@@ -905,7 +931,7 @@ function desenhar(t) {
   if (Math.abs(alvo - penumbra) > 0.004) { penumbra += (alvo - penumbra) * 0.14; sujo = true; } else penumbra = alvo;
   if (cam.yaw !== ultimo.yaw || cam.zoom !== ultimo.zoom || PROP !== ultimo.prop) sujo = true;
   if (selF > 0.01) { selF *= 0.93; sujo = true; } else selF = 0;
-  const tem = [0, 0, 0], campo = Math.atan((TANV / cam.zoom) * PROP);
+  const tem = [0, 0, 0], campo = Math.atan((TANV / cam.zoom) * PROP); let rodando = false;
   JANELAS.forEach((w, n) => {
     if (!w.filme || w.semArquivo) return;
     const naTela = Math.abs(w.yaw - visto) < campo + Math.atan(TANV * w.prop) && estado !== "destino";
@@ -916,16 +942,21 @@ function desenhar(t) {
       gl.activeTexture(gl.TEXTURE2 + n);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, w.filme); w.naPlaca = true; w.novo = false; sujo = true; } catch (e) { w.semArquivo = true; return; }
     }
-    tem[n] = 1;
+    tem[n] = 1; if (!w.filme.paused) rodando = true;
   });
+  /* nenhum vídeo contribuindo: liga a animação própria e redesenha a 30 quadros por segundo */
+  const alvoSem = !rodando && !CAPTURA ? 1 : 0;
+  if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
+  if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
   if (!sujo) return;
-  sujo = false; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
+  sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
   gl.uniform1f(uni.yaw, visto);
   gl.uniform1f(uni.tanv, TANV / cam.zoom);
   gl.uniform1f(uni.prop, PROP);
   gl.uniform1f(uni.t, t / 1000);
   gl.uniform1f(uni.penumbra, penumbra);
   gl.uniform1f(uni.selF, selF); gl.uniform4f(uni.sel, sel[0], sel[1], sel[2], sel[3]);
+  gl.uniform1f(uni.semFilme, semFilme);
   gl.uniform3f(uni.tem, tem[0], tem[1], tem[2]);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -933,7 +964,7 @@ function desenhar(t) {
 const botoes = [];
 function posicionar() {
   const tv = TANV / cam.zoom;
-  CANTOS.forEach((c, i) => {
+  ZONAS.forEach((c, i) => {
     const d = (c.u - 0.5) * ARCO - visto, b = botoes[i];
     if (Math.abs(d) > 1.2) { b.hidden = true; return; }
     const dx = Math.tan(d), x = dx / (tv * PROP), y = (0.5 - c.v) * 2 * ALT * Math.sqrt(dx * dx + 1) / tv;
@@ -951,11 +982,11 @@ function zonaEm(px, py) {
   const x = ((px - r.left) / r.width * 2 - 1) * tv * PROP, yN = 1 - (py - r.top) / r.height * 2;
   const u = (visto + Math.atan(x)) / ARCO + 0.5, v = 0.5 - (yN * tv / Math.sqrt(x * x + 1)) / (2 * ALT);
   let melhor = -1, menor = 1;
-  CANTOS.forEach((c, i) => {
+  ZONAS.forEach((c, i) => {
     const d = Math.hypot((u - c.u) / c.ru, (v - c.v) / c.rv);
     if (d < menor) { menor = d; melhor = i; }
   });
-  return melhor;
+  return melhor;   /* índice em ZONAS */
 }
 
 /* ---------- arrastar para olhar em volta ---------- */
@@ -978,7 +1009,7 @@ palco.addEventListener("pointermove", (e) => {
 const soltar = () => { arrasto = null; palco.classList.remove("arrastando"); };
 palco.addEventListener("pointerup", (e) => {
   const toque = arrasto && !moveu; soltar();
-  if (toque) { const i = zonaEm(e.clientX, e.clientY); if (i >= 0) ir(i, e.clientX, e.clientY); }
+  if (toque) { const z = zonaEm(e.clientX, e.clientY); if (z >= 0) ir(ZONAS[z].canto, e.clientX, e.clientY, ZONAS[z]); }
 });
 palco.addEventListener("pointercancel", soltar);
 document.addEventListener("keydown", (e) => {
@@ -1051,11 +1082,13 @@ CANTOS.forEach((c, i) => {
     c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4`;
     c.fica = trecho(); c.fica._url = `video/fica-${c.id}${leve}.mp4`; c.fica.loop = true;
   }
-  const b = document.createElement("button");
+});
+ZONAS.forEach((z) => {
+  const c = CANTOS[z.canto], b = document.createElement("button");
   b.type = "button"; b.className = "zona"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
   b.innerHTML = `<span class="nome">${c.curto || c.nome}</span>`;
-  b.addEventListener("click", () => ir(i));
+  b.addEventListener("click", () => ir(z.canto, undefined, undefined, z));
   pontos.appendChild(b); botoes.push(b);
 });
 
@@ -1070,7 +1103,7 @@ function noSalao() {
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
-function ir(i, px, py) {
+function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = "";
   const c = CANTOS[i];
@@ -1080,12 +1113,13 @@ function ir(i, px, py) {
     o.className = "toque"; o.style.left = (px - r.left) + "px"; o.style.top = (py - r.top) + "px";
     o.addEventListener("animationend", () => o.remove()); app.appendChild(o);
   }
-  sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
+  const z = zona || c;   /* o clarão acende na área que foi tocada */
+  sel = [(z.u - 0.5) * ARCO, (0.5 - z.v) * 2 * ALT, z.ru * ARCO, z.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
   const alvo = prender(c.yaw);
   if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto, sem dar zoom: o vídeo começa exatamente dessa vista, então não há salto */
-  mover(alvo, 1, Math.min(260, 90 + Math.abs(alvo - cam.yaw) * 380));
+  mover(alvo, 1, Math.min(420, 90 + Math.abs(alvo - cam.yaw) * 420));
   /* 3. o vídeo já está na memória e entra em seguida, em fusão; depois o salão para de gastar o aparelho */
   const comecar = () => {
     if (estado !== "indo" || CANTOS[atual] !== c) return;
