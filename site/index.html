@@ -284,7 +284,7 @@ const CANTOS = [
       ["Ser plateia", "sentar na frente e torcer pelos porquinhos."],
     ] },
   { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: true,
-    resumo: "Atrás do castelo fica o camarim. Passe o dedo e escolha o vestido.",
+    resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
     cabideiro: [
       { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: "R$ 00,00", img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
       { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", preco: "R$ 00,00", img: "img/vestidos/azul.webp", giro: "img/giro/azul.webp" },
@@ -366,9 +366,11 @@ if (gl) {
       vec2 onde = vec2(ang, alt);
       float foco = 0.0;
       ${CANTOS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
-      float respira = 0.85 + 0.15 * sin(t * 1.6 + ang * 5.0);
-      c *= mix(1.0, mix(0.58, 1.0, foco), penumbra);                                     /* o que não é clicável fica mais apagado */
-      c += c * foco * 0.16 * respira * penumbra;                                         /* o que é clicável brilha, respirando */
+      float respira = 0.5 + 0.5 * sin(t * 1.8 + ang * 4.0);
+      float cinza = dot(c, vec3(0.299, 0.587, 0.114));
+      vec3 apagado = mix(vec3(cinza), c, 0.48) * 0.66;                                   /* o que não é clicável: mais cinza e mais escuro */
+      vec3 aceso = mix(vec3(cinza), c, 1.22) * (1.14 + 0.16 * respira);                  /* o que é clicável: mais cor e mais luz, respirando */
+      c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
       /* pontos de luz do globo espelhado correndo pelo teto, pelas paredes e pelo chão */
       vec2 g2 = vec2(ang + t * 0.035, alt - t * 0.012) * 21.0, cel2 = floor(g2), f2 = fract(g2);
       float r2 = h(cel2 + 31.0);
