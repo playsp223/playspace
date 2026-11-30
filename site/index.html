@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; }
 }
 .palco > canvas { opacity: 0; transition: opacity .9s ease; }
 .palco > canvas.pronto { opacity: 1; }
-.palco > video { opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.palco > video { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
 
 /* ---------- zonas: o próprio objeto é o botão; aqui fica só a legenda ---------- */
@@ -66,6 +66,14 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 1px 6px rgb(0 0 0 / .95), 0 0 16px rgb(0 0 0 / .8);
 }
 .zona:focus-visible { outline: 2px solid var(--creme); outline-offset: -6px; }
+
+/* ---------- sinal de toque: uma onda dourada onde o dedo encostou ---------- */
+.toque {
+  position: absolute; z-index: 5; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; pointer-events: none;
+  border: 3px solid var(--mostarda); background: radial-gradient(rgb(247 236 214 / .55), rgb(230 170 47 / .18) 55%, rgb(230 170 47 / 0) 70%);
+  animation: onda-toque .55s cubic-bezier(.2, .7, .2, 1) forwards;
+}
+@keyframes onda-toque { from { transform: scale(.25); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
 
 /* ---------- seletor de formato ---------- */
 .formatos {
@@ -420,7 +428,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
-    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop; uniform vec3 tem;
+    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop, selF; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -449,13 +457,16 @@ if (gl) {
       vec3 apagado = mix(vec3(cinza), c, 0.78) * 0.80;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = mix(vec3(cinza), c, 1.18) * (1.12 + 0.14 * respira);                  /* o que é clicável: mais cor e mais luz, respirando */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
+      /* clarão no canto que acabou de ser tocado */
+      float escolhido = smoothstep(1.5, 0.35, length((vec2(ang, alt) - sel.xy) / sel.zw)) * selF;
+      c += c * escolhido * 0.85 + vec3(1.0, 0.8, 0.45) * escolhido * 0.14;
       gl_FragColor = vec4(c, 1.0);
     }`));
   gl.linkProgram(prog); gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -496,7 +507,14 @@ const parametros = new URLSearchParams(location.search);
 let formato = parametros.get("formato") || "auto";
 const qualFormato = (p) => p < 0.63 ? "padrao" : p < 1.15 ? "duo" : "computador";
 /* se o aparelho barrou o início automático (economia de bateria, por exemplo), o primeiro toque põe tudo para rodar */
-const acordar = () => { JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino") w.filme.play().catch(() => {}); }); sujo = true; };
+let aquecido = false;
+const acordar = () => {
+  JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino") w.filme.play().catch(() => {}); }); sujo = true;
+  if (aquecido || typeof CANTOS === "undefined") return;
+  aquecido = true;
+  /* toca e pausa cada vídeo de ida uma vez, escondido: assim ele já está baixado e começa na hora quando for escolhido */
+  CANTOS.forEach((c) => { if (!c.ida) return; const p = c.ida.play(); if (p) p.then(() => { if (CANTOS[atual] !== c || estado === "salao") { c.ida.pause(); c.ida.currentTime = 0; } }).catch(() => {}); });
+};
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
 function medir() {
@@ -520,6 +538,7 @@ document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener(
   formato = b.dataset.formato === daTela ? "auto" : b.dataset.formato;
   medir();
 }));
+let selF = 0, sel = [0, 0, 1, 1];
 let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
 /* desenha só quando algo mudou: a câmera, a luz, ou um quadro novo de algum vídeo */
 function desenhar(t) {
@@ -528,6 +547,7 @@ function desenhar(t) {
   const alvo = estado === "salao" && !CAPTURA ? 1 : 0;
   if (Math.abs(alvo - penumbra) > 0.004) { penumbra += (alvo - penumbra) * 0.14; sujo = true; } else penumbra = alvo;
   if (cam.yaw !== ultimo.yaw || cam.zoom !== ultimo.zoom || PROP !== ultimo.prop) sujo = true;
+  if (selF > 0.01) { selF *= 0.93; sujo = true; } else selF = 0;
   const tem = [0, 0, 0], campo = Math.atan((TANV / cam.zoom) * PROP);
   JANELAS.forEach((w, n) => {
     if (!w.filme || w.semArquivo) return;
@@ -548,6 +568,7 @@ function desenhar(t) {
   gl.uniform1f(uni.prop, PROP);
   gl.uniform1f(uni.t, t / 1000);
   gl.uniform1f(uni.penumbra, penumbra);
+  gl.uniform1f(uni.selF, selF); gl.uniform4f(uni.sel, sel[0], sel[1], sel[2], sel[3]);
   gl.uniform3f(uni.tem, tem[0], tem[1], tem[2]);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -600,7 +621,7 @@ palco.addEventListener("pointermove", (e) => {
 const soltar = () => { arrasto = null; palco.classList.remove("arrastando"); };
 palco.addEventListener("pointerup", (e) => {
   const toque = arrasto && !moveu; soltar();
-  if (toque) { const i = zonaEm(e.clientX, e.clientY); if (i >= 0) ir(i); }
+  if (toque) { const i = zonaEm(e.clientX, e.clientY); if (i >= 0) ir(i, e.clientX, e.clientY); }
 });
 palco.addEventListener("pointercancel", soltar);
 document.addEventListener("keydown", (e) => {
@@ -619,9 +640,11 @@ function quadroAQuadro(t) {
   requestAnimationFrame(quadroAQuadro);
 }
 /* leva a câmera de onde está até (yaw, zoom) em `ms` */
+let movN = 0;
 function mover(yaw, zoom, ms, depois) {
-  const y0 = cam.yaw, z0 = cam.zoom, t0 = performance.now();
+  const y0 = cam.yaw, z0 = cam.zoom, t0 = performance.now(), eu = ++movN;
   (function passo(t) {
+    if (eu !== movN) return;
     const k = Math.min(1, (t - t0) / ms), s = 1 - Math.pow(1 - k, 3);
     cam.zoom = z0 + (zoom - z0) * s; cam.yaw = y0 + (yaw - y0) * s;
     if (k < 1) requestAnimationFrame(passo); else { cam.yaw = prender(cam.yaw); depois && depois(); }
@@ -666,20 +689,30 @@ function noSalao() {
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado");
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
-function ir(i) {
+function ir(i, px, py) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = "";
   const c = CANTOS[i];
+  /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
+  if (px !== undefined) {
+    const r = app.getBoundingClientRect(), o = document.createElement("div");
+    o.className = "toque"; o.style.left = (px - r.left) + "px"; o.style.top = (py - r.top) + "px";
+    o.addEventListener("animationend", () => o.remove()); app.appendChild(o);
+  }
+  sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
   if (c.volta) { c.volta.preload = "auto"; c.fica.preload = "auto"; }
+  /* 2. a câmera já sai virando para o canto, depressa */
   const alvo = prender(c.yaw), giro = Math.abs(alvo - cam.yaw);
-  mover(alvo, 1, 220 + giro * 500, () => {
-    if (c.ida) tocar(c.ida, () => {
+  mover(alvo, 1, Math.min(300, 110 + giro * 380), () => {
+    if (!c.ida) { mover(alvo, 1.7, 520, () => chegar(c)); return; }
+    /* 3. se o vídeo ainda estiver carregando, a câmera segue se aproximando: nunca fica parada */
+    if (c.ida.readyState < 3) mover(alvo, 1.35, 2200);
+    tocar(c.ida, () => {
       c.ida.classList.add("visivel"); chegar(c);
       c.fica.currentTime = 0;
       const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
     });
-    else mover(alvo, 1.7, 650, () => chegar(c));
   });
 }
 function chegar(c) {
@@ -696,7 +729,7 @@ function chegar(c) {
   destino.hidden = false; $("folha").scrollTop = 0;
   if (vitrine) { trilho.scrollLeft = 0; escolhida = -1; marcarPeca(); }
   estado = c.ida ? "destino" : "perto";
-  if (c.ida) JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });   /* o salão fica coberto: não precisa gastar bateria com ele */
+  if (c.ida) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
 function voltar() {
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
