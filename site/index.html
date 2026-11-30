@@ -94,7 +94,12 @@ button { font: inherit; color: inherit; }
 }
 .formatos.apagado { opacity: 0; pointer-events: none; }
 @media (min-width: 621px) { .formatos { right: auto; left: var(--lado-e); } }
-@media (max-width: 620px) { .formatos { right: auto; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); } }
+@media (max-width: 620px) {
+  .formatos { right: auto; left: var(--lado-e); top: auto; bottom: calc(26px + env(safe-area-inset-bottom, 0px)); }
+  .app .formatos button { padding-inline: 8px; }
+  .app .dica { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 360px) { .app .formatos button { padding-inline: 5px; letter-spacing: .04em; font-size: 9px; } }
 .formatos button {
   min-height: 32px; padding: 3px 11px 1px; border: 0; border-radius: 999px; cursor: pointer; background: none;
   color: var(--creme-fraco); font: 600 10px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
@@ -236,6 +241,67 @@ button { font: inherit; color: inherit; }
 .sacola-botao b { font-variant-numeric: tabular-nums; }
 .sacola-botao.pulo { animation: pulo .45s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pulo { 40% { transform: scale(1.18); } }
+
+/* ---------- bilhete dourado (pacote de horas) e WhatsApp ---------- */
+.bilhete {
+  position: absolute; z-index: 5; left: 50%; top: calc(62px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  min-height: 46px; padding: 5px 26px 3px; border: 0; cursor: pointer; overflow: hidden; white-space: nowrap;
+  color: #3a2606; font: 700 13px/1 var(--titulo); letter-spacing: .16em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #f8e3a0, #e6aa2f 38%, #c98a17 62%, #f3d27a);
+  /* recortes redondos dos lados, como num bilhete */
+  -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / .5));
+}
+.bilhete svg { width: 16px; height: 16px; margin-top: -3px; flex: none; }
+.bilhete::after, .cupom::after {   /* brilho que passa de tempos em tempos */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, #fff0 35%, #fff9 50%, #fff0 65%); transform: translateX(-120%);
+  animation: brilho 4.5s ease-in-out infinite;
+}
+@keyframes brilho { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.bilhete:hover { filter: drop-shadow(0 6px 14px rgb(0 0 0 / .5)) brightness(1.08); }
+.zap-flut {
+  position: absolute; z-index: 5; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: 58px; height: 58px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
+  background: #25d366; color: #fff; box-shadow: 0 8px 22px rgb(0 0 0 / .5); text-decoration: none;
+}
+.zap-flut svg { width: 32px; height: 32px; }
+.zap-flut:hover { background: #1fbd5a; }
+.bilhete, .zap-flut { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.no-salao .bilhete, .no-salao .zap-flut { opacity: 1; pointer-events: auto; }
+.cobrindo .bilhete, .cobrindo .zap-flut { opacity: 0; pointer-events: none; }
+.cobrindo .recado { display: none; }
+.recado {
+  position: absolute; z-index: 5; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  max-width: min(320px, calc(100% - 32px)); padding: 12px 16px; border-radius: 12px; text-align: center;
+  background: var(--creme); color: var(--carvao); font: 600 14px/1.35 var(--texto); box-shadow: 0 10px 28px rgb(0 0 0 / .5);
+  animation: surge .25s ease backwards;
+}
+/* os pacotes: três bilhetes dourados, com canhoto */
+.cupons { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.cupom {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: 104px 1fr; min-height: 132px; color: #3a2606;
+  background: linear-gradient(135deg, #f8e3a0, #e6aa2f 40%, #cf9220 70%, #f3d27a);
+  -webkit-mask: radial-gradient(circle 11px at 104px 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 104px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+          mask: radial-gradient(circle 11px at 104px 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 104px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+.cupom.maior { background: linear-gradient(135deg, #fff1bf, #f0b93a 35%, #c98a17 68%, #f8dd8a); }
+.cupom .canhoto { display: grid; align-content: center; justify-items: center; gap: 2px; border-right: 2px dashed rgb(58 38 6 / .45); }
+.cupom .canhoto b { font: 700 46px/1 var(--titulo); letter-spacing: .02em; font-variant-numeric: tabular-nums; padding-top: 6px; }
+.cupom .canhoto span { font: 700 11px/1 var(--titulo); letter-spacing: .3em; padding-left: .3em; }
+.cupom .corpo { display: grid; align-content: center; gap: 4px; padding: 14px 16px 14px 20px; min-width: 0; }
+.cupom h3 { margin: 0; font: 700 17px/1.15 var(--titulo); letter-spacing: .1em; text-transform: uppercase; }
+.cupom p { margin: 0; font-size: 13.5px; line-height: 1.35; }
+.cupom .valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 4px; }
+.cupom .valor strong { font: 700 22px/1 var(--titulo); font-variant-numeric: tabular-nums; }
+.cupom .valor span { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.cupom button {
+  position: relative; z-index: 1; justify-self: start; margin-top: 8px; min-height: 40px; padding: 3px 18px 1px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #2a1a05; color: var(--creme); font: 700 12px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
+}
+.cupom button:hover { background: #000; }
 
 /* ---------- loja: sacola, pagamento e confirmação (tudo simulado) ---------- */
 .loja {
@@ -400,12 +466,13 @@ button { font: inherit; color: inherit; }
 @keyframes sobe-sanefa { 0%, 70% { transform: translateY(0); } 100% { transform: translateY(-105%); } }
 @keyframes some-letreiro { to { opacity: 0; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
+  .bilhete::after, .cupom::after { animation: none; }
   .cortina.abrindo { animation: surge .6s ease reverse forwards; }
   .cortina.abrindo .pano, .cortina.abrindo .cordao, .cortina.abrindo .sanefa, .cortina.abrindo .letreiro { animation: none; }
 }
 
 .cobrindo .sacola-botao { display: none; }
-.captura .cortina, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
+.captura .cortina, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro { animation: none; }
 }
@@ -479,12 +546,26 @@ button { font: inherit; color: inherit; }
     </div>
   </section>
 
+  <button class="bilhete" id="bilhete" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.300 6.900.800-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.800z" fill="currentColor"/></svg>
+    Pacote de horas
+  </button>
+  <a class="zap-flut" id="zap-flut" href="#" target="_blank" rel="noopener" aria-label="Falar com a Play Space no WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>
+  </a>
+
   <button class="sacola-botao" id="sacola-botao" type="button" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.200L5 8zm4 0V6.500a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
     Sacola <b id="sacola-conta">0</b>
   </button>
 
   <section class="loja" id="loja" hidden aria-label="Sacola e pagamento">
+    <!-- 0. pacotes de horas -->
+    <div class="miolo" id="loja-pacotes" hidden>
+      <header><h2>Pacote de horas</h2><button class="redondo" id="pacotes-fechar" type="button" aria-label="Fechar">&times;</button></header>
+      <p style="margin:0">Compre as horas de uma vez e a criança vai usando a cada visita. Quanto maior o pacote, menor o valor da hora.</p>
+      <ul class="cupons" id="cupons"></ul>
+    </div>
     <!-- 1. sacola -->
     <div class="miolo" id="loja-sacola">
       <header><h2>Sua sacola</h2><button class="redondo" id="loja-fechar" type="button" aria-label="Fechar a sacola">&times;</button></header>
@@ -564,6 +645,12 @@ button { font: inherit; color: inherit; }
    video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
    preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
+/* Pacotes de horas. 5 e 10 horas usam os valores que estão no sistema da Play Space; o Pacotão de 30 horas é um valor de exemplo. */
+const PACOTES = [
+  { horas: 5, nome: "Pacote 5 horas", texto: "Para conhecer o espaço sem pressa.", preco: 420.00 },
+  { horas: 10, nome: "Pacote 10 horas", texto: "O mais pedido: rende várias visitas.", preco: 820.00 },
+  { horas: 30, nome: "Pacotão 30 horas", texto: "Para quem vem toda semana. A melhor hora.", preco: 2250.00, maior: true },
+];
 const CANTOS = [
   { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
     resumo: "Por dentro das redes, de túnel em túnel, até cair na piscina de bolinhas.",
@@ -937,7 +1024,7 @@ let atual = -1;
 })();
 function noSalao() {
   estado = "salao"; atual = -1;
-  pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado");
+  pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 function ir(i, px, py) {
@@ -951,7 +1038,7 @@ function ir(i, px, py) {
     o.addEventListener("animationend", () => o.remove()); app.appendChild(o);
   }
   sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
-  pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
+  pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
   const alvo = prender(c.yaw);
   if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto, sem dar zoom: o vídeo começa exatamente dessa vista, então não há salto */
@@ -1152,7 +1239,7 @@ $("cab-adicionar").addEventListener("click", () => {
   sb.classList.remove("pulo"); void sb.offsetWidth; sb.classList.add("pulo");
 });
 function verLoja(qual) {
-  ["sacola", "pagamento", "pronto"].forEach((n) => { $("loja-" + n).hidden = n !== qual; });
+  ["pacotes", "sacola", "pagamento", "pronto"].forEach((n) => { $("loja-" + n).hidden = n !== qual; });
   $("loja").hidden = false; $("loja").scrollTop = 0; app.classList.add("cobrindo");
 }
 function fecharLoja() { $("loja").hidden = true; app.classList.remove("cobrindo"); }
@@ -1196,6 +1283,36 @@ $("loja-pagamento").addEventListener("submit", (e) => {
   verLoja("pronto"); $("pronto-titulo").focus();
 });
 $("pronto-fechar").addEventListener("click", () => { fecharLoja(); voltar(); });
+
+/* ---------- pacote de horas: os bilhetes dourados ---------- */
+const bilheteNaSacola = (h) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 152"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3a0"/><stop offset=".5" stop-color="#e6aa2f"/><stop offset="1" stop-color="#c98a17"/></linearGradient></defs><rect x="8" y="34" width="112" height="84" rx="10" fill="url(#g)"/><circle cx="8" cy="76" r="9" fill="#1b1716"/><circle cx="120" cy="76" r="9" fill="#1b1716"/><text x="64" y="84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="36" fill="#3a2606">${h}h</text><text x="64" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="10" letter-spacing="2" fill="#3a2606">HORAS</text></svg>`);
+$("cupons").innerHTML = PACOTES.map((p, i) => `<li class="cupom${p.maior ? " maior" : ""}">
+    <div class="canhoto"><b>${p.horas}</b><span>HORAS</span></div>
+    <div class="corpo">
+      <h3>${p.nome}</h3><p>${p.texto}</p>
+      <div class="valor"><strong>${reais(p.preco)}</strong><span>${reais(p.preco / p.horas)} por hora</span></div>
+      <button type="button" data-pacote="${i}">Adicionar à sacola</button>
+    </div>
+  </li>`).join("");
+$("cupons").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-pacote]"); if (!b) return;
+  const p = PACOTES[+b.dataset.pacote], ja = sacola.find((it) => it.nome === p.nome);
+  if (ja) ja.qtd = Math.min(20, ja.qtd + 1); else sacola.push({ nome: p.nome, img: bilheteNaSacola(p.horas), preco: p.preco, qtd: 1 });
+  atualizarSacola(); verLoja("sacola");
+});
+$("bilhete").addEventListener("click", () => verLoja("pacotes"));
+$("pacotes-fechar").addEventListener("click", fecharLoja);
+
+/* ---------- WhatsApp ---------- */
+const zapFlut = $("zap-flut");
+if (WHATSAPP) zapFlut.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Olá! Estou no site da Play Space e quero saber mais.");
+else zapFlut.addEventListener("click", (e) => {   /* enquanto o número não é cadastrado no alto deste arquivo, só avisa */
+  e.preventDefault();
+  document.querySelectorAll(".recado").forEach((r) => r.remove());
+  const r = document.createElement("div"); r.className = "recado"; r.setAttribute("role", "status");
+  r.textContent = "Aqui abre o WhatsApp da Play Space. Falta cadastrar o número."; app.appendChild(r);
+  setTimeout(() => r.remove(), 3200);
+});
 
 /* ---------- giro 360: 36 quadros numa folha 6×6, o dedo escolhe o quadro ---------- */
 const QUADROS = 36, giroQuadro = $("giro-quadro");
