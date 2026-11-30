@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; }
 .palco > canvas.pronto { opacity: 1; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
 .palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
-.palco > video { opacity: 0; transition: opacity .24s ease; pointer-events: none; }
+.palco > video { opacity: 0; transition: opacity .14s linear; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition-duration: .4s; }
 
@@ -984,7 +984,7 @@ function mover(yaw, zoom, ms, depois) {
   const y0 = cam.yaw, z0 = cam.zoom, t0 = performance.now(), eu = ++movN;
   (function passo(t) {
     if (eu !== movN) return;
-    const k = Math.min(1, (t - t0) / ms), s = 1 - Math.pow(1 - k, 3);
+    const k = Math.max(0, Math.min(1, (t - t0) / ms)), s = 1 - Math.pow(1 - k, 3);   // o relógio do quadro pode vir um pouco antes de t0
     cam.zoom = z0 + (zoom - z0) * s; cam.yaw = y0 + (yaw - y0) * s;
     if (k < 1) requestAnimationFrame(passo); else { cam.yaw = prender(cam.yaw); depois && depois(); }
   })(t0);
@@ -1017,14 +1017,18 @@ function baixar(v, url) {
   return v._baixa;
 }
 function tocar(v, fim, espera = 0, aoMostrar) {
-  let feito = false; const t0 = performance.now();
+  let feito = false;
   const acabar = () => { if (feito) return; feito = true; v.removeEventListener("ended", acabar); clearTimeout(guarda); fim(); };
-  const guarda = setTimeout(acabar, 12000);
+  const guarda = setTimeout(acabar, 14000);
   v.addEventListener("ended", acabar);
-  v.currentTime = 0;
-  const p = v.play();
-  const mostrar = () => setTimeout(() => { if (!feito) { v.classList.add("visivel"); aoMostrar && aoMostrar(); } }, Math.max(0, espera - (performance.now() - t0)));
-  if (p) p.then(mostrar).catch(acabar); else mostrar();
+  if (v.currentTime > 0.04) v.currentTime = 0;
+  /* o vídeo fica parado no primeiro quadro, que é igual ao que está na tela, e só aparece e começa a andar quando a
+     câmera termina de virar: assim nunca há duas imagens diferentes se misturando */
+  setTimeout(() => {
+    if (feito) return;
+    v.classList.add("visivel"); aoMostrar && aoMostrar();
+    const p = v.play(); if (p) p.catch(acabar);
+  }, espera);
 }
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
@@ -1061,6 +1065,9 @@ function noSalao() {
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
+/* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
+const CHEGA = { redes: 3.6, fantoches: 4.0, camarim: 4.4, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
+let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = "";
@@ -1076,25 +1083,41 @@ function ir(i, px, py, zona) {
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
   const alvo = prender(c.yaw);
   if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
-  /* 2. a câmera vira para o canto, sem dar zoom: o vídeo começa exatamente dessa vista, então não há salto */
-  mover(alvo, 1, Math.min(420, 90 + Math.abs(alvo - cam.yaw) * 420));
-  /* 3. o vídeo já está na memória e entra em seguida, em fusão; depois o salão para de gastar o aparelho */
+  /* 2. a câmera vira para o canto num movimento só. O vídeo começa exatamente dessa vista; em tela mais larga que ele
+        (Duo), a câmera chega já no enquadramento do vídeo, para não haver salto de tamanho na troca */
+  const encaixe = PROP > 9 / 16 && PROP <= 1 ? PROP / (9 / 16) : 1;
+  const giro = Math.min(380, 130 + Math.abs(alvo - cam.yaw) * 380 + (encaixe - 1) * 260);
+  const eu = ++visita; let chegou = false;
+  const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
+  /* 3. o vídeo já está na memória: entra parado, no fim do giro, e arranca dali. O painel sobe um pouco antes de o vídeo
+        terminar, enquanto a cena ainda se mexe, e o vídeo de permanência assume sem pausa */
   const comecar = () => {
-    if (estado !== "indo" || CANTOS[atual] !== c) return;
+    if (estado !== "indo" || eu !== visita) return;
+    mover(alvo, encaixe, giro);
     c.ida._emUso = true;
     tocar(c.ida, () => {
-      c.ida.classList.add("visivel"); chegar(c);
+      if (eu !== visita) return;
+      chegarJa();
+      if (estado !== "destino") return;
       baixar(c.fica, c.fica._url).then(() => {
-        if (estado !== "destino" || CANTOS[atual] !== c) return;
-        c.fica._emUso = true; c.fica.currentTime = 0;
-        const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
+        if (estado !== "destino" || eu !== visita) return;
+        c.fica._emUso = true; if (c.fica.currentTime > 0.04) c.fica.currentTime = 0;
+        const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && eu === visita) c.fica.classList.add("visivel"); }).catch(() => {});
       });
-    }, 110, () => setTimeout(() => {
-      if (estado !== "indo" || CANTOS[atual] !== c) return;
-      movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
-    }, 260));
+    }, giro * 0.86, () => {
+      setTimeout(() => {
+        if (estado !== "indo" || eu !== visita) return;
+        movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
+      }, 200);
+      (function olhar() {
+        if (chegou || eu !== visita || estado !== "indo") return;
+        if (c.ida.duration && c.ida.currentTime >= Math.min(CHEGA[c.id] || 99, c.ida.duration - ANTES_DO_FIM)) return chegarJa();
+        requestAnimationFrame(olhar);
+      })();
+    });
   };
   if (c.ida._ok) { comecar(); return; }
+  mover(alvo, 1, giro);
   /* se o vídeo ainda não chegou (internet lenta), mostra que está carregando em vez de mexer na imagem */
   let aro = null;
   const tAro = setTimeout(() => {
@@ -1135,7 +1158,7 @@ function voltar() {
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
     c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
-    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 420);
+    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida.currentTime = 0; c.fica.currentTime = 0; c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 420);
   } else { c.semVideo = false; mover(cam.yaw, 1, 380, noSalao); }
 }
 $("voltar").addEventListener("click", voltar);
@@ -1422,7 +1445,7 @@ function abrirCortina() {
     abertura.classList.toggle("rapido", !!rapido); abertura.classList.add("some");
     if (cam.zoom !== 1) {   /* tela mais larga que o vídeo: a câmera estava um pouco aproximada para casar com ele */
       const z0 = cam.zoom, t0 = performance.now();
-      (function passo(t) { const k = Math.min(1, (t - t0) / 900); cam.zoom = z0 + (1 - z0) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(passo); })(t0);
+      (function passo(t) { const k = Math.max(0, Math.min(1, (t - t0) / 900)); cam.zoom = z0 + (1 - z0) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(passo); })(t0);
     }
     setTimeout(() => { abertura.hidden = true; filmeA.pause(); filmeA.removeAttribute("src"); filmeA.load(); }, rapido ? 340 : 660);
   };
