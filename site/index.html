@@ -32,7 +32,7 @@ body { margin: 0; overflow: hidden; background: var(--carvao); color: var(--crem
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--creme); outline-offset: 3px; }
 
-.app { position: relative; height: 100%; overflow: hidden; container-type: size; }
+.app { position: relative; height: 100%; overflow: hidden; }
 .desfoque { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(34px) brightness(.5); }
 
 /* ---------- o mundo ---------- */
@@ -166,35 +166,34 @@ button { font: inherit; color: inherit; }
 .cab-trilho {
   position: relative; display: flex; margin: 0; padding: 0 calc(50% - 82px) 6px; list-style: none;
   overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  touch-action: pan-x; -webkit-overflow-scrolling: touch;
 }
 .cab-trilho::-webkit-scrollbar { display: none; }
 .cab-trilho li { flex: none; width: 164px; scroll-snap-align: center; }
+/* cada peça cresce e clareia conforme chega ao meio (--p vai de 0 a 1 e acompanha o dedo, sem saltos) */
 .cab-peca {
   display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0 6px; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 8px; transform: rotate(var(--balanco, 0deg)) scale(.74);
-  opacity: .5; filter: saturate(.7) brightness(.75);
-  transition: transform .45s cubic-bezier(.3, 1.6, .5, 1), opacity .25s, filter .25s;
+  transform-origin: 50% 8px; transform: rotate(var(--balanco, 0deg)) scale(calc(.74 + .26 * var(--p, 0)));
+  opacity: calc(.45 + .55 * var(--p, 0)); will-change: transform, opacity;
   -webkit-tap-highlight-color: transparent;
 }
-.cab-peca.escolhida { transform: rotate(var(--balanco, 0deg)) scale(1); opacity: 1; filter: none; }
 .cab-peca img { display: block; width: 100%; height: 200px; object-fit: contain; object-position: 50% 0; animation: pendura .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-origin: 50% 0; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .45)); }
 @keyframes pendura { from { transform: translateX(140%) rotate(14deg); opacity: 0; } }
 .cab-peca .etiqueta {
   margin-top: 4px; padding: 5px 12px 3px; border-radius: 6px;
   background: var(--creme); color: var(--carvao);
   font: 700 14px/1.2 var(--titulo); letter-spacing: .04em; font-variant-numeric: tabular-nums;
-  opacity: 0; transition: opacity .25s;
+  opacity: calc(var(--p, 0) * var(--p, 0));
 }
-.cab-peca.escolhida .etiqueta { opacity: 1; }
 .cabideiro.prateleira .cab-barra {
   inset: 196px 0 auto; height: 10px;
   background: linear-gradient(#e2b574, #b9813f 55%, #7a5326); box-shadow: 0 6px 12px rgb(0 0 0 / .5);
 }
-.cabideiro.prateleira .cab-peca { transform-origin: 50% 200px; transform: scale(.72); }
-.cabideiro.prateleira .cab-peca.escolhida { transform: scale(1) translateY(calc(var(--pulo, 0) * -1px)); }
+.cabideiro.prateleira .cab-peca { transform-origin: 50% 200px; transform: scale(calc(.72 + .28 * var(--p, 0))); }
 .cabideiro.prateleira .cab-peca img { object-position: 50% 100%; animation-name: aparece; }
 @keyframes aparece { from { transform: translateY(40px) scale(.6); opacity: 0; } }
 .cab-escolha { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.cab-escolha > div:first-child { min-height: 64px; }   /* altura fixa: o painel não sobe nem desce ao trocar de peça */
 .cab-escolha strong { display: block; font: 700 18px/1.2 var(--titulo); letter-spacing: .06em; color: var(--creme); }
 .cab-escolha span { display: block; color: var(--creme-fraco); font-size: 14px; line-height: 1.4; }
 .cab-conta { font: 600 11px/1 var(--titulo); letter-spacing: .2em; color: var(--creme-fraco); font-variant-numeric: tabular-nums; }
@@ -290,7 +289,7 @@ button { font: inherit; color: inherit; }
   border: 1px solid rgb(247 236 214 / .35); font: 600 15px/1.2 var(--texto);
 }
 .escolhas input { accent-color: var(--mostarda); width: 18px; height: 18px; margin: 0; flex: none; }
-.escolhas label:has(input:checked) { border-color: var(--mostarda); background: rgb(230 170 47 / .12); }
+.escolhas label.marcado, .escolhas label:has(input:checked) { border-color: var(--mostarda); background: rgb(230 170 47 / .12); }
 .pronto { justify-items: center; text-align: center; align-content: center; }
 .pronto .selo {
   width: 84px; height: 84px; border-radius: 50%; background: var(--mostarda); display: grid; place-items: center;
@@ -315,7 +314,7 @@ button { font: inherit; color: inherit; }
   border: 1px solid rgb(247 236 214 / .4); background: none; font: 400 24px/1 var(--texto);
 }
 .giro .quadro {
-  align-self: center; height: min(100%, 62cqh); aspect-ratio: 9 / 14; max-width: 100%;
+  align-self: center; height: min(100%, calc(var(--ph, 100vh) * .62)); aspect-ratio: 9 / 14; max-width: 100%;
   background-repeat: no-repeat; background-size: 600% 600%;
   touch-action: none; cursor: ew-resize;
 }
@@ -588,12 +587,15 @@ const CANTOS = [
     ],
     brincadeiras: [] },
   { id: "cozinha", nome: "Cozinha", u: 0.83, v: 0.62, ru: 0.11, rv: 0.27, video: false,
-    resumo: "Fogão, forno e pia de madeira, com bolos prontos para decorar.",
-    brincadeiras: [
-      ["Cozinhar", "panelinhas no fogão e comidinha no forno."],
-      ["Decorar bolos", "montar os andares e enfeitar a festa."],
-      ["Servir a mesa", "chamar os amigos para o lanche."],
-    ] },
+    resumo: "Tudo para a cozinha de brinquedo. Passe o dedo e escolha.",
+    prateleira: [   /* só o fogãozinho tem foto própria; as outras são recortes provisórios da imagem do salão */
+      { nome: "Fogãozinho de madeira", texto: "Quatro bocas, botões que giram e forno com porta.", preco: 289.90, img: "img/cozinha/fogao.webp" },
+      { nome: "Jogo de panelinhas", texto: "Panelas com tampa, do tamanho das mãozinhas.", preco: 79.90, img: "img/cozinha/panelas.webp" },
+      { nome: "Bolo de morango", texto: "De brinquedo, com morangos por cima.", preco: 59.90, img: "img/cozinha/bolo-morango.webp" },
+      { nome: "Bolo de chocolate", texto: "De brinquedo, em fatias para servir.", preco: 59.90, img: "img/cozinha/bolo-chocolate.webp" },
+      { nome: "Colheres de pau", texto: "Quatro colheres para mexer a comidinha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
+    ],
+    brincadeiras: [] },
 ];
 /* ===== Fim do conteúdo ===== */
 
@@ -615,15 +617,21 @@ const JANELA = 0.1; // para onde a câmera olha ao chegar
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
-const prender = (y) => Math.max(-limite(), Math.min(limite(), y));
+const prender = (y) => gl ? Math.max(-limite(), Math.min(limite(), y)) : JANELA;
 
-const gl = tela.getContext("webgl", { antialias: false, alpha: false });
+let gl = null;
+try { gl = tela.getContext("webgl", { antialias: false, alpha: false }) || tela.getContext("experimental-webgl", { antialias: false, alpha: false }); } catch (e) { gl = null; }
 let prog = null, uni = {}, texturas = 0;
+/* placas de vídeo de celulares simples não fazem conta de alta precisão: nesse caso usa a média */
+const precisao = gl && gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0 ? "highp" : "mediump";
+const maiorTextura = gl ? gl.getParameter(gl.MAX_TEXTURE_SIZE) : 0;
+tela.addEventListener("webglcontextlost", (e) => e.preventDefault());
+tela.addEventListener("webglcontextrestored", () => { try { location.reload(); } catch (e) {} });   /* o Android às vezes derruba a placa ao trocar de aplicativo */
 if (gl) {
   const fazer = (tipo, fonte) => { const s = gl.createShader(tipo); gl.shaderSource(s, fonte); gl.compileShader(s); return s; };
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
-  gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
+  gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
     varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop, selF; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
@@ -658,7 +666,11 @@ if (gl) {
       c += c * escolhido * 0.85 + vec3(1.0, 0.8, 0.45) * escolhido * 0.14;
       gl_FragColor = vec4(c, 1.0);
     }`));
-  gl.linkProgram(prog); gl.useProgram(prog);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) gl = null;   /* aparelho não deu conta: cai para a foto parada, mais abaixo */
+}
+if (gl) {
+  gl.useProgram(prog);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -668,7 +680,13 @@ if (gl) {
     img.onload = () => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      let fonte = img;
+      if (Math.max(img.naturalWidth, img.naturalHeight) > maiorTextura) {   /* imagem maior do que a placa aceita: reduz antes de enviar */
+        const k = maiorTextura / Math.max(img.naturalWidth, img.naturalHeight);
+        fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
+        fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fonte);
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
@@ -679,13 +697,16 @@ if (gl) {
   });
 }
 /* cada vídeo em laço vira uma textura, atualizada só enquanto aquele trecho está na tela */
-const grande = Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 3000 && !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+/* três pesos de vídeo: 4K para tela grande de computador, 1440p para computador comum e 1080p para celular,
+   que é o que todo Android e iPhone decodifica sem engasgar */
+const celular = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 820;
+const grande = !celular && Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 3000;
 if (gl && !CAPTURA) JANELAS.forEach((w, n) => {
   const v = w.filme = document.createElement("video");
   v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
   ["muted", "playsinline", "webkit-playsinline", "loop", "autoplay"].forEach((a) => v.setAttribute(a, ""));
   v.setAttribute("aria-hidden", "true"); v.className = "escondido";
-  v.src = "video/" + w.arquivo + (grande ? "-4k" : "") + ".mp4";
+  v.src = "video/" + w.arquivo + (grande ? "-4k" : celular && w.prop > 1 ? "-m" : "") + ".mp4";
   app.appendChild(v);
   gl.activeTexture(gl.TEXTURE2 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -709,13 +730,21 @@ const acordar = () => {
   if (aquecido || typeof CANTOS === "undefined") return;
   aquecido = true;
   /* toca e pausa cada vídeo de ida uma vez, escondido: assim ele já está baixado e começa na hora quando for escolhido */
-  CANTOS.forEach((c) => { if (!c.ida) return; const p = c.ida.play(); if (p) p.then(() => { if (CANTOS[atual] !== c || estado === "salao") { c.ida.pause(); c.ida.currentTime = 0; } }).catch(() => {}); });
+  /* um de cada vez: celulares simples não abrem vários vídeos ao mesmo tempo */
+  const fila = CANTOS.filter((c) => c.ida);
+  (function proximo() {
+    const c = fila.shift(); if (!c) return;
+    if (estado !== "salao") { setTimeout(proximo, 800); fila.unshift(c); return; }
+    const p = c.ida.play();
+    if (!p) return proximo();
+    p.then(() => { if (CANTOS[atual] !== c || estado === "salao") { c.ida.pause(); c.ida.currentTime = 0; } }).catch(() => {}).then(() => setTimeout(proximo, 120));
+  })();
 };
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
 function medir() {
   const cw = app.clientWidth, ch = app.clientHeight, daTela = cw / ch;
-  PROP = CAPTURA ? Number(parametros.get("prop")) || 9 / 16 : formato === "auto" ? Math.max(0.42, Math.min(2.4, daTela)) : FORMATOS[formato];
+  PROP = !gl ? 9 / 16 : CAPTURA ? Number(parametros.get("prop")) || 9 / 16 : formato === "auto" ? Math.max(0.42, Math.min(2.4, daTela)) : FORMATOS[formato];
   const w = Math.min(cw, ch * PROP), h = w / PROP;
   app.style.setProperty("--pw", w.toFixed(1) + "px"); app.style.setProperty("--ph", h.toFixed(1) + "px");
   palco.classList.toggle("largo", PROP > 1);
@@ -953,6 +982,7 @@ $("voltar").addEventListener("click", voltar);
 const trilho = $("cab-trilho");
 let pecas = [], escolhida = -1, ultimoScroll = 0, repouso = 0, quadro = 0;
 function montarCabideiro(lista, tipo) {
+  medidas = [];
   $("cabideiro").hidden = !lista; $("cabideiro").classList.toggle("prateleira", tipo === "prateleira");
   trilho.innerHTML = ""; pecas = lista || [];
   pecas.forEach((p, i) => {
@@ -969,16 +999,20 @@ function irParaPeca(i) {
   const li = trilho.children[i]; if (!li) return;
   trilho.scrollTo({ left: li.offsetLeft - (trilho.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
 }
+let medidas = [];   // centro e largura de cada peça, lidos uma vez (ler a cada quadro travaria o arrasto)
+function medirPecas() { medidas = [...trilho.children].map((li) => ({ meio: li.offsetLeft + li.offsetWidth / 2, larg: li.offsetWidth, b: li.firstChild })); }
 function marcarPeca() {
+  if (medidas.length !== trilho.children.length || (medidas[0] && !medidas[0].larg)) medirPecas();
   const meio = trilho.scrollLeft + trilho.clientWidth / 2;
   let melhor = 0, dist = Infinity;
-  [...trilho.children].forEach((li, i) => {
-    const d = Math.abs(li.offsetLeft + li.offsetWidth / 2 - meio);
+  medidas.forEach((m, i) => {
+    const d = Math.abs(m.meio - meio), x = Math.max(0, 1 - d / m.larg);
+    m.b.style.setProperty("--p", (x * x * (3 - 2 * x)).toFixed(3));
     if (d < dist) { dist = d; melhor = i; }
   });
   if (melhor === escolhida || !pecas[melhor]) return;
   escolhida = melhor;
-  [...trilho.children].forEach((li, i) => li.firstChild.classList.toggle("escolhida", i === melhor));
+  medidas.forEach((m, i) => m.b.classList.toggle("escolhida", i === melhor));
   $("cab-nome").textContent = pecas[melhor].nome;
   $("cab-texto").textContent = pecas[melhor].texto;
   $("cab-conta").textContent = (melhor + 1) + " / " + pecas.length;
@@ -986,16 +1020,24 @@ function marcarPeca() {
   $("cab-preco").textContent = reais(pecas[melhor].preco);
   porQtd(1);
 }
+/* balanço dos cabides: segue a velocidade do dedo e amortece sozinho, quadro a quadro */
+let bal = 0, balAlvo = 0, balRodando = false;
+function rodarBalanco() {
+  bal += (balAlvo - bal) * 0.22; balAlvo *= 0.8;
+  if (Math.abs(bal) > 0.05 || Math.abs(balAlvo) > 0.05) { trilho.style.setProperty("--balanco", bal.toFixed(2) + "deg"); requestAnimationFrame(rodarBalanco); }
+  else { bal = 0; balRodando = false; trilho.style.setProperty("--balanco", "0deg"); }
+}
 trilho.addEventListener("scroll", () => {
-  cancelAnimationFrame(quadro);
+  if (quadro) return;
   quadro = requestAnimationFrame(() => {
+    quadro = 0;
     const d = trilho.scrollLeft - ultimoScroll; ultimoScroll = trilho.scrollLeft;
-    trilho.style.setProperty("--balanco", Math.max(-11, Math.min(11, d * 0.8)) + "deg");
+    balAlvo = Math.max(-8, Math.min(8, d * 0.7));
+    if (!balRodando) { balRodando = true; requestAnimationFrame(rodarBalanco); }
     marcarPeca();
-    clearTimeout(repouso);
-    repouso = setTimeout(() => trilho.style.setProperty("--balanco", "0deg"), 90);
   });
 }, { passive: true });
+window.addEventListener("resize", () => { medidas = []; if (!$("cabideiro").hidden) marcarPeca(); });
 trilho.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") { e.preventDefault(); irParaPeca(escolhida + 1); }
   if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(escolhida - 1); }
@@ -1062,6 +1104,8 @@ $("loja-finalizar").addEventListener("click", () => {
 });
 $("pag-voltar").addEventListener("click", () => verLoja("sacola"));
 $("pag-nome").addEventListener("input", () => { if ($("pag-nome").value.trim()) $("pag-nome-erro").hidden = true; });
+const marcarEscolhas = () => document.querySelectorAll(".escolhas label").forEach((l) => l.classList.toggle("marcado", l.querySelector("input").checked));
+document.querySelectorAll(".escolhas input").forEach((r) => r.addEventListener("change", marcarEscolhas)); marcarEscolhas();
 document.querySelectorAll('input[name="forma"]').forEach((r) => r.addEventListener("change", () => {
   $("cartao-campos").hidden = !$("forma-cartao").checked;
   $("pag-pagar").textContent = ($("forma-loja").checked ? "Reservar " : "Pagar ") + reais(totalSacola());
@@ -1140,7 +1184,7 @@ function comecar() {
     setTimeout(() => tela.classList.add("nitido"), 1900);
   }));
 }
-if (!gl) comecar();
+if (!gl) { $("formatos").hidden = true; $("dica").textContent = "Toque no que brilha"; comecar(); }
 </script>
 </body>
 </html>
