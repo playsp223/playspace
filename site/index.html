@@ -269,21 +269,21 @@ button { font: inherit; color: inherit; }
    preco  = texto da etiqueta. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 const CANTOS = [
-  { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: false,
+  { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
     resumo: "Por dentro das redes, de túnel em túnel, até cair na piscina de bolinhas.",
     brincadeiras: [
       ["Atravessar os túneis", "de rede em rede, lá no alto."],
       ["Escorregar", "e mergulhar na piscina de bolinhas."],
       ["Pega-pega nas alturas", "atrás dos amigos pelo labirinto."],
     ] },
-  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.4505, v: 0.52, ru: 0.022, rv: 0.085, video: false,
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.4505, v: 0.52, ru: 0.022, rv: 0.085, video: true,
     resumo: "Hoje em cartaz: o Lobo Mau e os Três Porquinhos.",
     brincadeiras: [
       ["Contar a história", "cada um escolhe um fantoche e uma voz."],
       ["Soprar a casinha", "a parte preferida de quem faz o lobo."],
       ["Ser plateia", "sentar na frente e torcer pelos porquinhos."],
     ] },
-  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: false,
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: true,
     resumo: "Atrás do castelo fica o camarim. Passe o dedo e escolha o vestido.",
     cabideiro: [
       { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: "R$ 00,00", img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
@@ -294,7 +294,7 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: "R$ 00,00", img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", u: 0.625, v: 0.535, ru: 0.062, rv: 0.085, video: false,
+  { id: "pelucias", nome: "Pelúcias", u: 0.625, v: 0.535, ru: 0.062, rv: 0.085, video: true,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: "R$ 00,00", img: "img/pelucias/cachorro.webp" },
