@@ -676,7 +676,7 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
   <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
 </svg>`);
 const CANTOS = [
-  { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
+  { id: "redes", nome: "Pacote de horas", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
     resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
