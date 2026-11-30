@@ -410,78 +410,32 @@ button { font: inherit; color: inherit; }
 .giro .legenda b { font: 700 18px/1.2 var(--titulo); font-variant-numeric: tabular-nums; }
 .giro .legenda span { margin-top: 8px; font: 600 11px/1.3 var(--titulo); letter-spacing: .18em; text-transform: uppercase; color: var(--creme-fraco); }
 
-/* ---------- cortina de teatro na abertura ---------- */
-.cortina {
-  position: absolute; z-index: 6; left: 50%; top: 50%; width: var(--pw, 100%); height: var(--ph, 100%);
+/* ---------- abertura: a cortina de teatro, em vídeo, por cima do salão ---------- */
+.abertura {
+  position: absolute; z-index: 1; left: 50%; top: 50%; width: var(--pw, 100%); height: var(--ph, 100%);
   transform: translate(-50%, -50%); overflow: hidden; pointer-events: none;
-  --tempo: 3.4s;
+  background: #3a070c url("img/abertura.jpg") center / cover no-repeat;   /* a cortina fechada, enquanto o vídeo chega */
+  transition: opacity .6s ease;
 }
-.cortina .pano {
-  position: absolute; top: -2%; bottom: -2%; width: 55%;
-  background: #5a0c12 url("img/cortina/veludo.jpg") repeat-x; background-size: auto 100%;
-  box-shadow: 0 0 60px rgb(0 0 0 / .6);
+.abertura > video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.abertura.some { opacity: 0; }
+.abertura.rapido { transition-duration: .3s; }
+.abertura .carga {
+  position: absolute; left: 50%; bottom: calc(8% + env(safe-area-inset-bottom, 0px)); width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
+  border: 3px solid rgb(247 236 214 / .25); border-top-color: var(--mostarda); opacity: 0; transition: opacity .4s ease;
 }
-.cortina .pano.esq { left: -4%; transform-origin: 0 0; background-position: 100% 0; }
-.cortina .pano.dir { right: -4%; transform-origin: 100% 0; background-position: 0 0; }
-.cortina .pano::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgb(0 0 0 / .45), rgb(0 0 0 / 0) 22%, rgb(0 0 0 / 0) 82%, rgb(0 0 0 / .35));
+.abertura.demora .carga { opacity: 1; animation: gira-espera .8s linear infinite; }
+.abertura .aviso {
+  position: absolute; left: 50%; bottom: calc(9% + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); margin: 0;
+  padding: 13px 22px 11px; border-radius: 999px; background: rgb(27 23 22 / .74); color: var(--creme); white-space: nowrap;
+  font: 700 13px/1 var(--titulo); letter-spacing: .16em; text-transform: uppercase; animation: surge .3s ease backwards;
 }
-.cortina .pano.dir::after { transform: scaleX(-1); }
-.cortina .cordao { position: absolute; top: 34%; width: clamp(54px, 9%, 110px); opacity: 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .5)); }
-.cortina .cordao.esq { left: 50%; transform: translateX(-50%); }
-.cortina .cordao.dir { right: 50%; transform: translateX(50%); }
-.cortina .sanefa {
-  position: absolute; inset: 0 0 auto; height: min(26%, 42vw);
-  background: url("img/cortina/sanefa.webp") repeat-x 50% 0; background-size: auto 100%;
-  filter: drop-shadow(0 12px 16px rgb(0 0 0 / .55));
-}
-.cortina .letreiro {
-  position: absolute; left: 0; right: 0; top: 46%; display: grid; justify-items: center; gap: 8px; text-align: center;
-  color: var(--mostarda); text-shadow: 0 2px 10px rgb(0 0 0 / .7), 0 0 30px rgb(230 170 47 / .35);
-}
-.cortina .letreiro strong { font: 700 clamp(30px, 8vw, 62px)/1 var(--titulo); letter-spacing: .2em; }
-.cortina .letreiro span { font: 600 clamp(11px, 2.2vw, 16px)/1 var(--titulo); letter-spacing: .4em; }
-
-.cortina.abrindo .pano.esq { animation: abre-esq var(--tempo) cubic-bezier(.5, 0, .2, 1) forwards; }
-.cortina.abrindo .pano.dir { animation: abre-dir var(--tempo) cubic-bezier(.5, 0, .2, 1) forwards; }
-.cortina.abrindo .cordao.esq { animation: cordao-esq var(--tempo) cubic-bezier(.5, 0, .2, 1) forwards; }
-.cortina.abrindo .cordao.dir { animation: cordao-dir var(--tempo) cubic-bezier(.5, 0, .2, 1) forwards; }
-.cortina.abrindo .sanefa { animation: sobe-sanefa var(--tempo) ease-in forwards; }
-.cortina.abrindo .letreiro { animation: some-letreiro .7s ease forwards; }
-/* o pano recolhe para o lado, a barra de dentro sobe como se fosse amarrada, balança e sai */
-@keyframes abre-esq {
-  0%   { transform: scaleX(1) skewX(0); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%); }
-  8%   { transform: scaleX(1.015) skewX(.6deg); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%); }
-  52%  { transform: scaleX(.30) skewX(-2.2deg); clip-path: polygon(0 0, 100% 0, 100% 58%, 55% 86%, 0 100%); }
-  62%  { transform: scaleX(.34) skewX(1.4deg); clip-path: polygon(0 0, 100% 0, 100% 60%, 55% 87%, 0 100%); }
-  72%  { transform: scaleX(.32) skewX(-.6deg); clip-path: polygon(0 0, 100% 0, 100% 59%, 55% 86%, 0 100%); }
-  100% { transform: translateX(-104%) scaleX(.32) skewX(0); clip-path: polygon(0 0, 100% 0, 100% 59%, 55% 86%, 0 100%); }
-}
-@keyframes abre-dir {
-  0%   { transform: scaleX(1) skewX(0); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%); }
-  8%   { transform: scaleX(1.015) skewX(-.6deg); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 0 100%); }
-  52%  { transform: scaleX(.30) skewX(2.2deg); clip-path: polygon(0 58%, 0 0, 100% 0, 100% 100%, 45% 86%); }
-  62%  { transform: scaleX(.34) skewX(-1.4deg); clip-path: polygon(0 60%, 0 0, 100% 0, 100% 100%, 45% 87%); }
-  72%  { transform: scaleX(.32) skewX(.6deg); clip-path: polygon(0 59%, 0 0, 100% 0, 100% 100%, 45% 86%); }
-  100% { transform: translateX(104%) scaleX(.32) skewX(0); clip-path: polygon(0 59%, 0 0, 100% 0, 100% 100%, 45% 86%); }
-}
-@keyframes cordao-esq {
-  0% { left: 50%; opacity: 0; } 30% { opacity: 0; } 52% { left: 15.5%; opacity: 1; } 62% { left: 17.5%; } 72% { left: 16.5%; opacity: 1; } 100% { left: -20%; opacity: 1; }
-}
-@keyframes cordao-dir {
-  0% { right: 50%; opacity: 0; } 30% { opacity: 0; } 52% { right: 15.5%; opacity: 1; } 62% { right: 17.5%; } 72% { right: 16.5%; opacity: 1; } 100% { right: -20%; opacity: 1; }
-}
-@keyframes sobe-sanefa { 0%, 70% { transform: translateY(0); } 100% { transform: translateY(-105%); } }
-@keyframes some-letreiro { to { opacity: 0; transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) {
   .bilhete::after, .cupom::after { animation: none; }
-  .cortina.abrindo { animation: surge .6s ease reverse forwards; }
-  .cortina.abrindo .pano, .cortina.abrindo .cordao, .cortina.abrindo .sanefa, .cortina.abrindo .letreiro { animation: none; }
 }
 
 .cobrindo .sacola-botao { display: none; }
-.captura .cortina, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
+.captura .abertura, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
 }
@@ -497,13 +451,10 @@ button { font: inherit; color: inherit; }
     <div class="pontos apagados" id="pontos"></div>
   </div>
 
-  <div class="cortina" id="cortina" aria-hidden="true" hidden>
-    <div class="pano esq"></div>
-    <div class="pano dir"></div>
-    <img class="cordao esq" src="img/cortina/cordao.webp" alt="">
-    <img class="cordao dir" src="img/cortina/cordao.webp" alt="">
-    <div class="sanefa"></div>
-    <div class="letreiro"><strong>PLAY SPACE</strong><span>DESDE 1998</span></div>
+  <div class="abertura" id="abertura">
+    <video muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
+    <span class="carga" aria-hidden="true"></span>
+    <p class="aviso" hidden>Toque para abrir a cortina</p>
   </div>
 
   <header class="topo apagado" id="topo">
@@ -874,7 +825,7 @@ if (gl && !CAPTURA) JANELAS.forEach((w, n) => {
   v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
   ["muted", "playsinline", "webkit-playsinline", "loop", "autoplay"].forEach((a) => v.setAttribute(a, ""));
   v.setAttribute("aria-hidden", "true"); v.className = "escondido";
-  v.src = "video/" + w.arquivo + (grande ? "-4k" : celular && w.prop > 1 ? "-m" : "") + ".mp4";
+  w.url = "video/" + w.arquivo + (grande ? "-4k" : celular && w.prop > 1 ? "-m" : "") + ".mp4";   // só é ligado em ligarSalao()
   app.appendChild(v);
   gl.activeTexture(gl.TEXTURE2 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -895,7 +846,7 @@ let formato = parametros.get("formato") || "auto";
 const qualFormato = (p) => p < 0.63 ? "padrao" : p < 1.15 ? "duo" : "computador";
 /* se o aparelho barrou o início automático (economia de bateria, por exemplo), o primeiro toque põe tudo para rodar */
 const acordar = () => {
-  JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino" && !coberto) w.filme.play().catch(() => {}); }); sujo = true;
+  JANELAS.forEach((w) => { if (w.filme && w.ligado && w.filme.paused && estado !== "destino" && !coberto) w.filme.play().catch(() => {}); }); sujo = true;
 };
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
@@ -933,7 +884,7 @@ function desenhar(t) {
   if (selF > 0.01) { selF *= 0.93; sujo = true; } else selF = 0;
   const tem = [0, 0, 0], campo = Math.atan((TANV / cam.zoom) * PROP); let rodando = false;
   JANELAS.forEach((w, n) => {
-    if (!w.filme || w.semArquivo) return;
+    if (!w.filme || w.semArquivo || !w.ligado) return;
     const naTela = Math.abs(w.yaw - visto) < campo + Math.atan(TANV * w.prop) && estado !== "destino";
     if (naTela && w.filme.paused) w.filme.play().catch(() => {});
     if (!naTela && !w.filme.paused) w.filme.pause();
@@ -1093,11 +1044,18 @@ ZONAS.forEach((z) => {
 });
 
 let atual = -1;
-/* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez para não disputar a conexão */
-(function preCarga() {
+/* o salão vivo e os vídeos dos cantos só começam a baixar depois que a cortina chegou, para não disputarem a conexão com ela */
+let salaoLigado = false;
+function ligarSalao() {
+  if (salaoLigado) return; salaoLigado = true;
+  JANELAS.forEach((w) => { if (w.filme) { w.ligado = true; w.filme.src = w.url; w.filme.load(); } });
+  preCarga();
+}
+/* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
+function preCarga() {
   const fila = [...CANTOS.filter((c) => c.ida).map((c) => c.ida), ...CANTOS.filter((c) => c.fica).map((c) => c.fica)];
   (function proximo() { const v = fila.shift(); if (v) baixar(v, v._url).then(() => setTimeout(proximo, 60)); })();
-})();
+}
 function noSalao() {
   estado = "salao"; atual = -1;
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
@@ -1423,8 +1381,72 @@ giroQuadro.addEventListener("pointermove", (e) => {
 });
 ["pointerup", "pointercancel"].forEach((ev) => giroQuadro.addEventListener(ev, () => { giroArrasto = null; }));
 
-/* ---------- abertura: a câmera varre o salão e para no meio ---------- */
-let comecou = false;
+/* ---------- abertura: a cortina de teatro ----------
+   Um vídeo cobre o salão: o ursinho puxa o cordão, a cortina abre e o que aparece atrás dela é o próprio salão, visto de
+   frente. Enquanto o vídeo baixa, fica na tela o primeiro quadro (a cortina fechada). No fim, o vídeo se desfaz sobre o
+   salão vivo. Se o vídeo não vier, ou o aparelho pedir menos movimento, o salão abre sem a cortina, entrando em foco. */
+const abertura = $("abertura"), filmeA = abertura.querySelector("video"), avisoA = abertura.querySelector(".aviso");
+const PROP_FILME = 16 / 9, SALAO_A_VISTA = 4.9;   // segundo do vídeo em que a cortina e o ursinho já saíram de cena
+const comCortina = !!gl && !CAPTURA && !semPressa;
+let comecou = false, filmePronto = null;
+if (comCortina) {
+  medir();
+  /* tela em pé (celular, Duo): recorte central do vídeo, mais leve; deitada: o quadro inteiro, em 4K nas telas grandes */
+  filmePronto = baixar(filmeA, "video/abertura" + (PROP <= 0.75 ? "-m" : grande ? "-4k" : "") + ".mp4");
+  setTimeout(() => { if (!filmeA._emUso) abertura.classList.add("demora"); }, 1500);
+} else abertura.hidden = true;
+
+function abrirSemCortina() {
+  ligarSalao();
+  cam.yaw = JANELA; cam.zoom = 1.12;
+  tela.classList.remove("nitido"); tela.classList.add("embacado", "pronto");
+  abertura.classList.add("some"); setTimeout(() => { abertura.hidden = true; }, 650);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    tela.classList.remove("embacado");
+    mover(JANELA, 1, 1700, noSalao);
+    setTimeout(() => tela.classList.add("nitido"), 1900);
+  }));
+}
+function abrirCortina() {
+  ligarSalao();
+  abertura.classList.remove("demora");
+  filmeA._emUso = true;
+  let aVista = false, solta = false, guarda = 0;
+  const pressa = () => soltar(true);
+  /* o salão já está inteiro na tela: libera o toque e mostra os botões; se a pessoa tocar, o vídeo sai na hora */
+  const mostrar = () => { if (aVista) return; aVista = true; noSalao(); window.addEventListener("pointerdown", pressa, true); };
+  const soltar = (rapido) => {
+    if (solta) return; solta = true;
+    clearTimeout(guarda); window.removeEventListener("pointerdown", pressa, true);
+    mostrar(); window.removeEventListener("pointerdown", pressa, true);
+    abertura.classList.toggle("rapido", !!rapido); abertura.classList.add("some");
+    if (cam.zoom !== 1) {   /* tela mais larga que o vídeo: a câmera estava um pouco aproximada para casar com ele */
+      const z0 = cam.zoom, t0 = performance.now();
+      (function passo(t) { const k = Math.min(1, (t - t0) / 900); cam.zoom = z0 + (1 - z0) * (1 - Math.pow(1 - k, 3)); if (k < 1) requestAnimationFrame(passo); })(t0);
+    }
+    setTimeout(() => { abertura.hidden = true; filmeA.pause(); filmeA.removeAttribute("src"); filmeA.load(); }, rapido ? 340 : 660);
+  };
+  const olhar = () => {
+    if (solta) return;
+    const t = filmeA.currentTime, d = filmeA.duration || 8;
+    if (t >= SALAO_A_VISTA) mostrar();
+    if (filmeA.ended || t >= d - 0.1) return soltar();
+    requestAnimationFrame(olhar);
+  };
+  const tocarA = () => {
+    filmeA.currentTime = 0; filmeA.playbackRate = 1.15;
+    return filmeA.play().then(() => { avisoA.hidden = true; guarda = setTimeout(soltar, 10000); requestAnimationFrame(olhar); });
+  };
+  filmeA.addEventListener("ended", () => soltar());
+  filmeA.addEventListener("error", () => soltar());
+  tocarA().catch(() => {
+    /* o aparelho barrou o início automático (economia de bateria): a cortina espera o primeiro toque */
+    avisoA.hidden = false;
+    const gestos = ["touchend", "click", "keydown"];
+    const aoToque = () => { gestos.forEach((g) => window.removeEventListener(g, aoToque, true)); tocarA().catch(() => soltar()); };
+    gestos.forEach((g) => window.addEventListener(g, aoToque, true));
+  });
+}
 function comecar() {
   if (comecou) return; comecou = true;
   medir(); window.addEventListener("resize", medir);
@@ -1437,14 +1459,12 @@ function comecar() {
     requestAnimationFrame(() => requestAnimationFrame(() => { window.pronto = true; }));
     return;
   }
-  /* abertura provisória (a cortina volta quando o vídeo dela estiver pronto): a tela começa embaçada e entra em foco */
-  cam.yaw = JANELA; cam.zoom = 1.12;
-  tela.classList.add("embacado", "pronto");
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    tela.classList.remove("embacado");
-    mover(JANELA, 1, 1700, noSalao);
-    setTimeout(() => tela.classList.add("nitido"), 1900);
-  }));
+  if (!comCortina || texturas < 2) { abrirSemCortina(); return; }
+  /* por baixo da cortina, o salão já fica de frente, no mesmo enquadramento do fim do vídeo */
+  cam.yaw = 0; cam.zoom = Math.max(1, PROP / PROP_FILME);
+  tela.classList.add("pronto", "nitido");
+  Promise.race([filmePronto, new Promise((ok) => setTimeout(() => ok(false), 12000))])
+    .then((deu) => { if (deu) abrirCortina(); else abrirSemCortina(); });
 }
 if (!gl) { $("formatos").hidden = true; $("dica").textContent = "Toque no que brilha"; comecar(); }
 </script>
