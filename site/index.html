@@ -61,8 +61,8 @@ button { font: inherit; color: inherit; }
   -webkit-tap-highlight-color: transparent;
 }
 .ponto .luz {
-  position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--creme);
-  box-shadow: 0 0 0 5px rgb(247 236 214 / .22), 0 0 22px 8px rgb(230 170 47 / .55);
+  position: relative; width: 16px; height: 16px; border-radius: 50%; background: var(--creme);
+  box-shadow: 0 0 0 6px rgb(247 236 214 / .3), 0 0 30px 14px rgb(230 170 47 / .7);
   transition: transform .2s ease;
 }
 .ponto .luz::after {
@@ -71,13 +71,13 @@ button { font: inherit; color: inherit; }
 }
 @keyframes onda { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(3.2); opacity: 0; } }
 .ponto .nome {
-  padding: 5px 10px 3px; border-radius: 999px;
-  background: rgb(20 14 12 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  color: var(--creme); font: 600 11px/1.3 var(--titulo); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
+  padding: 7px 13px 4px; border-radius: 999px; border: 1px solid var(--mostarda);
+  background: rgb(20 14 12 / .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: var(--creme); font: 700 12px/1.3 var(--titulo); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap;
   transition: background .2s ease;
 }
 .ponto:hover .luz, .ponto:focus-visible .luz { transform: scale(1.35); }
-.ponto:hover .nome, .ponto:focus-visible .nome { background: rgb(20 14 12 / .8); }
+.ponto:hover .nome, .ponto:focus-visible .nome { background: var(--mostarda); color: var(--carvao); }
 
 /* ---------- marca e dica, discretas ---------- */
 .topo {
@@ -320,25 +320,11 @@ if (gl) {
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
     varying vec2 p; uniform sampler2D e, d, vivo; uniform float yaw, tanv, t, brilho, temVivo;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
-    /* empurra um pedaço oval da foto: é assim que um brinquedo pula ou balança sem vídeo */
-    vec2 mexe(vec2 uv, vec2 centro, vec2 raio, vec2 quanto){
-      float m = smoothstep(1.0, 0.45, length((uv - centro) / raio));
-      return uv + quanto * m;
-    }
     void main(){
       float x = p.x * tanv * ${PROP.toFixed(5)}, y = p.y * tanv;
       float ang = yaw + atan(x, 1.0), alt = y / sqrt(x * x + 1.0);
       float u = clamp(ang / ${ARCO.toFixed(5)} + 0.5, 0.0, 1.0), v = clamp(0.5 - alt / ${(2 * ALT).toFixed(5)}, 0.0, 1.0);
       vec2 uv = vec2(u, v);
-      float parado = 1.0 - temVivo;
-      uv = mexe(uv, vec2(0.5145, 0.800), vec2(0.030, 0.100), vec2(0.0, 0.022 * abs(sin(t * 3.4))) * parado);         /* astronauta pula */
-      uv = mexe(uv, vec2(0.5619, 0.785), vec2(0.030, 0.115), vec2(0.0, 0.020 * abs(sin(t * 3.4 + 1.3))) * parado);   /* cowboy pula */
-      uv = mexe(uv, vec2(0.4835, 0.800), vec2(0.026, 0.100), vec2(0.0025 * sin(t * 6.0), 0.0));                       /* robô balança */
-      uv = mexe(uv, vec2(0.5425, 0.40), vec2(0.028, 0.095), vec2(0.004 * sin(t * 0.7), 0.012 * sin(t * 0.9)));       /* balão flutua */
-      uv = mexe(uv, vec2(0.0300, 0.42), vec2(0.060, 0.230), vec2(0.004 * sin(t * 1.1), 0.0));                        /* balões da esquerda */
-      uv = mexe(uv, vec2(0.9200, 0.36), vec2(0.060, 0.200), vec2(0.004 * sin(t * 1.0 + 2.0), 0.0));                  /* balões da direita */
-      uv = mexe(uv, vec2(0.2350, 0.13), vec2(0.040, 0.060), vec2(0.006 * sin(t * 0.8), 0.006 * cos(t * 0.6)));       /* avião de papel */
-      uv = clamp(uv, 0.0, 1.0);
       vec3 c = uv.x < 0.5 ? texture2D(e, vec2(uv.x * 2.0, uv.y)).rgb : texture2D(d, vec2(uv.x * 2.0 - 1.0, uv.y)).rgb;
       /* janela viva: o trecho do salão em que os brinquedos se mexem */
       float da = ang - ${JANELA.toFixed(5)};
