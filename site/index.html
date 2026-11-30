@@ -305,7 +305,7 @@ if (CAPTURA) app.classList.add("captura");
 
 /* ---------- câmera sobre a panorâmica (um cilindro de 180°) ---------- */
 const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66, PROP = 9 / 16;
-const JANELA = 0.06; // para onde a câmera olha ao chegar, e o centro do trecho com vídeo
+const JANELA = 0.1; // para onde a câmera olha ao chegar, e o centro do trecho com vídeo
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
@@ -318,7 +318,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
-    varying vec2 p; uniform sampler2D e, d, vivo; uniform float yaw, tanv, t, brilho, temVivo;
+    varying vec2 p; uniform sampler2D e, d, vivo; uniform float yaw, tanv, t, brilho, temVivo, penumbra;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * ${PROP.toFixed(5)}, y = p.y * tanv;
@@ -336,6 +336,18 @@ if (gl) {
           c = mix(c, texture2D(vivo, vec2(q.x * 0.5 + 0.5, 0.5 - q.y * 0.5)).rgb, m);
         }
       }
+      /* luz: o salão fica um pouco na penumbra e cada canto clicável ganha um foco quente */
+      vec2 onde = vec2(ang, alt);
+      float foco = 0.0;
+      ${CANTOS.map((k) => `foco = max(foco, smoothstep(0.36, 0.0, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) * vec2(1.0, 0.75))));`).join("\n      ")}
+      float respira = 0.9 + 0.1 * sin(t * 1.4);
+      c *= mix(1.0, mix(0.70, 1.0, foco), penumbra);
+      c += vec3(1.0, 0.76, 0.42) * foco * foco * 0.13 * respira * penumbra;
+      /* pontos de luz do globo espelhado correndo pelo teto, pelas paredes e pelo chão */
+      vec2 g2 = vec2(ang + t * 0.035, alt - t * 0.012) * 21.0, cel2 = floor(g2), f2 = fract(g2);
+      float r2 = h(cel2 + 31.0);
+      vec2 centro2 = vec2(h(cel2 + 4.1), h(cel2 + 6.3)) * 0.6 + 0.2;
+      c += vec3(1.0, 0.74, 0.38) * smoothstep(0.10, 0.0, length((f2 - centro2) * vec2(1.0, 1.8))) * step(0.66, r2) * 0.55 * brilho;
       /* pontinhos de luz que acendem e apagam, presos ao salão */
       vec2 g = vec2(ang, alt) * 30.0, cel = floor(g), f = fract(g);
       float r = h(cel);
@@ -358,7 +370,7 @@ if (gl) {
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "yaw", "tanv", "t", "brilho", "temVivo"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "yaw", "tanv", "t", "brilho", "temVivo", "penumbra"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -392,7 +404,7 @@ function medir() {
   tela.height = Math.round(h * dpr); tela.width = Math.round(h * dpr * PROP);
   if (gl) gl.viewport(0, 0, tela.width, tela.height);
 }
-let visto = 0;
+let visto = 0, penumbra = 0;
 function desenhar(t) {
   visto = cam.yaw;
   if (!gl || texturas < 2) return;
@@ -401,6 +413,8 @@ function desenhar(t) {
   gl.uniform1f(uni.tanv, TANV / cam.zoom);
   gl.uniform1f(uni.t, t / 1000);
   gl.uniform1f(uni.brilho, CAPTURA ? 0 : 1);
+  penumbra += ((estado === "salao" && !CAPTURA ? 1 : 0) - penumbra) * 0.12;   /* some antes de entrar num canto */
+  gl.uniform1f(uni.penumbra, penumbra);
   if (vivoPronto && filmeVivo.readyState >= 2) {
     gl.activeTexture(gl.TEXTURE2);
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, filmeVivo); gl.uniform1f(uni.temVivo, 1); } catch (e) { vivoPronto = false; }
