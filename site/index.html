@@ -55,6 +55,7 @@ button { font: inherit; color: inherit; }
 .palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
 .palco > video { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
+.palco.saindo > video { transition-duration: .4s; }
 
 /* ---------- zonas: o próprio objeto é o botão; aqui fica só a legenda ---------- */
 .pontos { position: absolute; inset: 0; transition: opacity .3s ease; pointer-events: none; }
@@ -355,7 +356,7 @@ button { font: inherit; color: inherit; }
 <script>
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
-   video  = true quando existem video/ida-<id>.mp4 e video/volta-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
+   video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
    preco  = texto da etiqueta. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 const CANTOS = [
@@ -676,7 +677,7 @@ function tocar(v, fim) {
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
-    c.ida = trecho(`video/ida-${c.id}.mp4`, true); c.volta = trecho(`video/volta-${c.id}.mp4`, false);
+    c.ida = trecho(`video/ida-${c.id}.mp4`, true);
     c.fica = trecho(`video/fica-${c.id}.mp4`, false); c.fica.loop = true;
   }
   const b = document.createElement("button");
@@ -705,7 +706,7 @@ function ir(i, px, py) {
   }
   sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
-  if (c.volta) { c.volta.preload = "auto"; c.fica.preload = "auto"; }
+  if (c.fica) c.fica.preload = "auto";
   /* 2. a câmera já sai virando para o canto, depressa */
   const alvo = prender(c.yaw), giro = Math.abs(alvo - cam.yaw);
   mover(alvo, 1, Math.min(300, 110 + giro * 380), () => {
@@ -735,15 +736,16 @@ function chegar(c) {
   estado = c.ida ? "destino" : "perto";
   if (c.ida) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
+/* sair de um canto: sem replay ao contrário; o vídeo some e o salão reaparece, já em movimento */
 function voltar() {
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
   const c = CANTOS[atual];
-  estado = "voltando"; destino.hidden = true;
-  if (c.volta) {
-    c.volta.classList.add("visivel");
-    tocar(c.volta, () => { c.ida.classList.remove("visivel"); c.volta.classList.remove("visivel"); noSalao(); });
-    setTimeout(() => { c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel"); c.fica.pause(); }, 340);
-  } else mover(cam.yaw, 1, 450, noSalao);
+  estado = "voltando"; destino.hidden = true; sujo = true;
+  if (c.ida) {
+    palco.classList.add("saindo");
+    c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
+    setTimeout(() => { c.fica.pause(); c.ida.pause(); palco.classList.remove("saindo"); noSalao(); }, 420);
+  } else mover(cam.yaw, 1, 380, noSalao);
 }
 $("voltar").addEventListener("click", voltar);
 
