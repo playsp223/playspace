@@ -163,44 +163,51 @@ button { font: inherit; color: inherit; }
   position: absolute; inset: 8px 0 auto; height: 3px;
   background: linear-gradient(90deg, transparent, var(--mostarda) 12%, var(--mostarda) 88%, transparent);
 }
+/* vitrine em profundidade: a peça do meio fica grande e nítida; as outras recuam para os lados,
+   menores, desfocadas e mais apagadas. Tudo acompanha o dedo, sem degraus. */
 .cab-trilho {
-  position: relative; display: flex; margin: 0; padding: 0 calc(50% - 82px) 6px; list-style: none;
-  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
-  touch-action: pan-x; -webkit-overflow-scrolling: touch;
+  position: relative; height: 240px; margin: 0; padding: 0; list-style: none; overflow: hidden;
+  touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none;
 }
-.cab-trilho::-webkit-scrollbar { display: none; }
-.cab-trilho li { flex: none; width: 164px; scroll-snap-align: center; }
-/* cada peça cresce e clareia conforme chega ao meio (--p vai de 0 a 1 e acompanha o dedo, sem saltos) */
+.cab-trilho.pegando { cursor: grabbing; }
+.cab-trilho li { position: absolute; left: 50%; top: 0; width: 164px; margin-left: -82px; transform-origin: 50% 8px; will-change: transform, opacity; }
+.cabideiro.prateleira .cab-trilho li { transform-origin: 50% 200px; }
 .cab-peca {
-  display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0 6px; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 8px; transform: rotate(var(--balanco, 0deg)) scale(calc(.74 + .26 * var(--p, 0)));
-  opacity: calc(.45 + .55 * var(--p, 0)); will-change: transform, opacity;
+  position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0 6px; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.cab-peca img { display: block; width: 100%; height: 200px; object-fit: contain; object-position: 50% 0; animation: pendura .5s cubic-bezier(.3, 1.5, .5, 1) backwards; transform-origin: 50% 0; filter: drop-shadow(0 12px 18px rgb(0 0 0 / .45)); }
-@keyframes pendura { from { transform: translateX(140%) rotate(14deg); opacity: 0; } }
+.cab-peca img { display: block; width: 100%; height: 200px; object-fit: contain; object-position: 50% 0; -webkit-user-drag: none; }
+.cabideiro.prateleira .cab-peca img { object-position: 50% 100%; }
+.cab-peca .nitida { opacity: calc(1 - var(--f, 0) * var(--f, 0)); }
+/* cópia já desfocada: o desfoque é calculado uma vez só e depois é só transparência, que o celular faz sem esforço */
+.cab-peca .fosca { position: absolute; left: 6px; top: 0; width: calc(100% - 12px); filter: blur(5px); opacity: var(--f, 0); pointer-events: none; }
 .cab-peca .etiqueta {
   margin-top: 4px; padding: 5px 12px 3px; border-radius: 6px;
   background: var(--creme); color: var(--carvao);
   font: 700 14px/1.2 var(--titulo); letter-spacing: .04em; font-variant-numeric: tabular-nums;
-  opacity: calc(var(--p, 0) * var(--p, 0));
+  opacity: var(--e, 0);
 }
 .cabideiro.prateleira .cab-barra {
   inset: 196px 0 auto; height: 10px;
   background: linear-gradient(#e2b574, #b9813f 55%, #7a5326); box-shadow: 0 6px 12px rgb(0 0 0 / .5);
 }
-.cabideiro.prateleira .cab-peca { transform-origin: 50% 200px; transform: scale(calc(.72 + .28 * var(--p, 0))); }
-.cabideiro.prateleira .cab-peca img { object-position: 50% 100%; animation-name: aparece; }
-@keyframes aparece { from { transform: translateY(40px) scale(.6); opacity: 0; } }
+/* o texto da peça troca rolando, como um letreiro */
+.rola { animation: rola .34s cubic-bezier(.2, .7, .2, 1) backwards; }
+@keyframes rola { from { transform: translateY(calc(var(--dir, 1) * 16px)); opacity: 0; } }
+.cab-nomes { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px; width: 100%; }
+.cab-nomes > div { min-height: 64px; overflow: hidden; }
+.cab-seta { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; color: var(--creme-fraco); font: 400 20px/1 var(--texto); }
+.cab-seta:hover { color: var(--creme); background: rgb(247 236 214 / .1); }
+.cab-seta:disabled { opacity: .25; cursor: default; }
 .cab-escolha { display: grid; justify-items: center; gap: 10px; text-align: center; }
-.cab-escolha > div:first-child { min-height: 64px; }   /* altura fixa: o painel não sobe nem desce ao trocar de peça */
+
 .cab-escolha strong { display: block; font: 700 18px/1.2 var(--titulo); letter-spacing: .06em; color: var(--creme); }
 .cab-escolha span { display: block; color: var(--creme-fraco); font-size: 14px; line-height: 1.4; }
 .cab-conta { font: 600 11px/1 var(--titulo); letter-spacing: .2em; color: var(--creme-fraco); font-variant-numeric: tabular-nums; }
 
 /* ---------- compra: preço, quantidade e sacola ---------- */
 .compra { display: grid; justify-items: center; gap: 12px; width: 100%; }
-.compra .preco { font: 700 28px/1 var(--titulo); letter-spacing: .02em; color: var(--mostarda); font-variant-numeric: tabular-nums; }
+.compra .preco { display: block; font: 700 28px/1 var(--titulo); letter-spacing: .02em; color: var(--mostarda); font-variant-numeric: tabular-nums; }
 .compra .linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
 .passo { display: inline-flex; align-items: center; border: 1px solid rgb(247 236 214 / .45); border-radius: 999px; }
 .passo button {
@@ -395,8 +402,7 @@ button { font: inherit; color: inherit; }
 .cobrindo .sacola-botao { display: none; }
 .captura .cortina, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .luz::after, .folha, .voltar, .cab-peca img, .dica i, .giro { animation: none; }
-  .cab-peca { transition: none; }
+  .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro { animation: none; }
 }
 </style>
 </head>
@@ -438,10 +444,14 @@ button { font: inherit; color: inherit; }
       <div class="cabideiro" id="cabideiro" hidden>
         <div class="cab-janela">
           <div class="cab-barra" aria-hidden="true"></div>
-          <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Passe o dedo para ver as peças"></ul>
+          <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Arraste para os lados para ver as peças"></ul>
         </div>
         <div class="cab-escolha">
-          <div aria-live="polite"><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+          <div class="cab-nomes">
+            <button class="cab-seta" id="cab-ant" type="button" aria-label="Peça anterior">&larr;</button>
+            <div aria-live="polite"><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+            <button class="cab-seta" id="cab-prox" type="button" aria-label="Próxima peça">&rarr;</button>
+          </div>
           <div class="compra">
             <strong class="preco" id="cab-preco"></strong>
             <div class="linha">
@@ -961,7 +971,7 @@ function chegar(c) {
   if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
     encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
   destino.hidden = false; $("folha").scrollTop = 0;
-  if (vitrine) { trilho.scrollLeft = 0; escolhida = -1; marcarPeca(); }
+  if (vitrine) abrirVitrine();
   estado = c.ida ? "destino" : "perto";
   if (c.ida) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
@@ -978,69 +988,97 @@ function voltar() {
 }
 $("voltar").addEventListener("click", voltar);
 
-/* ---------- cabideiro ---------- */
+/* ---------- vitrine em profundidade (vestidos, pelúcias, cozinha) ----------
+   `pos` é a peça que está no meio, com casas decimais enquanto desliza. Cada peça se desenha pela distância até `pos`. */
 const trilho = $("cab-trilho");
-let pecas = [], escolhida = -1, ultimoScroll = 0, repouso = 0, quadro = 0;
+const semPressa = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let pecas = [], escolhida = -1, els = [], tipoVitrine = "cabide";
+let pos = 0, alvoPos = 0, pegada = null, arrastouPeca = false, rodandoVitrine = false, balancoCabide = 0;
+const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 function montarCabideiro(lista, tipo) {
-  medidas = [];
   $("cabideiro").hidden = !lista; $("cabideiro").classList.toggle("prateleira", tipo === "prateleira");
-  trilho.innerHTML = ""; pecas = lista || [];
+  trilho.innerHTML = ""; pecas = lista || []; els = []; tipoVitrine = tipo;
   pecas.forEach((p, i) => {
     const li = document.createElement("li"), b = document.createElement("button");
     b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome + (p.preco ? ", " + reais(p.preco) : ""));
-    b.innerHTML = `<img src="${p.img}" alt="" style="animation-delay:${120 + i * 70}ms" draggable="false">` +
+    b.innerHTML = `<img class="nitida" src="${p.img}" alt="" draggable="false"><img class="fosca" src="${p.img}" alt="" aria-hidden="true" draggable="false">` +
       (p.preco ? `<span class="etiqueta">${reais(p.preco)}</span>` : "");
-    b.addEventListener("click", () => irParaPeca(i));
-    li.appendChild(b); trilho.appendChild(li);
+    b.addEventListener("click", () => { if (!arrastouPeca) irParaPeca(i); });
+    li.appendChild(b); trilho.appendChild(li); els.push({ li, b });
   });
 }
-function irParaPeca(i) {
-  i = Math.max(0, Math.min(pecas.length - 1, i));
-  const li = trilho.children[i]; if (!li) return;
-  trilho.scrollTo({ left: li.offsetLeft - (trilho.clientWidth - li.offsetWidth) / 2, behavior: "smooth" });
+function abrirVitrine() {   /* as peças entram deslizando de um lado até a primeira parar no meio */
+  escolhida = -1; alvoPos = 0; pos = semPressa ? 0 : -1.6; balancoCabide = 0;
+  desenharVitrine(); animarVitrine();
 }
-let medidas = [];   // centro e largura de cada peça, lidos uma vez (ler a cada quadro travaria o arrasto)
-function medirPecas() { medidas = [...trilho.children].map((li) => ({ meio: li.offsetLeft + li.offsetWidth / 2, larg: li.offsetWidth, b: li.firstChild })); }
-function marcarPeca() {
-  if (medidas.length !== trilho.children.length || (medidas[0] && !medidas[0].larg)) medirPecas();
-  const meio = trilho.scrollLeft + trilho.clientWidth / 2;
-  let melhor = 0, dist = Infinity;
-  medidas.forEach((m, i) => {
-    const d = Math.abs(m.meio - meio), x = Math.max(0, 1 - d / m.larg);
-    m.b.style.setProperty("--p", (x * x * (3 - 2 * x)).toFixed(3));
-    if (d < dist) { dist = d; melhor = i; }
+function irParaPeca(i) { alvoPos = limitar(Math.round(i), 0, pecas.length - 1); animarVitrine(); }
+function trocarTexto(el, texto, dir) {
+  if (el.textContent === texto) return;
+  el.textContent = texto; el.style.setProperty("--dir", dir);
+  el.classList.remove("rola"); void el.offsetWidth; el.classList.add("rola");
+}
+function desenharVitrine() {
+  const larg = trilho.clientWidth || 360, abre = Math.min(larg * 0.4, 210);
+  els.forEach((e, i) => {
+    const d = i - pos, a = Math.abs(d);
+    const x = (d < 0 ? -1 : 1) * abre * 1.25 * (1 - Math.exp(-a * 1.05));     /* as de longe se juntam, como numa fila em perspectiva */
+    const escala = 1 / (1 + 0.62 * a);
+    const giro = tipoVitrine === "cabide" ? balancoCabide * Math.max(0.35, 1 - a * 0.3) : 0;
+    e.li.style.transform = `translate3d(${x.toFixed(1)}px,0,0) rotate(${giro.toFixed(2)}deg) scale(${escala.toFixed(3)})`;
+    e.li.style.opacity = limitar(1.04 - 0.3 * a, 0, 1).toFixed(3);
+    e.li.style.zIndex = String(100 - Math.round(a * 10));
+    e.b.style.setProperty("--f", Math.min(1, a * 0.95).toFixed(3));           /* desfoque */
+    e.b.style.setProperty("--e", limitar(1 - a * 2.4, 0, 1).toFixed(3));      /* etiqueta de preço só na do meio */
   });
-  if (melhor === escolhida || !pecas[melhor]) return;
-  escolhida = melhor;
-  medidas.forEach((m, i) => m.b.classList.toggle("escolhida", i === melhor));
-  $("cab-nome").textContent = pecas[melhor].nome;
-  $("cab-texto").textContent = pecas[melhor].texto;
-  $("cab-conta").textContent = (melhor + 1) + " / " + pecas.length;
-  $("cab-girar").hidden = !pecas[melhor].giro;
-  $("cab-preco").textContent = reais(pecas[melhor].preco);
+  const perto = limitar(Math.round(pos), 0, pecas.length - 1);
+  if (perto === escolhida || !pecas[perto]) return;
+  const dir = perto > escolhida ? 1 : -1, p = pecas[perto]; escolhida = perto;
+  els.forEach((e, i) => e.b.classList.toggle("escolhida", i === perto));
+  trocarTexto($("cab-nome"), p.nome, dir); trocarTexto($("cab-texto"), p.texto, dir); trocarTexto($("cab-preco"), reais(p.preco), dir);
+  $("cab-conta").textContent = String(perto + 1).padStart(2, "0") + " / " + String(pecas.length).padStart(2, "0");
+  $("cab-girar").hidden = !p.giro; $("cab-ant").disabled = perto === 0; $("cab-prox").disabled = perto === pecas.length - 1;
   porQtd(1);
 }
-/* balanço dos cabides: segue a velocidade do dedo e amortece sozinho, quadro a quadro */
-let bal = 0, balAlvo = 0, balRodando = false;
-function rodarBalanco() {
-  bal += (balAlvo - bal) * 0.22; balAlvo *= 0.8;
-  if (Math.abs(bal) > 0.05 || Math.abs(balAlvo) > 0.05) { trilho.style.setProperty("--balanco", bal.toFixed(2) + "deg"); requestAnimationFrame(rodarBalanco); }
-  else { bal = 0; balRodando = false; trilho.style.setProperty("--balanco", "0deg"); }
+function animarVitrine() {
+  if (rodandoVitrine) return; rodandoVitrine = true;
+  let antes = performance.now(), posAntes = pos;
+  (function passo(t) {
+    const dt = Math.min(48, t - antes) / 16.67; antes = t;
+    if (!pegada) pos += (alvoPos - pos) * (semPressa ? 1 : 1 - Math.pow(0.84, dt));          /* desliza e assenta, sem quicar */
+    const vel = (pos - posAntes) / Math.max(0.2, dt); posAntes = pos;
+    balancoCabide += (limitar(-vel * 55, -7, 7) - balancoCabide) * (1 - Math.pow(0.8, dt));   /* os cabides inclinam com o movimento */
+    desenharVitrine();
+    if (pegada || Math.abs(alvoPos - pos) > 0.0015 || Math.abs(balancoCabide) > 0.06) requestAnimationFrame(passo);
+    else { pos = alvoPos; balancoCabide = 0; desenharVitrine(); rodandoVitrine = false; }
+  })(antes);
 }
-trilho.addEventListener("scroll", () => {
-  if (quadro) return;
-  quadro = requestAnimationFrame(() => {
-    quadro = 0;
-    const d = trilho.scrollLeft - ultimoScroll; ultimoScroll = trilho.scrollLeft;
-    balAlvo = Math.max(-8, Math.min(8, d * 0.7));
-    if (!balRodando) { balRodando = true; requestAnimationFrame(rodarBalanco); }
-    marcarPeca();
-  });
-}, { passive: true });
-window.addEventListener("resize", () => { medidas = []; if (!$("cabideiro").hidden) marcarPeca(); });
+trilho.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  pegada = { x: e.clientX, pos0: pos, ux: e.clientX, ut: performance.now(), v: 0, passo: Math.min((trilho.clientWidth || 360) * 0.4, 210) * 0.95 };
+  arrastouPeca = false; trilho.classList.add("pegando"); animarVitrine();
+});
+window.addEventListener("pointermove", (e) => {
+  if (!pegada) return;
+  const dx = e.clientX - pegada.x, agora = performance.now();
+  if (Math.abs(dx) > 6) arrastouPeca = true;
+  let p = pegada.pos0 - dx / pegada.passo; const fim = pecas.length - 1;
+  if (p < 0) p = p * 0.35; else if (p > fim) p = fim + (p - fim) * 0.35;                       /* nas pontas, resiste */
+  pos = p;
+  if (agora > pegada.ut) pegada.v = 0.7 * pegada.v + 0.3 * (-(e.clientX - pegada.ux) / pegada.passo / (agora - pegada.ut));
+  pegada.ux = e.clientX; pegada.ut = agora;
+});
+const soltarPeca = () => {
+  if (!pegada) return;
+  alvoPos = limitar(Math.round(pos + limitar(pegada.v * 110, -1.2, 1.2)), 0, pecas.length - 1);    /* um empurrão leva mais longe */
+  pegada = null; trilho.classList.remove("pegando"); animarVitrine();
+};
+window.addEventListener("pointerup", soltarPeca); window.addEventListener("pointercancel", soltarPeca);
+$("cab-ant").addEventListener("click", () => irParaPeca(alvoPos - 1));
+$("cab-prox").addEventListener("click", () => irParaPeca(alvoPos + 1));
+window.addEventListener("resize", () => { if (!$("cabideiro").hidden) desenharVitrine(); });
 trilho.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") { e.preventDefault(); irParaPeca(escolhida + 1); }
-  if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(escolhida - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); irParaPeca(alvoPos + 1); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(alvoPos - 1); }
 });
 
 /* ---------- compra simulada: quantidade, sacola, pagamento e confirmação ----------
