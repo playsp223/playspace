@@ -88,6 +88,7 @@ button { font: inherit; color: inherit; }
   transition: opacity .3s ease;
 }
 .formatos.apagado { opacity: 0; pointer-events: none; }
+@media (min-width: 621px) { .formatos { right: auto; left: var(--lado-e); } }
 @media (max-width: 620px) { .formatos { right: auto; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); } }
 .formatos button {
   min-height: 32px; padding: 3px 11px 1px; border: 0; border-radius: 999px; cursor: pointer; background: none;
@@ -198,6 +199,110 @@ button { font: inherit; color: inherit; }
 .cab-escolha span { display: block; color: var(--creme-fraco); font-size: 14px; line-height: 1.4; }
 .cab-conta { font: 600 11px/1 var(--titulo); letter-spacing: .2em; color: var(--creme-fraco); font-variant-numeric: tabular-nums; }
 
+/* ---------- compra: preço, quantidade e sacola ---------- */
+.compra { display: grid; justify-items: center; gap: 12px; width: 100%; }
+.compra .preco { font: 700 28px/1 var(--titulo); letter-spacing: .02em; color: var(--mostarda); font-variant-numeric: tabular-nums; }
+.compra .linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+.passo { display: inline-flex; align-items: center; border: 1px solid rgb(247 236 214 / .45); border-radius: 999px; }
+.passo button {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  font: 400 22px/1 var(--texto); color: var(--creme);
+}
+.passo button:hover { background: rgb(247 236 214 / .14); }
+.passo button:disabled { opacity: .35; cursor: default; }
+.passo output { min-width: 30px; text-align: center; font: 700 17px/1 var(--titulo); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.compra .apoio { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 18px; }
+.botao.cheio { min-width: 210px; }
+.botao.feito { background: var(--creme); }
+.sacola-botao {
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(12px + env(safe-area-inset-top, 0px));
+  min-height: 44px; padding: 4px 14px 2px 12px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--mostarda); color: var(--carvao); box-shadow: 0 6px 18px rgb(0 0 0 / .45);
+  font: 700 13px/1 var(--titulo); letter-spacing: .1em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.sacola-botao svg { width: 20px; height: 20px; margin-top: -3px; }
+.sacola-botao b { font-variant-numeric: tabular-nums; }
+.sacola-botao.pulo { animation: pulo .45s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes pulo { 40% { transform: scale(1.18); } }
+
+/* ---------- loja: sacola, pagamento e confirmação (tudo simulado) ---------- */
+.loja {
+  position: absolute; z-index: 6; left: 50%; top: 50%; width: var(--pw, 100%); height: var(--ph, 100%);
+  transform: translate(-50%, -50%); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--carvao); animation: surge .22s ease backwards;
+}
+.loja .miolo {
+  box-sizing: border-box; width: min(100%, 560px); min-height: 100%; margin-inline: auto;
+  display: grid; align-content: start; gap: 18px;
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(26px + env(safe-area-inset-bottom, 0px));
+  padding-left: var(--lado-e); padding-right: var(--lado-d);
+}
+.loja header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.loja h2 { margin: 0; font: 700 24px/1.1 var(--titulo); letter-spacing: .08em; text-transform: uppercase; color: var(--mostarda); }
+.loja .redondo {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgb(247 236 214 / .4); background: none; font: 400 22px/1 var(--texto);
+}
+.loja .redondo:hover { background: rgb(247 236 214 / .12); }
+.aviso {
+  margin: 0; padding: 10px 14px; border-radius: 10px; border: 1px dashed var(--mostarda);
+  color: var(--creme); font-size: 14px; line-height: 1.4;
+}
+.itens { margin: 0; padding: 0; list-style: none; display: grid; }
+.itens li {
+  display: grid; grid-template-columns: 64px 1fr auto; grid-template-areas: "foto nome total" "foto passo tirar";
+  gap: 6px 14px; align-items: center; padding: 14px 0; border-top: 1px solid var(--linha); min-width: 0;
+}
+.itens li:last-child { border-bottom: 1px solid var(--linha); }
+.itens img { grid-area: foto; width: 64px; height: 76px; object-fit: contain; }
+.itens .nome { grid-area: nome; min-width: 0; }
+.itens .nome strong { display: block; font: 700 16px/1.25 var(--texto); }
+.itens .nome span { color: var(--creme-fraco); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.itens .total { grid-area: total; font: 700 16px/1 var(--titulo); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.itens .passo { grid-area: passo; justify-self: start; }
+.itens .passo button { width: 38px; height: 38px; }
+.itens .tirar { grid-area: tirar; justify-self: end; min-height: 38px; padding: 0 4px; border: 0; background: none; cursor: pointer; color: var(--creme-fraco); font: 600 13px/1 var(--texto); text-decoration: underline; }
+.itens .tirar:hover { color: var(--creme); }
+.conta { display: grid; gap: 6px; margin: 0; }
+.conta div { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+.conta dt { color: var(--creme-fraco); } .conta dd { margin: 0; }
+.conta .fim { padding-top: 10px; border-top: 1px solid var(--linha); font: 700 20px/1.2 var(--titulo); }
+.conta .fim dt { color: var(--creme); } .conta .fim dd { color: var(--mostarda); }
+.loja .acoes { display: grid; gap: 10px; }
+.loja .acoes .botao { width: 100%; min-height: 52px; font-size: 14px; }
+.vazia { margin: 0; padding: 40px 0; text-align: center; color: var(--creme-fraco); }
+.loja fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; min-width: 0; }
+.loja legend { padding: 0; margin-bottom: 4px; font: 600 12px/1 var(--titulo); letter-spacing: .24em; text-transform: uppercase; color: var(--creme-fraco); }
+.campo { display: grid; gap: 5px; }
+.campo span { font-size: 14px; }
+.campo input {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid rgb(247 236 214 / .35); background: rgb(247 236 214 / .06); color: var(--creme); font: 400 16px/1 var(--texto);
+}
+.campo input:focus-visible { outline: 2px solid var(--mostarda); outline-offset: 1px; }
+.campo input:disabled { opacity: .55; }
+.campo .erro { color: #ff9c8f; font-size: 13.5px; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.escolhas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.escolhas label {
+  display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+  border: 1px solid rgb(247 236 214 / .35); font: 600 15px/1.2 var(--texto);
+}
+.escolhas input { accent-color: var(--mostarda); width: 18px; height: 18px; margin: 0; flex: none; }
+.escolhas label:has(input:checked) { border-color: var(--mostarda); background: rgb(230 170 47 / .12); }
+.pronto { justify-items: center; text-align: center; align-content: center; }
+.pronto .selo {
+  width: 84px; height: 84px; border-radius: 50%; background: var(--mostarda); display: grid; place-items: center;
+  animation: pulo .6s cubic-bezier(.3, 1.8, .5, 1);
+}
+.pronto .selo::after { content: ""; width: 34px; height: 17px; margin-top: -8px; border-left: 5px solid var(--carvao); border-bottom: 5px solid var(--carvao); transform: rotate(-45deg); }
+.pronto p { margin: 0; max-width: 40ch; }
+.pronto .numero { font: 700 22px/1 var(--titulo); letter-spacing: .14em; color: var(--mostarda); font-variant-numeric: tabular-nums; }
+.pronto canvas { width: 168px; height: 168px; border-radius: 10px; background: var(--creme); image-rendering: pixelated; }
+.pronto small { color: var(--creme-fraco); font-size: 13px; }
+.pronto .conta { width: 100%; text-align: left; }
+
 /* ---------- giro 360 de uma peça ---------- */
 .giro {
   z-index: 4; display: grid; grid-template-rows: auto 1fr auto; justify-items: center;
@@ -288,7 +393,8 @@ button { font: inherit; color: inherit; }
   .cortina.abrindo .pano, .cortina.abrindo .cordao, .cortina.abrindo .sanefa, .cortina.abrindo .letreiro { animation: none; }
 }
 
-.captura .cortina, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
+.cobrindo .sacola-botao { display: none; }
+.captura .cortina, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .cab-peca img, .dica i, .giro { animation: none; }
   .cab-peca { transition: none; }
@@ -335,14 +441,99 @@ button { font: inherit; color: inherit; }
           <div class="cab-barra" aria-hidden="true"></div>
           <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Passe o dedo para ver as peças"></ul>
         </div>
-        <div class="cab-escolha" aria-live="polite">
-          <div><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
-          <button class="botao fino" id="cab-girar" type="button">Girar 360&deg;</button>
-          <span class="cab-conta" id="cab-conta"></span>
+        <div class="cab-escolha">
+          <div aria-live="polite"><strong id="cab-nome"></strong><span id="cab-texto"></span></div>
+          <div class="compra">
+            <strong class="preco" id="cab-preco"></strong>
+            <div class="linha">
+              <div class="passo" role="group" aria-label="Quantidade">
+                <button type="button" id="qtd-menos" aria-label="Diminuir quantidade">&minus;</button>
+                <output id="qtd-valor" aria-live="polite">1</output>
+                <button type="button" id="qtd-mais" aria-label="Aumentar quantidade">+</button>
+              </div>
+              <button class="botao cheio" id="cab-adicionar" type="button">Adicionar à sacola</button>
+            </div>
+            <div class="apoio">
+              <button class="botao fino" id="cab-girar" type="button">Girar 360&deg;</button>
+              <span class="cab-conta" id="cab-conta"></span>
+            </div>
+          </div>
         </div>
       </div>
       <ul class="brincadeiras" id="destino-lista"></ul>
       <a class="botao zap" id="destino-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
+    </div>
+  </section>
+
+  <button class="sacola-botao" id="sacola-botao" type="button" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.200L5 8zm4 0V6.500a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    Sacola <b id="sacola-conta">0</b>
+  </button>
+
+  <section class="loja" id="loja" hidden aria-label="Sacola e pagamento">
+    <!-- 1. sacola -->
+    <div class="miolo" id="loja-sacola">
+      <header><h2>Sua sacola</h2><button class="redondo" id="loja-fechar" type="button" aria-label="Fechar a sacola">&times;</button></header>
+      <ul class="itens" id="loja-itens"></ul>
+      <p class="vazia" id="loja-vazia" hidden>Sua sacola está vazia.</p>
+      <dl class="conta" id="loja-conta">
+        <div><dt>Produtos</dt><dd id="conta-produtos"></dd></div>
+        <div><dt>Retirada na loja</dt><dd>Grátis</dd></div>
+        <div class="fim"><dt>Total</dt><dd id="conta-total"></dd></div>
+      </dl>
+      <div class="acoes">
+        <button class="botao" id="loja-finalizar" type="button">Finalizar compra</button>
+        <button class="botao fino" id="loja-continuar" type="button">Continuar olhando</button>
+      </div>
+    </div>
+    <!-- 2. pagamento -->
+    <form class="miolo" id="loja-pagamento" hidden novalidate>
+      <header><h2>Pagamento</h2><button class="redondo" id="pag-voltar" type="button" aria-label="Voltar para a sacola">&larr;</button></header>
+      <p class="aviso"><strong>Simulação.</strong> Nenhum pagamento é feito e nada do que você digitar aqui é enviado ou guardado.</p>
+      <fieldset>
+        <legend>Quem retira</legend>
+        <label class="campo"><span>Nome</span><input id="pag-nome" name="nome" type="text" autocomplete="name" placeholder="Nome de quem vai buscar"><span class="erro" id="pag-nome-erro" hidden>Diga o nome de quem vai retirar o pedido.</span></label>
+        <label class="campo"><span>WhatsApp (opcional)</span><input id="pag-fone" name="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 90000-0000"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Onde retirar</legend>
+        <div class="escolhas">
+          <label><input type="radio" name="unidade" id="uni-morumbi" value="Play Space Morumbi" checked> Morumbi</label>
+          <label><input type="radio" name="unidade" id="uni-analia" value="Play Space Anália"> Anália</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Como pagar</legend>
+        <div class="escolhas">
+          <label><input type="radio" name="forma" id="forma-pix" value="Pix" checked> Pix</label>
+          <label><input type="radio" name="forma" id="forma-cartao" value="Cartão de crédito"> Cartão</label>
+          <label><input type="radio" name="forma" id="forma-loja" value="Pagar na retirada"> Na retirada</label>
+        </div>
+        <div id="cartao-campos" hidden>
+          <p class="aviso">Na versão de verdade, os dados do cartão entram aqui. Nesta simulação os campos ficam travados.</p>
+          <label class="campo"><span>Número do cartão</span><input id="cartao-numero" type="text" value="0000 0000 0000 0000" disabled></label>
+          <div class="duas">
+            <label class="campo"><span>Validade</span><input id="cartao-validade" type="text" value="00/00" disabled></label>
+            <label class="campo"><span>CVV</span><input id="cartao-cvv" type="text" value="000" disabled></label>
+          </div>
+        </div>
+      </fieldset>
+      <dl class="conta">
+        <div><dt id="pag-qtd"></dt><dd id="pag-produtos"></dd></div>
+        <div class="fim"><dt>Total</dt><dd id="pag-total"></dd></div>
+      </dl>
+      <div class="acoes"><button class="botao" id="pag-pagar" type="submit"></button></div>
+    </form>
+    <!-- 3. confirmação -->
+    <div class="miolo pronto" id="loja-pronto" hidden>
+      <div class="selo" aria-hidden="true"></div>
+      <h2 id="pronto-titulo" tabindex="-1">Pedido simulado</h2>
+      <p class="numero" id="pronto-numero"></p>
+      <p id="pronto-texto"></p>
+      <canvas id="pronto-qr" width="29" height="29" hidden aria-label="Desenho de exemplo no lugar do QR do Pix"></canvas>
+      <small id="pronto-qr-nota" hidden>Desenho de exemplo. Não é um QR de verdade e não paga nada.</small>
+      <dl class="conta" id="pronto-conta"></dl>
+      <div class="acoes" style="width:100%"><button class="botao" id="pronto-fechar" type="button">Voltar ao salão</button></div>
     </div>
   </section>
 
@@ -357,7 +548,7 @@ button { font: inherit; color: inherit; }
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
    video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
-   preco  = texto da etiqueta. giro = folha de 36 quadros (6×6) da peça girando. */
+   preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 const CANTOS = [
   { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
@@ -377,23 +568,23 @@ const CANTOS = [
   { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: true,
     resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
     cabideiro: [
-      { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: "R$ 00,00", img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
-      { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", preco: "R$ 00,00", img: "img/vestidos/azul.webp", giro: "img/giro/azul.webp" },
-      { nome: "Dourado do baile", texto: "Cetim amarelo em camadas, com rosinhas douradas.", preco: "R$ 00,00", img: "img/vestidos/dourado.webp", giro: "img/giro/dourado.webp" },
-      { nome: "Lilás estrelado", texto: "Saia de tule com estrelas que brilham.", preco: "R$ 00,00", img: "img/vestidos/lilas.webp", giro: "img/giro/lilas.webp" },
-      { nome: "Vermelho rubi", texto: "Veludo vermelho com bordado dourado.", preco: "R$ 00,00", img: "img/vestidos/rubi.webp", giro: "img/giro/rubi.webp" },
-      { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: "R$ 00,00", img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
+      { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: 149.90, img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
+      { nome: "Azul gelo", texto: "Capa transparente e flocos de neve prateados.", preco: 169.90, img: "img/vestidos/azul.webp", giro: "img/giro/azul.webp" },
+      { nome: "Dourado do baile", texto: "Cetim amarelo em camadas, com rosinhas douradas.", preco: 179.90, img: "img/vestidos/dourado.webp", giro: "img/giro/dourado.webp" },
+      { nome: "Lilás estrelado", texto: "Saia de tule com estrelas que brilham.", preco: 159.90, img: "img/vestidos/lilas.webp", giro: "img/giro/lilas.webp" },
+      { nome: "Vermelho rubi", texto: "Veludo vermelho com bordado dourado.", preco: 189.90, img: "img/vestidos/rubi.webp", giro: "img/giro/rubi.webp" },
+      { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
   { id: "pelucias", nome: "Pelúcias", u: 0.625, v: 0.535, ru: 0.062, rv: 0.085, video: true,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
-      { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: "R$ 00,00", img: "img/pelucias/cachorro.webp" },
-      { nome: "Coelha branca", texto: "Orelhas compridas, rosa por dentro.", preco: "R$ 00,00", img: "img/pelucias/coelho.webp" },
-      { nome: "Urso de laço", texto: "O clássico, com laço vermelho no pescoço.", preco: "R$ 00,00", img: "img/pelucias/urso.webp" },
-      { nome: "Gatinho cinza", texto: "Patinhas brancas e focinho rosa.", preco: "R$ 00,00", img: "img/pelucias/gato.webp" },
-      { nome: "Elefante azul", texto: "Orelhão e tromba para cima.", preco: "R$ 00,00", img: "img/pelucias/elefante.webp" },
-      { nome: "Raposa", texto: "Laranja, com a ponta do rabo branca.", preco: "R$ 00,00", img: "img/pelucias/raposa.webp" },
+      { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
+      { nome: "Coelha branca", texto: "Orelhas compridas, rosa por dentro.", preco: 79.90, img: "img/pelucias/coelho.webp" },
+      { nome: "Urso de laço", texto: "O clássico, com laço vermelho no pescoço.", preco: 99.90, img: "img/pelucias/urso.webp" },
+      { nome: "Gatinho cinza", texto: "Patinhas brancas e focinho rosa.", preco: 84.90, img: "img/pelucias/gato.webp" },
+      { nome: "Elefante azul", texto: "Orelhão e tromba para cima.", preco: 94.90, img: "img/pelucias/elefante.webp" },
+      { nome: "Raposa", texto: "Laranja, com a ponta do rabo branca.", preco: 89.90, img: "img/pelucias/raposa.webp" },
     ],
     brincadeiras: [] },
   { id: "cozinha", nome: "Cozinha", u: 0.83, v: 0.62, ru: 0.11, rv: 0.27, video: false,
@@ -630,7 +821,7 @@ palco.addEventListener("pointerup", (e) => {
 });
 palco.addEventListener("pointercancel", soltar);
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { if (!$("giro").hidden) fecharGiro(); else voltar(); }
+  if (e.key === "Escape") { if (!$("loja").hidden) fecharLoja(); else if (!$("giro").hidden) fecharGiro(); else voltar(); }
   if (estado !== "salao") return;
   if (e.key === "ArrowLeft") cam.vel = -0.035;
   if (e.key === "ArrowRight") cam.vel = 0.035;
@@ -757,9 +948,9 @@ function montarCabideiro(lista, tipo) {
   trilho.innerHTML = ""; pecas = lista || [];
   pecas.forEach((p, i) => {
     const li = document.createElement("li"), b = document.createElement("button");
-    b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome + (p.preco ? ", " + p.preco : ""));
+    b.type = "button"; b.className = "cab-peca"; b.setAttribute("aria-label", p.nome + (p.preco ? ", " + reais(p.preco) : ""));
     b.innerHTML = `<img src="${p.img}" alt="" style="animation-delay:${120 + i * 70}ms" draggable="false">` +
-      (p.preco ? `<span class="etiqueta">${p.preco}</span>` : "");
+      (p.preco ? `<span class="etiqueta">${reais(p.preco)}</span>` : "");
     b.addEventListener("click", () => irParaPeca(i));
     li.appendChild(b); trilho.appendChild(li);
   });
@@ -783,6 +974,8 @@ function marcarPeca() {
   $("cab-texto").textContent = pecas[melhor].texto;
   $("cab-conta").textContent = (melhor + 1) + " / " + pecas.length;
   $("cab-girar").hidden = !pecas[melhor].giro;
+  $("cab-preco").textContent = reais(pecas[melhor].preco);
+  porQtd(1);
 }
 trilho.addEventListener("scroll", () => {
   cancelAnimationFrame(quadro);
@@ -799,6 +992,93 @@ trilho.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") { e.preventDefault(); irParaPeca(escolhida - 1); }
 });
 
+/* ---------- compra simulada: quantidade, sacola, pagamento e confirmação ----------
+   Nada sai da página: não há pagamento, envio nem armazenamento. Serve para ver como a loja vai ficar. */
+const reais = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+let qtd = 1, sacola = [];
+function porQtd(n) {
+  qtd = Math.max(1, Math.min(20, n));
+  $("qtd-valor").textContent = qtd; $("qtd-menos").disabled = qtd <= 1; $("qtd-mais").disabled = qtd >= 20;
+}
+$("qtd-menos").addEventListener("click", () => porQtd(qtd - 1));
+$("qtd-mais").addEventListener("click", () => porQtd(qtd + 1));
+const totalSacola = () => sacola.reduce((t, it) => t + it.preco * it.qtd, 0);
+const pecasNaSacola = () => sacola.reduce((t, it) => t + it.qtd, 0);
+function atualizarSacola() {
+  const n = pecasNaSacola();
+  $("sacola-botao").hidden = n === 0; $("sacola-conta").textContent = n;
+  $("loja-itens").innerHTML = sacola.map((it, i) => `<li>
+      <img src="${it.img}" alt="">
+      <div class="nome"><strong>${it.nome}</strong><span>${reais(it.preco)} cada</span></div>
+      <span class="total">${reais(it.preco * it.qtd)}</span>
+      <div class="passo" role="group" aria-label="Quantidade de ${it.nome}">
+        <button type="button" data-i="${i}" data-d="-1" aria-label="Diminuir">&minus;</button><output>${it.qtd}</output><button type="button" data-i="${i}" data-d="1" aria-label="Aumentar">+</button>
+      </div>
+      <button class="tirar" type="button" data-i="${i}" data-d="0">Tirar</button>
+    </li>`).join("");
+  $("loja-vazia").hidden = n > 0; $("loja-conta").hidden = n === 0; $("loja-finalizar").hidden = n === 0;
+  $("conta-produtos").textContent = reais(totalSacola()); $("conta-total").textContent = reais(totalSacola());
+}
+$("loja-itens").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  const it = sacola[+b.dataset.i], d = +b.dataset.d;
+  if (d === 0 || it.qtd + d < 1) sacola.splice(+b.dataset.i, 1); else it.qtd = Math.min(20, it.qtd + d);
+  atualizarSacola();
+});
+$("cab-adicionar").addEventListener("click", () => {
+  const p = pecas[escolhida]; if (!p) return;
+  const ja = sacola.find((it) => it.nome === p.nome);
+  if (ja) ja.qtd = Math.min(20, ja.qtd + qtd); else sacola.push({ nome: p.nome, img: p.img, preco: p.preco, qtd });
+  atualizarSacola(); porQtd(1);
+  const b = $("cab-adicionar"), sb = $("sacola-botao");
+  b.textContent = "Adicionado"; b.classList.add("feito");
+  setTimeout(() => { b.textContent = "Adicionar à sacola"; b.classList.remove("feito"); }, 1300);
+  sb.classList.remove("pulo"); void sb.offsetWidth; sb.classList.add("pulo");
+});
+function verLoja(qual) {
+  ["sacola", "pagamento", "pronto"].forEach((n) => { $("loja-" + n).hidden = n !== qual; });
+  $("loja").hidden = false; $("loja").scrollTop = 0; app.classList.add("cobrindo");
+}
+function fecharLoja() { $("loja").hidden = true; app.classList.remove("cobrindo"); }
+$("sacola-botao").addEventListener("click", () => { atualizarSacola(); verLoja("sacola"); });
+$("loja-fechar").addEventListener("click", fecharLoja);
+$("loja-continuar").addEventListener("click", fecharLoja);
+$("loja-finalizar").addEventListener("click", () => {
+  const n = pecasNaSacola();
+  $("pag-qtd").textContent = n + (n === 1 ? " peça" : " peças");
+  $("pag-produtos").textContent = reais(totalSacola()); $("pag-total").textContent = reais(totalSacola());
+  $("pag-pagar").textContent = "Pagar " + reais(totalSacola());
+  $("pag-nome-erro").hidden = true;
+  verLoja("pagamento");
+});
+$("pag-voltar").addEventListener("click", () => verLoja("sacola"));
+$("pag-nome").addEventListener("input", () => { if ($("pag-nome").value.trim()) $("pag-nome-erro").hidden = true; });
+document.querySelectorAll('input[name="forma"]').forEach((r) => r.addEventListener("change", () => {
+  $("cartao-campos").hidden = !$("forma-cartao").checked;
+  $("pag-pagar").textContent = ($("forma-loja").checked ? "Reservar " : "Pagar ") + reais(totalSacola());
+}));
+$("loja-pagamento").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nome = $("pag-nome").value.trim();
+  if (!nome) { $("pag-nome-erro").hidden = false; $("pag-nome").focus(); return; }
+  const forma = document.querySelector('input[name="forma"]:checked').value, unidade = document.querySelector('input[name="unidade"]:checked').value;
+  const total = totalSacola(), n = pecasNaSacola();
+  $("pronto-numero").textContent = "PS-" + String(Math.floor(1000 + Math.random() * 9000));
+  $("pronto-texto").textContent = forma === "Pix" ? `${nome.split(" ")[0]}, na loja de verdade o Pix seria pago por este código e o pedido ficaria separado na ${unidade}.`
+    : forma === "Pagar na retirada" ? `${nome.split(" ")[0]}, na loja de verdade o pedido ficaria reservado na ${unidade} para pagar na hora de buscar.`
+    : `${nome.split(" ")[0]}, na loja de verdade o cartão seria cobrado agora e o pedido ficaria separado na ${unidade}.`;
+  $("pronto-conta").innerHTML = `<div><dt>${n} ${n === 1 ? "peça" : "peças"}</dt><dd>${reais(total)}</dd></div><div><dt>Retirada</dt><dd>${unidade}</dd></div><div><dt>Pagamento</dt><dd>${forma}</dd></div><div class="fim"><dt>Total</dt><dd>${reais(total)}</dd></div>`;
+  const qr = $("pronto-qr"); qr.hidden = $("pronto-qr-nota").hidden = forma !== "Pix";
+  if (forma === "Pix") {   /* um xadrez qualquer, só para ocupar o lugar do QR */
+    const g = qr.getContext("2d"); g.fillStyle = "#f7ecd6"; g.fillRect(0, 0, 29, 29); g.fillStyle = "#1b1716";
+    for (let y = 2; y < 27; y++) for (let x = 2; x < 27; x++) if (Math.random() < 0.46) g.fillRect(x, y, 1, 1);
+    [[2, 2], [20, 2], [2, 20]].forEach(([x, y]) => { g.fillStyle = "#1b1716"; g.fillRect(x, y, 7, 7); g.fillStyle = "#f7ecd6"; g.fillRect(x + 1, y + 1, 5, 5); g.fillStyle = "#1b1716"; g.fillRect(x + 2, y + 2, 3, 3); });
+  }
+  sacola = []; atualizarSacola();
+  verLoja("pronto"); $("pronto-titulo").focus();
+});
+$("pronto-fechar").addEventListener("click", () => { fecharLoja(); voltar(); });
+
 /* ---------- giro 360: 36 quadros numa folha 6×6, o dedo escolhe o quadro ---------- */
 const QUADROS = 36, giroQuadro = $("giro-quadro");
 let giroAtual = 0, giroArrasto = null, giroSozinho = 0;
@@ -811,12 +1091,13 @@ function abrirGiro() {
   const p = pecas[escolhida]; if (!p || !p.giro) return;
   giroQuadro.style.backgroundImage = `url("${p.giro}")`;
   giroQuadro.setAttribute("aria-label", p.nome + " girando");
-  $("giro-nome").textContent = p.nome; $("giro-preco").textContent = p.preco || "";
+  $("giro-nome").textContent = p.nome; $("giro-preco").textContent = p.preco ? reais(p.preco) : "";
+  app.classList.add("cobrindo");
   $("giro").hidden = false; mostrarQuadro(0);
   clearInterval(giroSozinho);
   giroSozinho = setInterval(() => mostrarQuadro(giroAtual + 1), 90);
 }
-function fecharGiro() { clearInterval(giroSozinho); $("giro").hidden = true; }
+function fecharGiro() { clearInterval(giroSozinho); $("giro").hidden = true; app.classList.remove("cobrindo"); }
 $("cab-girar").addEventListener("click", abrirGiro);
 $("giro-fechar").addEventListener("click", fecharGiro);
 giroQuadro.addEventListener("pointerdown", (e) => {
