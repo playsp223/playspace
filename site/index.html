@@ -182,6 +182,10 @@ button { font: inherit; color: inherit; }
 .cab-trilho.pegando { cursor: grabbing; }
 .cab-trilho li { position: absolute; left: 50%; top: 0; width: 164px; margin-left: -82px; transform-origin: 50% 8px; will-change: transform, opacity; }
 .cabideiro.prateleira .cab-trilho li { transform-origin: 50% 200px; }
+.cabideiro.bilhetes .cab-trilho li { transform-origin: 50% 100px; }   /* os bilhetes ficam soltos no ar: crescem a partir do meio */
+.cabideiro.bilhetes .cab-barra { display: none; }
+.cabideiro.bilhetes .cab-peca img { object-position: 50% 50%; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .5)); }
+.cabideiro.bilhetes .cab-peca .fosca { filter: blur(5px); }
 .cab-peca {
   position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 0 6px; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -645,20 +649,37 @@ button { font: inherit; color: inherit; }
    video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
    preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
-/* Pacotes de horas. 5 e 10 horas usam os valores que estão no sistema da Play Space; o Pacotão de 30 horas é um valor de exemplo. */
+/* Pacotes de horas, de 2 a 30. TODOS OS VALORES SÃO FICTÍCIOS: troque pelos reais e acrescente ou tire linhas à vontade.
+   A lista aparece em dois lugares: no bilhete dourado do alto e na chegada do brinquedão. */
 const PACOTES = [
+  { horas: 2, nome: "Pacote 2 horas", texto: "Uma tarde de brincadeira.", preco: 180.00 },
+  { horas: 3, nome: "Pacote 3 horas", texto: "Para brincar com calma e lanchar no meio.", preco: 261.00 },
   { horas: 5, nome: "Pacote 5 horas", texto: "Para conhecer o espaço sem pressa.", preco: 420.00 },
   { horas: 10, nome: "Pacote 10 horas", texto: "O mais pedido: rende várias visitas.", preco: 820.00 },
+  { horas: 20, nome: "Pacote 20 horas", texto: "Para quem já virou cliente da casa.", preco: 1580.00 },
   { horas: 30, nome: "Pacotão 30 horas", texto: "Para quem vem toda semana. A melhor hora.", preco: 2250.00, maior: true },
 ];
+/* o desenho do bilhete dourado, usado na vitrine e na sacola */
+const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 400">
+  <defs>
+    <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${maior ? "#fff3c4" : "#f8e3a0"}"/><stop offset=".42" stop-color="#e6aa2f"/><stop offset=".7" stop-color="#c98a17"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".5"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M54 12h220a22 22 0 0 1 22 22v224a26 26 0 0 0 0 52v56a22 22 0 0 1-22 22H54a22 22 0 0 1-22-22v-56a26 26 0 0 0 0-52V34a22 22 0 0 1 22-22z" fill="url(#o)"/>
+  <path d="M54 12h220a22 22 0 0 1 22 22v224a26 26 0 0 0 0 52v56a22 22 0 0 1-22 22H54a22 22 0 0 1-22-22v-56a26 26 0 0 0 0-52V34a22 22 0 0 1 22-22z" fill="url(#b)" transform="skewX(-14) translate(60 0)" opacity=".7"/>
+  <rect x="50" y="30" width="228" height="340" rx="12" fill="none" stroke="#3a2606" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M70 284h188" stroke="#3a2606" stroke-opacity=".55" stroke-width="3" stroke-dasharray="9 8"/>
+  <path d="M164 46l6.500 14 15.400 1.800-11.400 10.500 3.100 15.200L164 79.900l-13.600 7.600 3.100-15.200-11.400-10.500 15.400-1.800z" fill="#3a2606"/>
+  <text x="164" y="118" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="19" letter-spacing="5" fill="#3a2606">PLAY SPACE</text>
+  <text x="164" y="226" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="${h > 9 ? 112 : 124}" fill="#3a2606">${h}</text>
+  <text x="170" y="262" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="24" letter-spacing="10" fill="#3a2606">HORAS</text>
+  <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
+</svg>`);
 const CANTOS = [
   { id: "redes", nome: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
-    resumo: "Por dentro das redes, de túnel em túnel, até cair na piscina de bolinhas.",
-    brincadeiras: [
-      ["Atravessar os túneis", "de rede em rede, lá no alto."],
-      ["Escorregar", "e mergulhar na piscina de bolinhas."],
-      ["Pega-pega nas alturas", "atrás dos amigos pelo labirinto."],
-    ] },
+    resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
+    bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
+    brincadeiras: [] },
   { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.4505, v: 0.52, ru: 0.022, rv: 0.085, video: true,
     resumo: "Hoje em cartaz: o Lobo Mau e os Três Porquinhos.",
     brincadeiras: [
@@ -1078,8 +1099,8 @@ function chegar(c) {
   $("destino-resumo").textContent = c.resumo;
   $("destino-lista").innerHTML = c.brincadeiras.map(([t, d]) => `<li><strong>${t}</strong> <span>${d}</span></li>`).join("");
   $("destino-lista").hidden = !c.brincadeiras.length;
-  const vitrine = c.cabideiro || c.prateleira;
-  montarCabideiro(vitrine, c.prateleira ? "prateleira" : "cabide");
+  const vitrine = c.cabideiro || c.prateleira || c.bilhetes;
+  montarCabideiro(vitrine, c.prateleira ? "prateleira" : c.bilhetes ? "bilhetes" : "cabide");
   const zap = $("destino-zap");
   zap.hidden = !WHATSAPP;
   if (WHATSAPP) zap.href = "https://wa.me/" + WHATSAPP + "?text=" +
@@ -1110,7 +1131,7 @@ let pecas = [], escolhida = -1, els = [], tipoVitrine = "cabide";
 let pos = 0, alvoPos = 0, pegada = null, arrastouPeca = false, rodandoVitrine = false, balancoCabide = 0;
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 function montarCabideiro(lista, tipo) {
-  $("cabideiro").hidden = !lista; $("cabideiro").classList.toggle("prateleira", tipo === "prateleira");
+  $("cabideiro").hidden = !lista; $("cabideiro").classList.toggle("prateleira", tipo === "prateleira"); $("cabideiro").classList.toggle("bilhetes", tipo === "bilhetes");
   trilho.innerHTML = ""; pecas = lista || []; els = []; tipoVitrine = tipo;
   pecas.forEach((p, i) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -1285,7 +1306,7 @@ $("loja-pagamento").addEventListener("submit", (e) => {
 $("pronto-fechar").addEventListener("click", () => { fecharLoja(); voltar(); });
 
 /* ---------- pacote de horas: os bilhetes dourados ---------- */
-const bilheteNaSacola = (h) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 152"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8e3a0"/><stop offset=".5" stop-color="#e6aa2f"/><stop offset="1" stop-color="#c98a17"/></linearGradient></defs><rect x="8" y="34" width="112" height="84" rx="10" fill="url(#g)"/><circle cx="8" cy="76" r="9" fill="#1b1716"/><circle cx="120" cy="76" r="9" fill="#1b1716"/><text x="64" y="84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="36" fill="#3a2606">${h}h</text><text x="64" y="104" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="10" letter-spacing="2" fill="#3a2606">HORAS</text></svg>`);
+const bilheteNaSacola = (h, maior) => arteBilhete(h, maior);
 $("cupons").innerHTML = PACOTES.map((p, i) => `<li class="cupom${p.maior ? " maior" : ""}">
     <div class="canhoto"><b>${p.horas}</b><span>HORAS</span></div>
     <div class="corpo">
@@ -1297,7 +1318,7 @@ $("cupons").innerHTML = PACOTES.map((p, i) => `<li class="cupom${p.maior ? " mai
 $("cupons").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-pacote]"); if (!b) return;
   const p = PACOTES[+b.dataset.pacote], ja = sacola.find((it) => it.nome === p.nome);
-  if (ja) ja.qtd = Math.min(20, ja.qtd + 1); else sacola.push({ nome: p.nome, img: bilheteNaSacola(p.horas), preco: p.preco, qtd: 1 });
+  if (ja) ja.qtd = Math.min(20, ja.qtd + 1); else sacola.push({ nome: p.nome, img: bilheteNaSacola(p.horas, p.maior), preco: p.preco, qtd: 1 });
   atualizarSacola(); verLoja("sacola");
 });
 $("bilhete").addEventListener("click", () => verLoja("pacotes"));
