@@ -74,6 +74,7 @@ button { font: inherit; color: inherit; }
   transition: opacity .3s ease;
 }
 .formatos.apagado { opacity: 0; pointer-events: none; }
+@media (max-width: 620px) { .formatos { right: auto; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); } }
 .formatos button {
   min-height: 32px; padding: 3px 11px 1px; border: 0; border-radius: 999px; cursor: pointer; background: none;
   color: var(--creme-fraco); font: 600 10px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
