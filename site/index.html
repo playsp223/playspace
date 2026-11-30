@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
 .palco > video {
   left: 50%; right: auto; width: calc(var(--ph, 100vh) * 0.5625); margin-left: calc(var(--ph, 100vh) * -0.28125); object-fit: fill;
   transform-origin: 50% 50%; backface-visibility: hidden;
-  opacity: 0; transition: opacity .14s linear; pointer-events: none;
+  opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
@@ -504,6 +504,18 @@ button { font: inherit; color: inherit; }
 .so-vitrine .fach-voltar, .so-vitrine .palco, .so-vitrine .desfoque { display: none; }
 @media (prefers-reduced-motion: reduce) { .eng svg { animation: none; } }
 
+/* ---------- a peça que vem para a tela girando (pipoca) ---------- */
+.heroi { justify-self: center; display: grid; justify-items: center; gap: 2px; }
+.heroi-quadro {
+  width: min(56vw, 240px); aspect-ratio: 360 / 560; background-size: 600% 600%; background-repeat: no-repeat; cursor: grab; touch-action: pan-y;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, #0000 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, #0000 100%);
+  animation: vem-pra-tela .75s cubic-bezier(.2, .9, .2, 1) backwards;
+}
+.heroi-quadro:active { cursor: grabbing; }
+.heroi span { font: 600 10px/1.3 var(--titulo); letter-spacing: .2em; text-transform: uppercase; color: var(--creme-fraco); }
+@keyframes vem-pra-tela { from { transform: translateY(46%) scale(.25); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .heroi-quadro { animation: none; } }
+
 .cobrindo .sacola-botao { display: none; }
 .captura .abertura, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -557,6 +569,10 @@ button { font: inherit; color: inherit; }
     <div class="folha" id="folha">
       <h2 id="destino-titulo"></h2>
       <p class="resumo" id="destino-resumo"></p>
+      <div class="heroi" id="heroi" hidden>
+        <div class="heroi-quadro" id="heroi-quadro" role="img"></div>
+        <span>Arraste para girar</span>
+      </div>
       <div class="cabideiro" id="cabideiro" hidden>
         <div class="cab-janela">
           <div class="cab-barra" aria-hidden="true"></div>
@@ -770,6 +786,18 @@ const CANTOS = [
       { nome: "Raposa", texto: "Laranja, com a ponta do rabo branca.", preco: 89.90, img: "img/pelucias/raposa.webp" },
     ],
     brincadeiras: [] },
+  /* TEXTO DE EXEMPLO sobre o urucum, para revisar antes de publicar de verdade. */
+  { id: "pipoca", nome: "Pipoca com urucum", curto: "Pipoca", u: 0.6935, v: 0.534, ru: 0.024, rv: 0.092, video: false,
+    resumo: "Amarelinha por natureza: o tempero é o urucum, a semente que dá a cor e aquele cheiro de pipoca de cinema. Arraste a pipoca para girar.",
+    heroi: { giro: "img/giro/pipoca.webp", nome: "Pipoca com urucum" },
+    brincadeiras: [
+      ["Cor que vem da semente", "o amarelo é do urucum, um corante natural. Nada de corante artificial."],
+      ["Rica em carotenoides", "a bixina e a norbixina, pigmentos do urucum, são antioxidantes da família do betacaroteno."],
+      ["Cheiro e gosto de cinema", "o urucum realça o sabor da pipoca sem pesar."],
+      ["Grão integral", "pipoca é o milho inteiro estourado: tem fibras e dá saciedade."],
+      ["Sem glúten nos ingredientes", "milho e urucum não levam glúten."],
+      ["Feita na hora", "estourada na pipoqueira do salão e servida quentinha."],
+    ] },
   { id: "cozinha", nome: "Cozinha", u: 0.83, v: 0.62, ru: 0.11, rv: 0.27, video: false,
     resumo: "Tudo para a cozinha de brinquedo. Passe o dedo e escolha.",
     prateleira: [
@@ -832,7 +860,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
-    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme; uniform vec3 tem; uniform vec4 sel;
+    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD, masc; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme, temMasc; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -857,11 +885,20 @@ if (gl) {
       vec2 onde = vec2(ang, alt);
       float foco = 0.0;
       ${ZONAS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
+      /* com a máscara carregada, o foco e o contorno seguem o formato do próprio objeto, não uma elipse */
+      float m0 = texture2D(masc, uv).r;
+      float gx = texture2D(masc, uv + vec2(0.0024, 0.0)).r - texture2D(masc, uv - vec2(0.0024, 0.0)).r;
+      float gy = texture2D(masc, uv + vec2(0.0, 0.0056)).r - texture2D(masc, uv - vec2(0.0, 0.0056)).r;
+      float contorno = clamp(length(vec2(gx, gy)) * 1.9, 0.0, 1.0) * temMasc;
+      foco = mix(foco, smoothstep(0.12, 0.75, m0), temMasc);
       float respira = 0.5 + 0.5 * sin(t * 1.8 + ang * 4.0);
       float cinza = dot(c, vec3(0.299, 0.587, 0.114));
       vec3 apagado = mix(vec3(cinza), c, 0.93) * 0.92;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = mix(vec3(cinza), c, 1.18) * (1.12 + 0.14 * respira);                  /* o que é clicável: mais cor e mais luz, respirando */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
+      /* contorno fino e dourado na silhueta do que é clicável, com um brilho que passeia por ele */
+      float corre = 0.5 + 0.5 * sin(t * 2.2 + ang * 7.0 - alt * 7.0);
+      c += vec3(1.0, 0.80, 0.40) * contorno * (0.38 + 0.36 * corre) * penumbra;
       /* sem vídeo rodando: pontos de luz que piscam e bolhas de sabão que sobem, desenhados pelo próprio site (nada é esticado) */
       if (semFilme > 0.01) {
         vec2 g = vec2(ang, alt) * 26.0, cel = floor(g), f = fract(g);
@@ -891,7 +928,7 @@ if (gl) {
    Objetos de verdade, em três dimensões, desenhados por cima do salão com a mesma câmera: saem do alto, planam em curva,
    pousam no chão, ficam um tempo ali e somem; outro sai em seguida. Nada da imagem é esticado. */
 const AVIOES = [   /* de onde sai (ângulo, distância, altura), onde pousa (ângulo, distância: sempre chão livre), cor do papel, ciclo e atraso */
-  { de: [-0.75, 5.2, 0.95], ate: [0.42, 2.30], cor: [0.97, 0.93, 0.80], T: 11.5, fase: 0.00, vai: 1.0 },
+  { de: [-0.75, 5.2, 0.95], ate: [0.02, 1.62], cor: [0.97, 0.93, 0.80], T: 11.5, fase: 0.00, vai: 1.0 },
   { de: [0.85, 6.0, 0.90], ate: [-0.16, 2.20], cor: [0.22, 0.74, 0.66], T: 13.0, fase: 0.37, vai: -1.0 },
   { de: [-0.45, 6.5, 1.00], ate: [0.12, 3.40], cor: [0.60, 0.44, 0.88], T: 12.2, fase: 0.71, vai: 0.8 },
   { de: [0.40, 6.2, 0.95], ate: [-0.08, 3.90], cor: [0.99, 0.82, 0.28], T: 14.0, fase: 0.18, vai: -0.7 },
@@ -1004,7 +1041,14 @@ if (gl) {
   const buf = bufS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = atrS = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  /* a máscara das silhuetas clicáveis: entra quando a imagem chega; até lá vale o foco em elipse */
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -1291,7 +1335,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 3.1, fantoches: 4.0, camarim: 5.2, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 2.6, fantoches: 4.0, camarim: 5.2, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
@@ -1364,6 +1408,7 @@ function chegar(c) {
     : `<li style="animation-delay:${200 + n * 35}ms"><strong>${t}</strong> <span>${d}</span></li>`).join("");
   $("folha").classList.toggle("lista", c.brincadeiras.length > 6);
   $("destino-lista").hidden = !c.brincadeiras.length;
+  $("heroi").hidden = !c.heroi; if (c.heroi) abrirHeroi(c.heroi); else clearInterval(heroiSozinho);
   const vitrine = c.cabideiro || c.prateleira || c.bilhetes;
   montarCabideiro(vitrine, c.prateleira ? "prateleira" : c.bilhetes ? "bilhetes" : "cabide");
   const zap = $("destino-zap");
@@ -1375,6 +1420,31 @@ function chegar(c) {
   estado = c.ida && !c.semVideo ? "destino" : "perto";
   if (c.ida && !c.semVideo && coberto) JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
+/* a peça em destaque no painel: 36 quadros numa folha 6x6. Ao chegar dá uma volta inteira, desacelerando; depois segue
+   girando devagar até a pessoa pegar, e aí o dedo escolhe o quadro */
+const heroiQuadro = $("heroi-quadro");
+let heroiN = 0, heroiSozinho = 0, heroiPega = null;
+function heroiMostra(n) {
+  heroiN = ((n % 36) + 36) % 36; const q = Math.round(heroiN) % 36;
+  heroiQuadro.style.backgroundPosition = ((q % 6) * 20) + "% " + (Math.floor(q / 6) * 20) + "%";
+}
+function abrirHeroi(h) {
+  clearInterval(heroiSozinho); heroiPega = null;
+  heroiQuadro.style.backgroundImage = `url("${h.giro}")`; heroiQuadro.setAttribute("aria-label", h.nome + " girando");
+  heroiQuadro.style.animation = "none"; void heroiQuadro.offsetWidth; heroiQuadro.style.animation = "";   /* refaz a entrada */
+  heroiMostra(0);
+  const t0 = performance.now();
+  (function volta(t) {
+    if ($("heroi").hidden || heroiPega) return;
+    const k = Math.max(0, Math.min(1, (t - t0) / 1800));
+    heroiMostra(36 * (1 - Math.pow(1 - k, 2.2)));
+    if (k < 1) requestAnimationFrame(volta);
+    else if (!semMovimento) heroiSozinho = setInterval(() => { if (!heroiPega && !destino.hidden) heroiMostra(heroiN + 1); }, 130);
+  })(t0);
+}
+heroiQuadro.addEventListener("pointerdown", (e) => { clearInterval(heroiSozinho); heroiPega = { x: e.clientX, n: heroiN }; heroiQuadro.setPointerCapture(e.pointerId); });
+heroiQuadro.addEventListener("pointermove", (e) => { if (heroiPega) heroiMostra(heroiPega.n - (e.clientX - heroiPega.x) / 8); });
+["pointerup", "pointercancel"].forEach((ev) => heroiQuadro.addEventListener(ev, () => { heroiPega = null; }));
 /* sair de um canto: sem replay ao contrário; o vídeo some e o salão reaparece, já em movimento */
 function voltar() {
   if (daFachada) { fecharPainelDaFachada(); return; }
