@@ -305,7 +305,7 @@ if (CAPTURA) app.classList.add("captura");
 
 /* ---------- câmera sobre a panorâmica (um cilindro de 180°) ---------- */
 const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66, PROP = 9 / 16;
-const JANELA = 0.126; // para onde a câmera olha ao chegar, e o centro do trecho com vídeo
+const JANELA = 0.06; // para onde a câmera olha ao chegar, e o centro do trecho com vídeo
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
@@ -320,11 +320,26 @@ if (gl) {
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision highp float;
     varying vec2 p; uniform sampler2D e, d, vivo; uniform float yaw, tanv, t, brilho, temVivo;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    /* empurra um pedaço oval da foto: é assim que um brinquedo pula ou balança sem vídeo */
+    vec2 mexe(vec2 uv, vec2 centro, vec2 raio, vec2 quanto){
+      float m = smoothstep(1.0, 0.45, length((uv - centro) / raio));
+      return uv + quanto * m;
+    }
     void main(){
       float x = p.x * tanv * ${PROP.toFixed(5)}, y = p.y * tanv;
       float ang = yaw + atan(x, 1.0), alt = y / sqrt(x * x + 1.0);
       float u = clamp(ang / ${ARCO.toFixed(5)} + 0.5, 0.0, 1.0), v = clamp(0.5 - alt / ${(2 * ALT).toFixed(5)}, 0.0, 1.0);
-      vec3 c = u < 0.5 ? texture2D(e, vec2(u * 2.0, v)).rgb : texture2D(d, vec2(u * 2.0 - 1.0, v)).rgb;
+      vec2 uv = vec2(u, v);
+      float parado = 1.0 - temVivo;
+      uv = mexe(uv, vec2(0.5145, 0.800), vec2(0.030, 0.100), vec2(0.0, 0.022 * abs(sin(t * 3.4))) * parado);         /* astronauta pula */
+      uv = mexe(uv, vec2(0.5619, 0.785), vec2(0.030, 0.115), vec2(0.0, 0.020 * abs(sin(t * 3.4 + 1.3))) * parado);   /* cowboy pula */
+      uv = mexe(uv, vec2(0.4835, 0.800), vec2(0.026, 0.100), vec2(0.0025 * sin(t * 6.0), 0.0));                       /* robô balança */
+      uv = mexe(uv, vec2(0.5425, 0.40), vec2(0.028, 0.095), vec2(0.004 * sin(t * 0.7), 0.012 * sin(t * 0.9)));       /* balão flutua */
+      uv = mexe(uv, vec2(0.0300, 0.42), vec2(0.060, 0.230), vec2(0.004 * sin(t * 1.1), 0.0));                        /* balões da esquerda */
+      uv = mexe(uv, vec2(0.9200, 0.36), vec2(0.060, 0.200), vec2(0.004 * sin(t * 1.0 + 2.0), 0.0));                  /* balões da direita */
+      uv = mexe(uv, vec2(0.2350, 0.13), vec2(0.040, 0.060), vec2(0.006 * sin(t * 0.8), 0.006 * cos(t * 0.6)));       /* avião de papel */
+      uv = clamp(uv, 0.0, 1.0);
+      vec3 c = uv.x < 0.5 ? texture2D(e, vec2(uv.x * 2.0, uv.y)).rgb : texture2D(d, vec2(uv.x * 2.0 - 1.0, uv.y)).rgb;
       /* janela viva: o trecho do salão em que os brinquedos se mexem */
       float da = ang - ${JANELA.toFixed(5)};
       if (abs(da) < 1.2) {
@@ -341,6 +356,16 @@ if (gl) {
       vec2 centro = vec2(h(cel + 1.7), h(cel + 9.2)) * 0.6 + 0.2;
       float pisca = pow(max(0.0, sin(t * (0.5 + r * 1.6) + r * 40.0)), 8.0);
       c += vec3(1.0, 0.8, 0.45) * smoothstep(0.075, 0.0, length(f - centro)) * pisca * step(0.62, r) * brilho;
+      /* bolhas de sabão subindo devagar */
+      for (int i = 0; i < 7; i++) {
+        float k = float(i), sobe = fract(t * (0.035 + 0.012 * h(vec2(k, 3.0))) + h(vec2(k, 7.0)));
+        vec2 bc = vec2((h(vec2(k, 1.0)) - 0.5) * 2.6 + 0.05 * sin(t * 0.6 + k), -0.62 + sobe * 1.3);
+        float raio = 0.020 + 0.022 * h(vec2(k, 5.0)), dist = length(vec2(ang, alt) - bc) / raio;
+        float some = smoothstep(0.0, 0.08, sobe) * smoothstep(1.0, 0.85, sobe);
+        float aro = smoothstep(1.0, 0.86, dist) * smoothstep(0.62, 0.98, dist);
+        float reflexo = smoothstep(0.30, 0.0, length(vec2(ang, alt) - bc - vec2(-0.35, 0.35) * raio) / raio);
+        c += (vec3(0.75, 0.9, 1.0) * aro * 0.5 + vec3(1.0) * reflexo * 0.6) * some * brilho;
+      }
       gl_FragColor = vec4(c, 1.0);
     }`));
   gl.linkProgram(prog); gl.useProgram(prog);
