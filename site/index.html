@@ -786,15 +786,24 @@ const CANTOS = [
     brincadeiras: [] },
   { id: "cozinha", nome: "Cozinha", u: 0.83, v: 0.62, ru: 0.11, rv: 0.27, video: false,
     resumo: "Tudo para a cozinha de brinquedo. Passe o dedo e escolha.",
-    prateleira: [   /* só o fogãozinho tem foto própria; as outras são recortes provisórios da imagem do salão */
+    prateleira: [
       { nome: "Fogãozinho de madeira", texto: "Quatro bocas, botões que giram e forno com porta.", preco: 289.90, img: "img/cozinha/fogao.webp" },
-      { nome: "Jogo de panelinhas", texto: "Panelas com tampa, do tamanho das mãozinhas.", preco: 79.90, img: "img/cozinha/panelas.webp" },
-      { nome: "Bolo de morango", texto: "De brinquedo, com morangos por cima.", preco: 59.90, img: "img/cozinha/bolo-morango.webp" },
-      { nome: "Bolo de chocolate", texto: "De brinquedo, em fatias para servir.", preco: 59.90, img: "img/cozinha/bolo-chocolate.webp" },
-      { nome: "Colheres de pau", texto: "Quatro colheres para mexer a comidinha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
+      { nome: "Jogo de panelinhas", texto: "Três panelas esmaltadas com tampa, do tamanho das mãozinhas.", preco: 79.90, img: "img/cozinha/panelas.webp" },
+      { nome: "Bolo de morango", texto: "De madeira, em fatias, com morangos por cima.", preco: 59.90, img: "img/cozinha/bolo-morango.webp" },
+      { nome: "Bolo de chocolate", texto: "De madeira, em fatias para servir, com velinhas.", preco: 59.90, img: "img/cozinha/bolo-chocolate.webp" },
+      { nome: "Kit de utensílios", texto: "Colheres, espátula e batedor na caneca vermelha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
     ],
     brincadeiras: [] },
 ];
+/* Brinquedos que só aparecem na vitrine da loja (não têm canto próprio no salão). Preços de exemplo. */
+const BRINQUEDOS = { id: "brinquedos", nome: "Brinquedos", resumo: "Os clássicos de madeira e de lata. Passe o dedo e escolha.",
+  prateleira: [
+    { nome: "Trenzinho de madeira", texto: "Locomotiva e dois vagões que engatam.", preco: 119.90, img: "img/brinquedos/trem.webp" },
+    { nome: "Robô de lata", texto: "De corda, anda sozinho e mexe os braços.", preco: 99.90, img: "img/brinquedos/robo.webp" },
+    { nome: "Pião colorido", texto: "De madeira torneada, gira que é uma beleza.", preco: 49.90, img: "img/brinquedos/piao.webp" },
+    { nome: "Blocos de montar", texto: "Cubos, arco e telhado para erguer castelos.", preco: 89.90, img: "img/brinquedos/blocos.webp" },
+  ],
+  brincadeiras: [] };
 /* ===== Fim do conteúdo ===== */
 
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
