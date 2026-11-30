@@ -905,6 +905,7 @@ switch ($acao) {
         /* 3.31: a divisão do pacote (as horas e o produto que vai nele): o produto vira a venda dele, com o valor da divisão (sai do estoque);
            o pacote fica com o resto. A soma é o preço do pacote. Sem produto, o pacote fica inteiro */
         /* 3.32: sem escolher o produto, só os valores: a parte do produto vira a venda "PRODUTO DO PACOTE" (sem mexer no estoque) */
+        $lv['dupv'] = round((float)$lv['valor'], 2);   /* 3.52: o valor cheio do pacote (antes da divisão), para o pedido duplicado */
         $dvL = null; $dv = is_array($i) && is_array($i['div'] ?? null) ? $i['div'] : null; $dpid = $dv ? (int)($dv['p'] ?? 0) : 0; $dvv = $dv ? round((float)($dv['v'] ?? 0), 2) : 0.0;
         if ($dv && ($dpid > 0 || $dvv > 0.004)) { $dp = $dpid > 0 ? produto($dpid) : null; if ($dpid > 0 && (!$dp || !$dp['ativo'])) falha('O produto escolhido para o pacote saiu da lista. Escolha outro.'); if ($dvv <= 0 || $dvv >= (float)$lv['valor'] - 0.004) falha('Confira a divisão do pacote: o valor do produto tem que ser mais que R$ 0 e menos que ' . dinheiro((float)$lv['valor']) . '.');
           $lv['valor'] = round((float)$lv['valor'] - $dvv, 2); $dvL = $dp ? ['servico' => (string)$dp['nome'], 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'mais' => ['produto' => (int)$dp['id'], 'qtd' => 1], 'ck' => 'produto'] : ['servico' => SERV_PROD_PAC, 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'ck' => 'produto']; }
@@ -951,6 +952,11 @@ switch ($acao) {
       $qd = $db->prepare("SELECT quando, texto FROM registros WHERE tipo = 'venda' AND crianca_id = ? AND id > ? ORDER BY id DESC LIMIT 1"); $qd->execute([(int)$c['id'], $visto]);
       if ($ja = $qd->fetch()) falha('Já foi registrada uma venda para ' . $c['nome'] . ' às ' . substr((string)$ja['quando'], 11, 5) . ': ' . $ja['texto'] . '. Confira antes de registrar outra.', 409);
     }
+    /* 3.52: o pedido duplicado: o mesmo pacote (horas e valor) para o mesmo cliente, hoje, só com a liberação do gestor (o gestor confirma) */
+    $dupAut = null; if (!$festa) foreach ($linhas as $l) { if (!in_array((string)($l['ck'] ?? ''), ['pacote', 'pacote_prod'], true)) continue;
+      $dd = dupDaVenda($c, (int)$l['min'], round((float)($l['dupv'] ?? $l['valor']), 2)); if (!$dd) continue;
+      if (podeDecidir($u, 'duplicado')) { if (empty($in['dup_ok'])) falhaDup($dd, true); } else $dupAut = autorizacaoDeDuplicado((int)($in['dup_ped'] ?? 0), $u, $c, $dd);
+      break; }
     // 0.90: a forma de pagamento (até três). Confere antes de vender: tem de fechar com o total que o servidor calculou, não com o que a tela mostrou
     $pg = lerPagamento($in['pagamento'] ?? null); $aPagar = round(array_sum(array_map(fn($l) => (float)$l['valor'], $linhas)), 2);
     // 1.47 (o dono: "deixa sempre para cobrar na saída"): o que sai da loja e volta (o carrinho de bebê) nunca é pago na venda. Vendido junto com o que é
@@ -983,6 +989,7 @@ switch ($acao) {
     $vendas = []; $regs = []; $total = 0; $min = 0;
     foreach ($linhas as $l) { $mais = $l['mais'] ?? []; if (!empty($mais['mesmaLinha']) && $regs) $mais['registro'] = (int)end($regs);   // 1.22: o 2º fusquinha da mesma saída fica na linha do dia do primeiro
       $x = fazerVenda($c, $l['min'], $l['valor'], (int)$u['id'], $l['itens'], $l['servico'], false, '', $mais); $vendas[] = $x['venda']; $regs[] = $x['registro']; $total += $l['valor']; $min += $l['min']; $c = crianca((int)$c['id']); }
+    if ($dupAut) usarDuplicado($dupAut, (int)$vendas[0], $u);   /* 3.52: a liberação vale uma vez */
     foreach ($linhas as $i => $l) if (!empty($l['alt'])) $regs[] = usarAlteracao($l['alt'], (int)$vendas[$i], $c, $u);   // 1.33: o valor alterado fica registrado (o pedido, usado, com a venda)
     /* 1.67: para a comissão: o que cada linha é (pacote, pacote com produto, produto), quem vendeu e o atendimento (a primeira venda dele) */
     $qk = $db->prepare('UPDATE vendas SET vend_k = ?, vendedora = ?, vend_g = ? WHERE id = ?');

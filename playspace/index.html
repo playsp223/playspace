@@ -1004,6 +1004,16 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pg-desc-neg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 8px; padding: 9px 11px; border-radius: 12px; background: #FDE7E2; color: #8c2f1d; font-size: 13.5px; } .pg-desc-neg > svg { flex: none; } .pg-desc-neg .link { margin-left: auto; font-weight: 800; }
 .aut-mot { display: block; margin-top: 4px; padding: 4px 8px; border-radius: 8px; background: var(--aviso-bg, #FFF1D6); font-size: 13px; width: fit-content; }
 .pg-alt-c.pg-alt-3 .pg-alt-mot, .pg-alt-c .pg-alt-pn { grid-column: 1 / -1; }   /* 2.40: qual produto */ .fv-gestor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+/* 3.52: o pedido duplicado, em vermelho */
+.dup-box { border: 2px solid var(--erro); background: #FDECEA; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; color: var(--tinta); margin: 4px 0 10px; animation: dup-entra .35s ease-out; }
+@keyframes dup-entra { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.dup-box p { margin: 0; font-size: 14px; line-height: 1.45; } .dup-msg { color: var(--erro); font-weight: 800; }
+.dup-cab { display: flex; align-items: center; gap: 8px; color: var(--erro); } .dup-cab b { font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+.dup-q { color: #8A2A1A; font-weight: 700; } .dup-b { display: flex; flex-wrap: wrap; gap: 8px; }
+.bt.dup-sim { background: var(--erro); border-color: var(--erro); color: #fff; } .dup-box .aut-senha { margin: 0; }
+.aut-it.dup { border: 2px solid var(--erro) !important; background: #FDECEA !important; } .aut-it.dup .aut-t > b { color: #8A2A1A; }
+.aut-it.dup .aut-t > span.aut-dup, .aut-dup { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--erro); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.foco-card.dup { border: 3px solid var(--erro); } .foco-card.dup .foco-o { color: var(--erro); } .foco-card.dup .foco-cab { color: var(--erro); }
 .pg-desc-e { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 11px; border-radius: 12px; background: var(--aviso-bg); font-size: 13.5px; } .pg-desc-e > svg { flex: none; color: var(--aviso); } .pg-desc-e > span { flex: 1; }
 .pg-desc.lib { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-color: var(--ok); background: var(--ok-bg); font-size: 14px; } .pg-desc.lib > svg { flex: none; color: var(--ok); } .pg-desc.lib > span { flex: 1; min-width: 0; }
 .it-ac, .grupo .it .txt .it-ac { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 5px; } .it-ac .link.canc-v { margin-top: 0; } .grupo .it .txt .it-ac .canc-dica { flex: 1 1 100%; }
@@ -2635,7 +2645,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.51';
+const VERSAO = '3.52';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -2865,7 +2875,7 @@ async function api(acao, dados = {}) {
   catch (e) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(MODO === 'servidor' && EU && EU.id ? 'Sem internet: isto precisa da internet. O resto do Play Space continua funcionando.' : 'Sem ligação com o servidor'); err.rede = true; if (MODO === 'servidor' && EU && EU.id) offLigar(); throw err; }
   finally { clearTimeout(prazo); }
   let j = null; try { j = await r.json(); } catch (e) { const err = new Error('O servidor não respondeu em JSON'); err.rede = true; throw err; }
-  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (r.status === 401 && acao !== 'entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
+  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (j.dup) err.dup = j.dup;   /* 3.52 */ if (r.status === 401 && acao !== 'entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
   return j;
 }
 const dataDe = t => t instanceof Date ? t : new Date(String(t).replace(' ', 'T'));
@@ -5413,6 +5423,72 @@ async function largarParcelas(calado) { // cancela o pedido que esperava, ou tir
   const P = PAG; if (!P) return; const id = P.parcPed;
   if (id) try { if (MODO === 'servidor') pedidosChegaram((await api('pedido_cancelar', { id })).pedidos, true); else { cancelarPedidoPrevia(pedidoPorId(id), true); pedidosMudaramPrevia(true); } } catch (e) { toast(e.message); }
   Object.assign(P, { parcPed: 0, parcLib: null, parcEsp: false, parcNeg: null }); if (!calado) { P.parcQ = 0; if (P.parc > parcLivreT()) P.parc = 0; desenharPag(false); } }
+/* ---------- 3.52 (o dono: "coloca uma trava no sistema para mim ... Eu não posso gerar dois pedidos para a mesma pessoa com o mesmo valor e
+   mesma quantidade de horas, sem pedir ao gestor. Aí tem que avisar para o gestor. Pedido duplicado, entendeu? Em vermelho"): o pedido duplicado
+   ----------
+   Na hora de registrar a venda de um pacote de horas: se o mesmo cliente (o mesmo CPF: a criança e os irmãos) já comprou HOJE um pacote com
+   as mesmas horas e o mesmo valor (o valor cheio do pacote, mesmo dividido em horas e produto ou com desconto), a venda trava e aparece a
+   caixa vermelha "PEDIDO DUPLICADO", dentro do atendimento, com a venda de antes (que horas e quem vendeu). A atendente toca em "Pedir ao
+   gestor" (ou digita a senha dele ali): o pedido vai para o gestor, em vermelho, com o aviso no celular. Liberado, a caixa fica verde e
+   "Registrar a venda" registra (a liberação vale uma vez, por 30 min). Negado, a venda não sai. O gestor vê a caixa vermelha e confirma com
+   "Vender de novo mesmo assim". No servidor, quem confere é o servidor (a tela não tem todas as vendas do dia). Festa, recreação avulsa,
+   produto e carrinho não entram: só pacote de horas */
+let DUP = null;   // { id (o cliente), min, valor, info, args (para registrar de novo), decide, ped, lib, esp, neg, ok }
+const dupTexto = d => `Pedido duplicado: ${d.nome} · ${dur(d.min)} por ${brl(d.valor)} · já vendido hoje às ${d.igual_hora}${d.igual_por ? ' por ' + d.igual_por : ''}`;   /* (as partes separadas por " · " viram linhas no cartão do gestor) */
+const dupCheio = v => centavos((+v.v || 0) + (+v.desc || 0) + (+v.pacDiv || 0));   /* o valor cheio do pacote (o desconto e a parte do produto voltam) */
+function dupDaVendaPrevia(c, L) {   /* (prévia) a venda igual de hoje, do mesmo cliente */
+  const ids = new Set([c.id, ...S.criancas.filter(k => mesmoCliente(c, k)).map(k => k.id)]);
+  for (const l of L.filter(l => l.pac != null && l.min > 0 && l.v > 0.004 && !l.festa)) { const valor = centavos(l.v + (l.div ? +l.div.v || 0 : 0)), min = l.min;
+    const v = (S.compras || []).filter(v => ids.has(v.crianca) && !v.auto && !v.festa && v.quando && doDia(v.quando) && minDe(v) === min && v.v > 0.004 && Math.abs(dupCheio(v) - valor) < 0.01).sort((a, b) => b.quando - a.quando)[0];
+    if (v) { const k = crianca(v.crianca); return { venda: v.id, hora: hora(v.quando), por: MAI(primeiro(v.vendedora || v.por || '')), nome: v.servico || nomeLinha(l), min, valor, crianca: v.crianca, cnome: k ? k.nome : '' }; } }
+  return null; }
+const dupDoCli = c => !!DUP && (k => !!k && mesmoCliente(k, c))(crianca(DUP.id));
+const dupMesmo = (c, d) => dupDoCli(c) && DUP.min === d.min && Math.abs(DUP.valor - d.valor) < 0.01;
+const dupPassa = (c, d) => dupMesmo(c, d) && (DUP.ok || (!!DUP.lib && altValido(pedidoPorId(DUP.lib.id) || DUP.lib)));
+const dupEnvio = c => dupDoCli(c) ? (DUP.ok ? { dup_ok: 1 } : DUP.lib ? { dup_ped: DUP.lib.id } : {}) : {};   /* (servidor) a liberação vai junto com a venda */
+const dupDoSrv = x => ({ venda: +x.venda || 0, hora: String(x.hora || ''), por: String(x.por || ''), nome: String(x.nome || 'PACOTE'), min: +x.min || 0, valor: +x.valor || 0, crianca: +x.crianca || 0, cnome: String(x.cnome || ''), decide: !!x.decide, msg: String(x.msg || '') });
+function dupAbre(c, d, args) {
+  if (!dupMesmo(c, d)) DUP = { id: c.id, min: d.min, valor: d.valor, ped: 0, lib: null, esp: false, neg: null, ok: false };
+  DUP.info = d; DUP.args = args; DUP.decide = MODO === 'servidor' ? !!d.decide : podeDecidirTipo('duplicado'); if (!DUP.decide) DUP.ok = false;
+  if (DUP.lib && !altValido(pedidoPorId(DUP.lib.id) || DUP.lib)) { DUP.lib = null; DUP.ped = 0; }
+  if (!DUP.decide) { const p = (S.pedidos || []).filter(x => x.tipo === 'duplicado' && pedMeu(x) && (k => !!k && mesmoCliente(c, k))(crianca(x.crianca)) && +(x.dados || {}).min === d.min && Math.abs(+(x.dados || {}).valor - d.valor) < 0.01 && (x.status === 'pendente' || altValido(x))).sort((a, b) => b.id - a.id)[0];
+    if (p && (!DUP.ped || DUP.ped === p.id)) { DUP.ped = p.id; dupAplica(p, true); } }
+  dupDesenha(true); }
+function dupAplica(p, calado) { const D = DUP; if (!D) return;
+  if (p.status === 'liberado' && altValido(p)) { D.lib = p; D.esp = false; D.neg = null; }
+  else if (p.status === 'pendente') { D.esp = true; D.lib = null; }
+  else { D.esp = false; D.lib = null; D.ped = 0; if (p.status === 'negado') D.neg = primeiro(p.dec) || 'O gestor'; }
+  if (D.info) D.info.msg = ''; if (!calado) dupDesenha(false); }
+function dupDesenha(rola) {   /* a caixa vermelha, dentro do atendimento, logo acima do botão de registrar */
+  const D = DUP, ant = $('#dup-box'); if (ant) ant.remove(); const f = $('#folha .folha-fundo:not(.saindo) .folha'); if (!D || !D.info || !f) return;
+  const pg = $('#v-pag'), st = pg && !pg.hidden ? pg : $('#v-escolha') || f, pes = st.querySelectorAll('.pe-f'), pe = pes.length ? pes[pes.length - 1] : null;
+  const d = D.info, k = crianca(d.crianca) || crianca(D.id), quem = k ? k.resp || k.nome : d.cnome, e = D.esp ? pedidoPorId(D.ped) : null;
+  const cab = `<div class="dup-cab">${ic(IC.copia, 20, 2.4)}<b>Pedido duplicado</b></div><p>Hoje já foi vendido <b>${esc(d.nome)}</b> (${dur(d.min)} · ${brl(d.valor)})${quem ? ` para <b>${esc(quem)}</b>` : ''}, às <b>${esc(d.hora)}</b>${d.por ? ' por ' + esc(d.por) : ''}. É a mesma pessoa, o mesmo valor e as mesmas horas.</p>${d.msg ? `<p class="dup-msg">${esc(d.msg)}</p>` : ''}`;
+  const senha = `<div class="aut-senha">${campoSenha('dup-s')}<button type="button" class="bt tap" data-act="dup-pedir" data-senha="1">Liberar com a senha</button></div>`;
+  const corpo = D.decide ? `<p class="dup-q">Confira com o cliente antes de vender de novo.</p><div class="dup-b"><button type="button" class="bt dup-sim tap" data-act="dup-ok">${ic(IC.check, 18, 2.6)} Vender de novo mesmo assim</button><button type="button" class="bt claro tap" data-act="dup-fechar">Não vender</button></div>`
+    : D.lib ? `<p class="pg-desc lib">${ic(IC.check, 18, 2.6)}<span><b>Liberado por ${esc(primeiro(D.lib.dec) || 'gestor')}</b>${D.lib.como === 'senha' ? ', com a senha' : ''}. Pode registrar a venda.</span></p><div class="dup-b"><button type="button" class="bt forte tap" data-act="dup-seguir">${ic(IC.check, 18, 2.6)} Registrar a venda</button></div>`
+    : e ? `<p class="pg-desc-e">${ic(IC.sino, 16)}<span><b>Pedido enviado ao gestor</b> às ${hora(e.em)}. A resposta aparece aqui. <b>A venda fica travada até ele responder.</b></span><button type="button" class="link tap" data-act="dup-largar">Cancelar o pedido</button></p>${senha}`
+    : `${D.neg ? `<p class="pg-desc-neg">${ic(IC.x, 16)}<span><b>${esc(D.neg)} não liberou.</b> Peça de novo, se for o caso.</span></p>` : '<p class="dup-q">Vender de novo só com a liberação do gestor. Ele recebe o aviso <b>Pedido duplicado</b>, em vermelho.</p>'}<div class="dup-b"><button type="button" class="bt dup-sim tap" data-act="dup-pedir">${ic(IC.sino, 18)} Pedir ao gestor</button><button type="button" class="bt claro tap" data-act="dup-fechar">Não vender</button></div>${senha}`;
+  const box = document.createElement('div'); box.className = 'dup-box'; box.id = 'dup-box'; box.setAttribute('role', 'alert'); box.innerHTML = cab + corpo;
+  if (pe) pe.before(box); else st.appendChild(box);
+  if (rola) setTimeout(() => box.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
+async function dupPedir(el) {   /* pede ao gestor (aparece na tela dele, em vermelho) ou, com a senha dele digitada aqui, vale na hora */
+  const D = DUP; if (!D || D.lib || D.decide) return; const comSenha = !!el.dataset.senha, senha = comSenha ? senhaDe('dup-s') : '', e = D.esp ? pedidoPorId(D.ped) : null;
+  if (comSenha && !senha) { toast('Digite a senha do gestor'); const i = $('#dup-s'); if (i) i.focus(); return; } if (e && !comSenha) return;
+  const dados = e ? null : { tipo: 'duplicado', crianca: D.id, min: D.min, valor: D.valor, nome: D.info ? D.info.nome : '', onde: VOLTA_SAIDA === D.id ? 'saida' : 'venda' };
+  el.disabled = true;
+  try { let p;
+    if (MODO === 'servidor') { const r = e ? await api('pedido_decidir', { id: e.id, senha }) : await api('pedido_criar', comSenha ? { ...dados, senha } : dados); pedidosChegaram(r.pedidos, true); p = pedidoDe(r.pedido); }
+    else { const r = e ? decidirPedidoPrevia(e, true, 'senha', null, senha) : criarPedidoPrevia(dados, comSenha ? senha : null); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); p = r.pedido; }
+    if (comSenha || e) okSenha(p); D.ped = p.id; dupAplica(p);
+  } catch (err) { toast(err.message); el.disabled = false; senhaErrada('dup-s', err); } }
+async function dupLargar(calado) {   /* cancela o pedido que esperava */
+  const D = DUP; if (!D) return; const id = D.ped;
+  if (id && D.esp) try { if (MODO === 'servidor') pedidosChegaram((await api('pedido_cancelar', { id })).pedidos, true); else { cancelarPedidoPrevia(pedidoPorId(id), true); pedidosMudaramPrevia(true); } } catch (e) { toast(e.message); }
+  Object.assign(D, { ped: 0, lib: null, esp: false, neg: null }); if (!calado) dupDesenha(false); }
+function dupSeguir(confirma) { const D = DUP; if (!D || !D.args) return; if (confirma) { if (!D.decide) return; D.ok = true; } else if (!D.lib) return;
+  const b = $('#dup-box'); if (b) b.remove(); registrarAtendimento(...D.args); }
+function dupFechar() { const b = $('#dup-box'); if (b) b.remove(); if (DUP && DUP.esp) dupLargar(true); DUP = null; toast('A venda repetida não foi registrada'); }
 function travaAut(onde, id) {
   if (DESC && DESC.pede && DESC.onde === onde && DESC.id === id && !DESC.lib) {
     if (DESC.espera && DESC.ped) return 'Esperando o gestor liberar o desconto';
@@ -5981,6 +6057,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   const FG = festa ? fgEnvio() : null;   /* 3.04: a data no caixa e o valor do upgrade, com a senha do gestor */
   if (FG && !FG.senha) { toast('Toque em "Alterar dia do faturamento" e digite a senha do gestor.'); voltarDaEscolha(); const s = $('#fe-fat-s'); if (s) { s.hidden = false; setTimeout(() => { const i = $('#fe-g-senha'); if (i) { i.scrollIntoView({ block: 'center', behavior: 'smooth' }); i.focus(); } }, 120); } return; }
   if (FG && MODO !== 'servidor' && !quemAutorizaPrevia('festa', FG.senha)) { toast('A senha não confere com a do gestor.'); return; }
+  if (MODO !== 'servidor') { const dd = festa ? null : dupDaVendaPrevia(c, L); if (dd && !dupPassa(c, dd)) { dupAbre(c, dd, [id, mesmoAssim, pag, depois]); return; } }   /* 3.52: o pedido duplicado (no servidor, quem confere é o servidor) */
   if (MODO === 'servidor' && OFF.on) { const sai = l => l.aberto || (!!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s))), qual = festa ? 'A festa' : vou ? 'O voucher' : L.some(l => l.alt) ? 'O valor alterado' : L.some(sai) ? 'O carrinho' : '';   // 1.40
     if (qual) { toast(`Sem internet: ${qual.toLowerCase()} precisa da internet. Tire do atendimento, ou espere a internet voltar.`); return; } }
   const rasc = festa ? null : RASC[id] || null;   // se a venda for desfeita, o que estava escolhido volta (a festa não mexe no atendimento que estava guardado)
@@ -5993,11 +6070,11 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   const min = L.reduce((a, l) => a + l.min, 0), nome = c.nome, aviso = soAberto ? `${juntar(abertos.map(nomeQ))} de ${nome}: ${qtdAbertos(L) > 1 ? 'saíram' : 'saiu'} da loja · ${ITENS_ABERTO}` : `Venda registrada para ${nome} · ${brl(total)}${dsc ? ' (desconto de ' + brl(dsc.valor) + ')' : ''}${pag && pag.length ? (pag.length === 1 ? ' ' + naForma(pag[0].f) : ' em ' + pag.length + ' formas') : depois && total > 0 ? ' a receber' : ''}${min ? ' · +' + dur(min) + ' de recreação' : ''}${abertos.length ? ' · ' + juntar(abertos.map(nomeQ)) + ': ' + ITENS_ABERTO : ''}`;
   if (MODO === 'servidor') {
     const bt = $('#v-ok'), bp = $('#p-ok'), bd = $('#p-depois'); if (bt) bt.disabled = true; if (bp) bp.disabled = true; if (bd) bd.disabled = true;
-    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
-      await carregar(); if (r.sinal) CTS.em = 0; const OJ = r.entrada ? await entrarOutras(outras, vendJ) : { D: [], undo: null, sync: null }; if (festa) ETAPA_FEITA = true; else atendimentoFeito(id); fecharFolha(); desenhar(); celebrarPacote(L, c); const k = crianca(id); deuCertoOu(atencaoVoucher(r.voucher, nome), avisoVoucher(r.voucher, nome) + aviso + (r.lanc ? ' · no caixa de ' + nascBR(r.lanc) : '') + (r.entrada ? ' · entrou' + (k && k.entrou ? ', ' + entrouTxt(k) : '') + entrouTambem(OJ.D) : ''), (cheio > 0 && !podeEstornar()) || r.offline ? null : marcaAtd(async () => { voltarRascunho(id, rasc); largarSapEntrada(id); try { if (OJ.undo) await OJ.undo(); if (r.entrada) await api('desfazer_entrada', { id, registro: r.entrada.registro, mensagem: r.entrada.mensagem, atendente: ATD_NOME }); await api('desfazer_venda', { vendas: r.vendas, registros: r.registros, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar() && (!!r.entrada || abertos.length > 0), r.entrada ? `Desfazer a entrada de ${juntar([nome, ...OJ.D.map(x => x.nome)])}` : `Desfazer a saída de ${juntar(abertos.map(nomeQ))}`)); VOLTA_SAIDA = 0;
+    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), ...dupEnvio(c), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
+      DUP = null; await carregar(); if (r.sinal) CTS.em = 0; const OJ = r.entrada ? await entrarOutras(outras, vendJ) : { D: [], undo: null, sync: null }; if (festa) ETAPA_FEITA = true; else atendimentoFeito(id); fecharFolha(); desenhar(); celebrarPacote(L, c); const k = crianca(id); deuCertoOu(atencaoVoucher(r.voucher, nome), avisoVoucher(r.voucher, nome) + aviso + (r.lanc ? ' · no caixa de ' + nascBR(r.lanc) : '') + (r.entrada ? ' · entrou' + (k && k.entrou ? ', ' + entrouTxt(k) : '') + entrouTambem(OJ.D) : ''), (cheio > 0 && !podeEstornar()) || r.offline ? null : marcaAtd(async () => { voltarRascunho(id, rasc); largarSapEntrada(id); try { if (OJ.undo) await OJ.undo(); if (r.entrada) await api('desfazer_entrada', { id, registro: r.entrada.registro, mensagem: r.entrada.mensagem, atendente: ATD_NOME }); await api('desfazer_venda', { vendas: r.vendas, registros: r.registros, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar() && (!!r.entrada || abertos.length > 0), r.entrada ? `Desfazer a entrada de ${juntar([nome, ...OJ.D.map(x => x.nome)])}` : `Desfazer a saída de ${juntar(abertos.map(nomeQ))}`)); VOLTA_SAIDA = 0;
       const specV = volta && depois && !(pag && pag.length) ? null : { tipo: 'entrada', id, itens: L.map(l => devL.includes(l) ? { ...linhaPapel(l), aberto: true, dev: l.v } : linhaPapel(l)), formas: pag || [], depois: !!depois && !(pag && pag.length), desc: dsc ? dsc.valor : 0, venda: (r.vendas || [])[0] || 0, festa, ped: pedP, vend: vendJ, vendas: r.vendas || [], ...(sinalI ? { sinal: sinalI } : {}) }, cupomV = q => cupomDaVenda(id, r.cupom, specV, volta, q);
       if (r.entrada) sapateirasJunto([id, ...OJ.D.map(x => x.id)], cupomV); else cupomV(false); }   /* 1.16: entrou junto com a venda: primeiro a sapateira, depois o cupom */   // 0.94: registrou, o cupom sai para o responsável assinar
-    catch (e) { if (bt) bt.disabled = false; if (bp) bp.disabled = false; if (bd) bd.disabled = false; if (e.status === 409) toast(e.message, () => registrarAtendimento(id, true, pag, depois), 'Registrar mesmo assim'); else toast(e.message); }   // 409: outro aparelho já registrou uma venda para esta criança
+    catch (e) { if (bt) bt.disabled = false; if (bp) bp.disabled = false; if (bd) bd.disabled = false; if (e.status === 409 && e.dup) dupAbre(c, dupDoSrv(e.dup), [id, mesmoAssim, pag, depois]); else if (e.status === 409) toast(e.message, () => registrarAtendimento(id, true, pag, depois), 'Registrar mesmo assim'); else toast(e.message); }   /* 3.52 */   // 409: outro aparelho já registrou uma venda para esta criança
     return;
   }
   const era = { pacote: c.pacote, liberado: c.liberado, venda: c.venda }, novas = [], regs = [];
@@ -6005,7 +6082,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   if (vou && nV > 1) vou.itens = vou.itens.replace(/^voucher/, `voucher (${nV}º de hoje)`);
   const eraAtraso = c.atraso ? { ...c.atraso } : null; let coberta = null;   // (prévia) o voucher pode cobrir uma cobrança por atraso: o Desfazer devolve
   const altFeitas = [];   // 1.33 (prévia): a venda com o valor alterado
-  for (const l of L.map(x => x.nota ? { ...x, itens: x.itens + x.nota } : x)) { if (l.cobre) coberta = cobrirPrevia(c); const mm = l.cobre ? periodo() : l.min, compra = { id: novoId(), crianca: c.id, h: mm / 60, m: mm, v: l.v, servico: l.servico, itens: l.itens, quando: new Date(), por: EU.nome, voucher: l.voucher || '', pcd: !!l.pcd, cheio: l.cheio, uni: minhaUni() || null }; if (l.s) { const x = servicoDe(l.s); if (x && x.volta && !ehTempo(x)) compra.alug = { s: x.id, n: x.n, m: l.aberto ? 0 : x.modo === 'periodo' ? l.q * (x.min || 30) : 0, q: x.modo === 'periodo' ? 1 : l.q }; }   // sai da loja e volta: fica na lista até Devolveu (1.20: em aberto, sem tempo comprado)
+  for (const l of L.map(x => x.nota ? { ...x, itens: x.itens + x.nota } : x)) { if (l.cobre) coberta = cobrirPrevia(c); const mm = l.cobre ? periodo() : l.min, compra = { id: novoId(), crianca: c.id, h: mm / 60, m: mm, v: l.v, ...(l.div ? { pacDiv: +l.div.v || 0 } : {}), servico: l.servico, itens: l.itens, quando: new Date(), por: EU.nome, voucher: l.voucher || '', pcd: !!l.pcd, cheio: l.cheio, uni: minhaUni() || null }; if (l.s) { const x = servicoDe(l.s); if (x && x.volta && !ehTempo(x)) compra.alug = { s: x.id, n: x.n, m: l.aberto ? 0 : x.modo === 'periodo' ? l.q * (x.min || 30) : 0, q: x.modo === 'periodo' ? 1 : l.q }; }   // sai da loja e volta: fica na lista até Devolveu (1.20: em aberto, sem tempo comprado)
     S.compras.unshift(compra); novas.push(compra); if (l.alt) altFeitas.push([l, compra]);
     if (l.min) { c.pacote += l.min / 60; c.liberado = true; c.venda = { h: l.min / 60, m: l.min, v: l.v, servico: l.servico, com: l.itens, quando: new Date() }; }
     registrar('venda', c.nome, l.aberto && servicoDe(l.s) ? linhaAberto(servicoDe(l.s), l.q || 1) : `${nomeLinha(l)} · ${brl(l.v)}`); regs.push(S.registros[0]); compra.reg = S.registros[0];
@@ -6014,6 +6091,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   if (festa) gravarFestaPrevia(L, novas, CARRINHO.festa);
   if (FG && FG.data) { const h = new Date(); for (const v of novas) { const d = new Date(FG.data + 'T12:00'); d.setHours(h.getHours(), h.getMinutes(), h.getSeconds()); v.quando = d; } registrar('alt', c.nome, `Festa lançada no caixa de ${nascBR(FG.data)} · com a senha do gestor`); }   /* 3.04 (prévia) */   // 1.29 (prévia): a festa nova nasce; o upgrade e o adicional ficam com a festa deles
   if (festa && PAG && PAG.parcLib && PAG.parc > parcLivreT() && (pag || []).some(x => x.f === 'credito')) { const pp = pedidoPorId(PAG.parcLib.id); if (pp && pp.status === 'liberado') Object.assign(pp, { status: 'usado', venda: (novas[0] || {}).id || null, feito_por: EU.nomeCompleto || EU.nome, feito_em: new Date(), resultado: `CRÉDITO EM ${PAG.parc}X NA VENDA` }); }   // 1.65 (prévia): a liberação vale uma vez
+  if (DUP && DUP.lib) { const pp = pedidoPorId(DUP.lib.id); if (pp && pp.status === 'liberado') Object.assign(pp, { status: 'usado', venda: (novas[0] || {}).id || null, feito_por: EU.nomeCompleto || EU.nome, feito_em: new Date(), resultado: 'VENDA REPETIDA REGISTRADA' }); } DUP = null;   /* 3.52 (prévia): a liberação vale uma vez */
   if (min > 0 && c.entrou) desfazerSobrandoPrevia(c);   // 1.00: o que foi comprado cobre a visita: a cobrança por atraso que sobrou sai
   for (const [l, v] of altFeitas) usarAltPrevia(l, v, c, regs);
   if (dsc) { for (const [v, x] of repartirDescPrevia(dsc.valor, devL.length ? novas.filter(v => !v.alug) : novas)) { v.v = centavos(v.v - x); v.desc = centavos((v.desc || 0) + x); v.descMotivo = dsc.motivo; } registrar('desc', c.nome, textoDesc(dsc)); regs.push(S.registros[0]); usarAutPrevia(dsc, dsc.valor); } fecharPedidosPrevia(c, 'venda');   /* 1.04 (prévia): o desconto sai das compras desta venda */
@@ -9860,14 +9938,14 @@ const htmlAviso = x => !x.troca ? htmlAvisoCanc(x) : `<div class="aut-it aviso t
 const euId = () => EU.id || (S.equipe.find(x => x.login === EU.login) || {}).id || 1;
 const podeDecidirTipo = t => t === 'cancelar_venda' ? podeEstornar() : t === 'valor' ? supervisorOuMais() : gestor();   // 1.33: a alteração de valor, a supervisora ou o gestor
 const PARC_ONDE = { festa: 'festa', venda: 'venda', saida: 'saída', devolucao: 'devolução', receber: 'a receber' };   // 1.89: de onde é o pedido do crédito em mais vezes
-const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia';   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
+const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado';   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
 const pedidoDe = p => ({ ...p, em: dataDe(p.em), dec_em: p.dec_em ? dataDe(p.dec_em) : null, feito_em: p.feito_em ? dataDe(p.feito_em) : null, vale: p.vale ? dataDe(p.vale) : null, dados: p.dados || {} });
 const pedidoPorId = id => (S.pedidos || []).find(p => p.id === +id) || null;
 /* 1.69 (o dono: "quando um pedido ficar aguardando a aprovação do gestor, elas podem fechar esse pedido, porém ele vai ficar destacado lá em
    cima: o nome do cliente, vermelhinho, aguardando a aprovação do gestor; quando o gestor aprovar, fica verdinho; e só sai de lá quando elas
    clicarem e finalizarem"). O desconto, o valor alterado e o crédito em mais vezes saem quando a venda é finalizada (o pedido usado);
    o negado, o que venceu, a nota e o cancelamento de venda decididos saem com um toque (este aparelho guarda que já viu) */
-const PED_FINALIZA = ['desconto', 'valor', 'parcelas'];
+const PED_FINALIZA = ['desconto', 'valor', 'parcelas', 'duplicado'];   /* 3.52 */
 const pedVistos = () => new Set((lido('ps-ped-vistos', []) || []).map(Number));
 function pedVisto(id) { const s = pedVistos(); s.add(+id); guardar('ps-ped-vistos', [...s].slice(-120)); }
 function mpEstado(p) {
@@ -9928,6 +10006,8 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
     const it = (p.dados.item || {}).n || 'o item'; if (p.status === 'liberado') avisar(`${quem} aprovou ${altTxt(p.dados)} para ${cliente}. Abra o pagamento para usar.`); else if (p.status === 'negado') avisar(`${quem} não aprovou a alteração de valor de ${it} (${cliente}).`); return; }
   if (p.tipo === 'parcelas') { const n = (p.dados || {}).n || ''; if (PAG && PAG.parcPed === p.id && $('#fe-mais')) { parcAplica(p); if (p.status === 'liberado') toast(`${quem} liberou o crédito em ${n}x`); else if (p.status === 'negado') toast(`${quem} não liberou o crédito em ${n}x`); return; }   /* 1.65 */
     if (p.status === 'liberado') avisar(`${quem} liberou o crédito em ${n}x para ${cliente}. Abra o pagamento${((p.dados || {}).onde || 'festa') === 'festa' ? ' da festa' : ''} para usar.`); else if (p.status === 'negado') avisar(`${quem} não liberou o crédito em ${n}x para ${cliente}.`); return; }
+  if (p.tipo === 'duplicado') { if (DUP && DUP.ped === p.id) { dupAplica(p, !$('#dup-box')); if ($('#dup-box')) { if (p.status === 'liberado') toast(`${quem} liberou a venda repetida: toque em "Registrar a venda"`); else if (p.status === 'negado') toast(`${quem} não liberou a venda repetida`); return; } }   /* 3.52 */
+    if (p.status === 'liberado') avisar(`${quem} liberou a venda repetida para ${cliente}. Abra o atendimento e registre a venda.`); else if (p.status === 'negado') avisar(`${quem} não liberou a venda repetida para ${cliente}.`); return; }
   if (p.tipo === 'desconto') { if (DESC && DESC.pede && DESC.ped === p.id && $('#pg-desc')) { descResposta(p); return; }
     if (p.status === 'liberado') avisar(`${quem} liberou o desconto de ${brl(p.valor)} para ${cliente}. Abra o pagamento para usar.`); else if (p.status === 'negado') avisar(`${quem} não liberou o desconto de ${brl(p.valor)} para ${cliente}.`); return; }
   if (p.tipo === 'cancelar_venda' && ALTS && ALTS.tira && ALTS.tira.ped === p.id && $('#sa-box')) { if (p.status === 'usado') { toast(`${quem} liberou: o pacote saiu da conta`); setTimeout(() => altSaidaTirou(p), 30); return; }   /* 2.24 */
@@ -9939,8 +10019,8 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
 // o bipe curto de quando chega um pedido (só na tela de quem autoriza)
 function bipe() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; BIPE = BIPE || new C(); const o = BIPE.createOscillator(), g = BIPE.createGain(), t = BIPE.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + 0.14); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(g); g.connect(BIPE.destination); o.start(t); o.stop(t + 0.42); if (navigator.vibrate) navigator.vibrate(180); } catch (e) { } }
 const quemPede = p => { const a = MAI((p.dados || {}).atendente || ''), l = primeiro(p.por); return a && a !== MAI(l) ? `${a} (login ${l})` : l; };   // 1.25: o nome da atendente que pediu
-const htmlPedido = p => `<div class="aut-it" data-ped="${p.id}"><div class="aut-t"><small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
-  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
+const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
+  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
 function desenharPedidos() { // o cartão fica por cima de tudo (folha aberta, histórico): quem autoriza vê na hora, onde estiver
   desenharMeusPed();   /* 1.69: os pedidos de quem pediu, no alto da tela */
   const a = $('#aut'); if (!a) return; const so = document.body.classList.contains('so'), L = so ? [] : pedidosParaMim(), A = so ? [] : avisosNovos();   // 1.25: e os cancelamentos novos (só a gestora)
@@ -11413,6 +11493,10 @@ function criarPedidoPrevia(d, senha) {
   } else if (tipo === 'cortesia') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const min = Math.round(+d.min || 0); if (!(min >= 1 && min <= 6000)) return { erro: 'Escolha quantas horas de cortesia (até 100 horas de uma vez).' };   /* 3.30 */
     motivo = motivo.replace(/\s+/g, ' ').trim().slice(0, 80); if (motivo.length < 3) return { erro: 'Escreva o motivo da cortesia.' }; dados = { min }; texto = `Cortesia: ${dur(min)} de presente`;
     for (const p of S.pedidos) if (p.tipo === 'cortesia' && p.por_id === euId() && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
+  } else if (tipo === 'duplicado') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const mn = Math.round(+d.min || 0); valor = centavos(+d.valor || 0);   /* 3.52 */
+    const x = dupDaVendaPrevia(c, [{ pac: 0, min: mn, v: valor }]); if (!x) return { erro: 'Não achei hoje outra venda igual para este cliente: pode registrar sem pedir.' };
+    dados = { min: mn, valor, nome: x.nome, igual: x.venda, igual_hora: x.hora, igual_por: x.por, onde: d.onde === 'saida' ? 'saida' : 'venda' }; motivo = motivo.slice(0, 120); texto = dupTexto(dados);
+    for (const p of S.pedidos) if (p.tipo === 'duplicado' && p.por_id === euId() && p.crianca === c.id && (p.status === 'pendente' || p.status === 'liberado')) { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
   } else if (tipo === 'parcelas') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const n = +d.n || 0; if (!(n > parcLivreT() && n <= 12)) return { erro: `A liberação é para o crédito de ${parcLivreT() + 1}x a 12x.` };   /* 1.65 */
     const on = PARC_ONDE[d.onde] ? d.onde : 'festa'; valor = centavos(+d.valor || 0); dados = { n, onde: on }; texto = `Crédito em ${n}x${valor > 0 ? ': ' + brl2(valor) + ' (' + parcelasTxt(valor, n) + ')' : ''} · ${PARC_ONDE[on]}`;   /* 1.89 */
     for (const p of S.pedidos) if (p.tipo === 'parcelas' && p.por_id === euId() && p.crianca === c.id && (p.status === 'pendente' || p.status === 'liberado')) { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
@@ -12685,7 +12769,7 @@ const ACOES = {
   'fe-vezes': el => { if (!PAG) return; const n = +el.dataset.n; PAG.parc = PAG.parc === n ? 0 : n; if (PAG.parcQ) { if (PAG.parcEsp) largarParcelas(true); PAG.parcQ = 0; PAG.parcNeg = null; } desenharPag(false); },
   'fe-mais': () => { if (!PAG) return; PAG.parcAberto = !PAG.parcAberto; desenharPag(false); },   /* 1.65: mais vezes no crédito (5x a 12x) */
   'fe-vezes-mais': el => escolherMaisVezes(+el.dataset.n),
-  'parc-pedir': el => pedirParcelas(el), 'parc-largar': () => largarParcelas(),   /* 1.62: em quantas vezes a festa foi no crédito */
+  'parc-pedir': el => pedirParcelas(el), 'dup-pedir': el => dupPedir(el), 'dup-largar': () => dupLargar(), 'dup-ok': () => dupSeguir(true), 'dup-seguir': () => dupSeguir(false), 'dup-fechar': () => dupFechar(),   /* 3.52 */ 'parc-largar': () => largarParcelas(),   /* 1.62: em quantas vezes a festa foi no crédito */
   'pag-forma': el => { if (!PAG) return; const f = el.dataset.f, i = PAG.formas.indexOf(f);
     if (i >= 0) { PAG.formas.splice(i, 1); delete PAG.v[f]; } else { if (PAG.formas.length >= 3) { toast('O pagamento pode ser dividido em até três formas'); return; } PAG.formas.push(f); }
     if (PAG.formas.length) delete PAG.v[PAG.formas[PAG.formas.length - 1]];   /* a última forma tocada fica com o resto */
@@ -13404,7 +13488,7 @@ function fecharFoco() { const f = document.getElementById('foco'); if (f) f.remo
 /* 2.91 (o dono, com a foto da janela: "deixe mais organizadas as informações"): o pedido em partes. O título é o começo do texto
    ("Alterar o pacote", "Nota fiscal"...); o resto vira linhas (separadas por " · "). No pedido de alterar o pacote ou o valor, os dados do
    pedido montam o antes e o depois (horas e valor) e a diferença */
-const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia' };
+const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado' };
 function pedPartes(p) {
   const d = p.dados || {}, t = String(p.texto || ''), i = t.indexOf(': '); let tit = PED_TIT[p.tipo] || 'Pedido', resto = t;
   if (i > 0 && i <= 32) { tit = t.slice(0, i); resto = t.slice(i + 2); }
@@ -13427,12 +13511,12 @@ function desenharFoco(L) {
       const ainda = pedidosParaMim().some(x => x.id === id); if (ainda) { f.querySelectorAll('[data-foco]').forEach(x => { x.disabled = false; }); return; }   /* não foi (sem internet, já respondido): fica */
       toast(b.dataset.foco === 'sim' ? 'Autorizado ✓' : 'Negado'); foco().id = 0; focoPedidos(false); }); }
   foco().id = p.id; const cli = p.resp ? p.resp + ' · ' + p.nome : (p.nome || ''), uni = p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + nomeUni(p.uni) : '';
-  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : 'Autorizar';
+  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : 'Autorizar';
   const P = pedPartes(p), A = P.ad, dif = A && Math.abs(A.dif) >= 0.005 ? `<b>${A.dif > 0 ? '+' : '−'} ${brl(Math.abs(A.dif)).replace(/^− /, '')}</b> ${A.dif > 0 ? 'a mais' : 'a menos'}` : A ? 'mesmo valor' : '';
   const corpo = A ? `${A.nome ? `<p class="foco-cli">${esc(A.nome)}</p>` : ''}<div class="foco-ad"><div><small>Antes</small><b>${esc(A.antes.v)}</b>${A.antes.h ? `<span>${esc(A.antes.h)}</span>` : ''}</div><i aria-hidden="true">→</i><div class="novo"><small>Depois</small><b>${esc(A.depois.v)}</b>${A.depois.h ? `<span${A.hMuda ? ' class="muda"' : ''}>${esc(A.depois.h)}</span>` : ''}${A.prod ? `<em>${esc(A.prod)}</em>` : ''}</div></div><p class="foco-dif">${dif}${A.onde ? ' · ' + A.onde : ''}</p>`
     : P.linhas.length ? `<ul class="foco-lin">${P.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
   const quem = p.resp && p.nome && p.resp !== p.nome ? `<b>${esc(p.resp)}</b><small>criança: ${esc(p.nome)}</small>` : esc(p.resp || p.nome || '');
-  f.innerHTML = `<div class="foco-card"><div class="foco-cab">${ic(IC.sino, 18)}<span>Pedido de autorização</span>${L.length > 1 ? `<span class="foco-n">1 de ${L.length}</span>` : ''}</div>
+  f.innerHTML = `<div class="foco-card${p.tipo === 'duplicado' ? ' dup' : ''}"><div class="foco-cab">${ic(IC.sino, 18)}<span>Pedido de autorização</span>${L.length > 1 ? `<span class="foco-n">1 de ${L.length}</span>` : ''}</div>
     <h2 class="foco-o">${esc(P.tit)}</h2>${corpo}
     <dl class="foco-dl">${cli ? `<div><dt>Cliente</dt><dd>${quem}</dd></div>` : ''}${p.motivo ? `<div><dt>Motivo</dt><dd>${esc(p.motivo)}</dd></div>` : ''}<div><dt>Quem pede</dt><dd>${esc(quemPede(p))}<small>${hora(p.em)}${esc(uni)}</small></dd></div></dl>
     <div class="foco-bts"><button type="button" class="foco-b nao tap" data-foco="nao" data-id="${p.id}" aria-label="Negar" title="Negar">${ic(IC.x, 46, 3.2)}</button><button type="button" class="foco-b sim tap" data-foco="sim" data-id="${p.id}" aria-label="${sim}" title="${sim}">${ic(IC.check, 46, 3.2)}</button></div>

@@ -1301,6 +1301,33 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A trava do pedido duplicado (3.52)
+
+Pedido do dono (30/11): "coloca uma trava no sistema para mim, que é a seguinte. Eu não posso gerar dois pedidos para a mesma pessoa com o mesmo valor e mesma quantidade de horas, sem pedir ao gestor. Aí tem que avisar para o gestor. Pedido duplicado, entendeu? Em vermelho."
+
+**Quando trava.** Na hora de registrar a venda de um **pacote de horas** (no atendimento, no "Vender pacote" ou na saída), o sistema confere se o **mesmo cliente** já comprou **hoje** um pacote com as **mesmas horas** e o **mesmo valor**.
+- "Mesmo cliente" é o mesmo CPF do responsável: vale para a criança e para os irmãos.
+- O valor que conta é o valor cheio do pacote. Se a venda de antes teve desconto, ou se o pacote foi dividido em horas + produto, o desconto e a parte do produto voltam para a conta.
+- A venda de ontem não conta. Outro valor (por exemplo, 5h por R$ 420 e depois 5h por R$ 480) ou outras horas também não. Festa, recreação avulsa, produto e carrinho ficam de fora: só pacote de horas.
+
+**A atendente.** A venda não sai. Aparece no pagamento a caixa vermelha **PEDIDO DUPLICADO**, que mostra a venda de antes (o pacote, as horas, o valor, a hora e quem vendeu). Ela tem três caminhos:
+- **"Pedir ao gestor":** o pedido vai para o gestor, com o aviso no celular. A caixa mostra "Pedido enviado ao gestor" e a venda fica travada até ele responder.
+- **A senha do gestor** digitada ali: libera na hora.
+- **"Não vender":** fecha a caixa sem registrar.
+
+Liberado, a caixa fica verde ("Liberado por ...") e **"Registrar a venda"** registra. A liberação vale **uma vez**, por 30 minutos. Negado, a venda não sai.
+
+**O gestor.**
+- O pedido chega **em vermelho**: o cartão em foco tem o título "Pedido duplicado" em vermelho, e nas Aprovações o cartão é vermelho, com a etiqueta **PEDIDO DUPLICADO** e o botão "Liberar a venda repetida".
+- Quando é o próprio gestor que vende de novo, a caixa vermelha aparece para ele também, com **"Vender de novo mesmo assim"** e "Não vender".
+
+**No servidor** quem confere é o servidor (a tela não tem todas as vendas do dia): a resposta da venda traz os dados da venda de antes e a tela mostra a caixa. Na prévia, a tela confere sozinha.
+
+**Conferido:**
+- **t458srv** (no servidor): o gestor trava e confirma; outro valor e outras horas passam; a atendente trava, inclusive no irmão (mesmo CPF); o pedido fica pendente e a venda continua travada; liberado, a venda passa e o pedido fica usado; a mesma liberação não vale de novo; negado não passa; a senha do gestor libera na hora; o pacote dividido conta pelo valor cheio; a venda de ontem não trava; sem erros no PHP.
+- **t458** (a tela com o servidor): a caixa vermelha da atendente, o pedido em vermelho no foco e nas Aprovações do gestor, a caixa verde depois de liberar, as vendas gravadas, a caixa do gestor, o celular e o "Não vender".
+- **t459** (a prévia), t445, t448 e t457.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os Ajustes em grupos com o minimizar, e o "Tirar pacote" (3.51)
 
 Pedidos do dono (30/11):

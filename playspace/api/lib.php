@@ -931,7 +931,7 @@ function avisosDaGestora(array $u): array {
 // de quem pediu. Fica guardado quem pediu, quem decidiu, quando e como (toque ou senha), e o que foi feito com a autorização.
 // status: pendente → liberado (o desconto pode ser usado; a nota pode ser emitida) → usado (o desconto foi aplicado; a venda foi cancelada;
 // a nota foi emitida, com o número) | negado | cancelado (quem pediu desistiu, ou a venda saiu).
-const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia'];   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
+const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado'];   /* 3.52: o pedido duplicado (o gestor libera) */   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
 const PARC_LIVRE = 4;   // 1.65: no crédito, até 4x qualquer um vende; de 5x a 12x, só com a liberação do gestor
 function parcLivre(): int { return max(1, min(12, (int)(regra()['festa']['parcelas'] ?? PARC_LIVRE))); }   // (a mesma regra do "em até 4x sem juros")   // 1.33: valor = alterar o valor de um pacote ou de um produto na venda
 const PEDIDO_VALE_MIN = 30;   // o desconto liberado vale por 30 min; depois disso, pede de novo
@@ -940,7 +940,7 @@ const PEDIDO_JUNTO_SEG = 120;   // o desconto já usado em parte só completa a 
 function podeDecidir(array $u, string $tipo): bool { return $tipo === 'cancelar_venda' ? podeEstornar($u) : ($tipo === 'valor' ? in_array($u['papel'] ?? '', ['gestor', 'supervisor'], true) : ($u['papel'] ?? '') === 'gestor'); }   // 1.33: a alteração de valor, a supervisora ou o gestor
 function quemDecide(string $tipo): string { return $tipo === 'cancelar_venda' ? quemEstorna() : ($tipo === 'valor' ? 'o supervisor ou o gestor' : 'o gestor'); }
 const PARC_ONDE = ['festa' => 'festa', 'venda' => 'venda', 'saida' => 'saída', 'devolucao' => 'devolução', 'receber' => 'a receber'];   // 1.89: de onde é o pedido do crédito em mais vezes
-const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia'];   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
+const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado'];   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
 function pedido(int $id): ?array { $q = db()->prepare('SELECT * FROM pedidos WHERE id = ?'); $q->execute([$id]); return $q->fetch() ?: null; }
 function pedidoPublico(array $p): array {
   $d = json_decode((string)$p['dados'], true);
@@ -988,6 +988,14 @@ function pedidoCriar(array $u, array $in): array {
     $texto = 'Desconto de ' . dinheiro($valor) . ($pct > 0 ? ' (' . rtrim(rtrim(number_format($pct, 2, ',', ''), '0'), ',') . '%)' : '') . ($base > 0 ? ' em ' . dinheiro($base) : '') . ($dados['onde'] === 'saida' ? ' · na saída' : ($dados['onde'] === 'devolucao' ? ' · na devolução' : ''));
     // um pedido de desconto por vez para o mesmo cliente: o anterior (sem resposta, ou liberado e não usado) deixa de valer
     $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'TROCADO POR OUTRO PEDIDO' WHERE tipo = 'desconto' AND pedido_por = ? AND crianca_id = ? AND status IN ('pendente', 'liberado')")->execute([(int)$u['id'], (int)$c['id']]);
+  } elseif ($tipo === 'duplicado') { /* 3.52: a venda repetida (o mesmo pacote, o mesmo valor, o mesmo cliente, hoje): o gestor libera */
+    $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
+    $min = (int)($in['min'] ?? 0); $valor = round((float)($in['valor'] ?? 0), 2); $dd = dupDaVenda($c, $min, $valor);
+    if (!$dd) falha('Não achei hoje outra venda igual para este cliente: pode registrar sem pedir.', 409);
+    $motivo = mb_substr($motivo, 0, 120);
+    $dados = ['min' => $min, 'valor' => $valor, 'nome' => $dd['nome'], 'igual' => $dd['venda'], 'igual_hora' => $dd['hora'], 'igual_por' => $dd['por'], 'onde' => ($in['onde'] ?? '') === 'saida' ? 'saida' : 'venda'];
+    $texto = dupTexto($dados);
+    $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'TROCADO POR OUTRO PEDIDO' WHERE tipo = 'duplicado' AND pedido_por = ? AND crianca_id = ? AND status IN ('pendente', 'liberado')")->execute([(int)$u['id'], (int)$c['id']]);
   } elseif ($tipo === 'parcelas') { // 1.65: o crédito em 5x a 12x (até 4x é livre): o gestor libera, na tela dele ou com a senha aqui. 1.89: em todo pagamento, não só na festa
     $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
     $n = (int)($in['n'] ?? 0); if ($n <= parcLivre() || $n > 12) falha('A liberação é para o crédito de ' . (parcLivre() + 1) . 'x a 12x (até ' . parcLivre() . 'x não precisa).');
@@ -1428,6 +1436,45 @@ function autorizacaoDeParcelas(int $id, array $u, array $c, int $n): array {
   $pc = (int)$p['crianca_id']; if ((int)$c['id'] !== $pc && !in_array($pc, array_map(fn($x) => (int)$x['id'], irmaosDe($c)), true)) falha('A liberação do crédito foi para outro cliente.', 409);
   $d = json_decode((string)$p['dados'], true); if ((int)($d['n'] ?? 0) < $n) falha('O gestor liberou até ' . (int)($d['n'] ?? 0) . 'x, não ' . $n . 'x.', 409);
   return $p;
+}
+/* 3.52 (o dono: "Eu não posso gerar dois pedidos para a mesma pessoa com o mesmo valor e mesma quantidade de horas, sem pedir ao gestor.
+   Aí tem que avisar para o gestor. Pedido duplicado ... Em vermelho"): a venda de um pacote de horas que repete outra de HOJE do mesmo
+   cliente (a criança e os irmãos, o mesmo CPF), com as mesmas horas e o mesmo valor cheio (o desconto e a parte do produto da divisão do
+   pacote voltam para a conta). Quem não é gestor precisa da liberação (o pedido "duplicado", que vale uma vez, por 30 min); o gestor
+   confirma na tela. A resposta 409 leva os dados da venda de antes (dup), para a tela mostrar a caixa vermelha */
+function dupTexto(array $d): string { return 'Pedido duplicado: ' . $d['nome'] . ' · ' . dur((int)$d['min']) . ' por ' . dinheiro((float)$d['valor']) . ' · já vendido hoje às ' . $d['igual_hora'] . ((string)$d['igual_por'] !== '' ? ' por ' . $d['igual_por'] : ''); }
+function dupDaVenda(array $c, int $min, float $valor): ?array {
+  if ($min <= 0 || $valor <= 0.004) return null;
+  $ids = [(int)$c['id']]; foreach (irmaosDe($c) as $x) $ids[] = (int)$x['id']; $ids = array_values(array_unique($ids));
+  $q = db()->prepare('SELECT v.id, v.crianca_id, v.valor, v.desc_valor, v.quando, v.servico, v.vendedora, v.festa_id, (SELECT u.nome FROM usuarios u WHERE u.id = v.por) AS por_nome, (SELECT k.nome FROM criancas k WHERE k.id = v.crianca_id) AS cnome,
+    (SELECT n.valor + n.desc_valor FROM vendas n WHERE n.id = v.id + 1 AND n.crianca_id = v.crianca_id AND n.itens = ? AND n.auto = 0) AS div_v
+    FROM vendas v WHERE v.crianca_id IN (' . implode(',', $ids) . ') AND v.auto = 0 AND v.minutos = ? AND v.quando >= ? ORDER BY v.id DESC LIMIT 30');
+  $q->execute(['no pacote', $min, substr(agora(), 0, 10) . ' 00:00:00']);
+  foreach ($q->fetchAll() as $v) {
+    if (!empty($v['festa_id']) || in_array((string)$v['servico'], [SERV_IMPORTADO, SERV_CORTESIA], true) || (float)$v['valor'] <= 0.004) continue;
+    $cheio = round((float)$v['valor'] + (float)$v['desc_valor'] + (float)($v['div_v'] ?? 0), 2); if (abs($cheio - $valor) >= 0.01) continue;
+    $por = trim((string)($v['vendedora'] ?? '')) !== '' ? maiusculo(primeiroNome((string)$v['vendedora'])) : maiusculo(primeiroNome((string)($v['por_nome'] ?? '')));
+    return ['venda' => (int)$v['id'], 'hora' => substr((string)$v['quando'], 11, 5), 'por' => $por, 'nome' => trim((string)$v['servico']) !== '' ? (string)$v['servico'] : 'PACOTE', 'min' => $min, 'valor' => $valor, 'crianca' => (int)$v['crianca_id'], 'cnome' => (string)($v['cnome'] ?? '')];
+  }
+  return null;
+}
+function falhaDup(array $d, bool $decide, string $msg = ''): void {
+  http_response_code(409); header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['ok' => false, 'erro' => 'PEDIDO DUPLICADO: ' . $d['nome'] . ' (' . dur((int)$d['min']) . ' · ' . dinheiro((float)$d['valor']) . ') já foi vendido hoje para este cliente, às ' . $d['hora'] . '. ' . ($msg !== '' ? $msg : ($decide ? 'Confira antes de vender de novo.' : 'Vender de novo só com a liberação do gestor.')), 'dup' => $d + ['decide' => $decide, 'msg' => $msg]], JSON_UNESCAPED_UNICODE); exit;
+}
+function autorizacaoDeDuplicado(int $id, array $u, array $c, array $d): array {
+  if ($id <= 0) falhaDup($d, false);
+  $p = pedido($id); if (!$p || $p['tipo'] !== 'duplicado' || (int)$p['pedido_por'] !== (int)$u['id']) falhaDup($d, false);
+  if ($p['status'] === 'pendente') falhaDup($d, false, 'O gestor ainda não respondeu ao pedido.');
+  if ($p['status'] === 'negado') falhaDup($d, false, 'O gestor não liberou a venda repetida.');
+  if ($p['status'] !== 'liberado') falhaDup($d, false, $p['status'] === 'usado' ? 'Esta liberação já foi usada. Peça de novo.' : 'O pedido não vale mais. Peça de novo.');
+  if (time() - strtotime((string)$p['decidido_em']) > PEDIDO_VALE_MIN * 60) falhaDup($d, false, 'A liberação venceu (vale por ' . PEDIDO_VALE_MIN . ' min). Peça de novo.');
+  $pc = (int)$p['crianca_id']; if ((int)$c['id'] !== $pc && !in_array($pc, array_map(fn($x) => (int)$x['id'], irmaosDe($c)), true)) falhaDup($d, false, 'A liberação foi para outro cliente. Peça de novo.');
+  $x = json_decode((string)$p['dados'], true); if (!is_array($x) || (int)($x['min'] ?? 0) !== (int)$d['min'] || abs((float)($x['valor'] ?? 0) - (float)$d['valor']) >= 0.01) falhaDup($d, false, 'A liberação foi para outro pacote. Peça de novo.');
+  return $p;
+}
+function usarDuplicado(array $p, int $vendaId, array $u): void {
+  db()->prepare("UPDATE pedidos SET status = 'usado', venda_id = ?, feito_por = ?, feito_nome = ?, feito_em = ?, resultado = 'VENDA REPETIDA REGISTRADA' WHERE id = ? AND status = 'liberado'")->execute([$vendaId, (int)$u['id'], (string)$u['nome'], agora(), (int)$p['id']]);
 }
 function usarParcelas(array $p, int $vendaId, int $n, array $u): void {
   db()->prepare("UPDATE pedidos SET status = 'usado', venda_id = ?, feito_por = ?, feito_nome = ?, feito_em = ?, resultado = ? WHERE id = ? AND status = 'liberado'")
