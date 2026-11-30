@@ -437,6 +437,85 @@ button { font: inherit; color: inherit; }
   .bilhete::after, .cupom::after { animation: none; }
 }
 
+/* ---------- vitrine: a frente da loja, com os produtos que crescem debaixo do ponteiro ---------- */
+.vitrine-botao {
+  position: absolute; z-index: 5; left: 50%; top: calc(118px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  min-height: 38px; padding: 3px 18px 1px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  border: 1px solid rgb(230 170 47 / .75); background: rgb(20 14 12 / .72); color: var(--creme);
+  font: 700 11px/1 var(--titulo); letter-spacing: .18em; text-transform: uppercase;
+  opacity: 0; pointer-events: none; transition: opacity .35s ease, background .2s ease;
+}
+.vitrine-botao:hover { background: rgb(20 14 12 / .9); }
+.no-salao .vitrine-botao { opacity: 1; pointer-events: auto; }
+.cobrindo .vitrine-botao, .captura .vitrine-botao { opacity: 0; pointer-events: none; }
+.fachada { position: absolute; inset: 0; z-index: 2; overflow: hidden; background: #171210; touch-action: none; animation: surge .45s ease backwards; }
+.fach-fundo { position: absolute; inset: -40px; background: url("img/fachada/base.jpg") center / cover no-repeat; filter: blur(28px) brightness(.4); }
+.fach-cena { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; transition: filter .35s ease; }
+.fachada.com-painel .fach-cena { filter: blur(9px) brightness(.5); }
+.fach-parede { position: absolute; inset: 0; transition: filter .32s ease; }
+.fach-parede > img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-drag: none; }
+.fachada.focando .fach-parede { filter: blur(5px) brightness(.5) saturate(.85); }   /* o que não está escolhido recua: embaça e escurece */
+.eng { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 .22em .28em rgb(0 0 0 / .6)); }
+.eng svg { display: block; width: 100%; height: 100%; animation: gira var(--volta, 9s) linear infinite; }
+.eng.contra svg { animation-direction: reverse; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.lume {
+  position: absolute; width: 11%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(rgb(255 196 92 / .55), rgb(255 170 60 / .18) 42%, rgb(255 170 60 / 0) 68%);
+  animation: lampiao 3.4s ease-in-out infinite;
+}
+.lume + .lume { animation-delay: -1.3s; }
+@keyframes lampiao { 0%, 100% { opacity: .62; } 38% { opacity: 1; } 55% { opacity: .74; } 72% { opacity: .95; } }
+.fach-item, .fach-arara { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fach-item {
+  height: var(--alt, 8.4%); transform: translate(-50%, -100%) scale(var(--s, 1)); transform-origin: 50% 100%;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), filter .3s ease;
+}
+.fach-item::after {   /* sombra de contato na prateleira */
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 12%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(rgb(0 0 0 / .6), rgb(0 0 0 / 0) 70%);
+}
+.fach-item .bicho { display: block; height: 100%; transform-origin: 50% 100%; animation: var(--brinca, brinca-pula) var(--tempo, 2.6s) ease-in-out var(--espera, 0s) infinite; }
+.fach-item .bicho img { display: block; height: 100%; width: auto; max-width: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 .1em .16em rgb(0 0 0 / .45)); }
+.fachada.focando .fach-item:not(.foco):not(.perto), .fachada.focando .fach-arara:not(.foco) { filter: blur(1.6px) brightness(.62); }
+.fach-item.foco .bicho { animation-duration: .7s; }
+/* os brinquedos brincam: cada um com um jeito */
+@keyframes brinca-pula { 0%, 62%, 100% { transform: translateY(0) scale(1, 1); } 70% { transform: translateY(0) scale(1.06, .92); } 80% { transform: translateY(-14%) scale(.97, 1.04); } 90% { transform: translateY(0) scale(1.05, .94); } }
+@keyframes brinca-balanca { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes brinca-espia { 0%, 55%, 100% { transform: rotate(0) translateY(0); } 65% { transform: rotate(-7deg) translateY(-4%); } 78% { transform: rotate(6deg) translateY(-6%); } 90% { transform: rotate(-2deg) translateY(0); } }
+@keyframes brinca-gira { 0%, 70%, 100% { transform: translateY(0) rotate(0); } 78% { transform: translateY(-16%) rotate(-10deg); } 86% { transform: translateY(-16%) rotate(10deg); } 94% { transform: translateY(0) rotate(0) scale(1.05, .93); } }
+.etiqueta {
+  position: absolute; left: 50%; bottom: 106%; transform: translate(-50%, 6px) scale(calc(1 / (var(--s, 1) * var(--esc, 1)))); transform-origin: 50% 100%;
+  display: grid; justify-items: center; gap: 3px; padding: 8px 14px 6px; border-radius: 12px; white-space: nowrap; pointer-events: none;
+  background: rgb(20 14 12 / .86); border: 1px solid rgb(230 170 47 / .6); color: var(--creme);
+  opacity: 0; transition: opacity .2s ease, transform .2s ease;
+}
+.etiqueta b { font: 700 12px/1.1 var(--titulo); letter-spacing: .1em; text-transform: uppercase; }
+.etiqueta i { font: 700 13px/1 var(--titulo); font-style: normal; color: var(--mostarda); font-variant-numeric: tabular-nums; }
+.foco > .etiqueta { opacity: 1; transform: translate(-50%, 0) scale(calc(1 / (var(--s, 1) * var(--esc, 1)))); }
+.fach-arara { background-repeat: no-repeat; border-radius: 10px; transition: transform .25s cubic-bezier(.2, .8, .2, 1), filter .3s ease, box-shadow .25s ease; }
+.fach-arara.foco { transform: scale(1.1); box-shadow: 0 0 0 2px rgb(230 170 47 / .8), 0 18px 40px rgb(0 0 0 / .6); z-index: 20; }
+.fach-arara .etiqueta { --s: 1.1; }
+.leque { position: absolute; left: 50%; top: 50%; height: 0; width: 0; pointer-events: none; }
+.leque img {
+  position: absolute; left: 0; top: 0; height: var(--leque, 150px); width: auto; max-width: none; transform-origin: 50% 0;
+  transform: translate(-50%, -46%) scale(.2); opacity: 0; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .55));
+  transition: transform .34s cubic-bezier(.2, .9, .2, 1), opacity .2s ease; transition-delay: calc(var(--n) * 35ms);
+}
+.fach-arara.foco .leque img { opacity: 1; transform: translate(calc(-50% + var(--dx)), -46%) rotate(var(--giro)) scale(1); }
+.fach-voltar { position: absolute; z-index: 3; left: 0; top: calc(0px + env(safe-area-inset-top, 0px)); }
+.fach-titulo {
+  position: absolute; z-index: 3; left: 0; right: 0; top: calc(20px + env(safe-area-inset-top, 0px)); margin: 0; text-align: center; pointer-events: none;
+  font: 700 clamp(15px, 2.4vw, 22px)/1 var(--titulo); letter-spacing: .32em; text-transform: uppercase; color: var(--mostarda); text-shadow: 0 2px 10px rgb(0 0 0 / .8);
+}
+.fach-dica {
+  position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); margin: 0; padding: 0 86px; text-align: center; pointer-events: none;
+  font: 600 11px/1.5 var(--titulo); letter-spacing: .2em; text-transform: uppercase; color: var(--creme); text-shadow: 0 1px 8px rgb(0 0 0 / .9);
+  transition: opacity .4s ease;
+}
+.fachada.focando .fach-dica, .fachada.com-painel .fach-dica, .fachada.com-painel .fach-titulo, .fachada.com-painel .fach-voltar { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .eng svg, .lume, .fach-item .bicho { animation: none; } }
+
 .cobrindo .sacola-botao { display: none; }
 .captura .abertura, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -470,6 +549,21 @@ button { font: inherit; color: inherit; }
     <button type="button" data-formato="duo" aria-pressed="false">Duo</button>
     <button type="button" data-formato="computador" aria-pressed="false">Computador</button>
   </div>
+
+  <section class="fachada" id="fachada" hidden aria-label="Vitrine da loja">
+    <div class="fach-fundo" aria-hidden="true"></div>
+    <div class="fach-cena" id="fach-cena">
+      <div class="fach-parede" id="fach-parede">
+        <img alt="A frente da loja Play Space: letreiro, toldo listrado sobre três prateleiras de brinquedos e araras de vestidos dos dois lados." draggable="false" id="fach-base">
+        <span class="lume" style="left: 26.95%; top: 41.9%" aria-hidden="true"></span>
+        <span class="lume" style="left: 72.8%; top: 41.9%" aria-hidden="true"></span>
+      </div>
+      <div id="fach-pecas"></div>
+    </div>
+    <button class="voltar fach-voltar" id="fach-voltar" type="button">&larr; Salão</button>
+    <h2 class="fach-titulo">Vitrine</h2>
+    <p class="fach-dica" id="fach-dica">Passe pelos produtos e toque para escolher</p>
+  </section>
 
   <section class="destino" id="destino" hidden>
     <button class="voltar" id="voltar" type="button">&larr; Salão</button>
@@ -513,6 +607,7 @@ button { font: inherit; color: inherit; }
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.300 6.900.800-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.800z" fill="currentColor"/></svg>
     Pacote de horas
   </button>
+  <button class="vitrine-botao" id="vitrine-botao" type="button">Vitrine da loja</button>
   <a class="zap-flut" id="zap-flut" href="#" target="_blank" rel="noopener" aria-label="Falar com a Play Space no WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>
   </a>
@@ -1283,6 +1378,7 @@ function chegar(c) {
 }
 /* sair de um canto: sem replay ao contrário; o vídeo some e o salão reaparece, já em movimento */
 function voltar() {
+  if (daFachada) { fecharPainelDaFachada(); return; }
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
   const c = CANTOS[atual];
   estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
@@ -1536,6 +1632,179 @@ giroQuadro.addEventListener("pointermove", (e) => {
   if (giroArrasto) mostrarQuadro(giroArrasto.n - (e.clientX - giroArrasto.x) / 9);
 });
 ["pointerup", "pointercancel"].forEach((ev) => giroQuadro.addEventListener(ev, () => { giroArrasto = null; }));
+
+
+/* ---------- vitrine: a frente da loja ----------
+   Uma cena fixa (a foto da frente da loja) com peças por cima: engrenagens que giram, brinquedos nas prateleiras e as
+   araras de vestidos. O que está debaixo do ponteiro cresce, os vizinhos crescem um pouco e o resto embaça e escurece.
+   Tocar numa peça abre o mesmo painel de compra dos cantos do salão. Medidas em pontos da foto original (1280 x 960). */
+const FACH = { L: 1280, A: 960, cima: 0.07, baixo: 0.845 };   // faixa útil da foto: sem o teto do shopping nem o piso da frente
+const ENGRENAGENS = [   /* x, y e raio em % da largura da foto; cor tirada da própria peça */
+  { x: 30.94, y: 13.44, r: 1.95, cor: "#cb2225" }, { x: 78.28, y: 16.67, r: 4.22, cor: "#c91f28" }, { x: 19.77, y: 17.5, r: 4.47, cor: "#d02124" },
+  { x: 70.31, y: 20.0, r: 2.92, cor: "#ef8939" }, { x: 27.5, y: 20.1, r: 2.44, cor: "#ed853b" }, { x: 83.75, y: 22.71, r: 1.95, cor: "#c2202b" },
+  { x: 63.83, y: 44.9, r: 1.87, cor: "#b88557" }, { x: 36.72, y: 45.1, r: 1.87, cor: "#b8211c" }, { x: 86.41, y: 69.9, r: 2.6, cor: "#d52126" },
+  { x: 81.95, y: 71.77, r: 1.46, cor: "#e79148" }, { x: 65.78, y: 72.92, r: 1.71, cor: "#a11b14" }, { x: 40.7, y: 43.44, r: 1.46, cor: "#986d42" },
+  { x: 62.27, y: 73.85, r: 1.22, cor: "#ad825b" },
+];
+const PRATELEIRAS = [476, 568, 654];   // altura (y na foto) em que as peças se apoiam
+const NA_VITRINE = [   /* o que está exposto: canto e nome da peça no catálogo, prateleira e posição x na foto, jeito de brincar */
+  { canto: "pelucias", nome: "Cachorrinho caramelo", p: 0, x: 590, jeito: "pula" },
+  { canto: "pelucias", nome: "Urso de laço", p: 0, x: 672, jeito: "balanca" },
+  { canto: "pelucias", nome: "Coelha branca", p: 0, x: 752, jeito: "espia" },
+  { canto: "pelucias", nome: "Gatinho cinza", p: 1, x: 452, jeito: "espia" },
+  { canto: "pelucias", nome: "Elefante azul", p: 1, x: 578, jeito: "gira" },
+  { canto: "pelucias", nome: "Raposa", p: 1, x: 704, jeito: "pula" },
+  { canto: "cozinha", nome: "Fogãozinho de madeira", p: 1, x: 836, jeito: "balanca", alt: 9.2 },
+  { pacote: 2, p: 2, x: 480, jeito: "balanca", alt: 6.0 },
+  { pacote: 3, p: 2, x: 640, jeito: "pula", alt: 6.0 },
+  { pacote: 5, p: 2, x: 800, jeito: "balanca", alt: 6.0 },
+];
+const ARARAS = [   /* x, y, largura e altura na foto */
+  { x: 44, y: 384, w: 128, h: 344, desvio: 190 }, { x: 281, y: 412, w: 60, h: 296, desvio: 90 }, { x: 948, y: 392, w: 226, h: 124, desvio: -150 },   // desvio: para o leque de vestidos não sair da tela
+];
+const fachada = $("fachada"), fachCena = $("fach-cena"), fachPecas = $("fach-pecas");
+let daFachada = false, fachPronta = false, fachEsc = 1, fachX = 0, fachSobra = 0, fachItens = [];
+function dentes(cor) {   /* engrenagem de oito dentes desenhada em vetor: nítida em qualquer tamanho */
+  let d = "";
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, p = (r, da) => `${(Math.cos(a + da) * r).toFixed(2)} ${(Math.sin(a + da) * r).toFixed(2)}`;
+    d += `${i ? "L" : "M"}${p(39, -0.27)} L${p(49, -0.19)} L${p(49, 0.19)} L${p(39, 0.27)} `;
+  }
+  return `<svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="${d}Z" fill="${cor}" stroke="${cor}" stroke-width="3" stroke-linejoin="round"/><circle r="29" fill="none" stroke="rgb(255 255 255 / .13)" stroke-width="2.5"/><circle r="13.5" fill="#1b1918"/><circle r="13.5" fill="none" stroke="rgb(0 0 0 / .35)" stroke-width="2"/></svg>`;
+}
+function montarFachada() {
+  if (fachPronta) return; fachPronta = true;
+  $("fach-base").src = "img/fachada/base.jpg";
+  const parede = $("fach-parede");
+  ENGRENAGENS.forEach((g, n) => {
+    const e = document.createElement("span");
+    e.className = "eng" + (n % 2 ? " contra" : ""); e.setAttribute("aria-hidden", "true");
+    e.style.cssText = `left:${g.x}%;top:${g.y}%;width:${g.r * 2}%;--volta:${(4 + g.r * 2.6).toFixed(1)}s`;   // as maiores giram mais devagar
+    e.innerHTML = dentes(g.cor); parede.appendChild(e);
+  });
+  const etiqueta = (nome, preco) => `<span class="etiqueta"><b>${nome}</b><i>${preco}</i></span>`;
+  NA_VITRINE.forEach((v, n) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fach-item";
+    let nome, preco, img;
+    if (v.pacote !== undefined) { const p = PACOTES[v.pacote]; nome = p.nome; preco = reais(p.preco); img = arteBilhete(p.horas, p.maior); v.abrir = () => verLoja("pacotes"); }
+    else {
+      const c = CANTOS.find((k) => k.id === v.canto), lista = c.prateleira || c.cabideiro, i = lista.findIndex((k) => k.nome === v.nome), p = lista[Math.max(0, i)];
+      nome = p.nome; preco = reais(p.preco); img = p.img; v.abrir = () => abrirPainelDaFachada(v.canto, Math.max(0, i));
+    }
+    b.style.cssText = `left:${v.x / FACH.L * 100}%;top:${PRATELEIRAS[v.p] / FACH.A * 100}%;--alt:${v.alt || 8.4}%;--brinca:brinca-${v.jeito};--tempo:${(2.3 + (n * 0.37) % 1.4).toFixed(2)}s;--espera:${(-(n * 0.71) % 2.3).toFixed(2)}s`;
+    b.setAttribute("aria-label", `${nome}, ${preco}`);
+    b.innerHTML = `<span class="bicho"><img src="${img}" alt="" draggable="false"></span>` + etiqueta(nome, preco);
+    b.addEventListener("click", (e) => { if (e.detail === 0) v.abrir(); });   // teclado; o toque e o mouse passam pelo ponteiro, mais abaixo
+    fachPecas.appendChild(b);
+    fachItens.push({ el: b, tipo: "item", cx: v.x / FACH.L, cy: (PRATELEIRAS[v.p] - 40) / FACH.A, abrir: v.abrir, s: 1 });
+  });
+  const vestidos = CANTOS.find((k) => k.id === "camarim").cabideiro;
+  ARARAS.forEach((a) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "fach-arara";
+    b.style.cssText = `left:${a.x / FACH.L * 100}%;top:${a.y / FACH.A * 100}%;width:${a.w / FACH.L * 100}%;height:${a.h / FACH.A * 100}%;` +
+      `background-image:url("img/fachada/base.jpg");background-size:${FACH.L / a.w * 100}% ${FACH.A / a.h * 100}%;background-position:${a.x / (FACH.L - a.w) * 100}% ${a.y / (FACH.A - a.h) * 100}%`;
+    b.setAttribute("aria-label", "Vestidos de princesa: escolher");
+    /* ao escolher a arara, os vestidos saltam dela em leque */
+    b.innerHTML = `<span class="leque" style="left:calc(50% + ${a.desvio}px)">${vestidos.map((p, n) => `<img src="${p.img}" alt="" draggable="false" loading="lazy" style="--n:${n};--dx:${((n - 2.5) * 62).toFixed(0)}%;--giro:${((n - 2.5) * 5).toFixed(1)}deg">`).join("")}</span>` +
+      etiqueta("Vestidos de princesa", vestidos.length + " modelos");
+    const abrir = () => abrirPainelDaFachada("camarim", 0);
+    b.addEventListener("click", (e) => { if (e.detail === 0) abrir(); });
+    fachPecas.appendChild(b);
+    fachItens.push({ el: b, tipo: "arara", x0: a.x / FACH.L, y0: a.y / FACH.A, x1: (a.x + a.w) / FACH.L, y1: (a.y + a.h) / FACH.A, abrir, s: 1 });
+  });
+}
+/* a cena é ampliada até a faixa útil da foto caber na altura; em tela em pé, até as prateleiras caberem na largura
+   (as araras ficam para os lados: arrasta-se para ver) */
+function medirFachada() {
+  const cw = app.clientWidth, ch = app.clientHeight, util = FACH.baixo - FACH.cima;
+  fachEsc = Math.min(ch / (util * FACH.A), cw / (0.5 * FACH.L));
+  const w = FACH.L * fachEsc;
+  fachSobra = Math.max(0, w - cw);
+  fachCena.style.width = FACH.L + "px"; fachCena.style.height = FACH.A + "px";
+  fachCena.style.setProperty("--leque", "150px"); fachCena.style.setProperty("--esc", fachEsc.toFixed(4));
+  porFachada();
+}
+function porFachada() {
+  const cw = app.clientWidth, ch = app.clientHeight, w = FACH.L * fachEsc;
+  fachX = Math.max(-fachSobra / 2, Math.min(fachSobra / 2, fachX));
+  const x = (cw - w) / 2 + fachX, y = ch / 2 - (FACH.cima + FACH.baixo) / 2 * FACH.A * fachEsc;
+  fachCena.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${fachEsc.toFixed(4)})`;
+}
+/* quem está debaixo do ponteiro cresce (até 1,7x), os vizinhos crescem menos, e o resto recua */
+let fachFoco = null;
+function focarFachada(px, py) {
+  let foco = null;
+  if (px !== null) {
+    const r = fachCena.getBoundingClientRect(), u = (px - r.left) / r.width, v = (py - r.top) / r.height;
+    let menor = 0.062;
+    fachItens.forEach((it) => {
+      if (it.tipo === "arara") { if (u > it.x0 && u < it.x1 && v > it.y0 && v < it.y1) foco = it; return; }
+      const d = Math.hypot(u - it.cx, (v - it.cy) * 0.75 * 1.15);
+      it.s = 1 + 0.72 * Math.exp(-(d * d) / (0.058 * 0.058));
+      if (d < menor) { menor = d; foco = it; }
+    });
+  }
+  fachItens.forEach((it) => {
+    if (it.tipo !== "item") { it.el.classList.toggle("foco", it === foco); return; }
+    const s = px === null || (foco && foco.tipo === "arara") ? 1 : foco ? it.s : 1 + (it.s - 1) * 0.35;
+    it.el.style.setProperty("--s", s.toFixed(3)); it.el.style.zIndex = Math.round(s * 10);
+    it.el.classList.toggle("foco", it === foco); it.el.classList.toggle("perto", !!foco && it !== foco && s > 1.14);
+  });
+  fachada.classList.toggle("focando", !!foco); fachFoco = foco;
+}
+let fachToque = null;
+fachada.addEventListener("pointermove", (e) => {
+  if (fachada.classList.contains("com-painel")) return;
+  if (fachToque) {
+    const dx = e.clientX - fachToque.x;
+    if (Math.abs(dx) > 8) fachToque.arrastou = true;
+    if (fachToque.arrastou && fachSobra > 0) { fachX = fachToque.x0 + dx; porFachada(); focarFachada(null); }
+    return;
+  }
+  if (e.pointerType === "mouse") {
+    if (fachSobra > 0) { fachX = -(e.clientX / app.clientWidth - 0.5) * fachSobra; porFachada(); }   /* com mouse, a cena acompanha o ponteiro */
+    focarFachada(e.clientX, e.clientY);
+  }
+});
+fachada.addEventListener("pointerdown", (e) => {
+  if (fachada.classList.contains("com-painel") || e.target.closest(".voltar")) return;
+  fachToque = { x: e.clientX, y: e.clientY, x0: fachX, arrastou: false };
+  focarFachada(e.clientX, e.clientY);
+});
+const soltarFachada = (e) => {
+  const t = fachToque; fachToque = null; if (!t) return;
+  const foco = fachFoco;
+  if (!t.arrastou && foco && e.type === "pointerup") { setTimeout(() => { focarFachada(null); foco.abrir(); }, e.pointerType === "mouse" ? 0 : 170); return; }
+  if (e.pointerType !== "mouse") focarFachada(null);
+};
+["pointerup", "pointercancel"].forEach((ev) => fachada.addEventListener(ev, soltarFachada));
+fachada.addEventListener("pointerleave", () => { if (!fachToque) focarFachada(null); });
+function abrirFachada() {
+  if (estado !== "salao") return;
+  montarFachada();
+  estado = "fachada"; cam.vel = 0; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
+  pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
+  fachX = 0; fachada.hidden = false; medirFachada();
+}
+function fecharFachada() {
+  if (estado !== "fachada") return;
+  fachada.hidden = true; focarFachada(null); coberto = false; sujo = true; noSalao(); acordar();
+}
+function abrirPainelDaFachada(id, i) {
+  if (estado !== "fachada") return;
+  const k = CANTOS.findIndex((c) => c.id === id), c = CANTOS[k];
+  daFachada = true; atual = k; fachada.classList.add("com-painel");
+  $("voltar").innerHTML = "&larr; Vitrine";
+  chegar(c); estado = "perto";
+  irParaPeca(i);
+}
+function fecharPainelDaFachada() {
+  daFachada = false; destino.hidden = true; fachada.classList.remove("com-painel"); atual = -1; estado = "fachada";
+  $("voltar").innerHTML = "&larr; Salão";
+}
+$("vitrine-botao").addEventListener("click", abrirFachada);
+$("fach-voltar").addEventListener("click", fecharFachada);
+window.addEventListener("resize", () => { if (!fachada.hidden) medirFachada(); });
 
 /* ---------- abertura: a cortina de teatro ----------
    Um vídeo cobre o salão: o ursinho puxa o cordão, a cortina abre e o que aparece atrás dela é o próprio salão, visto de
