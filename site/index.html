@@ -78,6 +78,11 @@ button { font: inherit; color: inherit; }
   border: 3px solid var(--mostarda); background: radial-gradient(rgb(247 236 214 / .55), rgb(230 170 47 / .18) 55%, rgb(230 170 47 / 0) 70%);
   animation: onda-toque .55s cubic-bezier(.2, .7, .2, 1) forwards;
 }
+.espera {
+  position: absolute; z-index: 5; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; pointer-events: none;
+  border: 3px solid rgb(247 236 214 / .3); border-top-color: var(--mostarda); animation: gira-espera .8s linear infinite, surge .25s ease backwards;
+}
+@keyframes gira-espera { to { transform: rotate(360deg); } }
 @keyframes onda-toque { from { transform: scale(.25); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
 
 /* ---------- seletor de formato ---------- */
@@ -734,21 +739,8 @@ const parametros = new URLSearchParams(location.search);
 let formato = parametros.get("formato") || "auto";
 const qualFormato = (p) => p < 0.63 ? "padrao" : p < 1.15 ? "duo" : "computador";
 /* se o aparelho barrou o início automático (economia de bateria, por exemplo), o primeiro toque põe tudo para rodar */
-let aquecido = false;
 const acordar = () => {
   JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino" && !coberto) w.filme.play().catch(() => {}); }); sujo = true;
-  if (aquecido || typeof CANTOS === "undefined") return;
-  aquecido = true;
-  /* toca e pausa cada vídeo de ida uma vez, escondido: assim ele já está baixado e começa na hora quando for escolhido */
-  /* um de cada vez: celulares simples não abrem vários vídeos ao mesmo tempo */
-  const fila = CANTOS.filter((c) => c.ida);
-  (function proximo() {
-    const c = fila.shift(); if (!c) return;
-    if (estado !== "salao") { setTimeout(proximo, 800); fila.unshift(c); return; }
-    const p = c.ida.play();
-    if (!p) return proximo();
-    p.then(() => { if (CANTOS[atual] !== c || estado === "salao") { c.ida.pause(); c.ida.currentTime = 0; } }).catch(() => {}).then(() => setTimeout(proximo, 120));
-  })();
 };
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
@@ -887,13 +879,30 @@ function mover(yaw, zoom, ms, depois) {
 }
 
 /* ---------- trechos de vídeo de cada canto ---------- */
-function trecho(arquivo, antecipar) {
+function trecho() {
   const v = document.createElement("video");
-  v.src = arquivo; v.muted = true; v.playsInline = true; v.preload = antecipar ? "auto" : "metadata";
+  v.muted = true; v.playsInline = true; v.preload = "auto";
   ["muted", "playsinline", "webkit-playsinline"].forEach((a) => v.setAttribute(a, ""));
   v.setAttribute("aria-hidden", "true");
   palco.insertBefore(v, pontos);
   return v;
+}
+/* Baixa o vídeo inteiro para a memória do aparelho e deixa o primeiro quadro pronto. Assim, quando a pessoa toca,
+   ele começa na hora, sem depender da internet. Devolve uma promessa: true = pronto para tocar. */
+function baixar(v, url) {
+  if (v._baixa) return v._baixa;
+  v._baixa = fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url)
+    .then((src) => new Promise((ok) => {
+      let feito = false; const fim = (deu) => { if (feito) return; feito = true; v._ok = deu; ok(deu); };
+      v.addEventListener("error", () => fim(false), { once: true });
+      v.addEventListener("canplay", () => fim(true), { once: true });
+      v.src = src; v.load();
+      /* toca e pausa uma vez, escondido: o iPhone só decodifica o primeiro quadro assim */
+      const p = v.play();
+      if (p) p.then(() => { if (!v._emUso) { v.pause(); v.currentTime = 0; } fim(true); }, () => { if (src !== url) fim(true); });
+      setTimeout(() => fim(v.readyState >= 2 || src !== url), 9000);
+    }));
+  return v._baixa;
 }
 function tocar(v, fim, espera = 0, aoMostrar) {
   let feito = false; const t0 = performance.now();
@@ -908,8 +917,9 @@ function tocar(v, fim, espera = 0, aoMostrar) {
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
-    c.ida = trecho(`video/ida-${c.id}.mp4`, true);
-    c.fica = trecho(`video/fica-${c.id}.mp4`, false); c.fica.loop = true;
+    const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
+    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4`;
+    c.fica = trecho(); c.fica._url = `video/fica-${c.id}${leve}.mp4`; c.fica.loop = true;
   }
   const b = document.createElement("button");
   b.type = "button"; b.className = "zona"; b.hidden = true;
@@ -920,6 +930,11 @@ CANTOS.forEach((c, i) => {
 });
 
 let atual = -1;
+/* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez para não disputar a conexão */
+(function preCarga() {
+  const fila = [...CANTOS.filter((c) => c.ida).map((c) => c.ida), ...CANTOS.filter((c) => c.fica).map((c) => c.fica)];
+  (function proximo() { const v = fila.shift(); if (v) baixar(v, v._url).then(() => setTimeout(proximo, 60)); })();
+})();
 function noSalao() {
   estado = "salao"; atual = -1;
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado");
@@ -937,27 +952,39 @@ function ir(i, px, py) {
   }
   sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
-  if (c.fica) c.fica.preload = "auto";
   const alvo = prender(c.yaw);
   if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
-  /* 2. mergulho: a câmera vira para o canto e já vai avançando, cada vez mais depressa, sem parar para esperar o vídeo */
-  const y0 = cam.yaw, t0 = performance.now(), eu = ++movN;
-  (function passo(t) {
-    if (eu !== movN) return;
-    const dt = t - t0, k = Math.min(1, dt / 240);
-    cam.yaw = y0 + (alvo - y0) * (1 - Math.pow(1 - k, 3));
-    cam.zoom = Math.min(1.9, 1 + 0.55 * Math.pow(dt / 1000, 1.7));
-    requestAnimationFrame(passo);
-  })(t0);
-  /* 3. o vídeo começa junto, já em movimento, e entra por cima em fusão; aí o salão para de gastar o aparelho */
-  tocar(c.ida, () => {
-    c.ida.classList.add("visivel"); chegar(c);
-    c.fica.currentTime = 0;
-    const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
-  }, 170, () => setTimeout(() => {
+  /* 2. a câmera vira para o canto, sem dar zoom: o vídeo começa exatamente dessa vista, então não há salto */
+  mover(alvo, 1, Math.min(260, 90 + Math.abs(alvo - cam.yaw) * 380));
+  /* 3. o vídeo já está na memória e entra em seguida, em fusão; depois o salão para de gastar o aparelho */
+  const comecar = () => {
     if (estado !== "indo" || CANTOS[atual] !== c) return;
-    movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
-  }, 260));
+    c.ida._emUso = true;
+    tocar(c.ida, () => {
+      c.ida.classList.add("visivel"); chegar(c);
+      baixar(c.fica, c.fica._url).then(() => {
+        if (estado !== "destino" || CANTOS[atual] !== c) return;
+        c.fica._emUso = true; c.fica.currentTime = 0;
+        const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
+      });
+    }, 110, () => setTimeout(() => {
+      if (estado !== "indo" || CANTOS[atual] !== c) return;
+      movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
+    }, 260));
+  };
+  if (c.ida._ok) { comecar(); return; }
+  /* se o vídeo ainda não chegou (internet lenta), mostra que está carregando em vez de mexer na imagem */
+  let aro = null;
+  const tAro = setTimeout(() => {
+    if (px === undefined) return;
+    const r = app.getBoundingClientRect(); aro = document.createElement("div");
+    aro.className = "espera"; aro.style.left = (px - r.left) + "px"; aro.style.top = (py - r.top) + "px"; app.appendChild(aro);
+  }, 300);
+  baixar(c.ida, c.ida._url).then((deu) => {
+    clearTimeout(tAro); if (aro) aro.remove();
+    if (estado !== "indo" || CANTOS[atual] !== c) return;
+    if (deu) comecar(); else mover(alvo, 1.7, 520, () => { c.semVideo = true; chegar(c); });   /* sem vídeo: só se aproxima */
+  });
 }
 function chegar(c) {
   $("destino-titulo").textContent = c.nome;
@@ -972,19 +999,19 @@ function chegar(c) {
     encodeURIComponent("Olá! Vi o site da Play Space e quero saber mais sobre: " + c.nome + ".");
   destino.hidden = false; $("folha").scrollTop = 0;
   if (vitrine) abrirVitrine();
-  estado = c.ida ? "destino" : "perto";
-  if (c.ida) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
+  estado = c.ida && !c.semVideo ? "destino" : "perto";
+  if (c.ida && !c.semVideo) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
 /* sair de um canto: sem replay ao contrário; o vídeo some e o salão reaparece, já em movimento */
 function voltar() {
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
   const c = CANTOS[atual];
   estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
-  if (c.ida) {
+  if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
     c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
-    setTimeout(() => { c.fica.pause(); c.ida.pause(); palco.classList.remove("saindo"); noSalao(); }, 420);
-  } else mover(cam.yaw, 1, 380, noSalao);
+    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 420);
+  } else { c.semVideo = false; mover(cam.yaw, 1, 380, noSalao); }
 }
 $("voltar").addEventListener("click", voltar);
 
