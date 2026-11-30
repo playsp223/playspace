@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; }
 .palco > canvas.pronto { opacity: 1; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
 .palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
-.palco > video { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
+.palco > video { opacity: 0; transition: opacity .24s ease; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition-duration: .4s; }
 
@@ -705,7 +705,7 @@ const qualFormato = (p) => p < 0.63 ? "padrao" : p < 1.15 ? "duo" : "computador"
 /* se o aparelho barrou o início automático (economia de bateria, por exemplo), o primeiro toque põe tudo para rodar */
 let aquecido = false;
 const acordar = () => {
-  JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino") w.filme.play().catch(() => {}); }); sujo = true;
+  JANELAS.forEach((w) => { if (w.filme && w.filme.paused && estado !== "destino" && !coberto) w.filme.play().catch(() => {}); }); sujo = true;
   if (aquecido || typeof CANTOS === "undefined") return;
   aquecido = true;
   /* toca e pausa cada vídeo de ida uma vez, escondido: assim ele já está baixado e começa na hora quando for escolhido */
@@ -734,7 +734,7 @@ document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener(
   formato = b.dataset.formato === daTela ? "auto" : b.dataset.formato;
   medir();
 }));
-let selF = 0, sel = [0, 0, 1, 1];
+let selF = 0, sel = [0, 0, 1, 1], coberto = false;   // coberto = um vídeo de canto tapa o salão: não desenhar nem tocar nada por baixo
 let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
 /* desenha só quando algo mudou: a câmera, a luz, ou um quadro novo de algum vídeo */
 function desenhar(t) {
@@ -829,7 +829,7 @@ document.addEventListener("keydown", (e) => {
 
 function quadroAQuadro(t) {
   if (estado === "salao" && !arrasto && Math.abs(cam.vel) > 0.0002) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.93; }
-  if (estado !== "destino") {
+  if (!coberto && estado !== "destino") {
     desenhar(t);
     if (visto !== posto.yaw || cam.zoom !== posto.zoom || PROP !== posto.prop) posicionar();   /* as legendas só se mexem quando a câmera se mexe */
   }
@@ -856,14 +856,15 @@ function trecho(arquivo, antecipar) {
   palco.insertBefore(v, pontos);
   return v;
 }
-function tocar(v, fim) {
-  let feito = false;
+function tocar(v, fim, espera = 0, aoMostrar) {
+  let feito = false; const t0 = performance.now();
   const acabar = () => { if (feito) return; feito = true; v.removeEventListener("ended", acabar); clearTimeout(guarda); fim(); };
   const guarda = setTimeout(acabar, 12000);
   v.addEventListener("ended", acabar);
   v.currentTime = 0;
   const p = v.play();
-  if (p) p.then(() => v.classList.add("visivel")).catch(acabar); else v.classList.add("visivel");
+  const mostrar = () => setTimeout(() => { if (!feito) { v.classList.add("visivel"); aoMostrar && aoMostrar(); } }, Math.max(0, espera - (performance.now() - t0)));
+  if (p) p.then(mostrar).catch(acabar); else mostrar();
 }
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
@@ -898,18 +899,26 @@ function ir(i, px, py) {
   sel = [c.yaw, (0.5 - c.v) * 2 * ALT, c.ru * ARCO, c.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado");
   if (c.fica) c.fica.preload = "auto";
-  /* 2. a câmera já sai virando para o canto, depressa */
-  const alvo = prender(c.yaw), giro = Math.abs(alvo - cam.yaw);
-  mover(alvo, 1, Math.min(300, 110 + giro * 380), () => {
-    if (!c.ida) { mover(alvo, 1.7, 520, () => chegar(c)); return; }
-    /* 3. se o vídeo ainda estiver carregando, a câmera segue se aproximando: nunca fica parada */
-    if (c.ida.readyState < 3) mover(alvo, 1.35, 2200);
-    tocar(c.ida, () => {
-      c.ida.classList.add("visivel"); chegar(c);
-      c.fica.currentTime = 0;
-      const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
-    });
-  });
+  const alvo = prender(c.yaw);
+  if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
+  /* 2. mergulho: a câmera vira para o canto e já vai avançando, cada vez mais depressa, sem parar para esperar o vídeo */
+  const y0 = cam.yaw, t0 = performance.now(), eu = ++movN;
+  (function passo(t) {
+    if (eu !== movN) return;
+    const dt = t - t0, k = Math.min(1, dt / 240);
+    cam.yaw = y0 + (alvo - y0) * (1 - Math.pow(1 - k, 3));
+    cam.zoom = Math.min(1.9, 1 + 0.55 * Math.pow(dt / 1000, 1.7));
+    requestAnimationFrame(passo);
+  })(t0);
+  /* 3. o vídeo começa junto, já em movimento, e entra por cima em fusão; aí o salão para de gastar o aparelho */
+  tocar(c.ida, () => {
+    c.ida.classList.add("visivel"); chegar(c);
+    c.fica.currentTime = 0;
+    const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && CANTOS[atual] === c) c.fica.classList.add("visivel"); }).catch(() => {});
+  }, 170, () => setTimeout(() => {
+    if (estado !== "indo" || CANTOS[atual] !== c) return;
+    movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
+  }, 260));
 }
 function chegar(c) {
   $("destino-titulo").textContent = c.nome;
@@ -931,7 +940,7 @@ function chegar(c) {
 function voltar() {
   if ((estado !== "destino" && estado !== "perto") || atual < 0) return;
   const c = CANTOS[atual];
-  estado = "voltando"; destino.hidden = true; sujo = true;
+  estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
   if (c.ida) {
     palco.classList.add("saindo");
     c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
