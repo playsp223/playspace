@@ -41,7 +41,6 @@ button { font: inherit; color: inherit; }
   transform: translate(-50%, -50%);
 }
 .palco { overflow: hidden; background: var(--carvao); touch-action: none; cursor: grab; }
-.palco.largo > video { object-fit: contain; }
 .palco.arrastando { cursor: grabbing; }
 .palco > img { transition: filter 1.4s ease, transform 1.4s ease; }
 .palco.carregando > img { filter: blur(26px) brightness(.7); transform: scale(1.08); }
@@ -53,9 +52,13 @@ button { font: inherit; color: inherit; }
 .palco > canvas.pronto { opacity: 1; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
 .palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
-.palco > video { opacity: 0; transition: opacity .14s linear; pointer-events: none; }
+.palco > video {
+  left: 50%; right: auto; width: calc(var(--ph, 100vh) * 0.5625); margin-left: calc(var(--ph, 100vh) * -0.28125); object-fit: fill;
+  transform-origin: 50% 50%; backface-visibility: hidden;
+  opacity: 0; transition: opacity .14s linear; pointer-events: none;
+}
 .palco > video.visivel { opacity: 1; }
-.palco.saindo > video { transition-duration: .4s; }
+.palco.saindo > video { transition: opacity .45s ease; }
 
 /* ---------- zonas: o próprio objeto é o botão; aqui fica só a legenda ---------- */
 .pontos { position: absolute; inset: 0; transition: opacity .3s ease; pointer-events: none; }
@@ -634,7 +637,8 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
 </svg>`);
 const CANTOS = [
   { id: "redes", nome: "Pacote de horas", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
-    mais: [{ u: 0.372, v: 0.5, ru: 0.05, rv: 0.16 }],   /* o segundo brinquedão de redes, mais ao fundo: leva ao mesmo lugar */
+    /* o brinquedão inteiro responde ao toque: o segundo, mais ao fundo, as redes da ponta esquerda e a piscina de bolinhas */
+    mais: [{ u: 0.372, v: 0.5, ru: 0.05, rv: 0.16 }, { u: 0.075, v: 0.36, ru: 0.07, rv: 0.25 }, { u: 0.12, v: 0.74, ru: 0.115, rv: 0.13 }],
     resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
@@ -699,7 +703,7 @@ const CANTOS = [
 
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
-CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv })));
+CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c })));
 
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
@@ -739,7 +743,8 @@ if (gl) {
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
       float ang = yaw + atan(x, 1.0), alt = y / sqrt(x * x + 1.0);
-      float u = clamp(ang / ${ARCO.toFixed(5)} + 0.5, 0.0, 1.0), v = clamp(0.5 - alt / ${(2 * ALT).toFixed(5)}, 0.0, 1.0);
+      float u = ang / ${ARCO.toFixed(5)} + 0.5; u = clamp(1.0 - abs(1.0 - abs(u)), 0.0, 1.0);
+      float v = clamp(0.5 - alt / ${(2 * ALT).toFixed(5)}, 0.0, 1.0);
       vec2 uv = vec2(u, v);
       vec3 c = uv.x < 0.5 ? texture2D(e, vec2(uv.x * 2.0, uv.y)).rgb : texture2D(d, vec2(uv.x * 2.0 - 1.0, uv.y)).rgb;
       /* janelas vivas: os trechos do salão em que há vídeo, colados sobre a foto com a borda esfumada */
@@ -850,12 +855,14 @@ const acordar = () => {
 };
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
+let FOCO = 600;
 function medir() {
   const cw = app.clientWidth, ch = app.clientHeight, daTela = cw / ch;
   PROP = !gl ? 9 / 16 : CAPTURA ? Number(parametros.get("prop")) || 9 / 16 : formato === "auto" ? Math.max(0.42, Math.min(2.4, daTela)) : FORMATOS[formato];
   const w = Math.min(cw, ch * PROP), h = w / PROP;
   app.style.setProperty("--pw", w.toFixed(1) + "px"); app.style.setProperty("--ph", h.toFixed(1) + "px");
   palco.classList.toggle("largo", PROP > 1);
+  FOCO = h / 2 / TANV; palco.style.perspective = FOCO.toFixed(1) + "px";
   /* nitidez limitada a 2x e a cerca de 2,4 milhões de pontos: acima disso o celular engasga e o olho não vê diferença */
   const dpr = CAPTURA ? 2 : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (w * h)));
   tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
@@ -864,7 +871,7 @@ function medir() {
   if (gl) gl.viewport(0, 0, tela.width, tela.height);
   const ativo = formato === "auto" ? qualFormato(daTela) : formato;
   document.querySelectorAll("#formatos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.formato === ativo)));
-  cam.yaw = prender(cam.yaw);
+  if (estado === "salao" || estado === "abrindo") cam.yaw = prender(cam.yaw);
 }
 document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener("click", () => {
   const daTela = qualFormato(app.clientWidth / app.clientHeight);
@@ -886,7 +893,7 @@ function desenhar(t) {
   JANELAS.forEach((w, n) => {
     if (!w.filme || w.semArquivo || !w.ligado) return;
     const naTela = Math.abs(w.yaw - visto) < campo + Math.atan(TANV * w.prop) && estado !== "destino";
-    if (naTela && w.filme.paused) w.filme.play().catch(() => {});
+    if (naTela && w.filme.paused && estado !== "indo") w.filme.play().catch(() => {});
     if (!naTela && !w.filme.paused) w.filme.pause();
     if (!(naTela && w.pronto && w.filme.readyState >= 2)) { w.naPlaca = false; return; }
     if (w.novo || !w.naPlaca) {
@@ -976,17 +983,26 @@ function quadroAQuadro(t) {
     desenhar(t);
     if (visto !== posto.yaw || cam.zoom !== posto.zoom || PROP !== posto.prop) posicionar();   /* as legendas só se mexem quando a câmera se mexe */
   }
+  encaixar();
   requestAnimationFrame(quadroAQuadro);
+}
+/* O vídeo de um canto é a vista reta daquele ponto do salão. Girando-o em torno da câmera (e ampliando pelo zoom), ele cai
+   exatamente em cima do mesmo trecho da cena, para qualquer lado que a câmera esteja olhando: por isso pode entrar no
+   instante do toque, enquanto a câmera ainda vira para ele. */
+function encaixar() {
+  const c = atual >= 0 && CANTOS[atual]; if (!c || !c.ida) return;
+  const tr = `scale(${cam.zoom.toFixed(4)}) translateZ(${FOCO.toFixed(1)}px) rotateY(${(cam.yaw - c.yaw).toFixed(5)}rad) translateZ(${(-FOCO).toFixed(1)}px)`;
+  if (tr !== c._tr) { c._tr = tr; c.ida.style.transform = tr; c.fica.style.transform = tr; }
 }
 /* leva a câmera de onde está até (yaw, zoom) em `ms` */
 let movN = 0;
-function mover(yaw, zoom, ms, depois) {
+function mover(yaw, zoom, ms, depois, livre) {
   const y0 = cam.yaw, z0 = cam.zoom, t0 = performance.now(), eu = ++movN;
   (function passo(t) {
     if (eu !== movN) return;
     const k = Math.max(0, Math.min(1, (t - t0) / ms)), s = 1 - Math.pow(1 - k, 3);   // o relógio do quadro pode vir um pouco antes de t0
     cam.zoom = z0 + (zoom - z0) * s; cam.yaw = y0 + (yaw - y0) * s;
-    if (k < 1) requestAnimationFrame(passo); else { cam.yaw = prender(cam.yaw); depois && depois(); }
+    if (k < 1) requestAnimationFrame(passo); else { if (!livre) cam.yaw = prender(cam.yaw); depois && depois(); }
   })(t0);
 }
 
@@ -1042,7 +1058,8 @@ ZONAS.forEach((z) => {
   const c = CANTOS[z.canto], b = document.createElement("button");
   b.type = "button"; b.className = "zona"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
-  b.innerHTML = `<span class="nome">${c.curto || c.nome}</span>`;
+  b.innerHTML = z.extra ? "" : `<span class="nome">${c.curto || c.nome}</span>`;
+  if (z.extra) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
   b.addEventListener("click", () => ir(z.canto, undefined, undefined, z));
   pontos.appendChild(b); botoes.push(b);
 });
@@ -1066,7 +1083,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 3.6, fantoches: 4.0, camarim: 5.2, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 3.1, fantoches: 4.0, camarim: 5.2, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
@@ -1081,20 +1098,20 @@ function ir(i, px, py, zona) {
   const z = zona || c;   /* o clarão acende na área que foi tocada */
   sel = [(z.u - 0.5) * ARCO, (0.5 - z.v) * 2 * ALT, z.ru * ARCO, z.rv * 2 * ALT]; selF = 1; sujo = true;
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
-  const alvo = prender(c.yaw);
-  if (!c.ida) { mover(alvo, 1.7, 620, () => chegar(c)); return; }
-  /* 2. a câmera vira para o canto num movimento só. O vídeo começa exatamente dessa vista; em tela mais larga que ele
-        (Duo), a câmera chega já no enquadramento do vídeo, para não haver salto de tamanho na troca */
+  if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
+  /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
+  const alvo = c.yaw;
   const encaixe = PROP > 9 / 16 && PROP <= 1 ? PROP / (9 / 16) : 1;
-  const giro = Math.min(380, 130 + Math.abs(alvo - cam.yaw) * 380 + (encaixe - 1) * 260);
+  const giro = Math.min(560, 260 + Math.abs(alvo - cam.yaw) * 320 + (encaixe - 1) * 300);
   const eu = ++visita; let chegou = false;
   const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
-  /* 3. o vídeo já está na memória: entra parado, no fim do giro, e arranca dali. O painel sobe um pouco antes de o vídeo
-        terminar, enquanto a cena ainda se mexe, e o vídeo de permanência assume sem pausa */
+  /* 3. o vídeo já está na memória e entra no instante do toque, colado no seu lugar da cena (ver encaixar): a pessoa já
+        começa a entrar enquanto a câmera vira. O painel sobe com a cena ainda em movimento e o vídeo de permanência
+        assume sem pausa */
   const comecar = () => {
     if (estado !== "indo" || eu !== visita) return;
-    mover(alvo, encaixe, giro);
-    c.ida._emUso = true;
+    mover(alvo, encaixe, giro, null, true);
+    c.ida._emUso = true; c._tr = ""; encaixar();
     tocar(c.ida, () => {
       if (eu !== visita) return;
       chegarJa();
@@ -1104,11 +1121,11 @@ function ir(i, px, py, zona) {
         c.fica._emUso = true; if (c.fica.currentTime > 0.04) c.fica.currentTime = 0;
         const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && eu === visita) c.fica.classList.add("visivel"); }).catch(() => {});
       });
-    }, giro * 0.86, () => {
-      setTimeout(() => {
-        if (estado !== "indo" || eu !== visita) return;
-        movN++; coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
-      }, 200);
+    }, 0, () => {
+      setTimeout(() => {   /* a câmera chegou e o vídeo cobre o salão: o salão para de gastar o aparelho */
+        if ((estado !== "indo" && estado !== "destino") || eu !== visita) return;
+        coberto = true; JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });
+      }, giro + 80);
       (function olhar() {
         if (chegou || eu !== visita || estado !== "indo") return;
         if (c.ida.duration && c.ida.currentTime >= Math.min(CHEGA[c.id] || 99, c.ida.duration - ANTES_DO_FIM)) return chegarJa();
@@ -1117,7 +1134,7 @@ function ir(i, px, py, zona) {
     });
   };
   if (c.ida._ok) { comecar(); return; }
-  mover(alvo, 1, giro);
+  mover(alvo, 1, giro, null, true);
   /* se o vídeo ainda não chegou (internet lenta), mostra que está carregando em vez de mexer na imagem */
   let aro = null;
   const tAro = setTimeout(() => {
@@ -1128,7 +1145,7 @@ function ir(i, px, py, zona) {
   baixar(c.ida, c.ida._url).then((deu) => {
     clearTimeout(tAro); if (aro) aro.remove();
     if (estado !== "indo" || CANTOS[atual] !== c) return;
-    if (deu) comecar(); else mover(alvo, 1.7, 520, () => { c.semVideo = true; chegar(c); });   /* sem vídeo: só se aproxima */
+    if (deu) comecar(); else mover(prender(alvo), 1.7, 520, () => { c.semVideo = true; chegar(c); });   /* sem vídeo: só se aproxima */
   });
 }
 function chegar(c) {
@@ -1148,7 +1165,7 @@ function chegar(c) {
   destino.hidden = false; $("folha").scrollTop = 0;
   if (vitrine) abrirVitrine();
   estado = c.ida && !c.semVideo ? "destino" : "perto";
-  if (c.ida && !c.semVideo) { JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); }); movN++; cam.zoom = 1; }   /* o salão fica coberto: não precisa gastar bateria com ele */
+  if (c.ida && !c.semVideo && coberto) JANELAS.forEach((w) => { if (w.filme) w.filme.pause(); });   /* o salão fica coberto: não precisa gastar bateria com ele */
 }
 /* sair de um canto: sem replay ao contrário; o vídeo some e o salão reaparece, já em movimento */
 function voltar() {
@@ -1158,7 +1175,9 @@ function voltar() {
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
     c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
-    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida.currentTime = 0; c.fica.currentTime = 0; c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 420);
+    const lim = ARCO / 2 - Math.atan(TANV * PROP) - 0.01;   /* limite da câmera já com o zoom de volta em 1 */
+    mover(Math.max(-lim, Math.min(lim, cam.yaw)), 1, 520, null, true);
+    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida.currentTime = 0; c.fica.currentTime = 0; c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
   } else { c.semVideo = false; mover(cam.yaw, 1, 380, noSalao); }
 }
 $("voltar").addEventListener("click", voltar);
