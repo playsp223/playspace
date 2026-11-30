@@ -152,7 +152,12 @@ button { font: inherit; color: inherit; }
 .folha h2 { margin: 0; font: 700 26px/1.1 var(--titulo); letter-spacing: .08em; text-transform: uppercase; color: var(--mostarda); text-wrap: balance; }
 .folha .resumo { margin: 0; font-size: 16px; line-height: 1.45; }
 .brincadeiras { margin: 0; padding: 0; list-style: none; display: grid; }
-.brincadeiras li { padding: 10px 0; border-top: 1px solid var(--linha); min-width: 0; }
+.brincadeiras li { padding: 10px 0; border-top: 1px solid var(--linha); min-width: 0; animation: sobe .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.brincadeiras .grupo { padding: 22px 0 8px; border-top: 0; color: var(--mostarda); font: 700 12px/1 var(--titulo); letter-spacing: .3em; text-transform: uppercase; }
+.brincadeiras .grupo:first-child { padding-top: 6px; }
+.brincadeiras .grupo + li { border-top: 1px solid var(--mostarda); }
+/* lista comprida: ocupa só a parte de baixo e rola por dentro, para o canto continuar aparecendo em cima */
+.folha.lista { max-height: 66%; }
 .brincadeiras strong { font: 700 15px/1.3 var(--texto); }
 .brincadeiras span { color: var(--creme-fraco); font-size: 14px; }
 .botao {
@@ -478,7 +483,7 @@ button { font: inherit; color: inherit; }
 .cobrindo .sacola-botao { display: none; }
 .captura .cortina, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro { animation: none; }
+  .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
 }
 </style>
 </head>
@@ -681,11 +686,28 @@ const CANTOS = [
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
   { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.4505, v: 0.52, ru: 0.022, rv: 0.085, video: true,
-    resumo: "Hoje em cartaz: o Lobo Mau e os Três Porquinhos.",
+    titulo: "O que tem na casa",
+    resumo: "Além do teatrinho, que hoje apresenta o Lobo Mau e os Três Porquinhos, a casa tem tudo isto:",
+    /* LISTA DE EXEMPLO, para trocar. Uma linha só com o nome ["Gincanas"] vira título de grupo. */
     brincadeiras: [
-      ["Contar a história", "cada um escolhe um fantoche e uma voz."],
-      ["Soprar a casinha", "a parte preferida de quem faz o lobo."],
-      ["Ser plateia", "sentar na frente e torcer pelos porquinhos."],
+      ["Gincanas"],
+      ["Caça ao tesouro", "pistas escondidas pelo salão até achar o baú."],
+      ["Dança das cadeiras", "a música para e todo mundo corre para sentar."],
+      ["Estátua", "quem ficar parado por mais tempo ganha."],
+      ["Corrida do saco", "pulando até a linha de chegada."],
+      ["Cabo de guerra", "duas equipes, uma corda e muita torcida."],
+      ["Circuito de obstáculos", "túnel, rede e escorregador contra o relógio."],
+      ["Oficinas"],
+      ["Pintura de rosto", "borboleta, tigre ou super-herói."],
+      ["Oficina de slime", "cada um faz o seu e leva para casa."],
+      ["Mini chef", "decorar cupcake e enrolar brigadeiro."],
+      ["Massinha e pintura", "mesa de artes com tudo à mão."],
+      ["Shows e histórias"],
+      ["Teatro de fantoches", "o Lobo Mau e os Três Porquinhos."],
+      ["Hora da história", "roda de leitura com fantoches."],
+      ["Bolhas gigantes", "bolhas de sabão maiores que as crianças."],
+      ["Baile das princesas", "desfile de fantasia com música."],
+      ["Karaokê", "microfone, palco e plateia."],
     ] },
   { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: true,
     resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
@@ -1095,9 +1117,12 @@ function ir(i, px, py) {
   });
 }
 function chegar(c) {
-  $("destino-titulo").textContent = c.nome;
+  $("destino-titulo").textContent = c.titulo || c.nome;
   $("destino-resumo").textContent = c.resumo;
-  $("destino-lista").innerHTML = c.brincadeiras.map(([t, d]) => `<li><strong>${t}</strong> <span>${d}</span></li>`).join("");
+  $("destino-lista").innerHTML = c.brincadeiras.map(([t, d], n) => d === undefined
+    ? `<li class="grupo" style="animation-delay:${200 + n * 35}ms">${t}</li>`
+    : `<li style="animation-delay:${200 + n * 35}ms"><strong>${t}</strong> <span>${d}</span></li>`).join("");
+  $("folha").classList.toggle("lista", c.brincadeiras.length > 6);
   $("destino-lista").hidden = !c.brincadeiras.length;
   const vitrine = c.cabideiro || c.prateleira || c.bilhetes;
   montarCabideiro(vitrine, c.prateleira ? "prateleira" : c.bilhetes ? "bilhetes" : "cabide");
