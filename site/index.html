@@ -63,10 +63,9 @@ button { font: inherit; color: inherit; }
 /* ---------- zonas: o próprio objeto é o botão; aqui fica só a legenda ---------- */
 .pontos { position: absolute; inset: 0; transition: opacity .3s ease; pointer-events: none; }
 .pontos.apagados { opacity: 0; }
-.zona {
-  position: absolute; transform: translate(-50%, -50%); pointer-events: none;
-  display: grid; align-items: end; justify-items: center;
-  padding: 0; border: 0; border-radius: 42%; background: none;
+.zona {   /* um ponto de apoio sem tamanho, levado por transformação; a etiqueta se arruma em volta dele */
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform;
+  display: grid; place-items: center; padding: 0; border: 0; background: none; overflow: visible;
 }
 /* a etiqueta de cada canto: só o nome, discreto, com uma estrela que pisca */
 .zona .nome {
@@ -75,20 +74,20 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 1px 5px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .85);
 }
 .zona .nome::before { content: "\2726"; color: var(--mostarda); font-size: 12px; line-height: 1; margin-top: -2px; animation: pisca-estrela 1.1s ease-in-out infinite alternate; }
-.zona.cima { align-items: start; } .zona.cima .nome { transform: translateY(-130%); }
-.zona.meio { align-items: center; }
+.zona.cima .nome { transform: translateY(-130%); }
 .zona.baixo .nome { transform: translateY(120%); }
 /* a chamada: "Clique aqui", em ouro, com a mãozinha batendo e um anel que se abre */
 .zona .nome.chamada {
   gap: 8px; padding: 10px 17px 8px 13px; border-radius: 999px; color: #2c1c04; font-size: 13px; letter-spacing: .14em; text-shadow: 0 1px 0 rgb(255 255 255 / .5);
   background: linear-gradient(115deg, #fff6cf 0%, #f3cf6b 22%, #e0a52c 50%, #fbe7a1 74%, #e6aa2f 100%);
-  box-shadow: 0 0 0 0 rgb(255 215 110 / .9), 0 8px 20px rgb(0 0 0 / .6), 0 0 22px rgb(255 200 80 / .65);
-  animation: chama 1.6s ease-out infinite, pula 1.6s cubic-bezier(.3, 0, .3, 1) infinite;
+  box-shadow: 0 8px 20px rgb(0 0 0 / .6), 0 0 22px rgb(255 200 80 / .65);
+  animation: pula 1.6s cubic-bezier(.3, 0, .3, 1) infinite;
 }
 .zona.baixo .nome.chamada { transform: translateY(70%); }
 .zona .nome.chamada::before { content: none; }
 .zona .nome.chamada svg { width: 20px; height: 20px; flex: none; margin-top: -2px; transform-origin: 50% 90%; animation: bate 1.6s ease-in-out infinite; }
-@keyframes chama { 0% { box-shadow: 0 0 0 0 rgb(255 215 110 / .9), 0 8px 20px rgb(0 0 0 / .6), 0 0 22px rgb(255 200 80 / .65); } 70%, 100% { box-shadow: 0 0 0 18px rgb(255 215 110 / 0), 0 8px 20px rgb(0 0 0 / .6), 0 0 22px rgb(255 200 80 / .65); } }
+.zona .nome.chamada::after { content: ""; position: absolute; inset: -2px; border-radius: 999px; border: 3px solid rgb(255 215 110 / .9); animation: chama 1.6s ease-out infinite; pointer-events: none; }
+@keyframes chama { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(1.28, 1.7); opacity: 0; } }
 @keyframes pula { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
 @keyframes bate { 0%, 100% { transform: rotate(0) scale(1); } 40% { transform: rotate(-14deg) scale(1.12); } 55% { transform: rotate(0) scale(.92); } }
 @keyframes pisca-estrela { from { transform: scale(.75) rotate(-12deg); opacity: .7; } to { transform: scale(1.25) rotate(12deg); opacity: 1; } }
@@ -98,7 +97,7 @@ button { font: inherit; color: inherit; }
   text-shadow: 0 0 6px #ffd76a, 0 0 14px rgb(255 190 70 / .9); animation: fagulha 2.6s ease-in-out infinite; opacity: 0;
 }
 @keyframes fagulha { 0%, 100% { transform: scale(.2) rotate(0deg); opacity: 0; } 45% { transform: scale(1) rotate(45deg); opacity: 1; } 70% { transform: scale(.5) rotate(70deg); opacity: .35; } }
-.zona:focus-visible { outline: 2px solid var(--creme); outline-offset: -6px; }
+.zona:focus-visible .nome { outline: 2px solid var(--creme); outline-offset: 4px; }
 
 /* ---------- sinal de toque: uma onda dourada onde o dedo encostou ---------- */
 .toque {
@@ -283,15 +282,12 @@ button { font: inherit; color: inherit; }
 .bilhete {
   position: absolute; z-index: 5; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
   padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; color: #3a2606;
-  filter: drop-shadow(0 6px 14px rgb(0 0 0 / .5)); animation: aura 2.8s ease-in-out infinite;
 }
-@keyframes aura { 0%, 100% { filter: drop-shadow(0 6px 14px rgb(0 0 0 / .5)) drop-shadow(0 0 4px rgb(255 205 90 / .35)); } 50% { filter: drop-shadow(0 6px 14px rgb(0 0 0 / .5)) drop-shadow(0 0 16px rgb(255 205 90 / .95)); } }
+.bilhete::before { content: ""; position: absolute; inset: 6px 12px 2px; border-radius: 8px; box-shadow: 0 8px 16px rgb(0 0 0 / .55), 0 0 18px 2px rgb(255 205 90 / .6); pointer-events: none; }
 /* o papel: folha de ouro que cintila, recortes dos lados, canhoto picotado e uma moldura fina gravada */
 .bilhete .papel, .cupom {
-  background: linear-gradient(115deg, #fff6cf 0%, #f3cf6b 14%, #d9a02a 30%, #fbe7a1 44%, #c98a17 58%, #f0c24f 72%, #fff1bf 86%, #e0a833 100%) 0 0 / 240% 100%;
-  animation: folha-de-ouro 7s ease-in-out infinite alternate;
+  background: linear-gradient(115deg, #fff6cf 0%, #f3cf6b 14%, #d9a02a 30%, #fbe7a1 44%, #c98a17 58%, #f0c24f 72%, #fff1bf 86%, #e0a833 100%) 35% 0 / 240% 100%;
 }
-@keyframes folha-de-ouro { to { background-position: 100% 0; } }
 .bilhete .papel {
   position: relative; display: grid; grid-template-columns: auto 1fr; align-items: stretch; min-height: 52px; overflow: hidden;
   -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
@@ -310,7 +306,7 @@ button { font: inherit; color: inherit; }
   animation: brilho 3.6s ease-in-out infinite;
 }
 @keyframes brilho { 0%, 45% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-.bilhete:hover .papel { filter: brightness(1.08); }
+.bilhete:hover .papel { opacity: .92; }
 .bilhete .f1 { left: -9px; top: -7px; font-size: 15px; } .bilhete .f2 { right: -7px; top: 55%; font-size: 12px; animation-delay: .9s; }
 .bilhete .f3 { left: 30%; bottom: -11px; font-size: 11px; animation-delay: 1.6s; } .bilhete .f4 { right: 22%; top: -10px; font-size: 13px; animation-delay: 2.1s; }
 .zap-flut {
@@ -866,7 +862,7 @@ const BRINQUEDOS = { id: "brinquedos", nome: "Brinquedos", resumo: "Os clássico
 
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
-CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c })));
+CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, rotulo: c.rotulo || "baixo" })));
 
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
@@ -927,14 +923,12 @@ if (gl) {
       }`).join("\n      ")}
       /* luz: o salão fica um pouco na penumbra e cada canto clicável ganha um foco quente */
       vec2 onde = vec2(ang, alt);
-      float foco = 0.0;
-      ${ZONAS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
-      /* com a máscara carregada, o foco e o contorno seguem o formato do próprio objeto, não uma elipse */
-      float m0 = texture2D(masc, uv).r;
-      float gx = texture2D(masc, uv + vec2(0.0013, 0.0)).r - texture2D(masc, uv - vec2(0.0013, 0.0)).r;
-      float gy = texture2D(masc, uv + vec2(0.0, 0.0031)).r - texture2D(masc, uv - vec2(0.0, 0.0031)).r;
-      float contorno = clamp(length(vec2(gx, gy)) * 1.5, 0.0, 1.0) * temMasc;
-      foco = mix(foco, smoothstep(0.12, 0.75, m0), temMasc);
+      float foco = 0.0, m0 = 0.0, contorno = 0.0;
+      if (temMasc > 0.5) {   /* o foco e o contorno seguem o formato do próprio objeto */
+        vec3 mm = texture2D(masc, uv).rgb; m0 = mm.r; contorno = mm.g; foco = smoothstep(0.12, 0.75, m0);
+      } else {               /* enquanto a máscara não chega: foco em elipse */
+        ${ZONAS.map((k) => `foco = max(foco, smoothstep(1.55, 0.55, length((onde - vec2(${((k.u - 0.5) * ARCO).toFixed(4)}, ${((0.5 - k.v) * 2 * ALT).toFixed(4)})) / vec2(${(k.ru * ARCO).toFixed(4)}, ${(k.rv * 2 * ALT).toFixed(4)}))));`).join("\n      ")}
+      }
       float respira = 0.5 + 0.5 * sin(t * 1.8 + ang * 4.0);
       float cinza = dot(c, vec3(0.299, 0.587, 0.114));
       vec3 apagado = mix(vec3(cinza), c, 0.90) * 0.84;                                   /* o que não é clicável: mais cinza e mais escuro */
@@ -946,22 +940,13 @@ if (gl) {
       /* de tempos em tempos, um reflexo atravessa cada objeto clicável, como ouro pegando a luz */
       float faixa = fract((ang * 0.8 - alt * 0.45) * 0.55 - t * 0.2);
       c += vec3(1.0, 0.88, 0.60) * smoothstep(0.0, 0.03, faixa) * smoothstep(0.085, 0.035, faixa) * smoothstep(0.45, 0.9, m0) * 0.5 * temMasc * penumbra;
-      /* sem vídeo rodando: pontos de luz que piscam e bolhas de sabão que sobem, desenhados pelo próprio site (nada é esticado) */
+      /* sem vídeo rodando: pontos de luz que piscam, desenhados pelo próprio site (nada é esticado) */
       if (semFilme > 0.01) {
         vec2 g = vec2(ang, alt) * 26.0, cel = floor(g), f = fract(g);
         float r = h(cel);
         vec2 centro = vec2(h(cel + 1.7), h(cel + 9.2)) * 0.6 + 0.2;
         float pisca = pow(max(0.0, sin(t * (0.6 + r * 1.8) + r * 40.0)), 6.0);
         c += vec3(1.0, 0.8, 0.45) * smoothstep(0.085, 0.0, length(f - centro)) * pisca * step(0.55, r) * 0.9 * semFilme;
-        for (int i = 0; i < 6; i++) {
-          float k = float(i), sobe = fract(t * (0.04 + 0.014 * h(vec2(k, 3.0))) + h(vec2(k, 7.0)));
-          vec2 bc = vec2((h(vec2(k, 1.0)) - 0.5) * 2.8 + 0.06 * sin(t * 0.6 + k), -0.62 + sobe * 1.3);
-          float raio = 0.022 + 0.024 * h(vec2(k, 5.0)), dist = length(vec2(ang, alt) - bc) / raio;
-          float some = smoothstep(0.0, 0.08, sobe) * smoothstep(1.0, 0.85, sobe);
-          float aro = smoothstep(1.0, 0.86, dist) * smoothstep(0.62, 0.98, dist);
-          float reflexo = smoothstep(0.30, 0.0, length(vec2(ang, alt) - bc - vec2(-0.35, 0.35) * raio) / raio);
-          c += (vec3(0.75, 0.9, 1.0) * aro * 0.5 + vec3(1.0) * reflexo * 0.6) * some * semFilme;
-        }
       }
       /* clarão no canto que acabou de ser tocado */
       float escolhido = smoothstep(1.5, 0.35, length((vec2(ang, alt) - sel.xy) / sel.zw)) * selF;
@@ -983,6 +968,7 @@ const AVIOES = [   /* de onde sai (ângulo, distância, altura), onde pousa (ân
   { de: [1.45, 4.6, 0.90], ate: [0.90, 1.75], cor: [0.52, 0.80, 0.97], T: 13.6, fase: 0.86, vai: -0.9 },
   { de: [-0.20, 6.0, 1.00], ate: [0.25, 1.78], cor: [0.98, 0.62, 0.30], T: 15.0, fase: 0.45, vai: 0.6 },
 ];
+const COM_AVIOES = false;   // desligados a pedido: além de sair de cena, a tela deixa de ser redesenhada sem parar
 const CHAO = -1, TAM_AVIAO = 0.27;
 let progA = null, uniA = {}, bufA = null, atrA = {}, bufS = null, atrS = -1;
 function ondeAviao(v, k) {   /* posição no planeio, k de 0 a 1: desce em curva suave e chega rente ao chão */
@@ -1068,7 +1054,7 @@ if (gl) {
 }
 const dadosA = new Float32Array(AVIOES.length * 18 * 10);
 function desenharAvioes(t) {
-  if (!progA || CAPTURA || semMovimento) return;
+  if (!COM_AVIOES || !progA || CAPTURA || semMovimento) return;
   const n = montarAvioes(t / 1000, dadosA); if (!n) return;
   gl.useProgram(progA);
   gl.uniform1f(uniA.yaw, visto); gl.uniform1f(uniA.tanv, TANV / cam.zoom); gl.uniform1f(uniA.prop, PROP); gl.uniform1f(uniA.luz, 1 - 0.06 * penumbra);
@@ -1091,11 +1077,11 @@ if (gl) {
   ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   /* a máscara das silhuetas clicáveis: entra quando a imagem chega; até lá vale o foco em elipse */
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, 1, 1, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, new Uint8Array([0]));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -1152,7 +1138,7 @@ const acordar = () => {
 };
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
-let FOCO = 600;
+let FOCO = 600, palcoW = 1, palcoH = 1;
 function medir() {
   const cw = app.clientWidth, ch = app.clientHeight, daTela = cw / ch;
   PROP = !gl ? 9 / 16 : CAPTURA ? Number(parametros.get("prop")) || 9 / 16 : formato === "auto" ? Math.max(0.42, Math.min(2.4, daTela)) : FORMATOS[formato];
@@ -1161,7 +1147,8 @@ function medir() {
   palco.classList.toggle("largo", PROP > 1);
   FOCO = h / 2 / TANV; palco.style.perspective = FOCO.toFixed(1) + "px";
   /* nitidez limitada a 2x e a cerca de 2,4 milhões de pontos: acima disso o celular engasga e o olho não vê diferença */
-  const dpr = CAPTURA ? 2 : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (w * h)));
+  const dpr = CAPTURA ? 2 : Math.min(window.devicePixelRatio || 1, celular ? 1.5 : 2, Math.sqrt((celular ? 1.5e6 : 2.0e6) / (w * h)));
+  palcoW = w; palcoH = h;
   tela.width = Math.round(w * dpr); tela.height = Math.round(h * dpr);
   $("desfoque").hidden = w >= cw - 1 && h >= ch - 1;
   sujo = true;
@@ -1203,7 +1190,7 @@ function desenhar(t) {
   const alvoSem = !rodando && !CAPTURA ? 1 : 0;
   if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
-  if (progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;   /* os aviõezinhos de papel estão sempre voando */
+  if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
   gl.uniform1f(uni.yaw, visto);
@@ -1222,13 +1209,13 @@ const botoes = [];
 function posicionar() {
   const tv = TANV / cam.zoom;
   ZONAS.forEach((c, i) => {
-    const d = (c.u - 0.5) * ARCO - visto, b = botoes[i];
-    if (Math.abs(d) > 1.2) { b.hidden = true; return; }
-    const dx = Math.tan(d), x = dx / (tv * PROP), y = (0.5 - c.v) * 2 * ALT * Math.sqrt(dx * dx + 1) / tv;
-    b.hidden = Math.abs(x) > 1.15;
-    b.style.left = ((x + 1) * 50).toFixed(2) + "%"; b.style.top = ((1 - y) * 50).toFixed(2) + "%";
-    b.style.width = (c.ru * ARCO * (dx * dx + 1) / (tv * PROP) * 100).toFixed(2) + "%";
-    b.style.height = (c.rv * 2 * ALT / tv * 100).toFixed(2) + "%";
+    const b = botoes[i]; if (c.extra) return;          /* as áreas extras não têm etiqueta */
+    const d = (c.u - 0.5) * ARCO - visto;
+    if (Math.abs(d) > 1.2) { if (!b.hidden) b.hidden = true; return; }
+    const v = c.v + (c.rotulo === "cima" ? -c.rv : c.rotulo === "meio" ? 0 : c.rv);   /* a etiqueta fica em cima, no meio ou embaixo do objeto */
+    const dx = Math.tan(d), x = dx / (tv * PROP), y = (0.5 - v) * 2 * ALT * Math.sqrt(dx * dx + 1) / tv;
+    const some = Math.abs(x) > 1.15; if (b.hidden !== some) b.hidden = some;
+    if (!some) b.style.transform = `translate3d(${((x + 1) * 0.5 * palcoW).toFixed(1)}px, ${((1 - y) * 0.5 * palcoH).toFixed(1)}px, 0)`;
   });
   posto = { yaw: visto, zoom: cam.zoom, prop: PROP };
 }
