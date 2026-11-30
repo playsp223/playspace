@@ -1434,6 +1434,24 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pg-alt-tot { grid-column: 1 / -1; margin: 0; font-size: 13.5px; color: var(--tinta-2); } .pg-alt-tot b { color: var(--tinta); font-family: var(--display); font-size: 15px; }
 #pg-alt-p, #sa-alt-p, #pg-alt-v, #sa-alt-v { text-align: right; font-family: var(--display); font-weight: 800; font-size: 16px; }
 .pg-alt-n { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--tinta-2); }
+/* 3.51: os Ajustes em grupos, com o minimizar */
+.aj { display: flex; flex-direction: column; gap: 20px; }
+.aj-barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .aj-barra > span { margin-right: auto; color: var(--tinta-2); font-size: 13px; font-weight: 700; } .aj-barra .bt { min-height: 36px; padding: 0 14px; font-size: 13px; }
+.aj-g { display: flex; flex-direction: column; gap: 10px; } .aj-gt { margin: 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--tinta-2); }
+.aj-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 720px) { .aj-cols { grid-template-columns: 1fr; } }
+.aj-c { position: relative; } .aj-c > .aj-topo { cursor: pointer; flex-wrap: wrap; row-gap: 6px; padding-right: 42px; }
+.aj-c > .aj-topo h2 { flex: 1 1 auto; min-width: 0; }   /* o título inteiro; os botões dele descem quando não cabem ao lado */
+.aj-c.fechado > .aj-topo > *:not(h2):not(.aj-min) { display: none !important; }   /* minimizado: só o título, a setinha e o resumo */
+.aj-min { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--creme-2); border: 1px solid var(--borda); color: var(--tinta-2); transition: transform .25s; }
+.aj-c:not(.fechado) .aj-min { transform: rotate(180deg); }
+.aj-res { margin: -4px 0 0; color: var(--tinta-2); font-size: 13px; line-height: 1.35; }
+.aj-c:not(.fechado) > .aj-res { display: none; }
+.aj-c.fechado > *:not(.aj-topo):not(.aj-res) { display: none !important; }
+.aj-c.fechado { gap: 8px; } .aj-c.fechado:hover { border-color: var(--coral); }
+.tp-x { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 3px 9px; border-radius: 999px; border: 1px solid #F3C4B8; background: #FDF0EC; color: #B8402A; font: inherit; font-size: 11.5px; font-weight: 800; white-space: nowrap; vertical-align: middle; }   /* 3.51 */
+.tp-hist { margin-left: 0; } .tp-pago { color: #B8402A; }
+.tp-esp { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: 11.5px; font-weight: 700; color: #8A6A1F; white-space: nowrap; } .tp-esp .link { font-size: 11.5px; }
 .pg-tira { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--borda); } .pg-tira > span { flex: 1 1 150px; font-size: 13px; color: var(--tinta-2); }   /* 2.24: tirar o pacote lançado errado */
 .pg-alt-l { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--tinta-2); } .pg-alt-c.com-h { grid-template-columns: 1fr 1fr; } .pg-alt-c.com-h .pg-alt-l-m { grid-column: 1 / -1; }   /* 1.36: com as horas do pacote */
 #pg-alt-h, #sa-alt-h { text-align: right; font-family: var(--display); font-weight: 800; font-size: 16px; }
@@ -2617,7 +2635,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.50';
+const VERSAO = '3.51';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -5560,6 +5578,22 @@ function htmlAltSaida() {
 const htmlTiraSaida = dec => { const t = ALTS && ALTS.tira ? pedidoPorId(ALTS.tira.ped) : null, pode = podeEstornar();
   if (t && t.status === 'pendente') return `<p class="pg-desc-e pg-tira" id="sa-tira">${ic(IC.sino, 16)}<span><b>Pedido para tirar o pacote</b> enviado às ${hora(t.em)}. Quando ${quemEstorna()} liberar, o pacote sai da conta.</span><button type="button" class="link tap" data-act="salt-tira-largar">Cancelar o pedido</button></p>`;
   return `<div class="pg-tira" id="sa-tira"><span>Lançou o pacote errado?</span><button type="button" class="bt claro tap" data-act="salt-tirar">${ic(IC.x, 14, 2.6)} ${pode ? 'Tirar o pacote' : 'Pedir para tirar o pacote'}</button>${!pode && !dec ? '<button type="button" class="bt claro tap" data-act="salt-tirar" data-senha="1">Tirar com a senha</button>' : ''}</div>`; };
+/* 3.51 (o dono: "eu quero um botão no pacote, depois que o pacote tem que estar selecionado na venda, que pode mandar uma tirar e manda
+   uma solicitação para o gestor tirar para ele aprovar"): o "Tirar pacote" (o da 2.24, que ficava dentro do "Alterar pacote") agora fica
+   à vista, na própria linha do pacote lançado nesta visita, na conta da saída (sozinha ou em conjunto). Um toque pergunta no aviso de baixo
+   ("Tirar o PACOTE ... da conta?"); confirmado, vai o pedido para o gestor aprovar (o cancelamento da venda do pacote, com o motivo
+   "PACOTE LANÇADO ERRADO" e quem atende), e a linha mostra "esperando o gestor", com "cancelar o pedido". Quem estorna (o gestor) tira na
+   hora. Aprovado, o pacote sai da conta e a saída se refaz sozinha; negado, a linha volta a ter o botão */
+const tiraPacBt = i => { if (!ALTS || !i || !i.id || i.alt !== 'pac') return ''; const t = ALTS.tira ? pedidoPorId(ALTS.tira.ped) : null;
+  if (t && t.status === 'pendente') return t.venda === i.id ? `<span class="tp-esp">${ic(IC.sino, 12)} esperando ${esc(quemEstorna())} <button type="button" class="link tap" data-act="salt-tira-largar">cancelar o pedido</button></span>` : '';
+  return `<button type="button" class="tp-x tap" data-act="tira-pac" data-id="${i.id}" title="${podeEstornar() ? 'Tirar este pacote da conta (cancela a venda dele)' : 'Pedir para ' + esc(quemEstorna()) + ' tirar este pacote da conta'}">${ic(IC.x, 12, 2.8)} Tirar pacote</button>`; };
+const tiraPagoLink = c => c && c.id && saldoAgora(c) > 0 ? `<button type="button" class="link tap pg-add tp-pago" data-act="historico" data-id="${c.id}">${ic(IC.x, 13, 2.6)} Tirar um pacote já pago <small>· no histórico do cliente (o gestor aprova)</small></button>` : '';   /* 3.51 */
+const saidaRefaz = () => { try { atualizarSaida(); } catch (e) { } try { atualizarGrupo(); } catch (e) { } };
+function tiraPacPergunta(id) {
+  if (!ALTS) return; const i = altSaidaItens().find(x => x.id === +id); if (!i) { toast('Este pacote não está mais na conta'); return; } const pode = podeEstornar();
+  toast(`Tirar ${i.n}${altSaidaCs().length > 1 ? ' de ' + i.c.nome : ''} da conta? ${pode ? 'A venda do pacote é cancelada.' : 'Vai o pedido para ' + quemEstorna() + ' aprovar.'}`, async () => {
+    if (!ALTS) return; ALTS.k = i.id; await altSaidaTirar({ dataset: {}, disabled: false }); saidaRefaz(); }, pode ? 'Tirar o pacote' : 'Pedir para tirar');
+}
 async function altSaidaTirar(el) {
   if (!ALTS) return; const I = altSaidaItens(), i = I.find(x => x.id === ALTS.k) || (I.length === 1 ? I[0] : null); if (!i) { toast('Escolha o pacote que sai'); altSaidaFoco('item'); return; }
   const comSenha = !!el.dataset.senha, senha = comSenha ? senhaDe('sa-alt-s') : ''; if (comSenha && !senha) { toast('Digite a senha do gestor'); const s = $('#sa-alt-s'); if (s) s.focus(); return; }
@@ -5582,7 +5616,7 @@ async function altSaidaTirou(p) { // liberado: a venda do pacote foi cancelada (
 }
 async function altSaidaTiraLargar() { if (!ALTS || !ALTS.tira) return; const id = ALTS.tira.ped;
   try { if (MODO === 'servidor') pedidosChegaram((await api('pedido_cancelar', { id })).pedidos, true); else { cancelarPedidoPrevia(pedidoPorId(id), true); pedidosMudaramPrevia(true); } } catch (e) { toast(e.message); }
-  ALTS.tira = null; altSaidaRedesenha(true); }
+  ALTS.tira = null; altSaidaRedesenha(true); saidaRefaz(); }   /* 3.51: a linha do pacote volta a ter o botão */
 function altSaidaRedesenha(forca) { altpRedesenha(!!forca); const a = $('#sa-box'); if (!a || !ALTS) return; const sig = altSaidaSig(); if (!forca && a.dataset.k === sig) return; const d = $('#sa-alt'); if (d && d.tagName === 'DETAILS') ALTS.aberto = d.open; a.dataset.k = sig; a.innerHTML = htmlAltSaida(); travaRefaz(); }
 function altSaidaDados() { // o que foi escrito, conferido: os dados do pedido, ou { erro, foco }
   const i = altSaidaItens().find(x => x.id === ALTS.k); if (!i) return { erro: 'Escolha o pacote que muda', foco: 'item' };
@@ -6805,9 +6839,9 @@ function linhasVisita(c, k, o = {}) {   // o: { hh: a hora corrigida, de: " · N
   const p = periodo(), st = servicoTempo(), rec = esc(st ? st.n : 'RECREAÇÃO'), minhas = horasProprias(k), de = o.de || '', av = planoDe(c) !== 'pacote', so = av && k.n > 0 && !minhas;
   const ficou = `${o.hh ? 'saiu às ' + esc(o.hh) + ' · ' : ''}ficou ${dur(ficouMin(k.min))}`, meio = [esc(c.nome), c.sapateira ? String(c.sapateira) : '', hora(c.entrou)];
   if (c.festa) { const f = festaPorId(c.festa), L = [{ n: 'FESTA' + (f && f.nome ? ' DE ' + esc(f.nome) : ''), sub: ficou + (c.festaPapel === 'aniversariante' ? ' · aniversariante' : ''), meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   // 1.29: a visita da festa
-    if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) }); return L; }
+    if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) }); return L; }
   const L = [so ? { n: `${rec} avulsa · ${dur(k.n * p)}${pcdTag(c)}`, sub: ficou, meio, v: brl(k.valor) + (o.tirar || '') } : { n: rec, sub: ficou, meio, v: (minhas ? 'usa ' + dur(minhas) : '') + (o.tirar || ''), h: true }]; if (o.modo) L[0].x0 = o.modo;   /* 2.14 */
-  if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) });
+  if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) });
   if (k.n && !so) L.push({ n: nomeAutos(c, k.n) + pcdTag(c), sub: subAutos(c) + de, v: brl(k.valor) });
   if (k.av) L.push(linhaAvulso(k, de));
   return L;
@@ -6874,6 +6908,7 @@ const htmlContaGrupo = g => { const p = periodo(), st = servicoTempo(), A = g.A 
     ${nf ? `<div class="sg-fora" id="sg-fora"><span>Fora desta conta <small>· ${!foraA.length ? (fora.length === 1 ? 'paga à parte, na saída dela' : 'pagam à parte, na saída delas') : !fora.length ? (foraA.length === 1 ? 'cobrado na devolução dele' : 'cobrados na devolução') : 'cobrados à parte, depois'}</small></span>${fora.map(c => `<button type="button" class="chip suave tap" data-act="saida-por" data-id="${c.id}" title="Pôr ${esc(c.nome)} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(c.nome)}</button>`).join('')}${foraA.map(a => `<button type="button" class="chip suave tap" data-act="saida-por" data-a="${esc(String(a.id))}" title="Pôr ${esc(alugNome(a))} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(alugNome(a))}</button>`).join('')}</div>` : ''}
     ${soEste}
     ${g.L.length ? `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${g.L[0].c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>` : ''}
+    ${tiraPagoLink(g.L.length && g.L[0].c)}
     ${pgSec('Pagamento')}
     ${segAvulso(g.L.some(x => x.k.pac > 0 || x.k.fam), !g.L.some(famMarcada), (g.L.find(x => !x.c.festa && x.k.n > 0) || { c: {} }).c.id || 0)}${htmlFamSel(g)}${g.L.filter(x => g.L.length < 2 || x.k.usaFam).map(x => famNota(x.c, x.k, g.L.length > 1, g.L.length < 2)).join('')}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
@@ -7038,6 +7073,7 @@ const htmlContaSaida = (c, k, hh) => { const p = periodo(), minhas = horasPropri
     ${pgTabela([['Criança', ''], ['Sapateira', 'sapateira '], ['Entrada', 'entrada ']], L, brl(v), { rot: 'Total a receber', cls: v > 0 ? 'a-receber' : '' })}
     ${botaoCortesia(c, k, hh)}
     ${hh ? '' : `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>`}
+    ${tiraPagoLink(c)}
     ${pgSec('Pagamento')}
     ${hh ? '' : segAvulso(k.pac > 0 || !!k.fam, k.pac > 0 ? !!k.av : !!(k.fam && !k.usaFam), k.n > 0 && !c.festa ? c.id : 0) + famNota(c, k)}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
@@ -9895,7 +9931,7 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
   if (p.tipo === 'desconto') { if (DESC && DESC.pede && DESC.ped === p.id && $('#pg-desc')) { descResposta(p); return; }
     if (p.status === 'liberado') avisar(`${quem} liberou o desconto de ${brl(p.valor)} para ${cliente}. Abra o pagamento para usar.`); else if (p.status === 'negado') avisar(`${quem} não liberou o desconto de ${brl(p.valor)} para ${cliente}.`); return; }
   if (p.tipo === 'cancelar_venda' && ALTS && ALTS.tira && ALTS.tira.ped === p.id && $('#sa-box')) { if (p.status === 'usado') { toast(`${quem} liberou: o pacote saiu da conta`); setTimeout(() => altSaidaTirou(p), 30); return; }   /* 2.24 */
-    ALTS.tira = null; if (p.status === 'negado') toast(`${quem} não liberou tirar o pacote`); altSaidaRedesenha(true); return; }
+    ALTS.tira = null; if (p.status === 'negado') toast(`${quem} não liberou tirar o pacote`); altSaidaRedesenha(true); saidaRefaz(); return; }
   if (p.tipo === 'cancelar_venda') { if (p.status === 'usado') avisar(`${quem} cancelou a venda que você pediu (${p.dados.item || cliente})${/^DEVOLVER AO CLIENTE: /.test(p.resultado) ? ' · devolver ao cliente: ' + p.resultado.replace(/^DEVOLVER AO CLIENTE: /, '') : ''}`); else if (p.status === 'negado') avisar(`${quem} não liberou o cancelamento da venda (${p.dados.item || cliente}).`); }
   else if (p.status === 'liberado') avisar(`${quem} autorizou a nota fiscal de ${cliente} (${p.dados.item || ''}).`); else if (p.status === 'negado') avisar(`${quem} não autorizou a nota fiscal de ${cliente}.`);
   if (LADO) buscarHistorico().then(() => { if ($('#nf-corpo')) redesenharNF(); });
@@ -10012,7 +10048,11 @@ const acoesDaCompra = v => { if (v.outra) return ''; const pede = podePedirCance
   /* 2.76 (o dono: "no histórico do cliente ... uma opção como gestor de apagar um lançamento que foi errado ... ver quem lançou ... a lixeirinha
      do lado ... para não contar no caixa"): a lixeira em todo computador; quem não é o gestor digita a senha do gestor */
   const lx = v.id && !ehImpV(v) ? `<button type="button" class="fim-lixo hist-lixo tap" data-act="hist-excluir" data-id="${v.id}" title="Excluir este lançamento (lançado errado) · ${gestor() ? 'só o gestor' : 'com a senha do gestor'}" aria-label="Excluir este lançamento">${ic(IC.lixo, 16)}</button>` : '';   /* 2.62 */
-  return nf || canc || hs || tp || vz || lx ? `<span class="it-ac">${nf}${hs}${tp}${vz}${canc}${lx}</span>` : ''; };
+  /* 3.51 (o dono: "um botão no pacote ... que pode mandar uma tirar e manda uma solicitação para o gestor tirar para ele aprovar"; e, na
+     pergunta, "Pacote já pago (cancelar)"): no pacote comprado, o cancelamento vira o botão "Tirar pacote" (o gestor) ou "Pedir para tirar o
+     pacote" (a equipe: vai o pedido para o gestor aprovar). A folha é a do cancelamento: as horas saem do saldo e ela diz o que devolver */
+  const tira = minDe(v) > 0 && !v.festa && (podeCancelarVenda(v) || (pede && !cv)) ? `<button type="button" class="tp-x tp-hist tap" data-act="venda-cancelar" data-id="${v.id}">${ic(IC.x, 12, 2.8)} ${podeCancelarVenda(v) ? 'Tirar pacote' : 'Pedir para tirar o pacote'}</button>` : '', cc = tira || canc;
+  return nf || cc || hs || tp || vz || lx ? `<span class="it-ac">${nf}${hs}${tp}${vz}${cc}${lx}</span>` : ''; };
 /* ---------- 1.55: o gestor corrige as horas de um pacote (a equipe lançou errado) ----------
    Muda só as horas desta compra (o valor continua o mesmo) e o saldo do cliente acompanha a diferença. Não tira horas que já foram
    usadas. Vale também para as horas que vieram do sistema anterior. Fica registrado, com o motivo e o nome do gestor. */
@@ -11447,14 +11487,15 @@ function soltarPedidosPrevia(vendaId, resultado) { for (const p of S.pedidos || 
 // nos últimos dias; a recreação que a visita soma sozinha é acertada na saída, não por aqui.
 const VENDA_CANCELA_DIAS = 7;
 let CANCV = null;   // { id (a venda), cid (a criança) }
-const MOTIVOS_VENDA = ['Venda lançada errada', 'Venda no nome errado', 'O cliente desistiu'];
+const MOTIVOS_VENDA = ['Pacote lançado errado', 'Venda lançada errada', 'Venda no nome errado', 'O cliente desistiu'];   /* 3.51: + pacote lançado errado */
 const podeCancelarVenda = v => podeEstornar() && !!v && !v.auto && (MODO === 'servidor' ? !!v.canc : !v.imp && agora - v.quando <= VENDA_CANCELA_DIAS * 86400000);
 const vendaSemDesfazer = v => !podeEstornar() && !!v && !v.auto && v.v > 0 && !v.imp && agora - v.quando < 1800000;   // a venda com valor da última meia hora, para quem não estorna: o histórico diz quem cancela
 const devDaCompra = v => Object.entries(formasDaCompra(v)).filter(([, x]) => x > 0.004).map(([f, x]) => `${nomeForma(f)} ${brl(x)}`).join(' + ');   // "Pix R$ 30,00 + Dinheiro R$ 50,00": o que o cliente já pagou por ela
 function folhaCancelarVenda(id) {
   const v = LADO && LADO.dados && LADO.dados.vendas.find(x => x.id === +id), c = v && crianca(v.crianca), pedir = !!v && !podeCancelarVenda(v); if (!v || !c || (pedir && (!podePedirCancelamento(v) || cvDaVenda(v)))) return;   // 1.23: quem não estorna pede o cancelamento
   const m = minDe(v), dev = devDaCompra(v), fora = MODO === 'servidor' ? !!v.fora : !!v.alug && !v.voltou; CANCV = { id: v.id, cid: c.id };
-  abrirFolha(pedir ? 'Pedir o cancelamento' : 'Cancelar a venda', `
+  /* 3.51: no pacote de horas, o título diz "Tirar o pacote" */
+  abrirFolha(m > 0 && !v.festa ? (pedir ? 'Pedir para tirar o pacote' : 'Tirar o pacote') : pedir ? 'Pedir o cancelamento' : 'Cancelar a venda', `
     <div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b><span>${c.resp ? esc(c.nome) + ' · ' : ''}venda de ${quandoFoi(v.quando)}${v.por ? ' · por ' + esc(primeiro(v.por)) : ''}</span></div></div>
     <div class="grupo"><div class="it"><div class="txt"><b>${nomeCompra(v)}</b><span>${dev ? 'pago: ' + esc(dev) : v.v > 0 ? 'ainda não foi paga' : 'sem valor'}</span></div><b class="num">${brl(v.v)}</b></div></div>
     <div class="marca canc" id="cv-oque">${ic(IC.sino, 18)}<span>${[pedir ? `<b>A venda só sai quando ${quemEstorna()} liberar:</b> o pedido aparece na tela dele, com o motivo e o seu nome. Se ele liberar:` : '', dev ? (pedir ? `devolva ao cliente ${esc(dev)}.` : `<b>Devolva ao cliente: ${esc(dev)}.</b>`) : '', m > 0 ? `Saem <b>${hm(m)}</b> do saldo de horas.` : '', v.prod ? 'O produto volta para o estoque.' : '', fora ? 'Está fora da loja: sai da lista sem cobrar.' : '', pedir ? '' : 'A venda sai da conta e fica na lista de conferência, com o motivo e o seu nome.'].filter(Boolean).join(' ')}</span></div>
@@ -11463,7 +11504,7 @@ function folhaCancelarVenda(id) {
       <div class="atalhos">${MOTIVOS_VENDA.map(t => `<button type="button" class="tap" data-act="canc-motivo" data-alvo="cv-motivo" data-t="${esc(t)}">${t}</button>`).join('')}</div></div>
     ${htmlAtendente('cv-atd')}
     ${pedir ? `<div class="aut-senha">${campoSenha('cv-senha', quemEstornaCfg() === 'supervisor' ? 'Senha do gestor ou do supervisor' : 'Senha do gestor')}<button type="button" class="bt tap" data-act="venda-cancelar-ok" data-senha="1">Cancelar com a senha</button></div>` : ''}
-    <div class="pe-f"><button class="bt forte largo tap" id="cv-ok" data-act="venda-cancelar-ok">${pedir ? ic(IC.sino, 18) + (quemEstornaCfg() === 'supervisor' ? ' Pedir ao gestor ou ao supervisor' : ' Pedir ao gestor') : ic(IC.x, 18, 2.6) + ' Cancelar a venda'}</button></div>`);
+    <div class="pe-f"><button class="bt forte largo tap" id="cv-ok" data-act="venda-cancelar-ok">${pedir ? ic(IC.sino, 18) + (quemEstornaCfg() === 'supervisor' ? ' Pedir ao gestor ou ao supervisor' : ' Pedir ao gestor') : ic(IC.x, 18, 2.6) + (m > 0 && !v.festa ? ' Tirar o pacote' : ' Cancelar a venda')}</button></div>`);
 }
 async function confirmarCancelarVenda(el) {
   const k = CANCV, c = k && crianca(k.cid); if (!k || !c) { fecharFolha(); return; }
@@ -12252,7 +12293,58 @@ async function folhaMaquinas() {
 }
 function pintarMaquinas(L) { const l = $('#mq-lista'); if (!l) return; const A = L.filter(x => x.ativo);
   l.innerHTML = A.length ? `<p class="vend-t" style="margin-top:14px">Computadores liberados</p><div class="grupo">${A.map(x => `<div class="it"><div class="txt"><b>${esc(x.nome)}</b><span>${x.local ? 'em ' + esc(nomeLocal(x.local)) + ' · ' : 'lugar ainda não escolhido (aprende na primeira entrada) · '}liberado em ${esc(x.criado)}${x.uso ? ' · última entrada ' + esc(x.uso) : ' · ainda não usado'}</span></div>${locaisLoja().length > 1 ? `<div class="seg mq-loc">${locaisLoja().map(l => `<button type="button" class="tap" data-act="maq-local" data-id="${x.id}" data-l="${esc(l.k)}" aria-pressed="${x.local === l.k}">${esc(curtoUni(l.n))}</button>`).join('')}</div>` : ''}<button type="button" class="bt claro tap" data-act="maq-tirar" data-id="${x.id}" style="color:var(--erro)">Tirar acesso</button></div>`).join('')}</div>` : '<p class="explica">Nenhum computador liberado ainda.</p>'; }
-function telaAjustes() {
+/* ---------- 3.51 (o dono: "eu quero um botão de minimizar no menu da PlaySpace lá nas configurações e também quero que você reorganize o
+   menu, tá muito bagunçado, tem muito espaço livre à toa"): os Ajustes em assuntos, cada quadro com o minimizar ----------
+   Os quadros (Unidades, Regra das horas, Cupom impresso...) ficam em grupos com título (A loja e a equipe; Horas, serviços e pacotes;
+   Metas e relatórios; Cupom e impressão; Clientes; Festas; Instagram e WhatsApp; Dados e segurança). Cada quadro abre e minimiza tocando no título (ou na setinha):
+   minimizado, mostra só o título e uma linha do que tem dentro. Em cima, "Minimizar tudo" e "Abrir tudo". Começa tudo minimizado e cada
+   aparelho lembra o que deixou aberto. Os quadros não esticam mais até a altura do vizinho (era o espaço livre à toa). */
+const AJ_GRUPOS = [
+  ['loja', 'A loja e a equipe', [['Unidades', 'as unidades e qual é este aparelho'], ['Computadores da loja', 'entrar pela unidade, sem senha'], ['Equipe', 'quem usa o sistema e o papel de cada um'], ['Aparência', 'tela inicial, tema, bonequinhos e comemorações']]],
+  ['horas', 'Horas, serviços e pacotes', [['Regra das horas', 'tolerância, cancelamento e horas do pacote'], ['Serviços e preços', 'recreação, carrinhos e o preço de cada um'], ['Pacotes de horas', 'a tabela de pacotes à venda'], ['Produtos do pacote', 'os produtos que vão com o pacote']]],
+  ['metas', 'Metas e relatórios', [['Metas', 'a meta do dia e do mês de cada unidade'], ['Relatório do dia por e-mail', 'quem recebe o resumo do dia']]],
+  ['impressao', 'Cupom e impressão', [['Cupom impresso', 'modelo, tamanho e impressão direta']]],
+  ['clientes', 'Clientes', [['Cadastros', 'editar ou remover um cadastro'], ['Sapateiras', 'o mapa e a quantidade de sapateiras'], ['iDFace', 'o reconhecimento facial']]],
+  ['festas', 'Festas', [['Festas: a planilha', 'trazer as festas da planilha do Excel']]],
+  ['contato', 'Instagram e WhatsApp', [['Insta: Instagram e WhatsApp', 'as conversas da loja num lugar só'], ['WhatsApp da loja', 'o número conectado pelo QR Code'], ['Avisos automáticos no WhatsApp', 'as mensagens de chegada e saída ao responsável']]],
+  ['dados', 'Dados e segurança', [['Cópia de segurança', 'baixar a cópia de todos os dados'], ['Importar clientes e horas', 'trazer do sistema antigo'], ['Limpar os cadastros', 'apagar os cadastros de teste'], ['Dados de exemplo', 'as crianças de teste']]]];
+const ajSlug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let AJ_AB = new Set(lido('ps-aj-abertos', []));
+const ajGuarda = () => guardar('ps-aj-abertos', [...AJ_AB]);
+const AJ_SETA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const ajTit = c => { const h = c.querySelector('h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; };
+const ajAcha = nome => { for (const [, , itens] of AJ_GRUPOS) for (const [n, r] of itens) if (nome.startsWith(n)) return [n, r]; return [nome, '']; };
+function ajMonta(c) {   /* o quadro ganha o título que abre e minimiza, a setinha e o resumo */
+  const h = c.querySelector('h2'); if (!h) return c; const nome = ajTit(c), [base, res] = ajAcha(nome), k = ajSlug(base); c.classList.add('aj-c'); c.dataset.aj = k;
+  let topo = h.parentElement !== c && h.parentElement.parentElement === c ? h.parentElement : null;
+  if (!topo) { topo = document.createElement('div'); topo.className = 'sec-cab'; c.insertBefore(topo, h); topo.appendChild(h); }
+  topo.classList.add('aj-topo'); topo.dataset.act = 'aj-abre'; topo.dataset.k = k;
+  const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'aj-min tap'; bt.dataset.act = 'aj-abre'; bt.dataset.k = k; bt.innerHTML = AJ_SETA; topo.appendChild(bt);
+  if (res) { const r = document.createElement('p'); r.className = 'aj-res'; r.textContent = res; topo.insertAdjacentElement('afterend', r); }
+  const aberto = AJ_AB.has(k); c.classList.toggle('fechado', !aberto); bt.setAttribute('aria-expanded', String(aberto)); bt.setAttribute('aria-label', (aberto ? 'Minimizar ' : 'Abrir ') + nome); return c; }
+let AJ_OBS = null;
+function ajVigia() {   /* um quadro que se refaz sozinho (a meta, o e-mail) volta com o minimizar e no estado em que estava */
+  if (AJ_OBS || typeof MutationObserver === 'undefined') return;
+  AJ_OBS = new MutationObserver(L => { for (const m of L) if (m.target.classList && m.target.classList.contains('aj-cols')) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('card') && !n.classList.contains('aj-c')) ajMonta(n); });
+  AJ_OBS.observe(document.body, { childList: true, subtree: true }); }
+function ajOrganizar(html) {
+  const t = document.createElement('template'); t.innerHTML = html; const box = [...t.content.children].find(e => e.classList && e.classList.contains('cards')); if (!box) return html;
+  const cards = [...box.querySelectorAll('.card')].filter(e => !e.parentElement.closest('.card')), usados = new Set(), grupos = [];   /* os quadros soltos e os de dentro do bloco .sec */
+  for (const [gk, gn, itens] of AJ_GRUPOS) { const L = [];
+    for (const [nome] of itens) for (const c of cards) if (!usados.has(c) && ajTit(c).startsWith(nome)) { usados.add(c); L.push(ajMonta(c)); break; }
+    if (L.length) grupos.push([gk, gn, L]); }
+  const resto = cards.filter(c => !usados.has(c)); if (resto.length) grupos.push(['outros', 'Outros', resto.map(ajMonta)]);   /* um quadro novo que ainda não tem grupo */
+  const novo = document.createElement('div'); novo.className = 'aj';
+  novo.innerHTML = `<div class="aj-barra"><span>Toque num assunto para abrir ou minimizar.</span><button type="button" class="bt claro tap" data-act="aj-todos" data-v="0">Minimizar tudo</button><button type="button" class="bt claro tap" data-act="aj-todos" data-v="1">Abrir tudo</button></div>`;
+  for (const [gk, gn, L] of grupos) { const sec = document.createElement('section'); sec.className = 'aj-g'; sec.dataset.g = gk; sec.innerHTML = `<h3 class="aj-gt">${esc(gn)}</h3><div class="aj-cols"></div>`; const col = sec.querySelector('.aj-cols'); L.forEach(c => col.appendChild(c)); novo.appendChild(sec); }
+  box.replaceWith(novo); ajVigia(); return t.innerHTML;
+}
+function ajAbre(k, abrir) { const c = document.querySelector(`.aj-c[data-aj="${k}"]`); if (!c) return; const ab = abrir == null ? c.classList.contains('fechado') : !!abrir;
+  c.classList.toggle('fechado', !ab); if (ab) AJ_AB.add(k); else AJ_AB.delete(k); ajGuarda(); const b = c.querySelector('.aj-min'); if (b) { b.setAttribute('aria-expanded', String(ab)); const n = (c.querySelector('h2') || {}).textContent || ''; b.setAttribute('aria-label', (ab ? 'Minimizar ' : 'Abrir ') + n.trim()); } }
+function ajTodos(abrir) { document.querySelectorAll('.aj-c').forEach(c => ajAbre(c.dataset.aj, abrir)); }
+function ajMostra(sel) { const e = document.querySelector(sel); if (!e) return; const c = e.closest('.aj-c'); if (c) ajAbre(c.dataset.aj, true); e.scrollIntoView({ block: 'start', behavior: 'smooth' }); }   /* o atalho que leva a um quadro abre ele */
+function telaAjustes() { return ajOrganizar(telaAjustes0()); }
+function telaAjustes0() {
   const cfg = S.cfg;
   const seg = (id, ops, val) => `<div class="seg" data-cfg="${id}">${ops.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${n}</button>`).join('')}</div>`;
   const exemplo = min => `${dur(min)} → debita ${dur(cobrar(min))}`, st = servicoTempo();
@@ -12714,7 +12806,7 @@ const ACOES = {
   'saida-cortesia': el => cortesiaSaida(+el.dataset.id, el),   /* 1.42 */
   'off-ver': () => folhaOffProb(), 'off-ok': el => { OFF.prob.splice(+el.dataset.i, 1); filaGuardar(); offFaixa(); if (OFF.prob.length) folhaOffProb(); else fecharFolha(); },   /* 1.40 */
   'salt-item': el => { if (!ALTS || ALTS.espera) return; const i = altSaidaItens().find(x => x.id === +el.dataset.k); if (!i) return; ALTS.k = i.id; ALTS.v = valTxt(i.v); ALTS.hh = String(Math.round(i.h)); ALTS.vp = ''; ALTS.pn = ''; ALTS.aberto = true; altSaidaRedesenha(true); const v = $('#sa-alt-v'); if (v) { v.focus(); v.select(); } },   /* 1.39 */
-  'salt-pedir': el => altSaidaPedir(el), 'salt-largar': () => altSaidaLargar(), 'salt-tirar': el => altSaidaTirar(el), 'salt-tira-largar': () => altSaidaTiraLargar(),   /* 2.24 */
+  'salt-pedir': el => altSaidaPedir(el), 'salt-largar': () => altSaidaLargar(), 'salt-tirar': el => altSaidaTirar(el), 'salt-tira-largar': () => altSaidaTiraLargar(),   /* 2.24 */ 'tira-pac': el => tiraPacPergunta(el.dataset.id),   /* 3.51 */
   nf: el => folhaNF(el.dataset.id), 'nf-ficha': el => nfDaFicha(+el.dataset.id),   /* 2.54 */
   'nf-lista': el => nfDaFicha(+el.dataset.id, String(el.dataset.v || '').split(',').map(Number).filter(Boolean)),   /* 3.36 */
   'nf-fim': el => nfDaFicha(+el.dataset.id, String(el.dataset.v || '').split(',').map(Number).filter(Boolean)),   /* 2.60 */
@@ -12726,7 +12818,7 @@ const ACOES = {
   'copia-baixar': el => baixarCopia(el.dataset.nome || '', el), 'copia-fazer': el => fazerCopia(el), 'nf-pedir': el => pedirNF(el), 'nf-cada': () => nfCada(), 'nf-juntar': el => nfJuntar(+el.dataset.id),   /* 3.40 */ 'nf-notas-entrar': el => entrarNotasNF(el), 'nf-ponte-tentar': el => nfPonteTentar(el),   /* 2.78 */ 'nf-emp': el => { if (NFL && !NF) { nflEmp(+el.dataset.id); return; } if (!NF || NF_EMITINDO) return; NF_EMP[NF.id] = +el.dataset.id; nfEmpRedesenha(NF.id); nfPreparar(NF.id); }, 'ocioso-ficar': () => ociosoMexeu(), 'nf-senha': el => acaoNF('senha', el), 'nf-emitida': el => acaoNF('emitida', el), 'nf-voltar': el => acaoNF('voltar', el), 'nf-largar': el => acaoNF('largar', el), 'nf-copiar': el => acaoNF('copiar', el),
   'meta-salvar': el => metaSalvar(el, false), 'meta-tirar': el => metaSalvar(el, true), 'meta-ver': () => metaVer('dia'), 'meta-ver-mes': () => metaVer('mes'), 'meta-aviso-ver': () => metaVer('aviso'),   /* 1.87: as metas do mês */
   'meta-folha': el => folhaMeta(+el.dataset.uni), 'meta-recarregar': () => { META_ED.erro = null; const a = $('#aj-meta'); if (a) a.outerHTML = cartaoMeta(); },
-  'meta-mudar': el => { META_ED.uni = +el.dataset.uni || META_ED.uni; META_ED.mes = metaMesAtual(); fecharFolha(); trocarTela('ajustes'); setTimeout(() => { const a = $('#aj-meta'); if (a) a.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); },
+  'meta-mudar': el => { META_ED.uni = +el.dataset.uni || META_ED.uni; META_ED.mes = metaMesAtual(); fecharFolha(); trocarTela('ajustes'); setTimeout(() => ajMostra('#aj-meta'), 400); },
   'meta-uni': el => { META_ED.uni = +el.dataset.id || META_ED.uni; const a = $('#aj-meta'); if (a) a.outerHTML = cartaoMeta(); },
   'meta-mes': el => { const [a, m] = META_ED.mes.split('-').map(Number), d = new Date(a, m - 1 + (+el.dataset.d || 0), 1); META_ED.mes = d.getFullYear() + '-' + p2(d.getMonth() + 1); const c = $('#aj-meta'); if (c) c.outerHTML = cartaoMeta(); },
   'em-salvar': el => emailAcao('salvar', el), 'em-agora': el => emailAcao('agora', el),   // 1.56
@@ -12765,7 +12857,7 @@ const ACOES = {
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
   conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
-  'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, fechar: () => fecharFolha(),
+  'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
   conversa: el => { const c = convDe(el.dataset.id); if (!c.lidas && MODO === 'servidor') api('mensagens_lidas', { crianca: c.crianca }).catch(() => {}); c.lidas = true; S.zapAberta = c.id; S.zapModo = 'papo'; desenhar(); $('.papo').animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' }); },
   'zap-lista': () => { S.zapModo = 'lista'; desenhar(); },
   'zap-escolher': () => {
@@ -12807,7 +12899,7 @@ const ACOES = {
   },
   'sv-apagar': el => { const L = (S.cfg.servicos || []).slice(); if (L.length <= 1) { toast('Deixe pelo menos um serviço'); return; } const [x] = L.splice(+el.dataset.i, 1); S.cfg.servicos = L; if (MODO === 'servidor') api('regra_salvar', { servicos: L }).catch(e => toast(e.message));
     deuCerto(`${x.n} saiu da lista`, () => { S.cfg.servicos = [...S.cfg.servicos, x]; if (MODO === 'servidor') api('regra_salvar', { servicos: S.cfg.servicos }).catch(() => {}); }); fecharFolha(); desenhar(); },
-  unidade: () => folhaUnidade(), 'unidade-escolher': el => escolherUnidade(+el.dataset.id), 'unidades-ir': () => { fecharFolha(); trocarTela('ajustes'); }, 'uni-nova': () => folhaUnidadeEditar(0), 'uni-casatom': el => criarCasaTom(el), 'uni-editar': el => folhaUnidadeEditar(+el.dataset.id), 'uni-salvar': el => salvarUnidade(el), 'uni-apagar': el => apagarUnidade(el),   /* 1.06: unidades */
+  unidade: () => folhaUnidade(), 'unidade-escolher': el => escolherUnidade(+el.dataset.id), 'unidades-ir': () => { fecharFolha(); trocarTela('ajustes'); setTimeout(() => ajMostra('#aj-unidades'), 350); }, 'uni-nova': () => folhaUnidadeEditar(0), 'uni-casatom': el => criarCasaTom(el), 'uni-editar': el => folhaUnidadeEditar(+el.dataset.id), 'uni-salvar': el => salvarUnidade(el), 'uni-apagar': el => apagarUnidade(el),   /* 1.06: unidades */
   pacotes: () => folhaPacotes(),
   festa: () => folhaParaQuem({ festa: true }),
   vfut: () => folhaParaQuem({ vfut: true }), 'vf-pedir': el => pedirVendaFutura(el), 'vf-pago': el => vfMarcarPago(el.dataset.c),   /* 2.08 */

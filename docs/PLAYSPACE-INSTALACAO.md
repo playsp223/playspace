@@ -1301,6 +1301,28 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os Ajustes em grupos com o minimizar, e o "Tirar pacote" (3.51)
+
+Pedidos do dono (30/11):
+- "eu quero um botão no pacote, depois que o pacote tem que estar selecionado na venda, que pode mandar uma tirar e manda uma solicitação para o gestor tirar para ele aprovar". Na pergunta, ele escolheu o caso do **pacote já pago (cancelar)**.
+- "eu quero um botão de minimizar no menu da PlaySpace lá nas configurações e também quero que você reorganize o menu, tá muito bagunçado, tem muito espaço livre à toa".
+
+**O "Tirar pacote".**
+- **No histórico do cliente**, em cada pacote de horas comprado: o botão **"Tirar pacote"** (gestor) ou **"Pedir para tirar o pacote"** (equipe). Ele usa o cancelamento da venda que já existia: a folha mostra o pacote, quanto **devolver ao cliente** (pela forma que ele pagou) e quantas **horas saem do saldo**. Ela pede o motivo (o primeiro atalho é **"Pacote lançado errado"**) e o nome da atendente.
+- **A equipe** manda o pedido: ele aparece nas Aprovações do gestor, com o motivo e o nome. Aprovado, a venda sai e as horas saem do saldo. Também dá para tirar na hora com a senha do gestor.
+- **O gestor** tira na hora. A venda sai da conta e fica na lista de conferência (cancelamentos), com o motivo e quem tirou.
+- **Na tela de saída** (sozinha ou em conjunto), quem tem horas ganha o link **"Tirar um pacote já pago"**, embaixo do "Adicionar serviços". Ele abre o histórico do cliente, onde fica o botão.
+- **O pacote lançado na própria saída** (o que ainda vai ser pago ali) ganha o botão **"Tirar pacote"** ao lado do valor. Um toque pergunta no aviso de baixo e manda o pedido ao gestor (o gestor tira na hora). Enquanto espera, a linha mostra "esperando o gestor", com "cancelar o pedido".
+
+**Os Ajustes.**
+- Os quadros ficam em **assuntos com título**: A loja e a equipe · Horas, serviços e pacotes · Metas e relatórios · Cupom e impressão · Clientes · Festas · Instagram e WhatsApp · Dados e segurança. Um quadro novo, que ainda não tem assunto, vai para "Outros".
+- **Cada quadro abre e minimiza** tocando no título ou na setinha. Minimizado, ele mostra só o título e uma linha do que tem dentro (ex.: "Regra das horas: tolerância, cancelamento e horas do pacote").
+- **Começa tudo minimizado.** Em cima ficam **"Minimizar tudo"** e **"Abrir tudo"**. Cada aparelho lembra o que deixou aberto, mesmo depois de mexer numa regra (a tela se refaz).
+- **Sem espaço livre à toa:** os quadros não esticam mais até a altura do vizinho. No computador, a tela de Ajustes minimizada caiu de cerca de 6.800 px para cerca de 1.300 px de altura.
+- **Os atalhos** que levam a um quadro ("Unidades", a meta) já abrem o quadro. A meta e o e-mail, que se refazem sozinhos, continuam com o minimizar.
+
+**Conferido:** t457 (no computador, no iPad e no celular: os grupos, tudo minimizado com o resumo, nenhum quadro alto, a altura da tela, abrir e minimizar, lembrar, "Abrir tudo" e "Minimizar tudo", o atalho das unidades, a meta e o e-mail refeitos; o botão e a folha para o gestor e para a atendente; o gestor tirando de verdade: as 5h saem do saldo; o link na saída abrindo o histórico), t445 e t448.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A aba Festas do mês redistribuída (3.50)
 
 Pedido do dono (29/11), com a foto da aba no iPad: "essa parte aí você precisa consertar, tá? No site, os campos estão mal distribuídos".
