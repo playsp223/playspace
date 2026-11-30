@@ -43,12 +43,16 @@ button { font: inherit; color: inherit; }
 .palco { overflow: hidden; background: var(--carvao); touch-action: none; cursor: grab; }
 .palco.largo > video { object-fit: contain; }
 .palco.arrastando { cursor: grabbing; }
+.palco > img { transition: filter 1.4s ease, transform 1.4s ease; }
+.palco.carregando > img { filter: blur(26px) brightness(.7); transform: scale(1.08); }
 .palco > img, .palco > canvas, .palco > video {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover;
   user-select: none; -webkit-user-drag: none;
 }
-.palco > canvas { opacity: 0; transition: opacity .9s ease; }
+.palco > canvas { opacity: 0; transition: opacity .7s ease, filter 1.7s cubic-bezier(.3, 0, .2, 1); }
 .palco > canvas.pronto { opacity: 1; }
+.palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
+.palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
 .palco > video { opacity: 0; transition: opacity .18s ease; pointer-events: none; }
 .palco > video.visivel { opacity: 1; }
 
@@ -294,13 +298,13 @@ button { font: inherit; color: inherit; }
 <div class="app" id="app">
   <div class="desfoque" id="desfoque" style="background-image: url('img/salao.jpg')"></div>
 
-  <div class="palco" id="palco">
+  <div class="palco carregando" id="palco">
     <img src="img/salao.jpg" alt="O salão da Play Space à meia-luz: castelo das princesas ao fundo, teatro de fantoches, prateleiras de pelúcias, e, para os lados, o brinquedão de redes com a piscina de bolinhas e a cozinha." draggable="false">
     <canvas id="mundo" aria-hidden="true"></canvas>
     <div class="pontos apagados" id="pontos"></div>
   </div>
 
-  <div class="cortina" id="cortina" aria-hidden="true">
+  <div class="cortina" id="cortina" aria-hidden="true" hidden>
     <div class="pano esq"></div>
     <div class="pano dir"></div>
     <img class="cordao esq" src="img/cortina/cordao.webp" alt="">
@@ -827,6 +831,7 @@ function comecar() {
   if (comecou) return; comecou = true;
   medir(); window.addEventListener("resize", medir);
   if (!gl || texturas < 2) tela.hidden = true;
+  palco.classList.remove("carregando");
   requestAnimationFrame(quadroAQuadro);
   if (CAPTURA) {
     const c = CANTOS.find((x) => x.id === CAPTURA);
@@ -834,13 +839,14 @@ function comecar() {
     requestAnimationFrame(() => requestAnimationFrame(() => { window.pronto = true; }));
     return;
   }
-  cam.yaw = limite() * 0.55; cam.zoom = 1.18;
-  tela.classList.add("pronto"); tela.style.transition = "none";
-  setTimeout(() => {
-    $("cortina").classList.add("abrindo");
-    setTimeout(() => mover(JANELA, 1, 2900, noSalao), 500);
-    setTimeout(() => { $("cortina").hidden = true; }, 3700);
-  }, 700);
+  /* abertura provisória (a cortina volta quando o vídeo dela estiver pronto): a tela começa embaçada e entra em foco */
+  cam.yaw = JANELA; cam.zoom = 1.12;
+  tela.classList.add("embacado", "pronto");
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    tela.classList.remove("embacado");
+    mover(JANELA, 1, 1700, noSalao);
+    setTimeout(() => tela.classList.add("nitido"), 1900);
+  }));
 }
 if (!gl) comecar();
 </script>
