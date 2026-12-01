@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; }
 @keyframes toque-dedo { 0%, 100% { transform: translate(-2px, 12px); opacity: 0; } 22% { transform: translate(-2px, 12px); opacity: 1; } 48% { transform: translate(-13px, -4px); opacity: 1; } 60% { transform: translate(-13px, -4px) scale(.88); opacity: 1; } 84% { transform: translate(-6px, 6px); opacity: 0; } }
 .ja-tocou .zona .dedo { display: none; }
 /* faíscas que piscam em cima de cada objeto clicável */
-.zona .fagulha, .bilhete .fagulha {
+.zona .fagulha {
   position: absolute; font-style: normal; line-height: 1; color: #fff3c9; pointer-events: none;
   text-shadow: 0 0 6px #ffd76a, 0 0 14px rgb(255 190 70 / .9); animation: fagulha 2.6s ease-in-out infinite; opacity: 0;
 }
@@ -269,37 +269,16 @@ button { font: inherit; color: inherit; }
 .sacola-botao.pulo { animation: pulo .45s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pulo { 40% { transform: scale(1.18); } }
 
-/* ---------- bilhete dourado (pacote de horas) e WhatsApp ---------- */
-.bilhete {
-  position: absolute; z-index: 5; left: 50%; top: calc(58px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
-  padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; color: #3a2606;
-}
-.bilhete::before { content: ""; position: absolute; inset: 6px 12px 2px; border-radius: 8px; box-shadow: 0 8px 16px rgb(0 0 0 / .55), 0 0 18px 2px rgb(255 205 90 / .6); pointer-events: none; }
-/* o papel: folha de ouro que cintila, recortes dos lados, canhoto picotado e uma moldura fina gravada */
-.bilhete .papel, .cupom {
+/* ---------- o ouro dos cupons (pacotes de horas) e o WhatsApp ---------- */
+.cupom {
   background: linear-gradient(115deg, #fff6cf 0%, #f3cf6b 14%, #d9a02a 30%, #fbe7a1 44%, #c98a17 58%, #f0c24f 72%, #fff1bf 86%, #e0a833 100%) 35% 0 / 240% 100%;
 }
-.bilhete .papel {
-  position: relative; display: grid; grid-template-columns: auto 1fr; align-items: stretch; min-height: 52px; overflow: hidden;
-  -webkit-mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-          mask: radial-gradient(circle 9px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-}
-.bilhete .papel::before { content: ""; position: absolute; inset: 4px 13px; border: 1px solid rgb(58 38 6 / .45); border-radius: 5px; pointer-events: none; }
-.bilhete .talao { display: grid; place-items: center; padding: 0 12px 0 24px; border-right: 2px dashed rgb(58 38 6 / .5); }
-.bilhete .talao svg { width: 20px; height: 20px; animation: gira-estrela 6s linear infinite; }
-@keyframes gira-estrela { to { transform: rotate(360deg); } }
-.bilhete .dizeres { display: grid; align-content: center; justify-items: start; gap: 4px; padding: 7px 26px 5px 13px; text-shadow: 0 1px 0 rgb(255 255 255 / .55); }
-.bilhete .dizeres small { font: 700 8.5px/1 var(--titulo); letter-spacing: .34em; text-transform: uppercase; opacity: .78; }
-.bilhete .dizeres b { font: 700 14px/1 var(--titulo); letter-spacing: .15em; text-transform: uppercase; }
-.bilhete .papel::after, .cupom::after {   /* o reflexo que atravessa o ouro */
+.cupom::after {   /* o reflexo que atravessa o ouro */
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, #fff0 35%, #fffc 50%, #fff0 65%); transform: translateX(-120%);
   animation: brilho 3.6s ease-in-out infinite;
 }
 @keyframes brilho { 0%, 45% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-.bilhete:hover .papel { opacity: .92; }
-.bilhete .f1 { left: -9px; top: -7px; font-size: 15px; } .bilhete .f2 { right: -7px; top: 55%; font-size: 12px; animation-delay: .9s; }
-.bilhete .f3 { left: 30%; bottom: -11px; font-size: 11px; animation-delay: 1.6s; } .bilhete .f4 { right: 22%; top: -10px; font-size: 13px; animation-delay: 2.1s; }
 .zap-flut {
   position: absolute; z-index: 5; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   width: 58px; height: 58px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
@@ -307,9 +286,9 @@ button { font: inherit; color: inherit; }
 }
 .zap-flut svg { width: 32px; height: 32px; }
 .zap-flut:hover { background: #1fbd5a; }
-.bilhete, .zap-flut { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
-.no-salao .bilhete, .no-salao .zap-flut { opacity: 1; pointer-events: auto; }
-.cobrindo .bilhete, .cobrindo .zap-flut { opacity: 0; pointer-events: none; }
+.zap-flut { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.no-salao .zap-flut { opacity: 1; pointer-events: auto; }
+.cobrindo .zap-flut { opacity: 0; pointer-events: none; }
 .cobrindo .recado { display: none; }
 .recado {
   position: absolute; z-index: 5; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -473,7 +452,7 @@ button { font: inherit; color: inherit; }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 1/1) { .sanefa { background-position: 21% top; height: clamp(90px, 15%, 200px); } }
 @media (prefers-reduced-motion: reduce) {
-  .bilhete, .bilhete .papel, .bilhete .papel::after, .bilhete .talao svg, .cupom, .cupom::after, .fagulha, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
+  .cupom::after, .fagulha, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -548,7 +527,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 620px) { .so-largo { display: none; } }
 .cobrindo .sacola-botao { display: none; }
-.captura .abertura, .captura .bilhete, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
+.captura .abertura, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
 }
@@ -637,13 +616,6 @@ button { font: inherit; color: inherit; }
     </div>
   </section>
 
-  <button class="bilhete" id="bilhete" type="button" aria-label="Cupom dourado: pacote de horas">
-    <span class="papel">
-      <span class="talao"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.300 6.900.800-5.100 4.700 1.400 6.800L12 17.200 5.900 20.600l1.400-6.800L2.200 9.100l6.900-.800z" fill="currentColor"/></svg></span>
-      <span class="dizeres"><small>Cupom dourado</small><b>Pacote de horas</b></span>
-    </span>
-    <i class="fagulha f1" aria-hidden="true">&#10022;</i><i class="fagulha f2" aria-hidden="true">&#10022;</i><i class="fagulha f3" aria-hidden="true">&#10022;</i><i class="fagulha f4" aria-hidden="true">&#10022;</i>
-  </button>
   <a class="zap-flut" id="zap-flut" href="#" target="_blank" rel="noopener" aria-label="Falar com a Play Space no WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>
   </a>
@@ -876,6 +848,8 @@ const JANELAS = [
 ];
 let PROP = 9 / 16; // largura ÷ altura do palco; muda com o formato
 const JANELA = 0.1; // para onde a câmera olha ao chegar
+/* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
+const LUZES = { u0: 3030 / 6336, v0: 1225 / 2688, lu: 320 / 6336, lv: 385 / 2688 };
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
@@ -897,7 +871,7 @@ if (gl) {
   prog = gl.createProgram();
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
-    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD, masc; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme, temMasc; uniform vec3 tem; uniform vec4 sel;
+    varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD, masc, luzes; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme, temMasc, temLuzes; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -937,6 +911,19 @@ if (gl) {
       c += vec3(1.0, 0.84, 0.48) * contorno * (0.34 + 0.9 * corre) * penumbra;
       float faixa = fract((ang * 0.8 - alt * 0.45) * 0.55 - t * 0.2);
       c += vec3(1.0, 0.9, 0.66) * smoothstep(0.0, 0.03, faixa) * smoothstep(0.085, 0.035, faixa) * m0 * 0.24 * temMasc * penumbra;
+      /* pisca-pisca: lampadinhas desenhadas sobre a parede (hoje, o castelo em volta do portal da princesa). Cada uma
+         pisca no seu ritmo e, de tempos em tempos, uma onda de luz corre pelo fio */
+      vec2 lq = (uv - vec2(${LUZES.u0.toFixed(5)}, ${LUZES.v0.toFixed(5)})) / vec2(${LUZES.lu.toFixed(5)}, ${LUZES.lv.toFixed(5)});
+      if (temLuzes > 0.5 && lq.x > 0.0 && lq.x < 1.0 && lq.y > 0.0 && lq.y < 1.0) {
+        float ly = clamp(lq.y, 0.004, 0.996) * 0.5;
+        vec3 lz = texture2D(luzes, vec2(lq.x, ly)).rgb;
+        if (lz.r + lz.g + lz.b > 0.02) {
+          float id = texture2D(luzes, vec2(lq.x, ly + 0.5)).r * 255.0;
+          float pisca = 0.5 + 0.5 * sin(t * (1.6 + mod(id, 3.0) * 0.7) + id * 2.4);
+          float onda = pow(0.5 + 0.5 * sin(id * 0.16 - t * 2.6), 6.0);
+          c += lz * (0.34 + 0.50 * pisca + 0.85 * onda);
+        }
+      }
       /* sem vídeo rodando: pontos de luz que piscam, desenhados pelo próprio site (nada é esticado) */
       if (semFilme > 0.01) {
         vec2 g = vec2(ang, alt) * 26.0, cel = floor(g), f = fract(g);
@@ -1071,7 +1058,7 @@ if (gl) {
   const buf = bufS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = atrS = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "luzes", "temLuzes", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
   /* a máscara das silhuetas clicáveis: entra quando a imagem chega; até lá vale o foco em elipse */
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -1079,6 +1066,13 @@ if (gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
   { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; if (Math.max(img.naturalWidth, img.naturalHeight) > maiorTextura) { const k = maiorTextura / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
+  /* o mapa das lampadinhas: metade de cima = cor e brilho, metade de baixo = número de cada lampadinha */
+  gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.uniform1i(uni.luzes, 6); gl.uniform1f(uni.temLuzes, 0);
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temLuzes, 1); sujo = true; } catch (e) {} }; img.src = "img/luzes.png"; }
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
@@ -1176,12 +1170,16 @@ function desenhar(t) {
     const naTela = Math.abs(w.yaw - visto) < campo + Math.atan(TANV * w.prop) && estado !== "destino";
     if (naTela && w.filme.paused && estado !== "indo") w.filme.play().catch(() => {});
     if (!naTela && !w.filme.paused) w.filme.pause();
-    if (!(naTela && w.pronto && w.filme.readyState >= 2)) { w.naPlaca = false; return; }
-    if (w.novo || !w.naPlaca) {
+    /* Um quadro novo só sobe para a placa quando o vídeo tem imagem pronta. Se não tiver (recomeço do laço, rede
+       engasgada), continua valendo o último quadro: trocar pela foto por um instante é o que fazia a imagem dar um tranco. */
+    if (naTela && w.pronto && w.filme.readyState >= 2 && (w.novo || !w.naPlaca)) {
       gl.activeTexture(gl.TEXTURE2 + n);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, w.filme); w.naPlaca = true; w.novo = false; sujo = true; } catch (e) { w.semArquivo = true; return; }
     }
-    tem[n] = 1; if (!w.filme.paused) rodando = true;
+    if (!w.naPlaca) return;
+    if (w.mistura === undefined) w.mistura = 0;
+    if (w.mistura < 0.999) { w.mistura += (1 - w.mistura) * 0.09 + 0.002; if (w.mistura > 0.999) w.mistura = 1; sujo = true; }   // a primeira entrada do vídeo sobre a foto é em fusão
+    tem[n] = w.mistura; if (!w.filme.paused && w.filme.readyState >= 2) rodando = true;
   });
   /* nenhum vídeo contribuindo: liga a animação própria e redesenha a 30 quadros por segundo */
   const alvoSem = !rodando && !CAPTURA ? 1 : 0;
@@ -1358,7 +1356,12 @@ let atual = -1;
 let salaoLigado = false;
 function ligarSalao() {
   if (salaoLigado) return; salaoLigado = true;
-  JANELAS.forEach((w) => { if (w.filme) { w.ligado = true; w.filme.src = w.url; w.filme.load(); } });
+  const fila = JANELAS.filter((w) => w.filme);
+  (function proximo() {                 // um de cada vez, o do centro primeiro
+    const w = fila.shift(); if (!w) return;
+    fetch(w.url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => w.url)
+      .then((src) => { w.ligado = true; w.filme.src = src; w.filme.load(); proximo(); });
+  })();
   preCarga();
 }
 /* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
@@ -1698,7 +1701,6 @@ $("cupons").addEventListener("click", (e) => {
   if (ja) ja.qtd = Math.min(20, ja.qtd + 1); else sacola.push({ nome: p.nome, img: bilheteNaSacola(p.horas, p.maior), preco: p.preco, qtd: 1 });
   atualizarSacola(); verLoja("sacola");
 });
-$("bilhete").addEventListener("click", () => verLoja("pacotes"));
 $("pacotes-fechar").addEventListener("click", fecharLoja);
 
 /* ---------- WhatsApp ---------- */
