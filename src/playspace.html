@@ -1000,6 +1000,14 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .aut-it.dup { border: 2px solid var(--erro) !important; background: #FDECEA !important; } .aut-it.dup .aut-t > b { color: #8A2A1A; }
 .aut-it.dup .aut-t > span.aut-dup, .aut-dup { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--erro); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
 .foco-card.dup { border: 3px solid var(--erro); } .foco-card.dup .foco-o { color: var(--erro); } .foco-card.dup .foco-cab { color: var(--erro); }
+/* 3.54: a lixeira do caixa por forma, o aviso "Saldo excluído" em todas as telas e o cancelamento vermelho no histórico */
+.cxf-w { display: flex; align-items: center; gap: 4px; } .cxf-w > .cxf-it { flex: 1; min-width: 0; } .cxf-lx { flex: none; margin-right: 6px; }
+.xc-av { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 9000; display: flex; flex-direction: column; gap: 8px; width: min(460px, calc(100vw - 28px)); pointer-events: none; }
+.xc-it { pointer-events: auto; background: #FDECEA; border: 2px solid var(--erro); border-radius: 16px; padding: 12px 14px; box-shadow: 0 14px 40px rgba(120, 30, 20, .28); display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: center; animation: dup-entra .35s ease-out; }
+.xc-cab { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; color: var(--erro); } .xc-cab b { font-size: 15px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; } .xc-cab small { margin-left: auto; font-weight: 800; color: #8A2A1A; }
+.xc-it p { margin: 0; font-size: 14px; line-height: 1.4; color: #5A1A10; font-weight: 600; } .xc-ok { background: var(--erro); border-color: var(--erro); color: #fff; min-height: 36px; padding: 0 16px; }
+.it.cx-exc { background: #FDECEA; border-left: 4px solid var(--erro); } .it.cx-exc .txt > b { color: #8A2A1A; }
+.cx-exc-t { display: inline-flex; align-items: center; gap: 5px; width: fit-content; font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--erro); border-radius: 999px; padding: 2px 10px; margin-bottom: 4px; }
 .pg-desc-e { display: flex; align-items: center; gap: 8px; margin: 0; padding: 9px 11px; border-radius: 12px; background: var(--aviso-bg); font-size: 13.5px; } .pg-desc-e > svg { flex: none; color: var(--aviso); } .pg-desc-e > span { flex: 1; }
 .pg-desc.lib { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-color: var(--ok); background: var(--ok-bg); font-size: 14px; } .pg-desc.lib > svg { flex: none; color: var(--ok); } .pg-desc.lib > span { flex: 1; min-width: 0; }
 .it-ac, .grupo .it .txt .it-ac { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 5px; } .it-ac .link.canc-v { margin-top: 0; } .grupo .it .txt .it-ac .canc-dica { flex: 1 1 100%; }
@@ -2629,7 +2637,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.53';
+const VERSAO = '3.54';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -3028,7 +3036,7 @@ async function sincronizar() {
   if (parado && !pedAtento()) return;   // 1.23: quem autoriza, ou espera uma resposta, continua perguntando pelos pedidos (a tela de baixo só recarrega quando está livre)
   SINCRONIZANDO = true;
   try {
-    if (!parado) PULSO_N++; const r = await api('pulso'), p = r.p; pedidosChegaram(r.ped); avisosChegaram(r.av);
+    if (!parado) PULSO_N++; const r = await api('pulso'), p = r.p; pedidosChegaram(r.ped); avisosChegaram(r.av); xcChegou(r.xc);   /* 3.54 */
     if (parado || (p === PULSO && PULSO_N % 30 !== 0)) return;   /* (e de 30 em 30 s recarrega de qualquer jeito) */
     PULSO = p; const antes = ULT_REG;
     if (await carregar()) { anunciar(antes); const bb = document.activeElement;
@@ -5032,9 +5040,63 @@ function cxFormaPrevia(f) { return cxNoDia(() => { const [d0, d1] = cxIntervalo(
   const bate = x => !uni || (uni === -1 ? !x : x === uni);
   for (const p of S.pagamentos || []) { if (p.f !== f || !(+new Date(p.quando) >= +d0 && +new Date(p.quando) < +d1)) continue; const v = (S.compras || []).find(x => x.id === p.venda); if (!v) continue; const c = crianca(v.crianca) || {};
     const u = +(p.uni || v.uni || c.uni || primeira); if (!bate(u)) continue; const g = grupoCxPrevia(v);
-    L.push({ q: p.quando, v: +p.v || 0, cid: c.id || 0, nome: c.nome || '', resp: c.resp || '', oque: String(v.servico || nomeVendaTxt(v) || 'VENDA').toUpperCase(), it: v.itens || '', g, vend: v.vend || '', por: v.por || '', uni: u }); }
+    L.push({ q: p.quando, v: +p.v || 0, cid: c.id || 0, nome: c.nome || '', resp: c.resp || '', oque: String(v.servico || nomeVendaTxt(v) || 'VENDA').toUpperCase(), it: v.itens || '', g, vend: v.vend || '', por: v.por || '', uni: u, vid: v.id, au: v.auto ? 1 : 0 }); }
   for (const e of S.estornos || []) { if (e.f !== f || !(+new Date(e.quando) >= +d0 && +new Date(e.quando) < +d1)) continue; const u = +(e.uni || primeira); if (!bate(u)) continue; const c = crianca(e.crianca) || {}; D.push({ q: e.quando, v: +e.v || 0, cid: c.id || 0, nome: c.nome || '', resp: c.resp || '', g: e.g || '', oque: e.item || '', uni: u }); }
   return { itens: L.sort((a, b) => +new Date(a.q) - +new Date(b.q)), dev: D }; }); }
+/* ---------- 3.54 (o dono, com a foto da lista do Crédito: "coloca tipo uma lixeirazinha aí e que quando algum gestor exclui, todos recebem a
+   mensagem, tipo, igual uma notificação. Saldo excluído, Samara, tanto, por José. E isso fica também no histórico, tipo, em vermelhinho mais
+   destacado"; e "Além de poder só o gestor que exclui forma de pagamento, pedir a senha também"): a lixeira no caixa por forma ----------
+   Em cada linha da lista de uma forma (Crédito, Pix, Dinheiro...), a lixeira vermelha, SÓ PARA O GESTOR, que pede o motivo E A SENHA DO
+   GESTOR (mesmo logado como gestor). Sai a venda daquela linha e o pagamento dela (o caixa acompanha; a tela diz o que devolver). Se a linha é
+   a recreação avulsa de uma visita, sai a recreação da visita inteira (em curso: a criança fica sem cobrança até a saída, como na 3.53). A festa
+   se cancela pela festa. Todas as telas abertas recebem o aviso vermelho "Saldo excluído · SAMARA GOMES · R$ 160 · por JOSÉ" (e o celular de
+   quem ligou os avisos), e no histórico do cliente o cancelamento fica em vermelho, com a etiqueta SALDO EXCLUÍDO DO CAIXA */
+let CXF_F = '', FXX = null; const XC_MEUS = new Set();
+const cxLixo = x => gestor() && x.vid ? `<button type="button" class="fim-lixo cxf-lx tap" data-act="cx-excluir" data-v="${x.vid}" data-au="${x.au ? 1 : 0}" data-q="${esc(hora(dataDe(x.q)))}" data-quem="${esc(x.resp || x.nome || 'Cliente')}${x.resp && x.nome ? ' · ' + esc(x.nome) : ''}" data-oque="${esc(x.oque || '')}" data-val="${x.v}" title="Excluir do caixa · só o gestor, com a senha" aria-label="Excluir do caixa">${ic(IC.lixo, 17)}</button>` : '';
+function folhaExcluirCx(el) { if (!gestor()) return; const d = el.dataset; FXX = { venda: +d.v, au: d.au === '1' };
+  abrirFolha('Excluir do caixa', `<div class="marca lz-sai">${ic(IC.lixo, 18)}<span><b>${esc(d.quem)}</b><br>${esc(d.oque)} · ${esc(d.q)} · <b>${brl2(+d.val || 0)}</b></span></div>
+    <p class="explica">${FXX.au ? 'É a recreação avulsa de uma visita: <b>sai a recreação da visita inteira</b> (se a criança ainda está no espaço, ela fica sem cobrança até a saída).' : 'Sai esta venda.'} <b>O que foi pago sai do caixa</b> (devolva ao cliente). Todas as telas recebem o aviso <b>Saldo excluído</b>, e fica no histórico do cliente, em vermelho, com o motivo.</p>
+    <div class="campo" id="fxx-motivo-campo"><label for="fxx-motivo">Motivo<span class="obg" aria-hidden="true">*</span></label><textarea id="fxx-motivo" rows="2" maxlength="300" placeholder="Por que está excluindo (ex.: cobrado em dobro, cliente errado)"></textarea></div>
+    <div class="campo" id="fxx-senha-campo"><label for="fxx-senha">Senha do gestor<span class="obg" aria-hidden="true">*</span> <span class="leve">· pedida sempre, mesmo para o gestor</span></label>${campoSenha('fxx-senha')}</div>
+    <div class="pe-f"><button type="button" class="bt perigo largo tap" id="fxx-ok" data-act="cx-excluir-ok">${ic(IC.lixo)} Excluir do caixa</button></div>`); }
+async function excluirCxOk(el) { const X = FXX; if (!X || !gestor()) return; const t = $('#fxx-motivo'), motivo = (t ? t.value : '').replace(/\s+/g, ' ').trim();
+  if (motivo.length < 5) { const cp = $('#fxx-motivo-campo'); if (cp) cp.classList.add('falta'); toast('Escreva o motivo: por que está excluindo'); if (t) t.focus(); return; }
+  const senha = senhaDe('fxx-senha'); if (!senha) { const cp = $('#fxx-senha-campo'); if (cp) cp.classList.add('falta'); toast('Digite a senha do gestor'); const s = $('#fxx-senha'); if (s) s.focus(); return; }
+  el.disabled = true;
+  try { let r; if (MODO === 'servidor') { r = await api('caixa_excluir', { venda: X.venda, motivo, senha }); if (r.aviso) XC_MEUS.add(+r.aviso.id); await carregar(); }
+    else { if (!quemAutorizaPrevia('desconto', senha)) throw new Error('A senha não confere com a do gestor.'); r = excluirCxPrevia(X.venda, MAI(motivo)); if (r.erro) throw new Error(r.erro); }
+    FXX = null; fecharFolha(); desenhar(true); if (LADO) buscarHistorico(); toast(`Excluído do caixa${r.devolver ? ' · devolver ao cliente: ' + r.devolver : ''}`);
+    if (CXF_F) setTimeout(() => folhaCxForma(CXF_F), 450);
+    if (MODO !== 'servidor' && r.aviso) xcMostra(r.aviso);   /* (prévia: uma tela só; o aviso aparece aqui para ver como fica nas outras) */
+  } catch (e) { toast(e.message); el.disabled = false; senhaErrada('fxx-senha', e); } }
+function excluirCxPrevia(vid, M) {   /* (prévia) o mesmo que o servidor faz */
+  const v = S.compras.find(x => x.id === +vid), c = v && crianca(v.crianca); if (!v || !c) return { erro: 'Este lançamento não existe mais (já foi excluído?).' };
+  if (v.festa) return { erro: 'Pagamento de festa: cancele pela própria festa.' };
+  let r; const rec = tipoAuto(v);
+  if (rec && c.entrou && +v.quando >= +c.entrou - 60000) r = excluirRecPrevia(c, M);
+  else if (rec) { const vis = (c.visitas || []).find(x => +v.quando <= +new Date(x.dia) + 60000 && +v.quando >= +iniVisita(x) - 60000); if (!vis) return { erro: 'Não achei a visita desta recreação.' };
+    const V = S.compras.filter(x => x.crianca === c.id && tipoAuto(x) && +x.quando >= +iniVisita(vis) - 60000 && +x.quando <= +new Date(vis.dia) + 60000), ids = V.map(x => x.id), mins = V.reduce((t, x) => t + minDe(x), 0), deb = Math.min(mins, +vis.deb || 0);
+    const Pg = (S.pagamentos || []).filter(p => ids.includes(p.venda)), dv = Pg.length ? juntaFormas(Pg).map(([f, x]) => nomeForma(f) + ' ' + brl(x)).join(' + ') : '', valor = centavos(V.reduce((t, x) => t + x.v, 0));
+    S.compras = S.compras.filter(x => !ids.includes(x.id)); S.pagamentos = (S.pagamentos || []).filter(p => !ids.includes(p.venda));
+    c.pacote = Math.max(0, c.pacote - mins / 60); if (c.pmin != null) c.pmin = Math.max(0, c.pmin - mins); c.usado = Math.max(0, c.usado - deb); vis.deb = Math.max(0, (+vis.deb || 0) - deb);
+    S.cancelamentos.unshift({ id: novoId(), crianca: c.id, nome: c.nome, resp: c.resp, entrou: iniVisita(vis), quando: new Date(), min: 0, valor, itens: V.map(x => ({ n: nomeVendaTxt(x), m: minDe(x), v: x.v, tipo: 'venda' })), motivo: M, por: EU.nomeCompleto || EU.nome, papel: EU.papel, fora: true, visto_por: '', visto_em: null, tipo: 'venda', atendente: '', uni: minhaUni() || null });
+    registrar('canc', c.nome, `Recreação da visita excluída do caixa · ${brl(valor)}${dv ? ' · devolver ao cliente: ' + dv : ''} · Motivo: ${M} · por ${MAI(primeiro(EU.nome))} (gestor)`); r = { devolver: dv, valor }; }
+  else { const n0 = S.cancelamentos.length; r = excluirFimPrevia({ k: 'venda', id: v.id, c: v.crianca, s: '', vt: '', voltou: 0, saiu: 0 }, M); if (r.erro) return r; if (S.cancelamentos.length > n0) r.valor = S.cancelamentos[0].valor; }
+  if (r.erro) return r; if (S.cancelamentos[0]) S.cancelamentos[0].cx = true;
+  const valor = r.valor != null ? r.valor : (S.cancelamentos[0] || {}).valor || 0;
+  r.aviso = { id: Date.now(), em: new Date().toISOString(), texto: `Saldo excluído · ${c.resp || c.nome}${c.resp ? ' (' + c.nome + ')' : ''} · ${brl(valor)}${r.devolver ? ' · ' + r.devolver : ''} · por ${MAI(primeiro(EU.nome))} · Motivo: ${M}`, por: euId() };
+  return r; }
+/* o aviso em todas as telas: chega com o pulso (servidor); cada aparelho lembra o último que já mostrou */
+let XC_VISTO = null;
+function xcChegou(lista) { if (!Array.isArray(lista) || !lista.length) return; if (XC_VISTO === null) XC_VISTO = +lido('ps-xc-visto', 0) || 0;
+  const novos = lista.filter(a => +a.id > XC_VISTO).sort((a, b) => a.id - b.id); if (!novos.length) return;
+  XC_VISTO = Math.max(...novos.map(a => +a.id)); guardar('ps-xc-visto', XC_VISTO);
+  for (const a of novos) if (!XC_MEUS.has(+a.id) && agora - dataDe(a.em) < 2 * 3600000) xcMostra(a); }
+function xcMostra(a) { let box = document.getElementById('xc-av'); if (!box) { box = document.createElement('div'); box.id = 'xc-av'; box.className = 'xc-av'; document.body.appendChild(box); }
+  if (box.querySelector(`[data-xc="${+a.id}"]`)) return; const t = String(a.texto || '').replace(/^Saldo excluído · /, ''), em = dataDe(a.em);
+  const it = document.createElement('div'); it.className = 'xc-it'; it.dataset.xc = String(+a.id); it.setAttribute('role', 'alert');
+  it.innerHTML = `<div class="xc-cab">${ic(IC.lixo, 18)}<b>Saldo excluído</b><small>${isNaN(+em) ? '' : hora(em)}</small></div><p>${esc(t)}</p><button type="button" class="bt tap xc-ok" data-act="xc-ok" data-id="${+a.id}">OK</button>`;
+  box.appendChild(it); try { bipe(); } catch (e) { } }
 async function folhaCxForma(f) {
   const fm = FORMAS.find(x => x[0] === f); if (!fm) return; const dia = S.cxDia && S.cxDia < cxHoje() ? S.cxDia : null, uni = cxUni();
   let r; try { r = MODO === 'servidor' ? await api('caixa_forma', { forma: f, dia: dia || '', uni }) : cxFormaPrevia(f); } catch (e) { toast(e.message); return; }
@@ -5042,7 +5104,8 @@ async function folhaCxForma(f) {
   const onde = uni > 0 ? nomeUni(uni) : uni === -1 ? 'sem unidade' : unidades().length > 1 ? 'todas as unidades' : '', quando = dia ? 'Caixa de ' + nascBR(dia) : 'Caixa de hoje';
   const hr = q => hora(dataDe(q)), quem = x => esc(x.resp || x.nome || 'Cliente') + (x.resp && x.nome ? ` <small>· ${esc(x.nome)}</small>` : '');
   const vend = x => x.vend ? 'vendeu ' + esc(primeiro(x.vend)) : x.por ? 'por ' + esc(primeiro(x.por)) : '';
-  const linha = x => `<button type="button" class="it tap cxf-it" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.oque)}${CXF_GRUPO[x.g] && !new RegExp(CXF_GRUPO[x.g], 'i').test(x.oque) ? ' · ' + CXF_GRUPO[x.g] : ''}${vend(x) ? ' · ' + vend(x) : ''}${uni === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>`;
+  CXF_F = f;
+  const linha = x => `<div class="cxf-w"><button type="button" class="it tap cxf-it" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.oque)}${CXF_GRUPO[x.g] && !new RegExp(CXF_GRUPO[x.g], 'i').test(x.oque) ? ' · ' + CXF_GRUPO[x.g] : ''}${vend(x) ? ' · ' + vend(x) : ''}${uni === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>${cxLixo(x)}</div>`;
   const lin = x => `<div class="it cxf-it cxf-dev"><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>devolvido ao cliente${x.oque ? ' · ' + esc(x.oque) : ''}</span></div><b class="num">− ${brl2(x.v)}</b></div>`;
   abrirFolha(`${fm[1]} · ${brl2(tot)}`, `<p class="explica">${quando}${onde ? ' · ' + esc(onde) : ''} · ${L.length} ${L.length === 1 ? 'pagamento' : 'pagamentos'} ${fm[2]}. Toque no cliente para abrir o histórico.</p>
     ${L.length || D.length ? `<div class="grupo cxf-l">${L.map(linha).join('')}${D.map(lin).join('')}</div>` : `<div class="card vazio"><b>Nenhum pagamento ${fm[2]} ${dia ? 'neste dia' : 'hoje'}.</b></div>`}
@@ -12022,7 +12085,7 @@ function desenharLado() {
     <div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Visitas</h2>${d ? `<span class="pill p-neutro">${d.visitas.length}</span>` : ''}</div>
       ${!d ? (LADO.erro ? '' : `<p class="explica">Buscando as visitas…</p>`) : d.visitas.length ? `<div class="grupo">${visitas.map(v => `<div class="it"><div class="txt"><b>${v.dia.getDate()} de ${MESES[v.dia.getMonth()]}${v.dia.getFullYear() !== agora.getFullYear() ? ' de ' + v.dia.getFullYear() : ''}</b><span>${varias ? esc(nomeDe(v.crianca)) + ' · ' : ''}${v.entrou} às ${v.saiu}</span></div><span class="pill p-neutro">${hm(v.deb)}</span></div>`).join('')}</div>${d.visitas.length > 6 ? `<button class="link tap" data-act="lado-todas" style="align-self:flex-start">${LADO.todas ? 'Mostrar só as últimas' : 'Ver as ' + d.visitas.length + ' visitas'}</button>` : ''}` : `<p class="explica">Ainda não veio brincar.</p>`}</div>
     ${d && d.cancelados && d.cancelados.length ? `<div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Cancelamentos</h2><span class="pill p-erro">${d.cancelados.length}</span></div>
-      <div class="grupo">${d.cancelados.map(x => `<div class="it"><div class="txt"><b>${quandoFoi(x.quando)}${cancTipo(x) === 'venda' ? ' · venda cancelada' : cancTipo(x) === 'desfeita' ? ' · entrada desfeita na hora' : cancTipo(x) === 'atendimento' ? ' · atendimento cancelado' : cancTipo(x) === 'excluida' ? ' · saída excluída pelo gestor' : ' · ficou ' + minCurto(x.min)}</b><span style="white-space:normal;overflow-wrap:anywhere">${varias ? esc(x.nome) + ' · ' : ''}${cancTipo(x) === 'venda' ? itensCancelados(x) + ((x.itens[0] || {}).dev ? ' · devolvido: ' + esc(x.itens[0].dev) : '') : cancAlug(x) ? 'saída do ' + esc(cancAlug(x).n) + ' cancelada, nada cobrado' : cancTipo(x) === 'atendimento' ? (x.itens && x.itens.length ? itensCancelados(x) + ' · ' : '') + 'nada foi vendido' : x.itens && x.itens.length ? 'não cobrado: ' + itensCancelados(x) : 'o tempo não foi descontado'} · “${esc(x.motivo)}” · por ${esc(quemCancelou(x))}</span></div></div>`).join('')}</div></div>` : ''}`;
+      <div class="grupo">${d.cancelados.map(x => `<div class="it${x.cx ? ' cx-exc' : ''}"><div class="txt">${x.cx ? `<em class="cx-exc-t">${ic(IC.lixo, 12)} Saldo excluído do caixa · ${brl(x.valor)} · por ${esc(MAI(primeiro(x.por || '')))}</em>` : ''}<b>${quandoFoi(x.quando)}${cancTipo(x) === 'venda' ? ' · venda cancelada' : cancTipo(x) === 'desfeita' ? ' · entrada desfeita na hora' : cancTipo(x) === 'atendimento' ? ' · atendimento cancelado' : cancTipo(x) === 'excluida' ? ' · saída excluída pelo gestor' : ' · ficou ' + minCurto(x.min)}</b><span style="white-space:normal;overflow-wrap:anywhere">${varias ? esc(x.nome) + ' · ' : ''}${cancTipo(x) === 'venda' ? itensCancelados(x) + ((x.itens[0] || {}).dev ? ' · devolvido: ' + esc(x.itens[0].dev) : '') : cancAlug(x) ? 'saída do ' + esc(cancAlug(x).n) + ' cancelada, nada cobrado' : cancTipo(x) === 'atendimento' ? (x.itens && x.itens.length ? itensCancelados(x) + ' · ' : '') + 'nada foi vendido' : x.itens && x.itens.length ? 'não cobrado: ' + itensCancelados(x) : 'o tempo não foi descontado'} · “${esc(x.motivo)}” · por ${esc(quemCancelou(x))}</span></div></div>`).join('')}</div></div>` : ''}`;
   { const t = $('#an-txt'); if (t && anV) t.value = anV; if (t && anF) t.focus(); }
   a.scrollTop = rola;
 }
@@ -13013,7 +13076,7 @@ const ACOES = {
   pacotes: () => folhaPacotes(),
   festa: () => folhaParaQuem({ festa: true }),
   vfut: () => folhaParaQuem({ vfut: true }), 'vf-pedir': el => pedirVendaFutura(el), 'vf-pago': el => vfMarcarPago(el.dataset.c),   /* 2.08 */
-  'cx-forma': el => folhaCxForma(el.dataset.f),   /* 3.20 */
+  'cx-forma': el => folhaCxForma(el.dataset.f),   /* 3.20 */ 'cx-excluir': el => folhaExcluirCx(el), 'cx-excluir-ok': el => excluirCxOk(el), 'xc-ok': el => { const x = el.closest('.xc-it'); if (x) x.remove(); },   /* 3.54 */
   'fiado-receber': el => folhaFiadoReceber(+el.dataset.v), 'fiado-ok': el => fiadoOk(el), 'cx-arec': () => folhaCxAReceber(),   /* 3.05 */
   'vender-pac': () => folhaParaQuem({ venderPac: true }), cortesia: () => { if (!gestor()) { toast('Só o gestor dá cortesia.'); return; } folhaParaQuem({ cortesia: true }); },   /* 3.26 */
   'cortp-h': el => { hmPor('cortp-h', +el.dataset.h * 60); },   /* 3.39 */ 'cortp-pedir': el => pedirCortesia(el), 'cortp-tirar': el => tirarPedidoCortesia(+el.dataset.id),   /* 3.30 */

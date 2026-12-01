@@ -216,6 +216,9 @@ switch ($acao) {
     $u = exigir(); session_write_close();
     responder(['token' => notasPonteBilhete((int)$u['id'], (string)$u['nome'], (string)$u['papel'] === 'gestor', 'ps')]);
   }
+  case 'caixa_excluir': { /* 3.54: a lixeira de uma linha do caixa por forma (só o gestor, com a senha) */
+    $u = exigir(); responder(excluirDoCaixa($in, $u));
+  }
   case 'recreacao_excluir': { /* 3.53: a lixeira da recreação da visita em curso (no histórico) */
     $u = exigir(); responder(excluirRecreacao($in, $u));
   }
@@ -242,7 +245,7 @@ switch ($acao) {
     foreach ($q->fetchAll() as $l) { if (!$bate((int)$l['u'])) continue; $g = grupoDoCaixa($l);
       $oque = trim((string)$l['s']) !== '' ? mb_strtoupper(trim((string)$l['s'])) : ((int)$l['m'] > 0 ? 'PACOTE ' . dur((int)$l['m']) : 'VENDA');
       if ($g === 'festa' && !empty($l['fid'])) $oque = rotuloFestaCaixa((int)$l['fid'], (string)$l['s']);
-      $L[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'oque' => mb_substr($oque, 0, 80), 'it' => mb_substr((string)$l['it'], 0, 60), 'g' => $g, 'vend' => (string)$l['vd'], 'por' => (string)$l['por'], 'uni' => (int)$l['u']]; }
+      $L[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'oque' => mb_substr($oque, 0, 80), 'it' => mb_substr((string)$l['it'], 0, 60), 'g' => $g, 'vend' => (string)$l['vd'], 'por' => (string)$l['por'], 'uni' => (int)$l['u'], 'vid' => (int)$l['vid'], 'au' => (int)$l['au']]; }   /* 3.54: a venda (a lixeira) */
     $qd = db()->prepare('SELECT e.quando, e.valor, e.grupo, e.item, COALESCE(e.unidade_id, 0) u, c.id cid, c.nome, c.resp FROM estornos e LEFT JOIN criancas c ON c.id = e.crianca_id WHERE e.quando >= ? AND e.quando < ? AND e.forma = ? ORDER BY e.id');
     $qd->execute([$d0, $d1, $f]); $D = [];   // o devolvido neste dia de uma venda de outro dia (sai do caixa de hoje)
     foreach ($qd->fetchAll() as $l) if ($bate((int)$l['u'])) $D[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'g' => (string)$l['grupo'], 'oque' => (string)$l['item'], 'uni' => (int)$l['u']];
@@ -492,7 +495,7 @@ switch ($acao) {
     $d .= '|' . festasPulso();   // 1.29: festa marcada, tema ou dia que mudou, criança que entrou na festa
     $d .= '|' . pulsoCupons();   // 0.93: o cupom fiscal de cada pagamento (nasceu, foi marcado, ou a venda foi desfeita)
     return md5("$a|$b|$c|$d|$ap|$lig|" . json_encode(whatsResumo()) . '|' . json_encode(regra()) . '|' . (cfg('exemplo') ? 1 : 0) . '|' . json_encode(pendFora()) . '|' . md5(metaPulso()) . '|' . date('Y-m-d')); });
-    responder(['p' => $p, 'ped' => pedidosDaTela($u), 'av' => avisosDaGestora($u)]);   // 1.25: av = os cancelamentos que a gestora ainda não viu   // 1.23: ped = os pedidos de autorização desta tela (chegam mesmo com uma folha aberta)   // quem saiu de "Falta finalizar" e a virada do dia também mudam a tela
+    responder(['p' => $p, 'ped' => pedidosDaTela($u), 'av' => avisosDaGestora($u), 'xc' => avisosCaixa()]);   /* 3.54: xc = o "Saldo excluído" para todas as telas */   // 1.25: av = os cancelamentos que a gestora ainda não viu   // 1.23: ped = os pedidos de autorização desta tela (chegam mesmo com uma folha aberta)   // quem saiu de "Falta finalizar" e a virada do dia também mudam a tela
   }
 
   /* ---------- crianças ---------- */

@@ -1301,6 +1301,29 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A lixeira no caixa por forma (3.54)
+
+Pedido do dono (30/11), com a foto da lista "Crédito · R$ 3.900,00" do caixa: "coloca tipo uma lixeirazinha aí e que quando algum gestor exclui, todos recebem a mensagem, tipo, igual uma notificação. Saldo excluído, Samara, tanto, por José. E isso fica também no histórico, tipo, em vermelhinho mais destacado." E depois: "Além de poder só o gestor que exclui forma de pagamento, pedir a senha também."
+
+**Onde fica.** Na lista do caixa por forma (Pix, Crédito, Débito, Dinheiro...), cada linha ganhou uma **lixeira vermelha** do lado.
+- Só o **gestor** vê a lixeira. A equipe vê a lista como antes.
+- Pede sempre o **motivo** e a **senha do gestor**, mesmo para o gestor que já está logado.
+
+**O que acontece.**
+- Uma venda (pacote, carrinho, produto): a venda **sai** e o que foi pago **sai do caixa**. A tela diz o que devolver ao cliente.
+- Uma linha de **recreação**: sai a recreação **da visita toda**.
+  - Se a criança ainda está no espaço, fica **sem cobrança até a saída** (como na 3.53).
+  - Se a visita já acabou, a recreação e o pagamento saem e o **saldo de horas não muda**.
+- **Festa** não sai por aqui: cancele pela própria festa.
+- **Todas as telas** recebem o aviso vermelho **"Saldo excluído"**: "RESPONSÁVEL (CRIANÇA) · R$ X · forma · por NOME · Motivo: ...". O aviso fica até tocar em **OK** e não volta ao recarregar. Os celulares com as notificações ligadas recebem também.
+- No **histórico do cliente**, o cancelamento fica **em vermelho**, com a etiqueta "🗑 Saldo excluído do caixa · R$ X · por NOME".
+- Fica nos cancelamentos, com o motivo e quem excluiu.
+
+**Conferido:**
+- **t461srv** (no servidor): a atendente não exclui (nem com a senha); o gestor sem a senha, com a senha errada ou sem motivo não exclui; com a senha a venda e o pagamento saem do caixa; o aviso "Saldo excluído · SAMARA ... · R$ 420 · por CAMILA" chega no pulso; o histórico marcado; a recreação de quem está no espaço e a de uma visita que já saiu (o saldo de horas não muda); a mesma linha não sai duas vezes; sem erros no PHP.
+- **t461** (a tela): a lixeira só para o gestor, a folha com o motivo e a senha (sempre), a linha some da lista, o aviso vermelho na tela da atendente, o OK fecha e não volta, o histórico em vermelho e o aviso cabe no celular.
+- t460srv, t458srv e t445srv.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Excluir a recreação da visita (3.53)
 
 Pedido do dono (30/11), com a foto do histórico de uma criança no espaço ("RECREAÇÃO avulsa · até agora 1h · Crédito · R$ 160"): "coloca um botão aí para mim poder excluir essa recreação e quando eu excluir ela sai do caixa". Na pergunta sobre o tempo que a criança continua no espaço, ele escolheu **"Não cobra mais nada"**.

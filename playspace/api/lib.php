@@ -574,6 +574,10 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE criancas ADD COLUMN livre_em TEXT'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 64');
   }
+  if ($v < 65) { /* 3.54: o cancelamento feito pela lixeira do caixa (o histórico mostra em vermelho) */
+    try { $pdo->exec('ALTER TABLE cancelamentos ADD COLUMN caixa INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 65');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2672,6 +2676,44 @@ function excluirRecreacao(array $in, array $u): array {
   db()->prepare('UPDATE criancas SET livre_em = entrou WHERE id = ? AND entrou = ?')->execute([(int)$c['id'], (string)$c['entrou']]);
   return $r + ['livre' => true];
 }
+/* 3.54 (o dono: "coloca tipo uma lixeirazinha aí e que quando algum gestor exclui, todos recebem a mensagem ... Saldo excluído, Samara,
+   tanto, por José. E isso fica também no histórico ... em vermelhinho"; "Além de poder só o gestor que exclui forma de pagamento, pedir a senha
+   também"): a lixeira de uma linha do caixa por forma. Só o gestor logado, e com a senha de um gestor (fica no nome do dono da senha). Sai a
+   venda da linha e o pagamento dela; a recreação avulsa sai com a visita inteira (em curso: como a 3.53; já saiu: as horas debitadas dela
+   voltam para o saldo não mudar). A festa se cancela pela festa. O aviso "Saldo excluído" vai para todas as telas (no pulso) e para o celular */
+function avisosCaixa(): array { $L = cfg('excl_caixa', []); if (!is_array($L)) return []; $lim = date('Y-m-d H:i:s', time() - 12 * 3600);
+  return array_values(array_filter($L, fn($x) => is_array($x) && (string)($x['em'] ?? '') >= $lim)); }
+function avisoCaixaNovo(string $texto, array $g, ?int $uni, int $cid): array {
+  $L = cfg('excl_caixa', []); if (!is_array($L)) $L = []; $id = (int)round(microtime(true) * 1000); foreach ($L as $x) if (is_array($x) && (int)($x['id'] ?? 0) >= $id) $id = (int)$x['id'] + 1;
+  $a = ['id' => $id, 'em' => agora(), 'texto' => mb_substr($texto, 0, 300), 'por' => (int)$g['id'], 'uni' => $uni, 'cid' => $cid];
+  $L[] = $a; gravarCfg('excl_caixa', array_slice($L, -40)); return $a; }
+function excluirDoCaixa(array $in, array $u): array {
+  if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor exclui do caixa.', 403);
+  if (!array_key_exists('senha', $in) || (string)$in['senha'] === '') falha('Digite a senha do gestor.', 403);
+  $g = autorizadorPelaSenha('desconto', (string)$in['senha'], $u);
+  $motivo = mb_substr(maiusculo(trim((string)($in['motivo'] ?? ''))), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo: por que está excluindo.');
+  $db = db(); $q = $db->prepare('SELECT * FROM vendas WHERE id = ?'); $q->execute([(int)($in['venda'] ?? 0)]); $v = $q->fetch(); $q->closeCursor();
+  if (!$v) falha('Este lançamento não existe mais (já foi excluído?).', 404);
+  $c = crianca((int)$v['crianca_id']); if (!$c) falha('Cliente não encontrado.', 404);
+  if (!empty($v['festa_id'])) falha('Pagamento de festa: cancele pela própria festa (Festas → a festa → Cancelar).', 409);
+  $rec = !empty($v['auto']) && (int)$v['minutos'] > 0 && preg_match('/^(avulsa|além do pacote)/u', (string)$v['itens']);
+  if ($rec && !empty($c['entrou']) && (string)$v['quando'] >= (string)$c['entrou']) $r = excluirRecreacao(['crianca' => (int)$c['id'], 'motivo' => $motivo], $g);
+  elseif ($rec) {
+    $tq = strtotime((string)$v['quando']); $qv = $db->prepare('SELECT * FROM visitas WHERE crianca_id = ? AND entrou <= ? AND saiu >= ? ORDER BY id DESC LIMIT 1'); $qv->execute([(int)$c['id'], date('Y-m-d H:i:s', $tq + 60), date('Y-m-d H:i:s', $tq - 60)]); $vis = $qv->fetch(); $qv->closeCursor();
+    if (!$vis) falha('Não achei a visita desta recreação.', 409);
+    $qa = $db->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND auto = 1 AND minutos > 0 AND quando >= ? AND quando <= ? AND (itens LIKE 'avulsa%' OR itens LIKE 'além do pacote%') ORDER BY id"); $qa->execute([(int)$c['id'], (string)$vis['entrou'], date('Y-m-d H:i:s', strtotime((string)$vis['saiu']) + 60)]); $V = $qa->fetchAll();
+    $mins = array_sum(array_map(fn($x) => (int)$x['minutos'], $V)); $deb = min($mins, (int)$vis['debitado_min']);
+    if ($mins > 0 && (int)$c['pacote_min'] - $mins < (int)$c['usado_min'] - $deb) falha('As horas desta visita não batem com o saldo: acerte pelo Banco de horas.', 409);
+    if ($deb > 0) { $db->prepare('UPDATE criancas SET usado_min = MAX(0, usado_min - ?) WHERE id = ?')->execute([$deb, (int)$c['id']]); $db->prepare('UPDATE visitas SET debitado_min = MAX(0, debitado_min - ?) WHERE id = ?')->execute([$deb, (int)$vis['id']]); }
+    $r = excluirVendas(crianca((int)$c['id']), $V, $g, $motivo, 'venda', (string)$vis['entrou'], 'Recreação da visita (entrou ' . substr((string)$vis['entrou'], 11, 5) . ', saiu ' . substr((string)$vis['saiu'], 11, 5) . ') excluída do caixa', null, '', true);
+  } else $r = cancelarVenda((int)$v['id'], $g, $motivo, null, '', true);
+  if (!empty($r['cancelamento'])) $db->prepare('UPDATE cancelamentos SET caixa = 1 WHERE id = ?')->execute([(int)$r['cancelamento']]);
+  $quem = trim((string)($c['resp'] !== '' ? $c['resp'] : $c['nome'])) . ($c['resp'] !== '' && $c['nome'] !== '' ? ' (' . $c['nome'] . ')' : '');
+  $texto = 'Saldo excluído · ' . $quem . ' · ' . dinheiro((float)($r['valor'] ?? 0)) . (($r['devolver'] ?? '') !== '' ? ' · ' . $r['devolver'] : '') . ' · por ' . maiusculo(primeiroNome((string)$g['nome'])) . ' · Motivo: ' . $motivo;
+  $a = avisoCaixaNovo($texto, $g, ($v['unidade_id'] ?? null) === null ? null : (int)$v['unidade_id'], (int)$c['id']);
+  require_once __DIR__ . '/push-lib.php'; pushDepois(function () use ($a, $u) { try { pushExclusao($a, (int)$u['id']); } catch (Throwable $e) { } });
+  return $r + ['aviso' => $a];
+}
 /* 3.31: o produto da divisão do pacote (a venda "no pacote" do mesmo atendimento) sai junto com o pacote */
 function comProdutoDoPacote(array $c, array $V): array {
   $ids = []; $gs = []; foreach ($V as $v) { $ids[(int)$v['id']] = 1; if ((int)($v['minutos'] ?? 0) > 0 && !empty($v['vend_g'])) $gs[(int)$v['vend_g']] = 1; } if (!$gs) return $V;
@@ -3378,7 +3420,7 @@ function cancelamentoPublico(array $x): array {
   $itens = json_decode((string)$x['itens'], true);
   return ['id' => (int)$x['id'], 'crianca' => (int)$x['crianca_id'], 'nome' => $x['nome'], 'resp' => $x['resp'], 'entrou' => $x['entrou'], 'quando' => $x['quando'], 'min' => (int)$x['minutos'], 'valor' => (float)$x['valor'],
     'itens' => is_array($itens) ? $itens : [], 'motivo' => $x['motivo'], 'por' => $x['por_nome'], 'papel' => $x['papel'], 'fora' => (bool)$x['fora'], 'visto_por' => (string)$x['visto_por'], 'visto_em' => $x['visto_em'], 'tipo' => (string)($x['tipo'] ?? ''),
-    'atendente' => (string)($x['atendente'] ?? ''), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id']];   // 1.25: quem cancelou (o nome escrito) e em que unidade
+    'atendente' => (string)($x['atendente'] ?? ''), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id'], 'cx' => (int)($x['caixa'] ?? 0)];   /* 3.54 */   // 1.25: quem cancelou (o nome escrito) e em que unidade
 }
 /* ---------- 1.25: "não vai fazer agora" (o atendimento cancelado) ---------- */
 // O cliente desistiu: a equipe tira de "Falta finalizar" o atendimento que estava aberto (ou o cadastro pela metade). Nada foi vendido, mas
