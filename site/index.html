@@ -843,8 +843,10 @@ const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66;
 /* trechos do salão que têm vídeo em laço: para onde olham, formato do vídeo e arquivo */
 const JANELAS = [
   { nome: "vivo",  yaw: 0,     prop: 16 / 9, arquivo: "salao-vivo" },
-  { nome: "vivoE", yaw: -1.19, prop: 9 / 16, arquivo: "salao-vivo-esq" },
-  { nome: "vivoD", yaw: 1.19,  prop: 9 / 16, arquivo: "salao-vivo-dir" },
+  /* Os dois lados ficam só com a foto (parado: true). Os vídeos de IA desses lados tremiam e quase nada neles se movia de
+     verdade; para voltar a ter vídeo ali, basta pôr o arquivo em video/ e tirar o "parado". */
+  { nome: "vivoE", yaw: -1.19, prop: 9 / 16, arquivo: "salao-vivo-esq", parado: true },
+  { nome: "vivoD", yaw: 1.19,  prop: 9 / 16, arquivo: "salao-vivo-dir", parado: true },
 ];
 let PROP = 9 / 16; // largura ÷ altura do palco; muda com o formato
 const JANELA = 0.1; // para onde a câmera olha ao chegar
@@ -907,8 +909,8 @@ if (gl) {
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
       /* uma linha fina de ouro no contorno de cada objeto clicável, com um brilho que corre por ela; e, de tempos em
          tempos, um reflexo suave que atravessa o objeto */
-      float corre = pow(0.5 + 0.5 * sin(t * 2.4 + ang * 9.0 - alt * 9.0), 2.0);
-      c += vec3(1.0, 0.84, 0.48) * contorno * (0.34 + 0.9 * corre) * penumbra;
+      float corre = 0.5 + 0.5 * sin(t * 1.1 + ang * 3.0);
+      c += vec3(1.0, 0.84, 0.48) * contorno * (0.62 + 0.14 * corre) * penumbra;
       float faixa = fract((ang * 0.8 - alt * 0.45) * 0.55 - t * 0.2);
       c += vec3(1.0, 0.9, 0.66) * smoothstep(0.0, 0.03, faixa) * smoothstep(0.085, 0.035, faixa) * m0 * 0.24 * temMasc * penumbra;
       /* pisca-pisca: lampadinhas desenhadas sobre a parede (hoje, o castelo em volta do portal da princesa). Cada uma
@@ -1264,7 +1266,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 function quadroAQuadro(t) {
-  if (estado === "salao" && !arrasto && Math.abs(cam.vel) > 0.0002) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.93; }
+  if (estado === "salao" && !arrasto && cam.vel !== 0) {
+    if (Math.abs(cam.vel) > 0.0012) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.92; } else cam.vel = 0;   // para de vez: rastejar frações de ponto faz redes e listras cintilarem
+  }
   if (!coberto && estado !== "destino") {
     desenhar(t);
     if (visto !== posto.yaw || cam.zoom !== posto.zoom || PROP !== posto.prop) posicionar();   /* as legendas só se mexem quando a câmera se mexe */
@@ -1356,7 +1360,7 @@ let atual = -1;
 let salaoLigado = false;
 function ligarSalao() {
   if (salaoLigado) return; salaoLigado = true;
-  const fila = JANELAS.filter((w) => w.filme);
+  const fila = JANELAS.filter((w) => w.filme && !w.parado);
   (function proximo() {                 // um de cada vez, o do centro primeiro
     const w = fila.shift(); if (!w) return;
     fetch(w.url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => w.url)
