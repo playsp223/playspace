@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--CONTEUDO-->
+<title>Cortina Play Space</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&display=swap">
+<style>
+/* Protótipo da abertura: uma cortina de veludo simulada (malha de tecido calculada a cada quadro) na frente do salão.
+   O pano reage ao toque, pode ser puxado, e quando alguém puxa o ursinho pula, agarra e abre a cortina com o peso. */
+:root { --carvao: #1b1716; --creme: #f7ecd6; --mostarda: #e6aa2f; --titulo: "Josefin Sans", "Century Gothic", "Trebuchet MS", sans-serif; color-scheme: dark; }
+:root[data-theme="dark"], :root:not([data-theme="light"]) { --carvao: #1b1716; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--carvao); color: var(--creme); overflow: hidden; }
+.cena { position: fixed; inset: 0; overflow: hidden; background: var(--carvao); user-select: none; -webkit-user-select: none; }
+.fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#pano { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#pano.pegando { cursor: grabbing; }
+/* a sanefa (o babado de cima, com franja e pingentes) fica por cima do pano e sobe quando a cortina abre */
+.sanefa {
+  position: absolute; left: 0; right: 0; top: 0; height: clamp(96px, 21vh, 260px); pointer-events: none;
+  background: url("img/cortina/sanefa.webp") center top / cover no-repeat;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: transform 1.2s cubic-bezier(.5, 0, .3, 1);
+}
+.sanefa.sobe { transform: translateY(-112%); }
+.urso { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; }
+.urso img { position: absolute; left: 0; top: 0; max-width: none; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .5)); }
+.urso img[hidden] { display: none; }
+.sombra { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; background: radial-gradient(rgb(0 0 0 / .55), rgb(0 0 0 / 0) 70%); will-change: transform, opacity; }
+.dica {
+  position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center; pointer-events: none;
+  font: 700 clamp(13px, 1.5vw, 19px)/1 var(--titulo); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: #ffe9b4;
+  text-shadow: 0 2px 10px rgb(0 0 0 / .9), 0 0 22px rgb(0 0 0 / .7); transition: opacity .5s ease; animation: chama-dica 2.6s ease-in-out infinite;
+}
+.dica i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
+.dica i + i { animation-direction: alternate-reverse; }
+.dica.some { opacity: 0; animation: none; }
+@keyframes chama-dica { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
+.denovo {
+  position: absolute; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); min-height: 44px; padding: 4px 22px 2px;
+  border-radius: 999px; border: 1px solid rgb(230 170 47 / .8); background: rgb(20 14 12 / .78); color: var(--creme); cursor: pointer;
+  font: 700 12px/1 var(--titulo); letter-spacing: .18em; text-transform: uppercase;
+}
+.denovo[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) { .sanefa { background-position: 21% top; height: clamp(90px, 15vh, 200px); } }
+@media (prefers-reduced-motion: reduce) { .dica, .dica i { animation: none; } }
+</style>
+</head>
+<body>
+<div class="cena" id="cena">
+  <video class="fundo" id="fundo" src="video/salao-vivo-m.mp4" poster="img/salao.jpg" muted loop playsinline webkit-playsinline autoplay aria-hidden="true"></video>
+  <canvas id="pano" role="button" tabindex="0" aria-label="Cortina de teatro fechada. Puxe a cortina, ou aperte Enter, para abrir."></canvas>
+  <div class="sombra" id="sombra" aria-hidden="true"></div>
+  <div class="urso" id="urso" aria-hidden="true">
+    <img id="urso-empe" src="img/cortina/urso-empe.webp" alt="" draggable="false">
+    <img id="urso-pendurado" src="img/cortina/urso-pendurado.webp" alt="" draggable="false" hidden>
+  </div>
+  <div class="sanefa" id="sanefa" aria-hidden="true"></div>
+  <p class="dica" id="dica"><i>&larr;</i>&ensp;Puxe a cortina&ensp;<i>&rarr;</i></p>
+  <button class="denovo" id="denovo" type="button" hidden>Fechar a cortina</button>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const cena = $("cena"), tela = $("pano"), ursoEl = $("urso"), imgEmPe = $("urso-empe"), imgPend = $("urso-pendurado"), sombra = $("sombra");
+const gl = tela.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
+
+/* ---------- medidas ----------
+   Espaço da cena: x de -A a A (A = largura / altura), y de -1 (chão) a 1 (teto), z para a frente (dobras). */
+const FOLGA = 1.55;              // quanto pano há a mais do que a largura que ele cobre: é o que faz as pregas
+const NY = 40;                   // linhas de pontos, de cima para baixo
+const TOPO = 1.06, BARRA = -0.965, ALTURA = TOPO - BARRA;
+const TEX_PROP = 0.72;           // proporção (largura / altura) do trecho da imagem do veludo usado
+let A = 1, W = 1, H = 1, paineis = [], tempo = 0;
+let abre = 0, sai = 0;           // 0 a 1: quanto a cortina já correu para os lados; quanto já saiu da tela
+
+function criarPainel(lado) {     // lado: -1 = metade esquerda, +1 = metade direita
+  const vao = A + 0.09;                                  // largura que esta metade cobre quando fechada (passa um pouco do meio)
+  const larg = vao * FOLGA;                              // largura do pano em repouso
+  const NX = Math.max(22, Math.min(58, Math.round(larg / 0.046)));
+  const n = NX * NY, p = { lado, dir: -lado, vao, larg, NX, n, dx: larg / (NX - 1), dy: ALTURA / (NY - 1) / 1.0375 };   // o pano cede uns 4% com o próprio peso: os fios já saem mais curtos
+  p.pos = new Float32Array(n * 3); p.ant = new Float32Array(n * 3); p.dados = new Float32Array(n * 8);
+  const ind = [];
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; ind.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
+  p.ind = new Uint16Array(ind); p.bufV = gl.createBuffer(); p.bufI = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.bufI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.ind, gl.STATIC_DRAW);
+  const rep = (larg / ALTURA) / TEX_PROP;                // quantas vezes o desenho do veludo se repete na largura
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = (j * NX + i) * 8; p.dados[k + 6] = i / (NX - 1) * rep; p.dados[k + 7] = j / (NY - 1); }
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const [x, z] = trilho(p, i), k = (j * NX + i) * 3;
+    p.pos[k] = p.ant[k] = x; p.pos[k + 1] = p.ant[k + 1] = TOPO - j * p.dy; p.pos[k + 2] = p.ant[k + 2] = z;
+  }
+  return p;
+}
+/* onde cada ponto da linha de cima fica preso no varão: ao abrir, os pontos se juntam do lado de fora e as pregas afundam */
+const prega = (i) => { const m = i % 8; return (m < 4 ? m : 8 - m) - 2; };      // onda triangular: -2 a 2
+function trilho(p, i) {
+  const vaoAgora = p.vao * (1 - 0.8 * abre), passo = vaoAgora / (p.NX - 1);
+  const fora = p.lado * (A + 0.06 + sai * (p.vao * 0.2 + 0.5));
+  const dz = Math.sqrt(Math.max(0, p.dx * p.dx - passo * passo));
+  return [fora + p.dir * i * passo, prega(i) * dz * 0.92];
+}
+
+/* ---------- física do tecido (Verlet): cada ponto guarda onde está e onde estava; os fios mantêm as distâncias ---------- */
+let pega = null;                 // o que o dedo está segurando: { p, pontos: [[índice, peso, dx, dy]], x, y }
+let peso = null;                 // o ursinho pendurado: { p, i, j }
+function passo(p, dt) {
+  const { pos, ant, NX, n } = p, g = -5.2 * dt * dt;
+  for (let k = NX * 3; k < n * 3; k += 3) {
+    const x = pos[k], y = pos[k + 1], z = pos[k + 2];
+    /* um ar leve passando: o pano nunca fica totalmente parado */
+    const ar = 0.000028 * Math.sin(tempo * 0.9 + x * 2.3 + y * 1.7) + 0.000016 * Math.sin(tempo * 1.7 - x * 4.1);
+    pos[k] = x + (x - ant[k]) * 0.986; pos[k + 1] = y + (y - ant[k + 1]) * 0.986 + g; pos[k + 2] = z + (z - ant[k + 2]) * 0.975 + ar;
+    ant[k] = x; ant[k + 1] = y; ant[k + 2] = z;
+  }
+  if (peso && peso.p === p) for (let dj = -1; dj <= 1; dj++) for (let di = -2; di <= 0; di++) {   // o peso do ursinho puxa o pano para baixo
+    const i = peso.i + di, j = peso.j + dj; if (i < 0 || j < 1 || j >= NY) continue; pos[(j * NX + i) * 3 + 1] -= 0.0011;
+  }
+  for (let i = 0; i < NX; i++) { const [x, z] = trilho(p, i), k = i * 3; pos[k] = x; pos[k + 1] = TOPO; pos[k + 2] = z; }
+  for (let volta = 0; volta < 7; volta++) {
+    if (pega && pega.p === p) for (const [k, w, ox, oy] of pega.pontos) {   // o dedo leva o pano junto, com mais força no meio do que na borda da pegada
+      pos[k] += (pega.x + ox - pos[k]) * w * 0.55; pos[k + 1] += (pega.y + oy - pos[k + 1]) * w * 0.55; pos[k + 2] += (0.06 - pos[k + 2]) * w * 0.2;
+    }
+    for (let vez = 0; vez < 2; vez++)                                                                                       // fios de cima para baixo (os que seguram o peso): duas passadas
+      for (let j = 1; j < NY; j++) for (let i = 0; i < NX; i++) fio(pos, ((j - 1) * NX + i) * 3, (j * NX + i) * 3, p.dy, j === 1 ? 0 : 0.5);
+    for (let j = 1; j < NY; j++) for (let i = 1; i < NX; i++) dobra(pos, (j * NX + i - 1) * 3, (j * NX + i) * 3, p.dx);                   // de lado o pano não estica, mas dobra à vontade
+    for (let j = 1; j < NY; j++) for (let i = 2; i < NX; i++) dobra(pos, (j * NX + i - 2) * 3, (j * NX + i) * 3, p.dx * 2);               // o veludo é grosso: não amassa demais
+  }
+}
+function fio(pos, a, b, repouso, parteA) {       // parteA: quanto do acerto vai para o ponto a (0 = só o b se mexe)
+  const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6, e = (d - repouso) / d;
+  pos[a] += dx * e * parteA; pos[a + 1] += dy * e * parteA; pos[a + 2] += dz * e * parteA;
+  const pb = 1 - parteA; pos[b] -= dx * e * pb; pos[b + 1] -= dy * e * pb; pos[b + 2] -= dz * e * pb;
+}
+function dobra(pos, a, b, max) {                 // só impede de esticar além do limite; encolher (dobrar) pode
+  const dx = pos[b] - pos[a], dy = pos[b + 1] - pos[a + 1], dz = pos[b + 2] - pos[a + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
+  if (d <= max) return; const e = (d - max) / d * 0.5;
+  pos[a] += dx * e; pos[a + 1] += dy * e; pos[a + 2] += dz * e; pos[b] -= dx * e; pos[b + 1] -= dy * e; pos[b + 2] -= dz * e;
+}
+/* um empurrão no pano: o ponto tocado afunda e a onda se espalha pelos fios */
+function empurrar(x, y, raio, forca) {
+  for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) {
+    const d = Math.hypot(p.pos[k] - x, p.pos[k + 1] - y); if (d > raio) continue;
+    const w = 1 - d / raio; p.ant[k + 2] += forca * w * w;
+  }
+}
+
+/* ---------- desenho ---------- */
+const prog = gl.createProgram();
+function sombreador(tipo, fonte) { const s = gl.createShader(tipo); gl.shaderSource(s, fonte); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, `
+  precision mediump float;
+  attribute vec3 pos, nor; attribute vec2 uv; uniform float prop; varying vec3 vn, vp; varying vec2 vuv;
+  void main() {
+    vn = nor; vp = pos; vuv = uv;
+    float perto = 1.0 + pos.z * 0.10;                               /* as dobras da frente ficam um nada maiores */
+    gl_Position = vec4(pos.x / prop * perto, pos.y * perto, -pos.z * 0.6, 1.0);
+  }`));
+gl.attachShader(prog, sombreador(gl.FRAGMENT_SHADER, `
+  precision mediump float;
+  uniform sampler2D tex; uniform float prop, some; varying vec3 vn, vp; varying vec2 vuv;
+  void main() {
+    float dobra = abs(fract(vuv.x * 0.5) * 2.0 - 1.0);              /* o desenho vai e volta, para a emenda não aparecer */
+    vec4 t = texture2D(tex, vec2(mix(0.30, 0.985, dobra), vuv.y));
+    if (t.a < 0.04) discard;
+    vec3 n = normalize(vn); if (n.z < 0.0) n = -n;
+    vec3 luz = normalize(vec3(0.18, 0.62, 0.76));
+    float frente = max(dot(n, luz), 0.0);
+    float raso = pow(1.0 - n.z, 1.6);                               /* veludo: brilha de lado, escurece de frente */
+    vec3 c = t.rgb * (0.34 + 0.98 * frente) + t.rgb * raso * 0.75 + vec3(0.30, 0.04, 0.03) * raso * 0.22;
+    c *= 0.72 + 0.28 * smoothstep(-0.07, 0.06, vp.z);               /* o fundo das pregas fica na sombra */
+    float foco = exp(-(vp.x * vp.x) / (0.9 * prop * prop + 0.25)) * smoothstep(-1.1, 1.0, vp.y);
+    c *= 0.66 + 0.62 * foco;                                        /* o refletor do teatro, vindo de cima, no meio */
+    c += vec3(1.0, 0.72, 0.36) * foco * 0.05;
+    float ouro = smoothstep(0.05, 0.22, t.g - t.b * 0.7 - 0.10);     /* o bordado e a franja dourados pegam mais luz */
+    c += vec3(0.62, 0.44, 0.13) * ouro * (0.25 + 0.75 * frente) * (0.6 + 0.6 * foco);
+    float a = t.a * (1.0 - some);
+    gl_FragColor = vec4(c * a, a);
+  }`));
+gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error("cortina:", gl.getProgramInfoLog(prog)); gl.useProgram(prog);
+const at = { pos: gl.getAttribLocation(prog, "pos"), nor: gl.getAttribLocation(prog, "nor"), uv: gl.getAttribLocation(prog, "uv") };
+const un = { prop: gl.getUniformLocation(prog, "prop"), tex: gl.getUniformLocation(prog, "tex"), some: gl.getUniformLocation(prog, "some") };
+gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+let temTextura = false;
+{
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([110, 12, 18, 255]));
+  const img = new Image();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); temTextura = true;
+  };
+  img.src = "img/cortina/pano.webp";
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+}
+function desenhar() {
+  gl.viewport(0, 0, tela.width, tela.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(un.prop, A); gl.uniform1i(un.tex, 0); gl.uniform1f(un.some, Math.max(0, sai * 1.4 - 0.4));
+  for (const p of paineis) {
+    const { pos, dados, NX, n } = p;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {       // a direção de cada ponto do pano (para a luz), pelos vizinhos
+      const a = j * NX + i, e = (j * NX + Math.max(0, i - 1)) * 3, d = (j * NX + Math.min(NX - 1, i + 1)) * 3, c = (Math.max(0, j - 1) * NX + i) * 3, b = (Math.min(NY - 1, j + 1) * NX + i) * 3;
+      const ux = pos[d] - pos[e], uy = pos[d + 1] - pos[e + 1], uz = pos[d + 2] - pos[e + 2], vx = pos[b] - pos[c], vy = pos[b + 1] - pos[c + 1], vz = pos[b + 2] - pos[c + 2];
+      const k = a * 8; dados[k] = pos[a * 3]; dados[k + 1] = pos[a * 3 + 1]; dados[k + 2] = pos[a * 3 + 2];
+      dados[k + 3] = uy * vz - uz * vy; dados[k + 4] = uz * vx - ux * vz; dados[k + 5] = ux * vy - uy * vx;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, p.bufV); gl.bufferData(gl.ARRAY_BUFFER, dados, gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(at.pos); gl.vertexAttribPointer(at.pos, 3, gl.FLOAT, false, 32, 0);
+    gl.enableVertexAttribArray(at.nor); gl.vertexAttribPointer(at.nor, 3, gl.FLOAT, false, 32, 12);
+    gl.enableVertexAttribArray(at.uv); gl.vertexAttribPointer(at.uv, 2, gl.FLOAT, false, 32, 24);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, p.bufI); gl.drawElements(gl.TRIANGLES, p.ind.length, gl.UNSIGNED_SHORT, 0);
+  }
+}
+
+/* ---------- o ursinho ----------
+   Fica em pé no meio, olhando para cima. Quando alguém puxa a cortina, ele se agacha, pula, agarra o pano e fica
+   pendurado balançando; com o peso dele a cortina corre para o lado. No fim ele solta, cai sentado e sai correndo. */
+let URSO_ALT = 0.46; const CHAO = -0.985;
+const urso = { estado: "espera", t: 0, x: 0, y: CHAO + URSO_ALT, vx: 0, vy: 0, giro: 0, vgiro: 0, de: null, lado: 1 };
+const ancora = { empe: [0.52, 0.02], pendurado: [0.74, 0.03] };       // ponto da imagem que segue a posição (alto da cabeça / patas)
+const paraTela = (x, y) => [(x / A + 1) * 0.5 * W, (1 - y) * 0.5 * H];
+function pontoDoPano() { const k = (peso.j * peso.p.NX + peso.i) * 3; return [peso.p.pos[k], peso.p.pos[k + 1]]; }
+function ursoPula(p) {
+  if (urso.estado !== "espera") return;
+  urso.estado = "agacha"; urso.t = 0; urso.lado = p.lado;
+  const j = Math.max(6, Math.min(NY - 6, Math.round((TOPO - (CHAO + URSO_ALT * 1.9)) / p.dy)));   // agarra alto o bastante para ficar com os pés bem fora do chão
+  urso.alvo = { p, i: p.NX - 2, j };
+}
+function ursoPasso(dt) {
+  const u = urso; u.t += dt;
+  let alto = URSO_ALT, estica = 1, imagem = "empe";
+  if (u.estado === "espera") { estica = 1 + 0.018 * Math.sin(tempo * 2.2); u.giro = 0.035 * Math.sin(tempo * 0.9); }
+  else if (u.estado === "agacha") {                                   // toma impulso
+    estica = 1 - 0.2 * Math.sin(Math.min(1, u.t / 0.16) * Math.PI * 0.5);
+    if (u.t >= 0.16) { u.estado = "pulo"; u.t = 0; u.de = [u.x, u.y]; }
+  } else if (u.estado === "pulo") {                                   // voa até o ponto do pano que vai agarrar
+    const k = Math.min(1, u.t / 0.42), s = k * (2 - k), a = u.alvo, q = (a.j * a.p.NX + a.i) * 3;
+    const ax = a.p.pos[q], ay = a.p.pos[q + 1];
+    u.x = u.de[0] + (ax - u.de[0]) * s; u.y = u.de[1] + (ay - u.de[1]) * s + 0.10 * Math.sin(k * Math.PI);
+    estica = 1 + 0.14 * Math.sin(k * Math.PI); imagem = k > 0.45 ? "pendurado" : "empe"; u.giro = -0.25 * u.lado * (1 - k);
+    if (k >= 1) {
+      u.estado = "pendurado"; u.t = 0; peso = { p: a.p, i: a.i, j: a.j }; u.vgiro = 2.6 * u.lado;
+      for (let dj = -2; dj <= 2; dj++) for (let di = -3; di <= 0; di++) { const i = a.i + di, j = a.j + dj; if (i >= 0 && j > 0 && j < NY) a.p.ant[(j * a.p.NX + i) * 3 + 1] += 0.012; }   // o tranco de quando ele agarra
+      setTimeout(abrirCortina, 320);
+    }
+  } else if (u.estado === "pendurado") {
+    imagem = "pendurado"; const [ax, ay] = pontoDoPano(), acel = (ax - u.x) / dt - u.vx;
+    u.vx = (ax - u.x) / dt; u.x = ax; u.y = ay;
+    u.vgiro += (-34 * u.giro - 3.2 * u.vgiro + acel * 2.4) * dt; u.giro += u.vgiro * dt;     // balança como um pêndulo preso ao pano
+    if (abre > 0.9 || sai > 0) { u.estado = "cai"; u.t = 0; u.vx *= 0.35; u.vy = 0.2; peso = null; }
+  } else if (u.estado === "cai") {                                    // solta e cai
+    imagem = "pendurado"; u.vy -= 6.5 * dt; u.x += u.vx * dt; u.y += u.vy * dt; u.giro *= 0.9;
+    const limite = A - 0.3; u.x = Math.max(-limite, Math.min(limite, u.x));
+    if (u.y <= CHAO + URSO_ALT) { u.y = CHAO + URSO_ALT; u.estado = "chao"; u.t = 0; }
+  } else if (u.estado === "chao") {                                   // amassa no chão, levanta e acena
+    estica = u.t < 0.3 ? 1 - 0.22 * Math.sin(u.t / 0.3 * Math.PI) : 1 + 0.02 * Math.sin(tempo * 9);
+    u.giro = u.t > 0.3 ? 0.10 * Math.sin((u.t - 0.3) * 13) : 0;
+    if (u.t > 1.5) { u.estado = "sai"; u.t = 0; }
+  } else if (u.estado === "sai") {                                    // vai embora aos pulinhos, pelo lado mais perto
+    u.x += u.lado * 1.5 * dt; estica = 1 + 0.07 * Math.sin(u.t * 22); u.y = CHAO + URSO_ALT + 0.035 * Math.abs(Math.sin(u.t * 11)); u.giro = 0.12 * u.lado;
+    if (Math.abs(u.x) > A + 0.5) { u.estado = "fora"; ursoEl.hidden = true; sombra.hidden = true; }
+  }
+  if (u.estado === "fora") return;
+  /* desenha: a imagem certa, presa pelo ponto de âncora, com o estica-e-encolhe */
+  const img = imagem === "empe" ? imgEmPe : imgPend, outra = imagem === "empe" ? imgPend : imgEmPe;
+  if (img.hidden) { img.hidden = false; outra.hidden = true; }
+  const altPx = alto * 0.5 * H * (imagem === "pendurado" ? 1.12 : 1), larPx = altPx * (img.naturalWidth / (img.naturalHeight || 1) || 0.7), [ax, ay] = ancora[imagem];
+  img.style.height = altPx.toFixed(1) + "px"; img.style.width = larPx.toFixed(1) + "px";
+  img.style.transformOrigin = `${ax * 100}% ${imagem === "empe" ? 100 : ay * 100}%`;
+  const espelha = imagem === "pendurado" ? -u.lado : (u.estado === "sai" ? -u.lado : 1);        // as patas apontam para o pano que ele agarrou
+  img.style.transform = `translate(${(-ax * larPx).toFixed(1)}px, ${(-ay * altPx).toFixed(1)}px) scale(${espelha * (2 - estica)}, ${estica})`;
+  const [px, py] = paraTela(u.x, u.y);
+  ursoEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) rotate(${(-u.giro).toFixed(3)}rad)`;
+  /* sombra no chão: mais fraca e mais larga quanto mais alto ele está */
+  const altura = Math.max(0, u.y - (CHAO + URSO_ALT)), [sx, sy] = paraTela(u.x, CHAO + 0.012), l = larPx * (0.9 + altura * 0.5);
+  sombra.style.width = l.toFixed(1) + "px"; sombra.style.height = (l * 0.2).toFixed(1) + "px";
+  sombra.style.transform = `translate3d(${(sx - l / 2).toFixed(1)}px, ${(sy - l * 0.1).toFixed(1)}px, 0)`; sombra.style.opacity = Math.max(0, 0.9 - altura * 1.1).toFixed(2);
+}
+
+/* ---------- abrir e fechar ---------- */
+let abrindo = false, aberta = false, tAbre = 0;
+function abrirCortina() { if (abrindo || aberta) return; abrindo = true; tAbre = 0; $("dica").classList.add("some"); }
+function andarAbertura(dt) {
+  if (!abrindo) return; tAbre += dt;
+  const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;        // as metades correm no varão
+  if (tAbre > 1.75) { const s = Math.min(1, (tAbre - 1.75) / 1.3); sai = s * s * (3 - 2 * s); $("sanefa").classList.add("sobe"); }   // e saem de cena
+  if (tAbre > 3.1) { abrindo = false; aberta = true; tela.style.pointerEvents = "none"; pega = null; setTimeout(() => { $("denovo").hidden = false; }, 1400); }
+}
+function fechar() {
+  abre = 0; sai = 0; abrindo = false; aberta = false; peso = null; pega = null; tela.style.pointerEvents = "";
+  $("sanefa").classList.remove("sobe"); $("dica").classList.remove("some"); $("denovo").hidden = true;
+  Object.assign(urso, { estado: "espera", t: 0, x: 0, y: CHAO + URSO_ALT, vx: 0, vy: 0, giro: 0, vgiro: 0 }); ursoEl.hidden = false; sombra.hidden = false;
+  paineis = [criarPainel(-1), criarPainel(1)];
+}
+$("denovo").addEventListener("click", fechar);
+
+/* ---------- o toque ---------- */
+const daTela = (e) => { const r = tela.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * 2 - 1) * A, 1 - (e.clientY - r.top) / r.height * 2]; };
+let apoio = null;
+tela.addEventListener("pointerdown", (e) => {
+  if (aberta) return;
+  const [x, y] = daTela(e); let melhor = null, menor = 0.3;
+  for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) { const d = Math.hypot(p.pos[k] - x, p.pos[k + 1] - y); if (d < menor) { menor = d; melhor = { p, k }; } }
+  apoio = { x, y, andou: 0, t: performance.now() };
+  if (!melhor) return;
+  const { p, k } = melhor, i0 = (k / 3) % p.NX, j0 = Math.floor(k / 3 / p.NX), raio = 0.30, pontos = [];
+  for (let j = 1; j < NY; j++) for (let i = 0; i < p.NX; i++) {
+    const d = Math.hypot((i - i0) * p.dx / FOLGA, (j - j0) * p.dy); if (d > raio) continue;
+    const q = (j * p.NX + i) * 3, w = Math.pow(1 - d / raio, 2); pontos.push([q, w, p.pos[q] - x, p.pos[q + 1] - y]);
+  }
+  pega = { p, pontos, x, y }; tela.setPointerCapture(e.pointerId); tela.classList.add("pegando");
+});
+tela.addEventListener("pointermove", (e) => {
+  const [x, y] = daTela(e);
+  if (!apoio) { if (e.pointerType === "mouse" && !aberta) empurrar(x, y, 0.16, -0.0035); return; }       // o mouse passando já mexe o pano
+  apoio.andou = Math.max(apoio.andou, Math.hypot(x - apoio.x, y - apoio.y));
+  if (pega) { pega.x = x; pega.y = y; if (apoio.andou > 0.09) { $("dica").classList.add("some"); ursoPula(pega.p); } }
+});
+const soltar = () => {
+  if (apoio && apoio.andou < 0.04) empurrar(apoio.x, apoio.y, 0.34, 0.03);                                // toque parado: o pano afunda e ondula
+  apoio = null; pega = null; tela.classList.remove("pegando");
+};
+tela.addEventListener("pointerup", soltar); tela.addEventListener("pointercancel", soltar);
+tela.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("dica").classList.add("some"); ursoPula(paineis[0]); } });
+
+/* ---------- laço ---------- */
+function medir() {
+  W = cena.clientWidth; H = cena.clientHeight; A = W / H; URSO_ALT = Math.min(0.46, 0.2 + A * 0.34);
+  if (urso.estado === "espera") urso.y = CHAO + URSO_ALT;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (W * H)));
+  tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr);
+  paineis = [criarPainel(-1), criarPainel(1)];
+  if (peso) peso = null;
+}
+let ultimo = 0, sobra = 0;
+function quadro(t) {
+  const dt = Math.min(0.05, (t - ultimo) / 1000 || 0.016); ultimo = t; sobra += dt;
+  while (sobra >= 1 / 60) {                                  // a física anda em passos fixos, para não depender da tela
+    sobra -= 1 / 60; tempo += 1 / 60; andarAbertura(1 / 60);
+    if (!aberta) for (const p of paineis) passo(p, 1 / 60);
+    ursoPasso(1 / 60);
+  }
+  if (!aberta) desenhar(); else if (tela.width) { gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
+  requestAnimationFrame(quadro);
+}
+medir(); window.addEventListener("resize", () => { if (!abrindo) { const era = aberta; medir(); if (era) { abre = 1; sai = 1; } } });
+for (let i = 0; i < 90; i++) for (const p of paineis) passo(p, 1 / 60);       // deixa o pano assentar antes de aparecer
+requestAnimationFrame(quadro);
+$("fundo").play().catch(() => {});
+window.cortina = { abrir: () => ursoPula(paineis[0]), fechar };
+</script>
+</body>
+</html>
