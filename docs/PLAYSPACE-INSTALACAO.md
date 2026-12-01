@@ -1301,6 +1301,28 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Excluir a recreação da visita (3.53)
+
+Pedido do dono (30/11), com a foto do histórico de uma criança no espaço ("RECREAÇÃO avulsa · até agora 1h · Crédito · R$ 160"): "coloca um botão aí para mim poder excluir essa recreação e quando eu excluir ela sai do caixa". Na pergunta sobre o tempo que a criança continua no espaço, ele escolheu **"Não cobra mais nada"**.
+
+**Onde fica.** No histórico do cliente, a linha "RECREAÇÃO avulsa · até agora ..." da criança que **está no espaço** ganhou a **lixeira vermelha**. O tempo além do pacote também conta.
+- O **gestor** exclui direto.
+- A **equipe** exclui com a **senha do gestor**, que fica no nome dele.
+
+**O que acontece.**
+- Pede o **motivo**.
+- A recreação desta visita **sai**. O que foi pago **sai do caixa**, e a tela diz quanto e em que forma devolver ao cliente (ex.: "devolver ao cliente: Crédito R$ 160").
+- Fica nos **cancelamentos** e na linha do dia, com o motivo.
+- A criança **continua no espaço sem cobrança até a saída**: o tempo não vira cobrança nova. Na lista aparece "Recreação avulsa · sem cobrança nesta visita".
+- A folha da saída mostra **"RECREAÇÃO · sem cobrança"** e total R$ 0. A saída **não tira horas** do saldo.
+- A próxima visita volta a cobrar normal.
+- A saída que **já foi feita** não tem esta lixeira: ela se exclui nos Finalizados do dia, como antes.
+
+**Conferido:**
+- **t460srv** (no servidor): a recreação de 1 h paga no crédito; a atendente sem a senha e com a senha errada não exclui; sem motivo não exclui; com a senha do gestor sai a recreação e o pagamento, fica no cancelamento e na linha do dia; mais 1h30 no espaço sem cobrança nova; a saída sem debitar e sem cobrar; depois da saída a lixeira não vale; a visita seguinte cobra normal; sem erros no PHP.
+- **t460** (a tela, na prévia): a lixeira na linha, a folha (motivo e senha), a exclusão (devolver no crédito, cancelamento, a linha some), sem cobrança nova e a folha da saída "sem cobrança" com R$ 0.
+- t445, t448, t458srv, t459 e t457.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A trava do pedido duplicado (3.52)
 
 Pedido do dono (30/11): "coloca uma trava no sistema para mim, que é a seguinte. Eu não posso gerar dois pedidos para a mesma pessoa com o mesmo valor e mesma quantidade de horas, sem pedir ao gestor. Aí tem que avisar para o gestor. Pedido duplicado, entendeu? Em vermelho."

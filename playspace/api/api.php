@@ -75,14 +75,14 @@ if (is_array($in['offline'] ?? null)) {
 /* ---------- o que a tela carrega de uma vez ---------- */
 /* 2.60: a lista leve. Quem pede (enx = 1, a tela 2.60 em diante) recebe cada cadastro sem os campos que estão no de sempre (a tela põe de
    volta), e a assinatura (sig) do que foi mandado. Pedindo de novo com a mesma assinatura, sem nada novo, a resposta é só "igual" */
-const CRI_PADRAO = ['obs' => '', 'pacote' => 0.0, 'usado' => 0, 'entrou' => null, 'idface_id' => null, 'rosto' => false, 'foto' => '', 'ativo' => true, 'liberado' => true, 'sapateira' => null, 'doc' => 'cpf', 'tel2' => '', 'pmin' => 0, 'pcd' => false, 'imp' => false, 'uni' => null, 'obs_antes' => '', 'obs_em' => null, 'obs_por' => '', 'nasc' => '', 'festa' => null, 'vabriu' => '', 'visitas' => [], 'venda' => null, 'atraso' => null, 'uv' => 0, 'vouch' => false, 'idade' => 0, 'rec' => '', 'rec_em' => null, 'rec_por' => ''];
+const CRI_PADRAO = ['obs' => '', 'livre' => false, 'pacote' => 0.0, 'usado' => 0, 'entrou' => null, 'idface_id' => null, 'rosto' => false, 'foto' => '', 'ativo' => true, 'liberado' => true, 'sapateira' => null, 'doc' => 'cpf', 'tel2' => '', 'pmin' => 0, 'pcd' => false, 'imp' => false, 'uni' => null, 'obs_antes' => '', 'obs_em' => null, 'obs_por' => '', 'nasc' => '', 'festa' => null, 'vabriu' => '', 'visitas' => [], 'venda' => null, 'atraso' => null, 'uv' => 0, 'vouch' => false, 'idade' => 0, 'rec' => '', 'rec_em' => null, 'rec_por' => ''];
 function criancasEnxutas(array $L): array { foreach ($L as $i => $c) foreach (CRI_PADRAO as $k => $p) if (array_key_exists($k, $c) && $c[$k] === $p) unset($L[$i][$k]); return $L; }
 function criancaPublica(array $c): array {
   return ['id' => (int)$c['id'], 'nome' => $c['nome'], 'plano_pref' => planoPreferido($c), 'idade' => (int)$c['idade'], 'resp' => $c['resp'], 'rel' => $c['rel'], 'tel' => $c['tel'], 'cpf' => $c['cpf'], 'obs' => $c['obs'],
     'pacote' => round((int)$c['pacote_min'] / 60, 2), 'usado' => (int)$c['usado_min'], 'entrou' => $c['entrou'], 'idface_id' => $c['idface_id'] === null ? null : (int)$c['idface_id'],
     'rosto' => !empty($c['rosto']) || $c['idface_id'] !== null, 'foto' => (string)$c['foto'], 'ativo' => (bool)$c['ativo'], 'liberado' => !isset($c['liberado']) || (bool)$c['liberado'], 'sapateira' => isset($c['sapateira']) && $c['sapateira'] !== null ? (int)$c['sapateira'] : null,
     'doc' => ($c['doc_tipo'] ?? 'cpf') === 'rne' ? 'rne' : 'cpf', 'tel2' => (string)($c['tel2'] ?? ''), 'pmin' => (int)$c['pacote_min'], 'pcd' => !empty($c['pcd']), 'imp' => (string)($c['lote'] ?? '') !== '', 'uni' => isset($c['unidade_id']) && $c['unidade_id'] !== null ? (int)$c['unidade_id'] : null,
-    'obs_antes' => (string)($c['obs_antes'] ?? ''), 'obs_em' => $c['obs_em'] ?? null, 'obs_por' => (string)($c['obs_por'] ?? ''), 'nasc' => (string)($c['nascimento'] ?? ''), 'festa' => !empty($c['festa_id']) && $c['entrou'] ? (int)$c['festa_id'] : null, 'vabriu' => quemAbriu($c), 'rec' => (string)($c['recado'] ?? ''), 'rec_em' => $c['recado_em'] ?? null, 'rec_por' => (string)($c['recado_por'] ?? '')];   /* rec (2.72): o recado do responsável */   /* vabriu (1.68): quem abriu o pedido da visita de agora */   // festa (1.29): a festa em que a criança está agora   // nasc (1.11): a data de nascimento, AAAA-MM-DD ou ''   // a observação anterior, e quem mudou a de agora e quando   // pmin: o tempo comprado em minutos exatos   // doc: o campo cpf guarda o CPF ou o RNE (estrangeiro)
+    'obs_antes' => (string)($c['obs_antes'] ?? ''), 'obs_em' => $c['obs_em'] ?? null, 'obs_por' => (string)($c['obs_por'] ?? ''), 'nasc' => (string)($c['nascimento'] ?? ''), 'festa' => !empty($c['festa_id']) && $c['entrou'] ? (int)$c['festa_id'] : null, 'livre' => visitaLivre($c), 'vabriu' => quemAbriu($c), 'rec' => (string)($c['recado'] ?? ''), 'rec_em' => $c['recado_em'] ?? null, 'rec_por' => (string)($c['recado_por'] ?? '')];   /* rec (2.72): o recado do responsável */   /* vabriu (1.68): quem abriu o pedido da visita de agora */   // festa (1.29): a festa em que a criança está agora   // nasc (1.11): a data de nascimento, AAAA-MM-DD ou ''   // a observação anterior, e quem mudou a de agora e quando   // pmin: o tempo comprado em minutos exatos   // doc: o campo cpf guarda o CPF ou o RNE (estrangeiro)
 }
 function dados(array $eu): array {
   $db = db(); $vis = unisQueVe($eu);   /* 3.35: quem não é o gestor recebe só o movimento da unidade dele */ $hojeMenos = date('Y-m-d') . ' 00:00:00';   // 1.45 (auditoria): "hoje" é o dia, desde a meia-noite (era as últimas 24 h), como o Caixa do dia e o painel
@@ -215,6 +215,9 @@ switch ($acao) {
   case 'notas_ponte': { /* 2.49: o bilhete para entrar no sistema de notas sem pedir o login (o Notas 191 confere) */
     $u = exigir(); session_write_close();
     responder(['token' => notasPonteBilhete((int)$u['id'], (string)$u['nome'], (string)$u['papel'] === 'gestor', 'ps')]);
+  }
+  case 'recreacao_excluir': { /* 3.53: a lixeira da recreação da visita em curso (no histórico) */
+    $u = exigir(); responder(excluirRecreacao($in, $u));
   }
   case 'finalizado_excluir': { /* 2.43: a lixeira do gestor nos Finalizados do dia */
     $u = exigir(); responder(excluirFinalizado($in, $u));

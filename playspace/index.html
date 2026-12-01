@@ -2645,7 +2645,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.52';
+const VERSAO = '3.53';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -2994,7 +2994,7 @@ async function carregar() { // devolve true quando algo mudou no servidor
    assinatura do que mandou; a tela devolve a assinatura no pedido seguinte e, sem nada novo, a resposta vem curta ("igual"): nada para
    ler nem para refazer (antes, a cada 30 s e a cada novidade de outro computador, a lista inteira era lida e comparada de novo). A tela
    também acha cada cadastro e cada família num índice (eram milhares de comparações a cada linha desenhada) */
-const CRI_PAD = { obs: '', plano_pref: '', pacote: 0, usado: 0, entrou: null, idface_id: null, rosto: false, foto: '', ativo: true, liberado: true, sapateira: null, doc: 'cpf', tel2: '', pmin: 0, pcd: false, imp: false, uni: null, obs_antes: '', obs_em: null, obs_por: '', nasc: '', festa: null, vabriu: '', visitas: [], venda: null, atraso: null, uv: 0, vouch: false, idade: 0, rec: '', rec_em: null, rec_por: '' };
+const CRI_PAD = { obs: '', livre: false, plano_pref: '', pacote: 0, usado: 0, entrou: null, idface_id: null, rosto: false, foto: '', ativo: true, liberado: true, sapateira: null, doc: 'cpf', tel2: '', pmin: 0, pcd: false, imp: false, uni: null, obs_antes: '', obs_em: null, obs_por: '', nasc: '', festa: null, vabriu: '', visitas: [], venda: null, atraso: null, uv: 0, vouch: false, idade: 0, rec: '', rec_em: null, rec_por: '' };
 function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guardado no aparelho) vira a tela
     // o que muda sozinho a cada contato do aparelho não conta como novidade (senão a tela redesenhava a cada 6 s e "piscava")
     const assinatura = d.sig || JSON.stringify({ ...d, agora: 0, idface: { ...d.idface, segundos: 0, ultimo_contato: 0, ultima_batida: 0, periodo: 0, erro: '', fila: 0 } }); const mudou = assinatura !== ULTIMA_CARGA; ULTIMA_CARGA = assinatura; ULT_SIG = d.sig || '';   /* 2.60: a assinatura vem do servidor */
@@ -4032,7 +4032,7 @@ function usarVoucherPrevia(c) {
 const descontosHoje = () => S.descontosHoje || (L => ({ vouchers: L.filter(v => v.voucher).length, voucher_valor: L.filter(v => v.voucher).reduce((a, v) => a + (v.cheio || 0), 0), pcd: L.filter(v => v.pcd).length, pcd_valor: L.filter(v => v.pcd).reduce((a, v) => a + ((v.cheio || v.v) - v.v - (v.desc || 0)), 0), desc: (S.registros || []).filter(r => r.tipo === 'desc' && agora - r.h < 86400000).length, desc_valor: centavos(L.reduce((a, v) => a + (v.desc || 0), 0)) }))((S.compras || []).filter(v => agora - v.quando < 86400000));
 // (prévia) o que o servidor faz sozinho: passou do tempo comprado mais a tolerância, nasce a cobrança de mais um período. Devolve quantas criou.
 function acertarDemo(c, quieto) {
-  const x = servicoTempo(); if (MODO === 'servidor' || !x || !c.entrou || c.festa) return 0; const p = periodo(); let n = 0; const avulsa = planoDe(c) !== 'pacote';   // 1.29: a festa não gera cobrança   // 1.15: a conta normal da recreação avulsa, ou o tempo além do pacote
+  const x = servicoTempo(); if (MODO === 'servidor' || !x || !c.entrou || c.festa || livreDe(c)) return 0;   /* 3.53: a visita sem cobrança */ const p = periodo(); let n = 0; const avulsa = planoDe(c) !== 'pacote';   // 1.29: a festa não gera cobrança   // 1.15: a conta normal da recreação avulsa, ou o tempo além do pacote
   while (c.usado + cobrar(minConta(c)) > pacMin(c) && n < 48) { n++;
     const preco = precoDe(c, x.v), compra = { id: novoId(), crianca: c.id, h: p / 60, m: p, v: preco, servico: x.n, itens: (avulsa ? 'avulsa' : 'além do pacote') + (c.pcd ? ' · ' + rotPcd() : ''), quando: new Date(), por: '', auto: true, pcd: !!c.pcd, cheio: x.v }; S.compras.unshift(compra);
     c.pacote += p / 60; c.atraso = { n: (c.atraso ? c.atraso.n : 0) + 1, valor: (c.atraso ? c.atraso.valor : 0) + preco }; c.venda = { h: p / 60, m: p, v: preco, servico: x.n, com: compra.itens, quando: compra.quando };
@@ -4214,7 +4214,7 @@ function blocos(c, comEstado = true) {
   if (aberta(c)) { const k = contaSaida(c), p = periodo();   // 1.15: na recreação avulsa não há "restam" nem barra: o tempo correndo e quanto a visita soma até agora
     return `<div class="horas dentro aberta" data-horas="${c.id}" data-est="${comEstado ? 1 : 0}" aria-label="Recreação avulsa desde ${hora(c.entrou)}">
     <div class="topo"><span class="resta num">${hms(segDentro(c))}<small>no espaço</small></span><span class="de">entrou ${hora(c.entrou)}${pill}</span></div>
-    <p class="av-conta"><b>Recreação avulsa</b> · ${k.n ? `até agora ${dur(k.n * p)} · <b class="num">${brl(k.valor)}</b> · acerta na saída` : `até agora, por conta ${temVoucher(c) ? 'do voucher' : 'do tempo que já tem'} · o que passar acerta na saída`}</p>
+    <p class="av-conta"><b>Recreação avulsa</b> · ${k.livre ? 'sem cobrança nesta visita (excluída pelo gestor)' : k.n ? `até agora ${dur(k.n * p)} · <b class="num">${brl(k.valor)}</b> · acerta na saída` : `até agora, por conta ${temVoucher(c) ? 'do voucher' : 'do tempo que já tem'} · o que passar acerta na saída`}</p>
   </div>`; }
   const topo = c.entrou
     ? `<span class="resta num">${vivo(c)}<small>${st === 'passou' ? 'além do tempo' : 'restam'}</small></span><span class="de">entrou ${hora(c.entrou)} · ${st === 'passou' ? 'ia até' : 'até'} ${hora(fimVisita(c))}${pill}</span>`
@@ -6827,6 +6827,7 @@ function famVoltaPrevia(c) {   /* 2.18 (prévia): o Desfazer da entrada devolve 
   const L = c.famEnt || [], soma = (x, m) => { if (x.pmin != null) x.pmin += m; else x.pacote = Math.max(0, x.pacote + m / 60); }; c.famEnt = null; let t = 0;
   for (const [id, m] of L) { const x = crianca(id); if (x) { soma(x, m); t += m; } } if (t) soma(c, -t); return t; }
 function contaSaida(c, em, tomado) { // o que a saída debita e cobra se a criança sair agora (ou na hora corrigida `em`)
+  if (livreDe(c)) return { min: minConta(c, em), deb: 0, n: 0, valor: 0, desfeitas: 0, pend: pendDe(c), cid: c.id, pac: 0, livre: true };   /* 3.53: a recreação desta visita foi excluída pelo gestor: não cobra nem debita */
   if (c.festa) return { min: minConta(c, em), deb: 0, n: 0, valor: 0, desfeitas: 0, pend: pendDe(c), cid: c.id, pac: 0, festa: c.festa };   // 1.29: a festa não debita nem cobra (o que foi comprado e ficou para a saída continua)
   const p = periodo(), x = servicoTempo(), min = minConta(c, em), deb = cobrar(min), ja = c.atraso ? c.atraso.n : 0;
   const semAuto = pacMin(c) - ja * p, n = Math.max(0, Math.ceil((c.usado + deb - semAuto) / p));   // quantas cobranças por atraso a visita precisa
@@ -6917,6 +6918,8 @@ function linhasVisita(c, k, o = {}) {   // o: { hh: a hora corrigida, de: " · N
   const p = periodo(), st = servicoTempo(), rec = esc(st ? st.n : 'RECREAÇÃO'), minhas = horasProprias(k), de = o.de || '', av = planoDe(c) !== 'pacote', so = av && k.n > 0 && !minhas;
   const ficou = `${o.hh ? 'saiu às ' + esc(o.hh) + ' · ' : ''}ficou ${dur(ficouMin(k.min))}`, meio = [esc(c.nome), c.sapateira ? String(c.sapateira) : '', hora(c.entrou)];
   if (c.festa) { const f = festaPorId(c.festa), L = [{ n: 'FESTA' + (f && f.nome ? ' DE ' + esc(f.nome) : ''), sub: ficou + (c.festaPapel === 'aniversariante' ? ' · aniversariante' : ''), meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   // 1.29: a visita da festa
+    if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) }); return L; }
+  if (k.livre) { const L = [{ n: `${rec} · sem cobrança`, sub: ficou + ' · a recreação desta visita foi excluída pelo gestor', meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   /* 3.53 */
     if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) }); return L; }
   const L = [so ? { n: `${rec} avulsa · ${dur(k.n * p)}${pcdTag(c)}`, sub: ficou, meio, v: brl(k.valor) + (o.tirar || '') } : { n: rec, sub: ficou, meio, v: (minhas ? 'usa ' + dur(minhas) : '') + (o.tirar || ''), h: true }]; if (o.modo) L[0].x0 = o.modo;   /* 2.14 */
   if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) });
@@ -11670,12 +11673,51 @@ function comprasPorVisita(vendas, visitas) {
   return L;
 }
 const formasDaCompra = v => { if (v.pg) return v.pg; const o = {}; for (const p of S.pagamentos || []) if (p.venda === v.id) o[p.f] = centavos((o[p.f] || 0) + p.v); return o; };   // { pix: 80 }: do servidor vem pronto; na prévia sai dos pagamentos
+/* ---------- 3.53 (o dono, com a foto do histórico: "coloca um botão aí para mim poder excluir essa recreação e quando eu excluir ela sai do
+   caixa"; na pergunta, sobre o tempo que a criança continua no espaço: "Não cobra mais nada"): excluir a recreação avulsa da visita ----------
+   Na linha "RECREAÇÃO avulsa · até agora ..." do histórico (a visita de quem está no espaço), a lixeira vermelha: o gestor (ou a equipe, com a
+   senha do gestor) escreve o motivo e a recreação desta visita sai. O que foi pago sai do caixa (a tela diz o que devolver ao cliente) e fica
+   nos cancelamentos e na linha do dia. A criança continua no espaço SEM COBRANÇA até a saída: o tempo não vira cobrança nova e a saída não
+   tira horas do saldo. A lixeira aparece só na visita em curso (a saída que já foi feita se exclui nos Finalizados do dia) */
+const livreDe = c => !!c && !!c.entrou && (MODO === 'servidor' ? !!c.livre : !!c.livre && +c.livre === +c.entrou);
+const recAcoes = x => { const vc = x.g.find(credDaCompra), k = x.agora ? crianca(x.g[0].crianca) : null;
+  const lx = k && k.entrou && !livreDe(k) ? `<button type="button" class="fim-lixo hist-lixo tap" data-act="rec-excluir" data-id="${k.id}" title="Excluir a recreação desta visita (sai do caixa; sem cobrança até a saída) · ${gestor() ? 'só o gestor' : 'com a senha do gestor'}" aria-label="Excluir a recreação desta visita">${ic(IC.lixo, 16)}</button>` : '';
+  return vc || lx ? `<span class="it-ac">${vc ? botaoVezes(vc) : ''}${lx}</span>` : ''; };
+let FXR = null;
+const recDaVisita = (c, V) => (V || []).filter(v => v.crianca === c.id && tipoAuto(v) && v.quando && +dataDe(v.quando) >= +c.entrou - 60000);
+function folhaExcluirRec(id) { const c = crianca(id); if (!c || !c.entrou) { toast('A criança não está mais no espaço.'); return; }
+  const V = recDaVisita(c, LADO && LADO.dados ? LADO.dados.vendas : S.compras), min = V.reduce((t, v) => t + minDe(v), 0), val = centavos(V.reduce((t, v) => t + v.v, 0));
+  const o = {}; for (const v of V) for (const [f, q] of Object.entries(formasDaCompra(v))) o[f] = centavos((o[f] || 0) + q); const pago = Object.keys(o).length ? textoPag(Object.entries(o).map(([f, v]) => ({ f, v }))) : '';
+  const st = servicoTempo(); FXR = { c: c.id, senha: !gestor() };
+  abrirFolha('Excluir a recreação', `<div class="marca lz-sai">${ic(IC.lixo, 18)}<span><b>${esc(st ? st.n : 'RECREAÇÃO')} avulsa · até agora ${dur(min)}</b><br>${nomeResp(c)}${c.resp ? ' · ' + esc(c.nome) : ''} · entrou às ${hora(c.entrou)} · <b>${brl2(val)}</b>${pago ? ' · pago: ' + esc(pago) : ' · ainda não paga'}</span></div>
+    <p class="explica">A recreação desta visita sai.${pago ? ' <b>O que foi pago sai do caixa</b> (devolva ao cliente).' : ''} <b>${esc(c.nome)} continua no espaço sem cobrança até a saída</b>, e a saída não tira horas do saldo. Fica nos cancelamentos e na linha do dia, com o motivo.</p>
+    <div class="campo" id="fxr-motivo-campo"><label for="fxr-motivo">Motivo<span class="obg" aria-hidden="true">*</span></label><textarea id="fxr-motivo" rows="2" maxlength="300" placeholder="Por que está excluindo (ex.: bebê não paga, cobrado errado)"></textarea></div>
+    ${gestor() ? '' : `<div class="campo"><label for="fxr-senha">Senha do gestor<span class="obg" aria-hidden="true">*</span></label>${campoSenha('fxr-senha')}</div>`}
+    <div class="pe-f"><button type="button" class="bt perigo largo tap" id="fxr-ok" data-act="rec-excluir-ok">${ic(IC.lixo)} Excluir a recreação</button></div>`); }
+async function excluirRecOk(el) { const X = FXR; if (!X) return; const t = $('#fxr-motivo'), motivo = (t ? t.value : '').replace(/\s+/g, ' ').trim();
+  if (motivo.length < 5) { const cp = $('#fxr-motivo-campo'); if (cp) cp.classList.add('falta'); toast('Escreva o motivo: por que está excluindo'); if (t) t.focus(); return; }
+  const senha = X.senha && !gestor() ? senhaDe('fxr-senha') : ''; if (X.senha && !gestor() && !senha) { toast('Digite a senha do gestor'); const s = $('#fxr-senha'); if (s) s.focus(); return; }
+  el.disabled = true;
+  try { let r; if (MODO === 'servidor') { r = await api('recreacao_excluir', { crianca: X.c, motivo, ...(senha ? { senha } : {}) }); await carregar(); }
+    else { if (senha && !quemAutorizaPrevia('desconto', senha)) throw new Error('A senha não confere com a do gestor.'); r = excluirRecPrevia(crianca(X.c), MAI(motivo)); if (r.erro) throw new Error(r.erro); }
+    FXR = null; fecharFolha(); desenhar(true); if (LADO) buscarHistorico(); toast(`Recreação excluída${r.devolver ? ' · devolver ao cliente: ' + r.devolver : ''} · sem cobrança até a saída`);
+  } catch (e) { toast(e.message); el.disabled = false; senhaErrada('fxr-senha', e); } }
+function excluirRecPrevia(c, M) {   /* (prévia) o mesmo que o servidor faz */
+  if (!c || !c.entrou) return { erro: 'A criança não está no espaço.' }; if (livreDe(c)) return { erro: 'A recreação desta visita já foi excluída.' };
+  const V = recDaVisita(c, S.compras); if (!V.length) return { erro: 'Não há recreação lançada nesta visita.' };
+  const ids = V.map(v => v.id), P = (S.pagamentos || []).filter(p => ids.includes(p.venda)), dv = P.length ? juntaFormas(P).map(([f, v]) => nomeForma(f) + ' ' + brl(v)).join(' + ') : '';
+  const mins = V.reduce((t, v) => t + minDe(v), 0), valor = centavos(V.reduce((t, v) => t + v.v, 0));
+  S.compras = S.compras.filter(v => !ids.includes(v.id)); S.pagamentos = (S.pagamentos || []).filter(p => !ids.includes(p.venda));
+  c.pacote = Math.max(0, c.pacote - mins / 60); if (c.pmin != null) c.pmin = Math.max(0, c.pmin - mins); c.atraso = null; c.livre = +c.entrou;
+  S.cancelamentos.unshift({ id: novoId(), crianca: c.id, nome: c.nome, resp: c.resp, entrou: c.entrou, quando: new Date(), min: 0, valor, itens: V.map(v => ({ n: nomeVendaTxt(v), m: minDe(v), v: v.v, tipo: 'venda' })), motivo: M, por: EU.nomeCompleto || EU.nome, papel: EU.papel, fora: true, visto_por: '', visto_em: null, tipo: 'venda', atendente: '', uni: minhaUni() || null });
+  registrar('canc', c.nome, `Recreação avulsa da visita excluída (entrou ${hora(c.entrou)}) · ${brl(valor)}${dv ? ' · devolver ao cliente: ' + dv : ''} · sem cobrança até a saída · Motivo: ${M} · por ${MAI(primeiro(EU.nome))} (gestor)`);
+  return { devolver: dv }; }
 function compraDaVisita(x, varias, nomeDe) {
   const min = x.g.reduce((t, v) => t + minDe(v), 0), val = centavos(x.g.reduce((t, v) => t + v.v, 0)), np = x.g.reduce((t, v) => t + naoPagoDe(v), 0), prim = x.g.reduce((a, v) => +v.quando < +a.quando ? v : a), desc = centavos(x.g.reduce((t, v) => t + (v.desc || 0), 0));
   const o = {}; for (const v of x.g) for (const [f, q] of Object.entries(formasDaCompra(v))) o[f] = centavos((o[f] || 0) + q);
   const pago = Object.keys(o).length ? textoPag(Object.entries(o).map(([f, v]) => ({ f, v }))) : '';
   const nome = x.tipo === 'avulsa' ? `${esc(prim.servico || 'RECREAÇÃO')} avulsa · ${x.agora ? 'até agora ' : ''}${dur(min)}` : `Além do pacote · ${dur(min)}`;
-  return `<div class="it" data-visita="${x.tipo}"><div class="txt"><b>${nome}</b><span>${quandoFoi(prim.quando)}${varias ? ' · para ' + esc(nomeDe(prim.crianca)) : ''}${np > 0.004 ? ` · <b class="np">${x.agora ? 'ACERTA NA SAÍDA' : 'A RECEBER'}</b>` : pago ? ' · ' + esc(pago) : ''}${desc > 0 ? ' · desconto de ' + brl(desc) : ''}</span>${(vc => vc ? `<span class="it-ac">${botaoVezes(vc)}</span>` : '')(x.g.find(credDaCompra))}</div><b class="num">${brl(val)}</b></div>`;   /* 2.39: as vezes no crédito */
+  return `<div class="it" data-visita="${x.tipo}"><div class="txt"><b>${nome}</b><span>${quandoFoi(prim.quando)}${varias ? ' · para ' + esc(nomeDe(prim.crianca)) : ''}${np > 0.004 ? ` · <b class="np">${x.agora ? 'ACERTA NA SAÍDA' : 'A RECEBER'}</b>` : pago ? ' · ' + esc(pago) : ''}${desc > 0 ? ' · desconto de ' + brl(desc) : ''}</span>${recAcoes(x)}</div><b class="num">${brl(val)}</b></div>`;   /* 2.39: as vezes no crédito */
 }
 const nomeCompra = v => { const m = minDe(v); if (v.outra) return 'Horas compradas em outra unidade · ' + dur(m); return v.servico ? esc(v.servico) + (m ? ' · ' + dur(m) : '') + (v.itens ? ' · ' + esc(v.itens) : '') : m ? esc(nomePacVenda(m, v.itens)) : esc(v.itens || 'Produto'); };
 const nomeUltima = c => c.venda ? (c.venda.servico ? c.venda.servico + ' · ' + dur(minDe(c.venda)) : (minDe(c.venda) === 60 ? 'Hora avulsa' : dur(minDe(c.venda)))) : '';
@@ -12702,7 +12744,7 @@ const ACOES = {
   'aj-atend': el => { if (!AJ) return; AJ.atend = el.dataset.n || ''; $$('#aj-quem [data-n]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.n === AJ.atend))); const v = $('#aj-quem'); if (v) { v.classList.add('ok'); v.classList.remove('falta'); } },   /* 3.10 */
   'cx-pdf': el => baixarResumoDia(el),   /* 1.54 */
   'cx-pdf-sem': el => baixarResumoDia(el, 7),   /* 3.06: o relatório da semana (só o gestor vê o botão; o servidor confere) */
-  'fim-excluir': el => folhaExcluirFim(el), 'fim-excluir-ok': el => excluirFimOk(el),   /* 2.43 */ 'hist-excluir': el => folhaExcluirHist(el.dataset.id),   /* 2.62 */
+  'fim-excluir': el => folhaExcluirFim(el), 'fim-excluir-ok': el => excluirFimOk(el),   /* 2.43 */ 'hist-excluir': el => folhaExcluirHist(el.dataset.id),   /* 2.62 */ 'rec-excluir': el => folhaExcluirRec(+el.dataset.id), 'rec-excluir-ok': el => excluirRecOk(el),   /* 3.53 */
   'ct-v-corrigir': el => folhaCtCorrigir(+el.dataset.id), 'ct-v-corrigir-ok': el => ctCorrigirOk(el), 'ct-v-excluir': el => folhaCtExcluir(+el.dataset.id), 'ct-v-excluir-ok': el => ctExcluirOk(el),   /* 2.45 */
   'ct-nfe': el => folhaNFe(+el.dataset.id), 'nfe-emitir': () => nfeEmitir(), 'nfe-conferir': () => nfeConferirDeNovo(), 'nfe-pdf': () => { const x = NFE_F && nfeDaVenda(NFE_F.id); if (x) nfePdfCarregar(NFE_F.id, x); },
   'nfe-imprimir': () => nfePdfImprimir(), 'nfe-whats': () => nfePdfWhats(), 'nfe-salvar': () => { if (nfePdfSalvar()) toast('A nota foi salva (na pasta Downloads)'); }, 'nfe-cancelar': el => nfeCancelar(el),   /* 2.69 */

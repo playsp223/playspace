@@ -570,6 +570,10 @@ function db(): PDO {
     try { $pdo->exec("ALTER TABLE festas ADD COLUMN origem TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 63');
   }
+  if ($v < 64) { /* 3.53: a visita sem cobrança (o gestor excluiu a recreação dela): vale para a visita que começou em livre_em */
+    try { $pdo->exec('ALTER TABLE criancas ADD COLUMN livre_em TEXT'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 64');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -1621,8 +1625,10 @@ function ehExemplo(int $id): bool {
   if (!isset($GLOBALS['_exemplo'])) { $e = cfg('exemplo', null); $GLOBALS['_exemplo'] = is_array($e) ? array_map('intval', (array)($e['criancas'] ?? [])) : []; }
   return in_array($id, $GLOBALS['_exemplo'], true);
 }
+/* 3.53: a visita em curso cuja recreação o gestor excluiu: não gera cobrança e a saída não debita */
+function visitaLivre(array $c): bool { return !empty($c['entrou']) && (string)($c['livre_em'] ?? '') !== '' && (string)$c['livre_em'] === (string)$c['entrou']; }
 function acertarCobrancas(array $c, ?string $quando = null): array {
-  if (!$c['entrou'] || !servicoTempo() || !empty($c['festa_id'])) return [];   // 1.29: a visita da festa não gera cobrança
+  if (!$c['entrou'] || !servicoTempo() || !empty($c['festa_id']) || visitaLivre($c)) return [];   /* 3.53 */   // 1.29: a visita da festa não gera cobrança
   if ((string)$c['entrou'] < (string)cfg('cobranca_desde', '') && !ehExemplo((int)$c['id'])) return [];   // já estava no espaço quando esta regra chegou: não gera cobrança para trás
   $fim = $quando ? strtotime($quando) : agoraTs();
   if ((int)$c['usado_min'] + cobrar(minutosDaVisita($c, $fim)) <= (int)$c['pacote_min']) return [];
@@ -1763,7 +1769,8 @@ function fazerSaida(array $c, string $origem = 'iDFace', ?string $quando = null,
   $plano = planoDaCrianca($c);   // 1.15: antes de debitar: recreação avulsa, ou pacote (para a linha da saída dizer o que é o valor a receber)
   if (acertarCobrancas($c, $quando)) $c = crianca((int)$c['id']);   // o que a visita precisa até a hora da saída e ainda não tinha sido lançado nasce agora
   if (!$avulso && desfazerCobrancasSobrando($c, $quando)['n']) $c = crianca((int)$c['id']);   // 1.00: o que o cliente comprou durante a visita cobre o tempo: a cobrança por atraso que sobrou é desfeita
-  $min = minutosDaVisita($c, strtotime($quando)); $deb = min(cobrar($min), restante($c)); $atraso = atrasoDaVisita((int)$c['id'], (string)$c['entrou']);   // nunca debita mais do que há (a cobrança por atraso já cobriu o que faltava)
+  $livre = visitaLivre($c);   /* 3.53: a recreação desta visita foi excluída pelo gestor: sai sem debitar */
+  $min = minutosDaVisita($c, strtotime($quando)); $deb = $livre ? 0 : min(cobrar($min), restante($c)); $atraso = atrasoDaVisita((int)$c['id'], (string)$c['entrou']);   // nunca debita mais do que há (a cobrança por atraso já cobriu o que faltava)
   $db->prepare('INSERT INTO visitas (crianca_id, entrou, saiu, debitado_min, origem, unidade_id, vendedora) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$c['id'], $c['entrou'], $quando, $deb, $origem, $c['unidade_id'] ?? null, (string)($c['vend_abriu'] ?? '')]);   // 1.06: a visita fica com a unidade em que a criança entrou
   $visita = (int)$db->lastInsertId();
   $sap = isset($c['sapateira']) && $c['sapateira'] !== null ? (int)$c['sapateira'] : 0;   // a sapateira fica livre na saída
@@ -1773,7 +1780,7 @@ function fazerSaida(array $c, string $origem = 'iDFace', ?string $quando = null,
   if ($r < periodo() && regra()['bloqueioAuto'] === 'sim') bloquearAcesso($c, false);   // não sobra um período inteiro: o iDFace passa a recusar até venderem tempo
   // 1.18: na recreação avulsa nada é "debitado" (o cliente não comprou período): a linha diz a recreação que a visita somou e, se houver, o tempo que saiu do que ele já tinha (voucher)
   $proprias = max(0, $deb - (int)$atraso['n'] * periodo());
-  $reg = registrar('sai', (int)$c['id'], $c['nome'], 'Ficou ' . dur(ficouMin((float)$min)) . ($plano === 'pacote' ? ' · ' . dur($deb) . ' debitados' : ($proprias > 0 ? ' · ' . dur($proprias) . ' do tempo que já tinha' : '')) . ($r > 0 ? ' · restam ' . hm($r) : '') . ($atraso['n'] ? ' · ' . textoAutos($atraso, $plano) . ' a receber' : '') . ($sap ? ' · sapato na sapateira ' . $sap : '') . ($origem === 'iDFace' || modoManual() ? '' : ' · saída à mão'), $quando);
+  $reg = registrar('sai', (int)$c['id'], $c['nome'], 'Ficou ' . dur(ficouMin((float)$min)) . ($livre ? ' · sem cobrança (a recreação foi excluída pelo gestor)' : ($plano === 'pacote' ? ' · ' . dur($deb) . ' debitados' : ($proprias > 0 ? ' · ' . dur($proprias) . ' do tempo que já tinha' : ''))) . ($r > 0 ? ' · restam ' . hm($r) : '') . ($atraso['n'] ? ' · ' . textoAutos($atraso, $plano) . ' a receber' : '') . ($sap ? ' · sapato na sapateira ' . $sap : '') . ($origem === 'iDFace' || modoManual() ? '' : ' · saída à mão'), $quando);
   $msg = null;
   if (regra()['autoMsg'] === 'ambos' && $origem !== 'automática') {   // (1.90: a saída automática não manda mensagem)
     $texto = nomeMsg($c['nome']) . ' saiu às ' . date('H:i', strtotime($quando)) . '. Até a próxima! 🧸';
@@ -2651,13 +2658,27 @@ function excluirFinalizado(array $in, array $u): array {
   }
   falha('Escolha o que excluir.');
 }
+/* 3.53 (o dono: "coloca um botão aí para mim poder excluir essa recreação e quando eu excluir ela sai do caixa"; e "Não cobra mais nada"):
+   a recreação da visita em curso (as cobranças que a visita somou sozinha: avulsa ou além do pacote, pagas ou não) sai como na lixeira (o
+   pago sai do caixa, para devolver; fica nos cancelamentos e na linha do dia) e a visita fica sem cobrança até a saída (livre_em) */
+function excluirRecreacao(array $in, array $u): array {
+  if (($u['papel'] ?? '') !== 'gestor') { if (!array_key_exists('senha', $in)) falha('Só o gestor exclui.', 403); $u = autorizadorPelaSenha('desconto', (string)$in['senha'], $u); }
+  $motivo = mb_substr(maiusculo(trim((string)($in['motivo'] ?? ''))), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo: por que está excluindo.');
+  $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404); if (empty($c['entrou'])) falha('A criança não está mais no espaço: a saída que já foi feita se exclui nos Finalizados do dia.', 409);
+  if (visitaLivre($c)) falha('A recreação desta visita já foi excluída.', 409);
+  $q = db()->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND auto = 1 AND minutos > 0 AND quando >= ? AND (itens LIKE 'avulsa%' OR itens LIKE 'além do pacote%') ORDER BY id"); $q->execute([(int)$c['id'], (string)$c['entrou']]); $V = $q->fetchAll();
+  if (!$V) falha('Não há recreação lançada nesta visita.', 409);
+  $r = excluirVendas($c, $V, $u, $motivo, 'venda', (string)$c['entrou'], 'Recreação avulsa da visita excluída (entrou ' . substr((string)$c['entrou'], 11, 5) . ') · sem cobrança até a saída', null, '', true);
+  db()->prepare('UPDATE criancas SET livre_em = entrou WHERE id = ? AND entrou = ?')->execute([(int)$c['id'], (string)$c['entrou']]);
+  return $r + ['livre' => true];
+}
 /* 3.31: o produto da divisão do pacote (a venda "no pacote" do mesmo atendimento) sai junto com o pacote */
 function comProdutoDoPacote(array $c, array $V): array {
   $ids = []; $gs = []; foreach ($V as $v) { $ids[(int)$v['id']] = 1; if ((int)($v['minutos'] ?? 0) > 0 && !empty($v['vend_g'])) $gs[(int)$v['vend_g']] = 1; } if (!$gs) return $V;
   $q = db()->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND itens = 'no pacote' AND vend_g IN (" . implode(',', array_keys($gs)) . ') ORDER BY id'); $q->execute([(int)$c['id']]);
   foreach ($q->fetchAll() as $v) if (!isset($ids[(int)$v['id']])) { $V[] = $v; $ids[(int)$v['id']] = 1; } return $V;
 }
-function excluirVendas(array $c, array $V, array $u, string $motivo, string $tipoC, string $desde, string $txt, ?array $vis = null, string $nomeA = ''): array {
+function excluirVendas(array $c, array $V, array $u, string $motivo, string $tipoC, string $desde, string $txt, ?array $vis = null, string $nomeA = '', bool $rec = false): array {   /* 3.53: $rec = a recreação da visita (sem o "saem ... compradas") */
   $V = comProdutoDoPacote($c, $V);   /* 3.31 */ $db = db(); $agora = agora(); $mins = array_sum(array_map(fn($v) => (int)$v['minutos'], $V)); $deb = $vis ? (int)$vis['debitado_min'] : 0;
   if ($mins > 0 && (int)$c['pacote_min'] - $mins < (int)$c['usado_min'] - $deb) falha('As horas compradas aqui já foram usadas em outra visita. Exclua aquela primeiro, ou acerte as horas no Banco de horas.');
   $ids = array_map(fn($v) => (int)$v['id'], $V); $pago = $ids ? pagoPorForma($ids) : []; $valor = round(array_sum(array_map(fn($v) => (float)$v['valor'], $V)), 2);
@@ -2677,7 +2698,7 @@ function excluirVendas(array $c, array $V, array $u, string $motivo, string $tip
     $db->prepare("INSERT INTO cancelamentos (crianca_id, nome, resp, entrou, quando, minutos, valor, itens, motivo, por, por_nome, papel, fora, tipo, atendente, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '', ?)")
       ->execute([(int)$c['id'], $c['nome'], $c['resp'], $desde, $agora, $min, $valor, json_encode($itens, JSON_UNESCAPED_UNICODE), $motivo, (int)$u['id'], $u['nome'], $u['papel'], $tipoC, $vis && $vis['unidade_id'] !== null ? (int)$vis['unidade_id'] : (($V[0]['unidade_id'] ?? null) !== null ? (int)$V[0]['unidade_id'] : unidadeDoPedido())]);
     $id = (int)$db->lastInsertId();
-    $reg = registrar('canc', (int)$c['id'], $c['nome'], $txt . ($V ? ' · ' . implode(', ', array_map(fn($i) => $i['n'] . ' ' . dinheiro($i['v']), array_slice($itens, 0, 4))) : '') . ($deb > 0 ? ' · ' . hm($deb) . ' voltam ao saldo' : '') . ($mins > 0 ? ' · saem ' . hm($mins) . ' compradas' : '')
+    $reg = registrar('canc', (int)$c['id'], $c['nome'], $txt . ($V ? ' · ' . implode(', ', array_map(fn($i) => $i['n'] . ' ' . dinheiro($i['v']), array_slice($itens, 0, 4))) : '') . ($deb > 0 ? ' · ' . hm($deb) . ' voltam ao saldo' : '') . ($mins > 0 && !$rec ? ' · saem ' . hm($mins) . ' compradas' : '')
       . ($pago ? ' · devolver ao cliente: ' . textoPagamento($pago, true) : '') . ' · Motivo: ' . $motivo . ' · por ' . primeiroNome((string)$u['nome']) . ' (gestor)', $agora);
     $db->commit();
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
