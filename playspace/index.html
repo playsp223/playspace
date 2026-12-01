@@ -2653,7 +2653,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.54';
+const VERSAO = '3.55';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -6310,7 +6310,7 @@ function htmlPapel0(spec, via = 'loja') {
       ${desc || pcdV ? lin('Subtotal', brl2(centavos(bruto + pcdV))) + (pcdV ? lin('Desconto ' + rotPcd(), '- ' + brl2(pcdV)) : '') + (desc ? lin('Desconto', '- ' + brl2(desc)) : '') : ''}${spec.sinal ? lin('Total', brl2(total), ' c-total') + F.map(p => lin('Sinal ' + esc(naForma(p.f)), brl2(p.v))).join('') + `<p class="c-areceber"><b>FALTA ${brl2(spec.sinal.falta)} NA RETIRADA</b></p><p class="c-sub">Sinal de 50% · ${esc(spec.sinal.nome)}${spec.sinal.tel ? ' · ' + esc(spec.sinal.tel) : ''}</p>` : F.length === 1 ? lin('Total pago ' + esc(naForma(F[0].f)), brl2(total), ' c-total') : lin('Total', brl2(total), ' c-total') + F.map(p => lin(esc(nomeForma(p.f)), brl2(p.v))).join('')}${!F.length && spec.depois ? `<p class="c-areceber"><b>A RECEBER NA ${c.entrou ? 'SAÍDA' : 'DEVOLUÇÃO'}</b></p>` : ''}${(spec.ped || []).map(t => `<p class="c-ped">${esc(t)}</p>`).join('')}`; };   // 1.33: spec.ped
   // o pé: quem atendeu (e o número da venda, quando houve), a linha da assinatura na via da loja quando há o que assinar (a entrada da
   // criança, o carrinho que sai, a saída, a devolução) e o aviso
-  const atdN = atdPapel(spec, c), rod = `<p class="c-rod">${spec.venda ? `Venda nº ${spec.venda}${atdN ? ' · ' : ''}` : ''}${atdN ? `Atendente ${esc(atdN)}` : ''}${spec.corr ? ' · valor corrigido' : ''}</p>`;   /* 2.45: spec.corr */   /* 2.22: a atendente marcada, não o login */
+  const rod = `<p class="c-rod">${[spec.venda ? `Venda nº ${spec.venda}` : '', spec.corr ? 'valor corrigido' : ''].filter(Boolean).join(' · ')}</p>`;   /* 2.45: spec.corr */   /* 3.55 (o dono: "tá saindo o nome da atendente. Eu não quero que saia mais"): o rodapé sem a atendente, nas duas vias */
   const pe = (aviso, assina) => `${rod}${loja && assina ? `${natP ? `<div class="c-ass-nat"><p class="c-assina">x</p><span class="c-ass-art">${natImg(ctP ? 'peTom' : 'pePlay')}</span></div>` : '<p class="c-assina">x</p>'}<p class="c-ass-nome">${esc(c.resp)}${c.cpf ? ' · ' + esc(c.cpf) : ''}</p>` : ''}${aviso ? `<p class="c-aviso">${esc(aviso)}</p>` : ''}`;
   if (spec.tipo === 'carrinhos') { /* 2.64: os carrinhos marcados na lista, num cupom só (todos com a mesma forma de pagamento) */
     const I = spec.itens || [], um = new Set(I.map(y => (crianca(y.cid) || {}).resp || '')).size === 1;   /* um = todos do mesmo responsável: ele assina */
@@ -6697,13 +6697,14 @@ async function folhaReimprimir(id) {
     ${L.length || dentro.length ? `<div class="grupo" id="rp-lista">${dentro.map(x => `<button type="button" class="it tap" data-act="papel-ficha" data-id="${x.id}"><div class="txt"><b>Cupom de entrada</b><span>hoje, ${hora(x.entrou)} · ${esc(x.nome)} · como está agora</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}${L.map(x => `<button type="button" class="it tap${reimpTrava(x) ? ' rp-trava' : ''}" data-act="papel-guardado" data-id="${x.id}"${reimpTrava(x) ? ' disabled title="Passou de 2 min: só o gestor reimprime"' : ''}><div class="txt"><b>${esc(x.titulo)}</b><span>${quandoPapel(x.quando)}${x.resumo ? ' · ' + esc(x.resumo) : ''}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>`
       : `<p class="explica" id="rp-vazio">Nenhum cupom guardado para este cliente. Os cupons ficam guardados por ${dias} dias, a partir da versão 1.14.</p>`}`);
 }
+const semAtdPapel = h => h.replace(/<p class="c-rod">([^<]*)<\/p>/g, (m, t) => `<p class="c-rod">${t.split(' · ').filter(x => !/^Atendente /.test(x)).join(' · ')}</p>`);   /* 3.55: o cupom guardado antes sai sem a atendente na reimpressão */
 function viasGuardadas(vias) { return vias.slice(0, 2); }   /* 2.07 (o dono: "na reimpressão eu tenho que reimprimir as 2 vias quando tiver a opção de 2 vias"): a da loja e a do cliente (1.30: era só a da loja) */
 async function abrirPapelGuardado(id) {
   let x = null; if (MODO === 'servidor') { try { x = await api('papel_ver', { id }); } catch (e) { toast(e.message); return; } } else x = (S.papeis || []).find(k => k.id === id);
   if (!x || !x.vias || !x.vias.length) { toast('Este cupom não está mais guardado'); return; }
   if (reimpTrava(x)) { toast('Passou de 2 min: só o gestor reimprime este cupom'); return; }   // 1.57
   const marca = `<p class="c-rod c-reimp">Reimpressão · ${dataCurta(new Date())}</p>`, topo = `<p class="c-reimp-t">REIMPRESSÃO · ${dataCurta(new Date())}</p>`;   // 1.56: em cima, em destaque, e embaixo
-  const vias = viasGuardadas(x.vias).map(v => { let h = limparPapel(v); const k = h.indexOf('<p class="c-via">'); if (k >= 0) h = h.slice(0, k) + topo + h.slice(k); const i = h.lastIndexOf('</div>'); return i < 0 ? h + marca : h.slice(0, i) + marca + h.slice(i); });
+  const vias = viasGuardadas(x.vias).map(v => { let h = semAtdPapel(limparPapel(v)); const k = h.indexOf('<p class="c-via">'); if (k >= 0) h = h.slice(0, k) + topo + h.slice(k); const i = h.lastIndexOf('</div>'); return i < 0 ? h + marca : h.slice(0, i) + marca + h.slice(i); });
   PAPEL = { spec: null, vias, guardado: x.id };
   abrirFolha('Reimprimir · ' + x.titulo, `<div class="papel-previa" id="tk-previa">${vias.map(v => `<div class="papel-fx">${v}</div>`).join('')}</div>
     <div class="pe-f"><button type="button" class="bt forte largo tap" id="tk-ok" data-act="papel-imprimir">${ic(IC.cupom)} Imprimir o cupom</button></div>`);

@@ -1301,6 +1301,19 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O comprovante sem o nome da atendente (3.55)
+
+Pedido do dono (01/12): "no comprovante que sai tanto para o cliente, tanto para a loja, tá saindo o nome da atendente. Eu não quero que saia mais."
+
+**O que mudou.**
+- O rodapé do comprovante (via da loja e via do cliente) **não traz mais "Atendente NOME"**. Fica só o **número da venda** (ex.: "Venda nº 4321") e, quando a venda foi corrigida, "valor corrigido".
+- Vale para todos os comprovantes do sistema (todos usam o mesmo rodapé), da Play e da Casa Tom.
+- A **reimpressão** de um cupom guardado antes da 3.55 também sai **sem** a atendente.
+- Nada muda no sistema: quem atendeu continua registrado nas vendas, nas comissões e nos relatórios internos. Só não vai mais para o papel.
+
+**Conferido:**
+- **t462** (prévia): o comprovante de venda sem a atendente (rodapé "Venda nº 4321"; com a correção, "Venda nº 4321 · valor corrigido"); o cupom de entrada com as duas vias sem a atendente; a prévia na tela; a reimpressão de um cupom antigo ("Venda nº 77 · Atendente ANA") sai só com "Venda nº 77"; sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A lixeira no caixa por forma (3.54)
 
 Pedido do dono (30/11), com a foto da lista "Crédito · R$ 3.900,00" do caixa: "coloca tipo uma lixeirazinha aí e que quando algum gestor exclui, todos recebem a mensagem, tipo, igual uma notificação. Saldo excluído, Samara, tanto, por José. E isso fica também no histórico, tipo, em vermelhinho mais destacado." E depois: "Além de poder só o gestor que exclui forma de pagamento, pedir a senha também."

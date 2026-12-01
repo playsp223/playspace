@@ -697,21 +697,21 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.54"></script>
-<script src="gestao2.js?v=3.54"></script>
-<script src="planilhas.js?v=3.54"></script>
-<script src="caixa.js?v=3.54"></script>
-<script src="festas.js?v=3.54"></script>
-<script src="freelas.js?v=3.54"></script>
-<script src="adiant.js?v=3.54"></script>
-<script src="comissoes.js?v=3.54"></script>
-<script src="clientes.js?v=3.54"></script>
-<script src="comprovantes.js?v=3.54"></script>
-<script src="animacoes.js?v=3.54"></script>
-<script src="menu.js?v=3.54"></script>
-<script src="meta.js?v=3.54"></script>
-<script src="vivo.js?v=3.54"></script>
-<script src="datas.js?v=3.54"></script>
+<script src="gestao.js?v=3.55"></script>
+<script src="gestao2.js?v=3.55"></script>
+<script src="planilhas.js?v=3.55"></script>
+<script src="caixa.js?v=3.55"></script>
+<script src="festas.js?v=3.55"></script>
+<script src="freelas.js?v=3.55"></script>
+<script src="adiant.js?v=3.55"></script>
+<script src="comissoes.js?v=3.55"></script>
+<script src="clientes.js?v=3.55"></script>
+<script src="comprovantes.js?v=3.55"></script>
+<script src="animacoes.js?v=3.55"></script>
+<script src="menu.js?v=3.55"></script>
+<script src="meta.js?v=3.55"></script>
+<script src="vivo.js?v=3.55"></script>
+<script src="datas.js?v=3.55"></script>
 <script>
 /* Play Space Finanças 1.0: o que é crítico e delicado do negócio, com login próprio. Os números vêm do Play Space (só leitura). */
 'use strict';
@@ -863,7 +863,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.54';
+const PS_PAGINA = '3.55';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
