@@ -708,7 +708,7 @@ button { font: inherit; color: inherit; }
 <script>
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
-   video  = true quando existem video/ida-<id>.mp4 e video/fica-<id>.mp4 (sem som); sem vídeo, a câmera só se aproxima.
+   video  = true quando existe video/ida-<id>.mp4 (sem som): toca uma vez e para no último quadro; sem vídeo, a câmera só se aproxima.
    mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv).
    chamada = true: na primeira visita, uma mãozinha mostra o toque em cima deste marcador.
    sobe    = ajuste fino da altura do marcador, em fração da altura da foto (positivo desce).
@@ -1282,7 +1282,7 @@ function quadroAQuadro(t) {
 function encaixar() {
   const c = atual >= 0 && CANTOS[atual]; if (!c || !c.ida) return;
   const tr = `scale(${cam.zoom.toFixed(4)}) translateZ(${FOCO.toFixed(1)}px) rotateY(${(cam.yaw - c.yaw).toFixed(5)}rad) translateZ(${(-FOCO).toFixed(1)}px)`;
-  if (tr !== c._tr) { c._tr = tr; c.ida.style.transform = tr; c.fica.style.transform = tr; }
+  if (tr !== c._tr) { c._tr = tr; c.ida.style.transform = tr; }
 }
 /* leva a câmera de onde está até (yaw, zoom) em `ms` */
 let movN = 0;
@@ -1341,7 +1341,6 @@ CANTOS.forEach((c, i) => {
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
     c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4`;
-    c.fica = trecho(); c.fica._url = `video/fica-${c.id}${leve}.mp4`; c.fica.loop = true;
   }
 });
 ZONAS.forEach((z) => {
@@ -1370,7 +1369,7 @@ function ligarSalao() {
 }
 /* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
 function preCarga() {
-  const fila = [...CANTOS.filter((c) => c.ida).map((c) => c.ida), ...CANTOS.filter((c) => c.fica).map((c) => c.fica)];
+  const fila = CANTOS.filter((c) => c.ida).map((c) => c.ida);
   (function proximo() { const v = fila.shift(); if (v) baixar(v, v._url).then(() => setTimeout(proximo, 60)); })();
 }
 function noSalao() {
@@ -1412,11 +1411,7 @@ function ir(i, px, py, zona) {
       if (eu !== visita) return;
       chegarJa();
       if (estado !== "destino") return;
-      baixar(c.fica, c.fica._url).then(() => {
-        if (estado !== "destino" || eu !== visita) return;
-        c.fica._emUso = true; if (c.fica.currentTime > 0.04) c.fica.currentTime = 0;
-        const p = c.fica.play(); if (p) p.then(() => { if (estado === "destino" && eu === visita) c.fica.classList.add("visivel"); }).catch(() => {});
-      });
+      /* chegou: o vídeo fica parado no último quadro (antes entrava um laço que ia e voltava, e a cena parecia retroceder) */
     }, 0, () => {
       setTimeout(() => {   /* a câmera chegou e o vídeo cobre o salão: o salão para de gastar o aparelho */
         if ((estado !== "indo" && estado !== "destino") || eu !== visita) return;
@@ -1497,10 +1492,10 @@ function voltar() {
   estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
-    c.ida.classList.remove("visivel"); c.fica.classList.remove("visivel");
+    c.ida.classList.remove("visivel");
     const lim = ARCO / 2 - Math.atan(TANV * PROP) - 0.01;   /* limite da câmera já com o zoom de volta em 1 */
     mover(Math.max(-lim, Math.min(lim, cam.yaw)), 1, 520, null, true);
-    setTimeout(() => { c.fica.pause(); c.ida.pause(); c.ida.currentTime = 0; c.fica.currentTime = 0; c.ida._emUso = c.fica._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
+    setTimeout(() => { c.ida.pause(); c.ida.currentTime = 0; c.ida._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
   } else { c.semVideo = false; mover(cam.yaw, 1, 380, noSalao); }
 }
 $("voltar").addEventListener("click", voltar);
