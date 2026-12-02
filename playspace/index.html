@@ -1678,6 +1678,10 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .lz-n b { display: block; font-family: var(--display); font-weight: 800; font-size: 24px; line-height: 1.1; } .lz-n span { font-size: 12px; color: var(--tinta-2); }
 @media (max-width: 480px) { .lz-n { grid-template-columns: repeat(2, 1fr); } }
 .marca.lz-sai { background: var(--erro-bg, #FBE3DC); } .marca.lz-sai svg { color: var(--erro); }
+.cort-hbt { margin: 0 0 12px; } .cort-hbt .bt { justify-content: flex-start; gap: 10px; } .cort-hbt .bt .leve { font-weight: 600; }   /* 3.56 */
+.explica.cort-op { display: flex; gap: 8px; align-items: flex-start; } .explica.cort-op svg { flex: none; margin-top: 2px; color: var(--tinta-2); } .cort-sen { margin: 4px 0 12px; }
+.cort-usada { flex: none; margin-right: 10px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-2); }
+.cort-tt { display: flex; align-items: center; gap: 6px; margin: 20px 0 8px; font-size: 14px; font-weight: 800; color: var(--erro); } .cort-tl .cxf-it { cursor: default; }
 .bt.perigo { background: var(--erro); color: #fff; } .lz-pe { display: flex; flex-direction: column; gap: 8px; }
 /* 1.02: o que ficou a receber (1.06: sem os selos PAGO / NÃO PAGO) */
 b.np { color: var(--erro); letter-spacing: .03em; }
@@ -2653,7 +2657,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.55';
+const VERSAO = '3.56';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -4391,7 +4395,8 @@ function folhaParaQuem(pre) {
     <div class="campo"><label for="pq-busca">${it.cort ? 'A cortesia é para qual cliente?' : it.pfut ? 'O pacote futuro é de qual cliente?' : it.vpac ? 'O pacote é para qual cliente?' : it.vfut ? 'A venda futura é de qual cliente?' : it.festa ? 'A festa é de qual cliente?' : it.entra ? 'Quem vai entrar na festa?' : 'Para qual cliente?'} <span class="leve">· CPF, nome, telefone ou nome da criança</span></label><input id="pq-busca" autocomplete="off" placeholder="CPF, nome, telefone ou nome da criança" aria-label="CPF, nome do responsável, telefone ou nome da criança"></div>
     <div class="pq-lista" id="pq-lista">${listaParaQuem('')}</div>
     <div class="pe-f"><button type="button" class="bt claro largo tap" data-act="pq-cadastrar">${ic(IC.mais, 16)} Cliente novo: cadastrar</button></div>`);
-  if (it.cort) { const b = $('#folha [data-act="pq-cadastrar"]'); if (b && b.closest('.pe-f')) b.closest('.pe-f').remove(); }   /* 3.26: a cortesia é para quem já tem cadastro */
+  if (it.cort) { const b = $('#folha [data-act="pq-cadastrar"]'); if (b && b.closest('.pe-f')) b.closest('.pe-f').remove();   /* 3.26: a cortesia é para quem já tem cadastro */
+    const cb = $('#pq-busca'), cp = cb && cb.closest('.campo'); if (cp) cp.insertAdjacentHTML('beforebegin', `<div class="cort-hbt"><button type="button" class="bt claro largo tap" data-act="cort-hist">${ic(IC.historico, 17)} Histórico de cortesias <span class="leve">· quem já ganhou${gestor() ? ' · tirar' : ''}</span></button></div>${gestor() ? '' : `<p class="explica cort-op">${ic(IC.cadeado, 15)} <span><b>Só o gestor libera a cortesia.</b> Escolha o cliente, as horas e o motivo: peça ao gestor ou libere com a senha do gestor.</span></p>`}`); }   /* 3.56 */
   setTimeout(() => { const i = $('#pq-busca'); if (i) i.focus(); }, 380);
 }
 /* ---------- 3.30: o pedido de cortesia no Atendimento (o gestor libera) ----------
@@ -4452,7 +4457,7 @@ function cortLancarPrevia(p, quem) {   /* (prévia) a cortesia liberada: o pacot
    mostra a linha Cortesias, sem valor e fora do total. O Desfazer do aviso tira (se as horas ainda não foram usadas) */
 let CORT = null;   /* { id: a criança que recebe (com as horas do CPF, a mesma do Vender pacote) } */
 function folhaCortesia(id) {
-  if (!gestor()) { toast('Só o gestor dá cortesia.'); return; } const c = crianca(id); if (!c) return;
+  const c = crianca(id); if (!c) return; const g = gestor();   /* 3.56: o operador também (pede ao gestor, ou libera com a senha do gestor) */
   const F = horasCpf() ? familia(c) : [c], tot = F.reduce((t, k) => t + saldoAgora(k), 0); CORT = { id: c.id, tot };
   abrirFolha('Cortesia de horas', `
     ${pgDetalhes(c, false)}
@@ -4462,14 +4467,16 @@ function folhaCortesia(id) {
     <div class="campo" id="cort-m-campo"><label for="cort-m">Motivo<span class="obg" aria-hidden="true">*</span> <span class="leve">· aparece no caixa e no histórico</span></label><input id="cort-m" maxlength="80" autocomplete="off" placeholder="Ex.: presente da dona">
       <div class="atalhos">${['Presente da dona', 'Aniversário', 'Compensação', 'Parceria'].map(t => `<button type="button" class="tap" data-act="canc-motivo" data-alvo="cort-m" data-t="${t}">${t}</button>`).join('')}</div></div>
     <p class="explica" id="cort-fica"></p>
-    <div class="pe-f"><button type="button" class="bt forte largo tap" id="cort-ok" data-act="cort-ok">${ic(IC.coracao)} Dar a cortesia</button></div>`);
+    ${g ? '' : `<p class="explica cort-op">${ic(IC.cadeado, 15)} <span><b>Só o gestor libera.</b> “Pedir ao gestor” manda o pedido para a tela dele; com a senha do gestor, as horas entram agora.</span></p>
+    <div class="aut-senha cort-sen">${campoSenha('cort-s')}<button type="button" class="bt tap" data-act="cort-ok" data-senha="1">Liberar com a senha</button></div>`}
+    <div class="pe-f"><button type="button" class="bt forte largo tap" id="cort-ok" data-act="cort-ok">${g ? ic(IC.coracao) + ' Dar a cortesia' : ic(IC.sino) + ' Pedir ao gestor'}</button></div>`);
   cortConta();
 }
 function cortConta() { const o = $('#cort-fica'); if (!o || !CORT) return; const m = lerHorasTxt(val('cort-h'));
   $$('[data-act="cort-h"]').forEach(b => b.setAttribute('aria-pressed', String(m > 0 && +b.dataset.h * 60 === m)));
   o.textContent = m > 0 ? `O saldo fica: ${hm(CORT.tot + m)} (+${hm(m)} de cortesia)` : 'Escolha as horas: um toque nos botões, ou escreva.'; }
 async function darCortesia(el) {
-  const c = CORT && crianca(CORT.id); if (!c || !gestor()) return; const min = lerHorasTxt(val('cort-h')), motivo = MAI(val('cort-m').replace(/\s+/g, ' ').trim());
+  const c = CORT && crianca(CORT.id); if (!c) return; if (!gestor()) return pedirCortFolha(el, c); const min = lerHorasTxt(val('cort-h')), motivo = MAI(val('cort-m').replace(/\s+/g, ' ').trim());
   if (!(min > 0)) { toast('Escolha quantas horas de cortesia'); const i = $('#cort-h'); if (i) i.focus(); return; }
   if (min > 100 * 60) { toast('No máximo 100 horas de cortesia de uma vez'); return; }
   if (motivo.length < 3) { toast('Escreva o motivo da cortesia'); const cp = $('#cort-m-campo'); if (cp) cp.classList.add('falta'); const i = $('#cort-m'); if (i) i.focus(); return; }
@@ -4484,6 +4491,74 @@ async function darCortesia(el) {
   registrar('venda', c.nome, `Cortesia · ${dur(min)} de presente · Motivo: ${motivo} · por ${EU.nome}`); compra.reg = S.registros[0];
   CORT = null; fecharFolha(); desenhar(true);
   deuCerto(txt, () => { S.compras = S.compras.filter(x => x !== compra); c.pacote -= min / 60; if (c.pmin != null) c.pmin -= min; S.registros = S.registros.filter(x => x !== compra.reg); desenhar(true); });
+}
+/* 3.56: o operador na folha da Cortesia: pede ao gestor (o pedido aparece na tela dele), ou libera com a senha do gestor (as horas entram
+   agora). É o mesmo pedido de cortesia do Atendimento (3.30) */
+async function pedirCortFolha(el, c) {
+  const min = lerHorasTxt(val('cort-h')), motivo = MAI(val('cort-m').replace(/\s+/g, ' ').trim()), comSenha = !!el.dataset.senha, senha = comSenha ? senhaDe('cort-s') : '';
+  if (!(min > 0)) { toast('Escolha quantas horas de cortesia'); const i = $('#cort-h'); if (i) i.focus(); return; }
+  if (min > 100 * 60) { toast('No máximo 100 horas de cortesia de uma vez'); return; }
+  if (motivo.length < 3) { toast('Escreva o motivo da cortesia'); const cp = $('#cort-m-campo'); if (cp) cp.classList.add('falta'); const i = $('#cort-m'); if (i) i.focus(); return; }
+  if (comSenha && !senha) { toast('Digite a senha do gestor'); const i = $('#cort-s'); if (i) i.focus(); return; }
+  const dados = { tipo: 'cortesia', crianca: c.id, min, motivo }; el.disabled = true;
+  try { let p;
+    if (MODO === 'servidor') { const r = await api('pedido_criar', comSenha ? { ...dados, senha } : dados); pedidosChegaram(r.pedidos, true); p = pedidoDe(r.pedido); }
+    else { const r = criarPedidoPrevia(dados, comSenha ? senha : null); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); p = r.pedido; }
+    CORT = null; fecharFolha();
+    if (p && p.status === 'usado') { if (comSenha) okSenha(p); toast(`Cortesia de ${hm(min)} liberada com a senha: as horas já estão no saldo de ${c.resp || c.nome}`); if (MODO === 'servidor') try { await carregar(); } catch (e) { } }
+    else { toast(`Pedido de cortesia de ${hm(min)} enviado ao gestor. Quando ele liberar, as horas entram no saldo.`); if (MODO === 'servidor') c.cort = { min: (c.cort || {}).min || 0, esp: ((c.cort || {}).esp || 0) + min }; }
+    desenhar(true);
+  } catch (err) { toast(err.message); el.disabled = false; senhaErrada('cort-s', err); }
+}
+/* ---------- 3.56 (o dono: "Cria um botão do histórico de quem eu dei cortesia e uma opção de excluir essa cortesia ... tem lá a opção
+   histórico de cortesia e uma lixeirinha para mim tirar a cortesia"): o Histórico de cortesias ----------
+   No alto da folha da Cortesia, o botão Histórico de cortesias: quem ganhou (o responsável e a criança), as horas, o motivo, o dia, quem deu
+   (e quem pediu, quando foi pedida). Um toque no cliente abre o histórico dele. A lixeira, SÓ DO GESTOR, tira a cortesia com o motivo: as
+   horas saem do saldo (se ainda não foram usadas), a linha sai do caixa (Cortesias) e fica no histórico do cliente e nos Cancelamentos.
+   Embaixo, em vermelho, as cortesias tiradas */
+let CORTH = null, CORTX = null;
+async function cortesiasLista() {
+  if (MODO === 'servidor') { const r = await api('cortesias'); return { dadas: (r.dadas || []).map(x => ({ ...x, quando: dataDe(x.quando) })), tiradas: (r.tiradas || []).map(x => ({ ...x, quando: dataDe(x.quando), dada: x.dada ? dataDe(x.dada) : null })) }; }
+  const dadas = (S.compras || []).filter(v => v.servico === CORT_SERV).map(v => { const c = crianca(v.crianca) || {}, m = minDe(v), p = (S.pedidos || []).find(x => x.tipo === 'cortesia' && x.venda === v.id);   /* (prévia) */
+    return { venda: v.id, crianca: c.id || 0, nome: c.nome || '', resp: c.resp || '', min: m, motivo: v.itens || '', quando: new Date(v.quando), por: v.por || '', ped: p && MAI(primeiro(p.por || '')) !== MAI(primeiro(v.por || '')) ? p.por : '', pode: !!c.id && saldoMin(c) >= m, uni: v.uni || null }; }).sort((a, b) => +b.quando - +a.quando);
+  const tiradas = (S.cancelamentos || []).filter(x => cancTipo(x) === 'venda' && (x.itens || []).some(i => i && String(i.n || '').startsWith(CORT_SERV)))
+    .map(x => ({ crianca: x.crianca, nome: x.nome || '', resp: x.resp || '', min: ((x.itens || [])[0] || {}).m || 0, motivo: x.motivo || '', quando: new Date(x.quando), dada: x.entrou ? new Date(x.entrou) : null, por: x.por || '', uni: x.uni || null }));
+  return { dadas, tiradas };
+}
+const cortDia = d => p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + (d.getFullYear() !== agora.getFullYear() ? '/' + String(d.getFullYear()).slice(2) : '');
+async function folhaCortHist() {
+  let r; try { r = await cortesiasLista(); } catch (e) { toast(e.message); return; }
+  CORTH = r; const g = gestor(), D = r.dadas || [], T = r.tiradas || [], tot = D.reduce((t, x) => t + (x.min || 0), 0);
+  const quem = x => esc(x.resp || x.nome || 'Cliente') + (x.resp && x.nome ? ` <small>· ${esc(x.nome)}</small>` : '');
+  const un = x => unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : '';
+  const lixo = x => !g ? '' : x.pode ? `<button type="button" class="fim-lixo cxf-lx tap" data-act="cort-lixo" data-v="${x.venda}" title="Tirar esta cortesia · só o gestor" aria-label="Tirar a cortesia de ${esc(x.resp || x.nome || 'cliente')}">${ic(IC.lixo, 17)}</button>`
+    : `<span class="cort-usada" title="As horas desta cortesia já foram usadas (no todo ou em parte): não dá para tirar">usada</span>`;
+  const linha = x => `<div class="cxf-w cort-it"><button type="button" class="it tap cxf-it" ${x.crianca ? `data-act="historico" data-id="${x.crianca}"` : 'disabled'}><span class="cxf-h num">${cortDia(x.quando)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.motivo || 'sem motivo')} · ${x.ped ? 'pedida por ' + esc(primeiro(x.ped)) + ' · liberada por ' : 'por '}${esc(primeiro(x.por) || '—')} · ${hora(x.quando)}${un(x)}</span></div><b class="num">${hm(x.min)}</b></button>${lixo(x)}</div>`;
+  const lt = x => `<div class="it cxf-it cxf-dev cort-tir"><span class="cxf-h num">${cortDia(x.quando)}</span><div class="txt"><b>${quem(x)}</b><span>tirada por ${esc(primeiro(x.por) || '—')} · Motivo: ${esc(x.motivo)}${x.dada ? ' · era de ' + cortDia(x.dada) : ''}${un(x)}</span></div><b class="num">− ${hm(x.min)}</b></div>`;
+  abrirFolha('Histórico de cortesias', `<p class="explica">${D.length ? `<b>${D.length}</b> ${D.length === 1 ? 'cortesia' : 'cortesias'} · <b>${hm(tot)}</b> de presente. ` : ''}Toque no cliente para abrir o histórico dele.${g ? ' A <b>lixeira</b> tira a cortesia: as horas saem do saldo e a cortesia sai do caixa.' : ''}</p>
+    ${D.length ? `<div class="grupo cxf-l cort-l">${D.map(linha).join('')}</div>` : `<div class="card vazio"><b>Nenhuma cortesia dada ainda.</b></div>`}
+    ${T.length ? `<h3 class="cort-tt">${ic(IC.lixo, 15)} Cortesias tiradas</h3><div class="grupo cxf-l cort-tl">${T.map(lt).join('')}</div>` : ''}
+    <div class="pe-f"><button type="button" class="bt claro largo tap" data-act="cortesia">${ic(IC.coracao, 16)} Dar uma cortesia</button></div>`);
+}
+function folhaTirarCort(vid) { if (!gestor()) return; const x = CORTH && (CORTH.dadas || []).find(y => y.venda === vid); if (!x) return; CORTX = x;
+  abrirFolha('Tirar a cortesia', `<div class="marca lz-sai">${ic(IC.lixo, 18)}<span><b>${esc(x.resp || x.nome || 'Cliente')}</b>${x.resp && x.nome ? ' · ' + esc(x.nome) : ''}<br>Cortesia de <b>${hm(x.min)}</b> · ${esc(x.motivo)} · ${quandoCurto(x.quando)}</span></div>
+    <p class="explica">As <b>${hm(x.min)}</b> saem do saldo do cliente e a cortesia sai do caixa (Cortesias). Fica no histórico do cliente e nos Cancelamentos, com o motivo e o seu nome.</p>
+    <div class="campo" id="cortx-m-campo"><label for="cortx-m">Motivo<span class="obg" aria-hidden="true">*</span></label><input id="cortx-m" maxlength="120" autocomplete="off" placeholder="Por que a cortesia sai (ex.: dada por engano)">
+      <div class="atalhos">${['Dada por engano', 'Cliente errado', 'Horas erradas'].map(t => `<button type="button" class="tap" data-act="canc-motivo" data-alvo="cortx-m" data-t="${t}">${t}</button>`).join('')}</div></div>
+    <div class="pe-f"><button type="button" class="bt perigo largo tap" id="cortx-ok" data-act="cort-tirar">${ic(IC.lixo)} Tirar a cortesia</button></div>`); }
+async function tirarCortOk(el) { const x = CORTX; if (!x || !gestor()) return; const motivo = MAI(val('cortx-m').replace(/\s+/g, ' ').trim());
+  if (motivo.length < 5) { const cp = $('#cortx-m-campo'); if (cp) cp.classList.add('falta'); toast('Escreva o motivo: por que a cortesia sai'); const i = $('#cortx-m'); if (i) i.focus(); return; }
+  el.disabled = true;
+  try { if (MODO === 'servidor') { await api('cortesia_tirar', { venda: x.venda, motivo }); await carregar(); }
+    else { const r = tirarCortPrevia(x.venda, motivo); if (r.erro) throw new Error(r.erro); }
+    CORTX = null; desenhar(true); if (LADO) buscarHistorico(); toast(`Cortesia tirada: saíram ${hm(x.min)} do saldo de ${x.resp || x.nome || 'cliente'}`); await folhaCortHist();
+  } catch (e) { toast(e.message); el.disabled = false; } }
+function tirarCortPrevia(vid, M) {   /* (prévia) o mesmo que o servidor faz */
+  const v = S.compras.find(y => y.id === +vid && y.servico === CORT_SERV), c = v && crianca(v.crianca); if (!v || !c) return { erro: 'Esta cortesia não existe mais: já foi tirada.' };
+  const m = minDe(v), q = new Date(v.quando); if (m > 0 && saldoMin(c) < m) return { erro: `As horas desta cortesia já foram usadas${saldoMin(c) > 0 ? ' em parte: sobram ' + hm(saldoMin(c)) + ' de ' + hm(m) : ''}. Não dá para tirar a cortesia inteira.` };
+  const r = cancelarVendaPrevia(v, c, M, EU); if (r.erro) return r;
+  const reg = S.registros[0]; if (reg && reg.tipo === 'canc') reg.txt = `Cortesia de ${dur(m)} tirada (dada em ${cortDia(q)} às ${hora(q)}) · saem ${hm(m)} do saldo · Motivo: ${M} · por ${primeiro(EU.nome)}`;
+  return r;
 }
 /* ---------- 1.12: a festa ---------- */
 // O botão Festa (no lugar de "Pacotes e produtos"): a equipe escolhe o cliente e, na folha da Festa, vende uma de três coisas:
@@ -9377,7 +9452,7 @@ function telaAprovar() {
 // No alto: os avisos (quando há), os pacotes e produtos. No pé: os atalhos para o Banco de horas e para o movimento do dia.
 function telaHoras() {
   const dentro = S.criancas.filter(c => c.entrou && veUni(c.uni)), n = dentro.length, passou = dentro.filter(c => situacaoTempo(c) === 'passou').length, fora = alugNaLista().length;   // fora: carrinhos e fusquinhas que saíram e ainda não voltaram
-  return faixaEspaco(n, passou, fora, chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button>${gestor() ? `<button type="button" class="chip tap cort-bt" data-act="cortesia" title="Dar horas de cortesia a um cliente (só o gestor): as horas entram no CPF e aparecem no Caixa do dia como cortesia">${ic(IC.coracao, 16)} <span>Cortesia</span></button>` : ''}<button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>`, botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + htmlPend() + bannerFestas() + bannerFiados() + `
+  return faixaEspaco(n, passou, fora, chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>`, botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + htmlPend() + bannerFestas() + bannerFiados() + `
   <section class="espaco">
     <div class="esp-cab${inicioLista() ? ' lst' : ''}">
       <div class="campo"><input id="esp-busca" value="${esc(S.espBusca || '')}" placeholder="Buscar responsável, criança, telefone, CPF ou nº do cadastro" autocomplete="off" aria-label="Buscar responsável, criança, telefone ou CPF"></div>
@@ -13095,9 +13170,9 @@ const ACOES = {
   vfut: () => folhaParaQuem({ vfut: true }), 'vf-pedir': el => pedirVendaFutura(el), 'vf-pago': el => vfMarcarPago(el.dataset.c),   /* 2.08 */
   'cx-forma': el => folhaCxForma(el.dataset.f),   /* 3.20 */ 'cx-excluir': el => folhaExcluirCx(el), 'cx-excluir-ok': el => excluirCxOk(el), 'xc-ok': el => { const x = el.closest('.xc-it'); if (x) x.remove(); },   /* 3.54 */
   'fiado-receber': el => folhaFiadoReceber(+el.dataset.v), 'fiado-ok': el => fiadoOk(el), 'cx-arec': () => folhaCxAReceber(),   /* 3.05 */
-  'vender-pac': () => folhaParaQuem({ venderPac: true }), cortesia: () => { if (!gestor()) { toast('Só o gestor dá cortesia.'); return; } folhaParaQuem({ cortesia: true }); },   /* 3.26 */
+  'vender-pac': () => folhaParaQuem({ venderPac: true }), cortesia: () => folhaParaQuem({ cortesia: true }),   /* 3.26 · 3.56: para todos (o operador pede ao gestor) */
   'cortp-h': el => { hmPor('cortp-h', +el.dataset.h * 60); },   /* 3.39 */ 'cortp-pedir': el => pedirCortesia(el), 'cortp-tirar': el => tirarPedidoCortesia(+el.dataset.id),   /* 3.30 */
-  'cort-h': el => { hmPor('cort-h', +el.dataset.h * 60); cortConta(); },   /* 3.39 */ 'cort-ok': el => darCortesia(el), 'pac-futuro': () => folhaParaQuem({ pacFut: true }), 'pf-pedir': el => pedirPacoteFuturo(el),   /* 2.16 */
+  'cort-h': el => { hmPor('cort-h', +el.dataset.h * 60); cortConta(); },   /* 3.39 */ 'cort-ok': el => darCortesia(el), 'cort-hist': () => folhaCortHist(), 'cort-lixo': el => folhaTirarCort(+el.dataset.v), 'cort-tirar': el => tirarCortOk(el),   /* 3.56 */ 'pac-futuro': () => folhaParaQuem({ pacFut: true }), 'pf-pedir': el => pedirPacoteFuturo(el),   /* 2.16 */
   'pf-pac': el => { if (!PF) return; const i = +el.dataset.i; if (!(S.cfg.pacotes || [])[i]) return; PF.pac = PF.pac.includes(i) ? PF.pac.filter(k => k !== i) : [...PF.pac, i]; if (!PF.pac.includes(i)) delete PF.aj['pac:' + i]; pfAtualiza();
     const d = el.closest('details'); if (d && PF.pac.includes(i)) d.open = false; },   /* 2.97: como no atendimento: escolheu, a lista fecha e o pacote fica à vista */
   'pf-prod-mais': el => { if (!PF) return; const p = produto(el.dataset.p); if (!p) return; PF.pr[p.id] = Math.min(99, (PF.pr[p.id] || 0) + 1); pfAtualiza(); },

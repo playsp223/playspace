@@ -1123,6 +1123,32 @@ switch ($acao) {
     $r = fazerVenda($c, $min, 0.0, (int)$u['id'], $motivo, SERV_CORTESIA, false, '', ['texto' => 'Cortesia · ' . dur($min) . ' de presente · Motivo: ' . $motivo . ' · por ' . primeiroNome((string)$u['nome'])]);
     responder($r + ['min' => $min]);
   }
+  case 'cortesias': { /* 3.56: o Histórico de cortesias: as dadas (quem deu, quem pediu, se ainda dá para tirar) e as tiradas */
+    $u = exigir(); $vis = unisQueVe($u);
+    $q = $db->prepare("SELECT v.id, v.crianca_id, v.minutos, v.itens, v.quando, v.unidade_id, c.nome, c.resp, c.pacote_min, c.usado_min, c.ativo, us.nome AS por_nome,
+      (SELECT p.pedido_nome FROM pedidos p WHERE p.venda_id = v.id AND p.tipo = 'cortesia' AND p.pedido_por <> COALESCE(v.por, 0) ORDER BY p.id DESC LIMIT 1) AS ped
+      FROM vendas v JOIN criancas c ON c.id = v.crianca_id LEFT JOIN usuarios us ON us.id = v.por WHERE v.servico = ? ORDER BY v.quando DESC, v.id DESC LIMIT 400");
+    $q->execute([SERV_CORTESIA]); $dadas = [];
+    foreach ($q->fetchAll() as $v) { if (!uniVe($vis, $v['unidade_id'])) continue;
+      $dadas[] = ['venda' => (int)$v['id'], 'crianca' => (int)$v['crianca_id'], 'nome' => (string)$v['nome'], 'resp' => (string)$v['resp'], 'min' => (int)$v['minutos'], 'motivo' => (string)$v['itens'], 'quando' => (string)$v['quando'],
+        'por' => (string)($v['por_nome'] ?? ''), 'ped' => (string)($v['ped'] ?? ''), 'pode' => (int)$v['ativo'] === 1 && restante($v) >= (int)$v['minutos'], 'uni' => $v['unidade_id'] === null ? null : (int)$v['unidade_id']]; }
+    $q = $db->prepare("SELECT crianca_id, nome, resp, entrou, quando, itens, motivo, por_nome, unidade_id FROM cancelamentos WHERE tipo = 'venda' AND itens LIKE ? ORDER BY id DESC LIMIT 150");
+    $q->execute(['%"n":"' . SERV_CORTESIA . '%']); $tiradas = [];
+    foreach ($q->fetchAll() as $x) { if (!uniVe($vis, $x['unidade_id'])) continue; $it = json_decode((string)$x['itens'], true); $m = is_array($it) && isset($it[0]['m']) ? (int)$it[0]['m'] : 0;
+      $tiradas[] = ['crianca' => (int)$x['crianca_id'], 'nome' => (string)$x['nome'], 'resp' => (string)$x['resp'], 'min' => $m, 'motivo' => (string)$x['motivo'], 'quando' => (string)$x['quando'], 'dada' => (string)$x['entrou'], 'por' => (string)$x['por_nome'], 'uni' => $x['unidade_id'] === null ? null : (int)$x['unidade_id']]; }
+    responder(['dadas' => $dadas, 'tiradas' => $tiradas]);
+  }
+  case 'cortesia_tirar': { /* 3.56: a lixeira do Histórico de cortesias (só o gestor, com o motivo): as horas saem do saldo e a cortesia sai do caixa */
+    $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor tira a cortesia.', 403);
+    $q = $db->prepare('SELECT * FROM vendas WHERE id = ? AND servico = ?'); $q->execute([(int)($in['venda'] ?? 0), SERV_CORTESIA]); $v = $q->fetch(); $q->closeCursor();
+    if (!$v) falha('Esta cortesia não existe mais: já foi tirada.', 404);
+    $motivo = mb_substr(trim((string)preg_replace('/\s+/u', ' ', maiusculo((string)($in['motivo'] ?? '')))), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo: por que a cortesia sai.');
+    $c = crianca((int)$v['crianca_id']); $min = (int)$v['minutos'];
+    if ($c && $min > 0 && restante($c) < $min) { $r0 = restante($c); falha('As horas desta cortesia já foram usadas' . ($r0 > 0 ? ' em parte: sobram ' . hm($r0) . ' de ' . hm($min) : '') . '. Não dá para tirar a cortesia inteira.', 409); }
+    $r = cancelarVenda((int)$v['id'], $u, $motivo, null, '', true); $qd = (string)$v['quando'];
+    $db->prepare('UPDATE registros SET texto = ? WHERE id = ?')->execute(['Cortesia de ' . dur($min) . ' tirada (dada em ' . date('d/m', strtotime($qd)) . ' às ' . substr($qd, 11, 5) . ') · saem ' . hm($min) . ' do saldo · Motivo: ' . $motivo . ' · por ' . primeiroNome((string)$u['nome']), (int)$r['registro']]);
+    responder($r);
+  }
   case 'receber_previa': { // 1.02: o que há para receber desta criança agora: o que ficou a pagar e as cobranças por atraso
     exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
     $p = pendentesDaVisita($c); $at = $c['entrou'] ? atrasoDaVisita((int)$c['id'], (string)$c['entrou']) : ['n' => 0, 'valor' => 0.0];

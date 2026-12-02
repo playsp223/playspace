@@ -1301,6 +1301,26 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Cortesia para o operador, o Histórico de cortesias e a lixeira (3.56)
+
+Pedido do dono (02/12): "o cortesia, ele pode aparecer para o operador, tá? Só que ele só pode ser liberado com a senha do gestor ou autorização do gestor. Cria um botão do histórico de quem eu dei cortesia e uma opção de excluir essa cortesia ... tem lá a opção histórico de cortesia e uma lixeirinha para mim tirar a cortesia."
+
+**O que mudou.**
+- O botão **Cortesia** da tela inicial aparece **para todos**. O operador escolhe o cliente, as horas e o motivo, e então:
+  - **Pedir ao gestor**: o pedido vai para a tela do gestor (e o aviso no celular). Quando o gestor libera, as horas entram no saldo.
+  - **Liberar com a senha**: com a senha do gestor, as horas entram na hora.
+  - Sem a senha certa, nada entra. A cortesia direta (sem pedido) continua só do gestor.
+- No alto da folha da Cortesia, o botão **Histórico de cortesias**: quem ganhou (o responsável e a criança), as horas, o motivo, o dia, quem deu (e "pedida por ... · liberada por ..." quando veio de um pedido). Um toque no cliente abre o histórico dele. O operador vê o histórico da unidade dele; o gestor vê todas.
+- A **lixeira** (só o gestor) tira a cortesia, com o motivo: as horas saem do saldo, a cortesia sai do caixa (linha Cortesias) e fica no histórico do cliente ("Cortesia de 5h tirada (dada em 02/12 às 17:04) · saem 5h do saldo · Motivo: ... · por CAMILA") e nos Cancelamentos.
+  - Se as horas já foram usadas (no todo ou em parte), a linha mostra "USADA" no lugar da lixeira e o servidor recusa.
+  - Embaixo, em vermelho, a lista **Cortesias tiradas** (quem tirou, o motivo, o dia em que tinha sido dada).
+- Servidor: as ações novas `cortesias` (a lista) e `cortesia_tirar` (a lixeira, só o gestor; usa o mesmo cancelamento de venda, sem o prazo de 7 dias).
+
+**Conferido:**
+- **t464srv** (servidor): a atendente não dá a cortesia direto (403); o pedido fica esperando sem horas; com a senha errada nada entra; com a senha do gestor as 5h entram; o gestor libera o pedido (2h) e dá 1h direto; o histórico traz as 3 (com "pedida por ANA" na que veio do pedido); a atendente vê o histórico mas não tira (403); sem motivo não tira; o gestor tira (as 5h saem, a venda sai, o registro "Cortesia de 5h tirada ... por CAMILA", a lista de tiradas); tirar de novo dá 404; com as horas usadas, "não dá para tirar" (409); uma venda paga não sai pela lixeira da cortesia; sem erros no PHP.
+- **t464** (prévia): o botão para o gestor e para a atendente; o Histórico de cortesias no alto; o gestor dá 2h, vê na lista com a lixeira, tira com o motivo (o saldo volta e aparece em "Cortesias tiradas"); a atendente vê "Pedir ao gestor" e "Liberar com a senha"; o pedido fica esperando; a senha errada não libera; a senha do gestor libera 3h; a atendente vê o histórico sem a lixeira; no celular sem rolar para o lado; sem erros na página.
+- Regressão: t460srv, t461srv e t445srv.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O comprovante sem o nome da atendente (3.55)
 
 Pedido do dono (01/12): "no comprovante que sai tanto para o cliente, tanto para a loja, tá saindo o nome da atendente. Eu não quero que saia mais."
