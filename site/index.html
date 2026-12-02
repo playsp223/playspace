@@ -709,7 +709,7 @@ button { font: inherit; color: inherit; }
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
    video  = true quando existe video/ida-<id>.mp4 (sem som): toca uma vez e para no último quadro; sem vídeo, a câmera só se aproxima.
-   mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv).
+   mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv); com marca: true a área ganha seu próprio ponto de luz.
    chamada = true: na primeira visita, uma mãozinha mostra o toque em cima deste marcador.
    sobe    = ajuste fino da altura do marcador, em fração da altura da foto (positivo desce).
    preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
@@ -744,8 +744,9 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
 </svg>`);
 const CANTOS = [
   { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
-    /* o brinquedão inteiro responde ao toque: o segundo, mais ao fundo, as redes da ponta esquerda e a piscina de bolinhas */
-    mais: [{ u: 0.372, v: 0.5, ru: 0.05, rv: 0.16 }, { u: 0.075, v: 0.36, ru: 0.07, rv: 0.25 }, { u: 0.12, v: 0.74, ru: 0.115, rv: 0.13 }],
+    /* o brinquedão inteiro responde ao toque: o segundo, mais ao fundo (com ponto de luz próprio: marca), as redes da ponta
+       esquerda e a piscina de bolinhas */
+    mais: [{ u: 0.372, v: 0.47, ru: 0.05, rv: 0.16, marca: true }, { u: 0.075, v: 0.36, ru: 0.07, rv: 0.25 }, { u: 0.12, v: 0.74, ru: 0.115, rv: 0.13 }],
     resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
@@ -831,7 +832,7 @@ const BRINQUEDOS = { id: "brinquedos", nome: "Brinquedos", resumo: "Os clássico
 
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
-CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, sobe: c.sobe || 0 })));
+CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0 })));
 
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
@@ -1206,7 +1207,7 @@ const botoes = [];
 function posicionar() {
   const tv = TANV / cam.zoom;
   ZONAS.forEach((c, i) => {
-    const b = botoes[i]; if (c.extra) return;          /* as áreas extras não têm etiqueta */
+    const b = botoes[i]; if (c.muda) return;           /* as áreas extras sem marca não têm etiqueta */
     const d = (c.u - 0.5) * ARCO - visto;
     if (Math.abs(d) > 1.2) { if (!b.hidden) b.hidden = true; return; }
     const v = c.v + (c.sobe || 0);   /* o marcador fica no meio do objeto (sobe = ajuste fino, em fração da altura da foto) */
@@ -1348,8 +1349,8 @@ ZONAS.forEach((z) => {
   b.type = "button"; b.className = "zona"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
   const mao = '<svg class="dedo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#2c1c04" stroke-width=".7" d="M9 11.200V5.500a1.500 1.500 0 0 1 3 0V10h.6a1.400 1.400 0 0 1 1.300.9 1.400 1.400 0 0 1 2.500.3 1.400 1.400 0 0 1 2.600.8V16c0 3.300-2.200 6-5.500 6h-1.200c-1.900 0-3.100-.8-4.200-2.200l-3.500-4.700a1.500 1.500 0 0 1 2.300-1.900L9 15z"/></svg>';
-  b.innerHTML = z.extra ? "" : `<span class="nome${c.chamada ? " com-dedo" : ""}"><i class="farol" aria-hidden="true"></i><b>${c.curto || c.nome}</b>${c.chamada ? mao : ""}</span>`;
-  if (z.extra) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
+  b.innerHTML = z.muda ? "" : `<span class="nome${c.chamada ? " com-dedo" : ""}"><i class="farol" aria-hidden="true"></i><b>${c.curto || c.nome}</b>${c.chamada ? mao : ""}</span>`;
+  if (z.muda) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
   b.addEventListener("click", () => ir(z.canto, undefined, undefined, z));
   pontos.appendChild(b); botoes.push(b);
 });
