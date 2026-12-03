@@ -789,7 +789,7 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: true,
+  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: false,   /* o vídeo antigo mostrava balões e trocava de estante no meio: desligado até sair o novo */
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
@@ -849,8 +849,8 @@ const JANELAS = [
 let PROP = 9 / 16; // largura ÷ altura do palco; muda com o formato
 const JANELA = -0.06; // para onde a câmera olha ao chegar (o castelo do camarim no meio)
 /* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
-/* hoje: o pisca-pisca que contorna a estante das pelúcias por fora (o LED contínuo fica só em volta dos nichos) */
-const USA_LUZES = true;
+/* mapa de lampadinhas: um pisca-pisca em volta da estante das pelúcias */
+const USA_LUZES = false;   /* a estante agora tem LED contínuo forte (na máscara de destaque); o pisca-pisca fica guardado */
 const LUZES = { u0: 3660 / 6336, v0: (975 + 1824) / 6336, lu: 730 / 6336, lv: 620 / 6336 };
 /* a estrela que brilha no teto: centro e raio em pontos da panorâmica (6336 x 6336) */
 const ESTRELA = { x: 3990, y: 2100, r: 66 };
@@ -918,6 +918,10 @@ if (gl) {
       vec3 apagado = mix(vec3(cinza), c, 0.9) * 0.74;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = c;                                                                    /* o que é clicável: como é, sem estourar a luz */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
+      /* a estante das pelúcias acende mais um pouco, para ficar claro que é clicável */
+      float naEstante = smoothstep(${(3680 / 6336).toFixed(5)}, ${(3700 / 6336).toFixed(5)}, uv.x) * smoothstep(${(4392 / 6336).toFixed(5)}, ${(4372 / 6336).toFixed(5)}, uv.x)
+                      * smoothstep(${(2810 / 6336).toFixed(5)}, ${(2830 / 6336).toFixed(5)}, uv.y) * smoothstep(${(3412 / 6336).toFixed(5)}, ${(3392 / 6336).toFixed(5)}, uv.y);
+      c *= 1.0 + 0.3 * naEstante * foco * penumbra;
       /* uma linha fina de ouro no contorno de cada objeto clicável, com um brilho que corre por ela; e, de tempos em
          tempos, um reflexo suave que atravessa o objeto */
       float corre = 0.5 + 0.5 * sin(t * 1.1 + ang * 3.0);
@@ -1220,7 +1224,7 @@ function desenhar(t) {
   const alvoSem = !rodando && !CAPTURA ? 1 : 0;
   if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
-  if (USA_LUZES && penumbra > 0.01 && t - ultimoQuadro > 33) sujo = true;   /* o pisca-pisca precisa de quadros novos */
+  if (penumbra > 0.01 && t - ultimoQuadro > 33) sujo = true;   /* a estrela do teto (e o pisca-pisca, se ligado) precisam de quadros novos */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
