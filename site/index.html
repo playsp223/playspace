@@ -432,12 +432,16 @@ button { font: inherit; color: inherit; }
 }
 .abertura.pronta { background: none; }
 .abertura > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+/* tela de carregamento: o pano, a sanefa e o aviso só aparecem quando os três estão prontos, todos juntos */
+.abertura > canvas, .sanefa { opacity: 0; transition: opacity .8s ease; }
+.abertura.pronta > canvas, .abertura.pronta .sanefa { opacity: 1; }
+.abertura:not(.pronta) .puxe { visibility: hidden; }
 .abertura > canvas.pegando { cursor: grabbing; }
 /* a sanefa (o babado de cima, com franja e pingentes) fica por cima do pano e sobe quando a cortina abre */
 .sanefa {
   position: absolute; left: 0; right: 0; top: 0; height: clamp(96px, 21%, 260px); pointer-events: none;
   background: url("img/cortina/sanefa.webp") center top / cover no-repeat;
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: transform 1.2s cubic-bezier(.5, 0, .3, 1);
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: transform 1.2s cubic-bezier(.5, 0, .3, 1), opacity .8s ease;
 }
 .sanefa.sobe { transform: translateY(-112%); }
 .puxe {
@@ -448,6 +452,7 @@ button { font: inherit; color: inherit; }
 .puxe i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
 .puxe i + i { animation-direction: alternate-reverse; }
 .puxe.some { opacity: 0; animation: none; }
+.puxe.aguarda { animation: none; opacity: .55; letter-spacing: .28em; }
 @keyframes chama-puxe { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 1/1) { .sanefa { background-position: 21% top; height: clamp(90px, 15%, 200px); } }
@@ -1964,7 +1969,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   const FOLGA = 1.55;              // quanto pano há a mais do que a largura que ele cobre: é o que faz as pregas
   const NY = 40;                   // linhas de pontos, de cima para baixo
   const TOPO = 1.06, BARRA = -1.045, ALTURA = TOPO - BARRA, TEX_PROP = 0.72;
-  let A = 1, paineis = [], tempo = 0, abre = 0, sai = 0, vivo = true;
+  let A = 1, paineis = [], tempo = 0, abre = 0, sai = 0, vivo = true, livre = false, querAbrir = false, temSanefa = false;
   const prega = (i) => { const m = i % 8; return (m < 4 ? m : 8 - m) - 2; };      // onda triangular: -2 a 2
   /* onde cada ponto da linha de cima fica preso no varão: ao abrir, os pontos se juntam do lado de fora e as pregas afundam */
   const SOBRA = 0.34;               // o pano passa da borda da tela: puxado para o meio, a borda de fora não aparece
@@ -2081,6 +2086,15 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   };
   img.onerror = () => { temPano = true; };                 // sem a imagem do veludo, vai de vermelho liso
   img.src = "img/cortina/pano.webp";
+  const sanefa = new Image();                              // a sanefa também precisa estar baixada: senão ela aparece aos pedaços
+  sanefa.onload = sanefa.onerror = () => { (sanefa.decode ? sanefa.decode() : Promise.resolve()).catch(() => {}).then(() => { temSanefa = true; }); };
+  sanefa.src = "img/cortina/sanefa.webp";
+  function balancar() {                                    // ao aparecer, o pano chega balançando, como quem acabou de descer
+    for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) {
+      const baixo = Math.min(1, (TOPO - p.pos[k + 1]) / ALTURA);
+      p.ant[k] += 0.0042 * baixo * baixo; p.ant[k + 2] += 0.006 * baixo * Math.sin(p.pos[k] * 3.1);
+    }
+  }
   function desenhar() {
     g.viewport(0, 0, pano.width, pano.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.uniform1f(un.prop, A); g.uniform1f(un.some, Math.max(0, sai * 1.4 - 0.4));
@@ -2101,7 +2115,9 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   }
   /* abrir: as metades correm no varão, depois saem de cena */
   let abrindo = false, tAbre = 0, avisou = false;
-  function abrir() { if (abrindo || !vivo) return; abrindo = true; tAbre = 0; pega = null; apoio = null; pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
+  function abrir() {
+    if (!livre) { querAbrir = true; for (const p of paineis) p.alvo = 0; return; }       // o salão ainda está chegando: abre assim que ele estiver pronto
+    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; pega = null; apoio = null; pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
   function andar(dt) {
     if (!abrindo) return; tAbre += dt;
     const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -2150,26 +2166,34 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   pano.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
   /* laço */
   function medirPano() {
-    const w = pano.clientWidth || 1, h = pano.clientHeight || 1; A = w / h;
+    const w = pano.clientWidth || 1, h = pano.clientHeight || 1, antes = A; A = w / h;
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((celular ? 1.6e6 : 2.6e6) / (w * h)));
     pano.width = Math.round(w * dpr); pano.height = Math.round(h * dpr);
-    if (!abrindo) { paineis = [criarPainel(-1), criarPainel(1)]; for (let i = 0; i < 90; i++) for (const p of paineis) passo(p, 1 / 60); }   // já assentado
+    /* refaz o pano só na primeira vez ou se a tela virou de vez; a barra do navegador indo e vindo não reinicia o pano */
+    if (!abrindo && (!paineis.length || Math.abs(A - antes) / antes > 0.2)) { paineis = [criarPainel(-1), criarPainel(1)]; for (let i = 0; i < 90; i++) for (const p of paineis) passo(p, 1 / 60); }   // já assentado
   }
   let ultimo = 0, sobra = 0, primeiro = true;
   function quadro(t) {
     if (!vivo) return;
     const dt = Math.min(0.05, (t - ultimo) / 1000 || 0.016); ultimo = t; sobra += dt;
     while (sobra >= 1 / 60) { sobra -= 1 / 60; tempo += 1 / 60; andar(1 / 60); if (!vivo) return; for (const p of paineis) passo(p, 1 / 60); }   // a física anda em passos fixos
-    if (temPano) { desenhar(); if (primeiro) { primeiro = false; abertura.classList.add("pronta"); } }
+    if (temPano && temSanefa) { desenhar(); if (primeiro) { primeiro = false; balancar(); abertura.classList.add("pronta"); } }
     requestAnimationFrame(quadro);
   }
   medirPano(); const aoMudar = () => { if (vivo) medirPano(); }; window.addEventListener("resize", aoMudar);
+  if (window.ResizeObserver) new ResizeObserver(aoMudar).observe(pano);
   requestAnimationFrame(quadro);
   const vigia = setInterval(() => {                          // parada por 7 segundos (ninguém mexendo), ela abre sozinha
     if (!vivo || abrindo) return clearInterval(vigia);
-    if (!apoio && performance.now() - ultimoToque > 7000) abrir();
+    if (livre && !apoio && performance.now() - ultimoToque > 7000) abrir();
   }, 500);
-  return { abrir, medir: medirPano };
+  function liberar() {                                     // o salão chegou: agora a cortina pode abrir
+    if (livre) return; livre = true; ultimoToque = performance.now();
+    const aviso = $("puxe"); aviso.classList.remove("aguarda"); aviso.innerHTML = "<i>&larr;</i>&ensp;Puxe a cortina&ensp;<i>&rarr;</i>";
+    if (querAbrir) abrir();
+  }
+  function encerrar() { vivo = false; const perde = g.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext(); }
+  return { abrir, liberar, encerrar, medir: medirPano };
 }
 function comecar() {
   if (comecou) return; comecou = true;
@@ -2184,21 +2208,27 @@ function comecar() {
     return;
   }
   if (SO_VITRINE) { app.classList.add("so-vitrine"); abertura.hidden = true; estado = "salao"; abrirFachada(); return; }
-  if (!comCortina || texturas < 2) { abrirSemCortina(); return; }
+  if (!comCortina || texturas < 2 || !cortina) { if (cortina) cortina.encerrar(); abrirSemCortina(); return; }
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
   cam.yaw = JANELA; cam.zoom = 1;
   tela.classList.add("pronto", "embacado");
   sujo = true; desenhar(performance.now()); coberto = true;
   JANELAS.forEach((w) => { if (w.filme) { w.filme.autoplay = false; w.filme.removeAttribute("autoplay"); } });   // só começam a rodar quando a cortina abrir
   ligarSalao();
-  const cortina = criarCortina($("pano"), {
+  cortina.liberar();
+}
+/* a cortina é a tela de carregamento: sobe logo, inteira, e fica balançando enquanto o salão chega por trás */
+let cortina = null;
+if (comCortina) {
+  medir();
+  cortina = criarCortina($("pano"), {
     aoAbrir() {      /* as metades terminaram de correr: o salão acorda e entra em foco */
       coberto = false; sujo = true; acordar();
       tela.classList.remove("embacado"); setTimeout(() => tela.classList.add("nitido"), 1900);
     },
     aoSair() { abertura.hidden = true; noSalao(); },
   });
-  if (!cortina) { coberto = false; abrirSemCortina(); }
+  if (cortina) { const aviso = $("puxe"); aviso.classList.add("aguarda"); aviso.textContent = "Preparando o salão"; }
 }
 if (!gl) { $("formatos").hidden = true; $("dica").textContent = "Toque para entrar"; comecar(); }
 </script>
