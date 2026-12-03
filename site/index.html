@@ -789,7 +789,7 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: false,   /* o vídeo antigo mostrava balões e trocava de estante no meio: desligado até sair o novo */
+  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: true,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
@@ -920,7 +920,7 @@ if (gl) {
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
       /* a estante das pelúcias acende mais um pouco, para ficar claro que é clicável */
       float naEstante = smoothstep(${(3680 / 6336).toFixed(5)}, ${(3700 / 6336).toFixed(5)}, uv.x) * smoothstep(${(4392 / 6336).toFixed(5)}, ${(4372 / 6336).toFixed(5)}, uv.x)
-                      * smoothstep(${(2810 / 6336).toFixed(5)}, ${(2830 / 6336).toFixed(5)}, uv.y) * smoothstep(${(3412 / 6336).toFixed(5)}, ${(3392 / 6336).toFixed(5)}, uv.y);
+                      * smoothstep(${(2810 / 6336).toFixed(5)}, ${(2830 / 6336).toFixed(5)}, uv.y) * smoothstep(${(3684 / 6336).toFixed(5)}, ${(3664 / 6336).toFixed(5)}, uv.y);
       c *= 1.0 + 0.3 * naEstante * foco * penumbra;
       /* uma linha fina de ouro no contorno de cada objeto clicável, com um brilho que corre por ela; e, de tempos em
          tempos, um reflexo suave que atravessa o objeto */
