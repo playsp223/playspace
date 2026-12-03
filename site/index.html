@@ -820,9 +820,9 @@ const BRINQUEDOS = { id: "brinquedos", nome: "Brinquedos", resumo: "Os clássico
   brincadeiras: [] };
 /* ===== Fim do conteúdo ===== */
 
-/* o salão ganhou 768 px de teto e 768 de chão (de 2688 para 4224 de altura) para a vista poder afastar.
-   As alturas acima (v, rv, sobe) seguem medidas na foto antiga e são convertidas aqui, uma vez só */
-const VY = (v) => (v * 2688 + 768) / 4224, AY = 2688 / 4224;
+/* o salão ganhou 1824 px de teto e 1824 de chão (de 2688 para 6336 de altura) para a vista poder afastar até ver do
+   brinquedão ao castelo no celular. As alturas acima (v, rv, sobe) seguem medidas na foto antiga e são convertidas aqui */
+const VY = (v) => (v * 2688 + 1824) / 6336, AY = 2688 / 6336;
 CANTOS.forEach((c) => [c, ...(c.mais || [])].forEach((z) => { z.v = VY(z.v); z.rv *= AY; if (z.sobe) z.sobe *= AY; }));
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
@@ -834,7 +834,7 @@ const CAPTURA = new URLSearchParams(location.search).get("captura");
 if (CAPTURA) app.classList.add("captura");
 
 /* ---------- câmera sobre a panorâmica (um cilindro de 180°) ---------- */
-const ARCO = Math.PI, ALT = ARCO / (6336 / 4224) / 2, TANV = 0.66;   /* TANV: campo de visão com zoom 1, o dos vídeos dos cantos */
+const ARCO = Math.PI, ALT = ARCO / (6336 / 6336) / 2, TANV = 0.66;   /* TANV: campo de visão com zoom 1, o dos vídeos dos cantos */
 /* trechos do salão que têm vídeo em laço: para onde olham, formato do vídeo e arquivo */
 const JANELAS = [
   /* salão novo (dez/2026): o vídeo do meio era do salão antigo; fica só a foto até gerar o vídeo do salão novo */
@@ -849,14 +849,17 @@ const JANELA = -0.06; // para onde a câmera olha ao chegar (o castelo do camari
 /* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
 /* o castelo do salão novo já tem o LED desenhado na própria foto: o mapa de lampadinhas fica desligado */
 const USA_LUZES = false;
-const LUZES = { u0: 3030 / 6336, v0: (1225 + 768) / 4224, lu: 320 / 6336, lv: 385 / 4224 };
+const LUZES = { u0: 3030 / 6336, v0: (1225 + 1824) / 6336, lu: 320 / 6336, lv: 385 / 6336 };
 const cam = { yaw: 0, zoom: 1, vel: 0 };
-/* zoom do salão: menor que 1 afasta. Abre mais afastado no celular (que é estreito) e quase igual no computador; a pessoa
-   aproxima e afasta com dois dedos ou com a rodinha, sem passar da altura da foto nem de 120 graus de largura */
+/* zoom do salão: menor que 1 afasta. No celular e no Duo abre bem afastado, vendo do brinquedão ao castelo; no computador,
+   que já é largo, quase igual. A pessoa aproxima e afasta com dois dedos ou com a rodinha, sem passar de 120 graus de largura */
 let zoomEscolhido = null;
-const zoomMin = () => Math.max(TANV / (ALT * 0.985), TANV * PROP / 1.732), ZOOM_MAX = 1.6;
+const zoomDaLargura = (graus) => TANV * PROP / Math.tan(graus * Math.PI / 360);   /* zoom que mostra essa largura */
+const zoomMin = () => Math.max(TANV / (ALT * 0.985), zoomDaLargura(120)), ZOOM_MAX = 1.6;
 const zoomCerto = (z) => Math.max(zoomMin(), Math.min(ZOOM_MAX, z));
-const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? 0.7 : PROP < 1.2 ? 0.78 : 0.9));
+const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? zoomDaLargura(74) : PROP < 1.2 ? zoomDaLargura(84) : 0.9));
+/* para onde olha ao abrir: no celular e no Duo, entre o brinquedão e o castelo */
+const olharInicial = () => PROP < 1.2 ? -0.33 : JANELA;
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
 const prender = (y) => gl ? Math.max(-limite(), Math.min(limite(), y)) : JANELA;
@@ -1974,12 +1977,12 @@ const comCortina = !!gl && !CAPTURA && !semPressa && !SO_VITRINE;
 let comecou = false;
 function abrirSemCortina() {
   ligarSalao();
-  cam.yaw = JANELA; cam.zoom = zoomSalao() * 1.12;
+  cam.yaw = olharInicial(); cam.zoom = zoomSalao() * 1.12;
   tela.classList.remove("nitido"); tela.classList.add("embacado", "pronto");
   abertura.hidden = true;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     tela.classList.remove("embacado");
-    mover(JANELA, zoomSalao(), 1700, noSalao);
+    mover(prender(olharInicial()), zoomSalao(), 1700, noSalao);
     setTimeout(() => tela.classList.add("nitido"), 1900);
   }));
 }
@@ -2246,7 +2249,7 @@ function comecar() {
 }
 function entrarPelaCortina() {
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
-  cam.zoom = zoomSalao(); cam.yaw = prender(JANELA);
+  cam.zoom = zoomSalao(); cam.yaw = prender(olharInicial());
   tela.classList.add("pronto", "embacado");
   sujo = true; desenhar(performance.now()); coberto = true;
   JANELAS.forEach((w) => { if (w.filme) { w.filme.autoplay = false; w.filme.removeAttribute("autoplay"); } });   // só começam a rodar quando a cortina abrir
