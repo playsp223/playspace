@@ -820,6 +820,10 @@ const BRINQUEDOS = { id: "brinquedos", nome: "Brinquedos", resumo: "Os clássico
   brincadeiras: [] };
 /* ===== Fim do conteúdo ===== */
 
+/* o salão ganhou 768 px de teto e 768 de chão (de 2688 para 4224 de altura) para a vista poder afastar.
+   As alturas acima (v, rv, sobe) seguem medidas na foto antiga e são convertidas aqui, uma vez só */
+const VY = (v) => (v * 2688 + 768) / 4224, AY = 2688 / 4224;
+CANTOS.forEach((c) => [c, ...(c.mais || [])].forEach((z) => { z.v = VY(z.v); z.rv *= AY; if (z.sobe) z.sobe *= AY; }));
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
 CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0 })));
@@ -830,7 +834,7 @@ const CAPTURA = new URLSearchParams(location.search).get("captura");
 if (CAPTURA) app.classList.add("captura");
 
 /* ---------- câmera sobre a panorâmica (um cilindro de 180°) ---------- */
-const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66;
+const ARCO = Math.PI, ALT = ARCO / (6336 / 4224) / 2, TANV = 0.66;   /* TANV: campo de visão com zoom 1, o dos vídeos dos cantos */
 /* trechos do salão que têm vídeo em laço: para onde olham, formato do vídeo e arquivo */
 const JANELAS = [
   /* salão novo (dez/2026): o vídeo do meio era do salão antigo; fica só a foto até gerar o vídeo do salão novo */
@@ -845,8 +849,14 @@ const JANELA = -0.06; // para onde a câmera olha ao chegar (o castelo do camari
 /* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
 /* o castelo do salão novo já tem o LED desenhado na própria foto: o mapa de lampadinhas fica desligado */
 const USA_LUZES = false;
-const LUZES = { u0: 3030 / 6336, v0: 1225 / 2688, lu: 320 / 6336, lv: 385 / 2688 };
+const LUZES = { u0: 3030 / 6336, v0: (1225 + 768) / 4224, lu: 320 / 6336, lv: 385 / 4224 };
 const cam = { yaw: 0, zoom: 1, vel: 0 };
+/* zoom do salão: menor que 1 afasta. Abre mais afastado no celular (que é estreito) e quase igual no computador; a pessoa
+   aproxima e afasta com dois dedos ou com a rodinha, sem passar da altura da foto nem de 120 graus de largura */
+let zoomEscolhido = null;
+const zoomMin = () => Math.max(TANV / (ALT * 0.985), TANV * PROP / 1.732), ZOOM_MAX = 1.6;
+const zoomCerto = (z) => Math.max(zoomMin(), Math.min(ZOOM_MAX, z));
+const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? 0.7 : PROP < 1.2 ? 0.78 : 0.9));
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
 const limite = () => ARCO / 2 - meioCampo() - 0.01;
 const prender = (y) => gl ? Math.max(-limite(), Math.min(limite(), y)) : JANELA;
@@ -1076,7 +1086,7 @@ if (gl) {
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       let fonte = img;
       /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar */
-      const teto = Math.min(maiorTextura, celular ? 2560 : 8192);
+      const teto = Math.min(maiorTextura, celular ? 3072 : 8192);
       if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
         const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
         fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
@@ -1144,7 +1154,7 @@ function medir() {
   if (gl) gl.viewport(0, 0, tela.width, tela.height);
   const ativo = formato === "auto" ? qualFormato(daTela) : formato;
   document.querySelectorAll("#formatos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.formato === ativo)));
-  if (estado === "salao" || estado === "abrindo") cam.yaw = prender(cam.yaw);
+  if (estado === "salao" || estado === "abrindo") { cam.zoom = zoomSalao(); cam.yaw = prender(cam.yaw); }
 }
 document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener("click", () => {
   const daTela = qualFormato(app.clientWidth / app.clientHeight);
@@ -1233,12 +1243,21 @@ function zonaEm(px, py) {
 
 /* ---------- arrastar para olhar em volta ---------- */
 let estado = "abrindo", arrasto = null, moveu = false, jaArrastou = false;
+/* dois dedos: aproxima e afasta (a distância entre eles manda no zoom) */
+const dedos = new Map(); let pinca = null;
+const entreDedos = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+function zoomPara(z) { zoomEscolhido = zoomCerto(z); cam.zoom = zoomEscolhido; cam.yaw = prender(cam.yaw); }
 palco.addEventListener("pointerdown", (e) => {
   if (estado !== "salao") return;
+  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dedos.size === 2) { pinca = { d0: entreDedos(), z0: cam.zoom }; arrasto = null; moveu = true; cam.vel = 0; try { palco.setPointerCapture(e.pointerId); } catch (err) {} return; }
+  if (dedos.size > 2) return;
   arrasto = { x: e.clientX, y: e.clientY, t: performance.now() }; cam.vel = 0; moveu = false;
   palco.setPointerCapture(e.pointerId); palco.classList.add("arrastando");
 });
 palco.addEventListener("pointermove", (e) => {
+  if (dedos.has(e.pointerId)) dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinca) { if (dedos.size >= 2 && estado === "salao") zoomPara(pinca.z0 * entreDedos() / pinca.d0); return; }
   if (!arrasto) { if (estado === "salao" && e.pointerType === "mouse") palco.style.cursor = zonaEm(e.clientX, e.clientY) >= 0 ? "pointer" : ""; return; }
   const porRad = palco.clientWidth / (2 * meioCampo());
   const dx = e.clientX - arrasto.x, agora = performance.now();
@@ -1250,10 +1269,19 @@ palco.addEventListener("pointermove", (e) => {
 });
 const soltar = () => { arrasto = null; palco.classList.remove("arrastando"); };
 palco.addEventListener("pointerup", (e) => {
+  dedos.delete(e.pointerId);
+  if (pinca) { if (dedos.size < 2) pinca = null; soltar(); return; }   // terminou a pinça: não vale como toque
   const toque = arrasto && !moveu; soltar();
   if (toque) { const z = zonaEm(e.clientX, e.clientY); if (z >= 0) ir(ZONAS[z].canto, e.clientX, e.clientY, ZONAS[z]); }
 });
-palco.addEventListener("pointercancel", soltar);
+palco.addEventListener("pointercancel", (e) => { dedos.delete(e.pointerId); if (dedos.size < 2) pinca = null; soltar(); });
+/* rodinha do mouse (e pinça do touchpad, que chega como rodinha com ctrl): o zoom segue suave até o alvo */
+let zoomAlvo = null;
+palco.addEventListener("wheel", (e) => {
+  if (estado !== "salao") return;
+  e.preventDefault();
+  zoomAlvo = zoomCerto((zoomAlvo ?? cam.zoom) * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)));
+}, { passive: false });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (!$("loja").hidden) fecharLoja(); else if (!$("giro").hidden) fecharGiro(); else voltar(); }
   if (estado !== "salao") return;
@@ -1262,6 +1290,10 @@ document.addEventListener("keydown", (e) => {
 });
 
 function quadroAQuadro(t) {
+  if (zoomAlvo !== null) {
+    if (estado !== "salao") zoomAlvo = null;
+    else { const z = cam.zoom + (zoomAlvo - cam.zoom) * 0.22; if (Math.abs(zoomAlvo - z) < 0.002) { zoomPara(zoomAlvo); zoomAlvo = null; } else zoomPara(z); }
+  }
   if (estado === "salao" && !arrasto && cam.vel !== 0) {
     if (Math.abs(cam.vel) > 0.0012) { cam.yaw = prender(cam.yaw + cam.vel); cam.vel *= 0.92; } else cam.vel = 0;   // para de vez: rastejar frações de ponto faz redes e listras cintilarem
   }
@@ -1489,10 +1521,10 @@ function voltar() {
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
     c.ida.classList.remove("visivel");
-    const lim = ARCO / 2 - Math.atan(TANV * PROP) - 0.01;   /* limite da câmera já com o zoom de volta em 1 */
-    mover(Math.max(-lim, Math.min(lim, cam.yaw)), 1, 520, null, true);
+    const lim = ARCO / 2 - Math.atan(TANV / zoomSalao() * PROP) - 0.01;   /* limite da câmera já com o zoom de volta ao do salão */
+    mover(Math.max(-lim, Math.min(lim, cam.yaw)), zoomSalao(), 520, null, true);
     setTimeout(() => { c.ida.pause(); c.ida.currentTime = 0; c.ida._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
-  } else { c.semVideo = false; mover(cam.yaw, 1, 380, noSalao); }
+  } else { c.semVideo = false; const lim = ARCO / 2 - Math.atan(TANV / zoomSalao() * PROP) - 0.01; mover(Math.max(-lim, Math.min(lim, cam.yaw)), zoomSalao(), 380, noSalao); }
 }
 $("voltar").addEventListener("click", voltar);
 
@@ -1942,12 +1974,12 @@ const comCortina = !!gl && !CAPTURA && !semPressa && !SO_VITRINE;
 let comecou = false;
 function abrirSemCortina() {
   ligarSalao();
-  cam.yaw = JANELA; cam.zoom = 1.12;
+  cam.yaw = JANELA; cam.zoom = zoomSalao() * 1.12;
   tela.classList.remove("nitido"); tela.classList.add("embacado", "pronto");
   abertura.hidden = true;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     tela.classList.remove("embacado");
-    mover(JANELA, 1, 1700, noSalao);
+    mover(JANELA, zoomSalao(), 1700, noSalao);
     setTimeout(() => tela.classList.add("nitido"), 1900);
   }));
 }
@@ -2214,7 +2246,7 @@ function comecar() {
 }
 function entrarPelaCortina() {
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
-  cam.yaw = JANELA; cam.zoom = 1;
+  cam.zoom = zoomSalao(); cam.yaw = prender(JANELA);
   tela.classList.add("pronto", "embacado");
   sujo = true; desenhar(performance.now()); coberto = true;
   JANELAS.forEach((w) => { if (w.filme) { w.filme.autoplay = false; w.filme.removeAttribute("autoplay"); } });   // só começam a rodar quando a cortina abrir
