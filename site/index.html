@@ -849,9 +849,11 @@ const JANELAS = [
 let PROP = 9 / 16; // largura ÷ altura do palco; muda com o formato
 const JANELA = -0.06; // para onde a câmera olha ao chegar (o castelo do camarim no meio)
 /* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
-/* o castelo do salão novo já tem o LED desenhado na própria foto: o mapa de lampadinhas fica desligado */
-const USA_LUZES = false;
-const LUZES = { u0: 3030 / 6336, v0: (1225 + 1824) / 6336, lu: 320 / 6336, lv: 385 / 6336 };
+/* hoje: o pisca-pisca que contorna a estante das pelúcias por fora (o LED contínuo fica só em volta dos nichos) */
+const USA_LUZES = true;
+const LUZES = { u0: 3660 / 6336, v0: (975 + 1824) / 6336, lu: 730 / 6336, lv: 620 / 6336 };
+/* a estrela que brilha no teto: centro e raio em pontos da panorâmica (6336 x 6336) */
+const ESTRELA = { x: 3990, y: 2100, r: 66 };
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 /* zoom do salão: menor que 1 afasta. No celular e no Duo abre bem afastado, vendo do brinquedão ao castelo; no computador,
    que já é largo, quase igual. A pessoa aproxima e afasta com dois dedos ou com a rodinha, sem passar de 120 graus de largura */
@@ -922,7 +924,7 @@ if (gl) {
       c += vec3(1.0, 0.84, 0.48) * contorno * (0.62 + 0.14 * corre) * penumbra;
       float faixa = fract((ang * 0.8 - alt * 0.45) * 0.55 - t * 0.2);
       c += vec3(1.0, 0.9, 0.66) * smoothstep(0.0, 0.03, faixa) * smoothstep(0.085, 0.035, faixa) * m0 * 0.24 * temMasc * penumbra;
-      /* pisca-pisca: lampadinhas desenhadas sobre a parede (hoje, o castelo em volta do portal da princesa). Cada uma
+      /* pisca-pisca: lampadinhas desenhadas sobre a parede (hoje, em volta da estante das pelúcias). Cada uma
          pisca no seu ritmo e, de tempos em tempos, uma onda de luz corre pelo fio */
       vec2 lq = (uv - vec2(${LUZES.u0.toFixed(5)}, ${LUZES.v0.toFixed(5)})) / vec2(${LUZES.lu.toFixed(5)}, ${LUZES.lv.toFixed(5)});
       if (temLuzes > 0.5 && lq.x > 0.0 && lq.x < 1.0 && lq.y > 0.0 && lq.y < 1.0) {
@@ -932,7 +934,27 @@ if (gl) {
           float id = texture2D(luzes, vec2(lq.x, ly + 0.5)).r * 255.0;
           float pisca = 0.5 + 0.5 * sin(t * (1.6 + mod(id, 3.0) * 0.7) + id * 2.4);
           float onda = pow(0.5 + 0.5 * sin(id * 0.16 - t * 2.6), 6.0);
-          c += lz * (0.34 + 0.50 * pisca + 0.85 * onda);
+          c += lz * (0.34 + 0.50 * pisca + 0.85 * onda) * penumbra;
+        }
+      }
+      /* uma estrela dourada no teto, ao lado do globo de espelhos: brilha, pulsa e solta raios de tempos em tempos */
+      {
+        vec2 ep = (uv - vec2(${(ESTRELA.x / 6336).toFixed(5)}, ${(ESTRELA.y / 6336).toFixed(5)})) * 6336.0;
+        if (abs(ep.x) < 320.0 && abs(ep.y) < 320.0) {
+          float gira = sin(t * 0.7) * 0.12, cg = cos(gira), sg = sin(gira);
+          vec2 sp = vec2(cg * ep.x - sg * ep.y, -(sg * ep.x + cg * ep.y));
+          float r = ${ESTRELA.r.toFixed(1)};
+          const vec2 k1 = vec2(0.809016994375, -0.587785252292); vec2 k2 = vec2(-k1.x, k1.y), q = sp;
+          q.x = abs(q.x); q -= 2.0 * max(dot(k1, q), 0.0) * k1; q -= 2.0 * max(dot(k2, q), 0.0) * k2; q.x = abs(q.x); q.y -= r;
+          vec2 ba = 0.42 * vec2(-k1.y, k1.x) - vec2(0.0, 1.0); float hh = clamp(dot(q, ba) / dot(ba, ba), 0.0, r);
+          float sd = length(q - ba * hh) * sign(q.y * ba.x - q.x * ba.y);
+          float pulso = 0.78 + 0.22 * sin(t * 2.3), clarao = pow(0.5 + 0.5 * sin(t * 0.95), 10.0);
+          float corpo = smoothstep(2.2, -2.2, sd), dentro = clamp(-sd / (r * 0.42), 0.0, 1.0);
+          vec3 ouro = mix(vec3(1.0, 0.66, 0.2), vec3(1.0, 0.95, 0.72), dentro);
+          float halo = exp(-max(sd, 0.0) / 26.0) * 0.55 + exp(-length(ep) / 120.0) * 0.25;
+          float raios = (exp(-abs(ep.x) / 2.4) * exp(-abs(ep.y) / (100.0 + 160.0 * clarao)) + exp(-abs(ep.y) / 2.4) * exp(-abs(ep.x) / (100.0 + 160.0 * clarao))) * (0.35 + 0.9 * clarao);
+          c = mix(c, ouro * (0.9 + 0.25 * pulso), corpo * penumbra);
+          c += vec3(1.0, 0.82, 0.45) * (halo * pulso + raios) * (1.0 - corpo) * penumbra;
         }
       }
       /* sem vídeo rodando: pontos de luz que piscam, desenhados pelo próprio site (nada é esticado) */
@@ -1198,6 +1220,7 @@ function desenhar(t) {
   const alvoSem = !rodando && !CAPTURA ? 1 : 0;
   if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
+  if (USA_LUZES && penumbra > 0.01 && t - ultimoQuadro > 33) sujo = true;   /* o pisca-pisca precisa de quadros novos */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
