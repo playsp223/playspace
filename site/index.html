@@ -854,6 +854,7 @@ const USA_LUZES = false;   /* a estante agora tem LED contínuo forte (na másca
 const LUZES = { u0: 3660 / 6336, v0: (975 + 1824) / 6336, lu: 730 / 6336, lv: 620 / 6336 };
 /* a estrela que brilha no teto: centro e raio em pontos da panorâmica (6336 x 6336) */
 const ESTRELA = { x: 3990, y: 2100, r: 66 };
+const YAW_ESTRELA = (ESTRELA.x / 6336 - 0.5) * Math.PI;
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 /* zoom do salão: menor que 1 afasta. No celular e no Duo abre bem afastado, vendo do brinquedão ao castelo; no computador,
    que já é largo, quase igual. A pessoa aproxima e afasta com dois dedos ou com a rodinha, sem passar de 120 graus de largura */
@@ -943,20 +944,20 @@ if (gl) {
       }
       /* uma estrela dourada no teto, ao lado do globo de espelhos: brilha, pulsa e solta raios de tempos em tempos */
       {
-        vec2 ep = (uv - vec2(${(ESTRELA.x / 6336).toFixed(5)}, ${(ESTRELA.y / 6336).toFixed(5)})) * 6336.0;
-        if (abs(ep.x) < 320.0 && abs(ep.y) < 320.0) {
+        vec2 ep = (uv - vec2(${(ESTRELA.x / 6336).toFixed(5)}, ${(ESTRELA.y / 6336).toFixed(5)})) * 63.36;   /* em centenas de pontos: cabe em placa de precisão média */
+        if (abs(ep.x) < 3.2 && abs(ep.y) < 3.2) {
           float gira = sin(t * 0.7) * 0.12, cg = cos(gira), sg = sin(gira);
           vec2 sp = vec2(cg * ep.x - sg * ep.y, -(sg * ep.x + cg * ep.y));
-          float r = ${ESTRELA.r.toFixed(1)};
+          float r = ${(ESTRELA.r / 100).toFixed(3)};
           const vec2 k1 = vec2(0.809016994375, -0.587785252292); vec2 k2 = vec2(-k1.x, k1.y), q = sp;
           q.x = abs(q.x); q -= 2.0 * max(dot(k1, q), 0.0) * k1; q -= 2.0 * max(dot(k2, q), 0.0) * k2; q.x = abs(q.x); q.y -= r;
           vec2 ba = 0.42 * vec2(-k1.y, k1.x) - vec2(0.0, 1.0); float hh = clamp(dot(q, ba) / dot(ba, ba), 0.0, r);
-          float sd = length(q - ba * hh) * sign(q.y * ba.x - q.x * ba.y);
+          float sd = length(q - ba * hh) * (q.y * ba.x - q.x * ba.y < 0.0 ? -1.0 : 1.0);
           float pulso = 0.78 + 0.22 * sin(t * 2.3), clarao = pow(0.5 + 0.5 * sin(t * 0.95), 10.0);
-          float corpo = smoothstep(2.2, -2.2, sd), dentro = clamp(-sd / (r * 0.42), 0.0, 1.0);
+          float corpo = smoothstep(0.022, -0.022, sd), dentro = clamp(-sd / (r * 0.42), 0.0, 1.0);
           vec3 ouro = mix(vec3(1.0, 0.66, 0.2), vec3(1.0, 0.95, 0.72), dentro);
-          float halo = exp(-max(sd, 0.0) / 26.0) * 0.55 + exp(-length(ep) / 120.0) * 0.25;
-          float raios = (exp(-abs(ep.x) / 2.4) * exp(-abs(ep.y) / (100.0 + 160.0 * clarao)) + exp(-abs(ep.y) / 2.4) * exp(-abs(ep.x) / (100.0 + 160.0 * clarao))) * (0.35 + 0.9 * clarao);
+          float halo = exp(-max(sd, 0.0) / 0.26) * 0.55 + exp(-length(ep) / 1.2) * 0.25;
+          float raios = (exp(-abs(ep.x) / 0.024) * exp(-abs(ep.y) / (1.0 + 1.6 * clarao)) + exp(-abs(ep.y) / 0.024) * exp(-abs(ep.x) / (1.0 + 1.6 * clarao))) * (0.35 + 0.9 * clarao);
           c = mix(c, ouro * (0.9 + 0.25 * pulso), corpo * penumbra);
           c += vec3(1.0, 0.82, 0.45) * (halo * pulso + raios) * (1.0 - corpo) * penumbra;
         }
@@ -1102,7 +1103,7 @@ if (gl) {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; if (Math.max(img.naturalWidth, img.naturalHeight) > maiorTextura) { const k = maiorTextura / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png"; }
   /* o mapa das lampadinhas: metade de cima = cor e brilho, metade de baixo = número de cada lampadinha */
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -1115,15 +1116,20 @@ if (gl) {
     img.onload = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      let fonte = img;
-      /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar */
-      const teto = Math.min(maiorTextura, celular ? 3072 : 8192);
-      if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
-        const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
-        fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
-        fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
+      /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar.
+         Se a placa recusar por falta de memória (o celular não avisa: só deixa aquela metade do salão preta),
+         tenta de novo com a imagem menor */
+      for (let teto = Math.min(maiorTextura, celular ? 3072 : 8192); ; teto = Math.floor(teto / 2)) {
+        let fonte = img;
+        if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
+          const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
+          fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
+          fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
+        }
+        while (gl.getError() !== gl.NO_ERROR) {}
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fonte);
+        if (gl.getError() !== gl.OUT_OF_MEMORY || teto <= 1024) break;
       }
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fonte);
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
@@ -1224,7 +1230,7 @@ function desenhar(t) {
   const alvoSem = !rodando && !CAPTURA ? 1 : 0;
   if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
-  if (penumbra > 0.01 && t - ultimoQuadro > 33) sujo = true;   /* a estrela do teto (e o pisca-pisca, se ligado) precisam de quadros novos */
+  if (penumbra > 0.01 && (USA_LUZES || Math.abs(YAW_ESTRELA - cam.yaw) < 1.2) && t - ultimoQuadro > 33) sujo = true;   /* a estrela do teto (e o pisca-pisca, se ligado) precisam de quadros novos, mas só quando estão à vista */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
@@ -2259,8 +2265,10 @@ let agitoSanefa = 0;
 function agitarSanefa(q) { agitoSanefa = Math.min(2.2, agitoSanefa + q); }
 function criarSanefa(div) {
   const cv = document.createElement("canvas"); cv.className = "sanefa-viva"; cv.setAttribute("aria-hidden", "true");
-  const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true });
+  const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!g) return;
+  let caiu = false;   /* o celular derrubou a animação (falta de memória): volta a imagem parada do CSS */
+  cv.addEventListener("webglcontextlost", () => { caiu = true; cv.remove(); div.classList.remove("viva"); });
   const faz = (tipo, fonte) => { const sh = g.createShader(tipo); g.shaderSource(sh, fonte); g.compileShader(sh); return sh; };
   const pr = g.createProgram();
   g.attachShader(pr, faz(g.VERTEX_SHADER, `precision mediump float;
@@ -2295,10 +2303,10 @@ function criarSanefa(div) {
   const retrato = window.matchMedia("(max-aspect-ratio: 1/1)");
   let iw = 2600, ih = 346, ultimo = 0, t = 0;
   function quadro(agora) {
-    if (abertura.hidden) return;                       /* a cortina saiu de cena: a sanefa para de gastar o aparelho */
+    if (abertura.hidden || caiu) return;               /* a cortina saiu de cena: a sanefa para de gastar o aparelho */
     const dt = Math.min(0.05, (agora - ultimo) / 1000 || 0.016); ultimo = agora; t += dt;
     agitoSanefa *= Math.exp(-dt * 0.85);
-    const W = div.clientWidth || 1, H = div.clientHeight || 1, Hc = H * 1.25, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = div.clientWidth || 1, H = div.clientHeight || 1, Hc = H * 1.25, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hc * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr); }
     /* o mesmo enquadramento do CSS (background-size: cover, preso em cima) */
     const k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k, ox = (W - dw) * (retrato.matches ? 0.21 : 0.5);
@@ -2313,6 +2321,7 @@ function criarSanefa(div) {
       iw = img.naturalWidth; ih = img.naturalHeight;
       g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      if (g.getError() !== g.NO_ERROR) throw 0;
       [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach((q) => g.texParameteri(g.TEXTURE_2D, q, g.CLAMP_TO_EDGE));
       g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
       div.appendChild(cv); quadro(performance.now()); div.classList.add("viva");   /* primeiro desenha, depois troca a imagem parada pela viva */
