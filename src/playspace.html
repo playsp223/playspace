@@ -2642,7 +2642,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.59';
+const VERSAO = '3.60';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -4690,7 +4690,8 @@ function festasPrevia() { // (prévia) a mesma conta do servidor: o combinado sa
 const idadeNaData = (c, iso) => { if (!c || !c.nasc) return c ? +c.idade || 0 : 0; const n = new Date(c.nasc + 'T12:00'), d = new Date(iso + 'T12:00'); let a = d.getFullYear() - n.getFullYear(); if (d.getMonth() < n.getMonth() || (d.getMonth() === n.getMonth() && d.getDate() < n.getDate())) a--; return Math.max(0, a); };
 const festaPorId = id => festasVivas().find(f => f.id === +id) || null;
 const capFesta = f => (+f.n || 0) + (+f.extra || 0);   // o combinado: as crianças da festa mais o adicional
-const aMaisFesta = f => Math.max(0, (+f.conv || 0) - capFesta(f));   // convidados além do combinado (o aniversariante não conta)
+const aMaisFesta = f => capFesta(f) > 0 ? Math.max(0, (+f.conv || 0) - capFesta(f)) : 0;   /* convidados além do combinado (o aniversariante não conta). 3.60: a festa da planilha (sem o número combinado) não tem "a mais" */
+const convTxt = f => capFesta(f) > 0 ? `${f.conv} de ${capFesta(f)} convidados` : `${f.conv} ${+f.conv === 1 ? 'convidado' : 'convidados'} · sem número combinado (festa da planilha)`;   /* 3.60 */
 const normTema = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();   // "Harry Potter" = "HARRY POTTER"
 const CORES_UNI = ['var(--coral)', 'var(--verde-agua)', 'var(--mostarda)', 'var(--pessego)'];
 const corUni = id => { const i = (S.unidades || []).findIndex(u => u.id === +id); return CORES_UNI[(i < 0 ? 0 : i) % CORES_UNI.length]; };
@@ -4717,7 +4718,7 @@ function blocoFestaEntrada(c) {
   if (!c || c.festa || (c.entrou && isoDia(c.entrou) !== isoDia(agora))) return ''; const L = festasHojeAqui(); if (!L.length) return '';
   return L.map(f => { const ehAniv = c.id === f.crianca, daFam = ehAniv || familia(crianca(f.crianca) || c).some(x => x.id === c.id), cap = capFesta(f), am = aMaisFesta(f), hr = festaNoHorario(f), dentro = !!c.entrou;
     const bt = (papel, forte, txt) => `<button type="button" class="bt ${forte && hr ? 'forte' : ''} tap" data-act="festa-entra" data-f="${f.id}" data-id="${c.id}" data-p="${papel}">${dentro ? txt.replace('Entrar na festa', 'Passar para a festa') : !hr && forte ? txt.replace('Entrar na festa', 'Entrar mesmo assim') : txt}</button>`;
-    return `<div class="fe-hoje-b${hr ? '' : ' fora'}" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 20)}</span><div class="txt"><b>Festa de ${aniversTxt(f)} hoje${f.tema ? ' · ' + esc(f.tema) : ''}</b><span>${esc(horaFestaTxt(f))}${hr ? '' : ' · fora do horário da festa'} · ${f.conv} de ${cap} convidados${am ? ` · <em>${am} a mais</em>` : ''} · o aniversariante não paga${dentro ? ` · <em>${esc(c.nome)} já está no espaço desde ${hora(c.entrou)}: passa para a festa e o tempo não é cobrado</em>` : ''}</span></div>
+    return `<div class="fe-hoje-b${hr ? '' : ' fora'}" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 20)}</span><div class="txt"><b>Festa de ${aniversTxt(f)} hoje${f.tema ? ' · ' + esc(f.tema) : ''}</b><span>${esc(horaFestaTxt(f))}${hr ? '' : ' · fora do horário da festa'} · ${convTxt(f)}${am ? ` · <em>${am} a mais</em>` : ''} · o aniversariante não paga${dentro ? ` · <em>${esc(c.nome)} já está no espaço desde ${hora(c.entrou)}: passa para a festa e o tempo não é cobrado</em>` : ''}</span></div>
       <div class="acoes">${ehAniv ? bt('aniversariante', true, `${ic(IC.check, 16, 2.6)} Entrar na festa · aniversariante`) + bt('convidado', false, 'Convidado') : bt('convidado', true, `${ic(IC.entrar, 16)} Entrar na festa · convidado`) + (daFam ? bt('aniversariante', false, 'Também faz aniversário') : '')}</div></div>`; }).join('');
 }
 async function entrarNaFesta(fid, id, papel) {
@@ -4725,7 +4726,7 @@ async function entrarNaFesta(fid, id, papel) {
   const depois = (r, desfaz) => { desenhar(); const k = crianca(id), pos = r.pos, cap = capFesta(r.festa || f);
     deuCerto(`${c.nome} ${jaDentro ? 'passou para' : 'entrou na'} festa de ${f.nome}${papel === 'aniversariante' ? ' · aniversariante' : ''}`, jaDentro ? null : desfaz);
     if (r.a_mais) setTimeout(() => toast(`Passou do combinado: ${pos}ª criança numa festa de ${cap}. Cobre o adicional de festa (${brl(festaCfg().extra)} por criança) do responsável de ${f.nome}.`, () => abrirAdicional(fid), 'Cobrar o adicional'), 900);
-    if (k && k.entrou && !jaDentro) setTimeout(() => pedirSapateira(id, () => { }), 420); };
+    if (k && k.entrou && !jaDentro) setTimeout(() => pedirSapateira(id, q => papelDaEntrada(id, q)), 420); };   /* 3.60: depois da sapateira, o cupom de entrada (antes não saía) */
   if (MODO === 'servidor') {
     try { const r = await api('festa_entrada', { festa: fid, id, papel }); await carregar();
       depois(r, marcaAtd(async () => { largarSapEntrada(id); try { await api('desfazer_entrada', { id, registro: r.registro, mensagem: r.mensagem, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`)); }
@@ -4733,7 +4734,7 @@ async function entrarNaFesta(fid, id, papel) {
     return; }
   if (!S.festaPres) S.festaPres = []; let p = S.festaPres.find(x => x.festa === f.id && x.crianca === c.id), nova = false, pos = 0, aMais = false;
   if (papel === 'aniversariante' && !familia(crianca(f.crianca) || c).some(x => x.id === c.id)) { toast(`O aniversariante é da família de ${f.nome}. ${c.nome} entra como convidado.`); return; }
-  if (!p) { pos = S.festaPres.filter(x => x.festa === f.id && x.papel === 'convidado').length + 1; aMais = papel === 'convidado' && pos > capFesta(f); p = { festa: f.id, crianca: c.id, papel, quando: new Date(), a_mais: aMais }; S.festaPres.push(p); nova = true; }
+  if (!p) { pos = S.festaPres.filter(x => x.festa === f.id && x.papel === 'convidado').length + 1; aMais = papel === 'convidado' && capFesta(f) > 0 && pos > capFesta(f); p = { festa: f.id, crianca: c.id, papel, quando: new Date(), a_mais: aMais }; S.festaPres.push(p); nova = true; }
   else if (p.papel !== papel) { p.papel = papel; p.a_mais = false; }
   if (jaDentro) { const ini = c.entrou, autos = S.compras.filter(v => v.crianca === c.id && v.auto && v.quando >= ini && !(S.pagamentos || []).some(q => q.venda === v.id)); S.compras = S.compras.filter(v => !autos.includes(v)); c.pacote = Math.max(0, c.pacote - autos.reduce((t, v) => t + minDe(v), 0) / 60); }   // (prévia) as cobranças ainda não pagas desta visita saem
   else { c.entrou = new Date(); c.uni = minhaUni() || null; } c.atraso = null; c.festa = f.id; c.festaPapel = papel;
@@ -4745,7 +4746,7 @@ async function entrarNaFesta(fid, id, papel) {
 function bannerFestas() {
   const L = festasHojeAqui(); if (!L.length) return '';
   return `<div class="fh-ban">${L.map(f => { const am = aMaisFesta(f), cap = capFesta(f);
-    return `<button type="button" class="fh-it tap${am ? ' amais' : ''}" data-act="festa-ver" data-id="${f.id}" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 20)}</span><span class="txt"><small>Festa hoje · ${esc(horaFestaTxt(f))}${unidades().length > 1 && f.uni ? ' · ' + esc(nomeUni(f.uni)) : ''}</small><b>${f.tema ? esc(f.tema) + ' · ' : ''}${aniversTxt(f)}</b><span>${f.conv} de ${cap} convidados${f.aniv ? ' · aniversariante chegou' : ''}${f.dentro ? ' · ' + f.dentro + ' no espaço' : ''}${am ? ` · <em>${am} a mais: cobrar o adicional</em>` : ''}</span></span><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>`;
+    return `<button type="button" class="fh-it tap${am ? ' amais' : ''}" data-act="festa-ver" data-id="${f.id}" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 20)}</span><span class="txt"><small>Festa hoje · ${esc(horaFestaTxt(f))}${unidades().length > 1 && f.uni ? ' · ' + esc(nomeUni(f.uni)) : ''}</small><b>${f.tema ? esc(f.tema) + ' · ' : ''}${aniversTxt(f)}</b><span>${convTxt(f)}${f.aniv ? ' · aniversariante chegou' : ''}${f.dentro ? ' · ' + f.dentro + ' no espaço' : ''}${am ? ` · <em>${am} a mais: cobrar o adicional</em>` : ''}</span></span><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>`;
 }
 // a festa do upgrade e do adicional: a marcada deste cliente (a que o sistema achou, ou a que veio da folha da festa)
 const festaDoUpgrade = f => { if (!f) return 0; const t = FESTA_TEM && CARRINHO && FESTA_TEM.id === CARRINHO.id && FESTA_TEM.tem ? FESTA_TEM.tem.festa : 0; return +f.festaId || +t || 0; };
@@ -5289,7 +5290,7 @@ async function buscarFestaVer() { const marca = FV; if (!marca) return;
   desenharFestaVer(); }
 function relatorioPrevia(fid) { const f = festaPorId(fid), cap = f ? capFesta(f) : 0; let pos = 0;
   return (S.festaPres || []).filter(p => p.festa === fid).sort((a, b) => (a.papel === 'convidado') - (b.papel === 'convidado') || a.quando - b.quando).map(p => { const c = crianca(p.crianca) || {}; if (p.papel === 'convidado') pos++;
-    return { id: c.id, nome: c.nome || '', idade: idadeNaData(c, f ? f.data : isoDia(agora)), papel: p.papel, quando: p.quando, a_mais: p.papel === 'convidado' && pos > cap, resp: c.resp || '', tel: c.tel || '', tel2: c.tel2 || '', dentro: !!(c.entrou && c.festa === fid) }; }); }
+    return { id: c.id, nome: c.nome || '', idade: idadeNaData(c, f ? f.data : isoDia(agora)), papel: p.papel, quando: p.quando, a_mais: p.papel === 'convidado' && cap > 0 && pos > cap, resp: c.resp || '', tel: c.tel || '', tel2: c.tel2 || '', dentro: !!(c.entrou && c.festa === fid) }; }); }
 // 1.38 (prévia) a venda da festa em partes, como o servidor manda: cada venda ligada à festa, com o dia, quem vendeu e o que foi pago
 const vendasFestaPrevia = fid => (S.compras || []).filter(v => v.festa === fid).sort((a, b) => a.quando - b.quando).map(v => ({ id: v.id, servico: v.servico || '', itens: v.itens || '', v: v.v, desc: v.desc || 0, quando: new Date(v.quando), por: primeiro(v.por || ''), pag: (S.pagamentos || []).filter(p => p.venda === v.id).map(p => ({ f: p.f, v: p.v, quando: new Date(p.quando) })) }));
 // 1.38: "A venda da festa": a festa é uma venda só para quem olha, em partes vendidas (e pagas) em dias diferentes; cada parte entra no
@@ -5312,7 +5313,7 @@ function desenharFestaVer() {
   const pode = !(+f.conv || +f.aniv), dois = unidades().length > 1;
   a.innerHTML = `<div class="fv-topo" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 24)}</span><div class="txt"><small>${esc(festaDataTxt(f))}${dois && f.uni ? ' · ' + esc(nomeUni(f.uni)) : ''}</small><b>${f.tema ? esc(f.tema) : 'Sem tema'}</b><span>Aniversariante: <b>${aniversTxt(f)}</b> · ${esc(f.resp)}${fonesDe(f) ? ' · ' + esc(fonesDe(f)) : ''}</span></div></div>
     ${iguais.length ? `<div class="marca canc">${ic(IC.sino, 18)}<span><b>Mesmo tema no mesmo dia:</b> ${iguais.map(x => esc(nomeUni(x.uni) || 'outra unidade') + ' (festa de ' + esc(x.nome) + ')').join(', ')}. Compre o material para as duas.</span></div>` : ''}
-    <div class="fv-nums"><div><small>Combinado</small><b class="num">${cap}</b><span>${f.n} da festa${f.extra ? ' + ' + f.extra + ' do adicional' : ''}</span></div><div class="${am ? 'amais' : ''}"><small>Convidados que vieram</small><b class="num">${f.conv}</b><span>${f.aniv ? (f.aniv === 1 ? 'e o aniversariante' : 'e ' + f.aniv + ' aniversariantes') : f.data > hj ? 'a festa ainda não chegou' : 'o aniversariante não entrou'}</span></div><div><small>No espaço agora</small><b class="num">${f.dentro}</b><span>${f.dentro === 1 ? 'criança' : 'crianças'}</span></div></div>
+    <div class="fv-nums"><div><small>Combinado</small><b class="num">${cap || '—'}</b><span>${cap ? `${f.n} da festa${f.extra ? ' + ' + f.extra + ' do adicional' : ''}` : 'festa da planilha: sem o número'}</span></div><div class="${am ? 'amais' : ''}"><small>Convidados que vieram</small><b class="num">${f.conv}</b><span>${f.aniv ? (f.aniv === 1 ? 'e o aniversariante' : 'e ' + f.aniv + ' aniversariantes') : f.data > hj ? 'a festa ainda não chegou' : 'o aniversariante não entrou'}</span></div><div><small>No espaço agora</small><b class="num">${f.dentro}</b><span>${f.dentro === 1 ? 'criança' : 'crianças'}</span></div></div>
     ${am ? `<div class="fv-amais">${ic(IC.sino, 18)}<span><b>${am} ${am === 1 ? 'criança' : 'crianças'} a mais do que o combinado.</b> Cobre o adicional de festa de ${esc(f.resp || 'responsável')}: ${am} × ${brl(T.extra)} = <b>${brl(am * T.extra)}</b>.</span><button type="button" class="bt forte tap" data-act="festa-adicional" data-id="${f.id}">Cobrar o adicional</button></div>` : ''}
     ${hoje && aqui ? `<button type="button" class="bt forte largo tap" data-act="festa-entrar-q" data-id="${f.id}">${ic(IC.entrar)} Dar entrada na festa</button>` : ''}
     <div class="fv-vender">${f.data > hj ? `<button type="button" class="bt tap" data-act="festa-upgrade" data-id="${f.id}" title="A festa fica maior: cobra só a diferença">${ic(IC.vai, 16)} Upgrade de festa</button>` : ''}<button type="button" class="bt tap" data-act="festa-adicional" data-id="${f.id}" title="Crianças a mais do que o combinado">${ic(IC.mais, 16, 2.6)} Adicional de festa</button></div>
@@ -5358,7 +5359,7 @@ function textoFesta(f, L) { const conv = L.filter(x => x.papel === 'convidado'),
     an.length ? 'Aniversariante: ' + an.map(x => x.nome).join(' e ') : '', `Crianças que vieram (${conv.length}):`,
     ...conv.map((x, i) => `${i + 1}. ${x.nome}${x.idade ? ', ' + anosTxt(x.idade) : ''} · responsável: ${x.resp || '—'}${fonesDe(x) ? ' · ' + fonesDe(x) : ''}`)].filter((x, i) => x !== '' || i === 2).join('\n'); }
 function planilhaFesta(f, L) { const cel = v => { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = ' ' + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, lin = (...v) => v.map(cel).join(';');
-  const T = [lin('Festa de', f.nome), lin('Dia', festaDiaTxt(f.data) + ' · ' + horaFestaTxt(f)), lin('Tema', f.tema || ''), lin('Unidade', nomeUni(f.uni) || ''), lin('Combinado', capFesta(f)), lin('Convidados que vieram', f.conv), '',
+  const T = [lin('Festa de', f.nome), lin('Dia', festaDiaTxt(f.data) + ' · ' + horaFestaTxt(f)), lin('Tema', f.tema || ''), lin('Unidade', nomeUni(f.uni) || ''), lin('Combinado', capFesta(f) || 'sem o número (festa da planilha)'), lin('Convidados que vieram', f.conv), '',
     lin('Nº', 'Criança', 'Idade', 'Na festa', 'Responsável', 'Telefone', 'Outro telefone', 'Entrou às')];
   let n = 0; for (const x of L) T.push(lin(x.papel === 'aniversariante' ? '' : ++n, x.nome, x.idade || '', x.papel === 'aniversariante' ? 'aniversariante' : x.a_mais ? 'convidado (a mais)' : 'convidado', x.resp, x.tel, x.tel2, x.quando ? hora(x.quando) : ''));
   return '﻿' + T.join('\r\n') + '\r\n'; }
@@ -6416,8 +6417,8 @@ function htmlPapel0(spec, via = 'loja') {
   // ja = o tempo que a criança já tinha ao entrar e não é de pacote (o voucher, um resto de tempo comprado): aparece ao lado da entrada
   const bloco = (x, i) => { const pac = planoDe(x) === 'pacote', ja = x.entrou && !pac ? Math.max(0, saldoMin(x) - (x.atraso ? x.atraso.n : 0) * p) : 0;
     return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>${esc(x.nome)}</b>${anos(x)}</p>${loja && x.entrou ? `<p>Cadastro ${x.id}${x.sapateira ? ' · Sapateira ' + x.sapateira : ''}</p>` : ''}
-    ${x.entrou ? `<p>Entrada ${hPapel(x.entrou)} · ${pac ? 'pacote de horas' : (st ? esc(st.n) + ' avulsa' : 'acerto na saída') + (x.pcd ? ' · ' + rotPcd() : '')}</p>` : ''}
-    ${st && x.entrou ? (pac ? `<p>Acabando as horas${x.pcd ? ' · ' + rotPcd() : ''}: ${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min</p>`
+    ${x.entrou ? `<p>Entrada ${hPapel(x.entrou)} · ${x.festa ? festaNoPapel(x) : pac ? 'pacote de horas' : (st ? esc(st.n) + ' avulsa' : 'acerto na saída') + (x.pcd ? ' · ' + rotPcd() : '')}</p>` : ''}
+    ${st && x.entrou && !x.festa ? (pac ? `<p>Acabando as horas${x.pcd ? ' · ' + rotPcd() : ''}: ${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min</p>`
       : `<p>${ja > 0 ? dur(ja) + (temVoucher(x) ? ' do voucher' : ' já comprado') + ' · depois, ' : ''}${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min, na saída</p>`) : ''}`; };
   // embaixo de cada item, o que interessa dele: o que sai da loja e volta leva a hora em que saiu e até quando devolver; o pacote, as
   // horas que ele dá; e, para quem comprou tempo e não entrou, de quem são as horas e quanto ficou guardado (uma vez só)
@@ -6435,6 +6436,9 @@ function htmlPapel0(spec, via = 'loja') {
 }
 /* 3.42: no Especial de Natal, a via ganha a classe natal; a que não tem a linha da assinatura leva o desenho de baixo no fim; e todas,
    os flocos de neve */
+/* 3.60: a criança que entrou na festa, no cupom: de quem é a festa e se é convidado ou aniversariante (a festa não cobra o tempo) */
+const donoFesta = f => f && !(f.imp && !+f.crianca) ? f.nome || '' : '';   /* a festa da planilha não tem o cliente cadastrado: o CLIENTE DA PLANILHA não vai para o papel */
+const festaNoPapel = x => { const f = festaPorId(x.festa), quem = donoFesta(f); return 'festa' + (quem ? ' de ' + esc(quem) : f && f.tema ? ' ' + esc(f.tema) : '') + (x.festaPapel === 'aniversariante' ? ' · aniversariante' : ' · convidado'); };
 function htmlPapel(spec, via = 'loja') { const h = htmlPapel0(spec, via); if (!h || temaPapel() !== 'natal') return h;
   const c = spec.c || crianca(spec.id), ct = PAPEL_CT != null ? PAPEL_CT : !!c && ((S.balcao && c.id === S.balcao.id) || modoCT());
   const x = h.replace('<div class="papel ', '<div class="papel natal '), i = x.lastIndexOf('</div>');
@@ -7041,7 +7045,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target &&
 function linhasVisita(c, k, o = {}) {   // o: { hh: a hora corrigida, de: " · NOME" (na conta em conjunto), tirar: o botão Tirar }
   const p = periodo(), st = servicoTempo(), rec = esc(st ? st.n : 'RECREAÇÃO'), minhas = horasProprias(k), de = o.de || '', av = planoDe(c) !== 'pacote', so = av && k.n > 0 && !minhas;
   const ficou = `${o.hh ? 'saiu às ' + esc(o.hh) + ' · ' : ''}ficou ${dur(ficouMin(k.min))}`, meio = [esc(c.nome), c.sapateira ? String(c.sapateira) : '', hora(c.entrou)];
-  if (c.festa) { const f = festaPorId(c.festa), L = [{ n: 'FESTA' + (f && f.nome ? ' DE ' + esc(f.nome) : ''), sub: ficou + (c.festaPapel === 'aniversariante' ? ' · aniversariante' : ''), meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   // 1.29: a visita da festa
+  if (c.festa) { const f = festaPorId(c.festa), L = [{ n: 'FESTA' + (donoFesta(f) ? ' DE ' + esc(donoFesta(f)) : ''), sub: ficou + (c.festaPapel === 'aniversariante' ? ' · aniversariante' : ''), meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   // 1.29: a visita da festa
     if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) }); return L; }
   if (k.livre) { const L = [{ n: `${rec} · sem cobrança`, sub: ficou + ' · a recreação desta visita foi excluída pelo gestor', meio, v: 'sem cobrança' + (o.tirar || ''), h: true }];   /* 3.53 */
     if (k.pend > 0) for (const i of pendItens(c)) L.push({ n: esc(i.n), sub: 'ficou para a saída' + de, v: brl(i.v) + tiraPacBt(i) }); return L; }

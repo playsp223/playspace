@@ -1301,6 +1301,31 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A entrada na festa: o cupom sai e a festa da planilha não tem "a mais" (3.60)
+
+Pedidos do dono (03/12): "Cupom de festa não está imprimindo na entrada. Preciso reimprimir para sair a notinha." e "as crianças que estão entrando estão aparecendo como adicional da festa".
+
+**O que era.**
+- Desde a 1.29, a entrada na festa pedia a sapateira e parava ali: o cupom de entrada não saía. Era preciso ir na ficha e tocar em Reimprimir.
+- A festa trazida da planilha (3.37) não tem o número de crianças combinado (fica 0). O servidor já não marcava ninguém como "a mais", mas a tela contava todo convidado como "a mais": a gestora via "Festas com criança a mais · 3 crianças a mais do que o combinado (0) · Cobrar o adicional", e o relatório da festa marcava todos.
+
+**O que mudou.**
+- **O cupom da festa.** Depois da sapateira, sai o cupom de entrada (as duas vias, como na entrada normal). Com "imprimir direto", vai para a impressora sozinho. Fica guardado para Reimprimir.
+  - No cupom: "Entrada 14:05 · festa de ALICE · convidado" (ou "aniversariante"), sem o preço da recreação avulsa (a festa não cobra o tempo).
+  - Na festa da planilha (sem o cliente cadastrado): "festa PIRATAS · convidado" (o tema), sem "CLIENTE DA PLANILHA".
+  - "Passar para a festa" (quem já estava no espaço) continua sem cupom novo.
+- **A festa da planilha sem "a mais".** Sem o número combinado, nenhum convidado é "a mais":
+  - a gestora não vê mais "Festas com criança a mais" para essa festa;
+  - a faixa da festa e o atendimento mostram "3 convidados · sem número combinado (festa da planilha)", em vez de "3 de 0 convidados";
+  - a folha da festa mostra Combinado "—" (festa da planilha: sem o número), e o relatório não marca ninguém;
+  - a entrada não mostra o aviso "Passou do combinado".
+  - O botão "Adicional de festa" continua na folha da festa, para quando a equipe precisar cobrar.
+- As festas vendidas no sistema (com o número combinado) continuam iguais.
+
+**Conferido:**
+- **t468** (prévia): a entrada na festa pede a sapateira e depois mostra o cupom (2 vias, "festa de ... · convidado", a sapateira, sem preço); fica guardado para reimprimir; com "imprimir direto" vai para a impressora; a entrada normal continua com o cupom de sempre. Na 3.59, falham 4 dessas conferências.
+- **t469srv + t469ui** (servidor e tela): uma festa da planilha de hoje e 4 crianças inventadas. 3 convidados entram sem "a mais" no servidor e no relatório; a gestora não vê "a mais"; a faixa e o atendimento dizem "sem número combinado"; o 4º convidado entra sem "Passou do combinado"; depois da sapateira sai o cupom (2 vias, "festa PIRATAS TESTE · convidado"); a folha da festa mostra Combinado "—" e ninguém "a mais"; sem erros na página nem no PHP. Na 3.59, falham 7 dessas conferências.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O link de pagamento no Controle de caixa das Finanças (3.59)
 
 Pedido do dono (03/12): "no financeiro coloca também a opção de link de pagamento."

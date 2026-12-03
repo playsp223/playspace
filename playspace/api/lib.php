@@ -3342,7 +3342,7 @@ function saidaDaFesta(array $c, string $origem, string $quando): array {
 function festaRelatorio(array $f): array {
   $q = db()->prepare('SELECT p.papel, p.quando, p.a_mais, p.id pid, c.id, c.nome, c.idade, c.nascimento, c.resp, c.rel, c.tel, c.tel2, c.entrou, c.festa_id FROM festa_presencas p JOIN criancas c ON c.id = p.crianca_id WHERE p.festa_id = ? ORDER BY p.papel = \'convidado\', p.quando, p.id');
   $q->execute([(int)$f['id']]); $cap = (int)($f['n'] ?? 0) + (int)($f['extra'] ?? 0); $pos = 0;
-  return array_map(function ($x) use ($f, $cap, &$pos) { if ($x['papel'] === 'convidado') $pos++; $x['a_mais'] = $x['papel'] === 'convidado' && $pos > $cap; return $x; }, $q->fetchAll());
+  return array_map(function ($x) use ($f, $cap, &$pos) { if ($x['papel'] === 'convidado') $pos++; $x['a_mais'] = $x['papel'] === 'convidado' && $cap > 0 && $pos > $cap; return $x; }   /* 3.60: a festa da planilha não tem o combinado */, $q->fetchAll());
 }
 function festaRelatorioLinhas(array $f, array $L): array {   // (as linhas que vão para a tela)
   return array_map(fn($x) => ['id' => (int)$x['id'], 'nome' => (string)$x['nome'], 'idade' => (string)($x['nascimento'] ?? '') !== '' ? idadeDeNascimento((string)$x['nascimento'], $f['data']) : (int)$x['idade'], 'papel' => (string)$x['papel'], 'quando' => (string)$x['quando'], 'a_mais' => !empty($x['a_mais']),
