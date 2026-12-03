@@ -444,6 +444,8 @@ button { font: inherit; color: inherit; }
   filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: transform 1.2s cubic-bezier(.5, 0, .3, 1), opacity .8s ease;
 }
 .sanefa.sobe { transform: translateY(-112%); }
+.sanefa.viva { background: none; }   /* com WebGL a sanefa é desenhada viva na tela abaixo (criarSanefa) */
+.sanefa-viva { position: absolute; left: 0; top: 0; width: 100%; height: 125%; pointer-events: none; }
 .puxe {
   position: absolute; left: 0; right: 0; top: 47%; margin: 0; text-align: center; pointer-events: none;
   font: 700 clamp(13px, 1.5vw, 19px)/1 var(--titulo); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: #ffe9b4;
@@ -2036,8 +2038,8 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     for (let k = NX * 3; k < n * 3; k += 3) {
       const x = pos[k], y = pos[k + 1], z = pos[k + 2], baixo = Math.min(1, (TOPO - y) / ALTURA);
       /* um ar passando pelo pano inteiro: a onda corre de um lado para o outro e a barra balança mais que o alto */
-      const ar = sopro * (0.00007 * Math.sin(tempo * 1.05 - x * 1.9 + y * 0.9) + 0.00004 * Math.sin(tempo * 1.9 + x * 3.7 - y * 1.3)) * (0.35 + 0.65 * baixo);
-      const balanco = sopro * 0.000022 * Math.sin(tempo * 0.8 - x * 1.2 + y * 0.6) * baixo * baixo;
+      const ar = sopro * (0.00007 * Math.sin(tempo * 1.05 - x * 1.9 + y * 0.9) + 0.00004 * Math.sin(tempo * 1.9 + x * 3.7 - y * 1.3)) * (0.6 + 0.4 * baixo);
+      const balanco = sopro * 0.000022 * Math.sin(tempo * 0.8 - x * 1.2 + y * 0.6) * (0.3 + 0.7 * baixo) * baixo;
       pos[k] = x + (x - ant[k]) * 0.986 + balanco; pos[k + 1] = y + (y - ant[k + 1]) * 0.986 + grav; pos[k + 2] = z + (z - ant[k + 2]) * 0.975 + ar;
       ant[k] = x; ant[k + 1] = y; ant[k + 2] = z;
     }
@@ -2115,6 +2117,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   sanefa.onload = sanefa.onerror = () => { (sanefa.decode ? sanefa.decode() : Promise.resolve()).catch(() => {}).then(() => { temSanefa = true; }); };
   sanefa.src = "img/cortina/sanefa.webp";
   function balancar() {                                    // ao aparecer, o pano chega balançando, como quem acabou de descer
+    agitarSanefa(0.9);
     for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) {
       const baixo = Math.min(1, (TOPO - p.pos[k + 1]) / ALTURA);
       p.ant[k] += 0.0042 * baixo * baixo; p.ant[k + 2] += 0.006 * baixo * Math.sin(p.pos[k] * 3.1);
@@ -2142,7 +2145,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   let abrindo = false, tAbre = 0, avisou = false;
   function abrir() {
     if (!livre) { querAbrir = true; for (const p of paineis) p.alvo = 0; return; }       // o salão ainda está chegando: abre assim que ele estiver pronto
-    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; pega = null; apoio = null; pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
+    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; agitarSanefa(1.2); pega = null; apoio = null; pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
   function andar(dt) {
     if (!abrindo) return; tAbre += dt;
     const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -2170,10 +2173,10 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     const [x, y] = daTela(e);
     if (abrindo) return;
     if (!apoio) {                                                                                             // o mouse passando já mexe o pano
-      if (e.pointerType === "mouse") { const [ax, ay] = fora || [x, y]; arrastar(x, y, (x - ax) * 0.5, (y - ay) * 0.5, 0.3); fora = [x, y]; }
+      if (e.pointerType === "mouse") { const [ax, ay] = fora || [x, y]; arrastar(x, y, (x - ax) * 0.5, (y - ay) * 0.5, 0.3); agitarSanefa(Math.min(0.05, Math.hypot(x - ax, y - ay) * 0.4)); fora = [x, y]; }
       return;
     }
-    arrastar(x, y, x - apoio.px, y - apoio.py, 0.45); apoio.px = x; apoio.py = y;
+    arrastar(x, y, x - apoio.px, y - apoio.py, 0.45); agitarSanefa(Math.min(0.12, Math.hypot(x - apoio.px, y - apoio.py) * 1.2)); apoio.px = x; apoio.py = y;
     apoio.andou = Math.max(apoio.andou, Math.hypot(x - apoio.x, y - apoio.y)); apoio.lado = Math.abs(x - apoio.x);
     const pa = apoio.painel; pa.alvo = Math.max(0, Math.min(0.62, pa.lado * (x - apoio.x) / (A * 0.95)));   // puxando para fora, a metade inteira corre no varão atrás do dedo
     if (pega) { pega.x = x; pega.y = y; }
@@ -2182,7 +2185,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   });
   const soltar = () => {
     if (!apoio) return;
-    if (apoio.andou < 0.04) { empurrar(apoio.x, apoio.y, 0.4, 0.035); abrir(); }                             // toque parado: o pano afunda, ondula e abre
+    if (apoio.andou < 0.04) { empurrar(apoio.x, apoio.y, 0.4, 0.035); agitarSanefa(0.6); abrir(); }                             // toque parado: o pano afunda, ondula e abre
     else if (apoio.lado > Math.max(0.12, A * 0.2)) abrir();                                                  // puxou para o lado e soltou: a cortina corre
     if (!abrindo) for (const p of paineis) p.alvo = 0;                                                       // não abriu: a metade volta para o lugar
     apoio = null; pega = null; pano.classList.remove("pegando"); ultimoToque = performance.now();
@@ -2220,6 +2223,75 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   }
   function encerrar() { vivo = false; const perde = g.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext(); }
   return { abrir, liberar, encerrar, medir: medirPano };
+}
+/* a sanefa (o babado de cima) também tem vida: a imagem vira uma malha que o ar balança. Os panos caídos vão e vêm
+   devagar, a franja ondula mais solta que o veludo, os pingentes balançam no próprio gancho e a luz passeia pelo
+   veludo. Mexer na cortina sacode a sanefa junto (agitarSanefa), e ela vai se acalmando aos poucos. Sem WebGL fica a
+   imagem parada do CSS. */
+let agitoSanefa = 0;
+function agitarSanefa(q) { agitoSanefa = Math.min(2.2, agitoSanefa + q); }
+function criarSanefa(div) {
+  const cv = document.createElement("canvas"); cv.className = "sanefa-viva"; cv.setAttribute("aria-hidden", "true");
+  const g = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!g) return;
+  const faz = (tipo, fonte) => { const sh = g.createShader(tipo); g.shaderSource(sh, fonte); g.compileShader(sh); return sh; };
+  const pr = g.createProgram();
+  g.attachShader(pr, faz(g.VERTEX_SHADER, `precision mediump float;
+    attribute vec2 uv; uniform vec4 ret; uniform vec2 tam; uniform float t, agito, esc; varying vec2 vuv; varying float luz;
+    float pingente(float x0, float fase, vec2 q) {      /* balanço de um pingente em volta do gancho */
+      float perto = smoothstep(0.034, 0.012, abs(q.x - x0)) * smoothstep(0.30, 0.42, q.y);
+      return perto * (q.y - 0.33) * sin(t * 1.55 + fase) * 10.0;
+    }
+    void main() {
+      float v = uv.y, cai = smoothstep(0.08, 1.0, v), franja = smoothstep(0.5, 0.95, v), a = 1.0 + agito * 2.4;
+      float dx = (sin(t * 1.2 + uv.x * 11.0) * 0.6 + sin(t * 0.71 + uv.x * 5.0 + 1.3) * 0.4) * cai * cai * 2.4 * a
+               + sin(t * 2.5 + uv.x * 64.0 - v * 4.0) * franja * 1.2 * a;
+      dx += (pingente(0.141, 0.0, uv) + pingente(0.364, 1.7, uv) + pingente(0.639, 3.1, uv) + pingente(0.861, 4.6, uv)) * (0.8 + agito * 1.6);
+      float dy = -(0.5 + 0.5 * sin(t * 1.05 + uv.x * 8.0)) * cai * 1.7 * a + sin(t * 1.9 + uv.x * 23.0) * franja * 0.6 * a;
+      vec2 p = ret.xy + uv * ret.zw + vec2(dx, dy) * esc;
+      gl_Position = vec4(p.x / tam.x * 2.0 - 1.0, 1.0 - p.y / tam.y * 2.0, 0.0, 1.0);
+      vuv = uv; luz = 1.0 + (0.045 * sin(t * 0.9 - uv.x * 7.0) + 0.03 * sin(t * 1.7 + uv.x * 15.0)) * (0.4 + cai);
+    }`));
+  g.attachShader(pr, faz(g.FRAGMENT_SHADER, `precision mediump float;
+    uniform sampler2D tex; varying vec2 vuv; varying float luz;
+    void main() { vec4 c = texture2D(tex, vuv); gl_FragColor = vec4(c.rgb * luz, c.a); }`));
+  g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return;
+  g.useProgram(pr);
+  const NX = 200, NY = 30, vs = [], ind = [];
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) vs.push(i / (NX - 1), j / (NY - 1));
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; ind.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
+  g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array(vs), g.STATIC_DRAW);
+  const aUv = g.getAttribLocation(pr, "uv"); g.enableVertexAttribArray(aUv); g.vertexAttribPointer(aUv, 2, g.FLOAT, false, 0, 0);
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(ind), g.STATIC_DRAW);
+  const un = {}; ["ret", "tam", "t", "agito", "esc"].forEach((n) => un[n] = g.getUniformLocation(pr, n));
+  g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+  const retrato = window.matchMedia("(max-aspect-ratio: 1/1)");
+  let iw = 2600, ih = 346, ultimo = 0, t = 0;
+  function quadro(agora) {
+    if (abertura.hidden) return;                       /* a cortina saiu de cena: a sanefa para de gastar o aparelho */
+    const dt = Math.min(0.05, (agora - ultimo) / 1000 || 0.016); ultimo = agora; t += dt;
+    agitoSanefa *= Math.exp(-dt * 0.85);
+    const W = div.clientWidth || 1, H = div.clientHeight || 1, Hc = H * 1.25, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hc * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr); }
+    /* o mesmo enquadramento do CSS (background-size: cover, preso em cima) */
+    const k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k, ox = (W - dw) * (retrato.matches ? 0.21 : 0.5);
+    g.viewport(0, 0, cv.width, cv.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+    g.uniform4f(un.ret, ox, 0, dw, dh); g.uniform2f(un.tam, W, Hc); g.uniform1f(un.t, t); g.uniform1f(un.agito, agitoSanefa); g.uniform1f(un.esc, dh / 150);
+    g.drawElements(g.TRIANGLES, ind.length, g.UNSIGNED_SHORT, 0);
+    requestAnimationFrame(quadro);
+  }
+  const img = new Image();
+  img.onload = () => {
+    try {
+      iw = img.naturalWidth; ih = img.naturalHeight;
+      g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+      [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T].forEach((q) => g.texParameteri(g.TEXTURE_2D, q, g.CLAMP_TO_EDGE));
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      div.appendChild(cv); quadro(performance.now()); div.classList.add("viva");   /* primeiro desenha, depois troca a imagem parada pela viva */
+    } catch (e) { cv.remove(); div.classList.remove("viva"); }
+  };
+  img.src = "img/cortina/sanefa.webp";
 }
 function comecar() {
   if (comecou) return; comecou = true;
@@ -2268,6 +2340,7 @@ if (comCortina) {
     aoSair() { abertura.hidden = true; noSalao(); },
   });
   if (cortina) { const aviso = $("puxe"); aviso.classList.add("aguarda"); aviso.textContent = "Preparando o salão"; }
+  if (cortina) criarSanefa($("sanefa"));
   /* rede: se em 20 segundos o salão ainda não chegou, entra do jeito que der em vez de deixar a cortina presa */
   setTimeout(() => { if (!comecou) comecar(); }, 20000);
 }
