@@ -1111,7 +1111,7 @@ if (gl) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.luzes, 6); gl.uniform1f(uni.temLuzes, 0);
   { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temLuzes, 1); sujo = true; } catch (e) {} }; if (USA_LUZES) img.src = "img/luzes.png"; }
-  [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
+  [["img/pano-e.jpg?v=76", 0, "e"], ["img/pano-d.jpg?v=76", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -1406,7 +1406,7 @@ CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=75`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=76`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
 });
 ZONAS.forEach((z) => {
@@ -1444,7 +1444,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.4, fantoches: 5.0, camarim: 5.4, pelucias: 4.4, cozinha: 4.4 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 4.4 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
