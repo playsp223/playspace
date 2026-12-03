@@ -96,8 +96,12 @@ function cxUnidade(array $S, array $R, string $d, int $u, array $A = []): array 
      o dinheiro contado na gaveta, lançado à mão, conferido com o do sistema (só entra na situação do dia depois de lançado) */
   $rd = $R[$d][$u]['dinheiro'] ?? null; $rdv = $rd ? (float)$rd['v'] : null; $sitD = $rdv === null ? '' : cxSituacao($din, $rdv); if ($rdv !== null && $ordem[$sitD] > $ordem[$pior]) $pior = $sitD;
   $dinC = ['sis' => $din, 'contado' => $rdv, 'dif' => $rdv === null ? null : round($rdv - $din, 2), 'sit' => $sitD, 'por' => $rd['por'] ?? '', 'em' => $rd['em'] ?? ''];
+  /* 3.59 (o dono: "no financeiro coloca também a opção de link de pagamento"): o recebido no link, lançado à mão (do app ou do extrato do link),
+     conferido com o link do sistema, como o dinheiro (só entra na situação do dia depois de lançado) */
+  $lk = round((float)($S[$d][$u]['link'] ?? 0), 2); $rl = $R[$d][$u]['link'] ?? null; $rlv = $rl ? (float)$rl['v'] : null; $sitL = $rlv === null ? '' : cxSituacao($lk, $rlv); if ($rlv !== null && $ordem[$sitL] > $ordem[$pior]) $pior = $sitL;
+  $lkC = ['sis' => $lk, 'recebido' => $rlv, 'dif' => $rlv === null ? null : round($rlv - $lk, 2), 'sit' => $sitL, 'por' => $rl['por'] ?? '', 'em' => $rl['em'] ?? ''];
   $outras = 0.0; foreach ((array)($S[$d][$u] ?? []) as $f => $v) if (!isset(CX_FORMAS[$f]) && $f !== 'dinheiro') $outras = round($outras + $v, 2);
-  return ['u' => $u, 'formas' => $formas, 'sis' => $ts, 'rede' => $temR ? $tr : null, 'dinheiro' => $din, 'din' => $dinC, 'outras' => $outras, 'link' => round((float)($S[$d][$u]['link'] ?? 0), 2),   /* 2.51: o link de pagamento (fora da Rede, como o dinheiro; está nas outras) */
+  return ['u' => $u, 'formas' => $formas, 'sis' => $ts, 'rede' => $temR ? $tr : null, 'dinheiro' => $din, 'din' => $dinC, 'lk' => $lkC, 'outras' => $outras, 'link' => round((float)($S[$d][$u]['link'] ?? 0), 2),   /* 2.51: o link de pagamento (fora da Rede, como o dinheiro; está nas outras) */
     'total' => round($ts + $din + $outras, 2), 'sit' => $pior, 'ajustes' => $A[$d][$u]['lista'] ?? []];
 }
 /* as unidades que aparecem: as ativas e as outras (sem unidade, inativas) só quando têm movimento ou valor lançado no dia */
@@ -232,7 +236,7 @@ function cxValor($v): ?float {
 function cxSalvar(array $in, array $eu): array {
   cxPreparar(); $db = db();
   $d = cxDiaOk($in['dia'] ?? ''); $u = (int)($in['u'] ?? -1); $f = (string)($in['forma'] ?? '');
-  if (!isset(CX_FORMAS[$f]) && $f !== 'dinheiro') falha('Escolha crédito, débito, Pix ou dinheiro.');   /* 5.3: o dinheiro contado na gaveta */
+  if (!isset(CX_FORMAS[$f]) && $f !== 'dinheiro' && $f !== 'link') falha('Escolha crédito, débito, Pix, dinheiro ou link de pagamento.');   /* 5.3: o dinheiro contado na gaveta. 3.59: o recebido no link de pagamento */
   if ($u < 0) falha('Escolha a unidade.');
   if ($u > 0) { $q = $db->prepare('SELECT 1 FROM unidades WHERE id = ?'); $q->execute([$u]); if (!$q->fetchColumn()) falha('Unidade não encontrada.', 404); }
   $v = cxValor($in['valor'] ?? null);

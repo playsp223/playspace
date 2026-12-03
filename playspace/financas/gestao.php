@@ -130,7 +130,7 @@ function flPublico(array $l): array {
 }
 const FL_CAMPOS = ['tipo', 'data', 'descricao', 'filial', 'segmento', 'grupo', 'centro', 'forma', 'qtd_criancas', 'qtd_vendas', 'valor', 'obs', 'data_fech', 'fornecedor_id', 'situacao', 'vencimento', 'pago_em'];
 /* 2.1: como a despesa foi (ou vai ser) paga */
-const FL_FORMAS_PAG = ['pix' => 'Pix', 'boleto' => 'Boleto', 'transferencia' => 'Transferência', 'dinheiro' => 'Dinheiro', 'cartao' => 'Cartão de crédito', 'debito_auto' => 'Débito automático'];
+const FL_FORMAS_PAG = ['pix' => 'Pix', 'boleto' => 'Boleto', 'transferencia' => 'Transferência', 'dinheiro' => 'Dinheiro', 'cartao' => 'Cartão de crédito', 'link' => 'Link de pagamento', 'debito_auto' => 'Débito automático'];   /* 3.59: o link de pagamento */
 const FL_SEL = "SELECT l.*, (SELECT nome FROM fin_fornecedores WHERE id = l.fornecedor_id) fornecedor FROM fin_lanc l";
 function flSalvar(array $in, array $eu): array {
   flPreparar(); $db = db(); $id = (int)($in['id'] ?? 0); $tipo = (string)($in['tipo'] ?? '');

@@ -1301,6 +1301,25 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O link de pagamento no Controle de caixa das Finanças (3.59)
+
+Pedido do dono (03/12): "no financeiro coloca também a opção de link de pagamento."
+
+**O que era.** Desde a 2.51, o link de pagamento é uma forma de pagar no Play Space. Nas Finanças → Controle de caixa, ele só aparecia escrito no alto do cartão ("link de pagamento R$ X"), sem lugar para conferir.
+
+**O que mudou.**
+- No cartão de cada unidade, embaixo do **Dinheiro**, a linha **Link de pagamento**:
+  - **No sistema:** as vendas pagas no link no dia.
+  - **Recebido no link:** o valor que entrou, digitado à mão (do app ou do extrato do link). Salva sozinho, com quem lançou e quando. Cada mudança fica no histórico do caixa.
+  - **Conferência:** "Falta lançar", "Sem link no dia", "Bateu" ou "Não bateu · Recebido R$ X a menos/a mais".
+- Como o dinheiro, o link **só entra na situação do dia depois de lançado**. Os dias antigos não mudam de cor. Lançado e diferente, o dia fica "não bateu" nos últimos 14 dias.
+- Nas **despesas** (contas a pagar), a forma de pagamento agora também tem **Link de pagamento**.
+
+**Conferido:**
+- **t467srv** (servidor): uma venda de pacote no link aparece em "No sistema"; sem lançar, a situação do dia não muda; lançado certo, "Bateu", com quem lançou; R$ 10 a menos (digitado com vírgula), "Não bateu" e o dia "não bateu"; o histórico guarda as duas mudanças; apagado, volta ao que era; outra forma qualquer é recusada; o PDF do caixa do dia continua saindo; a despesa paga no link guarda a forma; sem erros no PHP.
+- **t467fin** (tela das Finanças): a linha embaixo do dinheiro com o valor do sistema; "Falta lançar"; digitado o valor certo, "Bateu" e "salvo ✓"; R$ 10 a menos, "Não bateu · Recebido R$ 10,00 a menos" e o cartão diz que 1 forma não bateu; aberta de novo, o valor continua; no celular cabe na largura; sem erros na página.
+- Regressão: t465srv, t423srv (com a tela) e t461srv.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. "Quem vai sair?" na saída com mais de uma criança (3.58)
 
 Pedido do dono (03/12): "Quando eu tô selecionando tem 2 crianças para dar saída, aí eu selecionei uma pacote e ela tá pedindo forma de pagamento. E eu quero dar saída só em uma."

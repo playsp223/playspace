@@ -101,6 +101,11 @@ function cxCartao(U) {
         <label class="cx-rede"><small class="cx-mob">Contado</small><span class="cx-campo"><span class="cx-rs">R$</span><input class="inp num" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(cxFmt(D.contado))}" data-cxinp="dinheiro" aria-label="Dinheiro contado na gaveta · ${esc(nome)}"></span></label>
         <span class="cx-res" data-cxres aria-live="polite"></span><small class="cx-quem" data-cxquem>${D.por ? `lançado por ${esc(D.por)} · ${esc(quandoBR(D.em))}` : ''}</small></div></div>
     <p class="cx-din">O dinheiro não passa pela maquininha: conte o da gaveta e digite aqui. A Rede (crédito, débito e Pix) fica na tabela de cima.</p>`)(U.din || { sis: U.dinheiro, contado: null, por: '', em: '' })}   <!-- 5.3 -->
+    ${(K => `<div class="cx-tab cx-tab-din cx-tab-link"><div class="cx-cab"><span>Forma</span><span class="v">No sistema</span><span>Recebido no link <small>(digite o valor)</small></span><span>Conferência</span></div>
+      <div class="cx-linha cx-dinl" data-cxl="1" data-sis="${K.sis}"><span class="cx-forma">Link de pagamento</span><span class="cx-sis num"><small class="cx-mob">No sistema</small>${brl(K.sis)}</span>
+        <label class="cx-rede"><small class="cx-mob">Recebido</small><span class="cx-campo"><span class="cx-rs">R$</span><input class="inp num" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${esc(cxFmt(K.recebido))}" data-cxinp="link" aria-label="Recebido no link de pagamento · ${esc(nome)}"></span></label>
+        <span class="cx-res" data-cxres aria-live="polite"></span><small class="cx-quem" data-cxquem>${K.por ? `lançado por ${esc(K.por)} · ${esc(quandoBR(K.em))}` : ''}</small></div></div>
+    <p class="cx-din">O link de pagamento também não passa pela maquininha: confira no app ou no extrato do link e digite aqui o que entrou.</p>`)(U.lk || { sis: U.link || 0, recebido: null, por: '', em: '' })}   <!-- 3.59 -->
     ${U.ajustes && U.ajustes.length ? `<div class="cx-consertos"><h3>Consertos do dia</h3>${U.ajustes.map(a => `<div class="cx-aj"><span class="cx-aj-v num ${a.v < 0 ? 'neg' : ''}">${a.v < 0 ? '−' : '+'} ${brl(Math.abs(a.v))}</span><span class="cx-aj-f">${esc(a.nome)}</span><span class="cx-aj-o">${esc(a.obs)}<small>por ${esc(a.por)} · ${esc(quandoBR(a.em))}</small></span><button class="link" data-cxtirar="${a.id}">tirar</button></div>`).join('')}</div>` : ''}
   </section>`;
 }
@@ -125,6 +130,11 @@ function cxPinta(card) {
     else { inp.classList.remove('cx-ruim'); const s = r == null ? '' : cxSit(sis, r), d = r == null ? 0 : Math.round((r - sis) * 100) / 100; if (s === 'dif') { nDif++; if (CX_ORDEM.dif > CX_ORDEM[pior]) pior = 'dif'; } else if (s === 'ok' && CX_ORDEM.ok > CX_ORDEM[pior]) pior = 'ok';
       res.innerHTML = r == null ? (sis > 0.004 ? `<span class="cx-s falta">${CX_IC.falta}</span><span><b>Falta contar</b><small>Digite o dinheiro da gaveta</small></span>` : `<span class="cx-s vazio">${CX_IC.vazio}</span><span class="cx-mudo">Sem dinheiro no dia</span>`)
         : s === 'ok' ? `<span class="cx-s ok">${CX_IC.ok}</span><span><b>Bateu</b></span>` : `<span class="cx-s dif">${CX_IC.dif}</span><span><b>Não bateu</b><small>Contado ${brl(Math.abs(d))} ${d < 0 ? 'a menos' : 'a mais'}</small></span>`; } } }
+  { const kl = $('.cx-linha[data-cxl]', card); if (kl) { const sis = +kl.dataset.sis, inp = $('input', kl), r = cxNum(inp.value), res = $('[data-cxres]', kl);   /* 3.59: o recebido no link de pagamento */
+    if (Number.isNaN(r)) { ruim = true; nDif++; inp.classList.add('cx-ruim'); res.innerHTML = `<span class="cx-s dif">${CX_IC.dif}</span><span><b>Valor inválido</b><small>Digite só números, ex.: 150,00</small></span>`; }
+    else { inp.classList.remove('cx-ruim'); const s = r == null ? '' : cxSit(sis, r), d = r == null ? 0 : Math.round((r - sis) * 100) / 100; if (s === 'dif') { nDif++; if (CX_ORDEM.dif > CX_ORDEM[pior]) pior = 'dif'; } else if (s === 'ok' && CX_ORDEM.ok > CX_ORDEM[pior]) pior = 'ok';
+      res.innerHTML = r == null ? (sis > 0.004 ? `<span class="cx-s falta">${CX_IC.falta}</span><span><b>Falta lançar</b><small>Digite o que entrou no link</small></span>` : `<span class="cx-s vazio">${CX_IC.vazio}</span><span class="cx-mudo">Sem link no dia</span>`)
+        : s === 'ok' ? `<span class="cx-s ok">${CX_IC.ok}</span><span><b>Bateu</b></span>` : `<span class="cx-s dif">${CX_IC.dif}</span><span><b>Não bateu</b><small>Recebido ${brl(Math.abs(d))} ${d < 0 ? 'a menos' : 'a mais'}</small></span>`; } } }
   const tres = $('[data-cxtres]', card), trede = $('[data-cxtrede]', card);
   trede.textContent = temR ? brl(tr) : '—';
   const st = ruim ? 'dif' : pior;
@@ -164,7 +174,7 @@ async function cxGuardar(card, inp) {
     const s = ++CX.s, r = await api('cx_salvar', { dia, u, forma: f, valor: v });
     if (CX.dia !== dia) return;
     if (s === CX.s) CX.d = r;   /* a resposta do último que foi salvo (duas respostas podem chegar fora de ordem) */
-    const U = r.unidades.find(x => x.u === u), F = U && (f === 'dinheiro' ? (U.din && U.din.por ? U.din : null) : U.formas.find(x => x.f === f));   /* 5.3: o dinheiro contado */
+    const U = r.unidades.find(x => x.u === u), F = U && (f === 'dinheiro' ? (U.din && U.din.por ? U.din : null) : f === 'link' ? (U.lk && U.lk.por ? U.lk : null) : U.formas.find(x => x.f === f));   /* 5.3: o dinheiro contado. 3.59: o link */
     quem.textContent = F && F.por ? `lançado por ${F.por} · ${quandoBR(F.em)} · salvo ✓` : 'tirado ✓';
     const h = $('.cx-hist'); if (h && s === CX.s) { const novo = document.createElement('div'); novo.innerHTML = cxCorpo(); const nh = $('.cx-hist', novo); h.replaceWith(nh); $$('[data-cxdia]', nh).forEach(b => b.onclick = () => cxIr(b.dataset.cxdia)); }
   } catch (e) { quem.textContent = 'não salvou: ' + e.message; aviso(e.message); }

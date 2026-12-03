@@ -16,7 +16,7 @@ const GMESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'jul
 const GCOR = { bruto: '#2a78d6', liquido: '#1baf7a', desp: '#eb6834', res: '#1baf7a', inv: '#A39B91' };
 const GHOJE = new Date(), GS = { tipo: 'receita', mes: `${GHOJE.getFullYear()}-${String(GHOJE.getMonth() + 1).padStart(2, '0')}`, filial: '', segmento: '', busca: '', dados: null, pag: 0, listas: null, imps: [],
   relAno: GHOJE.getFullYear(), relMes: 0, rel: null, n: 0, ult: {}, forn: [], apagar: null, painel: null, pagar: null, pagarVer: 'abertas', fornL: null, fornBusca: '' };
-const GFPAG = { pix: 'Pix', boleto: 'Boleto', transferencia: 'Transferência', dinheiro: 'Dinheiro', cartao: 'Cartão de crédito', debito_auto: 'Débito automático' };   /* 2.1: como a despesa foi paga */
+const GFPAG = { pix: 'Pix', boleto: 'Boleto', transferencia: 'Transferência', dinheiro: 'Dinheiro', cartao: 'Cartão de crédito', link: 'Link de pagamento', debito_auto: 'Débito automático' };   /* 3.59: link. 2.1: como a despesa foi paga */
 try { const g = JSON.parse(localStorage.getItem('psfin-gestao') || 'null'); if (g) { if (GT[g.tipo]) GS.tipo = g.tipo; if (/^\d{4}-\d{2}$/.test(g.mes || '')) GS.mes = g.mes; if (g.relAno) GS.relAno = +g.relAno; GS.relMes = +g.relMes || 0; GS.ult = g.ult || {}; } } catch (e) { /* sem o guardado */ }
 const gGuarda = () => { try { localStorage.setItem('psfin-gestao', JSON.stringify({ tipo: GS.tipo, mes: GS.mes, relAno: GS.relAno, relMes: GS.relMes, ult: GS.ult })); } catch (e) { /* sem espaço */ } };
 const gNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
