@@ -1071,12 +1071,14 @@ if (gl) {
   { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temLuzes, 1); sujo = true; } catch (e) {} }; if (USA_LUZES) img.src = "img/luzes.png"; }
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
-    img.onload = () => {
+    img.onload = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       let fonte = img;
-      if (Math.max(img.naturalWidth, img.naturalHeight) > maiorTextura) {   /* imagem maior do que a placa aceita: reduz antes de enviar */
-        const k = maiorTextura / Math.max(img.naturalWidth, img.naturalHeight);
+      /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar */
+      const teto = Math.min(maiorTextura, celular ? 2560 : 8192);
+      if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
+        const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
         fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
         fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
       }
@@ -1085,7 +1087,7 @@ if (gl) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
       if (++texturas === 2) comecar();
-    };
+    } catch (e) { if (!comecou) comecar(); } };   /* não conseguiu montar a imagem: entra sem cortina em vez de travar */
     img.onerror = () => { if (!comecou) comecar(); };
     img.src = arq;
   });
@@ -2145,12 +2147,13 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   });
   const soltar = () => {
     if (!apoio) return;
-    if (apoio.andou < 0.04) empurrar(apoio.x, apoio.y, 0.4, 0.035);                                          // toque parado: o pano afunda e ondula
+    if (apoio.andou < 0.04) { empurrar(apoio.x, apoio.y, 0.4, 0.035); abrir(); }                             // toque parado: o pano afunda, ondula e abre
     else if (apoio.lado > Math.max(0.12, A * 0.2)) abrir();                                                  // puxou para o lado e soltou: a cortina corre
     if (!abrindo) for (const p of paineis) p.alvo = 0;                                                       // não abriu: a metade volta para o lugar
     apoio = null; pega = null; pano.classList.remove("pegando"); ultimoToque = performance.now();
   };
-  pano.addEventListener("pointerup", soltar); pano.addEventListener("pointercancel", soltar);
+  pano.addEventListener("pointerup", soltar);
+  pano.addEventListener("pointercancel", () => { if (apoio) { apoio = null; pega = null; pano.classList.remove("pegando"); abrir(); } });   // o aparelho tomou o gesto para si: abre assim mesmo
   pano.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrir(); } });
   /* laço */
   function medirPano() {
@@ -2197,6 +2200,19 @@ function comecar() {
   }
   if (SO_VITRINE) { app.classList.add("so-vitrine"); abertura.hidden = true; estado = "salao"; abrirFachada(); return; }
   if (!comCortina || texturas < 2 || !cortina) { if (cortina) cortina.encerrar(); abrirSemCortina(); return; }
+  /* o salão chegou antes do pano da cortina: espera o pano até 8 segundos; se não vier, entra sem cortina */
+  if (!abertura.classList.contains("pronta")) {
+    const t0 = performance.now();
+    (function esperar() {
+      if (abertura.classList.contains("pronta")) return entrarPelaCortina();
+      if (performance.now() - t0 > 8000) { cortina.encerrar(); abrirSemCortina(); return; }
+      setTimeout(esperar, 150);
+    })();
+    return;
+  }
+  entrarPelaCortina();
+}
+function entrarPelaCortina() {
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
   cam.yaw = JANELA; cam.zoom = 1;
   tela.classList.add("pronto", "embacado");
@@ -2217,6 +2233,8 @@ if (comCortina) {
     aoSair() { abertura.hidden = true; noSalao(); },
   });
   if (cortina) { const aviso = $("puxe"); aviso.classList.add("aguarda"); aviso.textContent = "Preparando o salão"; }
+  /* rede: se em 20 segundos o salão ainda não chegou, entra do jeito que der em vez de deixar a cortina presa */
+  setTimeout(() => { if (!comecou) comecar(); }, 20000);
 }
 if (!gl) { $("formatos").hidden = true; $("dica").textContent = "Toque para entrar"; comecar(); }
 </script>
