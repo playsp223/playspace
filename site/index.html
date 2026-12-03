@@ -748,11 +748,11 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
   <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
 </svg>`);
 const CANTOS = [
-  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: false,
+  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: true,
     resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
-  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: false,
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: true,
     titulo: "O que tem na casa",
     resumo: "Além do teatrinho, que hoje apresenta o Lobo Mau e os Três Porquinhos, a casa tem tudo isto:",
     /* LISTA DE EXEMPLO, para trocar. Uma linha só com o nome ["Gincanas"] vira título de grupo. */
@@ -776,7 +776,7 @@ const CANTOS = [
       ["Baile das princesas", "desfile de fantasia com música."],
       ["Karaokê", "microfone, palco e plateia."],
     ] },
-  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", chamada: true, sobe: 0.07, u: 0.4776, v: 0.4476, ru: 0.0701, rv: 0.2102, video: false,
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", chamada: true, sobe: 0.07, u: 0.4776, v: 0.4476, ru: 0.0701, rv: 0.2102, video: true,
     resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
     cabideiro: [
       { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: 149.90, img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
@@ -787,7 +787,7 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: false,
+  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: true,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
@@ -1409,7 +1409,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 2.6, fantoches: 4.0, camarim: 5.2, pelucias: 2.7 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 7.4, fantoches: 5.0, camarim: 5.4, pelucias: 4.5 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
