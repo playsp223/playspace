@@ -2411,7 +2411,10 @@ function grupoDoCaixa(array $l): string {
   if ((int)$l['m'] > 0 && empty($l['au']) && (string)$l['vo'] === '' && ($n === '' || preg_match('/^PACOTE\b/u', $n))) return 'pacotes';   // 1.31: antes da festa (o pacote "FESTA DO PIJAMA" é pacote, como no painel)
   if (mb_strpos($n, 'FESTA') !== false) return 'festa';
   $st = servicoTempo(); if ((int)$l['m'] > 0 || ($st && $n === mb_strtoupper(trim((string)$st['n'])))) return 'recreacao';
-  return 'outros';
+  /* 3.57 (o dono, com a foto do caixa: "Junte esse outros no produto ... se for do produto"): o que sobra é produto (o "Outro item" escrito à
+     mão no atendimento, o pacote futuro só com produtos, sem horas), menos um serviço cadastrado em Ajustes (esse fica em Outros) */
+  foreach ((array)regra()['servicos'] as $s) if (mb_strtoupper(trim((string)($s['n'] ?? ''))) === $n && $n !== '') return 'outros';
+  return 'produtos';
 }
 // 1.31: antes de apagar vendas canceladas, o que delas foi pago em OUTRO DIA vira uma devolução de hoje (o dinheiro sai do caixa de hoje,
 // na unidade que devolveu, pela forma em que tinha entrado). O que foi pago hoje sai do caixa sozinho, com o pagamento apagado.

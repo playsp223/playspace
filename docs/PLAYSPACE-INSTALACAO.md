@@ -1301,6 +1301,23 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Outros do caixa que é produto vai para Produtos (3.57)
+
+Pedido do dono (03/12), com a foto do Caixa do dia ("Outros · Pix R$ 100,00 · Crédito R$ 160,00 · 1 venda · R$ 260,00" circulado): "Junte esse outros no produto ... se for do produto".
+
+**O que mudou.**
+- No Caixa do dia (e na troca/lixeira por forma, nas devoluções e no PDF do dia), a venda que não é tempo, pacote, carrinho nem festa agora entra em **Produtos**, e não mais em **Outros**. Isso vale para:
+  - o **"Outro item"** escrito à mão no atendimento (nome e valor digitados);
+  - o **pacote futuro só com produtos** (sem horas);
+  - a venda sem nome.
+- Fica em **Outros** só um **serviço cadastrado em Ajustes** (Serviços) que não é tempo, carrinho nem festa.
+- A regra é a mesma no servidor (`grupoDoCaixa` em lib.php) e na prévia (`grupoCxPrevia`). As vendas antigas também mudam de lugar, porque o caixa é montado na hora a partir das vendas.
+
+**Conferido:**
+- **t465srv** (servidor): um atendimento com "Outro item" de R$ 260 (Pix 100 + crédito 160) entra em Produtos (R$ 260, Pix 100, crédito 160, 1 venda) e Outros não muda; a linha do crédito na troca de forma diz Produtos; `grupoDoCaixa` direto: item escrito, sem nome e pacote futuro sem horas → produtos; pacote futuro com horas → pacotes; produto e produto do pacote → produtos; carrinhos, festa e tempo como antes; serviços de Ajustes → outros; sem erros no PHP.
+- **t465** (prévia): versão 3.57 e as mesmas regras em `grupoCxPrevia`; sem erros na página.
+- Regressão: t418srv (pacote futuro / fiado e caixa) e t461srv.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Cortesia para o operador, o Histórico de cortesias e a lixeira (3.56)
 
 Pedido do dono (02/12): "o cortesia, ele pode aparecer para o operador, tá? Só que ele só pode ser liberado com a senha do gestor ou autorização do gestor. Cria um botão do histórico de quem eu dei cortesia e uma opção de excluir essa cortesia ... tem lá a opção histórico de cortesia e uma lixeirinha para mim tirar a cortesia."

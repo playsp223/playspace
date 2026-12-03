@@ -2657,7 +2657,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.56';
+const VERSAO = '3.57';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -8619,7 +8619,8 @@ const GRUPOS_CX = [['recreacao', 'Recreação avulsa', 'o tempo de quem não usa
 function grupoCxPrevia(v) { const n = String(v.servico || '').trim().toUpperCase(), st = servicoTempo();
   if (v.prod || n === PROD_PAC) return 'produtos'; if (v.alug || (S.cfg.servicos || []).some(s => s.volta && String(s.n || '').trim().toUpperCase() === n)) return 'carrinhos'; if (minDe(v) > 0 && !v.auto && !v.voucher && (!n || /^PACOTE(?![0-9A-Z_])/.test(n))) return 'pacotes';   // 1.31: antes da festa (como no painel)
   if (n.includes('FESTA')) return 'festa';
-  if (minDe(v) > 0 || (st && n === String(st.n || '').trim().toUpperCase())) return 'recreacao'; return 'outros'; }
+  if (minDe(v) > 0 || (st && n === String(st.n || '').trim().toUpperCase())) return 'recreacao';
+  return n && (S.cfg.servicos || []).some(s => String(s.n || '').trim().toUpperCase() === n) ? 'outros' : 'produtos'; }   /* 3.57: o resto é produto (o "Outro item", o pacote futuro sem horas); serviço de Ajustes fica em Outros */
 // 1.38 (prévia) de qual festa é o que entrou hoje, como no servidor: "UPGRADE DE FESTA · festa de ALICE (20/11) · a festa foi vendida em 10/11"
 function rotuloFestaCxPrevia(v) { const s = String(v.servico || 'FESTA').trim().toUpperCase(), f = v.festa ? festaPorId(v.festa) : null; if (!f) return s;
   const dm = d => d.slice(8, 10) + '/' + d.slice(5, 7), vs = (S.compras || []).filter(x => x.festa === f.id && +x.festa_n > 0).map(x => new Date(x.quando)).sort((a, b) => a - b)[0];
