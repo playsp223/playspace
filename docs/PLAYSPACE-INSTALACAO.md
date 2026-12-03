@@ -1301,6 +1301,33 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. "Quem vai sair?" na saída com mais de uma criança (3.58)
+
+Pedido do dono (03/12): "Quando eu tô selecionando tem 2 crianças para dar saída, aí eu selecionei uma pacote e ela tá pedindo forma de pagamento. E eu quero dar saída só em uma."
+
+**O que era.** Desde a 1.07, a Saída de uma criança abria a conta com todos os irmãos que estavam no espaço. Para dar saída em uma só, era preciso achar o "Tirar" na linha do irmão. Sem isso, o irmão (na avulsa) entrava na conta e a forma de pagamento aparecia.
+
+**O que mudou.**
+- No alto da conta, **"Quem vai sair?"**: um botão com check para cada criança do responsável que está no espaço, como o "Quem vai entrar?" da entrada.
+  - Tocada a **Saída** de uma criança, **só ela vem marcada**. O irmão aparece desmarcado ("fica no espaço"). Um toque marca, e há o **Marcar todas**.
+  - No **Devolveu** do carrinho, as crianças vêm **desmarcadas**: volta só o carrinho, a não ser que a atendente marque quem também vai sair. O dono já tinha reclamado antes que a devolução do carrinho "dava baixa na criança automático".
+  - A última marcada não sai: "Marque pelo menos uma criança. Para não dar saída agora, feche esta tela."
+- O **"Tirar"** na linha da criança sai quando há o "Quem vai sair?". O check faz isso. O "Tirar" continua na linha do carrinho.
+- A conta, o total, a forma de pagamento e o botão ("Usar 1h das horas · dar saída de ...") seguem só as crianças marcadas.
+- Fechada e aberta de novo em até 15 min (por exemplo, voltando de um pedido ao gestor), a conta volta com as mesmas marcadas.
+
+**Conferido:**
+- **t466** (prévia):
+  - duas crianças do mesmo responsável no espaço. Na Saída da que tem pacote, só ela marcada; o irmão "fica no espaço"; sem o "Tirar"; sem forma de pagamento; o botão "Usar 1h das horas · dar saída de ...";
+  - marcado o irmão, os dois entram (as horas do CPF cobrem os dois); desmarcado, volta a uma; a última não desmarca;
+  - confirmada, só a primeira sai, e o irmão continua no espaço; a saída dele sozinho abre a saída simples;
+  - no celular, sem rolar para o lado; sem erros na página.
+- **t452** (prévia, carrinho):
+  - no Devolveu do carrinho, as crianças vêm desmarcadas ("fica no espaço"), e só o carrinho volta;
+  - na Saída da criança com o carrinho fora, o carrinho vem junto com o "Tirar", e só a criança sai.
+  - (O passo A1, que procurava o "Tirar" na linha da criança, agora acha o check.)
+- **t318** (servidor, três irmãos com "Pacote | Avulso"): com o "Marcar todas", os três entram na conta como antes. As outras falhas do t318 já aconteciam na 3.57; o teste é anterior às horas do CPF (2.11).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Outros do caixa que é produto vai para Produtos (3.57)
 
 Pedido do dono (03/12), com a foto do Caixa do dia ("Outros · Pix R$ 100,00 · Crédito R$ 160,00 · 1 venda · R$ 260,00" circulado): "Junte esse outros no produto ... se for do produto".

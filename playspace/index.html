@@ -2017,6 +2017,7 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 2.13: o check de quem desconta das horas, na conta em conjunto */
 .fam-sel { margin: 10px 0 4px; } .fam-sel .fam-todas, .ent-sel .fam-todas { align-self: center; display: inline-flex; align-items: center; gap: 6px; }
 .ent-chip:disabled { opacity: .5; cursor: default; }
+#sg-quem { margin: 2px 0 14px; }   /* 3.58: "Quem vai sair?" no alto da conta */
 /* 2.64: o check dos carrinhos (para dar baixa e imprimir o cupom de vários de uma vez) e a barra que aparece embaixo */
 .alug-chk { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--borda-2); background: var(--card); color: transparent; vertical-align: middle; cursor: pointer; transition: background .2s, border-color .2s, transform .3s var(--spring); }
 .alug-chk svg { width: 14px; height: 14px; } .alug-chk:hover { border-color: var(--ok); } .alug-chk:active { transform: scale(.9); }
@@ -2657,7 +2658,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.57';
+const VERSAO = '3.58';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
@@ -6979,7 +6980,7 @@ function contaSaida(c, em, tomado) { // o que a saída debita e cobra se a crian
 function folhaSaida(id, corrigir = false) {
   const c = crianca(id); if (!c || !c.entrou) return;
   const juntas = corrigir ? [] : familia(c).filter(x => x.id !== c.id && x.entrou).sort((a, b) => a.entrou - b.entrou), carros = corrigir ? [] : carrosDaFamilia(c);   // 1.25: e o que saiu da loja com este responsável
-  if (juntas.length || carros.length) { folhaSaidaGrupo([c, ...juntas], carros); return; }   // 1.07: o responsável tem mais de uma criança no espaço: uma conta só, com o "Tirar" em cada linha
+  if (juntas.length || carros.length) { folhaSaidaGrupo([c, ...juntas], carros, true); return; }   // 1.07: o responsável tem mais de uma criança no espaço: uma conta só, com o "Tirar" em cada linha
   const voltouAV = !corrigir && !!AV_VOLTA && AV_VOLTA.base === c.id;   /* 2.93 */
   AV = !corrigir && AV_VOLTA && AV_VOLTA.base === c.id && AV_VOLTA.ids.has(c.id) ? new Set([c.id]) : new Set(); AV_VOLTA = null; FAMSIM = horasCpf() ? new Set(AV) : new Set();
   if (!voltouAV && !corrigir && ehPcd(c)) famMarcar(c.id, false);   /* 2.93: a PCD abre em "Pagar avulso" (com o desconto), sem as horas da família */   // 1.11: cada saída começa descontando do pacote (a não ser que volte de "Adicionar serviços")
@@ -7093,6 +7094,8 @@ function linhasCarrinho(y, tirar) {
 const textoItensConta = g => { const k = g.L.length, a = g.A.length; return [k ? k + (k === 1 ? ' criança' : ' crianças') : '', a ? a + (a === 1 ? ' carrinho' : ' carrinhos') : ''].filter(Boolean).join(' e '); };
 const tituloConta = (k, a) => !a ? 'Pagamento da saída' : !k ? 'Pagamento da devolução' : 'Pagamento da saída e da devolução';
 let SAI = null;        // a conta em conjunto que está na folha: { ids: [as crianças do responsável que estão no espaço; a que foi tocada vem primeiro], fora: Set (as que foram tiradas), alug (1.25): [os carrinhos, pela chave], foraA: Set (os tirados), base: a criança da conta (o desconto, o pagamento) }
+let SAI_MEM = null;    /* 3.58: as crianças marcadas em "Quem vai sair?" (a mesma conta reaberta em 15 min volta igual) */
+const memSai = () => { if (SAI) SAI_MEM = { base: SAI.base, so1: !!SAI.so1, fora: new Set(SAI.fora), em: Date.now() }; };
 let SAI_VOLTA = null;  // quem estava fora da conta quando a equipe foi em "Adicionar serviços": a conta abre de novo igual
 const saiDentro = () => SAI ? SAI.ids.map(crianca).filter(c => c && c.entrou && !SAI.fora.has(c.id)) : [];
 const saiFora = () => SAI ? SAI.ids.map(crianca).filter(c => c && c.entrou && SAI.fora.has(c.id)) : [];
@@ -7114,17 +7117,25 @@ function repartirGrupo(g, dsc, pag, carros) {   // carros (1.25): recebe a parte
   if (carros) GA.forEach((y, j) => { const dj = D[g.L.length + j] || 0, deve = centavos(y.deve - dj); carros.push({ ...y, deve, dsc: dj > 0 ? { valor: dj, pct: dsc.pct, motivo: dsc.motivo, ...(dsc.autorizacao ? { autorizacao: dsc.autorizacao } : {}) } : null, pag: tira(deve) }); });
   return P;
 }
-const htmlContaGrupo = g => { const p = periodo(), st = servicoTempo(), A = g.A || [], so = !A.length && !(SAI.alug || []).length, varias = g.L.length + A.length > 1, nomes = SAI.ids.length + (SAI.alug || []).length > 1, de = c => nomes ? ' · ' + esc(c.nome) : '', L = []; let antes = 0, minhas = 0, depois = 0;
+/* 3.58 (o dono: "tem 2 crianças para dar saída ... eu quero dar saída só em uma"): "Quem vai sair?", um check por criança do responsável
+   no espaço (como o "Quem vai entrar?"). Sem o check, a criança fica no espaço e paga na saída dela */
+const saiTodas = () => SAI ? SAI.ids.map(crianca).filter(c => c && c.entrou) : [];
+const temQuem = () => { const k = saiTodas().length; return k > 1 || (k > 0 && !!(SAI.alug || []).length); };   /* 2+ crianças, ou a criança e o carrinho */
+const htmlQuemSai = () => { const C = saiTodas(); if (!C.length) return '';
+  return `<div class="campo ent-sel sai-quem" id="sg-quem"><label>Quem vai sair? <span class="leve">· toque para marcar (pode ser mais de uma)</span></label><div class="ent-chips">${C.map(c => { const on = !SAI.fora.has(c.id); return `<button type="button" class="ent-chip tap" data-act="saida-quem" data-id="${c.id}" aria-pressed="${on}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(c.nome)}</b><small>${on ? 'sai agora' : 'fica no espaço'}</small></span></button>`; }).join('')}${C.length > 1 && C.some(c => SAI.fora.has(c.id)) ? `<button type="button" class="link tap fam-todas" data-act="saida-quem-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; };
+function saiQuem(id) { if (!SAI || !$('#sg-ok')) return; if (SAI.fora.has(id)) { saiPor(id); return; } if (saiItens() <= 1) { toast((SAI.alug || []).length ? 'Fica pelo menos um item na conta. Para não dar saída agora, feche esta tela.' : 'Marque pelo menos uma criança. Para não dar saída agora, feche esta tela.'); return; } saiTirar(id); }
+function saiQuemTodas() { if (!SAI || !$('#sg-ok')) return; SAI.fora.clear(); atualizarGrupo(); }
+const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servicoTempo(), A = g.A || [], so = !A.length && !(SAI.alug || []).length, varias = g.L.length + A.length > 1, nomes = SAI.ids.length + (SAI.alug || []).length > 1, de = c => nomes ? ' · ' + esc(c.nome) : '', L = []; let antes = 0, minhas = 0, depois = 0;
   const tirar = (k, v, nome) => varias ? `<button type="button" class="pgt-x tap" data-act="saida-tirar" data-${k}="${esc(String(v))}" title="Tirar ${esc(nome)} desta conta: ${k === 'id' ? 'paga à parte, ou sai depois' : 'fica fora da loja e é cobrado na devolução'}" aria-label="Tirar ${esc(nome)} desta conta">Tirar</button>` : '';
   for (const { c, k } of g.L) { const m = horasProprias(k); antes += saldoAntesSaida(c) + (k.usaFam ? k.fam.de.filter(y => !g.L.some(z => z.c.id === y.id)).reduce((t, y) => t + y.min, 0) : 0); minhas += m; depois += saldoDepois(c, k);
-    L.push(...linhasVisita(c, k, { de: de(c), tirar: tirar('id', c.id, c.nome), modo: g.L.length > 1 && !c.festa && (k.pac > 0 || !!k.fam || k.n > 0) ? htmlModo({ c, k }) : '' })); }
+    L.push(...linhasVisita(c, k, { de: de(c), tirar: quem ? '' : tirar('id', c.id, c.nome), modo: g.L.length > 1 && !c.festa && (k.pac > 0 || !!k.fam || k.n > 0) ? htmlModo({ c, k }) : '' })); }
   for (const y of A) L.push(...linhasCarrinho(y, tirar('a', y.a.id, alugNome(y.a))));   // 1.25: o que saiu da loja com este responsável
   if (g.desc > 0) L.push(linhaDesc(g.desc, descErro(g.bruto, 'saida', SAI.base)));
-  const fora = saiFora(), foraA = saiForaA(), nf = fora.length + foraA.length, v = g.receber;
+  const fora = quem ? [] : saiFora(), foraA = saiForaA(), nf = fora.length + foraA.length, v = g.receber;   /* 3.58: com o "Quem vai sair?", a criança desmarcada aparece lá */
   const soEste = A.filter(y => y.x.aberto && ((y.a.q || 1) > 1 || alugNoPrazo(y.a))).map(y => `<button type="button" class="link tap pg-add" data-act="devolver-so" data-id="${y.a.crianca}" data-s="${esc(y.a.s)}">${ic(IC.carrinho, 14)} ${esc(alugNome(y.a))}: ${[(y.a.q || 1) > 1 ? 'voltaram só alguns' : '', alugNoPrazo(y.a) ? 'não usou' : ''].filter(Boolean).join(' ou ')}? <small>· abrir só este</small></button>`).join('');   // a folha dele: quantos voltaram, cancelar no prazo
-  return `${pgSec('Itens selecionados')}
+  return `${quem ? htmlQuemSai() : ''}${pgSec('Itens selecionados')}
     ${pgTabela([['Criança', ''], ['Sapateira', 'sapateira '], ['Entrada', 'entrada ']], L, brl(v), { rot: 'Total a receber', cls: v > 0 ? 'a-receber' : '' })}
-    ${varias ? (!A.length ? `<p class="explica sg-dica">${g.L.length} crianças nesta conta. <b>Tirar</b> deixa a criança fora: ela paga à parte, na saída dela.</p>` : `<p class="explica sg-dica">${textoItensConta(g)} nesta conta, somados. <b>Tirar</b> deixa fora: ${g.L.length ? 'a criança paga na saída dela; o carrinho, na devolução dele' : 'o carrinho é cobrado na devolução dele'}.</p>`) : ''}
+    ${!varias ? '' : quem ? (A.length ? `<p class="explica sg-dica">${textoItensConta(g)} nesta conta, somados. <b>Tirar</b> deixa o carrinho fora: é cobrado na devolução dele.</p>` : '') : (!A.length ? `<p class="explica sg-dica">${g.L.length} crianças nesta conta. <b>Tirar</b> deixa a criança fora: ela paga à parte, na saída dela.</p>` : `<p class="explica sg-dica">${textoItensConta(g)} nesta conta, somados. <b>Tirar</b> deixa fora: ${g.L.length ? 'a criança paga na saída dela; o carrinho, na devolução dele' : 'o carrinho é cobrado na devolução dele'}.</p>`)}
     ${nf ? `<div class="sg-fora" id="sg-fora"><span>Fora desta conta <small>· ${!foraA.length ? (fora.length === 1 ? 'paga à parte, na saída dela' : 'pagam à parte, na saída delas') : !fora.length ? (foraA.length === 1 ? 'cobrado na devolução dele' : 'cobrados na devolução') : 'cobrados à parte, depois'}</small></span>${fora.map(c => `<button type="button" class="chip suave tap" data-act="saida-por" data-id="${c.id}" title="Pôr ${esc(c.nome)} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(c.nome)}</button>`).join('')}${foraA.map(a => `<button type="button" class="chip suave tap" data-act="saida-por" data-a="${esc(String(a.id))}" title="Pôr ${esc(alugNome(a))} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(alugNome(a))}</button>`).join('')}</div>` : ''}
     ${soEste}
     ${g.L.length ? `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${g.L[0].c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>` : ''}
@@ -7149,13 +7160,14 @@ const htmlFamSel = g => { if (g.L.length < 2) return ''; const pode = x => x.k.p
   const chip = x => { const on = pode(x) && famMarcada(x), d = !pode(x);
     return `<button type="button" class="ent-chip tap" data-act="saida-marca" data-id="${x.c.id}" aria-pressed="${on}"${d ? ' disabled' : ''}><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.c.nome)}</b><small>${d ? 'sem horas no pacote' : on ? 'desconta ' + dur(horasProprias(x.k)) : 'paga avulso'}</small></span></button>`; };
   return `<div class="campo ent-sel fam-sel" id="sg-fam"><label>Descontar das horas do responsável <span class="leve">· marque as crianças (sem marcar, paga avulso)</span></label><div class="ent-chips">${L.map(chip).join('')}${falta ? `<button type="button" class="link tap fam-todas" data-act="saida-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; };
-function folhaSaidaGrupo(G, carros = []) {   // 1.25: carros = o que saiu da loja com este responsável (o tocado vem primeiro)
+function folhaSaidaGrupo(G, carros = [], so1 = false) {   // 1.25: carros = o que saiu da loja com este responsável (o tocado vem primeiro). 3.58: so1 = a Saída foi tocada numa criança (só ela vem marcada; sem so1, no Devolveu, as crianças vêm desmarcadas)
   const b0 = G.length ? G[0].id : carros.length ? carros[0].crianca : 0, volta = SAI_VOLTA && SAI_VOLTA.base === b0 ? SAI_VOLTA : null; SAI_VOLTA = null;
-  const fora = volta ? new Set([...volta.fora].filter(i => G.some(c => c.id === i))) : new Set(), foraA = volta && volta.foraA ? new Set([...volta.foraA].filter(i => carros.some(a => String(a.id) === i))) : new Set();
+  const mem = !volta && SAI_MEM && SAI_MEM.base === b0 && SAI_MEM.so1 === so1 && Date.now() - SAI_MEM.em < 15 * 60000 ? SAI_MEM : null;   /* 3.58: reaberta logo depois (o pedido ao gestor), volta com as mesmas marcadas */
+  const fora = volta ? new Set([...volta.fora].filter(i => G.some(c => c.id === i))) : mem ? new Set([...mem.fora].filter(i => !(so1 && i === b0) && G.some(c => c.id === i))) : new Set(G.filter(c => !(so1 && c.id === b0)).map(c => c.id)), foraA = volta && volta.foraA ? new Set([...volta.foraA].filter(i => carros.some(a => String(a.id) === i))) : new Set();
   if (volta && volta.alug) for (const a of carros) if (!volta.alug.includes(String(a.id))) foraA.add(String(a.id));   // o carrinho que saiu em "Adicionar serviços" (o cliente leva) fica fora da conta: não é devolvido agora
   const vav = AV_VOLTA && AV_VOLTA.base === b0 ? AV_VOLTA : null, av = !!(vav && vav.ids.size); AV_VOLTA = null;
-  SAI = { ids: G.map(c => c.id), fora, av, alug: carros.map(a => String(a.id)), foraA, base: b0 }; AV = vav && vav.fam ? new Set(vav.ids) : av ? new Set(SAI.ids) : new Set(); FAMSIM = vav && vav.fam ? new Set(vav.fam) : horasCpf() ? new Set(AV) : new Set(); FAMJA = 'g'; if (!vav) for (const k of G) if (ehPcd(k)) famMarcar(k.id, false);   /* 2.93: a PCD abre em "Avulso" */   /* 2.13: a escolha de cada criança volta igual */ descNovo('saida', b0); altSaidaNovo([b0, ...SAI.ids.filter(i => i !== b0)], true); altpSaida(b0); const g = contaGrupo();   // av (1.11): a conta inteira paga avulso
-  abrirFolha(tituloConta(G.length, carros.length), `
+  SAI = { ids: G.map(c => c.id), fora, av, alug: carros.map(a => String(a.id)), foraA, base: b0, so1 }; memSai(); AV = vav && vav.fam ? new Set(vav.ids) : av ? new Set(SAI.ids) : new Set(); FAMSIM = vav && vav.fam ? new Set(vav.fam) : horasCpf() ? new Set(AV) : new Set(); FAMJA = 'g'; if (!vav) for (const k of G) if (ehPcd(k)) famMarcar(k.id, false);   /* 2.93: a PCD abre em "Avulso" */   /* 2.13: a escolha de cada criança volta igual */ descNovo('saida', b0); altSaidaNovo([b0, ...SAI.ids.filter(i => i !== b0)], true); altpSaida(b0); const g = contaGrupo();   // av (1.11): a conta inteira paga avulso
+  abrirFolha(tituloConta(G.filter(c => !fora.has(c.id)).length, carros.length), `
 <div class="sai-grade"><div class="sai-esq">
     ${pgDetalhes(G[0] || crianca(b0), false)}${avisoParou(G)}
     <div id="sg-conta" data-k="${esc(chaveGrupo(g))}">${htmlContaGrupo(g)}</div>
@@ -7165,7 +7177,7 @@ function folhaSaidaGrupo(G, carros = []) {   // 1.25: carros = o que saiu da loj
     <div id="sa-box" data-k="${esc(altSaidaSig())}">${htmlAltSaida()}</div>
     ${altpCaixa()}</div>
     <div class="pe-f"><button class="bt forte largo tap" id="sg-ok" data-act="saida-grupo-ok"></button></div></div>`);
-  FAMJA = null; PAG = { onde: 'saida', id: b0, total: g.receber, formas: [], v: {} }; desenharPag(); botaoGrupo(); rotPagPacote(g.receber, SAI.ids);   /* 1.66 */
+  FAMJA = null; PAG = { onde: 'saida', id: b0, total: g.receber, formas: [], v: {} }; desenharPag(); botaoGrupo(); rotPagPacote(g.receber, saiDentro().map(c => c.id));   /* 1.66 */
   if (window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => { const b = $('#sg-ok'); if (b) b.focus(); }, 380);   // no computador, Enter confirma
 }
 // o botão diz quem sai: "Usar 2h das horas · dar saída de SOFIA e HELENA", ou "Recebi R$ 80 no Pix · dar saída de SOFIA e HELENA".
@@ -7186,9 +7198,9 @@ function rotPagPacote(v, ids) { const cx = $('#s-pag'); if (!cx) return; const l
       : '<b>As horas saem do pacote</b>: a forma de pagamento delas é o pacote. Pix, crédito ou débito só para o resto (carrinho, produto ou horas além do pacote).'; } else if (n) n.remove(); }
 function botaoGrupo(g) { const bt = $('#sg-ok'); if (!bt || !SAI) return; g = g || contaGrupo(); if (g.L.length || g.A.length) bt.innerHTML = rotuloGrupo(g); travarBotao(bt, travaAut('saida', SAI.base)); }   /* 1.54 */
 function atualizarGrupo() { // refaz a conta em conjunto que está aberta (tirou ou pôs um item, o tempo passou, usou o voucher, mexeu no desconto)
-  const a = $('#sg-conta'), bt = $('#sg-ok'); if (!a || !bt || !SAI) return; const g = contaGrupo(); if (!g.L.length && !g.A.length) { fecharFolha(); return; }
+  const a = $('#sg-conta'), bt = $('#sg-ok'); if (!a || !bt || !SAI) return; memSai(); const g = contaGrupo(); if (!g.L.length && !g.A.length) { fecharFolha(); return; }
   a.innerHTML = htmlContaGrupo(g); a.dataset.k = chaveGrupo(g);
-  const cx = $('#s-pag'), dx = $('#s-desc'); if (cx) cx.hidden = !(g.receber > 0); if (dx) dx.hidden = !(g.bruto > 0); rotPagPacote(g.receber, SAI.ids);
+  const cx = $('#s-pag'), dx = $('#s-desc'); if (cx) cx.hidden = !(g.receber > 0); if (dx) dx.hidden = !(g.bruto > 0); rotPagPacote(g.receber, saiDentro().map(c => c.id));
   if (PAG && PAG.onde === 'saida' && PAG.total !== g.receber) { PAG.total = g.receber; desenharPag(false); } else botaoGrupo(g);
 }
 function saiTirar(id) { if (!SAI || !$('#sg-ok') || saiItens() <= 1) return; SAI.fora.add(+id); atualizarGrupo(); }   // (fica pelo menos um item na conta)
@@ -12849,6 +12861,7 @@ const ACOES = {
   'saida-sem-horas': el => { SEMH = +el.dataset.id || 0; ACOES['saida-pacote'](el); },   /* 2.17: sem horas no pacote: a venda do pacote abre aqui mesmo */
   'saida-modo': el => { if (!SAI || !$('#sg-ok')) return; famMarcar(+el.dataset.id, el.dataset.v === 'p'); SAI.av = false; atualizarGrupo(); },   /* 2.14: Pacote | Avulso ao lado do nome */
   'saida-marca': el => { if (!SAI || !$('#sg-ok')) return; const id = +el.dataset.id, x = contaGrupo().L.find(y => y.c.id === id); if (!x) return; famMarcar(id, !famMarcada(x)); SAI.av = false; atualizarGrupo(); },   /* 2.13: o check de cada criança */
+  'saida-quem': el => saiQuem(+el.dataset.id), 'saida-quem-todas': () => saiQuemTodas(),   /* 3.58 */
   'saida-todas': () => { if (!SAI || !$('#sg-ok')) return; for (const id of SAI.ids) famMarcar(id, true); SAI.av = false; atualizarGrupo(); },
   'saida-fam': el => { const id = +el.dataset.id; if (FAMSIM.has(id)) FAMSIM.delete(id); else FAMSIM.add(id); if (SAI && $('#sg-ok')) atualizarGrupo(); else atualizarSaida(); },   /* 2.10: quem já usa as horas dele também usa as da família */   /* 1.00: o cliente leva um pacote na saída: o atendimento abre com a lista de pacotes e, depois do pagamento, a saída abre de novo */
   'ct-mais': el => { const p = produto(el.dataset.p); if (!p) return; CT.pr[p.id] = (CT.pr[p.id] || 0) + 1; ctVendaRedesenha(); },   /* 2.00: a Casa Tom */
