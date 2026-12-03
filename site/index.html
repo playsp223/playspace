@@ -1963,17 +1963,18 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   /* espaço da cortina: x de -A a A (A = largura / altura), y de -1 (chão) a 1 (teto), z para a frente (pregas) */
   const FOLGA = 1.55;              // quanto pano há a mais do que a largura que ele cobre: é o que faz as pregas
   const NY = 40;                   // linhas de pontos, de cima para baixo
-  const TOPO = 1.06, BARRA = -0.965, ALTURA = TOPO - BARRA, TEX_PROP = 0.72;
+  const TOPO = 1.06, BARRA = -1.045, ALTURA = TOPO - BARRA, TEX_PROP = 0.72;
   let A = 1, paineis = [], tempo = 0, abre = 0, sai = 0, vivo = true;
   const prega = (i) => { const m = i % 8; return (m < 4 ? m : 8 - m) - 2; };      // onda triangular: -2 a 2
   /* onde cada ponto da linha de cima fica preso no varão: ao abrir, os pontos se juntam do lado de fora e as pregas afundam */
+  const SOBRA = 0.34;               // o pano passa da borda da tela: puxado para o meio, a borda de fora não aparece
   function trilho(p, i) {
-    const passo = p.vao * (1 - 0.8 * abre) / (p.NX - 1), fora = p.lado * (A + 0.06 + sai * (p.vao * 0.2 + 0.5));
+    const ab = Math.max(abre, p.puxa), passo = p.vao * (1 - 0.8 * ab) / (p.NX - 1), fora = p.lado * (A + SOBRA + sai * (p.vao * 0.2 + 0.5));
     return [fora - p.lado * i * passo, prega(i) * Math.sqrt(Math.max(0, p.dx * p.dx - passo * passo)) * 0.92];
   }
   function criarPainel(lado) {     // lado: -1 = metade esquerda, +1 = metade direita
-    const vao = A + 0.09, larg = vao * FOLGA, NX = Math.max(22, Math.min(58, Math.round(larg / 0.046))), n = NX * NY;
-    const p = { lado, vao, NX, n, dx: larg / (NX - 1), dy: ALTURA / (NY - 1) / 1.0375 };   // o pano cede uns 4% com o próprio peso: os fios já saem mais curtos
+    const vao = A + SOBRA + 0.03, larg = vao * FOLGA, NX = Math.max(22, Math.min(58, Math.round(larg / 0.046))), n = NX * NY;
+    const p = { lado, vao, NX, n, puxa: 0, alvo: 0, dx: larg / (NX - 1), dy: ALTURA / (NY - 1) / 1.0375 };   // o pano cede uns 4% com o próprio peso: os fios já saem mais curtos
     p.pos = new Float32Array(n * 3); p.ant = new Float32Array(n * 3); p.dados = new Float32Array(n * 8);
     const ind = [];
     for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; ind.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
@@ -2000,22 +2001,33 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   }
   function passo(p, dt) {
     const { pos, ant, NX, n } = p, grav = -5.2 * dt * dt;
+    p.puxa += (p.alvo - p.puxa) * 0.16;                       // o varão segue o dedo sem tranco
+    const sopro = 0.75 + 0.25 * Math.sin(tempo * 0.37) * Math.sin(tempo * 0.23 + 1.3);   // o ar vem em rajadas mansas
     for (let k = NX * 3; k < n * 3; k += 3) {
-      const x = pos[k], y = pos[k + 1], z = pos[k + 2];
-      /* um ar leve passando: o pano nunca fica totalmente parado */
-      const ar = 0.000028 * Math.sin(tempo * 0.9 + x * 2.3 + y * 1.7) + 0.000016 * Math.sin(tempo * 1.7 - x * 4.1);
-      pos[k] = x + (x - ant[k]) * 0.986; pos[k + 1] = y + (y - ant[k + 1]) * 0.986 + grav; pos[k + 2] = z + (z - ant[k + 2]) * 0.975 + ar;
+      const x = pos[k], y = pos[k + 1], z = pos[k + 2], baixo = Math.min(1, (TOPO - y) / ALTURA);
+      /* um ar passando pelo pano inteiro: a onda corre de um lado para o outro e a barra balança mais que o alto */
+      const ar = sopro * (0.00007 * Math.sin(tempo * 1.05 - x * 1.9 + y * 0.9) + 0.00004 * Math.sin(tempo * 1.9 + x * 3.7 - y * 1.3)) * (0.35 + 0.65 * baixo);
+      const balanco = sopro * 0.000022 * Math.sin(tempo * 0.8 - x * 1.2 + y * 0.6) * baixo * baixo;
+      pos[k] = x + (x - ant[k]) * 0.986 + balanco; pos[k + 1] = y + (y - ant[k + 1]) * 0.986 + grav; pos[k + 2] = z + (z - ant[k + 2]) * 0.975 + ar;
       ant[k] = x; ant[k + 1] = y; ant[k + 2] = z;
     }
     for (let i = 0; i < NX; i++) { const [x, z] = trilho(p, i), k = i * 3; pos[k] = x; pos[k + 1] = TOPO; pos[k + 2] = z; }
     for (let volta = 0; volta < 7; volta++) {
       if (pega && pega.p === p) for (const [k, w, ox, oy] of pega.pontos) {   // o dedo leva o pano junto, com mais força no meio da pegada do que na borda
-        pos[k] += (pega.x + ox - pos[k]) * w * 0.55; pos[k + 1] += (pega.y + oy - pos[k + 1]) * w * 0.55; pos[k + 2] += (0.06 - pos[k + 2]) * w * 0.2;
+        pos[k] += (pega.x + ox - pos[k]) * w * 0.4; pos[k + 1] += (pega.y0 + (pega.y - pega.y0) * 0.3 + oy - pos[k + 1]) * w * 0.4; pos[k + 2] += (0.07 - pos[k + 2]) * w * 0.18;
       }
       for (let vez = 0; vez < 2; vez++)                                                                                 // fios de cima para baixo (os que seguram o peso): duas passadas
         for (let j = 1; j < NY; j++) for (let i = 0; i < NX; i++) fio(pos, ((j - 1) * NX + i) * 3, (j * NX + i) * 3, p.dy, j === 1 ? 0 : 0.5);
       for (let j = 1; j < NY; j++) for (let i = 1; i < NX; i++) limite(pos, (j * NX + i - 1) * 3, (j * NX + i) * 3, p.dx);     // de lado o pano não estica, mas dobra à vontade
       for (let j = 1; j < NY; j++) for (let i = 2; i < NX; i++) limite(pos, (j * NX + i - 2) * 3, (j * NX + i) * 3, p.dx * 2);
+    }
+  }
+  function arrastar(x, y, vx, vy, raio) {         // o dedo passando arrasta o ar e o pano em volta: a onda corre pelo pano todo
+    const v = Math.min(0.06, Math.hypot(vx, vy));
+    for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) {
+      const d = Math.hypot(p.pos[k] - x, p.pos[k + 1] - y); if (d > raio) continue;
+      const w = (1 - d / raio) * (1 - d / raio);
+      p.ant[k] -= vx * w * 0.12; p.ant[k + 1] -= vy * w * 0.05; p.ant[k + 2] -= v * w * 0.35 * Math.sign(Math.sin(k * 0.37) + 0.2);
     }
   }
   function empurrar(x, y, raio, forca) {           // um empurrão: o ponto tocado afunda e a onda se espalha pelos fios
@@ -2098,32 +2110,40 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   }
   /* o toque */
   const daTela = (e) => { const r = pano.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * 2 - 1) * A, 1 - (e.clientY - r.top) / r.height * 2]; };
-  let apoio = null, ultimoToque = performance.now();
+  let apoio = null, fora = null, ultimoToque = performance.now();
+  pano.addEventListener("pointerleave", () => { fora = null; });
   pano.addEventListener("pointerdown", (e) => {
     if (abrindo) return; ultimoToque = performance.now(); aoPegar && aoPegar();
     const [x, y] = daTela(e); let melhor = null, menor = 0.3;
     for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) { const d = Math.hypot(p.pos[k] - x, p.pos[k + 1] - y); if (d < menor) { menor = d; melhor = { p, k }; } }
-    apoio = { x, y, andou: 0, lado: 0 };
+    apoio = { x, y, andou: 0, lado: 0, px: x, py: y, painel: x < 0 ? paineis[0] : paineis[1] };
     if (!melhor) return;
-    const { p, k } = melhor, i0 = (k / 3) % p.NX, j0 = Math.floor(k / 3 / p.NX), raio = 0.30, pontos = [];
+    const { p, k } = melhor, i0 = (k / 3) % p.NX, j0 = Math.floor(k / 3 / p.NX), raio = 0.42, pontos = [];
     for (let j = 1; j < NY; j++) for (let i = 0; i < p.NX; i++) {
       const d = Math.hypot((i - i0) * p.dx / FOLGA, (j - j0) * p.dy); if (d > raio) continue;
       const q = (j * p.NX + i) * 3; pontos.push([q, Math.pow(1 - d / raio, 2), p.pos[q] - x, p.pos[q + 1] - y]);
     }
-    pega = { p, pontos, x, y }; try { pano.setPointerCapture(e.pointerId); } catch (err) {} pano.classList.add("pegando");
+    pega = { p, pontos, x, y, y0: y }; try { pano.setPointerCapture(e.pointerId); } catch (err) {} pano.classList.add("pegando");
   });
   pano.addEventListener("pointermove", (e) => {
     const [x, y] = daTela(e);
-    if (!apoio) { if (e.pointerType === "mouse" && !abrindo) empurrar(x, y, 0.16, -0.0035); return; }       // o mouse passando já mexe o pano
+    if (abrindo) return;
+    if (!apoio) {                                                                                             // o mouse passando já mexe o pano
+      if (e.pointerType === "mouse") { const [ax, ay] = fora || [x, y]; arrastar(x, y, (x - ax) * 0.5, (y - ay) * 0.5, 0.3); fora = [x, y]; }
+      return;
+    }
+    arrastar(x, y, x - apoio.px, y - apoio.py, 0.45); apoio.px = x; apoio.py = y;
     apoio.andou = Math.max(apoio.andou, Math.hypot(x - apoio.x, y - apoio.y)); apoio.lado = Math.abs(x - apoio.x);
+    const pa = apoio.painel; pa.alvo = Math.max(0, Math.min(0.62, pa.lado * (x - apoio.x) / (A * 0.95)));   // puxando para fora, a metade inteira corre no varão atrás do dedo
     if (pega) { pega.x = x; pega.y = y; }
     if (apoio.andou > 0.06) $("puxe").classList.add("some");
-    if (apoio.lado > Math.max(0.34, A * 0.55)) abrir();                                                      // puxou bastante para o lado: abre na hora
+    if (apoio.lado > Math.max(0.42, A * 0.6)) abrir();                                                       // puxou bastante para o lado: abre na hora
   });
   const soltar = () => {
     if (!apoio) return;
-    if (apoio.andou < 0.04) empurrar(apoio.x, apoio.y, 0.34, 0.03);                                          // toque parado: o pano afunda e ondula
+    if (apoio.andou < 0.04) empurrar(apoio.x, apoio.y, 0.4, 0.035);                                          // toque parado: o pano afunda e ondula
     else if (apoio.lado > Math.max(0.12, A * 0.2)) abrir();                                                  // puxou para o lado e soltou: a cortina corre
+    if (!abrindo) for (const p of paineis) p.alvo = 0;                                                       // não abriu: a metade volta para o lugar
     apoio = null; pega = null; pano.classList.remove("pegando"); ultimoToque = performance.now();
   };
   pano.addEventListener("pointerup", soltar); pano.addEventListener("pointercancel", soltar);
