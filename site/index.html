@@ -855,6 +855,10 @@ const LUZES = { u0: 3660 / 6336, v0: (975 + 1824) / 6336, lu: 730 / 6336, lv: 62
 /* a estrela que brilha no teto: centro e raio em pontos da panorâmica (6336 x 6336) */
 const ESTRELA = { x: 3990, y: 2100, r: 66 };
 const YAW_ESTRELA = (ESTRELA.x / 6336 - 0.5) * Math.PI;
+/* os varais sobre a cozinha: começam em x0, um vão a cada "vao" pontos até o fim da foto; o topo da lona desce
+   "queda" por ponto da direita para a esquerda; "acima" = distância do topo da lona ao fio de cima */
+const VARAL = { x0: 4960, vao: 430, y0: 1898, queda: 0.168, acima: 46, filas: [[0, 150], [255, 130], [480, 105]], lampadas: 8, bandeiras: 6, yMin: 1600, yMax: 2560 };
+const YAW_VARAL = [(VARAL.x0 / 6336 - 0.5) * Math.PI, Math.PI / 2];
 /* ---------- o trenzinho do teto ----------
    O trem da foto foi recortado em quatro peças (img/trem.webp, com o teto limpo por baixo, a fumaça e um floco de
    fumaça). No salão ele dá a volta inteira no trilho, que na foto é uma elipse: cada peça vai de um ponto da elipse a
@@ -985,6 +989,57 @@ if (gl) {
             }
           }`).join("\n          ")}
           c = mix(c, m, tremW);
+        }
+      }
+      /* a lona listrada sobre a cozinha: dois varais de festa, um de lampadinhas (piscam e uma onda de luz corre por
+         elas) e um de bandeirinhas que balançam; os fios oscilam de leve. Tudo desenhado aqui, por cima da foto */
+      {
+        vec2 px = uv * 6336.0;
+        if (penumbra > 0.003 && px.x > ${VARAL.x0 - 10}.0 && px.y > ${VARAL.yMin}.0 && px.y < ${VARAL.yMax}.0) {
+          vec3 m = c;
+          float vao = ${VARAL.vao.toFixed(1)};
+          float iv = floor((px.x - ${VARAL.x0}.0) / vao), tv = (px.x - ${VARAL.x0}.0) / vao - iv;
+          float borda = ${VARAL.y0.toFixed(1)} - ${VARAL.queda.toFixed(4)} * (${VARAL.x0}.0 + iv * vao - ${VARAL.x0}.0);   /* topo da lona onde o vão começa */
+          float inclina = -${VARAL.queda.toFixed(4)} * vao;
+          for (int fila = 0; fila < 3; fila++) {
+            float f = float(fila);
+            float desce = fila == 0 ? ${VARAL.filas[0][0].toFixed(1)} : fila == 1 ? ${VARAL.filas[1][0].toFixed(1)} : ${VARAL.filas[2][0].toFixed(1)};
+            float sag0 = fila == 0 ? ${VARAL.filas[0][1].toFixed(1)} : fila == 1 ? ${VARAL.filas[1][1].toFixed(1)} : ${VARAL.filas[2][1].toFixed(1)};
+            float sag = sag0 * (1.0 + 0.06 * sin(t * 0.9 + iv * 1.7 + f * 2.0));
+            float yw = borda + ${VARAL.acima.toFixed(1)} + desce + inclina * tv + sag * 4.0 * tv * (1.0 - tv);
+            float dydx = (inclina + sag * 4.0 * (1.0 - 2.0 * tv)) / vao;
+            float dfio = abs(px.y - yw) / sqrt(1.0 + dydx * dydx);
+            m = mix(m, vec3(0.06, 0.04, 0.035), smoothstep(2.6, 1.0, dfio) * 0.85);
+            if (fila != 1) {   /* lampadinhas */
+              float n = ${VARAL.lampadas}.0, g0 = iv * n + floor(tv * n);
+              for (int k = -1; k <= 1; k++) {
+                float id = g0 + float(k), ivg = floor(id / n), tj = (id - ivg * n + 0.5) / n;   /* a lampadinha vizinha pode estar no vão do lado */
+                float sg = sag0 * (1.0 + 0.06 * sin(t * 0.9 + ivg * 1.7 + f * 2.0));
+                float yj = ${VARAL.y0.toFixed(1)} - ${VARAL.queda.toFixed(4)} * ivg * vao + ${VARAL.acima.toFixed(1)} + desce + inclina * tj + sg * 4.0 * tj * (1.0 - tj) + 12.0;
+                vec2 bj = vec2(${VARAL.x0}.0 + (ivg + tj) * vao, yj);
+                float d = length(px - bj); id += f * 37.0;
+                float pisca = 0.62 + 0.38 * sin(t * (1.3 + mod(id, 3.0) * 0.55) + id * 2.1);
+                float onda = pow(0.5 + 0.5 * sin(id * 0.45 - t * 2.4), 10.0);
+                vec3 cor = mod(id, 4.0) < 1.0 ? vec3(1.0, 0.82, 0.5) : mod(id, 4.0) < 2.0 ? vec3(1.0, 0.55, 0.62) : mod(id, 4.0) < 3.0 ? vec3(1.0, 0.9, 0.62) : vec3(0.62, 0.9, 1.0);
+                float brilho = (0.55 + 0.45 * pisca) * (1.0 + 1.3 * onda);
+                m = mix(m, vec3(0.08, 0.06, 0.05), smoothstep(6.0, 4.0, length(px - bj + vec2(0.0, 12.0))) * smoothstep(-12.0, -6.0, px.y - bj.y));   /* soquete */
+                m += cor * (smoothstep(11.0, 7.0, d) * 1.1 + exp(-d / 20.0) * 0.36 + exp(-d / 38.0) * 0.08) * brilho;
+              }
+            } else {           /* bandeirinhas */
+              float n = ${VARAL.bandeiras}.0, jb = floor(tv * n), tj = (jb + 0.5) / n;
+              float yj = borda + ${VARAL.acima.toFixed(1)} + desce + inclina * tj + sag * 4.0 * tj * (1.0 - tj);
+              float dj = (inclina + sag * 4.0 * (1.0 - 2.0 * tj)) / vao;
+              float id = iv * n + jb, gira = 0.11 * sin(t * 2.1 + id * 1.31) + 0.05 * sin(t * 3.7 + id * 0.7) + atan(dj);
+              vec2 l = px - vec2(${VARAL.x0}.0 + (iv + tj) * vao, yj);
+              l = vec2(cos(gira) * l.x + sin(gira) * l.y, -sin(gira) * l.x + cos(gira) * l.y);
+              float h = 82.0, w = 31.0, dentro = (w * (1.0 - l.y / h) - abs(l.x)) / 1.2;
+              float a = clamp(dentro, 0.0, 1.0) * step(0.0, l.y) * step(l.y, h);
+              vec3 cor = mod(id, 5.0) < 1.0 ? vec3(0.85, 0.16, 0.2) : mod(id, 5.0) < 2.0 ? vec3(0.98, 0.78, 0.2) : mod(id, 5.0) < 3.0 ? vec3(0.16, 0.66, 0.66) : mod(id, 5.0) < 4.0 ? vec3(0.95, 0.5, 0.68) : vec3(0.95, 0.93, 0.86);
+              float luz = 0.64 + 0.18 * sin(t * 2.1 + id * 1.31 + 1.2) - l.y / h * 0.12;    /* o pano vira e pega mais ou menos luz */
+              m = mix(m, cor * luz, a);
+            }
+          }
+          c = mix(c, m, penumbra);
         }
       }
       /* luz: o salão fica um pouco na penumbra e cada canto clicável ganha um foco quente */
@@ -1186,7 +1241,7 @@ function carregarTrem() {
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     TREM.ok = true; sujo = true;
-  } catch (e) {} }; img.src = "img/trem.webp?v=77";
+  } catch (e) {} }; img.src = "img/trem.webp?v=78";
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (gl) {
@@ -1378,6 +1433,7 @@ function desenhar(t) {
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (penumbra <= 0.01) tremT0 = null; else if (tremT0 === null && TREM.ok) tremT0 = t;
   if (TREM.ok && penumbra > 0.01 && Math.abs(cam.yaw - Math.max(TREM.yaw0, Math.min(TREM.yaw1, cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* o trem só pede quadros novos quando está à vista */
+  if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_VARAL[0], Math.min(YAW_VARAL[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* os varais da cozinha balançam: quadros novos só com eles à vista */
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
   gl.uniform1f(uni.yaw, visto);
