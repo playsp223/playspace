@@ -1406,7 +1406,7 @@ CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4`;
+    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=75`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
 });
 ZONAS.forEach((z) => {
