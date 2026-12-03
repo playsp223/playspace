@@ -748,14 +748,11 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
   <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
 </svg>`);
 const CANTOS = [
-  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2, v: 0.47, ru: 0.13, rv: 0.3, video: true,
-    /* o brinquedão inteiro responde ao toque: o segundo, mais ao fundo (com ponto de luz próprio: marca), as redes da ponta
-       esquerda e a piscina de bolinhas */
-    mais: [{ u: 0.372, v: 0.47, ru: 0.05, rv: 0.16, marca: true }, { u: 0.075, v: 0.36, ru: 0.07, rv: 0.25 }, { u: 0.12, v: 0.74, ru: 0.115, rv: 0.13 }],
-    resumo: "Caiu na piscina de bolinhas? Agora escolha quantas horas de brincadeira levar.",
+  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: false,
+    resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
-  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.4505, v: 0.52, ru: 0.022, rv: 0.085, video: true,
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: false,
     titulo: "O que tem na casa",
     resumo: "Além do teatrinho, que hoje apresenta o Lobo Mau e os Três Porquinhos, a casa tem tudo isto:",
     /* LISTA DE EXEMPLO, para trocar. Uma linha só com o nome ["Gincanas"] vira título de grupo. */
@@ -779,7 +776,7 @@ const CANTOS = [
       ["Baile das princesas", "desfile de fantasia com música."],
       ["Karaokê", "microfone, palco e plateia."],
     ] },
-  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", chamada: true, sobe: 0.035, u: 0.5035, v: 0.5, ru: 0.027, rv: 0.105, video: true,
+  { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", chamada: true, sobe: 0.07, u: 0.4776, v: 0.4476, ru: 0.0701, rv: 0.2102, video: false,
     resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
     cabideiro: [
       { nome: "Rosa encantado", texto: "Tule rosa, manga bufante e laço na cintura.", preco: 149.90, img: "img/vestidos/rosa.webp", giro: "img/giro/rosa.webp" },
@@ -790,7 +787,7 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", u: 0.625, v: 0.535, ru: 0.062, rv: 0.085, video: true,
+  { id: "pelucias", nome: "Pelúcias", u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: false,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
@@ -801,19 +798,7 @@ const CANTOS = [
       { nome: "Raposa", texto: "Laranja, com a ponta do rabo branca.", preco: 89.90, img: "img/pelucias/raposa.webp" },
     ],
     brincadeiras: [] },
-  /* TEXTO DE EXEMPLO sobre o urucum, para revisar antes de publicar de verdade. */
-  { id: "pipoca", nome: "Pipoca com urucum", curto: "Pipoca", sobe: -0.03, u: 0.701, v: 0.585, ru: 0.043, rv: 0.17, video: false,
-    resumo: "Amarelinha por natureza: o tempero é o urucum, a semente que dá a cor e aquele cheiro de pipoca de cinema. Arraste a pipoca para girar.",
-    heroi: { giro: "img/giro/pipoca.webp", nome: "Pipoca com urucum" },
-    brincadeiras: [
-      ["Cor que vem da semente", "o amarelo é do urucum, um corante natural. Nada de corante artificial."],
-      ["Rica em carotenoides", "a bixina e a norbixina, pigmentos do urucum, são antioxidantes da família do betacaroteno."],
-      ["Cheiro e gosto de cinema", "o urucum realça o sabor da pipoca sem pesar."],
-      ["Grão integral", "pipoca é o milho inteiro estourado: tem fibras e dá saciedade."],
-      ["Sem glúten nos ingredientes", "milho e urucum não levam glúten."],
-      ["Feita na hora", "estourada na pipoqueira do salão e servida quentinha."],
-    ] },
-  { id: "cozinha", nome: "Cozinha", u: 0.83, v: 0.62, ru: 0.11, rv: 0.27, video: false,
+  { id: "cozinha", nome: "Cozinha", u: 0.8275, v: 0.6138, ru: 0.164, rv: 0.2664, video: false,
     resumo: "Tudo para a cozinha de brinquedo. Passe o dedo e escolha.",
     prateleira: [
       { nome: "Fogãozinho de madeira", texto: "Quatro bocas, botões que giram e forno com porta.", preco: 289.90, img: "img/cozinha/fogao.webp" },
@@ -848,15 +833,18 @@ if (CAPTURA) app.classList.add("captura");
 const ARCO = Math.PI, ALT = ARCO / (6336 / 2688) / 2, TANV = 0.66;
 /* trechos do salão que têm vídeo em laço: para onde olham, formato do vídeo e arquivo */
 const JANELAS = [
-  { nome: "vivo",  yaw: 0,     prop: 16 / 9, arquivo: "salao-vivo" },
+  /* salão novo (dez/2026): o vídeo do meio era do salão antigo; fica só a foto até gerar o vídeo do salão novo */
+  { nome: "vivo",  yaw: 0,     prop: 16 / 9, arquivo: "salao-vivo", parado: true },
   /* Os dois lados ficam só com a foto (parado: true). Os vídeos de IA desses lados tremiam e quase nada neles se movia de
      verdade; para voltar a ter vídeo ali, basta pôr o arquivo em video/ e tirar o "parado". */
   { nome: "vivoE", yaw: -1.19, prop: 9 / 16, arquivo: "salao-vivo-esq", parado: true },
   { nome: "vivoD", yaw: 1.19,  prop: 9 / 16, arquivo: "salao-vivo-dir", parado: true },
 ];
 let PROP = 9 / 16; // largura ÷ altura do palco; muda com o formato
-const JANELA = 0.1; // para onde a câmera olha ao chegar
+const JANELA = -0.06; // para onde a câmera olha ao chegar (o castelo do camarim no meio)
 /* onde fica, na panorâmica, o trecho coberto pelo mapa de lampadinhas (img/luzes.png) */
+/* o castelo do salão novo já tem o LED desenhado na própria foto: o mapa de lampadinhas fica desligado */
+const USA_LUZES = false;
 const LUZES = { u0: 3030 / 6336, v0: 1225 / 2688, lu: 320 / 6336, lv: 385 / 2688 };
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
@@ -910,7 +898,7 @@ if (gl) {
       }
       float respira = 0.5 + 0.5 * sin(t * 1.8 + ang * 4.0);
       float cinza = dot(c, vec3(0.299, 0.587, 0.114));
-      vec3 apagado = mix(vec3(cinza), c, 0.92) * 0.86;                                   /* o que não é clicável: mais cinza e mais escuro */
+      vec3 apagado = mix(vec3(cinza), c, 0.9) * 0.74;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = c;                                                                    /* o que é clicável: como é, sem estourar a luz */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
       /* uma linha fina de ouro no contorno de cada objeto clicável, com um brilho que corre por ela; e, de tempos em
@@ -1080,7 +1068,7 @@ if (gl) {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.luzes, 6); gl.uniform1f(uni.temLuzes, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temLuzes, 1); sujo = true; } catch (e) {} }; img.src = "img/luzes.png"; }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.uniform1f(uni.temLuzes, 1); sujo = true; } catch (e) {} }; if (USA_LUZES) img.src = "img/luzes.png"; }
   [["img/pano-e.jpg", 0, "e"], ["img/pano-d.jpg", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => {
