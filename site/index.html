@@ -536,7 +536,7 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 620px) { .so-largo { display: none; } }
 .cobrindo .sacola-botao { display: none; }
-.captura .abertura, .captura .zap-flut, .captura .sacola-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
+.captura .abertura, .captura .zap-flut, .captura .sacola-botao, .captura .pacote-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
 }
@@ -660,6 +660,35 @@ button { font: inherit; color: inherit; }
 .pronto .selo::after { border-color: #fff; }
 .pronto canvas { background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
 .folha :focus-visible, .loja :focus-visible, .giro :focus-visible { outline-color: var(--tinta); }
+/* ---------- no salão: comprar pacote de horas, à direita, na mesma pílula de vidro branco do painel ---------- */
+.pacote-botao, .sacola-botao {
+  border: 1px solid rgb(255 255 255 / .9);
+  background: linear-gradient(160deg, rgb(255 255 255 / .92), rgb(255 255 255 / .72));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 28px rgb(0 0 0 / .35), 0 1px 3px rgb(0 0 0 / .2);
+  color: #1d1d1f; font: 600 15px/1 var(--redonda); letter-spacing: .01em; text-transform: none;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease, opacity .3s ease, top .3s ease;
+}
+.pacote-botao:hover, .sacola-botao:hover { background: #fff; transform: translateY(-1px); }
+.pacote-botao:active, .sacola-botao:active { transform: scale(.97); }
+.pacote-botao {
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(14px + env(safe-area-inset-top, 0px));
+  display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px 0 15px; border-radius: 999px; cursor: pointer;
+  opacity: 0; pointer-events: none;
+}
+.pacote-botao svg { width: 22px; height: 22px; flex: none; color: #b7791f; }
+.pacote-botao b { font-weight: 600; }
+.no-salao .pacote-botao { opacity: 1; pointer-events: auto; }
+.cobrindo .pacote-botao { opacity: 0; pointer-events: none; }
+.sacola-botao b { min-width: 22px; height: 22px; padding: 2px 6px 0; box-sizing: border-box; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.sacola-botao svg { margin-top: -2px; }
+.no-salao.tem-sacola .pacote-botao { top: calc(70px + env(safe-area-inset-top, 0px)); }
+@media (min-width: 621px) { .pacote-botao { min-height: 54px; top: calc(18px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 17px; font-size: 17px; } .no-salao.tem-sacola .pacote-botao { top: calc(80px + env(safe-area-inset-top, 0px)); } }
+/* celular em pé: a logo fica no meio do alto, então o botão desce para logo abaixo dela, ainda à direita */
+@media (max-width: 620px) {
+  .pacote-botao { top: calc(78px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px 0 13px; font-size: 14px; }
+  .no-salao.tem-sacola .pacote-botao { top: calc(78px + env(safe-area-inset-top, 0px)); }
+}
 </style>
 </head>
 <body>
@@ -748,6 +777,8 @@ button { font: inherit; color: inherit; }
   <a class="zap-flut" id="zap-flut" href="#" target="_blank" rel="noopener" aria-label="Falar com a Play Space no WhatsApp">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.030-.967-.273-.099-.471-.148-.670.150-.197.297-.767.966-.940 1.164-.173.199-.347.223-.644.075-.297-.150-1.255-.463-2.390-1.475-.883-.788-1.480-1.761-1.653-2.059-.173-.297-.018-.458.130-.606.134-.133.298-.347.446-.520.149-.174.198-.298.298-.497.099-.198.050-.371-.025-.520-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.500-.669-.510-.173-.008-.371-.010-.570-.010-.198 0-.520.074-.792.372-.272.297-1.040 1.016-1.040 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.200 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.360.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.570-.347m-5.421 7.403h-.004a9.870 9.870 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.860 9.860 0 01-1.510-5.260c.001-5.450 4.436-9.884 9.888-9.884 2.640 0 5.122 1.030 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.450-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.050 0C5.495 0 .160 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.480-8.413z"/></svg>
   </a>
+
+  <button class="pacote-botao" id="pacote-botao" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14.5 6.5v11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.6 2.2" stroke-linecap="round"/></svg><span>Comprar <b>pacote de horas</b></span></button>
 
   <button class="sacola-botao" id="sacola-botao" type="button" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.200L5 8zm4 0V6.500a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
@@ -981,7 +1012,14 @@ const YAW_PLACA = [(PLACA.x0 / 6336 - 0.5) * Math.PI, (PLACA.x1 / 6336 - 0.5) * 
    img/lacos.png cobre este retângulo da panorâmica (em meia resolução): vermelho = o laço recortado da própria foto,
    verde = o halo em volta, azul = o tempo de cada laço. Só a luz muda; a foto não se mexe. */
 const LACOS = { x: 1960, y: 3560, w: 1040, h: 1200 };
-const YAW_LACOS = ((LACOS.x + LACOS.w / 2) / 6336 - 0.5) * Math.PI;
+/* as velinhas da mesa de festa: as chamas do bolo e as das lanterninhas, em pontos da panorâmica, com o tamanho da
+   chama (rx, ry) e do halo (r). Cada uma ganha luz própria e tremula de leve, sem mexer na foto. */
+const VELAS = [
+  [1427, 3498, 7, 13, 48], [1448, 3487, 7, 13, 48], [1485, 3469, 7, 13, 48], [1515, 3483, 7, 13, 48], [1544, 3494, 7, 13, 48],   /* bolo */
+  [1335, 3993, 15, 17, 90], [1811, 3809, 14, 16, 84], [2096, 3691, 12, 14, 72], [2313, 3584, 10, 12, 60],                       /* lanterninhas */
+];
+/* trecho da mesa (velas e lacinhos) visto de longe: só redesenha quando ele está na tela */
+const YAW_MESA = [(1250 / 6336 - 0.5) * Math.PI, ((LACOS.x + LACOS.w) / 6336 - 0.5) * Math.PI];
 /* ---------- o trenzinho do teto ----------
    Vídeo gerado no Aivana a partir da própria foto (recorte do teto, câmera parada): o trem dá a volta inteira no trilho
    e o último quadro é igual ao primeiro, então o laço não tem emenda. O vídeo cobre o retângulo x, y, w, h da
@@ -1130,6 +1168,19 @@ if (gl) {
             c += vec3(1.0, 0.38, 0.45) * lm.g * (1.0 - lm.r) * 0.13 * bate * penumbra;
           }
         }
+      }
+      /* as velinhas: a chama fica mais clara e quente, com um halo dourado em volta, tremulando como fogo de verdade */
+      if (penumbra > 0.003 && uv.y > ${(3300 / 6336).toFixed(5)} && uv.y < ${(4100 / 6336).toFixed(5)} && uv.x > ${(1200 / 6336).toFixed(5)} && uv.x < ${(2420 / 6336).toFixed(5)}) {
+        vec3 luzVela = vec3(0.0);
+        ${VELAS.map(([x, y, rx, ry, r], k) => `{
+          vec2 vq = (uv - vec2(${(x / 6336).toFixed(6)}, ${(y / 6336).toFixed(6)})) * 63.36;
+          float tre = 0.84 + 0.1 * sin(t * 8.3 + ${(k * 2.3).toFixed(1)}) + 0.06 * sin(t * 13.7 + ${(k * 1.1).toFixed(1)});
+          float chama = exp(-dot(vq / vec2(${(rx / 100).toFixed(3)}, ${(ry / 100).toFixed(3)}), vq / vec2(${(rx / 100).toFixed(3)}, ${(ry / 100).toFixed(3)})) * 1.4);
+          float halo = exp(-length(vq) / ${(r / 100 / 2.2).toFixed(4)});
+          luzVela += (vec3(1.0, 0.86, 0.58) * chama * 0.5 + vec3(1.0, 0.6, 0.22) * halo * ${r < 60 ? "0.08" : "0.2"}) * tre;
+        }`).join("
+        ")}
+        c += luzVela * penumbra;
       }
       /* clarão no canto que acabou de ser tocado */
       float escolhido = smoothstep(1.5, 0.35, length((vec2(ang, alt) - sel.xy) / sel.zw)) * selF;
@@ -1439,7 +1490,7 @@ function desenhar(t) {
   if (Math.abs(alvoSem - semFilme) > 0.01) { semFilme += (alvoSem - semFilme) * 0.08; sujo = true; } else semFilme = alvoSem;
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
   if (penumbra > 0.01 && Math.abs(YAW_ESTRELA - cam.yaw) < 1.2 && t - ultimoQuadro > 33) sujo = true;   /* a estrela do teto precisa de quadros novos, mas só quando estão à vista */
-  if (penumbra > 0.01 && Math.abs(YAW_LACOS - cam.yaw) < campo + 0.2 && t - ultimoQuadro > 40) sujo = true;   /* os lacinhos das cadeiras pulsam: quadros novos só com eles à vista */
+  if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_MESA[0], Math.min(YAW_MESA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 40) sujo = true;   /* velas e lacinhos da mesa: quadros novos só com a mesa à vista */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (trilhar(campo) && TREM.mistura < 1) sujo = true;   /* o trem pede quadro novo a cada quadro do vídeo (acima) e enquanto entra */
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_PLACA[0], Math.min(YAW_PLACA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* a placa TOM pisca: quadros novos só com ela à vista */
@@ -1884,7 +1935,7 @@ const totalSacola = () => sacola.reduce((t, it) => t + it.preco * it.qtd, 0);
 const pecasNaSacola = () => sacola.reduce((t, it) => t + it.qtd, 0);
 function atualizarSacola() {
   const n = pecasNaSacola();
-  $("sacola-botao").hidden = n === 0; $("sacola-conta").textContent = n;
+  $("sacola-botao").hidden = n === 0; $("sacola-conta").textContent = n; app.classList.toggle("tem-sacola", n > 0);
   $("loja-itens").innerHTML = sacola.map((it, i) => `<li>
       <img src="${it.img}" alt="">
       <div class="nome"><strong>${it.nome}</strong><span>${reais(it.preco)} cada</span></div>
@@ -1978,6 +2029,7 @@ $("cupons").addEventListener("click", (e) => {
   atualizarSacola(); verLoja("sacola");
 });
 $("pacotes-fechar").addEventListener("click", fecharLoja);
+$("pacote-botao").addEventListener("click", () => verLoja("pacotes"));
 
 /* ---------- WhatsApp ---------- */
 const zapFlut = $("zap-flut");
