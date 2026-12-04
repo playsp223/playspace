@@ -1338,7 +1338,7 @@ if (gl) {
             float lat = asin(clamp(dg.y, -1.0, 1.0));
             float lon = atan(dg.x, z) + giro;
             vec2 cel = vec2(lon * 4.4563, lat * 4.4563);   /* 28 plaquinhas na volta, 14 de cima a baixo */
-            vec2 id = floor(cel), f = fract(cel);
+            vec2 id = floor(cel), f = fract(cel); id.x = mod(id.x, 28.0);
             float vaoX = smoothstep(0.0, 0.14, f.x) * smoothstep(1.0, 0.86, f.x), vaoY = smoothstep(0.0, 0.14, f.y) * smoothstep(1.0, 0.86, f.y);
             float lonC = (id.x + 0.5) / 4.4563 - giro, latC = (id.y + 0.5) / 4.4563;
             vec3 n = vec3(sin(lonC) * cos(latC), sin(latC), cos(lonC) * cos(latC));
@@ -1348,9 +1348,9 @@ if (gl) {
             float borda = smoothstep(1.0, 0.9, rr);
             c = mix(c, espelho, borda * penumbra * 0.85);
           } else {
-            float a = atan(dg.y, dg.x) + giro * 0.5;
+            float a = atan(dg.y, dg.x) + mod(t, 40.0) * 0.15708;
             vec2 cel = vec2(a * 7.6394, log(rr) * 5.0);   /* 48 pontinhos por volta, em anéis */
-            vec2 id = floor(cel), f = fract(cel) - 0.5;
+            vec2 id = floor(cel), f = fract(cel) - 0.5; id.x = mod(id.x, 48.0);
             vec2 o = vec2(h(id) - 0.5, h(id + 5.0) - 0.5) * 0.5;
             float ponto = smoothstep(0.24, 0.06, length(f - o)) * step(0.35, h(id + 11.0));
             float cint = 0.65 + 0.35 * sin(t * 2.2 + h(id + 2.0) * 6.283);
