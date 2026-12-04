@@ -7,7 +7,7 @@
 <title>Play Space</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Passeie por dentro da Play Space: arraste para olhar em volta e toque em um canto para chegar mais perto.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 <style>
 /* Layout: um passeio. O salão é uma panorâmica que se arrasta para olhar em volta; pontos de
    luz marcam os cantos. Tocar em um vira a câmera para lá e entra; o que se faz ali sobe por baixo. */
@@ -21,6 +21,7 @@
   --creme-fraco: #d3c7b1;
   --linha: rgb(247 236 214 / .18);
   --titulo: "Josefin Sans", "Century Gothic", "Trebuchet MS", sans-serif;
+  --redonda: "Fredoka", "Nunito Sans", system-ui, sans-serif;
   --texto: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
   --lado-e: max(16px, env(safe-area-inset-left, 0px));
   --lado-d: max(16px, env(safe-area-inset-right, 0px));
@@ -133,8 +134,8 @@ button { font: inherit; color: inherit; }
   color: var(--mostarda); pointer-events: none; transition: opacity .3s ease;
 }
 .topo.apagado { opacity: 0; }
-.topo h1 { margin: 0; font: 700 20px/1 var(--titulo); letter-spacing: .22em; }
-.topo span { font: 600 10px/1 var(--titulo); letter-spacing: .34em; }
+.topo h1 { margin: 0; line-height: 0; }
+.topo h1 img { display: block; width: clamp(170px, 22vw, 280px); height: auto; filter: drop-shadow(0 3px 10px rgb(0 0 0 / .55)); }
 .dica {
   position: absolute; inset: auto 0 0; z-index: 2; margin: 0; text-align: center;
   padding-block: 40px calc(22px + env(safe-area-inset-bottom, 0px)); padding-left: var(--lado-e); padding-right: var(--lado-d);
@@ -539,6 +540,124 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
 }
+/* ================= visual claro: o painel do canto, o giro e a sacola em folha branca =================
+   As cores do tema escuro viram tinta escura sobre branco só aqui dentro; o salão continua à meia-luz. */
+.folha, .loja, .giro {
+  color-scheme: light;
+  --creme: #1d1d1f; --creme-fraco: #6e6e73; --linha: rgb(0 0 0 / .08);
+  --ouro: #b7791f; --tinta: #1d1d1f; --fundo-claro: #f4f3f1;
+  color: var(--tinta);
+}
+/* o botão de voltar: uma pílula de vidro branco, grande, sempre à vista em cima do vídeo */
+.voltar {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 48px; margin-top: calc(12px + env(safe-area-inset-top, 0px)); padding: 0 20px 0 14px;
+  border: 1px solid rgb(255 255 255 / .9); border-radius: 999px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .92), rgb(255 255 255 / .72));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 28px rgb(0 0 0 / .35), 0 1px 3px rgb(0 0 0 / .2);
+  color: #1d1d1f; font: 600 16px/1 var(--redonda); letter-spacing: .01em; text-transform: none;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .2s ease;
+}
+.voltar svg { width: 20px; height: 20px; flex: none; }
+.voltar:hover { background: #fff; transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 14px 32px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .2); }
+.voltar:active { transform: scale(.97); }
+.cupom button { color: #fff7e6; }
+
+/* a folha: branca, de cantos redondos, subindo por cima do vídeo */
+.folha {
+  gap: 14px; padding-block: 26px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(#fff, #fbfaf8);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -12px 40px rgb(0 0 0 / .28);
+}
+.folha::before {   /* a alcinha de folha, só de enfeite */
+  content: ""; justify-self: center; width: 38px; height: 5px; margin: -12px 0 2px; border-radius: 9px; background: rgb(0 0 0 / .12);
+}
+@media (min-width: 621px) {
+  .folha { margin-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); max-height: calc(100% - 92px); border-radius: 30px; padding-bottom: 24px; box-shadow: 0 30px 70px rgb(0 0 0 / .45); }
+  .folha::before { display: none; }
+}
+.folha h2 { font: 600 28px/1.1 var(--redonda); letter-spacing: -.01em; text-transform: none; color: var(--tinta); }
+.folha .resumo { color: var(--creme-fraco); font-size: 15.5px; }
+.brincadeiras .grupo { color: var(--ouro); }
+.brincadeiras .grupo + li { border-top-color: rgb(183 121 31 / .4); }
+.brincadeiras strong { color: var(--tinta); }
+
+/* botões */
+.folha .botao, .loja .botao { background: var(--tinta); color: #fff; font: 600 15px/1 var(--redonda); letter-spacing: .01em; text-transform: none; box-shadow: 0 8px 20px -8px rgb(0 0 0 / .5); }
+.folha .botao:hover, .loja .botao:hover { background: #000; }
+.folha .botao.fino, .loja .botao.fino { background: var(--fundo-claro); color: var(--tinta); border: 0; box-shadow: none; }
+.folha .botao.fino:hover, .loja .botao.fino:hover { background: #e9e7e3; }
+.folha .botao.feito, .loja .botao.feito { background: #2f9e5b; color: #fff; }
+.passo { border: 0; background: var(--fundo-claro); }
+.passo button:hover { background: rgb(0 0 0 / .06); }
+
+/* a vitrine: a peça do meio fica num quadradinho de vidro líquido; as outras passam por trás dele, embaçadas */
+.cab-janela { isolation: isolate; }
+.cab-barra { inset: 10px 0 auto; height: 2px; background: linear-gradient(90deg, transparent, rgb(0 0 0 / .14) 14%, rgb(0 0 0 / .14) 86%, transparent); }
+.cabideiro.prateleira .cab-barra { inset: 196px 0 auto; height: 6px; border-radius: 6px; background: linear-gradient(90deg, transparent, #e7d6bd 14%, #e7d6bd 86%, transparent); box-shadow: none; }
+.vidro {
+  position: absolute; z-index: 95; left: 50%; top: -6px; width: 212px; height: 252px; margin-left: -106px; border-radius: 30px; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgb(255 255 255 / .85), rgb(255 255 255 / 0) 60%),
+    linear-gradient(160deg, rgb(255 255 255 / .55), rgb(246 242 236 / .35));
+  -webkit-backdrop-filter: blur(8px) saturate(1.6); backdrop-filter: blur(8px) saturate(1.6);
+  border: 1px solid rgb(255 255 255 / .95);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / .05),
+    inset 0 1px 1px #fff, inset 0 -10px 30px rgb(255 214 150 / .12), inset 0 0 0 4px rgb(255 255 255 / .25),
+    0 24px 44px -18px rgb(60 40 20 / .35), 0 2px 6px rgb(0 0 0 / .06);
+}
+.vidro::before {   /* o reflexo do vidro, uma faixa de luz no alto */
+  content: ""; position: absolute; inset: 1px; border-radius: inherit;
+  background: linear-gradient(125deg, rgb(255 255 255 / .9) 0%, rgb(255 255 255 / 0) 26%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / .45) 100%);
+  -webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000);
+  padding: 1.5px;
+}
+.vidro::after { content: ""; position: absolute; left: 14%; right: 14%; top: 7px; height: 26%; border-radius: 24px 24px 50% 50%; background: linear-gradient(rgb(255 255 255 / .55), rgb(255 255 255 / 0)); }
+.cabideiro.bilhetes .vidro { display: none; }
+.cab-trilho { height: 252px; }
+.cab-peca img { filter: drop-shadow(0 10px 14px rgb(60 40 20 / .22)); }
+.cab-peca .etiqueta {
+  margin-top: 2px; padding: 6px 12px 5px; border-radius: 999px;
+  background: var(--tinta); color: #fff; font: 600 13.5px/1 var(--redonda); letter-spacing: .01em;
+}
+.cab-seta { width: 44px; height: 44px; background: var(--fundo-claro); color: var(--tinta); font-size: 18px; }
+.cab-seta:hover { background: #e9e7e3; color: var(--tinta); }
+.cab-escolha strong { font: 600 19px/1.2 var(--redonda); letter-spacing: 0; color: var(--tinta); }
+.cab-conta { color: var(--creme-fraco); font-family: var(--redonda); letter-spacing: .12em; }
+.compra .preco { font: 600 30px/1 var(--redonda); color: var(--tinta); letter-spacing: -.01em; }
+
+/* a peça que gira no painel (pipoca): num quadradinho de vitrine, em vez de flutuar no escuro */
+.heroi-quadro { -webkit-mask-image: none; mask-image: none; border-radius: 26px; box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 0 0 6px rgb(255 255 255 / .6), 0 22px 40px -16px rgb(0 0 0 / .45); }
+.heroi span { color: var(--creme-fraco); }
+
+/* giro 360: fundo branco; a peça fica num quadro escuro de vitrine, com moldura de vidro */
+.giro { background: linear-gradient(#fff, #f6f4f1); }
+.giro .quadro { border-radius: 30px; box-shadow: 0 0 0 1px rgb(255 255 255 / .95), 0 0 0 7px rgb(255 255 255 / .65), 0 0 0 8px rgb(0 0 0 / .05), 0 30px 60px -20px rgb(0 0 0 / .45); }
+.giro .fechar, .loja .redondo { border: 0; background: var(--fundo-claro); color: var(--tinta); }
+.giro .fechar:hover, .loja .redondo:hover { background: #e9e7e3; }
+.giro .legenda strong { font: 600 24px/1.2 var(--redonda); letter-spacing: 0; text-transform: none; color: var(--tinta); }
+.giro .legenda b { font-family: var(--redonda); font-weight: 600; }
+
+/* sacola e pagamento */
+.loja { background: linear-gradient(#fff, #f8f7f5); }
+.loja h2 { font: 600 26px/1.1 var(--redonda); letter-spacing: -.01em; text-transform: none; color: var(--tinta); }
+.aviso { border-color: rgb(183 121 31 / .5); background: rgb(230 170 47 / .08); color: var(--tinta); }
+.itens .total, .conta .fim { font-family: var(--redonda); font-weight: 600; }
+.conta .fim dd, .pronto .numero { color: var(--ouro); }
+.campo input { border: 1px solid rgb(0 0 0 / .12); background: #fff; color: var(--tinta); }
+.campo input:focus-visible { outline-color: var(--tinta); }
+.campo .erro { color: #c0392b; }
+.escolhas label { border-color: rgb(0 0 0 / .12); background: #fff; }
+.escolhas input { accent-color: var(--tinta); }
+.escolhas label.marcado, .escolhas label:has(input:checked) { border-color: var(--tinta); background: var(--fundo-claro); }
+.pronto .selo { background: #2f9e5b; }
+.pronto .selo::after { border-color: #fff; }
+.pronto canvas { background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
+.folha :focus-visible, .loja :focus-visible, .giro :focus-visible { outline-color: var(--tinta); }
 </style>
 </head>
 <body>
@@ -558,8 +677,7 @@ button { font: inherit; color: inherit; }
   </div>
 
   <header class="topo apagado" id="topo">
-    <h1>PLAY SPACE</h1>
-    <span>DESDE 1998</span>
+    <h1><img src="img/logo.webp?v=85" width="1100" height="300" alt="Play Space, desde 1998"></h1>
   </header>
   <p class="dica apagada" id="dica">Toque nos pontos de luz<span class="so-largo"> &middot; arraste para olhar em volta</span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
@@ -577,13 +695,13 @@ button { font: inherit; color: inherit; }
       </div>
       <div id="fach-pecas"></div>
     </div>
-    <button class="voltar fach-voltar" id="fach-voltar" type="button">&larr; Salão</button>
+    <button class="voltar fach-voltar" id="fach-voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voltar ao salão</span></button>
     <h2 class="fach-titulo">Vitrine</h2>
     <p class="fach-dica" id="fach-dica">Passe pelos produtos e toque para escolher</p>
   </section>
 
   <section class="destino" id="destino" hidden>
-    <button class="voltar" id="voltar" type="button">&larr; Salão</button>
+    <button class="voltar" id="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Voltar ao salão</span></button>
     <div class="folha" id="folha">
       <h2 id="destino-titulo"></h2>
       <p class="resumo" id="destino-resumo"></p>
@@ -594,6 +712,7 @@ button { font: inherit; color: inherit; }
       <div class="cabideiro" id="cabideiro" hidden>
         <div class="cab-janela">
           <div class="cab-barra" aria-hidden="true"></div>
+          <div class="vidro" aria-hidden="true"></div>
           <ul class="cab-trilho" id="cab-trilho" tabindex="0" aria-label="Arraste para os lados para ver as peças"></ul>
         </div>
         <div class="cab-escolha">
@@ -2051,13 +2170,13 @@ function abrirPainelDaFachada(id, i) {
   if (estado !== "fachada") return;
   const k = CANTOS.findIndex((c) => c.id === id), c = catalogo(id);
   daFachada = true; atual = k; fachada.classList.add("com-painel");
-  $("voltar").innerHTML = "&larr; Vitrine";
+  $("voltar").lastChild.textContent = "Voltar à vitrine";
   chegar(c); estado = "perto";
   irParaPeca(i);
 }
 function fecharPainelDaFachada() {
   daFachada = false; destino.hidden = true; fachada.classList.remove("com-painel"); atual = -1; estado = "fachada";
-  $("voltar").innerHTML = "&larr; Salão";
+  $("voltar").lastChild.textContent = "Voltar ao salão";
 }
 $("fach-voltar").addEventListener("click", fecharFachada);
 window.addEventListener("resize", () => { if (!fachada.hidden) medirFachada(); });
