@@ -1132,7 +1132,7 @@ const CANTOS = [
       { nome: "Kit de utensílios", texto: "Colheres, espátula e batedor na caneca vermelha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
     ],
     brincadeiras: [] },
-  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168,
+  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168, video: true,
     resumo: "Comprou R$ 300 ou mais? Você abre uma caixa surpresa e sai um destes vales. Passe o dedo e veja.",
     presentes: BRINDE.presentes, brincadeiras: [] }
 ];
@@ -1838,14 +1838,16 @@ function tocar(v, fim, espera = 0, aoMostrar) {
    inteira sem precisar ampliar o vídeo vertical. Cada um começa no quadro exato que a câmera mostra com zoom 1 numa tela
    16:9 olhando para yawLargo(c). O número é o segundo em que a cena chega e o painel sobe (como CHEGA, abaixo).
    Canto sem vídeo largo continua com o vertical, ampliado. */
-const LARGOS = { camarim: 5.6, redes: 4.9, fantoches: 3.9, pelucias: 3.9, cozinha: 3.9 };
+const LARGOS = { camarim: 5.6, redes: 4.9, fantoches: 3.9, pelucias: 3.9, cozinha: 3.9, brindes: 4.0 };
 const usaLargo = (c) => !!c.idaL && PROP >= 0.8;
+/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta) */
+const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 9 / 16) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 const yawLargo = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 16 / 9) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=80`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=92`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
     if (LARGOS[c.id]) { c.idaL = trecho(); c.idaL.classList.add("largo16"); c.idaL._url = `video/ida-${c.id}-pc${leve}.mp4?v=91`; }
   }
   c.yawIda = c.yaw;
@@ -1885,13 +1887,13 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 4.4 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 4.4, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = ""; app.classList.add("ja-tocou");
   const c = CANTOS[i];
-  if (c.idaV) { c.ida = usaLargo(c) ? c.idaL : c.idaV; c.yawIda = c.ida === c.idaL ? yawLargo(c) : c.yaw; }
+  if (c.idaV) { c.ida = usaLargo(c) ? c.idaL : c.idaV; c.yawIda = c.ida === c.idaL ? yawLargo(c) : yawVert(c); }
   const largo = c.ida && c.ida === c.idaL, chega = largo ? LARGOS[c.id] : CHEGA[c.id];
   /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
   if (px !== undefined) {
