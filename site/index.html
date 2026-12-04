@@ -431,9 +431,8 @@ button { font: inherit; color: inherit; }
 .sanefa {
   position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 6 / 1; max-height: 30%; pointer-events: none;
   background: url("img/cortina/sanefa.webp?v=83") center bottom / 100% auto no-repeat;   /* presa embaixo: o alto do veludo pode sobrar */
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: transform 1.2s cubic-bezier(.5, 0, .3, 1), opacity .8s ease;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / .55)); transition: opacity .8s ease;   /* a subida é feita quadro a quadro junto com o pano */
 }
-.sanefa.sobe { transform: translateY(-112%); }
 .sanefa.viva { background: none; }   /* com WebGL a sanefa é desenhada viva na tela abaixo (criarSanefa) */
 .sanefa-viva { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .puxe {
@@ -1684,7 +1683,7 @@ let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
 function trilhar(campo) {
   const T = TREM, v = T.filme; if (!v || T.semArquivo) return false;
   const naTela = penumbra > 0.01 && Math.abs(cam.yaw - Math.max(T.yaw0, Math.min(T.yaw1, cam.yaw))) < campo + 0.1;
-  if (naTela && v.paused && v.readyState >= 2 && !coberto) v.play().catch(() => {});
+  if (naTela && v.paused && !coberto && !T.pedindo) { T.pedindo = true; const q = v.play(); (q && q.finally ? q.finally(() => { T.pedindo = false; }) : (T.pedindo = false)); if (q && q.catch) q.catch(() => {}); }   /* sem esperar readyState: o celular solta o vídeo parado e ele só volta a carregar com play() */
   if ((!naTela || coberto) && !v.paused) v.pause();
   if (naTela && T.pronto && v.readyState >= 2 && (T.novo || !T.naPlaca)) {
     gl.activeTexture(gl.TEXTURE7);
@@ -2926,7 +2925,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     #else
     precision mediump float;
     #endif
-    uniform sampler2D tex, det, rastro; uniform mediump float prop; uniform float some, rep, lado, tempo; varying vec3 vn, vp;   /* prop: a mesma precisão do vértice */ varying vec2 vuv;
+    uniform sampler2D tex, det; uniform mediump float prop; uniform float some, rep, lado, tempo; varying vec3 vn, vp;   /* prop: a mesma precisão do vértice */ varying vec2 vuv;
     float acaso(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       float vai = abs(fract(vuv.x * 0.5) * 2.0 - 1.0);                /* o desenho vai e volta, para a emenda não aparecer */
@@ -2938,9 +2937,6 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
       vec3 c = t.rgb * (0.34 + 0.98 * frente) + t.rgb * raso * 0.75 + vec3(0.30, 0.04, 0.03) * raso * 0.22;
       float d = texture2D(det, vec2(vuv.x * 3.8, vuv.y * 5.3)).r - 0.5;   /* o pelo do veludo amassado (foto do Aivana) */
       c *= 1.0 + d * (0.34 + 1.1 * raso);                              /* de lado o pelo cintila mais */
-      vec4 r = texture2D(rastro, vec2((lado < 0.0 ? 0.0 : 0.5) + clamp(vuv.x / rep, 0.002, 0.998) * 0.5, vuv.y));
-      float pelo = r.r * (0.7 + 1.7 * max(d + 0.12, 0.0));              /* onde o dedo passou, o pelo deita e acende */
-      c += t.rgb * pelo * 0.95 + vec3(0.34, 0.12, 0.04) * pelo * 0.22;
       c *= 0.72 + 0.28 * smoothstep(-0.07, 0.06, vp.z);               /* o fundo das pregas fica na sombra */
       float foco = exp(-(vp.x * vp.x) / (0.9 * prop * prop + 0.25)) * smoothstep(-1.1, 1.0, vp.y);
       c *= 0.66 + 0.62 * foco;                                        /* o refletor do teatro, vindo de cima, no meio */
@@ -2948,7 +2944,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
       float ouro = smoothstep(0.05, 0.22, t.g - t.b * 0.7 - 0.10);     /* o bordado e a franja dourados pegam mais luz */
       c += vec3(0.62, 0.44, 0.13) * ouro * (0.25 + 0.75 * frente) * (0.6 + 0.6 * foco);
       float h = acaso(floor(gl_FragCoord.xy / 2.5)), pisca = pow(max(0.0, sin(h * 40.0 + tempo * (1.5 + 2.5 * h))), 14.0);
-      c += vec3(1.0, 0.83, 0.48) * pisca * step(0.94, h) * (r.g * 2.2 + ouro * 0.3 * frente);   /* purpurina: no rastro do dedo e no bordado */
+      c += vec3(1.0, 0.83, 0.48) * pisca * step(0.94, h) * ouro * 0.3 * frente;   /* purpurina no bordado */
       float a = t.a * (1.0 - some);
       gl_FragColor = vec4(c * a, a);
     }`));
@@ -2983,13 +2979,13 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   g.linkProgram(prP);
   const extras = g.getProgramParameter(prC, g.LINK_STATUS) && g.getProgramParameter(prP, g.LINK_STATUS);
   const at = { pos: g.getAttribLocation(pr, "pos"), nor: g.getAttribLocation(pr, "nor"), uv: g.getAttribLocation(pr, "uv") };
-  const un = {}; ["prop", "some", "tex", "det", "rastro", "rep", "lado", "tempo"].forEach((n) => un[n] = g.getUniformLocation(pr, n));
+  const un = {}; ["prop", "some", "tex", "det", "rep", "lado", "tempo"].forEach((n) => un[n] = g.getUniformLocation(pr, n));
   const atC = { pos: g.getAttribLocation(prC, "pos"), uv: g.getAttribLocation(prC, "uv") }, unC = {};
   ["prop", "some", "sombra", "desvio", "tex"].forEach((n) => unC[n] = g.getUniformLocation(prC, n));
   const atP = g.getAttribLocation(prP, "pt"), unP = {}; ["prop", "some", "escala"].forEach((n) => unP[n] = g.getUniformLocation(prP, n));
   const usar = (lista) => { for (let i = 0; i < 4; i++) g.disableVertexAttribArray(i); lista.forEach((i) => { if (i >= 0) g.enableVertexAttribArray(i); }); };
   g.enable(g.DEPTH_TEST); g.depthFunc(g.LEQUAL); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-  /* texturas: 0 o veludo com bordado e franja, 1 o pelo do veludo, 2 o rastro do dedo, 3 a corda, 4 o pingente */
+  /* texturas: 0 o veludo com bordado e franja, 1 o pelo do veludo, 3 a corda, 4 o pingente */
   const novaTextura = (unidade, cor) => {
     const tx = g.createTexture(); g.activeTexture(g.TEXTURE0 + unidade); g.bindTexture(g.TEXTURE_2D, tx);
     g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(cor)); return tx;
@@ -3010,41 +3006,12 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     im.src = src;
   }
   let temPano = false, faltam = 3, cordaOk = false, pingenteOk = false;
-  const txPano = novaTextura(0, [110, 12, 18, 255]), txDet = novaTextura(1, [128, 128, 128, 255]), txRastro = novaTextura(2, [0, 0, 0, 0]);
+  const txPano = novaTextura(0, [110, 12, 18, 255]), txDet = novaTextura(1, [128, 128, 128, 255]);
   const txCorda = novaTextura(3, [0, 0, 0, 0]), txPingente = novaTextura(4, [0, 0, 0, 0]);
   carregar(0, txPano, "img/cortina/pano.webp", {}, () => { temPano = true; });   // sem a imagem do veludo, vai de vermelho liso
   carregar(1, txDet, "img/cortina/veludo.webp", { repete: true }, () => { faltam--; });   // sem ele, o veludo fica liso
   carregar(3, txCorda, "img/cortina/corda.webp", { repete: true, multiplica: true }, (ok) => { cordaOk = ok !== false; faltam--; });
   carregar(4, txPingente, "img/cortina/pingente.webp", { multiplica: true }, (ok) => { pingenteOk = ok !== false; faltam--; });
-  /* o rastro do dedo no veludo: uma grade por metade (largura do pano x altura). R = pelo deitado (some devagar), G = purpurina (some rápido) */
-  const RW = 128, RH = 128, pelo = new Float32Array(RW * 2 * RH), brilho = new Float32Array(RW * 2 * RH), rastroBytes = new Uint8Array(RW * 2 * RH * 4);
-  let rastroVivo = false;
-  g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, txRastro);
-  g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, RW * 2, RH, 0, g.RGBA, g.UNSIGNED_BYTE, rastroBytes);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-  g.activeTexture(g.TEXTURE0);
-  function marcar(p, u, v, raio, forca) {
-    const larg = p.vao * FOLGA, rx = raio * 1.25 / larg * RW, ry = raio / ALTURA * RH, cx = u * (RW - 1), cy = v * (RH - 1), off = p.lado < 0 ? 0 : RW;
-    for (let y = Math.max(0, Math.floor(cy - ry)); y <= Math.min(RH - 1, Math.ceil(cy + ry)); y++)
-      for (let x = Math.max(0, Math.floor(cx - rx)); x <= Math.min(RW - 1, Math.ceil(cx + rx)); x++) {
-        const dx = (x - cx) / rx, dy = (y - cy) / ry, d2 = dx * dx + dy * dy; if (d2 >= 1) continue;
-        const w = (1 - d2) * (1 - d2) * forca, k = y * RW * 2 + off + x;
-        pelo[k] = Math.min(1, pelo[k] + w * 0.55); brilho[k] = Math.min(1, brilho[k] + w);
-      }
-    rastroVivo = true;
-  }
-  function esmaecer(dt) {                          // o pelo volta a ficar em pé aos poucos; a purpurina apaga logo
-    if (!rastroVivo) return;
-    const kp = Math.exp(-dt / 2.6), kb = Math.exp(-dt / 0.7); let max = 0;
-    for (let k = 0, q = 0; k < pelo.length; k++, q += 4) {
-      const a = pelo[k] *= kp, b = brilho[k] *= kb; if (a > max) max = a;
-      rastroBytes[q] = a * 255; rastroBytes[q + 1] = b * 255;
-    }
-    if (max < 0.004) { pelo.fill(0); brilho.fill(0); rastroBytes.fill(0); rastroVivo = false; }
-    g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, txRastro);
-    g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, RW * 2, RH, g.RGBA, g.UNSIGNED_BYTE, rastroBytes); g.activeTexture(g.TEXTURE0);
-  }
   function noPano(x, y) {                          // que ponto do tecido está debaixo do dedo (no pano, não na tela)
     let melhor = null, menor = 0.14;
     for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) { const d = Math.hypot(p.pos[k] - x, p.pos[k + 1] - y); if (d < menor) { menor = d; melhor = { p, k }; } }
@@ -3057,10 +3024,9 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     return { p, u: Math.max(0, Math.min(1, (i + di) / (NX - 1))), v: Math.max(0, Math.min(1, (j + dj) / (NY - 1))) };
   }
   let rastroAnt = null;
-  function pincelar(x, y, forca) {                 // passar o dedo: o pelo deita no caminho e solta poeira de ouro
-    const [ax, ay] = rastroAnt || [x, y], andou = Math.hypot(x - ax, y - ay), n = Math.min(16, Math.ceil(andou / 0.016));
+  function pincelar(x, y, forca) {                 // passar o dedo solta poeira de ouro (o veludo não clareia)
+    const [ax, ay] = rastroAnt || [x, y], andou = Math.hypot(x - ax, y - ay);
     rastroAnt = [x, y];
-    for (let s = 1; s <= Math.max(1, n); s++) { const f = n ? s / n : 1, q = noPano(ax + (x - ax) * f, ay + (y - ay) * f); if (q) marcar(q.p, q.u, q.v, 0.05, forca); }
     poeira(x, y, andou, forca);
   }
   /* poeira de ouro: pontinhos que brilham, flutuam e caem devagar */
@@ -3173,8 +3139,8 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   function desenhar() {
     g.viewport(0, 0, pano.width, pano.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.useProgram(pr); usar([at.pos, at.nor, at.uv]); g.enable(g.DEPTH_TEST);
-    g.uniform1f(un.prop, A); g.uniform1f(un.some, Math.max(0, sai * 1.4 - 0.4)); g.uniform1f(un.tempo, tempo);
-    g.uniform1i(un.tex, 0); g.uniform1i(un.det, 1); g.uniform1i(un.rastro, 2);
+    g.uniform1f(un.prop, A); g.uniform1f(un.some, Math.max(0, sai * 8 - 7)); g.uniform1f(un.tempo, tempo);
+    g.uniform1i(un.tex, 0); g.uniform1i(un.det, 1);
     for (const p of paineis) {
       const { pos, dados, NX } = p;
       g.uniform1f(un.lado, p.lado); g.uniform1f(un.rep, (p.vao * FOLGA / ALTURA) / TEX_PROP);
@@ -3196,15 +3162,18 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     desenharPo();
   }
   /* abrir: as metades correm no varão, depois saem de cena */
-  let abrindo = false, tAbre = 0, avisou = false;
+  let abrindo = false, tAbre = 0, avisou = false; const sanefaDiv = $("sanefa");
   function abrir() {
     if (!livre) { querAbrir = true; for (const p of paineis) p.alvo = 0; return; }       // o salão ainda está chegando: abre assim que ele estiver pronto
     if (abrindo || !vivo) return; abrindo = true; tAbre = 0; pega = null; apoio = null; pegaCordao = null; rajada(110); pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
   function andar(dt) {
     if (!abrindo) return; tAbre += dt;
     const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    if (tAbre > 1.75) { const u = Math.min(1, (tAbre - 1.75) / 1.3); sai = u * u * (3 - 2 * u); if (!avisou) { avisou = true; $("sanefa").classList.add("sobe"); aoAbrir && aoAbrir(); } }
-    if (tAbre > 3.1) { vivo = false; aoSair && aoSair(); const perde = g.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext(); }
+    const u = Math.min(1, Math.max(0, (tAbre - 1.0) / 1.9)); sai = u * u * (3 - 2 * u);            // emenda na corrida: o pano segue até sair pelos lados
+    const h = Math.min(1, Math.max(0, (tAbre - 0.25) / 2.65)), sobe = h * h * h * (h * (h * 6 - 15) + 10);   // a sanefa sobe junto, do começo ao fim
+    sanefaDiv.style.transform = `translateY(${(-112 * sobe).toFixed(2)}%)`;
+    if (tAbre > 1.75 && !avisou) { avisou = true; aoAbrir && aoAbrir(); }
+    if (tAbre > 3.0) { vivo = false; aoSair && aoSair(); const perde = g.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext(); }
   }
   /* o toque */
   const daTela = (e) => { const r = pano.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * 2 - 1) * A, 1 - (e.clientY - r.top) / r.height * 2]; };
@@ -3257,7 +3226,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
       return;
     }
     if (!apoio) return;
-    if (apoio.andou < 0.04) { empurrar(apoio.x, apoio.y, 0.4, 0.035); const q = noPano(apoio.x, apoio.y); if (q) marcar(q.p, q.u, q.v, 0.08, 1); poeira(apoio.x, apoio.y, 0.08, 1); abrir(); }                             // toque parado: o pano afunda, ondula e abre
+    if (apoio.andou < 0.04) { empurrar(apoio.x, apoio.y, 0.4, 0.035); poeira(apoio.x, apoio.y, 0.08, 1); abrir(); }                             // toque parado: o pano afunda, ondula e abre
     else if (apoio.lado > Math.max(0.12, A * 0.2)) abrir();                                                  // puxou para o lado e soltou: a cortina corre
     if (!abrindo) for (const p of paineis) p.alvo = 0;                                                       // não abriu: a metade volta para o lugar
     apoio = null; pega = null; pano.classList.remove("pegando"); ultimoToque = performance.now();
@@ -3271,7 +3240,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((celular ? 1.6e6 : 2.6e6) / (w * h)));
     pano.width = Math.round(w * dpr); pano.height = Math.round(h * dpr);
     /* refaz o pano só na primeira vez ou se a tela virou de vez; a barra do navegador indo e vindo não reinicia o pano */
-    if (!abrindo && (!paineis.length || Math.abs(A - antes) / antes > 0.2)) { paineis = [criarPainel(-1), criarPainel(1)]; cordoes = [criarCordao(-1), criarCordao(1)]; pelo.fill(0); brilho.fill(0); rastroVivo = true;
+    if (!abrindo && (!paineis.length || Math.abs(A - antes) / antes > 0.2)) { paineis = [criarPainel(-1), criarPainel(1)]; cordoes = [criarCordao(-1), criarCordao(1)];
       for (let i = 0; i < 90; i++) { for (const p of paineis) passo(p, 1 / 60); for (const c of cordoes) passoCordao(c, 1 / 60); } }   // já assentado
   }
   let ultimo = 0, sobra = 0, primeiro = true;
@@ -3282,7 +3251,6 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
       sobra -= 1 / 60; tempo += 1 / 60; andar(1 / 60); if (!vivo) return;
       for (const p of paineis) passo(p, 1 / 60); for (const c of cordoes) passoCordao(c, 1 / 60); moverPo(1 / 60);
     }
-    esmaecer(dt);
     if (temPano && temSanefa && faltam <= 0) { desenhar(); if (primeiro) { primeiro = false; balancar(); abertura.classList.add("pronta"); } }
     requestAnimationFrame(quadro);
   }
