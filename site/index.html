@@ -58,14 +58,6 @@ button { font: inherit; color: inherit; }
   transform-origin: 50% 50%; backface-visibility: hidden;
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
-/* tela larga (computador, Duo aberto, tablet): o mesmo vídeo vertical do celular fica em pé no meio, na altura toda e na
-   qualidade original; o salão em volta recua para o fundo e as laterais viram o próprio vídeo, desfocado e escuro */
-.palco > canvas.recua { filter: blur(24px) brightness(.45) saturate(.9); transition: filter .7s cubic-bezier(.3, 0, .2, 1); }
-.palco > canvas.volta-foco { transition: filter .5s ease; }
-.palco > canvas.fundo-ida { opacity: 0; filter: blur(30px) brightness(.62) saturate(1.2); transform: scale(1.15); transition: opacity .7s ease .2s; }
-.palco > canvas.fundo-ida.visivel { opacity: 1; }
-.palco.saindo > canvas.fundo-ida { transition: opacity .45s ease; }
-.palco > video.coluna { box-shadow: 0 0 80px 10px rgb(0 0 0 / .6); }
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
 
@@ -1859,39 +1851,16 @@ function tocar(v, fim, espera = 0, aoMostrar) {
     const p = v.play(); if (p) p.catch(acabar);
   }, espera);
 }
-/* Tela larga (computador, Duo aberto, tablet, celular deitado): o vídeo é o mesmo do celular, em pé no meio da tela, na
-   altura toda; em volta, o próprio vídeo desfocado (ver ligarFundo). Em tela só um pouco mais larga que o vídeo, amplia. */
-const COLUNA = () => PROP >= 0.8;
-/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta) */
+/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta).
+   Em tela mais larga que ele (computador, Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo
+   vídeo do celular, só ampliado */
 const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 9 / 16) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
-const fundoIda = document.createElement("canvas");
-fundoIda.className = "fundo-ida"; fundoIda.setAttribute("aria-hidden", "true"); tela.after(fundoIda);
-let fundoN = 0;
-/* pinta cada quadro do vídeo, bem pequeno, num quadro que cobre a tela; o filtro de desfoque faz o resto. Custa quase nada */
-function ligarFundo(v) {
-  const eu = ++fundoN, g = fundoIda.getContext("2d"), W = 64, H = Math.max(20, Math.round(64 / PROP));
-  fundoIda.width = W; fundoIda.height = H;
-  const pinta = () => {
-    if (eu !== fundoN) return;
-    if (v.readyState >= 2 && v.videoWidth) {
-      const vw = v.videoWidth, vh = v.videoHeight, k = Math.max(W / vw, H / vh), sw = W / k, sh = H / k;
-      g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
-    }
-    if (v.ended) return;   /* parou no último quadro: o fundo fica com ele */
-    if (v.requestVideoFrameCallback && !v.paused) v.requestVideoFrameCallback(pinta); else requestAnimationFrame(pinta);
-  };
-  pinta(); fundoIda.classList.add("visivel"); tela.classList.remove("volta-foco"); tela.classList.add("recua");
-}
-function desligarFundo() {
-  fundoN++; fundoIda.classList.remove("visivel");
-  if (tela.classList.contains("recua")) { tela.classList.add("volta-foco"); tela.classList.remove("recua"); setTimeout(() => tela.classList.remove("volta-foco"), 600); }
-}
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=93`;
-    c.ida._leve = `video/ida-${c.id}-m.mp4?v=93`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=94`;
+    c.ida._leve = `video/ida-${c.id}-m.mp4?v=94`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
 });
@@ -1940,14 +1909,14 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.3, pelucias: 4.4, cozinha: 4.4, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 4.4, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = ""; app.classList.add("ja-tocou");
   const c = CANTOS[i];
   if (c.idaV) c.yawIda = yawVert(c);
-  const coluna = COLUNA(), chega = CHEGA[c.id];
+  const chega = CHEGA[c.id];
   /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
   if (px !== undefined) {
     const r = app.getBoundingClientRect(), o = document.createElement("div");
@@ -1960,7 +1929,7 @@ function ir(i, px, py, zona) {
   if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
   const alvo = c.yawIda;
-  const encaixe = PROP > 9 / 16 && !coluna ? PROP / (9 / 16) : 1;
+  const encaixe = PROP > 9 / 16 ? PROP / (9 / 16) : 1;   /* tela mais larga que o vídeo: amplia até cobrir tudo */
   const giro = Math.min(560, 260 + Math.abs(alvo - cam.yaw) * 320 + (encaixe - 1) * 300);
   const eu = ++visita; let chegou = false;
   const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
@@ -1971,7 +1940,6 @@ function ir(i, px, py, zona) {
     if (estado !== "indo" || eu !== visita) return;
     mover(alvo, encaixe, giro, null, true);
     c.ida._emUso = true; c._tr = ""; encaixar();
-    c.ida.classList.toggle("coluna", coluna); if (coluna) ligarFundo(c.ida);
     tocar(c.ida, () => {
       if (eu !== visita) return;
       chegarJa();
@@ -2057,7 +2025,7 @@ function voltar() {
   estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
-    c.ida.classList.remove("visivel"); desligarFundo();
+    c.ida.classList.remove("visivel");
     const lim = ARCO / 2 - Math.atan(TANV / zoomSalao() * PROP) - 0.01;   /* limite da câmera já com o zoom de volta ao do salão */
     mover(Math.max(-lim, Math.min(lim, cam.yaw)), zoomSalao(), 520, null, true);
     setTimeout(() => { c.ida.pause(); c.ida.currentTime = 0; c.ida._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
