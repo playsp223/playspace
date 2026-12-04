@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; }
   transform-origin: 50% 50%; backface-visibility: hidden;
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
+.palco > video.largo16 { width: calc(var(--ph, 100vh) * 1.77778); margin-left: calc(var(--ph, 100vh) * -0.88889); }   /* o vídeo largo (16:9) das telas largas */
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
 
@@ -271,16 +272,7 @@ button { font: inherit; color: inherit; }
 .sacola-botao.pulo { animation: pulo .45s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes pulo { 40% { transform: scale(1.18); } }
 
-/* ---------- o ouro dos cupons (pacotes de horas) e o WhatsApp ---------- */
-.cupom {
-  background: linear-gradient(115deg, #fff6cf 0%, #f3cf6b 14%, #d9a02a 30%, #fbe7a1 44%, #c98a17 58%, #f0c24f 72%, #fff1bf 86%, #e0a833 100%) 35% 0 / 240% 100%;
-}
-.cupom::after {   /* o reflexo que atravessa o ouro */
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, #fff0 35%, #fffc 50%, #fff0 65%); transform: translateX(-120%);
-  animation: brilho 3.6s ease-in-out infinite;
-}
-@keyframes brilho { 0%, 45% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+/* ---------- o WhatsApp ---------- */
 .zap-flut {
   position: absolute; z-index: 5; right: var(--lado-d); bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   width: 58px; height: 58px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
@@ -298,36 +290,33 @@ button { font: inherit; color: inherit; }
   background: var(--creme); color: var(--carvao); font: 600 14px/1.35 var(--texto); box-shadow: 0 10px 28px rgb(0 0 0 / .5);
   animation: surge .25s ease backwards;
 }
-/* os pacotes: três bilhetes dourados, com canhoto */
-.cupons { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+/* os pacotes: cada um com o seu cupom de vidro (a arte vem pronta, em img/cupons/hN.webp) */
+.cupons { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .cupom {
-  position: relative; overflow: hidden; display: grid; grid-template-columns: 104px 1fr; min-height: 138px; color: #3a2606;
-  -webkit-mask: radial-gradient(circle 11px at 104px 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 104px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-          mask: radial-gradient(circle 11px at 104px 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 104px 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-  text-shadow: 0 1px 0 rgb(255 255 255 / .45);
+  position: relative; display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 16px; padding: 14px 18px 14px 12px; border-radius: 26px;
+  background: linear-gradient(160deg, rgb(255 255 255 / .94), rgb(246 243 239 / .78));
+  border: 1px solid rgb(255 255 255 / .95);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / .05), 0 18px 34px -20px rgb(60 40 20 / .5);
+  animation: sobe-cupom .6s calc(var(--n) * .07s) cubic-bezier(.2, 1.2, .4, 1) backwards;
 }
-.cupom::before {   /* moldura gravada: duas linhas finas, como num vale de verdade */
-  content: ""; position: absolute; inset: 6px; border: 1px solid rgb(58 38 6 / .4); border-radius: 8px; pointer-events: none;
-  box-shadow: inset 0 0 0 3px rgb(255 255 255 / .16), inset 0 0 0 4px rgb(58 38 6 / .22);
-}
-.cupom .fagulha { position: absolute; font-style: normal; line-height: 1; color: #fffbe6; pointer-events: none; text-shadow: 0 0 6px #fff, 0 0 12px #ffe08a; animation: fagulha 2.8s ease-in-out infinite; opacity: 0; }
-.cupom .serie { position: absolute; right: 15px; top: 11px; font: 700 8px/1 var(--titulo); letter-spacing: .22em; opacity: .6; }
-.cupom.maior .serie::before { content: "\2605  melhor valor  \00B7  "; text-transform: uppercase; }
-.cupom .canhoto { display: grid; align-content: center; justify-items: center; gap: 2px; border-right: 2px dashed rgb(58 38 6 / .45); }
-.cupom .canhoto i { font: 700 9px/1 var(--titulo); font-style: normal; letter-spacing: .34em; padding-left: .34em; opacity: .75; }
-.cupom .canhoto b { font: 700 46px/1 var(--titulo); letter-spacing: .02em; font-variant-numeric: tabular-nums; padding-top: 4px; }
-.cupom .canhoto span { font: 700 11px/1 var(--titulo); letter-spacing: .3em; padding-left: .3em; }
-.cupom .corpo { display: grid; align-content: center; gap: 4px; padding: 22px 18px 16px 22px; min-width: 0; }
-.cupom h3 { margin: 0; font: 700 17px/1.15 var(--titulo); letter-spacing: .1em; text-transform: uppercase; }
-.cupom p { margin: 0; font-size: 13.5px; line-height: 1.35; }
-.cupom .valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 4px; }
-.cupom .valor strong { font: 700 22px/1 var(--titulo); font-variant-numeric: tabular-nums; }
-.cupom .valor span { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+@keyframes sobe-cupom { from { opacity: 0; transform: translateY(22px) scale(.97); } }
+.cupom.maior { box-shadow: inset 0 1px 0 #fff, 0 0 0 2px #e6aa2f, 0 0 34px rgb(230 170 47 / .28), 0 18px 34px -20px rgb(60 40 20 / .5); }
+.cupom img { width: 100%; height: auto; transform: rotate(-5deg); filter: drop-shadow(0 12px 14px rgb(60 40 20 / .26)); transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); }
+.cupom:hover img { transform: rotate(-2deg) translateY(-3px) scale(1.04); }
+.cupom .selo-maior { position: absolute; right: 14px; top: -10px; padding: 6px 11px 5px; border-radius: 999px; font: 600 11px/1 var(--redonda); letter-spacing: .05em; text-transform: uppercase; color: #8a5a10; background: linear-gradient(#ffe9b8, #ffd98a); box-shadow: 0 4px 12px -4px rgb(183 121 31 / .6); }
+.cupom .corpo { display: grid; align-content: center; gap: 4px; min-width: 0; }
+.cupom h3 { margin: 0; font: 600 18px/1.15 var(--redonda); letter-spacing: -.005em; color: var(--tinta); }
+.cupom p { margin: 0; font: 500 14px/1.35 var(--redonda); color: var(--creme-fraco); }
+.cupom .valor { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 4px; }
+.cupom .valor strong { font: 700 21px/1 var(--redonda); font-variant-numeric: tabular-nums; color: var(--tinta); }
+.cupom .valor span { font: 500 13px/1 var(--redonda); font-variant-numeric: tabular-nums; color: var(--ouro); }
 .cupom button {
-  position: relative; z-index: 1; justify-self: start; margin-top: 8px; min-height: 40px; padding: 3px 18px 1px; border: 0; border-radius: 999px; cursor: pointer;
-  background: #2a1a05; color: var(--creme); font: 700 12px/1 var(--titulo); letter-spacing: .14em; text-transform: uppercase;
+  justify-self: start; margin-top: 8px; min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--tinta); color: #fff; font: 600 14px/1 var(--redonda); letter-spacing: .01em;
 }
 .cupom button:hover { background: #000; }
+@media (max-width: 380px) { .cupom { grid-template-columns: 78px 1fr; gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .cupom, .cupom img { animation: none; transition: none; } }
 
 /* ---------- loja: sacola, pagamento e confirmação (tudo simulado) ---------- */
 .loja {
@@ -461,7 +450,7 @@ button { font: inherit; color: inherit; }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 7/10) { .sanefa { aspect-ratio: 3.6 / 1; background-image: url("img/cortina/sanefa-m.webp?v=83"); } }   /* celular em pé: enquadramento próprio */
 @media (prefers-reduced-motion: reduce) {
-  .cupom::after, .fagulha, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
+  .fagulha, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -563,7 +552,6 @@ button { font: inherit; color: inherit; }
 .voltar:hover { background: rgb(255 255 255 / .86); transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 14px 32px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .2); }
 .voltar:active { transform: scale(.97); }
 @media (min-width: 621px) { .voltar { min-height: 54px; margin-top: calc(18px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 16px; font-size: 18px; } .voltar svg { width: 22px; height: 22px; } }
-.cupom button { color: #fff7e6; }
 
 /* a folha: branca, de cantos redondos, subindo por cima do vídeo */
 .folha {
@@ -725,26 +713,68 @@ button { font: inherit; color: inherit; }
 .surpresa h2 { margin: 0; font: 600 clamp(24px, 6.4vw, 30px)/1.12 var(--redonda); letter-spacing: -.01em; text-wrap: balance; }
 .surpresa h2 em { font-style: normal; color: var(--ouro); white-space: nowrap; }
 .surpresa-texto { margin: 0; color: var(--creme-fraco); font: 500 15px/1.4 var(--redonda); text-wrap: balance; }
-.surpresa-presentes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-top: 6px; }
-.presente {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 10px 6px 12px; border-radius: 22px; cursor: default;
-  border: 1px solid rgb(255 255 255 / .95); color: var(--tinta); font: inherit;
-  background: linear-gradient(160deg, rgb(255 255 255 / .85), rgb(246 242 236 / .6));
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / .04), 0 14px 26px -16px rgb(60 40 20 / .45);
-  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease;
+/* as 3 caixas surpresa */
+.surpresa-presentes { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 4px; transition: height .55s cubic-bezier(.2, .8, .2, 1); }
+.caixa {
+  position: relative; display: grid; place-items: center; min-width: 0; padding: 6px 2px; border: 0; background: none; cursor: default; color: inherit;
+  transition: transform .6s cubic-bezier(.2, .9, .25, 1), opacity .4s ease, filter .4s ease;
 }
-.surpresa.entra .presente { animation: sobe-presente .8s calc(.25s + var(--n) * .12s) cubic-bezier(.2, 1.4, .4, 1) backwards; }
+.caixa img { width: 100%; max-width: 132px; height: auto; filter: drop-shadow(0 16px 16px rgb(60 40 20 / .3)); animation: flutua 3.2s calc(var(--n) * -1.1s) ease-in-out infinite; pointer-events: none; }
+.surpresa.entra .caixa { animation: sobe-presente .8s calc(.25s + var(--n) * .12s) cubic-bezier(.2, 1.4, .4, 1) backwards; }
 @keyframes sobe-presente { from { opacity: 0; transform: translateY(46px) scale(.6) rotate(calc((var(--n) - 1) * 14deg)); } }
-.presente img { width: 100%; max-width: 116px; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 10px 12px rgb(60 40 20 / .28)); animation: flutua 3.2s calc(var(--n) * -1.1s) ease-in-out infinite; }
 @keyframes flutua { 50% { transform: translateY(-6px) rotate(1.5deg); } }
-.presente b { font: 600 13.5px/1.2 var(--redonda); text-wrap: balance; }
-.ganhou .presente { cursor: pointer; }
-.ganhou .presente:hover { transform: translateY(-3px); }
-.presente.marcado { border-color: var(--ouro); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px var(--ouro), 0 0 30px rgb(230 170 47 / .45), 0 18px 30px -16px rgb(60 40 20 / .5); transform: translateY(-3px); }
-.presente.marcado::after {
-  content: "✓"; position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 50%;
-  background: var(--ouro); color: #fff; font: 700 14px/24px var(--redonda);
+.ganhou .caixa { cursor: pointer; }
+.ganhou .caixa:hover img, .ganhou .caixa:focus-visible img { animation-play-state: paused; transform: translateY(-6px) scale(1.06) rotate(-2deg); transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
+.ganhou .caixa::after {   /* um brilho no chão, chamando o dedo */
+  content: ""; position: absolute; left: 18%; right: 18%; bottom: 0; height: 14px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(closest-side, rgb(255 200 90 / .55), transparent); animation: chao 2.4s calc(var(--n) * -.8s) ease-in-out infinite;
 }
+@keyframes chao { 50% { opacity: .45; transform: scaleX(.8); } }
+.falta .caixa img { filter: drop-shadow(0 16px 16px rgb(60 40 20 / .25)) saturate(.55) brightness(.96); opacity: .8; }
+.cadeado {
+  position: absolute; left: 50%; top: 54%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: rgb(255 255 255 / .92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 18px no-repeat;
+  box-shadow: 0 6px 14px -4px rgb(0 0 0 / .35);
+}
+/* abrindo: as outras saem, a escolhida vai ao centro, treme e rasga */
+.surpresa-presentes.abrindo .caixa:not(.escolhida) { opacity: 0; transform: scale(.5) translateY(30px); pointer-events: none; }
+.caixa.escolhida { z-index: 2; transform: translate(var(--dx), var(--dy)) scale(1.45); }
+.caixa.escolhida img { animation: none; }
+.caixa.treme img { animation: treme .88s cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes treme {
+  10%, 90% { transform: rotate(-2deg) translateX(-1px); } 20%, 80% { transform: rotate(3deg) translateX(2px); }
+  30%, 50%, 70% { transform: rotate(-5deg) translateX(-3px) scale(1.03); } 40%, 60% { transform: rotate(5deg) translateX(3px) scale(1.05); }
+  100% { transform: scale(1.12); }
+}
+.caixa.sumiu { opacity: 0; transition: none; visibility: hidden; }
+.caixa.escolhida { pointer-events: none; }
+.revela { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.revela .raios {
+  position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 246 214 / .95), rgb(255 214 120 / .5) 38%, transparent 70%),
+              repeating-conic-gradient(from 0deg, rgb(255 210 110 / .35) 0 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(closest-side, #000 30%, transparent); mask: radial-gradient(closest-side, #000 30%, transparent);
+  animation: raios-entra .7s ease-out backwards, gira 14s linear infinite;
+}
+@keyframes raios-entra { from { opacity: 0; scale: .3; } }
+@keyframes gira { to { rotate: 1turn; } }
+.revela .vale { position: relative; height: 92%; width: auto; max-width: 92%; object-fit: contain; filter: drop-shadow(0 22px 26px rgb(60 40 20 / .35)); animation: vale-sobe 1s .12s cubic-bezier(.2, 1.5, .35, 1) backwards, vale-flutua 4s 1.2s ease-in-out infinite; }
+@keyframes vale-sobe { from { opacity: 0; transform: translateY(40%) scale(.25) rotate(-14deg); } 40% { opacity: 1; } }
+@keyframes vale-flutua { 50% { transform: translateY(-6px) rotate(1.2deg); } }
+.revela .metade { position: absolute; left: 50%; top: 50%; width: var(--lado); height: var(--lado); margin: calc(var(--lado) / -2) 0 0 calc(var(--lado) / -2); background: center / contain no-repeat; filter: drop-shadow(0 12px 14px rgb(60 40 20 / .3)); }
+.revela .metade.esq { clip-path: polygon(0 0, 53% 0, 47% 9%, 55% 18%, 46% 28%, 54% 38%, 45% 48%, 55% 58%, 46% 68%, 54% 78%, 46% 89%, 52% 100%, 0 100%); animation: rasga-esq 1s cubic-bezier(.3, .6, .4, 1) forwards; }
+.revela .metade.dir { clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 46% 89%, 54% 78%, 46% 68%, 55% 58%, 45% 48%, 54% 38%, 46% 28%, 55% 18%, 47% 9%); animation: rasga-dir 1s cubic-bezier(.3, .6, .4, 1) forwards; }
+@keyframes rasga-esq { 0% { transform: scale(1.12); } 100% { transform: translate(-95%, 38%) rotate(-38deg) scale(.9); opacity: 0; } }
+@keyframes rasga-dir { 0% { transform: scale(1.12); } 100% { transform: translate(95%, 38%) rotate(38deg) scale(.9); opacity: 0; } }
+.revela .papel { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.revela .papel i { position: absolute; width: 10px; height: 7px; border-radius: 2px; background: #f6c9d6; opacity: 0; animation: papel .9s ease-out forwards; }
+.revela .papel i:nth-child(3n + 1) { background: #e6aa2f; } .revela .papel i:nth-child(3n + 2) { background: #fff3d6; }
+.revela .papel i:nth-child(1) { --x: -120px; --y: -90px; } .revela .papel i:nth-child(2) { --x: 110px; --y: -100px; } .revela .papel i:nth-child(3) { --x: -150px; --y: 10px; }
+.revela .papel i:nth-child(4) { --x: 150px; --y: -10px; } .revela .papel i:nth-child(5) { --x: -90px; --y: 110px; } .revela .papel i:nth-child(6) { --x: 100px; --y: 120px; }
+.revela .papel i:nth-child(7) { --x: -30px; --y: -140px; } .revela .papel i:nth-child(8) { --x: 40px; --y: -150px; } .revela .papel i:nth-child(9) { --x: -170px; --y: -50px; } .revela .papel i:nth-child(10) { --x: 170px; --y: 60px; }
+@keyframes papel { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(400deg); } }
+.surpresa-presentes.revelado:not(.abrindo) { height: clamp(260px, 42vh, 360px); grid-template-columns: 1fr; }
+.surpresa.aberta .surpresa-titulo, .surpresa.aberta h2 { animation: pula .7s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .meta { position: relative; width: 100%; height: 12px; border-radius: 999px; overflow: hidden; background: rgb(0 0 0 / .07); box-shadow: inset 0 1px 2px rgb(0 0 0 / .1); }
 .meta i {
   position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit;
@@ -765,7 +795,7 @@ button { font: inherit; color: inherit; }
 .confetes i.redondo-c { width: 9px; height: 9px; border-radius: 50%; }
 @keyframes confete { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--vai), 520px) rotate(var(--gira)); } }
 @media (prefers-reduced-motion: reduce) { .surpresa *, .surpresa { animation: none !important; } .meta i { transition: none; } }
-@media (max-width: 380px) { .surpresa-cartao { padding: 26px 14px 16px; } .presente b { font-size: 12px; } }
+@media (max-width: 380px) { .surpresa-cartao { padding: 26px 14px 16px; } }
 
 /* na sacola: a barra até o presente, e o presente escolhido como item grátis */
 .meta-brinde { display: grid; gap: 10px; padding: 14px 16px; border-radius: 20px; background: linear-gradient(160deg, #fff8e8, #fff2d4); box-shadow: inset 0 0 0 1px rgb(230 170 47 / .35); }
@@ -898,7 +928,7 @@ button { font: inherit; color: inherit; }
       <p class="surpresa-selo" id="surpresa-selo"></p>
       <h2 id="surpresa-titulo"></h2>
       <p class="surpresa-texto" id="surpresa-texto"></p>
-      <div class="surpresa-presentes" id="surpresa-presentes" role="radiogroup" aria-label="Presentes"></div>
+      <div class="surpresa-presentes" id="surpresa-presentes" role="group" aria-label="Caixas surpresa" aria-live="polite"></div>
       <div class="meta" id="surpresa-meta" aria-hidden="true"><i id="surpresa-barra"></i></div>
       <div class="surpresa-acoes">
         <button class="botao" id="surpresa-sim" type="button"></button>
@@ -1010,14 +1040,20 @@ const PACOTES = [
   { horas: 20, nome: "Pacote 20 horas", texto: "Para quem já virou cliente da casa.", preco: 1580.00 },
   { horas: 30, nome: "Pacotão 30 horas", texto: "Para quem vem toda semana. A melhor hora.", preco: 2250.00, maior: true },
 ];
-/* Presente por compra: com a sacola passando de `ganha` reais, a pessoa escolhe 1 destes 3 presentes; a partir de `avisa`
-   o site mostra quanto falta. Os presentes também ficam expostos no balcão à esquerda do brinquedão. VALORES DE EXEMPLO. */
-const BRINDE = { avisa: 200, ganha: 300, presentes: [
-  { id: "recreacao", nome: "30 minutos de recreação", texto: "Meia hora a mais de brincadeira, por nossa conta.", img: "img/brindes/recreacao.webp" },
-  { id: "desconto", nome: "5% de desconto", texto: "Desconto na hora, nesta compra.", img: "img/brindes/desconto.webp", desconto: 0.05 },
-  { id: "proxima", nome: "5% na próxima visita", texto: "Um vale de 5% para usar da próxima vez.", img: "img/brindes/proxima.webp" },
-] };
-/* o desenho do bilhete dourado, usado na vitrine e na sacola */
+/* Presente por compra: com a sacola passando de `ganha` reais, a pessoa abre 1 de 3 caixas surpresa e sai um destes vales,
+   sorteado; a partir de `avisa` o site mostra quanto falta. Os vales também ficam expostos no balcão à esquerda do brinquedão.
+   `chance` = peso no sorteio (aqui, todos iguais). VALORES DE EXEMPLO. */
+const BRINDE = { avisa: 200, ganha: 300,
+  caixas: [{ cor: "rosa", img: "img/brindes/caixa-rosa.webp" }, { cor: "verde", img: "img/brindes/caixa-menta.webp" }, { cor: "lilás", img: "img/brindes/caixa-lilas.webp" }],
+  presentes: [
+    { id: "recreacao", nome: "30 minutos de recreação", texto: "Vale meia hora a mais de brincadeira, por nossa conta.", img: "img/brindes/vale-30.webp", chance: 1 },
+    { id: "desconto5", nome: "5% de desconto", texto: "Desconto na hora, já nesta compra.", img: "img/brindes/vale-5.webp", desconto: 0.05, chance: 1 },
+    { id: "desconto10", nome: "10% de desconto", texto: "Desconto na hora, já nesta compra.", img: "img/brindes/vale-10.webp", desconto: 0.10, chance: 1 },
+  ] };
+/* o cupom de vidro de cada pacote (img/cupons/hN.webp). Pacote com horas sem arte pronta cai no bilhete desenhado abaixo. */
+const CUPONS_PRONTOS = [2, 3, 5, 10, 20, 30];
+const arteCupom = (h, maior) => CUPONS_PRONTOS.includes(h) ? `img/cupons/h${h}.webp` : arteBilhete(h, maior);
+/* reserva: o bilhete desenhado, para um pacote novo que ainda não tem cupom de vidro */
 const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 328 400">
   <defs>
     <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${maior ? "#fff3c4" : "#f8e3a0"}"/><stop offset=".42" stop-color="#e6aa2f"/><stop offset=".7" stop-color="#c98a17"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
@@ -1038,7 +1074,7 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
 const CANTOS = [
   { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: true,
     resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
-    bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
+    bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteCupom(p.horas, p.maior) })),
     brincadeiras: [] },
   { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", lado: 0.0243, sobe: 0.012, u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: true,
     titulo: "O que tem na casa",
@@ -1097,7 +1133,7 @@ const CANTOS = [
     ],
     brincadeiras: [] },
   { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168,
-    resumo: "Comprou R$ 300 ou mais? Você escolhe um destes presentes. Passe o dedo e veja.",
+    resumo: "Comprou R$ 300 ou mais? Você abre uma caixa surpresa e sai um destes vales. Passe o dedo e veja.",
     presentes: BRINDE.presentes, brincadeiras: [] }
 ];
 /* Brinquedos que só aparecem na vitrine da loja (não têm canto próprio no salão). Preços de exemplo. */
@@ -1743,7 +1779,7 @@ function quadroAQuadro(t) {
    instante do toque, enquanto a câmera ainda vira para ele. */
 function encaixar() {
   const c = atual >= 0 && CANTOS[atual]; if (!c || !c.ida) return;
-  const tr = `scale(${cam.zoom.toFixed(4)}) translateZ(${FOCO.toFixed(1)}px) rotateY(${(cam.yaw - c.yaw).toFixed(5)}rad) translateZ(${(-FOCO).toFixed(1)}px)`;
+  const tr = `scale(${cam.zoom.toFixed(4)}) translateZ(${FOCO.toFixed(1)}px) rotateY(${(cam.yaw - c.yawIda).toFixed(5)}rad) translateZ(${(-FOCO).toFixed(1)}px)`;
   if (tr !== c._tr) { c._tr = tr; c.ida.style.transform = tr; }
 }
 /* leva a câmera de onde está até (yaw, zoom) em `ms` */
@@ -1798,12 +1834,21 @@ function tocar(v, fim, espera = 0, aoMostrar) {
     const p = v.play(); if (p) p.catch(acabar);
   }, espera);
 }
+/* Vídeos largos (16:9): em tela larga (Duo aberto, tablet, computador, celular deitado) a entrada no canto ocupa a tela
+   inteira sem precisar ampliar o vídeo vertical. Cada um começa no quadro exato que a câmera mostra com zoom 1 numa tela
+   16:9 olhando para yawLargo(c). O número é o segundo em que a cena chega e o painel sobe (como CHEGA, abaixo).
+   Canto sem vídeo largo continua com o vertical, ampliado. */
+const LARGOS = { camarim: 5.6, redes: 4.9 };
+const usaLargo = (c) => !!c.idaL && PROP >= 0.8;
+const yawLargo = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 16 / 9) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=80`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=80`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    if (LARGOS[c.id]) { c.idaL = trecho(); c.idaL.classList.add("largo16"); c.idaL._url = `video/ida-${c.id}-pc${leve}.mp4?v=91`; }
   }
+  c.yawIda = c.yaw;
 });
 ZONAS.forEach((z) => {
   const c = CANTOS[z.canto], b = document.createElement("button");
@@ -1831,7 +1876,7 @@ function ligarSalao() {
 }
 /* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
 function preCarga() {
-  const fila = CANTOS.filter((c) => c.ida).map((c) => c.ida);
+  const fila = CANTOS.filter((c) => c.ida).map((c) => usaLargo(c) ? c.idaL : c.idaV);   /* só os do formato desta tela */
   (function proximo() { const v = fila.shift(); if (v) baixar(v, v._url).then(() => setTimeout(proximo, 60)); })();
 }
 function noSalao() {
@@ -1846,6 +1891,8 @@ function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = ""; app.classList.add("ja-tocou");
   const c = CANTOS[i];
+  if (c.idaV) { c.ida = usaLargo(c) ? c.idaL : c.idaV; c.yawIda = c.ida === c.idaL ? yawLargo(c) : c.yaw; }
+  const largo = c.ida && c.ida === c.idaL, chega = largo ? LARGOS[c.id] : CHEGA[c.id];
   /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
   if (px !== undefined) {
     const r = app.getBoundingClientRect(), o = document.createElement("div");
@@ -1857,8 +1904,8 @@ function ir(i, px, py, zona) {
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
   if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
-  const alvo = c.yaw;
-  const encaixe = PROP > 9 / 16 && PROP <= 1 ? PROP / (9 / 16) : 1;
+  const alvo = c.yawIda;
+  const encaixe = largo ? (PROP > 16 / 9 ? PROP / (16 / 9) : 1) : PROP > 9 / 16 && PROP <= 1 ? PROP / (9 / 16) : 1;
   const giro = Math.min(560, 260 + Math.abs(alvo - cam.yaw) * 320 + (encaixe - 1) * 300);
   const eu = ++visita; let chegou = false;
   const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
@@ -1881,7 +1928,7 @@ function ir(i, px, py, zona) {
       }, giro + 80);
       (function olhar() {
         if (chegou || eu !== visita || estado !== "indo") return;
-        if (c.ida.duration && c.ida.currentTime >= Math.min(CHEGA[c.id] || 99, c.ida.duration - ANTES_DO_FIM)) return chegarJa();
+        if (c.ida.duration && c.ida.currentTime >= Math.min(chega || 99, c.ida.duration - ANTES_DO_FIM)) return chegarJa();
         requestAnimationFrame(olhar);
       })();
     });
@@ -2070,7 +2117,8 @@ $("qtd-mais").addEventListener("click", () => porQtd(qtd + 1));
 const totalSacola = () => sacola.reduce((t, it) => t + it.preco * it.qtd, 0);
 const pecasNaSacola = () => sacola.reduce((t, it) => t + it.qtd, 0);
 function atualizarSacola() {
-  if (brinde && totalSacola() < BRINDE.ganha) brinde = null;   /* tirou coisas e ficou abaixo do valor: o presente sai */
+  if (brinde && totalSacola() < BRINDE.ganha) brinde = null;   /* tirou coisas e ficou abaixo do valor: o vale sai */
+  else if (!brinde && sorteado >= 0 && totalSacola() >= BRINDE.ganha) brinde = BRINDE.presentes[sorteado];   /* voltou a passar: o mesmo vale volta */
   const n = pecasNaSacola();
   $("sacola-botao").hidden = n === 0; $("sacola-conta").textContent = n; app.classList.toggle("tem-sacola", n > 0);
   $("loja-itens").innerHTML = sacola.map((it, i) => `<li>
@@ -2085,7 +2133,7 @@ function atualizarSacola() {
       <img src="${brinde.img}" alt="">
       <div class="nome"><strong>Presente: ${brinde.nome}</strong><span>${brinde.texto}</span></div>
       <span class="total">Grátis</span>
-      <button class="tirar" type="button" data-trocar>Trocar</button>
+      <button class="tirar" type="button" data-trocar>Ver vale</button>
     </li>` : "");
   mostrarMetaNaSacola();
   $("loja-vazia").hidden = n > 0; $("loja-conta").hidden = n === 0; $("loja-finalizar").hidden = n === 0;
@@ -2094,7 +2142,7 @@ function atualizarSacola() {
   if (tipoVitrine === "presentes" && !destino.hidden) mostrarBrindeNaVitrine();
 }
 $("loja-itens").addEventListener("click", (e) => {
-  if (e.target.closest("button[data-trocar]")) { abrirSurpresa("ganhou"); return; }
+  if (e.target.closest("button[data-trocar]")) { abrirSurpresa("vale"); return; }
   const b = e.target.closest("button[data-i]"); if (!b) return;
   const it = sacola[+b.dataset.i], d = +b.dataset.d;
   if (d === 0 || it.qtd + d < 1) sacola.splice(+b.dataset.i, 1); else it.qtd = Math.min(20, it.qtd + d);
@@ -2159,12 +2207,11 @@ $("loja-pagamento").addEventListener("submit", (e) => {
 });
 $("pronto-fechar").addEventListener("click", () => { fecharLoja(); voltar(); });
 
-/* ---------- pacote de horas: os bilhetes dourados ---------- */
-const bilheteNaSacola = (h, maior) => arteBilhete(h, maior);
-$("cupons").innerHTML = PACOTES.map((p, i) => `<li class="cupom${p.maior ? " maior" : ""}">
-    <div class="canhoto"><i>VALE</i><b>${p.horas}</b><span>HORAS</span></div>
-    <span class="serie">N&ordm; ${String(1998 + p.horas).padStart(5, "0")}</span>
-    <i class="fagulha" style="left:88px;top:16px;font-size:14px;animation-delay:${(i * .37 % 2).toFixed(2)}s" aria-hidden="true">&#10022;</i><i class="fagulha" style="right:26px;bottom:18px;font-size:11px;animation-delay:${(1.2 + i * .41 % 2).toFixed(2)}s" aria-hidden="true">&#10022;</i><i class="fagulha" style="left:46%;top:44%;font-size:9px;animation-delay:${(.6 + i * .53 % 2).toFixed(2)}s" aria-hidden="true">&#10022;</i>
+/* ---------- pacote de horas: os cupons de vidro ---------- */
+const bilheteNaSacola = (h, maior) => arteCupom(h, maior);
+$("cupons").innerHTML = PACOTES.map((p, i) => `<li class="cupom${p.maior ? " maior" : ""}" style="--n:${i}">
+    ${p.maior ? '<span class="selo-maior">Melhor valor</span>' : ""}
+    <img src="${arteCupom(p.horas, p.maior)}" alt="Cupom de ${p.horas} horas" loading="lazy" draggable="false">
     <div class="corpo">
       <h3>${p.nome}</h3><p>${p.texto}</p>
       <div class="valor"><strong>${reais(p.preco)}</strong><span>${reais(p.preco / p.horas)} por hora</span></div>
@@ -2180,63 +2227,106 @@ $("cupons").addEventListener("click", (e) => {
 $("pacotes-fechar").addEventListener("click", fecharLoja);
 $("pacote-botao").addEventListener("click", () => verLoja("pacotes"));
 
-/* ---------- o presente por compra ----------
-   De R$ 200 a R$ 300 na sacola, cada vez que algo entra aparece a surpresa "faltam R$ X"; passando de R$ 300, a pessoa
-   escolhe 1 de 3 presentes, que entra na sacola de graça (o de 5% abate no total). Tudo simulado, como o resto da loja. */
-let brinde = null, brindeMarcado = 0, modoSurpresa = "";
+/* ---------- o presente por compra: a caixa surpresa ----------
+   De R$ 200 a R$ 300 na sacola, cada vez que algo entra aparece "faltam R$ X" com as 3 caixas fechadas; passando de R$ 300,
+   a pessoa escolhe uma das 3 caixas, ela treme, rasga, e sai o vale sorteado, que entra na sacola de graça (os de desconto
+   abatem no total). O sorteio vale para a visita inteira: fechar e abrir de novo não sorteia outra vez. Tudo simulado. */
+let brinde = null, sorteado = -1, modoSurpresa = "", abrindoCaixa = false;
+try { const g = sessionStorage.getItem("ps-caixa"); if (g !== null && BRINDE.presentes[+g]) sorteado = +g; } catch (e) {}
 const descontoBrinde = () => brinde && brinde.desconto ? Math.round(totalSacola() * brinde.desconto * 100) / 100 : 0;
 const totalAPagar = () => totalSacola() - descontoBrinde();
 const falta = () => Math.max(0, BRINDE.ganha - totalSacola());
 const fracaoMeta = () => Math.min(1, totalSacola() / BRINDE.ganha);
+function sortear() {
+  if (sorteado >= 0) return sorteado;
+  const soma = BRINDE.presentes.reduce((t, p) => t + (p.chance || 1), 0);
+  let r = Math.random() * soma; sorteado = BRINDE.presentes.length - 1;
+  for (let i = 0; i < BRINDE.presentes.length; i++) { r -= BRINDE.presentes[i].chance || 1; if (r < 0) { sorteado = i; break; } }
+  try { sessionStorage.setItem("ps-caixa", sorteado); } catch (e) {}
+  return sorteado;
+}
 function conferirBrinde() {
   const t = totalSacola();
-  if (t >= BRINDE.ganha && !brinde) abrirSurpresa("ganhou");
+  if (t >= BRINDE.ganha && !brinde && sorteado < 0) abrirSurpresa("ganhou");
   else if (t >= BRINDE.avisa && t < BRINDE.ganha) abrirSurpresa("falta");
 }
 function chuvaDeConfete() {
   if (semPressa) return;
   const cores = ["#e6aa2f", "#f6c9d6", "#bfe6d4", "#d8c8f2", "#fff1bf"], box = $("confetes"); box.innerHTML = "";
-  for (let k = 0; k < 26; k++) {
+  for (let k = 0; k < 34; k++) {
     const c = document.createElement("i");
     c.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;background:${cores[k % cores.length]};--gira:${(Math.random() * 720 - 360).toFixed(0)}deg;--vai:${(Math.random() * 60 - 30).toFixed(0)}px;animation-delay:${(Math.random() * .5).toFixed(2)}s;animation-duration:${(1.6 + Math.random() * 1.1).toFixed(2)}s`;
     if (k % 3 === 0) c.className = "redondo-c";
     box.appendChild(c);
   }
 }
+const palco3 = () => $("surpresa-presentes");
+function textosSurpresa(selo, titulo, texto) { $("surpresa-selo").textContent = selo; $("surpresa-titulo").innerHTML = titulo; $("surpresa-texto").textContent = texto; }
 function abrirSurpresa(modo) {
-  modoSurpresa = modo; const ganhou = modo === "ganhou";
-  brindeMarcado = brinde ? BRINDE.presentes.indexOf(brinde) : -1;
-  $("surpresa").classList.toggle("ganhou", ganhou);
-  $("surpresa-selo").textContent = ganhou ? "Parabéns!" : "Quase lá!";
-  $("surpresa-titulo").innerHTML = ganhou ? "Você ganhou um <em>presente</em>" : `Faltam <em>${reais(falta())}</em> para ganhar um presente`;
-  $("surpresa-texto").textContent = ganhou ? `Sua sacola passou de ${reais(BRINDE.ganha)}. Escolha 1 destes 3:`
-    : `Compras a partir de ${reais(BRINDE.ganha)} escolhem 1 de 3 presentes. Olha o que pode ser seu:`;
-  $("surpresa-presentes").innerHTML = BRINDE.presentes.map((p, i) => `<button type="button" class="presente${i === brindeMarcado ? " marcado" : ""}" data-p="${i}" role="radio" aria-checked="${i === brindeMarcado}" ${ganhou ? "" : 'tabindex="-1"'} style="--n:${i}">
-      <img src="${p.img}" alt="" draggable="false"><b>${p.nome}</b></button>`).join("");
-  $("surpresa-meta").hidden = ganhou;
-  $("surpresa-barra").style.width = "0%";
-  $("surpresa-sim").textContent = ganhou ? "Escolher este presente" : "Continuar comprando";
-  $("surpresa-sim").disabled = ganhou && brindeMarcado < 0;
-  $("surpresa-nao").textContent = ganhou ? "Escolher depois" : "Ver os presentes";
-  const s = $("surpresa"); s.hidden = false; s.classList.remove("entra"); void s.offsetWidth; s.classList.add("entra");
+  if (modo === "ganhou" && (brinde || sorteado >= 0)) modo = "vale";   /* a caixa já foi aberta nesta visita */
+  modoSurpresa = modo; abrindoCaixa = false;
+  const s = $("surpresa"); s.classList.remove("ganhou", "falta", "vale", "aberta"); s.classList.add(modo);
+  const box = palco3(); box.className = "surpresa-presentes"; box.style.height = "";
+  $("surpresa-meta").hidden = modo !== "falta"; $("surpresa-barra").style.width = "0%";
+  $("surpresa-sim").hidden = false; $("surpresa-nao").hidden = false;
+  if (modo === "vale") {
+    const p = BRINDE.presentes[sorteado] || brinde;
+    textosSurpresa("Seu presente", `Saiu <em>${p.nome}</em>`, p.texto + (brinde ? " Já está na sua sacola." : ` Volta para a sacola quando ela passar de ${reais(BRINDE.ganha)}.`));
+    box.classList.add("revelado"); box.innerHTML = `<div class="revela"><i class="raios" aria-hidden="true"></i><img class="vale" src="${p.img}" alt="Vale: ${p.nome}" draggable="false"></div>`;
+    $("surpresa-sim").textContent = "Continuar comprando"; $("surpresa-nao").hidden = true;
+  } else {
+    const ganhou = modo === "ganhou";
+    textosSurpresa(ganhou ? "Parabéns!" : "Quase lá!",
+      ganhou ? "Você ganhou uma <em>caixa surpresa</em>" : `Faltam <em>${reais(falta())}</em> para abrir uma caixa surpresa`,
+      ganhou ? "Escolha uma das 3 caixas. Dentro tem 30 minutos de recreação, 5% ou 10% de desconto."
+        : `Compras a partir de ${reais(BRINDE.ganha)} abrem 1 de 3 caixas: 30 minutos de recreação, 5% ou 10% de desconto.`);
+    box.innerHTML = BRINDE.caixas.map((c, i) => `<button type="button" class="caixa" data-c="${i}" style="--n:${i}" ${ganhou ? `aria-label="Abrir a caixa ${c.cor}"` : 'tabindex="-1" aria-hidden="true"'}>
+        <img src="${c.img}" alt="" draggable="false">${ganhou ? "" : '<span class="cadeado" aria-hidden="true"></span>'}</button>`).join("");
+    $("surpresa-sim").hidden = ganhou; $("surpresa-sim").textContent = "Continuar comprando";
+    $("surpresa-nao").textContent = ganhou ? "Abrir depois" : "Ver os vales que podem sair";
+  }
+  s.hidden = false; s.classList.remove("entra"); void s.offsetWidth; s.classList.add("entra");
   requestAnimationFrame(() => requestAnimationFrame(() => { $("surpresa-barra").style.width = (fracaoMeta() * 100).toFixed(1) + "%"; }));
-  if (ganhou) chuvaDeConfete(); else $("confetes").innerHTML = "";
+  if (modo === "vale" && brinde) chuvaDeConfete(); else $("confetes").innerHTML = "";
 }
-function fecharSurpresa() { $("surpresa").hidden = true; }
-$("surpresa-presentes").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-p]"); if (!b || modoSurpresa !== "ganhou") return;
-  brindeMarcado = +b.dataset.p;
-  $("surpresa-presentes").querySelectorAll(".presente").forEach((x, i) => { x.classList.toggle("marcado", i === brindeMarcado); x.setAttribute("aria-checked", i === brindeMarcado); });
-  $("surpresa-sim").disabled = false;
-});
-$("surpresa-sim").addEventListener("click", () => {
-  if (modoSurpresa === "ganhou") {
-    if (brindeMarcado < 0) return;
-    brinde = BRINDE.presentes[brindeMarcado]; atualizarSacola(); fecharSurpresa();
-    if (!$("loja").hidden) verLoja("sacola");
+function fecharSurpresa() { $("surpresa").hidden = true; abrindoCaixa = false; }
+/* abrir a caixa: as outras somem, a escolhida vai para o meio, treme, rasga em duas e o vale sobe no lugar */
+function abrirCaixa(btn) {
+  if (abrindoCaixa) return; abrindoCaixa = true;
+  const box = palco3(), i = +btn.dataset.c, p = BRINDE.presentes[sortear()];
+  brinde = p; atualizarSacola();   /* o vale já fica guardado, mesmo que a pessoa feche no meio */
+  const r0 = box.getBoundingClientRect(), rb = btn.getBoundingClientRect();
+  const alto = Math.round(Math.min(360, Math.max(260, innerHeight * 0.42)));
+  box.style.height = r0.height + "px"; void box.offsetWidth;
+  box.classList.add("abrindo"); btn.classList.add("escolhida");
+  box.style.height = alto + "px";
+  const dx = r0.left + r0.width / 2 - (rb.left + rb.width / 2), dy = alto / 2 - (rb.top - r0.top + rb.height / 2);
+  btn.style.setProperty("--dx", dx.toFixed(1) + "px"); btn.style.setProperty("--dy", dy.toFixed(1) + "px");
+  $("surpresa-nao").hidden = true;
+  textosSurpresa("Abrindo…", "Vamos ver o que tem <em>dentro</em>", "");
+  const lado = Math.min(alto * 0.62, rb.width * 1.45);
+  const rasgar = () => {
+    if (!abrindoCaixa || $("surpresa").hidden) return;
+    const arte = BRINDE.caixas[i].img;
+    box.insertAdjacentHTML("beforeend", `<div class="revela"><i class="raios" aria-hidden="true"></i><img class="vale" src="${p.img}" alt="Vale: ${p.nome}" draggable="false">
+      <span class="metade esq" style="--lado:${lado.toFixed(0)}px;background-image:url('${arte}')"></span><span class="metade dir" style="--lado:${lado.toFixed(0)}px;background-image:url('${arte}')"></span>
+      <span class="papel" style="--lado:${lado.toFixed(0)}px" aria-hidden="true">${"<i></i>".repeat(10)}</span></div>`);
+    btn.classList.add("sumiu"); box.classList.add("revelado");
+    $("surpresa").classList.add("aberta"); chuvaDeConfete();
+    textosSurpresa("Que sorte!", `Saiu <em>${p.nome}</em>!`, p.texto + " Já está na sua sacola.");
+    $("surpresa-sim").hidden = false; $("surpresa-sim").textContent = "Continuar comprando";
+    modoSurpresa = "vale"; abrindoCaixa = false;
     const sb = $("sacola-botao"); sb.classList.remove("pulo"); void sb.offsetWidth; sb.classList.add("pulo");
-  } else { fecharSurpresa(); fecharLoja(); }
+  };
+  if (semPressa) { rasgar(); return; }
+  setTimeout(() => { if (abrindoCaixa) btn.classList.add("treme"); }, 620);
+  setTimeout(rasgar, 1500);
+}
+$("surpresa-presentes").addEventListener("click", (e) => {
+  const b = e.target.closest("button.caixa"); if (!b || modoSurpresa !== "ganhou") return;
+  abrirCaixa(b);
 });
+$("surpresa-sim").addEventListener("click", () => { fecharSurpresa(); if (modoSurpresa === "falta") fecharLoja(); });
 $("surpresa-nao").addEventListener("click", () => {
   fecharSurpresa();
   if (modoSurpresa === "falta") { fecharLoja(); irParaBrindes(); }
@@ -2255,8 +2345,8 @@ function mostrarMetaNaSacola() {
   if (!t || brinde) { m.hidden = true; return; }
   m.hidden = false;
   m.innerHTML = t >= BRINDE.ganha
-    ? `<p><strong>Você ganhou um presente!</strong> Escolha 1 de 3.</p><button class="botao" type="button" data-escolher>Escolher presente</button>`
-    : `<p>Faltam <strong>${reais(falta())}</strong> para ganhar um presente</p><div class="meta"><i style="width:${(fracaoMeta() * 100).toFixed(1)}%"></i></div>`;
+    ? `<p><strong>Você ganhou uma caixa surpresa!</strong> Abra e veja o seu vale.</p><button class="botao" type="button" data-escolher>Abrir a caixa surpresa</button>`
+    : `<p>Faltam <strong>${reais(falta())}</strong> para abrir uma caixa surpresa</p><div class="meta"><i style="width:${(fracaoMeta() * 100).toFixed(1)}%"></i></div>`;
 }
 $("meta-brinde").addEventListener("click", (e) => { if (e.target.closest("[data-escolher]")) abrirSurpresa("ganhou"); });
 /* no balcão dos presentes: mostra quanto falta, ou deixa escolher o presente que está no meio */
@@ -2264,18 +2354,20 @@ function mostrarBrindeNaVitrine() {
   const p = pecas[escolhida], t = totalSacola(), b = $("cab-brinde-botao"); if (!p) return;
   $("cab-brinde-barra").style.width = (fracaoMeta() * 100).toFixed(1) + "%";
   $("cab-brinde-barra").parentNode.hidden = !t;
-  if (t >= BRINDE.ganha) {
-    $("cab-brinde-texto").innerHTML = brinde === p ? "<strong>Este é o seu presente.</strong>" : brinde ? `Seu presente agora: <strong>${brinde.nome}</strong>.` : "<strong>Você já pode escolher!</strong>";
-    b.textContent = brinde === p ? "Escolhido" : brinde ? "Trocar por este" : "Escolher este presente"; b.disabled = brinde === p; b.dataset.acao = "escolher";
+  if (brinde) {
+    $("cab-brinde-texto").innerHTML = brinde === p ? "<strong>Este saiu para você!</strong>" : `Saiu para você: <strong>${brinde.nome}</strong>.`;
+    b.textContent = "Ver o meu vale"; b.disabled = false; b.dataset.acao = "vale";
+  } else if (t >= BRINDE.ganha) {
+    $("cab-brinde-texto").innerHTML = "<strong>Você ganhou uma caixa surpresa!</strong>";
+    b.textContent = "Abrir a caixa surpresa"; b.disabled = false; b.dataset.acao = "abrir";
   } else {
-    $("cab-brinde-texto").innerHTML = t ? `Faltam <strong>${reais(falta())}</strong> na sacola para ganhar.` : `Compras a partir de <strong>${reais(BRINDE.ganha)}</strong> ganham 1 presente.`;
+    $("cab-brinde-texto").innerHTML = t ? `Faltam <strong>${reais(falta())}</strong> na sacola para abrir uma caixa surpresa.` : `Compras a partir de <strong>${reais(BRINDE.ganha)}</strong> abrem uma caixa surpresa com um destes vales.`;
     b.textContent = "Ver pacotes de horas"; b.disabled = false; b.dataset.acao = "pacotes";
   }
 }
 $("cab-brinde-botao").addEventListener("click", () => {
-  const b = $("cab-brinde-botao");
-  if (b.dataset.acao === "escolher") { brinde = pecas[escolhida]; atualizarSacola(); mostrarBrindeNaVitrine(); const sb = $("sacola-botao"); sb.classList.remove("pulo"); void sb.offsetWidth; sb.classList.add("pulo"); }
-  else verLoja("pacotes");
+  const acao = $("cab-brinde-botao").dataset.acao;
+  if (acao === "abrir") abrirSurpresa("ganhou"); else if (acao === "vale") abrirSurpresa("vale"); else verLoja("pacotes");
 });
 
 /* ---------- WhatsApp ---------- */
