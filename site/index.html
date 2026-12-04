@@ -1548,8 +1548,8 @@ function carregarTrem() {
   if (v.requestVideoFrameCallback) { const avisa = () => { TREM.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
   else setInterval(() => { TREM.novo = true; }, 42);
   v.addEventListener("error", () => { TREM.semArquivo = true; });
-  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=99";
-  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=99";
+  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=100";
+  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=100";
   fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => { v.src = src; v.load(); });
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
