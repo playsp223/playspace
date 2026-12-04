@@ -140,11 +140,16 @@ function apSomas(): array {
 }
 function apListar(array $in): array {
   flPreparar(); $ver = (string)($in['ver'] ?? 'abertas'); $S = apSomas();
-  if ($ver === 'pagas') { $mes = preg_match('/^\d{4}-\d{2}$/', (string)($in['mes'] ?? '')) ? (string)$in['mes'] : substr($S['hoje'], 0, 7);
-    $q = db()->prepare(FL_SEL . " WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND l.situacao = 'pago' AND l.vencimento != '' AND substr(COALESCE(NULLIF(l.pago_em, ''), l.data), 1, 7) = ? ORDER BY l.pago_em DESC, l.id DESC LIMIT 1000");
-    $q->execute([$mes]); return ['somas' => $S, 'mes' => $mes, 'linhas' => array_map('flPublico', $q->fetchAll())]; }
-  $q = db()->query(FL_SEL . " WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND l.situacao = 'aberto' ORDER BY l.vencimento, l.id LIMIT 1000");
-  return ['somas' => $S, 'linhas' => array_map('flPublico', $q->fetchAll())];
+  /* 3.61: "puxar todos os pagamentos, puxar só contas a pagar por data": as a pagar, as pagas ou todas; todas as datas, o mês ou o dia
+     (as a pagar e todas, pelo vencimento; as pagas, pelo dia do pagamento) */
+  $dia = flData($in['dia'] ?? ''); $mes = $dia === '' && preg_match('/^\d{4}-\d{2}$/', (string)($in['mes'] ?? '')) ? (string)$in['mes'] : '';
+  $w = "l.removido_em IS NULL AND l.tipo = 'despesa'"; $a = [];
+  if ($ver === 'pagas') { $w .= " AND l.situacao = 'pago' AND l.vencimento != ''"; $d = "COALESCE(NULLIF(l.pago_em, ''), l.data)"; $o = 'l.pago_em DESC, l.id DESC'; }
+  elseif ($ver === 'todas') { $w .= " AND (l.situacao = 'aberto' OR l.vencimento != '')"; $d = 'l.vencimento'; $o = "(l.situacao = 'aberto') DESC, l.vencimento, l.id"; }
+  else { $ver = 'abertas'; $w .= " AND l.situacao = 'aberto'"; $d = 'l.vencimento'; $o = 'l.vencimento, l.id'; }
+  if ($dia !== '') { $w .= " AND $d = ?"; $a[] = $dia; } elseif ($mes !== '') { $w .= " AND substr($d, 1, 7) = ?"; $a[] = $mes; }
+  $q = db()->prepare(FL_SEL . " WHERE $w ORDER BY $o LIMIT 3000"); $q->execute($a);
+  return ['somas' => $S, 'ver' => $ver, 'mes' => $mes, 'dia' => $dia, 'linhas' => flComDiv(array_map('flPublico', $q->fetchAll()))];
 }
 /* pagar: o dia e a forma (e o valor, se mudou: juros, desconto) */
 function apPagar(array $in, array $eu): array {
@@ -152,9 +157,17 @@ function apPagar(array $in, array $eu): array {
   $q = $db->prepare("SELECT * FROM fin_lanc WHERE id = ? AND removido_em IS NULL AND tipo = 'despesa'"); $q->execute([$id]); $l = $q->fetch(); if (!$l) falha('Conta não encontrada.', 404);
   if ((string)$l['situacao'] !== 'aberto') falha('Esta conta já foi paga.', 409);
   $pe = flData($in['pago_em'] ?? '') ?: flHoje(); $fo = (string)($in['forma'] ?? ''); if (!isset(FL_FORMAS_PAG[$fo])) $fo = (string)$l['forma'];
-  $v = array_key_exists('valor', $in) && (string)$in['valor'] !== '' ? flNum($in['valor']) : (float)$l['valor']; if ($v === null || $v < 0.005) falha('Confira o valor pago.');
-  $db->prepare("UPDATE fin_lanc SET situacao = 'pago', pago_em = ?, forma = ?, valor = ?, alterado_por = ?, alterado_em = ? WHERE id = ?")->execute([$pe, $fo, round($v, 2), (string)$eu['nome'], agora(), $id]);
-  $q = $db->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]); return ['lanc' => flPublico($q->fetch())];
+  /* 3.61: as partes da conta dividida entre as empresas, pagas juntas: o valor pago é repartido como a conta (o centavo que sobra fica na última) */
+  $P = [[(int)$l['id'], (float)$l['valor']]];
+  if (!empty($in['juntas']) && (string)($l['divisao'] ?? '') !== '') { $q = $db->prepare("SELECT id, valor FROM fin_lanc WHERE divisao = ? AND tipo = 'despesa' AND situacao = 'aberto' AND removido_em IS NULL ORDER BY id"); $q->execute([(string)$l['divisao']]);
+    $P = array_map(fn($x) => [(int)$x['id'], (float)$x['valor']], $q->fetchAll()) ?: $P; }
+  $tot = array_sum(array_column($P, 1));
+  $v = array_key_exists('valor', $in) && (string)$in['valor'] !== '' ? flNum($in['valor']) : $tot; if ($v === null || $v < 0.005) falha('Confira o valor pago.');
+  $c = (int)round($v * 100); $usado = 0; $n = count($P); $up = $db->prepare("UPDATE fin_lanc SET situacao = 'pago', pago_em = ?, forma = ?, valor = ?, alterado_por = ?, alterado_em = ? WHERE id = ?");
+  $db->beginTransaction();
+  try { foreach ($P as $k => [$pid, $pv]) { $ci = $k === $n - 1 ? $c - $usado : (int)round($tot > 0 ? $pv / $tot * $c : $c / $n); $usado += $ci; $up->execute([$pe, $fo, round($ci / 100, 2), (string)$eu['nome'], agora(), $pid]); }
+    $db->commit(); } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  $q = $db->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]); return ['lanc' => flPublico($q->fetch()), 'pagas' => $n];
 }
 
 /* desfazer o pagamento (marcou "pago" sem querer): a conta volta a ser devida, com o vencimento que tinha (ou a data dela) */
@@ -165,6 +178,103 @@ function apReabrir(array $in, array $eu): array {
   $vc = (string)$l['vencimento'] !== '' ? (string)$l['vencimento'] : (string)$l['data'];
   $db->prepare("UPDATE fin_lanc SET situacao = 'aberto', pago_em = '', vencimento = ?, data = ?, alterado_por = ?, alterado_em = ? WHERE id = ?")->execute([$vc, $vc, (string)$eu['nome'], agora(), $id]);
   $q = $db->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]); return ['lanc' => flPublico($q->fetch())];
+}
+
+/* 3.61: as contas a pagar pelo Excel ("anexar Excel e atualizar os dados"). A planilha atualiza as contas que já estão no sistema
+   (pelo código PS-123 da planilha baixada daqui, ou pela mesma conta: o fornecedor, a descrição e o dia) e lança as que faltam.
+   Nunca apaga nada e nunca desfaz um pagamento; com previa, só conta o que vai mudar (a tela mostra antes de gravar). */
+function apBrl(float $v): string { return 'R$ ' . number_format($v, 2, ',', '.'); }
+function apBr(string $d): string { return $d === '' ? '—' : substr($d, 8, 2) . '/' . substr($d, 5, 2) . '/' . substr($d, 0, 4); }
+function apImportar(array $in, array $eu): array {
+  flPreparar(); $db = db(); $previa = !empty($in['previa']); $X = $in['linhas'] ?? null;
+  if (!is_array($X) || !$X) falha('A planilha não tem nenhuma conta.');
+  if (count($X) > 3000) falha('A planilha tem mais de 3.000 contas. Mande em partes.');
+  $L = flListas(); $hoje = flHoje(); $quem = (string)$eu['nome']; $lote = 'ap' . date('YmdHis', agoraTs());
+  $o = ['previa' => $previa, 'novas' => [], 'nNovas' => 0, 'atualizadas' => [], 'nAtual' => 0, 'nPagas' => 0, 'iguais' => 0, 'tiradas' => 0, 'conflitos' => [], 'erros' => [], 'nErros' => 0, 'fornNovos' => 0];
+  $erro = function (int $n, string $t) use (&$o) { $o['nErros']++; if (count($o['erros']) < 200) $o['erros'][] = ['l' => $n, 'txt' => $t]; };
+  $aviso = function (int $n, string $d, string $t) use (&$o) { if (count($o['conflitos']) < 200) $o['conflitos'][] = ['l' => $n, 'desc' => $d, 'txt' => $t]; };
+  $daLista = fn(string $v, string $k) => in_array($c = flCanon($v, $L[$k]), $L[$k], true) ? $c : '';
+  $porId = $db->prepare(FL_SEL . " WHERE l.id = ? AND l.tipo = 'despesa'");
+  $porChave = $db->prepare(FL_SEL . " WHERE l.chave = ? AND l.tipo = 'despesa' ORDER BY (l.removido_em IS NULL) DESC, l.id DESC LIMIT 1");
+  $parec = $db->prepare(FL_SEL . " WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND (l.vencimento = ? OR l.data = ?) ORDER BY l.id");
+  $fornG = $db->prepare('SELECT grupo, centro FROM fin_fornecedores WHERE id = ?');
+  $ins = $db->prepare('INSERT INTO fin_lanc (' . implode(', ', FL_CAMPOS) . ", chave, origem, lote, criado_por, criado_em) VALUES (" . implode(', ', array_fill(0, count(FL_CAMPOS), '?')) . ", ?, 'planilha_ap', ?, ?, ?)");
+  $usados = []; $vezes = []; $fornN = []; $boas = [];
+  $db->beginTransaction();
+  try {
+    foreach (array_values($X) as $i => $x) {
+      $x = is_array($x) ? $x : []; $n = (int)($x['l'] ?? 0) ?: $i + 2;
+      $v = flNum($x['valor'] ?? null); if ($v === null || abs($v) < 0.005) { $erro($n, 'sem o valor'); continue; } $v = round(abs($v), 2);
+      if ($v > 99999999) { $erro($n, 'valor alto demais'); continue; }
+      $forn = flTxt($x['forn'] ?? '', 120); $descDada = flTxt($x['desc'] ?? '', 160); $desc = $descDada !== '' ? $descDada : $forn; $nome = $forn !== '' && $descDada !== '' && flChave($forn) !== flChave($descDada) ? "$forn · $descDada" : $desc;
+      $venc = flData($x['venc'] ?? ''); $pago = flData($x['pago'] ?? ''); $sit = (string)($x['sit'] ?? ''); if ($pago !== '') $sit = 'pago'; if ($sit !== 'pago' && $sit !== 'aberto') $sit = '';
+      $ref = $venc !== '' ? $venc : $pago; $cod = (int)($x['cod'] ?? 0);
+      if (!$cod && $desc === '') { $erro($n, 'sem a descrição nem o fornecedor'); continue; }
+      if (!$cod && $ref === '') { $erro($n, 'sem o vencimento (a data)'); continue; }
+      $fil = flTxt($x['filial'] ?? ''); $seg = flTxt($x['segmento'] ?? ''); $f = $fil === '' ? '' : $daLista($fil, 'filial'); $s = $seg === '' ? '' : $daLista($seg, 'segmento');
+      $gr = flTxt($x['grupo'] ?? ''); $g = $gr === '' ? '' : $daLista($gr, 'grupo'); $c = flCanon((string)($x['centro'] ?? ''), $L['centro']);
+      $fo = (string)($x['forma'] ?? ''); if (!isset(FL_FORMAS_PAG[$fo])) $fo = ''; $obs = flTxt($x['obs'] ?? '', 300);
+      /* a mesma conta: pelo código; senão pela chave (o fornecedor, a descrição e o dia; a 2ª igual na planilha é outra conta); senão a parecida já lançada */
+      $kb = 'cap-' . substr(sha1(flChave($forn) . '|' . flChave($desc) . '|' . $ref), 0, 16); $vezes[$kb] = ($vezes[$kb] ?? 0) + 1; $chave = $kb . '-' . $vezes[$kb];
+      $m = null; $como = '';
+      if ($cod) { $porId->execute([$cod]); $m = $porId->fetch() ?: null; if (!$m) { $erro($n, "o código PS-$cod não é de uma conta do sistema"); continue; } $como = 'cod'; }
+      else { $porChave->execute([$chave]); $m = $porChave->fetch() ?: null; if ($m) $como = 'chave'; }
+      if ($m && $m['removido_em'] !== null) { $o['tiradas']++; continue; }
+      if ($m && isset($usados[(int)$m['id']])) { $erro($n, 'a mesma conta (PS-' . (int)$m['id'] . ') aparece duas vezes na planilha'); continue; }
+      if (!$m) { $parec->execute([$ref, $ref]);
+        foreach ($parec->fetchAll() as $p) { if (isset($usados[(int)$p['id']])) continue;
+          $mf = $forn !== '' && flChave((string)$p['fornecedor']) === flChave($forn); $md = flChave((string)$p['descricao']) === flChave($desc);
+          if ((abs((float)$p['valor'] - $v) < 0.005 && ($mf || $md)) || ($mf && $md && $descDada !== '')) { $m = $p; $como = 'parecida'; break; } } }
+      if ($m) {
+        /* ---- a conta que já está no sistema: só o que a planilha traz e está diferente ---- */
+        $id = (int)$m['id']; $usados[$id] = 1; $U = []; $mud = []; $dv = (string)$m['divisao'] !== ''; $nome = $nome !== '' ? $nome : ((string)$m['fornecedor'] ?: (string)$m['descricao']);
+        if (abs((float)$m['valor'] - $v) >= 0.005) {
+          if ($dv && !$cod) $aviso($n, $nome, 'a conta está dividida entre as empresas: o valor fica como está (mude no sistema, ou use a planilha baixada daqui, com uma linha por parte)');
+          else { $U['valor'] = $v; $mud[] = 'valor ' . apBrl((float)$m['valor']) . ' → ' . apBrl($v); } }
+        if ($descDada !== '' && $descDada !== (string)$m['descricao']) { $U['descricao'] = $descDada; $mud[] = 'descrição “' . $descDada . '”'; }
+        if ($forn !== '' && flChave($forn) !== flChave((string)$m['fornecedor'])) { $U['fornecedor_id'] = $forn; $mud[] = 'fornecedor ' . ((string)$m['fornecedor'] !== '' ? (string)$m['fornecedor'] . ' → ' : '') . $forn; }
+        if ($venc !== '' && $venc !== (string)$m['vencimento']) { $U['vencimento'] = $venc; $U['data'] = $venc; $mud[] = 'vencimento ' . apBr((string)$m['vencimento']) . ' → ' . apBr($venc); }
+        if (!$dv) { if ($f !== '' && $f !== (string)$m['filial']) { $U['filial'] = $f; $mud[] = 'empresa ' . $f; } if ($s !== '' && $s !== (string)$m['segmento']) { $U['segmento'] = $s; $mud[] = 'segmento ' . $s; } }
+        elseif (($f !== '' && $f !== (string)$m['filial']) || ($s !== '' && $s !== (string)$m['segmento'])) { if ($cod) { if ($f !== '' && $f !== (string)$m['filial']) { $U['filial'] = $f; $mud[] = 'empresa ' . $f; } if ($s !== '' && $s !== (string)$m['segmento']) { $U['segmento'] = $s; $mud[] = 'segmento ' . $s; } } }
+        if ($g !== '' && $g !== (string)$m['grupo']) { $U['grupo'] = $g; $mud[] = 'grupo ' . $g; }
+        if ($c !== '' && $c !== (string)$m['centro']) { $U['centro'] = $c; $mud[] = 'centro de custo ' . $c; }
+        if ($fo !== '' && $fo !== (string)$m['forma']) { $U['forma'] = $fo; $mud[] = 'forma ' . FL_FORMAS_PAG[$fo]; }
+        if ($obs !== '' && $obs !== (string)$m['obs']) { $U['obs'] = $obs; $mud[] = 'observações'; }
+        if ($sit === 'pago' && (string)$m['situacao'] === 'aberto') { $pe = $pago !== '' ? $pago : min($venc !== '' ? $venc : ((string)$m['vencimento'] ?: (string)$m['data']), $hoje);
+          $U['situacao'] = 'pago'; $U['pago_em'] = $pe; $mud[] = 'paga em ' . apBr($pe); $o['nPagas']++; }
+        elseif ($sit === 'aberto' && (string)$m['situacao'] === 'pago') $aviso($n, $nome, 'na planilha está a pagar, mas no sistema já está paga: continua paga (para desfazer, abra a conta no sistema)');
+        elseif ($sit === 'pago' && $pago !== '' && $pago !== (string)$m['pago_em']) { $U['pago_em'] = $pago; $mud[] = 'pago em ' . apBr((string)$m['pago_em']) . ' → ' . apBr($pago);
+          if ((string)$m['vencimento'] === '' && $venc === '') $U['data'] = $pago; }
+        if (!$U) { $o['iguais']++; if (!$previa && $como === 'parecida' && (string)$m['chave'] === '') $db->prepare('UPDATE fin_lanc SET chave = ? WHERE id = ?')->execute([$chave, $id]); continue; }
+        $o['nAtual']++; if (count($o['atualizadas']) < 300) $o['atualizadas'][] = ['l' => $n, 'id' => $id, 'desc' => $nome, 'mud' => $mud];
+        if ($previa) continue;
+        if (isset($U['fornecedor_id'])) $U['fornecedor_id'] = fnResolve(['fornecedor' => $U['fornecedor_id']], $eu);
+        if ($como === 'parecida' && (string)$m['chave'] === '') $U['chave'] = $chave;
+        $db->prepare('UPDATE fin_lanc SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($U))) . ', alterado_por = ?, alterado_em = ? WHERE id = ?')->execute(array_merge(array_values($U), [$quem, agora(), $id]));
+        $boas[] = ['tipo' => 'despesa', 'centro' => $U['centro'] ?? ''];
+        continue;
+      }
+      /* ---- a conta nova ---- */
+      if ($cod) { $erro($n, "o código PS-$cod não é de uma conta do sistema"); continue; }
+      if ($fil !== '' && $f === '') $aviso($n, $nome, "a empresa “{$fil}” não está na lista do sistema: a conta entra sem empresa");
+      $fid = $forn !== '' ? fnAcha($forn) : null; $F = null;
+      if ($fid) { $fornG->execute([$fid]); $F = $fornG->fetch() ?: null; } elseif ($forn !== '' && !isset($fornN[flChave($forn)])) { $fornN[flChave($forn)] = 1; $o['fornNovos']++; }
+      if ($g === '' && $F) $g = $daLista((string)$F['grupo'], 'grupo');
+      if ($g === '') $g = in_array('Custo Fixo', $L['grupo'], true) ? 'Custo Fixo' : (string)($L['grupo'][0] ?? 'Custo Fixo');
+      if ($c === '' && $F) $c = flCanon((string)$F['centro'], $L['centro']);
+      $st = $sit === 'pago' ? 'pago' : 'aberto';
+      $r = flLinha(['data' => $ref, 'valor' => $v, 'filial' => $f, 'segmento' => $s, 'descricao' => $desc, 'grupo' => $g, 'centro' => $c, 'forma' => $fo, 'obs' => $obs, 'situacao' => $st,
+        'vencimento' => $venc !== '' ? $venc : $ref, 'pago_em' => $pago !== '' ? $pago : min($ref, $hoje)], 'despesa', $L);
+      if (isset($r['erro'])) { $erro($n, mb_strtolower(rtrim($r['erro'], '.'))); continue; }
+      $o['nNovas']++; if (count($o['novas']) < 300) $o['novas'][] = ['l' => $n, 'desc' => $desc, 'forn' => $forn !== $desc ? $forn : '', 'venc' => $r['vencimento'], 'valor' => $v, 'sit' => $st];
+      if ($previa) continue;
+      $r['fornecedor_id'] = $forn !== '' ? fnResolve(['fornecedor' => $forn], $eu) : null;
+      $ins->execute(array_merge(array_map(fn($k) => $r[$k], FL_CAMPOS), [$chave, $lote, $quem, agora()])); $usados[(int)$db->lastInsertId()] = 1; $boas[] = $r;
+    }
+    if ($previa) $db->rollBack(); else $db->commit();
+  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  if (!$previa && $boas) flAprende($boas);
+  return $o;
 }
 
 /* ---------- o painel financeiro do mês ---------- */
@@ -180,7 +290,7 @@ function flPainel(array $in): array {
       AND NOT (tipo = 'despesa' AND (grupo = ? OR segmento = ? OR filial = ?)) GROUP BY d, tipo"); $q->execute([$mes, FL_INVEST, FL_INVEST, FL_INVEST]);
   $dias = []; foreach ($q->fetchAll() as $r) $dias[] = [(int)$r['d'], (string)$r['tipo'], round((float)$r['v'], 2)];
   $S = apSomas(); $s7 = date('Y-m-d', strtotime($S['hoje'] . ' 12:00:00 +7 days'));
-  $q = $db->prepare(FL_SEL . " WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND l.situacao = 'aberto' AND l.vencimento <= ? ORDER BY l.vencimento, l.id LIMIT 8"); $q->execute([$s7]); $prox = array_map('flPublico', $q->fetchAll());
+  $q = $db->prepare(FL_SEL . " WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND l.situacao = 'aberto' AND l.vencimento <= ? ORDER BY l.vencimento, l.id LIMIT 8"); $q->execute([$s7]); $prox = flComDiv(array_map('flPublico', $q->fetchAll()));
   $q = $db->prepare("SELECT COALESCE(f.nome, 'Sem fornecedor') nome, l.fornecedor_id id, ROUND(SUM(l.valor), 2) v, COUNT(*) n FROM fin_lanc l LEFT JOIN fin_fornecedores f ON f.id = l.fornecedor_id
       WHERE l.removido_em IS NULL AND l.tipo = 'despesa' AND substr(l.data, 1, 7) = ? AND l.fornecedor_id IS NOT NULL GROUP BY l.fornecedor_id ORDER BY v DESC LIMIT 6"); $q->execute([$mes]);
   $forn = array_map(fn($r) => ['id' => (int)$r['id'], 'nome' => (string)$r['nome'], 'v' => (float)$r['v'], 'n' => (int)$r['n']], $q->fetchAll());

@@ -494,6 +494,72 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .cp-sit { margin: 10px 0 0; font-size: 13.5px; padding: 8px 10px; border-radius: 10px; } .cp-sit.cp-ok { background: var(--ok-bg, #DDEFE3); color: var(--ok); } .cp-sit.cp-nb { background: var(--bad-bg, #FBE1DA); color: var(--bad); } .cp-sit.cp-conf { background: #FFF4E5; color: #8A5A10; }
 .cp-chip { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; } .cp-chip.cp-ok { background: var(--ok-bg, #DDEFE3); color: var(--ok); } .cp-chip.cp-nb { background: var(--bad-bg, #FBE1DA); color: var(--bad); }
 .cp-chip.cp-conf { background: #FFF4E5; color: #8A5A10; } .cp-chip.cp-falta { color: var(--ink-3); font-weight: 600; padding-left: 0; }
+/* 3.61: o botão fácil do comprovante, a conta dividida entre as empresas, o Excel das contas a pagar e os custos por empresa */
+.cp-chip.cp-rapido { border: 1.5px dashed var(--line); background: var(--card); color: var(--brand); font: inherit; font-size: 11.5px; font-weight: 700; padding: 2px 9px; cursor: pointer; border-radius: 999px; }
+.cp-chip.cp-rapido:hover, .cp-chip.cp-rapido:focus-visible { border-color: var(--brand); background: var(--soft); outline: none; }
+.cp-chip.cp-rapido:disabled { opacity: .6; cursor: wait; }
+.g-divchip { display: inline-flex; align-items: center; margin: 4px 6px 0 0; font-size: 11.5px; font-weight: 700; color: #0E6B5C; background: #E3F6F1; border-radius: 6px; padding: 1px 7px; white-space: nowrap; }
+.g-div { display: flex; flex-direction: column; gap: 8px; }
+.g-div[hidden] { display: none; }
+.g-div-cab, .g-div-p { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 86px 50px 26px; gap: 5px; align-items: center; }
+.g-div-cab span { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.g-div-l { display: flex; flex-direction: column; gap: 6px; }
+.g-div-p .inp { margin: 0; height: 38px; padding: 0 6px; font-size: 13.5px; }
+.g-div-x { height: 32px; width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-3); font-size: 15px; cursor: pointer; }
+.g-div-x:hover { background: var(--bad-bg); color: var(--bad); }
+.g-div-ac { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.g-div-ac .g-mini { margin: 0; }
+.g-div-soma { margin-left: auto; font-size: 13px; font-weight: 700; }
+.g-div-soma.ok { color: var(--ok); }
+.g-div-soma.falta { color: var(--bad); }
+.g-div-info { gap: 8px; }
+.g-div-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.g-div-ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto 60px; gap: 8px; align-items: center; font-size: 13.5px; padding: 6px 10px; border-radius: 10px; background: var(--card); }
+.g-div-ul li.eu { box-shadow: inset 0 0 0 1.5px #0E6B5C; }
+.g-div-ul li small { color: var(--ink-3); font-weight: 600; text-align: right; }
+.g-pjuntas { margin: 10px 0 2px; white-space: normal; }
+.ap-imp-k { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.ap-imp-t { margin: 16px 0 6px; font-size: 14px; }
+.ap-imp-t.ruim { color: var(--bad); }
+.ap-imp-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow: auto; }
+.ap-imp-l li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 7px 10px; border-radius: 10px; background: var(--soft); font-size: 13px; }
+.ap-imp-l li b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-imp-l li small { color: var(--ink-3); font-weight: 600; text-align: right; }
+.ap-imp-l li span { grid-column: 1 / -1; color: var(--ink-2); }
+.ap-imp-l li.sub { background: transparent; }
+.ap-per-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+.ap-dia { width: auto; border: 1px solid var(--line); background: var(--card); height: 36px; margin: 0; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.ap-per-txt { font-size: 12.5px; }
+tr.g-dia.ap-pagas td { background: var(--ok-bg); color: var(--ok); } tr.g-dia.ap-pagas td span { color: var(--ok); }
+.cus-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.cus-grade .cartao { margin: 0; }
+.cus-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+.cus-cab h2 { margin: 0; }
+.cus-cab .expl { margin: 2px 0 0; }
+.cus-tot { font-size: 20px; white-space: nowrap; }
+.cus-segs { display: flex; flex-direction: column; gap: 4px; }
+.cus-seg summary { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr) auto 44px; gap: 10px; align-items: center; font-size: 13.5px; cursor: pointer; list-style: none; padding: 6px 4px; border-radius: 10px; }
+.cus-seg summary::-webkit-details-marker { display: none; }
+.cus-seg summary:hover { background: var(--soft); }
+.cus-seg[open] summary { background: var(--soft); }
+.cus-pct { color: var(--ink-3); font-weight: 600; font-size: 12px; text-align: right; }
+.cus-cen { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 8px 16px; }
+.cus-cen div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-2); padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.cus-cen div:last-child { border-bottom: 0; }
+.cus-dica { margin: 10px 0 0; font-size: 12px; }
+.cus-inv { border-style: dashed; }
+.cus-tab tfoot td { font-weight: 800; border-top: 2px solid var(--line); }
+@media (max-width: 640px) {
+  .ap-per-sep { display: none; }
+  .ap-per-txt { flex-basis: 100%; }
+  .g-div-cab { display: none; }
+  .g-div-p { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+  .g-div-p [data-dvv] { grid-column: 1; } .g-div-p [data-dvp] { grid-column: 2; }
+  .g-div-p .g-div-x { grid-column: 3; grid-row: 1; }
+  .cus-grade { grid-template-columns: minmax(0, 1fr); }
+  .cus-seg summary { grid-template-columns: minmax(0, 96px) minmax(0, 1fr) auto; }
+  .cus-seg summary .cus-pct { display: none; }
+}
 #cp-corpo.carregando { opacity: .55; pointer-events: none; }
 .vc-cab { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; } .vc-cab .lista-acoes .btn { width: auto; height: 40px; margin: 0; padding: 0 16px; }   /* 3.0: o relatório por cliente */
 .vc-filtro { margin: 14px 0 10px; } .vc-tab { min-width: 980px; font-size: 13.5px; } .vc-tab td { vertical-align: top; } .vc-tab td small { display: block; color: var(--ink-3); font-size: 12px; }
@@ -697,21 +763,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.60"></script>
-<script src="gestao2.js?v=3.60"></script>
-<script src="planilhas.js?v=3.60"></script>
-<script src="caixa.js?v=3.60"></script>
-<script src="festas.js?v=3.60"></script>
-<script src="freelas.js?v=3.60"></script>
-<script src="adiant.js?v=3.60"></script>
-<script src="comissoes.js?v=3.60"></script>
-<script src="clientes.js?v=3.60"></script>
-<script src="comprovantes.js?v=3.60"></script>
-<script src="animacoes.js?v=3.60"></script>
-<script src="menu.js?v=3.60"></script>
-<script src="meta.js?v=3.60"></script>
-<script src="vivo.js?v=3.60"></script>
-<script src="datas.js?v=3.60"></script>
+<script src="gestao.js?v=3.61"></script>
+<script src="gestao2.js?v=3.61"></script>
+<script src="planilhas.js?v=3.61"></script>
+<script src="caixa.js?v=3.61"></script>
+<script src="festas.js?v=3.61"></script>
+<script src="freelas.js?v=3.61"></script>
+<script src="adiant.js?v=3.61"></script>
+<script src="comissoes.js?v=3.61"></script>
+<script src="clientes.js?v=3.61"></script>
+<script src="comprovantes.js?v=3.61"></script>
+<script src="contas.js?v=3.61"></script>
+<script src="animacoes.js?v=3.61"></script>
+<script src="menu.js?v=3.61"></script>
+<script src="meta.js?v=3.61"></script>
+<script src="vivo.js?v=3.61"></script>
+<script src="datas.js?v=3.61"></script>
 <script>
 /* Play Space Finanças 1.0: o que é crítico e delicado do negócio, com login próprio. Os números vêm do Play Space (só leitura). */
 'use strict';
@@ -746,14 +813,15 @@ const IC = {
   festas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c3.2 0 5.8 2.7 5.8 6.1 0 3.5-2.6 6.6-5.8 6.6s-5.8-3.1-5.8-6.6c0-3.4 2.6-6.1 5.8-6.1z"/><path d="M10.7 15.4l-.9 1.9h4.4l-.9-1.9"/><path d="M12 17.3c0 1.7 1.7 1.6 1.7 3.4"/></svg>',
   freelas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.6M18.4 14.8c1.8.8 2.9 2.6 3.1 5.2"/></svg>',
   comis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9 14.4 7.6 22l4.4-2.4 4.4 2.4L15 14.4"/><path d="m10 11 4-4"/></svg>',
-  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>'
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+  custos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"/></svg>'   /* 3.61: custos por empresa */
 };
 /* 2.1: o menu em dois grupos: a loja (os números do caixa do Play Space) e o financeiro (o que o financeiro lança e controla) */
 const ABAS = [['caixa', 'Controle de caixa', IC.caixa, 'caixa'], ['festas', 'Festas', IC.festas, 'caixa'], ['freelas', 'Freelancers', IC.freelas, 'caixa'], ['adiant', 'Adiantamento', IC.adiant, 'caixa'], ['comis', 'Comissões', IC.comis, 'caixa'], ['geral', 'Visão geral', IC.geral, 'loja'], ['vendas', 'Vendas e pacotes', IC.vendas, 'loja'], ['canc', 'Cancelamentos', IC.canc, 'loja'], ['desc', 'Descontos', IC.desc, 'loja'], ['notas', 'Notas fiscais', IC.nota, 'loja'], ['emitir', 'Emitir nota', IC.emitir, 'loja'],
-  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'],
+  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['custos', 'Custos por empresa', IC.custos, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'],
   ['conta', 'Conta', IC.conta, 'conta']];
 const GRUPOS_MENU = { loja: 'Loja · caixa do sistema', fin: 'Financeiro' };
-const ABAS_GESTAO = ['fin', 'lanc', 'pagar', 'forn', 'plan', 'relat'];
+const ABAS_GESTAO = ['fin', 'lanc', 'pagar', 'forn', 'plan', 'relat', 'custos'];
 const GRUPOS = { recreacao: 'Recreação avulsa', pacotes: 'Pacotes de horas', festa: 'Festas', produtos: 'Casa Tom (produtos)', carrinhos: 'Carrinhos', outros: 'Outros' };
 const FORMAS = { pix: 'Pix', dinheiro: 'Dinheiro', credito: 'Crédito', debito: 'Débito', link: 'Link de pagamento' };   /* 2.51 */
 let EU = null, UNIS = [], D = null, ABA = 'caixa', UNI = 'todas', PER = { k: 'mes' }, PROD = '', CARREGANDO = 0;   /* PROD: '' · g:<tipo> · i:<tipo>|<NOME> (1.53) */
@@ -863,7 +931,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.60';
+const PS_PAGINA = '3.61';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

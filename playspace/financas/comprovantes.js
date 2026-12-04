@@ -5,13 +5,15 @@
 'use strict';
 let CP_PENDENTE = null;   /* o arquivo escolhido numa despesa nova: vai junto quando ela for lançada */
 const cpTam = n => n >= 1048576 ? (n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
-const gComp = l => !l || l.tipo !== 'despesa' ? '' : !l.comp ? '<small class="cp-chip cp-falta">sem comprovante</small>'
+const gComp = l => !l || l.tipo !== 'despesa' ? '' : !l.comp ? `<button type="button" class="cp-chip cp-falta cp-rapido" data-cprap="${l.id}" title="Anexar a foto ou o PDF do comprovante desta conta">📎 Anexar comprovante</button>`   /* 3.61: o botão fácil (contas.js) */
   : l.comp.sit === 'confere' ? '<small class="cp-chip cp-ok">📎 ✓ comprovante confere</small>' : l.comp.sit === 'nao_bate' ? `<small class="cp-chip cp-nb">📎 ✗ comprovante de ${brl(l.comp.conf)}: não bate</small>` : '<small class="cp-chip cp-conf">📎 falta conferir o comprovante</small>';
 function cpSitTxt(c, valor) {
   if (!c) return '';
-  if (c.sit === 'confere') return `<p class="cp-sit cp-ok">✓ <b>Confere:</b> o comprovante é de ${brl(c.conf)}, o mesmo valor da despesa${c.conf_por ? ` (${c.conf_por === 'lido do PDF' ? 'lido do PDF' : 'conferido por ' + esc(c.conf_por)})` : ''}.</p>`;
-  if (c.sit === 'nao_bate') return `<p class="cp-sit cp-nb">✗ <b>Não bate:</b> o comprovante é de ${brl(c.conf)} e a despesa é de ${brl(valor)} (${c.dif > 0 ? brl(c.dif) + ' a mais no comprovante' : brl(-c.dif) + ' a menos no comprovante'}). Confira o valor da despesa ou o comprovante.</p>`;
-  return `<p class="cp-sit cp-conf">${c.lido != null ? `O PDF mostra ${brl(c.lido)}, diferente da despesa (${brl(valor)}). ` : ''}<b>Falta conferir:</b> olhe o comprovante e escreva o valor que está nele.</p>`;
+  if (c.ref != null) valor = c.ref;   /* 3.61: na conta dividida, o valor da conta inteira */
+  const daDesp = c.div ? 'da conta inteira (todas as partes)' : 'da despesa';
+  if (c.sit === 'confere') return `<p class="cp-sit cp-ok">✓ <b>Confere:</b> o comprovante é de ${brl(c.conf)}, o mesmo valor ${daDesp}${c.conf_por ? ` (${c.conf_por === 'lido do PDF' ? 'lido do PDF' : 'conferido por ' + esc(c.conf_por)})` : ''}.</p>`;
+  if (c.sit === 'nao_bate') return `<p class="cp-sit cp-nb">✗ <b>Não bate:</b> o comprovante é de ${brl(c.conf)} e ${c.div ? 'a conta inteira (todas as partes)' : 'a despesa'} é de ${brl(valor)} (${c.dif > 0 ? brl(c.dif) + ' a mais no comprovante' : brl(-c.dif) + ' a menos no comprovante'}). Confira o valor da despesa ou o comprovante.</p>`;
+  return `<p class="cp-sit cp-conf">${c.lido != null ? `O PDF mostra ${brl(c.lido)}, diferente ${daDesp} (${brl(valor)}). ` : ''}<b>Falta conferir:</b> olhe o comprovante e escreva o valor que está nele.</p>`;
 }
 function cpCorpo(c, l) {
   const arq = `<input type="file" id="cp-arq" accept="image/*,application/pdf" hidden>`;

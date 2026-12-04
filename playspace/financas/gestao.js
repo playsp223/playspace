@@ -34,19 +34,20 @@ async function gestaoDesenhar(aba) {
   else if (aba === 'fin') { t.innerHTML = telaPainel(); ligarPainel(); if (!GS.painel || GS.painel.mes !== GS.mes) carregarPainel(); }   /* 2.1 (gestao2.js) */
   else if (aba === 'pagar') { t.innerHTML = telaPagar(); ligarPagar(); if (!GS.pagar) carregarPagar(); }
   else if (aba === 'forn') { t.innerHTML = telaForn(); ligarForn(); if (!GS.fornL) carregarForn(); }
+  else if (aba === 'custos') { t.innerHTML = telaCustos(); ligarCustos(); if (!GS.cus || GS.cus.ano !== GS.cusAno) carregarCustos(); }   /* 3.61 (contas.js) */
   else if (aba === 'plan') planDesenhar();   /* 2.1 (planilhas.js) */
 }
 /* 2.1: as listas, os fornecedores e as somas do a pagar (o número vermelho no menu); depois de lançar, tudo é recarregado */
 function gPoeListas(r) { GS.listas = r.listas; GS.imps = r.importacoes || []; GS.forn = r.fornecedores || []; GS.apagar = r.apagar || null; gContaPagar(); }
 function gContaPagar() { const b = $('[data-cont-pagar]'); if (!b) return; const S = GS.apagar, n = S ? S.vencidas.n + S.vencemHoje.n : 0; b.hidden = !n; b.textContent = n; b.title = S ? `${S.vencidas.n} vencidas · ${S.vencemHoje.n} vencem hoje` : ''; }
-async function gSujou() { GS.dados = null; GS.rel = null; GS.painel = null; GS.pagar = null; GS.fornL = null; try { gPoeListas(await api('fl_listas')); } catch (e) { /* fica a lista de antes */ } }
+async function gSujou() { GS.dados = null; GS.rel = null; GS.cus = null; GS.painel = null; GS.pagar = null; GS.fornL = null; try { gPoeListas(await api('fl_listas')); } catch (e) { /* fica a lista de antes */ } }
 const gOpcoes = (lista, sel, vazio) => (vazio != null ? `<option value="">${esc(vazio)}</option>` : '') + (lista || []).map(v => `<option${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
 function telaLanc() {
   const T = GT[GS.tipo], D2 = GS.dados, L = GS.listas, de = GS.mes + '-01', ate = gUltimoDia(GS.mes);
   const cols = { receita: ['Data', 'Sub item', 'Local', 'Vendas', 'Crianças', 'Valor', 'Obs.'], despesa: ['Data', 'Fornecedor · descrição', 'Local', 'Grupo · centro de custo', 'Valor', 'Devido', 'Pago?'], recebimento: ['Data', 'Forma', 'Local', 'Valor', 'Obs.', 'Após o fechamento'], rede: ['Data', 'Filial', 'Valor', 'Obs.'] }[GS.tipo];
   const v = new Set(['Valor', 'Vendas', 'Crianças', 'Devido']);
   const linha = l => ({ receita: [dataBR(l.data), esc(l.descricao || '—'), esc(gLocal(l.filial, l.segmento)), int(l.qtd_vendas), int(l.qtd_criancas), brl(l.valor), esc(l.obs)],
-    despesa: [dataBR(l.data), `${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${l.obs ? `<small class="g-obs">${esc(l.obs)}</small>` : ''}${gComp(l)}`, l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—', `${esc(l.grupo)}${l.centro ? `<br><span class="sub">${esc(l.centro)}</span>` : ''}`, brl(l.valor), gDevido(l), gTog(l) + gSituacao(l)],
+    despesa: [dataBR(l.data), `${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${l.obs ? `<small class="g-obs">${esc(l.obs)}</small>` : ''}${gComp(l)}`, l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—', `${esc(l.grupo)}${l.centro ? `<br><span class="sub">${esc(l.centro)}</span>` : ''}`, brl(l.valor), gDevido(l), gTog(l) + gSituacao(l)],
     recebimento: [dataBR(l.data), esc(GFORMAS[l.forma] || l.forma), esc(gLocal(l.filial, l.segmento)), brl(l.valor), esc(l.obs), l.data_fech ? dataBR(l.data_fech) : ''],
     rede: [dataBR(l.data), esc(l.filial), brl(l.valor), esc(l.obs)] }[GS.tipo]);
   const resumo = D2 ? `<b>${int(D2.n)}</b> ${D2.n === 1 ? 'lançamento' : 'lançamentos'} · soma <b class="num">${brl(D2.soma)}</b>${GS.tipo === 'receita' ? ` · ${int(D2.qv)} vendas · ${int(D2.qc)} crianças` : ''}` : 'Carregando…';

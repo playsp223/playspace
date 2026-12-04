@@ -45,10 +45,11 @@ function flPreparar(): void {
   $tem = array_column($db->query('PRAGMA table_info(fin_lanc)')->fetchAll(), 'name');
   /* e a recorrência (o "1/12 · recorrente mensal"): a série, qual é esta e quantas são */
   foreach (['fornecedor_id' => 'INTEGER', 'situacao' => "TEXT NOT NULL DEFAULT 'pago'", 'vencimento' => "TEXT NOT NULL DEFAULT ''", 'pago_em' => "TEXT NOT NULL DEFAULT ''",
-    'serie' => "TEXT NOT NULL DEFAULT ''", 'serie_n' => 'INTEGER NOT NULL DEFAULT 0', 'serie_tot' => 'INTEGER NOT NULL DEFAULT 0', 'chave' => "TEXT NOT NULL DEFAULT ''"] as $c => $tp)   /* 4.8: a chave da linha da planilha */
+    'serie' => "TEXT NOT NULL DEFAULT ''", 'serie_n' => 'INTEGER NOT NULL DEFAULT 0', 'serie_tot' => 'INTEGER NOT NULL DEFAULT 0', 'chave' => "TEXT NOT NULL DEFAULT ''", 'divisao' => "TEXT NOT NULL DEFAULT ''"] as $c => $tp)   /* 4.8: a chave da linha da planilha */
     if (!in_array($c, $tem, true)) $db->exec("ALTER TABLE fin_lanc ADD COLUMN $c $tp");
   $db->exec('CREATE INDEX IF NOT EXISTS fin_lanc_ab ON fin_lanc (tipo, situacao, vencimento)');
   $db->exec('CREATE INDEX IF NOT EXISTS fin_lanc_chave ON fin_lanc (chave)');
+  $db->exec('CREATE INDEX IF NOT EXISTS fin_lanc_div ON fin_lanc (divisao)');   /* 3.61: a conta dividida entre as empresas (as partes têm a mesma divisão) */
   fl21Preparar($db);
 }
 // o texto limpo (sem espaço sobrando) e a comparação sem acento nem maiúscula ("casa tom anália Franco" = "Casa Tom Anália Franco")
@@ -126,7 +127,28 @@ function flPublico(array $l): array {
     'criado_por' => (string)$l['criado_por'], 'criado_em' => (string)$l['criado_em'], 'alterado_por' => (string)$l['alterado_por'], 'alterado_em' => (string)$l['alterado_em'],
     'fornecedor_id' => (int)($l['fornecedor_id'] ?? 0), 'fornecedor' => (string)($l['fornecedor'] ?? ''), 'situacao' => (string)($l['situacao'] ?? 'pago') ?: 'pago', 'vencimento' => (string)($l['vencimento'] ?? ''),
     'pago_em' => (string)($l['pago_em'] ?? '') ?: ((string)($l['situacao'] ?? 'pago') === 'aberto' ? '' : (string)$l['data']),
-    'serie' => (string)($l['serie'] ?? ''), 'serie_n' => (int)($l['serie_n'] ?? 0), 'serie_tot' => (int)($l['serie_tot'] ?? 0)];
+    'serie' => (string)($l['serie'] ?? ''), 'serie_n' => (int)($l['serie_n'] ?? 0), 'serie_tot' => (int)($l['serie_tot'] ?? 0), 'divisao' => (string)($l['divisao'] ?? '')];
+}
+/* 3.61: a conta dividida entre as empresas: cada linha leva as partes (a empresa, o segmento, o valor e a situação de cada uma) */
+function flComDiv(array $L): array {
+  $ks = array_values(array_unique(array_filter(array_map(fn($l) => (string)($l['divisao'] ?? ''), $L), fn($k) => $k !== ''))); if (!$ks) return $L; $D = [];
+  foreach (array_chunk($ks, 300) as $ch) { $q = db()->prepare('SELECT id, divisao, filial, segmento, valor, situacao FROM fin_lanc WHERE removido_em IS NULL AND divisao IN (' . implode(',', array_fill(0, count($ch), '?')) . ') ORDER BY id'); $q->execute($ch);
+    foreach ($q->fetchAll() as $x) $D[(string)$x['divisao']][] = ['id' => (int)$x['id'], 'filial' => (string)$x['filial'], 'segmento' => (string)$x['segmento'], 'valor' => round((float)$x['valor'], 2), 'situacao' => (string)$x['situacao']]; }
+  foreach ($L as &$l) if (($l['divisao'] ?? '') !== '' && isset($D[$l['divisao']])) $l['div'] = $D[$l['divisao']]; unset($l);
+  return $L;
+}
+/* 3.61: as partes da conta dividida (a empresa, o segmento e o valor de cada uma); a soma tem de ser o valor da conta */
+function flPartes($P, float $total, array $L): array {
+  if (!is_array($P) || count($P) < 2) return [];
+  if (count($P) > 12) falha('Divida a conta em até 12 partes.');
+  $o = []; $s = 0.0;
+  foreach (array_values($P) as $i => $p) { $p = is_array($p) ? $p : [];
+    $f = flCanon((string)($p['filial'] ?? ''), $L['filial']); $sg = flCanon((string)($p['segmento'] ?? ''), $L['segmento']); $v = flNum($p['valor'] ?? null);
+    if ($f === '') falha('Escolha a empresa da parte ' . ($i + 1) . '.');
+    if ($v === null || $v < 0.005) falha('Escreva o valor da parte ' . ($i + 1) . '.');
+    $o[] = ['filial' => $f, 'segmento' => $sg, 'valor' => round($v, 2)]; $s += round($v, 2); }
+  if (abs($s - $total) > 0.009) falha('As partes somam R$ ' . number_format($s, 2, ',', '.') . ', mas a conta é de R$ ' . number_format($total, 2, ',', '.') . '.');
+  return $o;
 }
 const FL_CAMPOS = ['tipo', 'data', 'descricao', 'filial', 'segmento', 'grupo', 'centro', 'forma', 'qtd_criancas', 'qtd_vendas', 'valor', 'obs', 'data_fech', 'fornecedor_id', 'situacao', 'vencimento', 'pago_em'];
 /* 2.1: como a despesa foi (ou vai ser) paga */
@@ -136,33 +158,50 @@ function flSalvar(array $in, array $eu): array {
   flPreparar(); $db = db(); $id = (int)($in['id'] ?? 0); $tipo = (string)($in['tipo'] ?? '');
   if ($id) { $q = $db->prepare('SELECT * FROM fin_lanc WHERE id = ? AND removido_em IS NULL'); $q->execute([$id]); $a = $q->fetch(); if (!$a) falha('Lançamento não encontrado.', 404); $tipo = (string)$a['tipo']; }
   $x = (array)($in['lanc'] ?? []); if ($tipo === 'despesa') $x['fornecedor_id'] = fnResolve($x, $eu);
-  $r = flLinha($x, $tipo, flListas()); if (isset($r['erro'])) falha($r['erro']);
+  $L = flListas(); $r = flLinha($x, $tipo, $L); if (isset($r['erro'])) falha($r['erro']);
+  /* 3.61: dividir a conta entre as empresas: cada parte vira uma conta (a sua empresa, o seu segmento, o seu valor), todas com a mesma divisão */
+  $P = $tipo === 'despesa' ? flPartes($in['partes'] ?? null, (float)$r['valor'], $L) : [];
+  if ($P && $id && (string)($a['divisao'] ?? '') !== '') falha('Esta conta já está dividida.');
   $rep = $id || $tipo !== 'despesa' ? 1 : max(1, min(60, (int)($in['repetir'] ?? 1)));
+  $div = $P ? 'd' . bin2hex(random_bytes(6)) : ''; $quem = (string)$eu['nome']; $novas = [];
+  $parte = fn(array $r0, ?array $p): array => $p ? array_merge($r0, ['filial' => $p['filial'], 'segmento' => $p['segmento'], 'valor' => $p['valor']]) : $r0;
+  $ins = $db->prepare('INSERT INTO fin_lanc (' . implode(', ', FL_CAMPOS) . ', serie, serie_n, serie_tot, divisao, origem, criado_por, criado_em) VALUES (' . implode(', ', array_fill(0, count(FL_CAMPOS) + 4, '?')) . ", 'manual', ?, ?)");
+  $poe = fn(array $r2, string $serie, int $n, int $tot, string $dk) => $ins->execute(array_merge(array_map(fn($c) => $r2[$c], FL_CAMPOS), [$serie, $n, $tot, $dk, $quem, agora()]));
   if ($id) {
+    $r1 = $parte($r, $P[0] ?? null); $sr = (string)$a['serie'];
     $sets = implode(', ', array_map(fn($c) => "$c = ?", array_slice(FL_CAMPOS, 1)));
-    $db->prepare("UPDATE fin_lanc SET $sets, alterado_por = ?, alterado_em = ? WHERE id = ?")->execute(array_merge(array_map(fn($c) => $r[$c], array_slice(FL_CAMPOS, 1)), [(string)$eu['nome'], agora(), $id]));
+    $db->prepare("UPDATE fin_lanc SET $sets, alterado_por = ?, alterado_em = ? WHERE id = ?")->execute(array_merge(array_map(fn($c) => $r1[$c], array_slice(FL_CAMPOS, 1)), [$quem, agora(), $id]));
+    if ($P) { $dk = $div . ($sr !== '' ? '-' . (int)$a['serie_n'] : ''); $db->prepare('UPDATE fin_lanc SET divisao = ? WHERE id = ?')->execute([$dk, $id]);
+      foreach (array_slice($P, 1) as $j => $p) { $r2 = $parte($r, $p); $poe($r2, $sr !== '' ? $sr . '-p' . ($j + 2) : '', (int)$a['serie_n'], (int)$a['serie_tot'], $dk); $novas[] = $r2; } }
     /* 2.1: "mudar também as próximas" da recorrência (o aluguel subiu): as que ainda estão a pagar, com o mesmo dia de cada uma */
-    if (!empty($in['proximas']) && (string)$a['serie'] !== '') { $C = ['descricao', 'filial', 'segmento', 'grupo', 'centro', 'forma', 'valor', 'obs', 'fornecedor_id'];
+    if (!empty($in['proximas']) && $sr !== '') { $C = ['descricao', 'filial', 'segmento', 'grupo', 'centro', 'forma', 'valor', 'obs', 'fornecedor_id'];
+      $q = $db->prepare("SELECT id, data, vencimento, serie_n, serie_tot, divisao FROM fin_lanc WHERE serie = ? AND serie_n > ? AND situacao = 'aberto' AND removido_em IS NULL"); $q->execute([$sr, (int)$a['serie_n']]); $N = $q->fetchAll();
       $q = $db->prepare('UPDATE fin_lanc SET ' . implode(', ', array_map(fn($c) => "$c = ?", $C)) . ", alterado_por = ?, alterado_em = ? WHERE serie = ? AND serie_n > ? AND situacao = 'aberto' AND removido_em IS NULL");
-      $q->execute(array_merge(array_map(fn($c) => $r[$c], $C), [(string)$eu['nome'], agora(), (string)$a['serie'], (int)$a['serie_n']])); $prox = $q->rowCount(); }
+      $q->execute(array_merge(array_map(fn($c) => $r1[$c], $C), [$quem, agora(), $sr, (int)$a['serie_n']])); $prox = $q->rowCount();
+      /* 3.61: dividir também as próximas (cada mês com as suas partes) */
+      if ($P) foreach ($N as $n) { if ((string)$n['divisao'] !== '') continue; $dk = $div . '-' . (int)$n['serie_n']; $db->prepare('UPDATE fin_lanc SET divisao = ? WHERE id = ?')->execute([$dk, (int)$n['id']]);
+        foreach (array_slice($P, 1) as $j => $p) { $r2 = $parte($r, $p); $r2['data'] = $r2['vencimento'] = (string)$n['vencimento'] !== '' ? (string)$n['vencimento'] : (string)$n['data']; $r2['situacao'] = 'aberto'; $r2['pago_em'] = '';
+          $poe($r2, $sr . '-p' . ($j + 2), (int)$n['serie_n'], (int)$n['serie_tot'], $dk); } } }
   } else {
-    $serie = $rep > 1 ? 'r' . bin2hex(random_bytes(6)) : '';
-    $ins = $db->prepare('INSERT INTO fin_lanc (' . implode(', ', FL_CAMPOS) . ', serie, serie_n, serie_tot, origem, criado_por, criado_em) VALUES (' . implode(', ', array_fill(0, count(FL_CAMPOS) + 3, '?')) . ", 'manual', ?, ?)");
-    $ins->execute(array_merge(array_map(fn($c) => $r[$c], FL_CAMPOS), [$serie, $rep > 1 ? 1 : 0, $rep > 1 ? $rep : 0, (string)$eu['nome'], agora()])); $id = (int)$db->lastInsertId();
     /* 2.1: recorrente todo mês (o aluguel, o salário): as próximas entram como contas a pagar, no mesmo dia de cada mês (ou no último, se o mês for curto) */
-    $base = $r['vencimento'] !== '' ? $r['vencimento'] : $r['data'];
-    for ($k = 1; $k < $rep; $k++) { $r2 = $r; $r2['data'] = $r2['vencimento'] = flMaisMeses($base, $k); $r2['situacao'] = 'aberto'; $r2['pago_em'] = '';
-      $ins->execute(array_merge(array_map(fn($c) => $r2[$c], FL_CAMPOS), [$serie, $k + 1, $rep, (string)$eu['nome'], agora()])); }
+    $serie = $rep > 1 ? 'r' . bin2hex(random_bytes(6)) : ''; $base = $r['vencimento'] !== '' ? $r['vencimento'] : $r['data'];
+    for ($k = 0; $k < $rep; $k++) { $r2 = $r; if ($k) { $r2['data'] = $r2['vencimento'] = flMaisMeses($base, $k); $r2['situacao'] = 'aberto'; $r2['pago_em'] = ''; }
+      $dk = $P ? $div . ($rep > 1 ? '-' . ($k + 1) : '') : '';
+      foreach ($P ?: [null] as $j => $p) { $r3 = $parte($r2, $p); $poe($r3, $serie !== '' && $j ? $serie . '-p' . ($j + 1) : $serie, $rep > 1 ? $k + 1 : 0, $rep > 1 ? $rep : 0, $dk);
+        if (!$k && !$j) $id = (int)$db->lastInsertId(); if (!$k && $j) $novas[] = $r3; } }
   }
-  flAprende([$r]); $q = db()->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]); return ['lanc' => flPublico($q->fetch()), 'listas' => flListas(), 'repetidas' => $rep, 'proximas' => $prox ?? 0];
+  flAprende(array_merge([$parte($r, $P[0] ?? null)], $novas)); $q = db()->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]);
+  return ['lanc' => flPublico($q->fetch()), 'listas' => flListas(), 'repetidas' => $rep, 'proximas' => $prox ?? 0, 'partes' => count($P)];
 }
 function flRemover(array $in, array $eu): array {
-  flPreparar(); $id = (int)($in['id'] ?? 0); $s = db()->prepare('SELECT serie, serie_n FROM fin_lanc WHERE id = ?'); $s->execute([$id]); $a = $s->fetch();
+  flPreparar(); $id = (int)($in['id'] ?? 0); $s = db()->prepare('SELECT serie, serie_n, divisao FROM fin_lanc WHERE id = ?'); $s->execute([$id]); $a = $s->fetch();
   $q = db()->prepare('UPDATE fin_lanc SET removido_por = ?, removido_em = ? WHERE id = ? AND removido_em IS NULL'); $q->execute([(string)$eu['nome'], agora(), $id]);
   if (!$q->rowCount()) falha('Lançamento não encontrado.', 404); $prox = 0;
   if (!empty($in['proximas']) && $a && (string)$a['serie'] !== '') { $q = db()->prepare("UPDATE fin_lanc SET removido_por = ?, removido_em = ? WHERE serie = ? AND serie_n > ? AND situacao = 'aberto' AND removido_em IS NULL");
     $q->execute([(string)$eu['nome'], agora(), (string)$a['serie'], (int)$a['serie_n']]); $prox = $q->rowCount(); }
-  return ['proximas' => $prox];
+  /* 3.61: tirar também as outras partes da conta dividida */
+  $np = 0; if (!empty($in['partes']) && $a && (string)$a['divisao'] !== '') { $q = db()->prepare('UPDATE fin_lanc SET removido_por = ?, removido_em = ? WHERE divisao = ? AND removido_em IS NULL'); $q->execute([(string)$eu['nome'], agora(), (string)$a['divisao']]); $np = $q->rowCount() + 1; }
+  return ['proximas' => $prox, 'partes' => $np];
 }
 // o filtro da lista: o tipo, as datas, a filial, o segmento e a busca (descrição, sub item, centro de custo, obs)
 function flOnde(array $in, array &$p): string {
@@ -179,7 +218,7 @@ function flListar(array $in): array {
   $q = $db->prepare(FL_SEL . " WHERE $w ORDER BY data DESC, id DESC LIMIT " . ($lim + 1) . ' OFFSET ' . ($pag * $lim)); $q->execute($p); $L = $q->fetchAll();
   $t = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(valor), 0) v, COALESCE(SUM(qtd_vendas), 0) qv, COALESCE(SUM(qtd_criancas), 0) qc, COALESCE(SUM(CASE WHEN situacao = 'aberto' THEN valor END), 0) ab, SUM(situacao = 'aberto') nab,
       COALESCE(SUM(CASE WHEN situacao = 'aberto' AND vencimento < ? THEN valor END), 0) atr, SUM(situacao = 'aberto' AND vencimento < ?) natr FROM fin_lanc WHERE $w"); $h = date('Y-m-d', agoraTs()); $t->execute(array_merge([$h, $h], $p)); $T = $t->fetch();
-  return ['linhas' => array_map('flPublico', array_slice($L, 0, $lim)), 'mais' => count($L) > $lim, 'n' => (int)$T['n'], 'soma' => round((float)$T['v'], 2), 'qv' => (int)$T['qv'], 'qc' => (int)$T['qc'], 'pagina' => $pag,
+  return ['linhas' => flComDiv(array_map('flPublico', array_slice($L, 0, $lim))), 'mais' => count($L) > $lim, 'n' => (int)$T['n'], 'soma' => round((float)$T['v'], 2), 'qv' => (int)$T['qv'], 'qc' => (int)$T['qc'], 'pagina' => $pag,
     'aberto' => round((float)$T['ab'], 2), 'nAberto' => (int)$T['nab'], 'atraso' => round((float)$T['atr'], 2), 'nAtraso' => (int)$T['natr']];
 }
 // tudo de um período (para o Excel)

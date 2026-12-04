@@ -1301,6 +1301,49 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Contas a pagar: anexar o Excel, dividir entre as empresas, o comprovante fácil, o filtro por data e os custos por empresa (3.61)
+
+Pedidos do dono (04/12): "no contas a pagar eu preciso que tenha uma opção de anexar Excel e atualizar os dados", "quero opção de dividir uma conta entre as empresas", "botão fácil anexar comprovante", "custo individual de cada empresa e seus sub segmentos", "no Finanças contas a pagar coloque uma opção de escolher o mês e a data, opção só o mês e só o dia se quiser" e "puxar todos os pagamentos, puxar só contas a pagar por data".
+
+**O que era.**
+- As contas a pagar entravam uma a uma. A importação da planilha (4.9) só trazia o histórico do sistema anterior; não havia como mandar o Excel das contas e atualizar o que já estava lançado.
+- Uma conta paga por duas empresas (ex.: o aluguel meio Morumbi, meio Anália) tinha que ser lançada duas vezes, à mão, e o comprovante anexado nas duas.
+- Para anexar o comprovante era preciso abrir a conta e achar o campo lá embaixo.
+- As contas a pagar mostravam só as abertas (de todos os meses) ou as pagas de um mês. Não dava para ver um dia só, nem todas juntas.
+- Não havia uma tela com o custo de cada empresa e dos seus segmentos.
+
+**O que mudou.**
+- **Filtro das contas a pagar.** Em cima da lista:
+  - **A pagar / Pagas / Todas**: só as abertas, só as pagas (todos os pagamentos) ou as duas juntas (as abertas primeiro).
+  - **Todas as datas / Por mês / Por dia**: sem data, um mês (com as setas) ou um dia só (o calendário).
+  - "A pagar" e "Todas" filtram pelo vencimento; "Pagas" filtra pelo dia em que foi paga. A frase ao lado diz qual ("pelo vencimento" ou "pelo dia do pagamento").
+  - O total embaixo segue o filtro ("Total devido no dia 24/12/2026", "Total pago em dezembro de 2026").
+- **📎 Anexar Excel.** No alto das Contas a pagar:
+  - aceita a planilha com as colunas de sempre (fornecedor, descrição, valor, vencimento, forma, grupo, empresa, segmento, centro de custo, situação, pago em; os nomes podem variar um pouco);
+  - mostra antes uma **prévia**: quantas contas novas, quantas mudam (com o que muda: "valor R$ 120,50 → R$ 135,00"), quantas foram pagas, quantas estão iguais, e os avisos e erros por linha. Só grava ao tocar em "Atualizar";
+  - acha a conta que já existe pelo código (coluna "Código", ex. PS-123), depois pelo fornecedor + descrição + mês, depois por uma parecida;
+  - a mesma planilha anexada de novo não duplica nada;
+  - nunca apaga e nunca "despaga" uma conta (se a planilha diz "aberta" e a conta já foi paga, ela continua paga e aparece o aviso);
+  - fornecedor novo é cadastrado sozinho; grupo e empresa precisam ser os que já existem no sistema.
+- **Baixar em Excel.** Baixa a lista do filtro de agora, com a coluna "Código". É só mexer na planilha e anexar de volta: o código faz atualizar a conta certa.
+- **Dividir entre as empresas.** Na conta a pagar, a chave "Dividir entre as empresas":
+  - já vem com Morumbi e Anália Franco, metade cada; dá para pôr outra empresa (até 12), escolher o segmento e dividir por valor ou por %;
+  - mostra se as partes somam o valor da conta ("✓ As partes somam R$ 900,00"); se não somam, não deixa lançar;
+  - vira uma conta para cada empresa, ligadas entre si ("Dividida · parte 1 de 2 · total R$ 900,00"). Na recorrente, cada mês vem dividido;
+  - "Pagar as 2 partes juntas": paga todas de uma vez, com o valor pago repartido na mesma proporção;
+  - um comprovante só vale para todas as partes, conferido com o valor da conta inteira;
+  - "Tirar" pergunta se tira só esta parte ou todas.
+- **📎 Anexar comprovante** direto na linha da conta (sem abrir nada): toca, escolhe a foto ou o PDF e pronto. O comprovante também aparece na folha "Pagar conta".
+- **Custos por empresa** (aba nova, no menu das Finanças, para quem vê o financeiro):
+  - o custo total do mês (ou do ano), a empresa que mais gasta e o investimento à parte;
+  - uma barra por empresa e, em cada empresa, os segmentos (Play, Casa Tom...) com o valor e a %; tocando no segmento, abrem os centros de custo;
+  - a tabela empresa × segmento, para comparar, e "Exportar Excel".
+  - Conta as despesas do período, pagas e a pagar; a conta dividida conta cada parte na sua empresa.
+
+**Conferido:**
+- **t470srv** (servidor, 21 conferências): as partes que não somam são recusadas; a conta dividida vira uma por empresa, também na recorrente e ao editar; pagar as partes juntas reparte o valor (R$ 1.000,10 → R$ 600,06 + R$ 400,04); o comprovante vale para as duas partes; "Tirar" todas; a prévia do Excel não grava; a planilha de novo não duplica; a planilha mexida atualiza o valor, paga a conta e não despaga; os custos por empresa e segmento; os filtros por dia, por mês, pagas e todas; sem erros no PHP. Na 3.60 o teste nem roda (não existe a conta dividida).
+- **t470ui** (tela, 18 conferências, no computador e no celular): os filtros A pagar / Pagas / Todas e Por mês / Por dia; o botão "Anexar comprovante" na linha; a prévia e o "Atualizar" do Excel; o Baixar em Excel com o código, mexido e anexado de volta; dividir entre as empresas (soma, % e valor); pagar as partes juntas; a aba Custos por empresa; sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A entrada na festa: o cupom sai e a festa da planilha não tem "a mais" (3.60)
 
 Pedidos do dono (03/12): "Cupom de festa não está imprimindo na entrada. Preciso reimprimir para sair a notinha." e "as crianças que estão entrando estão aparecendo como adicional da festa".

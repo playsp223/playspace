@@ -74,42 +74,52 @@ function gGrafDias() {
 
 /* ---------- contas a pagar ---------- */
 async function carregarPagar() {
-  const n = ++GS.n; try { const r = await api('ap_listar', GS.pagarVer === 'pagas' ? { ver: 'pagas', mes: GS.mes } : {}); if (n !== GS.n) return; GS.pagar = r; GS.apagar = r.somas; gContaPagar(); } catch (e) { aviso(e.message); return; }
+  const n = ++GS.n; try { const r = await api('ap_listar', apPedido());   /* 3.61: o mês ou o dia (contas.js) */ if (n !== GS.n) return; GS.pagar = r; GS.apagar = r.somas; gContaPagar(); } catch (e) { aviso(e.message); return; }
   if (ABA === 'pagar') gestaoDesenhar('pagar');
 }
 function telaPagar() {
   const P = GS.pagar, pagas = GS.pagarVer === 'pagas';
   const cab = `<div class="topo"><div><h1>Contas a pagar</h1><div class="sub">O que vence e o que já foi pago · toque em <b>Pagar</b> quando pagar uma conta</div></div>
-      <div class="lista-acoes"><button class="btn btn-brand g-novo" data-gp="nova">+ Conta a pagar</button></div></div>`;
+      <div class="lista-acoes"><button class="btn btn-ghost" data-gpx="importar" title="Atualizar as contas pela planilha do Excel (.xlsx)">📎 Anexar Excel</button><button class="btn btn-ghost" data-gpx="baixar" title="Baixar estas contas numa planilha do Excel (para mudar e anexar de volta)">Baixar em Excel</button><button class="btn btn-brand g-novo" data-gp="nova">+ Conta a pagar</button></div></div>`;
   const S = P ? P.somas : GS.apagar;
   const nc = n => `${int(n)} ${n === 1 ? 'conta' : 'contas'}`;
   const kp = S ? `<div class="grade">${kpi('Em atraso', brl(S.vencidas.v), S.vencidas.n ? `${nc(S.vencidas.n)} vencidas` : 'nada vencido', S.vencidas.n ? 'alerta' : '')}${kpi('A pagar hoje', brl(S.vencemHoje.v), S.vencemHoje.n ? `${nc(S.vencemHoje.n)} vencem hoje` : 'nada vence hoje', S.vencemHoje.n ? 'devido' : '')}${kpi('Próximos 7 dias', brl(S.semana.v), nc(S.semana.n))}${kpi('Total devido', brl(S.total.v), `${nc(S.total.n)} a pagar, de todos os meses`, S.total.n ? 'devido' : '')}</div>` : '';
-  const filtro = `<div class="filtros"><div class="chips"><button class="chip ${!pagas ? 'on' : ''}" data-gpv="abertas">A pagar</button><button class="chip ${pagas ? 'on' : ''}" data-gpv="pagas">Pagas</button>${pagas ? `<span style="width:8px"></span>${gMesNav().replace(/^<div class="chips">|<\/div>$/g, '')}` : ''}</div></div>`;
+  const filtro = `<div class="filtros"><div class="chips"><button class="chip ${GS.pagarVer !== 'pagas' && GS.pagarVer !== 'todas' ? 'on' : ''}" data-gpv="abertas">A pagar</button><button class="chip ${pagas ? 'on' : ''}" data-gpv="pagas">Pagas</button><button class="chip ${GS.pagarVer === 'todas' ? 'on' : ''}" data-gpv="todas" title="As pagas e as a pagar juntas">Todas</button>${apFiltroPer()}</div></div>`;
   if (!P) return cab + kp + filtro + '<div class="vazio">Carregando…</div>';
-  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${pagas ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—'}</td><td>${esc(l.centro || l.grupo)}</td><td>${pagas ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${pagas ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}</td></tr>`;
-  const cabT = `<thead><tr><th>${pagas ? 'Situação' : 'Vencimento'}</th><th>Fornecedor · descrição</th><th>Local</th><th>Centro de custo</th><th>${pagas ? 'Forma' : 'Data'}</th><th class="v">Valor</th><th class="v">Devido</th><th class="v">Pago?</th></tr></thead>`;
+  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${l.situacao !== 'aberto' ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—'}</td><td>${esc(l.centro || l.grupo)}</td><td>${l.situacao !== 'aberto' ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${l.situacao !== 'aberto' ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}</td></tr>`;
+  const cabT = `<thead><tr><th>${pagas || GS.pagarVer === 'todas' ? 'Situação' : 'Vencimento'}</th><th>Fornecedor · descrição</th><th>Local</th><th>Centro de custo</th><th>${pagas ? 'Forma' : GS.pagarVer === 'todas' ? 'Data · forma' : 'Data'}</th><th class="v">Valor</th><th class="v">Devido</th><th class="v">Pago?</th></tr></thead>`;
   let corpo;
-  if (!P.linhas.length) corpo = `<div class="vazio">${pagas ? `Nenhuma conta paga em ${esc(gMesNome(GS.mes).toLowerCase())}.` : 'Nenhuma conta a pagar. Lance as contas (aluguel, luz, fornecedores) com o vencimento para não esquecer nenhuma.'}<br><button class="btn btn-ghost" style="margin-top:12px" data-gp="nova">+ Conta a pagar</button></div>`;
-  else if (pagas) corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${P.linhas.map(linha).join('')}</tbody><tfoot><tr><td colspan="5">Total pago no mês</td><td class="v">${brl(P.linhas.reduce((t, l) => t + l.valor, 0))}</td><td class="v">R$ 0,00</td><td></td></tr></tfoot></table></div>`;
+  if (!P.linhas.length) corpo = `<div class="vazio">${esc(apVazio(pagas))}<br><button class="btn btn-ghost" style="margin-top:12px" data-gp="nova">+ Conta a pagar</button></div>`;
+  else if (pagas) corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${P.linhas.map(linha).join('')}</tbody><tfoot><tr><td colspan="5">Total pago ${esc(apPerTxt())}</td><td class="v">${brl(P.linhas.reduce((t, l) => t + l.valor, 0))}</td><td class="v">R$ 0,00</td><td></td></tr></tfoot></table></div>`;
   else { const h = gHoje(), s7 = iso(new Date(Date.now() + 7 * 86400000)), G = [['Vencidas', l => l.vencimento < h], ['Vencem hoje', l => l.vencimento === h], ['Próximos 7 dias', l => l.vencimento > h && l.vencimento <= s7], ['Depois', l => l.vencimento > s7]];
-    corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${G.map(([nome, f]) => { const L = P.linhas.filter(f); return L.length ? `<tr class="g-dia${nome === 'Vencidas' ? ' atraso' : ''}"><td colspan="8"><b>${nome === 'Vencidas' ? 'Em atraso' : nome}</b><span>${int(L.length)} · devido ${brl(L.reduce((t, l) => t + l.valor, 0))}</span></td></tr>` + L.map(linha).join('') : ''; }).join('')}</tbody>
-      <tfoot><tr><td colspan="6">Total devido</td><td class="v">${brl(P.linhas.reduce((t, l) => t + l.valor, 0))}</td><td></td></tr></tfoot></table></div>`; }
+    corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${G.map(([nome, f]) => { const L = P.linhas.filter(l => l.situacao === 'aberto' && f(l)); return L.length ? `<tr class="g-dia${nome === 'Vencidas' ? ' atraso' : ''}"><td colspan="8"><b>${nome === 'Vencidas' ? 'Em atraso' : nome}</b><span>${int(L.length)} · devido ${brl(L.reduce((t, l) => t + l.valor, 0))}</span></td></tr>` + L.map(linha).join('') : ''; }).join('')}${apPagasJuntas(P, linha)}</tbody>
+      <tfoot><tr><td colspan="6">Total devido${apPer() === 'tudo' ? '' : ' ' + esc(apPerTxt())}</td><td class="v">${brl(P.linhas.filter(l => l.situacao === 'aberto').reduce((t, l) => t + l.valor, 0))}</td><td></td></tr>${apTotPago(P)}</tfoot></table></div>`; }
   return cab + kp + filtro + `<div class="cartao">${corpo}</div>`;
 }
 function ligarPagar() {
   $$('[data-gp]').forEach(b => b.onclick = () => formDespesa(null, 'aberto'));
+  $$('[data-gpx]').forEach(b => b.onclick = () => b.dataset.gpx === 'importar' ? apImportarExcel() : apBaixarExcel());   /* 3.61 (contas.js) */
   $$('[data-gpv]').forEach(b => b.onclick = () => { GS.pagarVer = b.dataset.gpv; GS.pagar = null; gestaoDesenhar('pagar'); });
   gLigaMesNav(() => { GS.pagar = null; gestaoDesenhar('pagar'); });
+  apLigarPer();   /* 3.61 */
   const acha = id => (GS.pagar ? GS.pagar.linhas : []).find(x => x.id === id);
   $$('[data-gpg]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = acha(+b.dataset.gpg); if (l) folhaPagar(l); });
   $$('tr[data-gpl]').forEach(tr => { const abre = () => { const l = acha(+tr.dataset.gpl); if (l) formDespesa(l); }; tr.onclick = abre; tr.onkeydown = e => { if (e.key === 'Enter') abre(); }; });
   gLigaTog(acha);
 }
 function folhaPagar(l) {
-  gFolha('Pagar conta', `<div class="g-resumo-conta"><b>${esc(l.fornecedor || l.descricao)}</b>${l.fornecedor ? `<span>${esc(l.descricao)}</span>` : ''}<span>Vence em ${dataBR(l.vencimento)} · ${brl(l.valor)}</span></div>
+  /* 3.61: a conta dividida entre as empresas: pagar as partes juntas (o valor pago é repartido como a conta); e o comprovante, já aqui */
+  const ab = (l.div || []).filter(p => p.situacao === 'aberto'), junta = ab.length > 1 && ab.some(p => p.id === l.id), totJ = Math.round(ab.reduce((t, p) => t + p.valor, 0) * 100) / 100;
+  const f = gFolha('Pagar conta', `<div class="g-resumo-conta"><b>${esc(l.fornecedor || l.descricao)}</b>${l.fornecedor ? `<span>${esc(l.descricao)}</span>` : ''}<span>Vence em ${dataBR(l.vencimento)} · ${brl(junta ? totJ : l.valor)}</span>${junta ? `<span>÷ Dividida: ${ab.map(p => `${esc(gLocal(p.filial, p.segmento))} ${brl(p.valor)}`).join(' + ')}</span>` : ''}</div>
+    ${junta ? `<label class="chk g-pjuntas"><input type="checkbox" id="g-pjuntas" checked> Pagar as ${ab.length} partes juntas (a conta inteira)</label>` : ''}
     <div class="g-grid">${gCampo('g-pdata', 'Data do pagamento', gInp('g-pdata', gHoje(), 'type="date" required'))}${gCampo('g-pforma', 'Forma de pagamento', `<select class="inp" id="g-pforma">${Object.entries(GFPAG).map(([k, n]) => `<option value="${k}"${k === (l.forma || 'pix') ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
-      ${gCampo('g-pvalor', 'Valor pago (R$) <small>mude se teve juros ou desconto</small>', gInp('g-pvalor', gValor(l.valor), 'inputmode="decimal" required'), true)}</div>`, {
-    ok: 'Marcar como paga', fazer: async F => { await api('ap_pagar', { id: l.id, pago_em: $('#g-pdata', F).value, forma: $('#g-pforma', F).value, valor: $('#g-pvalor', F).value }); aviso('Conta paga ✓'); gDepois(); } });
+      ${gCampo('g-pvalor', 'Valor pago (R$) <small>mude se teve juros ou desconto</small>', gInp('g-pvalor', gValor(junta ? totJ : l.valor), 'inputmode="decimal" required'), true)}
+      ${cpBloco(l)}</div>`, {
+    ok: 'Marcar como paga', fazer: async F => { const j = $('#g-pjuntas', F);
+      const r = await api('ap_pagar', { id: l.id, pago_em: $('#g-pdata', F).value, forma: $('#g-pforma', F).value, valor: $('#g-pvalor', F).value, juntas: !!(j && j.checked) });
+      aviso(r.pagas > 1 ? `Conta paga ✓ (as ${int(r.pagas)} partes)` : 'Conta paga ✓'); gDepois(); } });
+  const j = $('#g-pjuntas', f); if (j) j.onchange = () => { $('#g-pvalor', f).value = gValor(j.checked ? totJ : l.valor); };
+  cpLigar(f, l);
 }
 
 /* ---------- a despesa: o fornecedor, paga ou a pagar, o vencimento, a forma, repetir todo mês ---------- */
@@ -129,12 +139,13 @@ function formDespesa(l, sitIni) {
     ${gCampo('g-centro', 'Centro de custo', gInp('g-centro', x.centro, 'list="g-dl-centro" autocomplete="off" placeholder="RH, Aluguel, Luz…"') + gDl('g-dl-centro', L.centro))}
     ${gCampo('g-filial', 'Filial', gInp('g-filial', x.filial, 'list="g-dl-filial" autocomplete="off" placeholder="Morumbi, Anália Franco…"') + gDl('g-dl-filial', L.filial))}
     ${gCampo('g-seg', 'Segmento', gInp('g-seg', x.segmento, 'list="g-dl-seg" autocomplete="off" placeholder="Play, Casa Tom…"') + gDl('g-dl-seg', L.segmento))}
+    ${gDivBloco(l)}
     ${l ? (l.serie_tot > 1 ? `<div class="g-c g-larg"><div class="g-rec-box">${gRec(l)}<label class="chk" style="margin:0"><input type="checkbox" id="g-prox"> Mudar também as próximas que ainda estão a pagar (o valor, o fornecedor, a descrição…)</label></div></div>` : '')
       : `<div class="g-c g-larg"><div class="g-rec-box"><label class="g-switch"><input type="checkbox" id="g-recorr"><i></i><b>Recorrente</b><span class="sub">repete todo mês (aluguel, salário, internet…)</span></label>
         <span class="g-rec-vezes" hidden><label for="g-rep">Quantas vezes</label><input class="inp" id="g-rep" type="number" min="2" max="60" value="12" inputmode="numeric"><span class="sub">meses · as próximas entram como contas a pagar, no mesmo dia de cada mês</span></span></div></div>`}
     ${gCampo('g-obs', 'Observações', gInp('g-obs', x.obs, 'data-limpa placeholder="Opcional"'), true)}
     ${cpBloco(l)}`;   /* 3.0: o comprovante */
-  const quem = l ? `<p class="sub" style="margin:10px 0 0">${l.origem === 'planilha' ? 'Veio da planilha' : 'Lançado'} por ${esc(l.criado_por || '—')} em ${esc(quandoBR(l.criado_em))}${l.alterado_por ? ` · corrigido por ${esc(l.alterado_por)} em ${esc(quandoBR(l.alterado_em))}` : ''}</p>` : '';
+  const quem = l ? `<p class="sub" style="margin:10px 0 0">${l.origem === 'planilha' ? 'Veio da planilha' : l.origem === 'planilha_ap' ? 'Veio do Excel das contas a pagar' : 'Lançado'} por ${esc(l.criado_por || '—')} em ${esc(quandoBR(l.criado_em))}${l.alterado_por ? ` · corrigido por ${esc(l.alterado_por)} em ${esc(quandoBR(l.alterado_em))}` : ''}</p>` : '';
   const f = gFolha(l ? 'Corrigir despesa' : sit === 'aberto' ? 'Nova conta a pagar' : 'Nova despesa', `<div class="g-grid">${c}</div>${quem}`, {
     ok: l ? 'Salvar' : 'Lançar', outra: l ? '' : 'Lançar e mais um', remover: l ? 'Tirar este lançamento' : '',
     fazer: async F => { const val = id => ($('#' + id, F) || {}).value || '', s2 = val('g-sit'), vc = val('g-venc'), pe = val('g-data');
@@ -143,13 +154,15 @@ function formDespesa(l, sitIni) {
       const dados = { situacao: s2, data: s2 === 'aberto' ? vc : (vc || pe), pago_em: s2 === 'pago' ? pe : '', vencimento: vc, valor: val('g-valor'), descricao: val('g-desc'), fornecedor: val('g-forn').trim(), forma: val('g-forma'),
         grupo: val('g-grupo'), centro: val('g-centro'), filial: val('g-filial'), segmento: val('g-seg'), obs: val('g-obs') };
       const rc = $('#g-recorr', F), pr = $('#g-prox', F), rep = rc && rc.checked ? Math.max(2, Math.min(60, +val('g-rep') || 12)) : 1;
-      const r = await api('fl_salvar', { id: l ? l.id : 0, tipo: 'despesa', lanc: dados, repetir: rep, proximas: !!(pr && pr.checked) }); GS.listas = r.listas || GS.listas;
+      const dv = DV ? DV.partes() : null; if (dv) { dados.filial = dv[0].filial; dados.segmento = dv[0].segmento; }   /* 3.61: dividida entre as empresas */
+      const r = await api('fl_salvar', { id: l ? l.id : 0, tipo: 'despesa', lanc: dados, repetir: rep, proximas: !!(pr && pr.checked), partes: dv || undefined }); GS.listas = r.listas || GS.listas;
       if (!l) await cpDepoisDeLancar(r.lanc);   /* 3.0: o comprovante escolhido antes de lançar */
       if (!l) { GS.ult.despesa = { data: pe || vc, filial: r.lanc.filial, segmento: r.lanc.segmento, grupo: r.lanc.grupo, forma: r.lanc.forma, situacao: s2 }; gGuarda(); }
-      if (r.repetidas > 1) aviso(`Recorrente ✓ ${int(r.repetidas)} meses lançados (as próximas, a pagar)`); else if (r.proximas) aviso(`Salvo ✓ e mais ${int(r.proximas)} ${r.proximas === 1 ? 'conta' : 'contas'} da recorrência`); else if (!l && r.lanc.data.slice(0, 7) !== GS.mes) aviso(`Lançado em ${dataBR(r.lanc.data)} (outro mês)`);
+      if (r.partes > 1) aviso(`Dividida ✓ ${int(r.partes)} contas, uma por empresa${r.repetidas > 1 ? ` · ${int(r.repetidas)} meses` : ''}`); else if (r.repetidas > 1) aviso(`Recorrente ✓ ${int(r.repetidas)} meses lançados (as próximas, a pagar)`); else if (r.proximas) aviso(`Salvo ✓ e mais ${int(r.proximas)} ${r.proximas === 1 ? 'conta' : 'contas'} da recorrência`); else if (!l && r.lanc.data.slice(0, 7) !== GS.mes) aviso(`Lançado em ${dataBR(r.lanc.data)} (outro mês)`);
       gDepois(); },
-    aoRemover: async () => { const pr = $('#g-prox', f), r = await api('fl_remover', { id: l.id, proximas: !!(pr && pr.checked) }); aviso(r.proximas ? `Tirado ✓ e mais ${int(r.proximas)} da recorrência` : 'Lançamento tirado ✓'); gDepois(); } });
+    aoRemover: async () => { const pr = $('#g-prox', f), dt = $('#g-divtodas', f), r = await api('fl_remover', { id: l.id, proximas: !!(pr && pr.checked), partes: !!(dt && dt.checked) }); aviso(r.partes ? `Tirado ✓ com as outras partes da conta` : r.proximas ? `Tirado ✓ e mais ${int(r.proximas)} da recorrência` : 'Lançamento tirado ✓'); gDepois(); } });
   cpLigar(f, l);   /* 3.0 */
+  const DV = gDivLigar(f);   /* 3.61: dividir entre as empresas (contas.js) */
   const rc = $('#g-recorr', f); if (rc) rc.onchange = () => { $('.g-rec-vezes', f).hidden = !rc.checked; if (rc.checked) $('#g-rep', f).select(); };
   const pr0 = $('#g-prox', f); if (pr0) pr0.onchange = () => { const t = $('[data-tirar]', f); if (t && !t.dataset.certeza) t.textContent = pr0.checked ? 'Tirar esta e as próximas a pagar' : 'Tirar este lançamento'; };
   const mostra = () => { $$('[data-sit]', f).forEach(b => b.classList.toggle('on', b.dataset.sit === sit)); $('#g-sit', f).value = sit;

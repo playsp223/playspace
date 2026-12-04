@@ -1,5 +1,5 @@
 {
-  "versao": "3.60",
+  "versao": "3.61",
   "arquivos": [
     "api/.htaccess",
     "api/api.php",
@@ -29,6 +29,7 @@
     "financas/comissoes.php",
     "financas/comprovantes.js",
     "financas/comprovantes.php",
+    "financas/contas.js",
     "financas/datas.js",
     "financas/festas.js",
     "financas/festas.php",

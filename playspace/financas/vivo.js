@@ -23,7 +23,7 @@
     try {
       if (ABA === 'caixa') await cxCarregar(); else if (ABA === 'festas') await fsCarregar(); else if (ABA === 'freelas') await fzCarregar(); else if (ABA === 'comis') await cmCarregar();
       else if (ABAS_GESTAO.includes(ABA)) { try { gPoeListas(await api('fl_listas')); } catch (e) { /* fica a de antes */ }
-        const f = { lanc: () => carregarLanc(true), relat: carregarRel, fin: carregarPainel, pagar: carregarPagar, forn: carregarForn }[ABA]; if (f) await f(); }
+        const f = { lanc: () => carregarLanc(true), relat: carregarRel, fin: carregarPainel, pagar: carregarPagar, forn: carregarForn, custos: carregarCustos }[ABA]; if (f) await f(); }
       else await carregar();
     } catch (e) { /* tenta de novo no próximo pulso */ }
     finally { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); setTimeout(() => document.body.classList.remove('fin-quieto'), 60); }
