@@ -58,7 +58,14 @@ button { font: inherit; color: inherit; }
   transform-origin: 50% 50%; backface-visibility: hidden;
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
-.palco > video.largo16 { width: calc(var(--ph, 100vh) * 1.77778); margin-left: calc(var(--ph, 100vh) * -0.88889); }   /* o vídeo largo (16:9) das telas largas */
+/* tela larga (computador, Duo aberto, tablet): o mesmo vídeo vertical do celular fica em pé no meio, na altura toda e na
+   qualidade original; o salão em volta recua para o fundo e as laterais viram o próprio vídeo, desfocado e escuro */
+.palco > canvas.recua { filter: blur(24px) brightness(.45) saturate(.9); transition: filter .7s cubic-bezier(.3, 0, .2, 1); }
+.palco > canvas.volta-foco { transition: filter .5s ease; }
+.palco > canvas.fundo-ida { opacity: 0; filter: blur(30px) brightness(.62) saturate(1.2); transform: scale(1.15); transition: opacity .7s ease .2s; }
+.palco > canvas.fundo-ida.visivel { opacity: 1; }
+.palco.saindo > canvas.fundo-ida { transition: opacity .45s ease; }
+.palco > video.coluna { box-shadow: 0 0 80px 10px rgb(0 0 0 / .6); }
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
 
@@ -1807,19 +1814,37 @@ function trecho() {
    ele começa na hora, sem depender da internet. Devolve uma promessa: true = pronto para tocar. */
 function baixar(v, url) {
   if (v._baixa) return v._baixa;
-  v._baixa = fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url)
-    .then((src) => new Promise((ok) => {
-      let feito = false; const fim = (deu) => { if (feito) return; feito = true; v._ok = deu; ok(deu); };
-      v.addEventListener("error", () => fim(false), { once: true });
-      v.addEventListener("canplay", () => fim(true), { once: true });
-      v.src = src; v.load();
-      /* toca e pausa uma vez, escondido: o iPhone só decodifica o primeiro quadro assim */
-      const p = v.play();
-      if (p) p.then(() => { if (!v._emUso) { v.pause(); v.currentTime = 0; } fim(true); }, () => { if (src !== url) fim(true); });
-      setTimeout(() => fim(v.readyState >= 2 || src !== url), 9000);
-    }));
+  if (v._corrente) return v._corrente;
+  const ctl = v._ctl = new AbortController();
+  v._baixa = fetch(url, { signal: ctl.signal }).then((r) => { if (!r.ok) throw 0; return r.blob(); })
+    .then((b) => URL.createObjectURL(b), () => { if (!v._adiado) return url; v._adiado = false; v._baixa = v._ctl = null; return null; })
+    .then((src) => src === null ? false : v._corrente || (v._corrente = preparar(v, src, src === url)));
   return v._baixa;
 }
+function preparar(v, src, direto) {
+  return new Promise((ok) => {
+    let feito = false; const fim = (deu) => { if (feito) return; feito = true; v._ok = deu; ok(deu); };
+    v.addEventListener("error", () => fim(false), { once: true });
+    v.addEventListener("canplay", () => fim(true), { once: true });
+    v.src = src; v.load();
+    /* toca e pausa uma vez, escondido: o iPhone só decodifica o primeiro quadro assim */
+    const p = v.play();
+    if (p) p.then(() => { if (!v._emUso) { v.pause(); v.currentTime = 0; } fim(true); }, () => { if (!direto) fim(true); });
+    setTimeout(() => fim(v.readyState >= 2 || !direto), 9000);
+  });
+}
+/* a pessoa tocou num canto cujo vídeo ainda não chegou inteiro: para de baixar o arquivo todo e toca enquanto baixa
+   (o começo do arquivo chega em instantes), para a entrada começar na hora */
+function jaJa(v) {
+  if (v._ok) return Promise.resolve(true);
+  /* a internet inteira vai para este vídeo: o que estava baixando de outro canto para e volta para a fila */
+  CANTOS.forEach((o) => { const w = o.idaV; if (w && w !== v && w._baixa && w._ctl && !w._corrente) { w._adiado = true; w._ctl.abort(); fila.unshift(w); } });
+  if (!v._corrente) { if (v._ctl) v._ctl.abort(); v._corrente = preparar(v, v._leve || v._url, true); }
+  filaVez = new Promise((r) => { v.addEventListener("canplaythrough", () => r(), { once: true }); setTimeout(r, 8000); });
+  return v._corrente;
+}
+/* passar o mouse (ou encostar o dedo) num canto já põe o vídeo dele na frente da fila */
+function priorizar(c) { if (c.idaV && !c.idaV._baixa && !c.idaV._corrente) baixar(c.idaV, c.idaV._url); }
 function tocar(v, fim, espera = 0, aoMostrar) {
   let feito = false;
   const acabar = () => { if (feito) return; feito = true; v.removeEventListener("ended", acabar); clearTimeout(guarda); fim(); };
@@ -1834,21 +1859,39 @@ function tocar(v, fim, espera = 0, aoMostrar) {
     const p = v.play(); if (p) p.catch(acabar);
   }, espera);
 }
-/* Vídeos largos (16:9): em tela larga (Duo aberto, tablet, computador, celular deitado) a entrada no canto ocupa a tela
-   inteira sem precisar ampliar o vídeo vertical. Cada um começa no quadro exato que a câmera mostra com zoom 1 numa tela
-   16:9 olhando para yawLargo(c). O número é o segundo em que a cena chega e o painel sobe (como CHEGA, abaixo).
-   Canto sem vídeo largo continua com o vertical, ampliado. */
-const LARGOS = { camarim: 5.6, redes: 4.9, fantoches: 3.9, pelucias: 3.9, cozinha: 3.9, brindes: 4.0 };
-const usaLargo = (c) => !!c.idaL && PROP >= 0.8;
+/* Tela larga (computador, Duo aberto, tablet, celular deitado): o vídeo é o mesmo do celular, em pé no meio da tela, na
+   altura toda; em volta, o próprio vídeo desfocado (ver ligarFundo). Em tela só um pouco mais larga que o vídeo, amplia. */
+const COLUNA = () => PROP >= 0.8;
 /* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta) */
 const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 9 / 16) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
-const yawLargo = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 16 / 9) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
+const fundoIda = document.createElement("canvas");
+fundoIda.className = "fundo-ida"; fundoIda.setAttribute("aria-hidden", "true"); tela.after(fundoIda);
+let fundoN = 0;
+/* pinta cada quadro do vídeo, bem pequeno, num quadro que cobre a tela; o filtro de desfoque faz o resto. Custa quase nada */
+function ligarFundo(v) {
+  const eu = ++fundoN, g = fundoIda.getContext("2d"), W = 64, H = Math.max(20, Math.round(64 / PROP));
+  fundoIda.width = W; fundoIda.height = H;
+  const pinta = () => {
+    if (eu !== fundoN) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      const vw = v.videoWidth, vh = v.videoHeight, k = Math.max(W / vw, H / vh), sw = W / k, sh = H / k;
+      g.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, W, H);
+    }
+    if (v.ended) return;   /* parou no último quadro: o fundo fica com ele */
+    if (v.requestVideoFrameCallback && !v.paused) v.requestVideoFrameCallback(pinta); else requestAnimationFrame(pinta);
+  };
+  pinta(); fundoIda.classList.add("visivel"); tela.classList.remove("volta-foco"); tela.classList.add("recua");
+}
+function desligarFundo() {
+  fundoN++; fundoIda.classList.remove("visivel");
+  if (tela.classList.contains("recua")) { tela.classList.add("volta-foco"); tela.classList.remove("recua"); setTimeout(() => tela.classList.remove("volta-foco"), 600); }
+}
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
     const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=92`;   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
-    if (LARGOS[c.id]) { c.idaL = trecho(); c.idaL.classList.add("largo16"); c.idaL._url = `video/ida-${c.id}-pc${leve}.mp4?v=91`; }
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=93`;
+    c.ida._leve = `video/ida-${c.id}-m.mp4?v=93`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
 });
@@ -1860,6 +1903,7 @@ ZONAS.forEach((z) => {
   b.innerHTML = z.muda ? "" : `<span class="nome${c.chamada ? " com-dedo" : ""}"><i class="farol" aria-hidden="true"></i><b>${c.curto || c.nome}</b>${c.chamada ? mao : ""}</span>`;
   if (z.muda) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
   b.addEventListener("click", () => ir(z.canto, undefined, undefined, z));
+  ["pointerenter", "pointerdown"].forEach((ev) => b.addEventListener(ev, () => priorizar(c)));
   pontos.appendChild(b); botoes.push(b);
 });
 
@@ -1869,17 +1913,26 @@ let salaoLigado = false;
 function ligarSalao() {
   if (salaoLigado) return; salaoLigado = true;
   const fila = JANELAS.filter((w) => w.filme && !w.parado);
-  (function proximo() {                 // um de cada vez, o do centro primeiro
-    const w = fila.shift(); if (!w) return;
-    fetch(w.url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => w.url)
-      .then((src) => { w.ligado = true; w.filme.src = src; w.filme.load(); proximo(); });
+  (function proximo() {                 // um de cada vez, o do centro primeiro; espera se um canto tocado está chegando
+    filaVez.then(() => {
+      const w = fila.shift(); if (!w) return;
+      fetch(w.url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => w.url)
+        .then((src) => { w.ligado = true; w.filme.src = src; w.filme.load(); proximo(); });
+    });
   })();
   preCarga();
 }
 /* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
+let fila = [], filaVez = Promise.resolve();
 function preCarga() {
-  const fila = CANTOS.filter((c) => c.ida).map((c) => usaLargo(c) ? c.idaL : c.idaV);   /* só os do formato desta tela */
-  (function proximo() { const v = fila.shift(); if (v) baixar(v, v._url).then(() => setTimeout(proximo, 60)); })();
+  fila = CANTOS.filter((c) => c.idaV).map((c) => c.idaV);
+  (function proximo() {
+    filaVez.then(() => {   /* espera enquanto um canto tocado está chegando */
+      const v = fila.shift(); if (!v) return;
+      if (v._baixa || v._corrente) return proximo();
+      baixar(v, v._url).then(() => setTimeout(proximo, 60));
+    });
+  })();
 }
 function noSalao() {
   estado = "salao"; atual = -1;
@@ -1893,8 +1946,8 @@ function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = ""; app.classList.add("ja-tocou");
   const c = CANTOS[i];
-  if (c.idaV) { c.ida = usaLargo(c) ? c.idaL : c.idaV; c.yawIda = c.ida === c.idaL ? yawLargo(c) : yawVert(c); }
-  const largo = c.ida && c.ida === c.idaL, chega = largo ? LARGOS[c.id] : CHEGA[c.id];
+  if (c.idaV) c.yawIda = yawVert(c);
+  const coluna = COLUNA(), chega = CHEGA[c.id];
   /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
   if (px !== undefined) {
     const r = app.getBoundingClientRect(), o = document.createElement("div");
@@ -1907,7 +1960,7 @@ function ir(i, px, py, zona) {
   if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
   const alvo = c.yawIda;
-  const encaixe = largo ? (PROP > 16 / 9 ? PROP / (16 / 9) : 1) : PROP > 9 / 16 && PROP <= 1 ? PROP / (9 / 16) : 1;
+  const encaixe = PROP > 9 / 16 && !coluna ? PROP / (9 / 16) : 1;
   const giro = Math.min(560, 260 + Math.abs(alvo - cam.yaw) * 320 + (encaixe - 1) * 300);
   const eu = ++visita; let chegou = false;
   const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
@@ -1918,6 +1971,7 @@ function ir(i, px, py, zona) {
     if (estado !== "indo" || eu !== visita) return;
     mover(alvo, encaixe, giro, null, true);
     c.ida._emUso = true; c._tr = ""; encaixar();
+    c.ida.classList.toggle("coluna", coluna); if (coluna) ligarFundo(c.ida);
     tocar(c.ida, () => {
       if (eu !== visita) return;
       chegarJa();
@@ -1944,7 +1998,7 @@ function ir(i, px, py, zona) {
     const r = app.getBoundingClientRect(); aro = document.createElement("div");
     aro.className = "espera"; aro.style.left = (px - r.left) + "px"; aro.style.top = (py - r.top) + "px"; app.appendChild(aro);
   }, 300);
-  baixar(c.ida, c.ida._url).then((deu) => {
+  jaJa(c.ida).then((deu) => {
     clearTimeout(tAro); if (aro) aro.remove();
     if (estado !== "indo" || CANTOS[atual] !== c) return;
     if (deu) comecar(); else mover(prender(alvo), 1.7, 520, () => { c.semVideo = true; chegar(c); });   /* sem vídeo: só se aproxima */
@@ -2003,7 +2057,7 @@ function voltar() {
   estado = "voltando"; destino.hidden = true; coberto = false; sujo = true;
   if (c.ida && !c.semVideo) {
     palco.classList.add("saindo");
-    c.ida.classList.remove("visivel");
+    c.ida.classList.remove("visivel"); desligarFundo();
     const lim = ARCO / 2 - Math.atan(TANV / zoomSalao() * PROP) - 0.01;   /* limite da câmera já com o zoom de volta ao do salão */
     mover(Math.max(-lim, Math.min(lim, cam.yaw)), zoomSalao(), 520, null, true);
     setTimeout(() => { c.ida.pause(); c.ida.currentTime = 0; c.ida._emUso = false; palco.classList.remove("saindo"); noSalao(); }, 540);
