@@ -1096,7 +1096,7 @@ const CANTOS = [
       { nome: "Kit de utensílios", texto: "Colheres, espátula e batedor na caneca vermelha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
     ],
     brincadeiras: [] },,
-  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.0947, v: 0.685, ru: 0.0665, rv: 0.16,
+  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168,
     resumo: "Comprou R$ 300 ou mais? Você escolhe um destes presentes. Passe o dedo e veja.",
     presentes: BRINDE.presentes, brincadeiras: [] }
 ];
@@ -1471,7 +1471,7 @@ if (gl) {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png?v=89"; }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png?v=90"; }
   /* a máscara do trem (onde o vídeo do teto entra): unidade 6, chega junto com o vídeo */
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -1488,7 +1488,7 @@ if (gl) {
     const li = new Image(); li.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE8); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, li); gl.uniform1f(uni.temLaco, 1); sujo = true; } catch (e) {} };
     li.src = "img/lacos.png?v=86";
   }
-  [["img/pano-e.jpg?v=80", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach(([arq, i, nome]) => {
+  [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
     img.onload = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
