@@ -720,6 +720,7 @@ button { font: inherit; color: inherit; }
    mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv); com marca: true a área ganha seu próprio ponto de luz.
    chamada = true: na primeira visita, uma mãozinha mostra o toque em cima deste marcador.
    sobe    = ajuste fino da altura do marcador, em fração da altura da foto (positivo desce).
+   lado    = ajuste fino do marcador na horizontal, em fração da largura da foto (positivo vai para a direita); não muda o vídeo do canto.
    preco  = valor em reais (número). OS PREÇOS ABAIXO SÃO EXEMPLOS: troque pelos reais. giro = folha de 36 quadros (6×6) da peça girando. */
 const WHATSAPP = ""; // só números, com DDI e DDD. Ex.: "5511999999999". Vazio = botão escondido.
 /* Pacotes de horas, de 2 a 30. TODOS OS VALORES SÃO FICTÍCIOS: troque pelos reais e acrescente ou tire linhas à vontade.
@@ -755,7 +756,7 @@ const CANTOS = [
     resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteBilhete(p.horas, p.maior) })),
     brincadeiras: [] },
-  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: true,
+  { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", lado: 0.0243, sobe: 0.012, u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: true,
     titulo: "O que tem na casa",
     resumo: "Além do teatrinho, que hoje apresenta o Lobo Mau e os Três Porquinhos, a casa tem tudo isto:",
     /* LISTA DE EXEMPLO, para trocar. Uma linha só com o nome ["Gincanas"] vira título de grupo. */
@@ -829,7 +830,7 @@ const VY = (v) => (v * 2688 + 1824) / 6336, AY = 2688 / 6336;
 CANTOS.forEach((c) => [c, ...(c.mais || [])].forEach((z) => { z.v = VY(z.v); z.rv *= AY; if (z.sobe) z.sobe *= AY; }));
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
-CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0 })));
+CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0, lado: z === c ? c.lado || 0 : 0 })));
 
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
@@ -1310,7 +1311,7 @@ function posicionar() {
   const tv = TANV / cam.zoom;
   ZONAS.forEach((c, i) => {
     const b = botoes[i]; if (c.muda) return;           /* as áreas extras sem marca não têm etiqueta */
-    const d = (c.u - 0.5) * ARCO - visto;
+    const d = (c.u + (c.lado || 0) - 0.5) * ARCO - visto;
     if (Math.abs(d) > 1.2) { if (!b.hidden) b.hidden = true; return; }
     const v = c.v + (c.sobe || 0);   /* o marcador fica no meio do objeto (sobe = ajuste fino, em fração da altura da foto) */
     const dx = Math.tan(d), x = dx / (tv * PROP), y = (0.5 - v) * 2 * ALT * Math.sqrt(dx * dx + 1) / tv;
