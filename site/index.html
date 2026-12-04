@@ -690,6 +690,8 @@ button { font: inherit; color: inherit; }
   .pacote-botao { top: calc(78px + env(safe-area-inset-top, 0px)); min-height: 44px; padding: 0 16px 0 13px; font-size: 14px; }
   .no-salao.tem-sacola .pacote-botao { top: calc(78px + env(safe-area-inset-top, 0px)); }
 }
+.assinatura { justify-self: center; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--linha); width: 100%; display: grid; justify-items: center; }
+.assinatura img { display: block; width: 132px; height: auto; filter: drop-shadow(0 2px 4px rgb(120 80 20 / .18)); }
 </style>
 </head>
 <body>
@@ -772,6 +774,7 @@ button { font: inherit; color: inherit; }
       </div>
       <ul class="brincadeiras" id="destino-lista"></ul>
       <a class="botao zap" id="destino-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
+      <footer class="assinatura"><img src="img/logo.webp?v=85" width="1100" height="300" alt="Play Space, desde 1998" loading="lazy"></footer>
     </div>
   </section>
 
@@ -1179,8 +1182,7 @@ if (gl) {
           float chama = exp(-dot(vq / vec2(${(rx / 100).toFixed(3)}, ${(ry / 100).toFixed(3)}), vq / vec2(${(rx / 100).toFixed(3)}, ${(ry / 100).toFixed(3)})) * 1.4);
           float halo = exp(-length(vq) / ${(r / 100 / 2.2).toFixed(4)});
           luzVela += (vec3(1.0, 0.86, 0.58) * chama * 0.5 + vec3(1.0, 0.6, 0.22) * halo * ${r < 60 ? "0.08" : "0.2"}) * tre;
-        }`).join("
-        ")}
+        }`).join("\n        ")}
         c += luzVela * penumbra;
       }
       /* clarão no canto que acabou de ser tocado */
