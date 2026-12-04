@@ -1242,6 +1242,9 @@ const ESTRELA = { x: 3990, y: 2100, r: 66 };
 const YAW_ESTRELA = (ESTRELA.x / 6336 - 0.5) * Math.PI;
 /* a placa TOM sobre a lona da cozinha: retângulo que a contém, em pontos da panorâmica */
 const PLACA = { x0: 4990, x1: 6170, y0: 1860, y1: 2520 };
+/* o globo de luz espelhado no meio do teto: centro e raios em pontos da panorâmica */
+const GLOBO = { x: 3400, y: 2005, rx: 104, ry: 112 };
+const YAW_GLOBO = (GLOBO.x / 6336 - 0.5) * Math.PI;
 const YAW_PLACA = [(PLACA.x0 / 6336 - 0.5) * Math.PI, (PLACA.x1 / 6336 - 0.5) * Math.PI];
 /* os lacinhos de fita das cadeiras da mesa de festa: acendem e apagam devagar, cada um no seu tempo.
    img/lacos.png cobre este retângulo da panorâmica (em meia resolução): vermelho = o laço recortado da própria foto,
@@ -1320,6 +1323,40 @@ if (gl) {
         if (h.x > 0.0 && h.y > 0.0 && h.x < 1.0 && h.y < 1.0) {
           float mk = texture2D(tremM, h).r * smoothstep(0.0, 0.012, h.x) * smoothstep(1.0, 0.988, h.x);
           if (mk > 0.002) c = mix(c, texture2D(trem, h).rgb, tremW * mk);
+        }
+      }
+      /* o globo de luz espelhado do teto: gira devagar, as plaquinhas de espelho piscam quando passam pela luz e
+         jogam pontinhos de luz que correm em volta pelo teto (tudo em laço: 20 s por volta do globo) */
+      {
+        vec2 dg = (uv * 6336.0 - vec2(${GLOBO.x}.0, ${GLOBO.y}.0)) / vec2(${GLOBO.rx}.0, ${GLOBO.ry}.0);
+        float r2 = dot(dg, dg);
+        if (penumbra > 0.003 && r2 < 100.0) {
+          float giro = mod(t, 20.0) * 0.31416;
+          float rr = sqrt(r2);
+          if (r2 < 1.0) {
+            float z = sqrt(1.0 - r2);
+            float lat = asin(clamp(dg.y, -1.0, 1.0));
+            float lon = atan(dg.x, z) + giro;
+            vec2 cel = vec2(lon * 4.4563, lat * 4.4563);   /* 28 plaquinhas na volta, 14 de cima a baixo */
+            vec2 id = floor(cel), f = fract(cel);
+            float vaoX = smoothstep(0.0, 0.14, f.x) * smoothstep(1.0, 0.86, f.x), vaoY = smoothstep(0.0, 0.14, f.y) * smoothstep(1.0, 0.86, f.y);
+            float lonC = (id.x + 0.5) / 4.4563 - giro, latC = (id.y + 0.5) / 4.4563;
+            vec3 n = vec3(sin(lonC) * cos(latC), sin(latC), cos(lonC) * cos(latC));
+            float brilho = pow(max(dot(n, normalize(vec3(0.62, -0.35, 0.85))), 0.0), 18.0);
+            float pisca = pow(h(id), 10.0) * (0.5 + 0.5 * sin(t * 3.0 + h(id + 7.0) * 6.283));
+            vec3 espelho = c * (0.55 + 0.3 * h(id + 3.0)) * vaoX * vaoY + vec3(1.0, 0.86, 0.62) * (brilho * 1.6 + pisca * 0.9) * vaoX * vaoY;
+            float borda = smoothstep(1.0, 0.9, rr);
+            c = mix(c, espelho, borda * penumbra * 0.85);
+          } else {
+            float a = atan(dg.y, dg.x) + giro * 0.5;
+            vec2 cel = vec2(a * 7.6394, log(rr) * 5.0);   /* 48 pontinhos por volta, em anéis */
+            vec2 id = floor(cel), f = fract(cel) - 0.5;
+            vec2 o = vec2(h(id) - 0.5, h(id + 5.0) - 0.5) * 0.5;
+            float ponto = smoothstep(0.24, 0.06, length(f - o)) * step(0.35, h(id + 11.0));
+            float cint = 0.65 + 0.35 * sin(t * 2.2 + h(id + 2.0) * 6.283);
+            float perto = smoothstep(1.0, 1.25, rr) * smoothstep(10.0, 2.5, rr);
+            c += vec3(1.0, 0.88, 0.66) * ponto * cint * perto * penumbra * 0.5;
+          }
         }
       }
       /* a placa TOM sobre a lona da cozinha (feita no Aivana e posta na foto): as lâmpadas acendem numa onda que
@@ -1727,6 +1764,7 @@ function desenhar(t) {
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_MESA[0], Math.min(YAW_MESA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 40) sujo = true;   /* velas e lacinhos da mesa: quadros novos só com a mesa à vista */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (trilhar(campo) && TREM.mistura < 1) sujo = true;   /* o trem pede quadro novo a cada quadro do vídeo (acima) e enquanto entra */
+  if (penumbra > 0.01 && Math.abs(YAW_GLOBO - cam.yaw) < campo + 0.6 && t - ultimoQuadro > 33) sujo = true;   /* o globo gira: quadros novos só com ele à vista */
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_PLACA[0], Math.min(YAW_PLACA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* a placa TOM pisca: quadros novos só com ela à vista */
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
