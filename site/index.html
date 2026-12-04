@@ -1269,9 +1269,7 @@ let zoomEscolhido = null;
 const zoomDaLargura = (graus) => TANV * PROP / Math.tan(graus * Math.PI / 360);   /* zoom que mostra essa largura */
 const zoomMin = () => Math.max(TANV / (ALT * 0.985), zoomDaLargura(120)), ZOOM_MAX = 1.6;
 const zoomCerto = (z) => Math.max(zoomMin(), Math.min(ZOOM_MAX, z));
-/* no computador, afastado o bastante para caber o trilho inteiro do teto: o trem dá a volta sempre à vista */
-const ZOOM_TREM = TANV / ((0.5 - (TREM.y + 110) / 6336) * 2 * ALT);
-const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? zoomDaLargura(74) : PROP < 1.2 ? zoomDaLargura(84) : Math.min(0.9, ZOOM_TREM)));
+const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? zoomDaLargura(74) : PROP < 1.2 ? zoomDaLargura(84) : 0.9));
 /* para onde olha ao abrir: no celular e no Duo, entre o brinquedão e o castelo */
 const olharInicial = () => PROP < 1.2 ? -0.33 : JANELA;
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
@@ -1550,8 +1548,8 @@ function carregarTrem() {
   if (v.requestVideoFrameCallback) { const avisa = () => { TREM.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
   else setInterval(() => { TREM.novo = true; }, 42);
   v.addEventListener("error", () => { TREM.semArquivo = true; });
-  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=80";
-  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=80";
+  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=98";
+  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=98";
   fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => { v.src = src; v.load(); });
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
