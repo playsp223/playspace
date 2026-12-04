@@ -10,6 +10,7 @@ i = src.index('<div class="app">'); head, body = src[:i], src[i:]
 head = head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 head = head.replace('<title>Play Space Horas</title>', '''<title>Play Space Horas</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="ps-loja" content="1">
 <meta name="theme-color" content="#DBE8DA">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icone-192.png">
@@ -21,6 +22,8 @@ head = head.replace('<title>Play Space Horas</title>', '''<title>Play Space Hora
 html = ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
         '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>\n'
         + head + '</head>\n<body>\n' + body.rstrip('\n') + '\n</body>\n</html>\n')
+# 3.63: a cópia do site da loja leva a marca ps-loja: ela nunca abre a prévia (o "ver a tela como" Gestor / Operador)
+assert html.count('<meta name="ps-loja" content="1">') == 1, 'a marca ps-loja'
 open(R + 'playspace/index.html', 'w', encoding='utf-8').write(html)
 # 1.64: a página das Finanças sabe de que versão ela é (se a do servidor for mais nova, ela se renova sozinha)
 fp = R + 'playspace/financas/index.html'; fs_ = open(fp, encoding='utf-8').read()

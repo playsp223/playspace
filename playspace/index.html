@@ -6,6 +6,7 @@
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>Play Space Horas</title>
 <meta name="robots" content="noindex, nofollow">
+<meta name="ps-loja" content="1">
 <meta name="theme-color" content="#DBE8DA">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icone-192.png">
@@ -2658,9 +2659,13 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.62';
+const VERSAO = '3.63';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
+/* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
+   prévia. Antes, quando o servidor não respondia na abertura (e o computador não tinha a lista guardada), a tela caía na prévia: os
+   clientes de exemplo e o "ver a tela como" Gestor / Supervisor / Operador. A prévia fica só na página sem a marca (a do claude.ai) */
+const PS_LOJA = !!document.querySelector('meta[name="ps-loja"]');
 const versaoMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function conferirAtualizacao(avisa) {
   if (!ATU.podeAqui) { if (avisa) toast('A atualização funciona no site da loja, não nesta prévia'); return; }
@@ -3169,6 +3174,21 @@ function telaCriarGestor() {
 function telaErroServidor(msg) { telaSo(`<h1 style="font-size:24px;font-weight:800">Play Space</h1><p class="explica">O servidor respondeu com um erro:</p><p class="explica" id="erro-srv"><b>${esc(msg || 'erro')}</b></p><p class="explica">Toque em <b>Atualizar o sistema</b>: se já existe a versão com a correção, ela é baixada agora.</p>
     <button type="button" class="bt forte largo tap" data-act="atualizar">${ic(IC.renova)} Atualizar o sistema</button><button type="button" class="link tap lj-senha" data-act="recarregar">Tentar de novo</button>
     <p class="rodape">Play Space Horas v${VERSAO}</p>`); }
+/* 3.63: o site da loja sem o servidor na abertura (e sem a lista guardada neste computador): nunca a prévia. A tela tenta de novo
+   sozinha a cada 10 s e entra quando o servidor responde. Aberta como arquivo (uma cópia baixada), só manda abrir pelo endereço da loja */
+let SEM_SRV_T = 0;
+function telaSemServidor(arquivo) {
+  clearTimeout(SEM_SRV_T);
+  telaSo(`<h1 style="font-size:24px;font-weight:800">Play Space</h1>${arquivo ? `<p class="explica" id="sem-srv"><b>Este arquivo é uma cópia do sistema.</b></p><p class="explica">Abra o Play Space pelo ícone da loja ou pelo endereço do site.</p>`
+    : `<p class="explica" id="sem-srv"><b>Sem ligação com o servidor.</b></p><p class="explica">Confira a internet deste computador. O sistema tenta de novo sozinho a cada 10 segundos e abre quando o servidor responder.</p><p class="explica" id="sem-srv-t" role="status"></p>
+    <button type="button" class="bt forte largo tap" data-act="recarregar">${ic(IC.renova)} Tentar de novo</button>`}
+    <p class="rodape">Play Space Horas v${VERSAO}</p>`);
+  if (arquivo) return;
+  const tenta = async () => { const t = $('#sem-srv-t'); if (!t) return; t.textContent = 'Tentando de novo…';
+    try { await api('estado'); location.reload(); return; } catch (e) { if (!e.rede) { location.reload(); return; } }
+    if (t.isConnected) { t.textContent = 'Ainda sem resposta (' + hora(new Date()) + '). Tenta de novo em 10 segundos.'; SEM_SRV_T = setTimeout(tenta, 10000); } };
+  SEM_SRV_T = setTimeout(tenta, 10000);
+}
 async function depoisDeEntrar(doLogin = false) { OCIOSO_ULT = Date.now(); lerEtapas(); await gzRapido(); if (OFF.fila.length) await offEnviar(); try { await carregar(); } catch (e) { if (!e.rede && e.status !== 401 && e.status !== 403) telaErroServidor(e.message); throw e; } if (gestor() && (doLogin || !HASH_INICIO)) S.tela = inicioGestor(); desenhar(); conferirAtualizacao(false); oferecerLimpeza(); }
 /* ---------- 0.98: limpar os cadastros (começar do zero) ---------- */
 // Para quando os testes acabam e a loja vai começar de verdade. Saem todos os cadastros (crianças e responsáveis, com as fotos) e o que
@@ -3934,6 +3954,7 @@ async function iniciar() {
       await depoisDeEntrar(); fimRapido(); ligarSincronia(); return;
     } catch (err) { fimRapido(); if (!err.rede) { toast(err.message); if (err.status !== 401 && err.status !== 403) telaErroServidor(err.message); return; } if (await offAbrirGuardado()) return; }   /* 2.23 */   // 1.40: sem internet, com o que ficou guardado neste aparelho
   }
+  if (PS_LOJA) { telaSemServidor(!ATU.podeAqui); return; }   /* 3.63: o site da loja nunca abre a prévia */
   semearCuponsPrevia(); ABAS = abasDoPapel(); if (gestor() && !HASH_INICIO) S.tela = inicioGestor(); desenhar(); conferirAtualizacao(false);
 }
 let HASH_INICIO = '';   // 1.25: a aba que veio no endereço (#horas): ao recarregar a página, a tela continua nela
@@ -13110,7 +13131,7 @@ const ACOES = {
   'pag-trocar': el => trocarPag(el), 'pag-trocar-v': el => folhaTrocaPag(el.dataset.id), 'pag-dividir': el => dividirPag(el),   // 1.57; 1.71: dividir
   'venda-cancelar': el => folhaCancelarVenda(el.dataset.id), 'venda-cancelar-ok': el => confirmarCancelarVenda(el),   // 1.21: quem estorna cancela uma venda, com o motivo
   'ver-como': el => { // (prévia) ver a tela como gestor, supervisor ou operador
-    if (MODO === 'servidor') return; const u = S.equipe.find(x => x.papel === el.dataset.v); if (!u) return;
+    if (MODO === 'servidor' || PS_LOJA) return; const u = S.equipe.find(x => x.papel === el.dataset.v); if (!u) return;   /* 3.63: nunca no site da loja */
     EU = { nome: u.nome.split(' ')[0], nomeCompleto: u.nome, papel: u.papel, login: u.login, id: u.id }; ABAS = abasDoPapel(); if (gestor()) S.tela = inicioGestor(); else if (!ABAS.some(a => a[0] === S.tela)) S.tela = 'horas';   // 1.25: o gestor começa no painel
     fecharFolha(); desenhar(); deuCerto(`Agora você vê como ${PAPEIS[u.papel]}: ${u.nome}`); },
   historico: el => abrirHistorico(el.dataset.id), 'lado-fechar': () => fecharLado(),
@@ -13139,7 +13160,7 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
   'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
   conversa: el => { const c = convDe(el.dataset.id); if (!c.lidas && MODO === 'servidor') api('mensagens_lidas', { crianca: c.crianca }).catch(() => {}); c.lidas = true; S.zapAberta = c.id; S.zapModo = 'papo'; desenhar(); $('.papo').animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' }); },
   'zap-lista': () => { S.zapModo = 'lista'; desenhar(); },

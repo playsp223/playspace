@@ -1301,6 +1301,27 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O site da loja nunca abre a prévia: sem o "ver a tela como" Gestor / Operador (3.63)
+
+Pedido do dono (04/12, com dois vídeos do computador da loja): "o operador tá conseguindo trocar o usuário. Isso é gravíssimo".
+
+**O que era.**
+- O vídeo mostra a **prévia** (a página de demonstração, sem o servidor): os clientes de exemplo e, na conta, "Na prévia, ver a tela como Gestor / Supervisor / Operador". Na prévia não há login: qualquer um troca o papel.
+- O site da loja caía na prévia quando o servidor não respondia na abertura (sem internet, ou a hospedagem com a página de erro em vez da resposta) e o computador não tinha a lista guardada (ex.: depois de "Sair da conta").
+- Os dados de verdade não eram mexidos (a prévia não fala com o servidor), mas o que se fizesse nela não era gravado.
+
+**O que mudou.**
+- O build põe a marca `ps-loja` na cópia do site da loja (`playspace/index.html`). Com ela, a prévia nunca abre:
+  - servidor fora na abertura (e sem a lista guardada): a tela **"Sem ligação com o servidor"**, com "Tentar de novo". Ela tenta sozinha a cada 10 segundos e, quando o servidor responde, abre a tela de entrar;
+  - a cópia aberta como arquivo (baixada): "Este arquivo é uma cópia do sistema. Abra o Play Space pelo ícone da loja ou pelo endereço do site";
+  - o "ver a tela como" não aparece na conta e, mesmo forçado, não troca o papel.
+- Quem já entrou no computador continua abrindo a lista guardada quando a internet cai (como na 1.40).
+- A prévia do claude.ai (a página sem a marca) continua igual.
+
+**Conferido:**
+- **t472** (tela, com uma ponte que derruba o servidor; 11 conferências): servidor fora na abertura mostra "Sem ligação com o servidor", sem clientes de exemplo, sem menu e sem a conta; tenta de novo a cada 10 s; o servidor volta e a tela entra sozinha; a gestora entra e a conta não tem o "ver a tela como"; o toque forçado não troca o papel; com a lista guardada, o servidor fora abre a lista (nunca a prévia); a cópia baixada manda abrir pelo endereço; a prévia do claude.ai continua com o "ver a tela como"; sem erros na página nem no PHP. Na 3.62 o teste falha (a abertura sem servidor cai na prévia).
+- **t469** (a festa e o cupom de entrada) continua passando.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Excel das contas a pagar: substituir a planilha anterior, todas pagas e pagar a importação (3.62)
 
 Pedidos do dono (04/12): "dessa importação coloque todas contas como pagas" e "a planilha que eu mandar tem que substituir essa".
