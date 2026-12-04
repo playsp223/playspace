@@ -53,6 +53,10 @@ button { font: inherit; color: inherit; }
 .palco > canvas.pronto { opacity: 1; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
 .palco > canvas.nitido { transition: none; }
+/* o véu da cortina: uma cópia pequena e borrada do salão, por cima dele; ao abrir some de uma vez, por igual, só na
+   opacidade (o salão por baixo já está nítido e rodando). Sem desfoque ao vivo: nada para o aparelho recalcular */
+.palco > canvas.veu { opacity: 1; transition: opacity 1.6s cubic-bezier(.33, 0, .25, 1); pointer-events: none; }
+.palco > canvas.veu.some { opacity: 0; }
 /* o desfoque do salão esmaece nas bordas; a foto de baixo também fica desfocada e maior, para nenhuma borda aparecer nítida */
 .palco:has(> canvas.pronto) > img { transition: none; }   /* a foto de baixo some atrás do salão: nada de animar o que não se vê */
 .palco:has(> canvas.embacado) > img { filter: blur(26px) brightness(.7) saturate(.8); transform: scale(1.15); transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
@@ -3431,11 +3435,31 @@ function comecar() {
   }
   entrarPelaCortina();
 }
+let veu = null;
+function velar() {
+  try {
+    const W = tela.width, H = tela.height; if (!W || !H) return;
+    const mini = document.createElement("canvas"); mini.width = Math.max(16, Math.round(W / 24)); mini.height = Math.max(16, Math.round(H / 24));
+    const m = mini.getContext("2d"); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = "high"; m.drawImage(tela, 0, 0, mini.width, mini.height);
+    const c = document.createElement("canvas"); c.width = Math.max(32, Math.round(W / 6)); c.height = Math.max(32, Math.round(H / 6));
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    const pad = Math.round(c.width / 20);
+    if ("filter" in x) x.filter = "blur(" + Math.max(2, Math.round(c.width / 160)) + "px)";
+    x.drawImage(mini, -pad, -pad, c.width + 2 * pad, c.height + 2 * pad);
+    x.filter = "none"; x.fillStyle = "rgba(14, 8, 6, .32)"; x.fillRect(0, 0, c.width, c.height);   /* o salão fica mais escuro atrás do pano */
+    c.className = "veu"; c.setAttribute("aria-hidden", "true"); tela.after(c); veu = c;
+  } catch (e) { veu = null; tela.classList.add("embacado"); }   /* não deu para copiar: volta ao desfoque antigo */
+}
+function desvelar() {
+  if (!veu) { tela.classList.remove("embacado"); setTimeout(() => tela.classList.add("nitido"), 1900); return; }
+  const v = veu; veu = null;
+  requestAnimationFrame(() => { v.classList.add("some"); setTimeout(() => v.remove(), 1800); });
+}
 function entrarPelaCortina() {
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
   cam.zoom = zoomSalao(); cam.yaw = prender(olharInicial());
-  tela.classList.add("pronto", "embacado");
-  penumbra = 1; sujo = true; desenhar(performance.now()); coberto = true;
+  tela.classList.add("pronto");
+  penumbra = 1; sujo = true; desenhar(performance.now()); velar(); coberto = true;
   JANELAS.forEach((w) => { if (w.filme) { w.filme.autoplay = false; w.filme.removeAttribute("autoplay"); } });   // só começam a rodar quando a cortina abrir
   ligarSalao();
   cortina.liberar();
@@ -3451,7 +3475,7 @@ if (comCortina) {
     },
     aoAbrir() {      /* as metades terminaram de correr: o salão acorda e entra em foco */
       coberto = false; sujo = true; acordar();
-      tela.classList.remove("embacado"); setTimeout(() => tela.classList.add("nitido"), 1900);
+      desvelar();
     },
     aoSair() { abertura.hidden = true; noSalao(); },
   });
