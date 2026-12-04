@@ -133,26 +133,75 @@ function apImportarExcel() {
   i.onchange = async () => { const arq = i.files && i.files[0]; if (!arq) return; aviso('Lendo a planilha…'); let P, R;
     try { P = await apLerExcel(arq); if (!P.linhas.length) throw new Error('A planilha não tem nenhuma conta (as linhas estão vazias).');
       if (P.linhas.length > 3000) throw new Error('A planilha tem mais de 3.000 contas. Mande em partes.');
-      R = await api('ap_importar', { linhas: P.linhas, previa: true }); }
+      R = await api('ap_importar', Object.assign({ linhas: P.linhas, previa: true }, apOpc())); }
     catch (e) { aviso(e.message); return; }
     apPrevia(arq.name, P, R); };
   i.click();
 }
+/* 3.62: as escolhas do Excel, guardadas neste aparelho: "Todas estão pagas" (desligada) e "Substituir a planilha anterior" (ligada:
+   "a planilha que eu mandar tem que substituir essa") */
+let AP_OPC = null;
+function apOpc() {
+  if (!AP_OPC) { let o = {}; try { o = JSON.parse(localStorage.getItem('ap-excel-opc') || '{}') || {}; } catch (e) { o = {}; } AP_OPC = { pagas: o.pagas === true, substituir: o.substituir !== false }; }
+  return Object.assign({}, AP_OPC);
+}
+function apOpcGuarda(o) { AP_OPC = { pagas: !!o.pagas, substituir: !!o.substituir }; try { localStorage.setItem('ap-excel-opc', JSON.stringify(AP_OPC)); } catch (e) { /* sem guardar: vale até fechar */ } }
 function apPrevia(nome, P, R) {
+  const O = apOpc(), sub = O.substituir && R.anteriores > 0, saem = sub ? R.nSaem : 0;
   const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`;
   const lista = (L, fn) => `<ul class="ap-imp-l">${L.slice(0, 80).map(fn).join('')}${L.length > 80 ? `<li class="sub">… e mais ${int(L.length - 80)}</li>` : ''}</ul>`;
-  const nada = !R.nNovas && !R.nAtual;
+  const nada = !R.nNovas && !R.nAtual && !saem;
+  const op = `<div class="ap-imp-op">
+      <div class="g-rec-box"><label class="g-switch"><input type="checkbox" id="ap-op-pagas"${O.pagas ? ' checked' : ''}><i></i><b>Todas estão pagas</b><span class="sub">${O.pagas ? 'todas as contas desta planilha ficam pagas (no dia do vencimento; a que vence depois de hoje, hoje)' : 'desligada: vale a situação de cada linha (sem a situação, a conta entra a pagar)'}</span></label></div>
+      ${R.anteriores ? `<div class="g-rec-box"><label class="g-switch"><input type="checkbox" id="ap-op-sub"${O.substituir ? ' checked' : ''}><i></i><b>Substituir a planilha anterior</b><span class="sub">${sub ? (saem ? `${n(saem, 'conta que veio do Excel antes e não está nesta sai', 'contas que vieram do Excel antes e não estão nesta saem')} do sistema (${brl(R.vSaem)})` : 'tudo o que veio do Excel antes está nesta planilha: nada sai') : 'desligada: a planilha só junta e atualiza (nada sai)'}</span></label></div>` : ''}</div>`;
   const corpo = `<p class="sub" style="margin:0 0 10px">📎 <b>${esc(nome)}</b>${P.folha ? ` · aba “${esc(P.folha)}”` : ''} · ${n(P.linhas.length, 'linha lida', 'linhas lidas')}. ${nada ? 'Tudo o que está na planilha já está igual no sistema.' : 'Confira o que vai mudar e toque em <b>Atualizar as contas</b>.'}</p>
-    <div class="grade g-mini-kpi ap-imp-k">${kpi('Novas', int(R.nNovas), R.fornNovos ? `${n(R.fornNovos, 'fornecedor novo', 'fornecedores novos')}` : 'entram como contas')}${kpi('Atualizadas', int(R.nAtual), R.nPagas ? `${n(R.nPagas, 'marcada como paga', 'marcadas como pagas')}` : 'valor, vencimento…')}${kpi('Iguais', int(R.iguais), 'já estavam certas')}${R.nErros ? kpi('Ficam de fora', int(R.nErros), 'com erro (veja abaixo)', 'alerta') : ''}</div>
+    ${op}
+    <div class="grade g-mini-kpi ap-imp-k">${kpi('Novas', int(R.nNovas), [R.fornNovos ? n(R.fornNovos, 'fornecedor novo', 'fornecedores novos') : '', O.pagas ? 'entram pagas' : ''].filter(Boolean).join(' · ') || 'entram como contas')}${kpi('Atualizadas', int(R.nAtual), R.nPagas ? `${n(R.nPagas, 'marcada como paga', 'marcadas como pagas')}` : 'valor, vencimento…')}${kpi('Iguais', int(R.iguais), 'já estavam certas')}${saem ? kpi('Saem', int(saem), 'da planilha anterior', 'alerta') : ''}${R.nErros ? kpi('Ficam de fora', int(R.nErros), 'com erro (veja abaixo)', 'alerta') : ''}</div>
     ${R.atualizadas.length ? `<h4 class="ap-imp-t">O que muda</h4>${lista(R.atualizadas, x => `<li><b>${esc(x.desc)}</b><small>linha ${x.l}</small><span>${x.mud.map(esc).join(' · ')}</span></li>`)}` : ''}
     ${R.novas.length ? `<h4 class="ap-imp-t">Contas novas</h4>${lista(R.novas, x => `<li><b>${esc(x.desc)}</b><small>linha ${x.l}</small><span>${[x.forn, x.venc ? 'vence ' + dataBR(x.venc) : '', brl(x.valor), x.sit === 'pago' ? 'paga' : 'a pagar'].filter(Boolean).map(esc).join(' · ')}</span></li>`)}` : ''}
+    ${saem ? `<h4 class="ap-imp-t ruim">Saem do sistema (vieram do Excel antes e não estão nesta planilha)</h4>${lista(R.saem, x => `<li><b>${esc(x.desc)}</b><small>PS-${x.id}</small><span>${[x.venc ? 'vence ' + dataBR(x.venc) : '', brl(x.valor), x.sit === 'aberto' ? 'a pagar' : 'paga'].filter(Boolean).map(esc).join(' · ')}</span></li>`)}` : ''}
     ${R.conflitos.length ? `<h4 class="ap-imp-t">Avisos</h4>${lista(R.conflitos, x => `<li><b>${esc(x.desc)}</b><small>linha ${x.l}</small><span>${esc(x.txt)}</span></li>`)}` : ''}
     ${R.erros.length ? `<h4 class="ap-imp-t ruim">Ficam de fora</h4>${lista(R.erros, x => `<li><small>linha ${x.l}</small><span>${esc(x.txt)}</span></li>`)}` : ''}
     ${R.tiradas ? `<p class="sub" style="margin:10px 0 0">${n(R.tiradas, 'conta que foi tirada do sistema continua tirada', 'contas que foram tiradas do sistema continuam tiradas')}.</p>` : ''}
-    <p class="sub" style="margin:10px 0 0">Nada é apagado: a conta que não está na planilha continua como está. Uma conta paga no sistema não volta a ser devida pela planilha.</p>`;
-  gFolha('Atualizar as contas pelo Excel', corpo, { ok: nada ? 'Fechar' : 'Atualizar as contas', fazer: async () => { if (nada) return;
-    const r = await api('ap_importar', { linhas: P.linhas, previa: false });
-    aviso([r.nNovas ? n(r.nNovas, 'conta nova', 'contas novas') : '', r.nAtual ? n(r.nAtual, 'conta atualizada', 'contas atualizadas') : ''].filter(Boolean).join(' · ') + ' ✓'); gDepois(); } });
+    <p class="sub" style="margin:10px 0 0">${sub ? 'A planilha substitui a anterior: o que veio do Excel antes e não está nesta sai do sistema. As contas lançadas à mão e as divididas entre as empresas não mudam.' : 'Nada é apagado: a conta que não está na planilha continua como está.'} Uma conta paga no sistema não volta a ser devida pela planilha.</p>`;
+  const f = gFolha('Atualizar as contas pelo Excel', corpo, { ok: nada ? 'Fechar' : 'Atualizar as contas', fazer: async () => { if (nada) return;
+    const r = await api('ap_importar', Object.assign({ linhas: P.linhas, previa: false }, apOpc()));
+    aviso([r.nNovas ? n(r.nNovas, 'conta nova', 'contas novas') : '', r.nAtual ? n(r.nAtual, 'conta atualizada', 'contas atualizadas') : '', r.saiu ? n(r.saiu, 'conta da planilha anterior saiu', 'contas da planilha anterior saíram') : ''].filter(Boolean).join(' · ') + ' ✓'); gDepois(); } });
+  /* mudar uma das chaves: guarda a escolha e refaz a prévia */
+  $$('#ap-op-pagas, #ap-op-sub', f).forEach(c => c.onchange = async () => { const o = apOpc(); if (c.id === 'ap-op-pagas') o.pagas = c.checked; else o.substituir = c.checked; apOpcGuarda(o);
+    $$('input, button', f).forEach(b => { b.disabled = true; });
+    try { const R2 = await api('ap_importar', Object.assign({ linhas: P.linhas, previa: true }, o)); const x = $('[data-fechar]', f); x.disabled = false; x.click(); apPrevia(nome, P, R2); }
+    catch (e) { aviso(e.message); $$('input, button', f).forEach(b => { b.disabled = false; }); } });
+}
+/* 3.62: "dessa importação coloque todas as contas como pagas": o botão aparece quando uma importação ainda tem conta a pagar */
+function apBtnLotes(P) { return P && P.lotes && P.lotes.length ? '<button class="btn btn-ghost" data-gpx="lotes" title="Marcar como pagas todas as contas a pagar de uma importação">✓ Pagar importação</button>' : ''; }
+function apLoteQuando(x) { const d = (x.em || '').slice(0, 10), h = (x.em || '').slice(11, 16); return d ? `${dataBR(d)}${h ? ' às ' + h : ''}` : ''; }
+function apFolhaLotes() {
+  const L = (GS.pagar && GS.pagar.lotes) || []; if (!L.length) { aviso('Nenhuma importação tem conta a pagar.'); return; }
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`, esc1 = x => x.de === x.ate ? 'vence ' + dataBR(x.de) : `vencem de ${dataBR(x.de)} a ${dataBR(x.ate)}`;
+  const corpo = `<p class="sub" style="margin:0 0 10px">Escolha a importação: todas as contas <b>a pagar</b> dela ficam <b>pagas</b> de uma vez.</p>
+    <div class="ap-lotes">${L.map((x, i) => `<label class="ap-lote"><input type="radio" name="ap-lote" value="${i}"${i ? '' : ' checked'}><span><b>${esc(x.nome)}${apLoteQuando(x) ? ' · ' + esc(apLoteQuando(x)) : ''}</b><small>${n(x.n, 'conta a pagar', 'contas a pagar')} · ${brl(x.v)}${x.de ? ' · ' + esc(esc1(x)) : ''}</small></span></label>`).join('')}</div>
+    <h4 class="ap-imp-t">O dia do pagamento</h4>
+    <div class="ap-lotes"><label class="ap-lote"><input type="radio" name="ap-qd" value="venc" checked><span><b>O vencimento de cada conta</b><small>a que vence depois de hoje fica paga hoje</small></span></label>
+      <label class="ap-lote"><input type="radio" name="ap-qd" value="hoje"><span><b>Hoje</b><small>todas pagas em ${dataBR(gHoje())}</small></span></label></div>`;
+  const qual = f => L[+(($('input[name="ap-lote"]:checked', f) || {}).value || 0)] || L[0];
+  const f = gFolha('Marcar a importação como paga', corpo, { ok: 'Marcar como pagas', fazer: async f => {
+    const x = qual(f), quando = ($('input[name="ap-qd"]:checked', f) || {}).value || 'venc';
+    const r = await api('ap_lote_pagar', { origem: x.origem, lote: x.lote, quando }); apDesfazerLote(r); gDepois(); } });
+  const bt = $('button[type=submit]', f), rot = () => { const x = qual(f); bt.textContent = x.n === 1 ? 'Marcar a conta como paga' : `Marcar as ${int(x.n)} como pagas`; };
+  rot(); $$('input[name="ap-lote"]', f).forEach(i => { i.onchange = rot; });
+}
+/* depois de pagar a importação: a barra com o Desfazer (15 segundos) */
+function apDesfazerLote(r) {
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`;
+  $$('.ap-desf').forEach(e => e.remove());
+  const a = document.createElement('div'); a.className = 'ap-desf'; a.setAttribute('role', 'status');
+  a.innerHTML = `<span>${n(r.n, 'conta marcada como paga', 'contas marcadas como pagas')} ✓ ${brl(r.v)}</span><button type="button" class="btn">Desfazer</button>`;
+  document.body.appendChild(a); const t = setTimeout(() => a.remove(), 15000), b = $('button', a);
+  b.onclick = async () => { clearTimeout(t); b.disabled = true;
+    try { const d = await api('ap_lote_desfazer', { origem: r.origem, lote: r.lote, em: r.em }); aviso(d.n ? `Desfeito ✓ ${n(d.n, 'conta voltou', 'contas voltaram')} a ficar a pagar` : 'Nada para desfazer (as contas já mudaram)'); gDepois(); }
+    catch (e) { aviso(e.message); }
+    a.remove(); };
 }
 function apBaixarExcel() {
   const P = GS.pagar; if (!P) { aviso('Espere a lista carregar.'); return; } const pagas = GS.pagarVer === 'pagas';

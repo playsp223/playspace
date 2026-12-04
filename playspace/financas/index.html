@@ -495,6 +495,19 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .cp-chip { display: inline-block; margin-top: 4px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; } .cp-chip.cp-ok { background: var(--ok-bg, #DDEFE3); color: var(--ok); } .cp-chip.cp-nb { background: var(--bad-bg, #FBE1DA); color: var(--bad); }
 .cp-chip.cp-conf { background: #FFF4E5; color: #8A5A10; } .cp-chip.cp-falta { color: var(--ink-3); font-weight: 600; padding-left: 0; }
 /* 3.61: o botão fácil do comprovante, a conta dividida entre as empresas, o Excel das contas a pagar e os custos por empresa */
+/* 3.62: as chaves do Excel (todas pagas, substituir), o pagar a importação e o Desfazer */
+.ap-imp-op { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.ap-imp-op .g-rec-box { padding: 10px 12px; }
+.ap-imp-op .g-switch .sub { flex-basis: 100%; margin-left: 54px; margin-top: -4px; font-size: 12.5px; }
+.ap-lotes { display: flex; flex-direction: column; gap: 6px; }
+.ap-lote { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--card); }
+.ap-lote:has(input:checked) { border-color: var(--brand); background: var(--soft); }
+.ap-lote input { margin: 3px 0 0; accent-color: var(--brand); flex: none; }
+.ap-lote span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ap-lote small { color: var(--ink-3); font-weight: 600; font-size: 12.5px; }
+.ap-desf { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 41; display: flex; align-items: center; gap: 14px; background: var(--ink); color: #fff; padding: 8px 8px 8px 18px; border-radius: 999px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .2); max-width: calc(100vw - 32px); }
+.ap-desf .btn { background: #fff; color: var(--ink); border: 0; padding: 8px 16px; min-height: 0; }
+@media (max-width: 640px) { .ap-desf { bottom: 96px; } .ap-imp-op .g-switch .sub { margin-left: 0; } }
 .cp-chip.cp-rapido { border: 1.5px dashed var(--line); background: var(--card); color: var(--brand); font: inherit; font-size: 11.5px; font-weight: 700; padding: 2px 9px; cursor: pointer; border-radius: 999px; }
 .cp-chip.cp-rapido:hover, .cp-chip.cp-rapido:focus-visible { border-color: var(--brand); background: var(--soft); outline: none; }
 .cp-chip.cp-rapido:disabled { opacity: .6; cursor: wait; }
@@ -763,22 +776,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.61"></script>
-<script src="gestao2.js?v=3.61"></script>
-<script src="planilhas.js?v=3.61"></script>
-<script src="caixa.js?v=3.61"></script>
-<script src="festas.js?v=3.61"></script>
-<script src="freelas.js?v=3.61"></script>
-<script src="adiant.js?v=3.61"></script>
-<script src="comissoes.js?v=3.61"></script>
-<script src="clientes.js?v=3.61"></script>
-<script src="comprovantes.js?v=3.61"></script>
-<script src="contas.js?v=3.61"></script>
-<script src="animacoes.js?v=3.61"></script>
-<script src="menu.js?v=3.61"></script>
-<script src="meta.js?v=3.61"></script>
-<script src="vivo.js?v=3.61"></script>
-<script src="datas.js?v=3.61"></script>
+<script src="gestao.js?v=3.62"></script>
+<script src="gestao2.js?v=3.62"></script>
+<script src="planilhas.js?v=3.62"></script>
+<script src="caixa.js?v=3.62"></script>
+<script src="festas.js?v=3.62"></script>
+<script src="freelas.js?v=3.62"></script>
+<script src="adiant.js?v=3.62"></script>
+<script src="comissoes.js?v=3.62"></script>
+<script src="clientes.js?v=3.62"></script>
+<script src="comprovantes.js?v=3.62"></script>
+<script src="contas.js?v=3.62"></script>
+<script src="animacoes.js?v=3.62"></script>
+<script src="menu.js?v=3.62"></script>
+<script src="meta.js?v=3.62"></script>
+<script src="vivo.js?v=3.62"></script>
+<script src="datas.js?v=3.62"></script>
 <script>
 /* Play Space Finanças 1.0: o que é crítico e delicado do negócio, com login próprio. Os números vêm do Play Space (só leitura). */
 'use strict';
@@ -931,7 +944,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.61';
+const PS_PAGINA = '3.62';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

@@ -291,6 +291,8 @@ if ($acao === 'cp_baixar') cpBaixar($in);
 if ($acao === 'ap_pagar') responder(apPagar($in, $eu));
 if ($acao === 'ap_reabrir') responder(apReabrir($in, $eu));
 if ($acao === 'ap_importar') responder(apImportar($in, $eu));   /* 3.61: as contas a pagar pelo Excel (a prévia e o atualizar) */
+if ($acao === 'ap_lote_pagar') responder(apLotePagar($in, $eu));   /* 3.62: todas as contas a pagar de uma importação, pagas de uma vez */
+if ($acao === 'ap_lote_desfazer') responder(apLoteDesfazer($in, $eu));
 if ($acao === 'fl_painel') responder(flPainel($in));
 if ($acao === 'pl_listar') responder(plListar());
 if ($acao === 'pl_criar') responder(plCriar($in, $eu));

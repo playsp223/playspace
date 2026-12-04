@@ -1301,6 +1301,28 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Excel das contas a pagar: substituir a planilha anterior, todas pagas e pagar a importação (3.62)
+
+Pedidos do dono (04/12): "dessa importação coloque todas contas como pagas" e "a planilha que eu mandar tem que substituir essa".
+
+**O que era.**
+- O "Anexar Excel" (3.61) só somava e atualizava: as contas da planilha anterior que não estavam na nova continuavam no sistema, a pagar.
+- As contas entravam com a situação de cada linha. Para uma planilha de contas já pagas era preciso pagar uma a uma.
+- Uma importação que já tinha entrado (o Excel da 3.61 ou a planilha do sistema anterior, 4.9) não tinha como ser paga de uma vez.
+
+**O que mudou.**
+- **Duas chaves na prévia do Excel** (a escolha fica guardada no aparelho):
+  - **Substituir a planilha anterior** (já vem ligada): as contas que vieram de um Excel anterior e não estão no novo saem do sistema. A prévia mostra quantas saem e quais ("Saem do sistema"). Só saem contas que vieram do Excel: as lançadas à mão e as divididas entre as empresas ficam. Elas saem como "tirada" (com quem e quando), não são apagadas de vez. A mesma planilha anexada de novo não muda nada.
+  - **Todas estão pagas**: todas as contas da planilha entram pagas (as novas e as que mudam), no dia do vencimento (a que vence depois de hoje, paga hoje). A prévia se refaz e mostra "entram pagas". Na conta dividida, as outras partes ficam pagas junto.
+- **✓ Pagar importação** (no alto das Contas a pagar, só aparece quando uma importação ainda tem conta a pagar):
+  - lista as importações (o Excel das contas a pagar e a planilha do sistema anterior), com quantas contas a pagar, o valor e as datas;
+  - o dia do pagamento: **o vencimento de cada conta** (a que vence depois de hoje fica paga hoje) ou **hoje**;
+  - "Marcar as 3 como pagas" paga todas de uma vez; a barra embaixo tem **Desfazer**, que volta a deixar a pagar só as que este toque pagou.
+
+**Conferido:**
+- **t471srv** (servidor, 18 conferências): a lista das importações; importação e origem erradas recusadas; pagar pelo vencimento e por hoje, e o Desfazer; a prévia de substituir não grava; substituir tira só as do Excel anterior (as manuais e as divididas ficam) e de novo não muda nada; a planilha anterior anexada de volta volta a valer; com a chave desligada nada sai; "Todas estão pagas", com as partes da conta dividida; a importação da planilha do sistema anterior; sem erros no PHP. Na 3.61 o teste nem roda (não existe pagar a importação).
+- **t471ui** (tela, 12 conferências, no computador e no celular): a prévia com as duas chaves e as contas que saem; ligar "Todas estão pagas" refaz a prévia; a escolha guardada; "Atualizar" com 3 novas e 3 que saem; "✓ Pagar importação", a folha e o Desfazer; no celular cabe sem rolar para o lado; sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Contas a pagar: anexar o Excel, dividir entre as empresas, o comprovante fácil, o filtro por data e os custos por empresa (3.61)
 
 Pedidos do dono (04/12): "no contas a pagar eu preciso que tenha uma opção de anexar Excel e atualizar os dados", "quero opção de dividir uma conta entre as empresas", "botão fácil anexar comprovante", "custo individual de cada empresa e seus sub segmentos", "no Finanças contas a pagar coloque uma opção de escolher o mês e a data, opção só o mês e só o dia se quiser" e "puxar todos os pagamentos, puxar só contas a pagar por data".

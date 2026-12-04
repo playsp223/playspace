@@ -149,7 +149,7 @@ function apListar(array $in): array {
   else { $ver = 'abertas'; $w .= " AND l.situacao = 'aberto'"; $d = 'l.vencimento'; $o = 'l.vencimento, l.id'; }
   if ($dia !== '') { $w .= " AND $d = ?"; $a[] = $dia; } elseif ($mes !== '') { $w .= " AND substr($d, 1, 7) = ?"; $a[] = $mes; }
   $q = db()->prepare(FL_SEL . " WHERE $w ORDER BY $o LIMIT 3000"); $q->execute($a);
-  return ['somas' => $S, 'ver' => $ver, 'mes' => $mes, 'dia' => $dia, 'linhas' => flComDiv(array_map('flPublico', $q->fetchAll()))];
+  return ['somas' => $S, 'ver' => $ver, 'mes' => $mes, 'dia' => $dia, 'linhas' => flComDiv(array_map('flPublico', $q->fetchAll())), 'lotes' => apLotes()];
 }
 /* pagar: o dia e a forma (e o valor, se mudou: juros, desconto) */
 function apPagar(array $in, array $eu): array {
@@ -180,17 +180,53 @@ function apReabrir(array $in, array $eu): array {
   $q = $db->prepare(FL_SEL . ' WHERE l.id = ?'); $q->execute([$id]); return ['lanc' => flPublico($q->fetch())];
 }
 
+/* 3.62: "dessa importação coloque todas as contas como pagas": as importações (o Excel das contas a pagar e a planilha do sistema
+   anterior) que ainda têm conta a pagar; marcar como pagas todas as contas a pagar de uma delas, de uma vez, e o desfazer logo depois */
+const AP_ORIGENS = ['planilha_ap' => 'Excel das contas a pagar', 'planilha' => 'Planilha do sistema anterior'];
+function apLotes(): array {
+  $q = db()->query("SELECT origem, lote, COUNT(*) n, ROUND(SUM(valor), 2) v, MIN(vencimento) de, MAX(vencimento) ate, MAX(criado_em) em FROM fin_lanc
+      WHERE removido_em IS NULL AND tipo = 'despesa' AND situacao = 'aberto' AND origem IN ('planilha_ap', 'planilha') AND lote != '' GROUP BY origem, lote ORDER BY em DESC LIMIT 12");
+  return array_map(function ($r) { $lo = (string)$r['lote']; $em = preg_match('/^ap(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/', $lo, $m) ? "$m[1]-$m[2]-$m[3] $m[4]:$m[5]:$m[6]" : (string)$r['em'];
+    return ['origem' => (string)$r['origem'], 'nome' => AP_ORIGENS[(string)$r['origem']] ?? 'Importação', 'lote' => $lo, 'n' => (int)$r['n'], 'v' => round((float)$r['v'], 2),
+      'de' => (string)$r['de'], 'ate' => (string)$r['ate'], 'em' => $em]; }, $q->fetchAll());
+}
+function apLoteOk(array $in): array {
+  $or = (string)($in['origem'] ?? ''); $lo = (string)($in['lote'] ?? '');
+  if (!isset(AP_ORIGENS[$or]) || !preg_match('/^[a-z0-9-]{4,40}$/', $lo)) falha('Importação não encontrada.', 404);
+  return [$or, $lo];
+}
+function apLotePagar(array $in, array $eu): array {
+  flPreparar(); $db = db(); [$or, $lo] = apLoteOk($in); $hoje = flHoje(); $hj = ($in['quando'] ?? '') === 'hoje'; $em = agora(); $quem = (string)$eu['nome'];
+  $w = "origem = ? AND lote = ? AND tipo = 'despesa' AND situacao = 'aberto' AND removido_em IS NULL";
+  $q = $db->prepare("SELECT COUNT(*) n, COALESCE(ROUND(SUM(valor), 2), 0) v FROM fin_lanc WHERE $w"); $q->execute([$or, $lo]); $t = $q->fetch();
+  if (!(int)$t['n']) falha('Esta importação não tem mais conta a pagar.', 409);
+  /* o dia do pagamento: o vencimento de cada conta (a que vence depois de hoje fica paga hoje), ou hoje para todas */
+  $db->prepare("UPDATE fin_lanc SET situacao = 'pago', pago_em = " . ($hj ? '?' : "MIN(COALESCE(NULLIF(vencimento, ''), data), ?)") . ", alterado_por = ?, alterado_em = ? WHERE $w")
+     ->execute([$hoje, $quem, $em, $or, $lo]);
+  return ['n' => (int)$t['n'], 'v' => round((float)$t['v'], 2), 'origem' => $or, 'lote' => $lo, 'em' => $em];
+}
+/* o desfazer: só as contas que este "pagar" marcou (o mesmo momento e a mesma pessoa) e que ninguém mexeu depois */
+function apLoteDesfazer(array $in, array $eu): array {
+  flPreparar(); $db = db(); [$or, $lo] = apLoteOk($in); $em = (string)($in['em'] ?? ''); if (!preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $em)) falha('Nada para desfazer.', 409);
+  $u = $db->prepare("UPDATE fin_lanc SET situacao = 'aberto', pago_em = '', alterado_por = ?, alterado_em = ? WHERE origem = ? AND lote = ? AND tipo = 'despesa' AND situacao = 'pago'
+      AND removido_em IS NULL AND alterado_em = ? AND alterado_por = ?");
+  $u->execute([(string)$eu['nome'], agora(), $or, $lo, $em, (string)$eu['nome']]);
+  return ['n' => $u->rowCount()];
+}
+
 /* 3.61: as contas a pagar pelo Excel ("anexar Excel e atualizar os dados"). A planilha atualiza as contas que já estão no sistema
    (pelo código PS-123 da planilha baixada daqui, ou pela mesma conta: o fornecedor, a descrição e o dia) e lança as que faltam.
-   Nunca apaga nada e nunca desfaz um pagamento; com previa, só conta o que vai mudar (a tela mostra antes de gravar). */
+   Nunca desfaz um pagamento; com previa, só conta o que vai mudar (a tela mostra antes de gravar). 3.62: com "substituir", o que veio
+   de um Excel anterior e não está nesta planilha sai; com "pagas", todas as contas da planilha ficam pagas. */
 function apBrl(float $v): string { return 'R$ ' . number_format($v, 2, ',', '.'); }
 function apBr(string $d): string { return $d === '' ? '—' : substr($d, 8, 2) . '/' . substr($d, 5, 2) . '/' . substr($d, 0, 4); }
 function apImportar(array $in, array $eu): array {
-  flPreparar(); $db = db(); $previa = !empty($in['previa']); $X = $in['linhas'] ?? null;
+  flPreparar(); $db = db(); $previa = !empty($in['previa']); $X = $in['linhas'] ?? null; $todasPagas = !empty($in['pagas']); $subst = !empty($in['substituir']);
   if (!is_array($X) || !$X) falha('A planilha não tem nenhuma conta.');
   if (count($X) > 3000) falha('A planilha tem mais de 3.000 contas. Mande em partes.');
-  $L = flListas(); $hoje = flHoje(); $quem = (string)$eu['nome']; $lote = 'ap' . date('YmdHis', agoraTs());
-  $o = ['previa' => $previa, 'novas' => [], 'nNovas' => 0, 'atualizadas' => [], 'nAtual' => 0, 'nPagas' => 0, 'iguais' => 0, 'tiradas' => 0, 'conflitos' => [], 'erros' => [], 'nErros' => 0, 'fornNovos' => 0];
+  $L = flListas(); $hoje = flHoje(); $quem = (string)$eu['nome']; $lote = 'ap' . date('YmdHis', agoraTs()) . '-' . bin2hex(random_bytes(2));
+  $o = ['previa' => $previa, 'novas' => [], 'nNovas' => 0, 'atualizadas' => [], 'nAtual' => 0, 'nPagas' => 0, 'iguais' => 0, 'tiradas' => 0, 'conflitos' => [], 'erros' => [], 'nErros' => 0, 'fornNovos' => 0,
+    'pagas' => $todasPagas, 'substituir' => $subst, 'anteriores' => 0, 'saem' => [], 'nSaem' => 0, 'vSaem' => 0.0, 'saiu' => 0];
   $erro = function (int $n, string $t) use (&$o) { $o['nErros']++; if (count($o['erros']) < 200) $o['erros'][] = ['l' => $n, 'txt' => $t]; };
   $aviso = function (int $n, string $d, string $t) use (&$o) { if (count($o['conflitos']) < 200) $o['conflitos'][] = ['l' => $n, 'desc' => $d, 'txt' => $t]; };
   $daLista = fn(string $v, string $k) => in_array($c = flCanon($v, $L[$k]), $L[$k], true) ? $c : '';
@@ -208,6 +244,7 @@ function apImportar(array $in, array $eu): array {
       if ($v > 99999999) { $erro($n, 'valor alto demais'); continue; }
       $forn = flTxt($x['forn'] ?? '', 120); $descDada = flTxt($x['desc'] ?? '', 160); $desc = $descDada !== '' ? $descDada : $forn; $nome = $forn !== '' && $descDada !== '' && flChave($forn) !== flChave($descDada) ? "$forn · $descDada" : $desc;
       $venc = flData($x['venc'] ?? ''); $pago = flData($x['pago'] ?? ''); $sit = (string)($x['sit'] ?? ''); if ($pago !== '') $sit = 'pago'; if ($sit !== 'pago' && $sit !== 'aberto') $sit = '';
+      if ($todasPagas) $sit = 'pago';   /* 3.62: "Todas estão pagas" (o dia: o "pago em" da planilha, ou o vencimento; a que vence depois de hoje, hoje) */
       $ref = $venc !== '' ? $venc : $pago; $cod = (int)($x['cod'] ?? 0);
       if (!$cod && $desc === '') { $erro($n, 'sem a descrição nem o fornecedor'); continue; }
       if (!$cod && $ref === '') { $erro($n, 'sem o vencimento (a data)'); continue; }
@@ -241,7 +278,7 @@ function apImportar(array $in, array $eu): array {
         if ($fo !== '' && $fo !== (string)$m['forma']) { $U['forma'] = $fo; $mud[] = 'forma ' . FL_FORMAS_PAG[$fo]; }
         if ($obs !== '' && $obs !== (string)$m['obs']) { $U['obs'] = $obs; $mud[] = 'observações'; }
         if ($sit === 'pago' && (string)$m['situacao'] === 'aberto') { $pe = $pago !== '' ? $pago : min($venc !== '' ? $venc : ((string)$m['vencimento'] ?: (string)$m['data']), $hoje);
-          $U['situacao'] = 'pago'; $U['pago_em'] = $pe; $mud[] = 'paga em ' . apBr($pe); $o['nPagas']++; }
+          $U['situacao'] = 'pago'; $U['pago_em'] = $pe; $mud[] = 'paga em ' . apBr($pe) . ($dv && !$cod ? ' (com as outras partes da conta dividida)' : ''); $o['nPagas']++; }
         elseif ($sit === 'aberto' && (string)$m['situacao'] === 'pago') $aviso($n, $nome, 'na planilha está a pagar, mas no sistema já está paga: continua paga (para desfazer, abra a conta no sistema)');
         elseif ($sit === 'pago' && $pago !== '' && $pago !== (string)$m['pago_em']) { $U['pago_em'] = $pago; $mud[] = 'pago em ' . apBr((string)$m['pago_em']) . ' → ' . apBr($pago);
           if ((string)$m['vencimento'] === '' && $venc === '') $U['data'] = $pago; }
@@ -251,6 +288,9 @@ function apImportar(array $in, array $eu): array {
         if (isset($U['fornecedor_id'])) $U['fornecedor_id'] = fnResolve(['fornecedor' => $U['fornecedor_id']], $eu);
         if ($como === 'parecida' && (string)$m['chave'] === '') $U['chave'] = $chave;
         $db->prepare('UPDATE fin_lanc SET ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($U))) . ', alterado_por = ?, alterado_em = ? WHERE id = ?')->execute(array_merge(array_values($U), [$quem, agora(), $id]));
+        /* 3.62: a conta dividida paga pela planilha (sem o código de cada parte): as outras partes ficam pagas junto */
+        if (isset($U['situacao']) && $dv && !$cod) $db->prepare("UPDATE fin_lanc SET situacao = 'pago', pago_em = ?, alterado_por = ?, alterado_em = ? WHERE divisao = ? AND id != ? AND tipo = 'despesa' AND situacao = 'aberto' AND removido_em IS NULL")
+          ->execute([$U['pago_em'], $quem, agora(), (string)$m['divisao'], $id]);
         $boas[] = ['tipo' => 'despesa', 'centro' => $U['centro'] ?? ''];
         continue;
       }
@@ -270,6 +310,19 @@ function apImportar(array $in, array $eu): array {
       if ($previa) continue;
       $r['fornecedor_id'] = $forn !== '' ? fnResolve(['fornecedor' => $forn], $eu) : null;
       $ins->execute(array_merge(array_map(fn($k) => $r[$k], FL_CAMPOS), [$chave, $lote, $quem, agora()])); $usados[(int)$db->lastInsertId()] = 1; $boas[] = $r;
+    }
+    /* 3.62: "a planilha que eu mandar tem que substituir essa": as contas que vieram de um Excel anterior e não estão nesta planilha saem
+       do sistema (ficam registradas como tiradas e podem voltar numa planilha depois); as lançadas à mão e as divididas entre as empresas
+       não mudam. As que continuam passam a ser desta importação. */
+    $q = $db->prepare(FL_SEL . " WHERE l.origem = 'planilha_ap' AND l.lote != ? AND l.removido_em IS NULL AND l.tipo = 'despesa' AND l.divisao = '' ORDER BY l.vencimento, l.id"); $q->execute([$lote]);
+    $sai = []; $fica = [];
+    foreach ($q->fetchAll() as $r) { $o['anteriores']++; $rid = (int)$r['id']; if (isset($usados[$rid])) { $fica[] = $rid; continue; }
+      $sai[] = $rid; $o['nSaem']++; $o['vSaem'] = round($o['vSaem'] + (float)$r['valor'], 2); $fn = (string)$r['fornecedor']; $ds = (string)$r['descricao'];
+      if (count($o['saem']) < 300) $o['saem'][] = ['id' => $rid, 'desc' => $fn !== '' && flChave($fn) !== flChave($ds) ? "$fn · $ds" : $ds, 'venc' => (string)$r['vencimento'], 'valor' => round((float)$r['valor'], 2), 'sit' => (string)$r['situacao']]; }
+    if (!$previa) {
+      foreach (array_chunk($fica, 400) as $c) $db->prepare('UPDATE fin_lanc SET lote = ? WHERE id IN (' . implode(', ', array_fill(0, count($c), '?')) . ')')->execute(array_merge([$lote], $c));
+      if ($subst) foreach (array_chunk($sai, 400) as $c) { $u = $db->prepare("UPDATE fin_lanc SET removido_em = ?, removido_por = ?, chave = '' WHERE removido_em IS NULL AND id IN (" . implode(', ', array_fill(0, count($c), '?')) . ')');
+        $u->execute(array_merge([agora(), $quem], $c)); $o['saiu'] += $u->rowCount(); }
     }
     if ($previa) $db->rollBack(); else $db->commit();
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
