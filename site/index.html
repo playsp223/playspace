@@ -1548,8 +1548,8 @@ function carregarTrem() {
   if (v.requestVideoFrameCallback) { const avisa = () => { TREM.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
   else setInterval(() => { TREM.novo = true; }, 42);
   v.addEventListener("error", () => { TREM.semArquivo = true; });
-  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=98";
-  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=98";
+  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=99";
+  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=99";
   fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => { v.src = src; v.load(); });
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1936,12 +1936,15 @@ function tocar(v, fim, espera = 0, aoMostrar) {
 /* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta).
    Em tela mais larga que ele (computador, Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo
    vídeo do celular, só ampliado */
+const PC_4K = !celular && innerWidth / innerHeight > 0.8 && innerWidth * (window.devicePixelRatio || 1) >= 1200;
 const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 9 / 16) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
-    const leve = celular ? "-m" : "";   /* no celular, versão de 720p: um terço do peso, começa mais rápido */
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=94`;
+    /* no celular, versão de 720p: um terço do peso, começa mais rápido. No computador de tela larga o vídeo é ampliado
+       até cobrir a tela: lá vai a versão 4K (2160 x 3840, ampliada no Topaz a partir da mesma animação) */
+    const leve = celular ? "-m" : PC_4K ? "-4k" : "";
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${PC_4K ? 99 : 94}`;
     c.ida._leve = `video/ida-${c.id}-m.mp4?v=94`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
