@@ -1838,7 +1838,7 @@ function tocar(v, fim, espera = 0, aoMostrar) {
    inteira sem precisar ampliar o vídeo vertical. Cada um começa no quadro exato que a câmera mostra com zoom 1 numa tela
    16:9 olhando para yawLargo(c). O número é o segundo em que a cena chega e o painel sobe (como CHEGA, abaixo).
    Canto sem vídeo largo continua com o vertical, ampliado. */
-const LARGOS = { camarim: 5.6, redes: 4.9 };
+const LARGOS = { camarim: 5.6, redes: 4.9, fantoches: 3.9, pelucias: 3.9, cozinha: 3.9 };
 const usaLargo = (c) => !!c.idaL && PROP >= 0.8;
 const yawLargo = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 16 / 9) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
