@@ -1269,7 +1269,9 @@ let zoomEscolhido = null;
 const zoomDaLargura = (graus) => TANV * PROP / Math.tan(graus * Math.PI / 360);   /* zoom que mostra essa largura */
 const zoomMin = () => Math.max(TANV / (ALT * 0.985), zoomDaLargura(120)), ZOOM_MAX = 1.6;
 const zoomCerto = (z) => Math.max(zoomMin(), Math.min(ZOOM_MAX, z));
-const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? zoomDaLargura(74) : PROP < 1.2 ? zoomDaLargura(84) : 0.9));
+/* no computador, afastado o bastante para caber o trilho inteiro do teto: o trem dá a volta sempre à vista */
+const ZOOM_TREM = TANV / ((0.5 - (TREM.y + 110) / 6336) * 2 * ALT);
+const zoomSalao = () => zoomCerto(zoomEscolhido ?? (PROP < 0.8 ? zoomDaLargura(74) : PROP < 1.2 ? zoomDaLargura(84) : Math.min(0.9, ZOOM_TREM)));
 /* para onde olha ao abrir: no celular e no Duo, entre o brinquedão e o castelo */
 const olharInicial = () => PROP < 1.2 ? -0.33 : JANELA;
 const meioCampo = () => Math.atan((TANV / cam.zoom) * PROP);
