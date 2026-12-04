@@ -54,6 +54,7 @@ button { font: inherit; color: inherit; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
 .palco > canvas.nitido { transition: none; }
 /* o desfoque do salão esmaece nas bordas; a foto de baixo também fica desfocada e maior, para nenhuma borda aparecer nítida */
+.palco:has(> canvas.pronto) > img { transition: none; }   /* a foto de baixo some atrás do salão: nada de animar o que não se vê */
 .palco:has(> canvas.embacado) > img { filter: blur(26px) brightness(.7) saturate(.8); transform: scale(1.15); transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
 .palco > video {
   left: 50%; right: auto; width: calc(var(--ph, 100vh) * 0.5625); margin-left: calc(var(--ph, 100vh) * -0.28125); object-fit: fill;
@@ -139,9 +140,8 @@ button { font: inherit; color: inherit; }
 .topo.apagado .voltar-cortina { pointer-events: none; }
 .voltar-cortina {
   pointer-events: auto; margin-top: 6px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
-  border: 1px solid rgb(232 178 66 / .55); background: rgb(20 14 12 / .55); color: var(--creme-fraco);
+  border: 1px solid rgb(232 178 66 / .55); background: rgb(20 14 12 / .72); color: var(--creme-fraco);
   font: 600 10px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .voltar-cortina:hover, .voltar-cortina:focus-visible { background: var(--mostarda); color: var(--carvao); }
 .topo h1 { margin: 0; line-height: 0; }
@@ -1649,7 +1649,18 @@ if (gl) {
   }
   [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
-    img.onload = () => { try {
+    /* a foto é enorme: decodifica (e, no celular, já reduz) fora da linha principal antes de subir para a placa, senão a
+       cortina engasga enquanto balança esperando o salão */
+    let pronta = null;
+    img.onload = () => {
+      const teto0 = Math.min(maiorTextura, celular ? 3072 : 8192), maior = Math.max(img.naturalWidth, img.naturalHeight);
+      const k = Math.min(1, teto0 / maior);
+      const prep = k < 1 && window.createImageBitmap
+        ? createImageBitmap(img, { resizeWidth: Math.floor(img.naturalWidth * k), resizeHeight: Math.floor(img.naturalHeight * k), resizeQuality: "high" }).then((bm) => { pronta = bm; }, () => {})
+        : (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+      prep.then(subir);
+    };
+    const subir = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar.
@@ -1657,7 +1668,8 @@ if (gl) {
          tenta de novo com a imagem menor */
       for (let teto = Math.min(maiorTextura, celular ? 3072 : 8192); ; teto = Math.floor(teto / 2)) {
         let fonte = img;
-        if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
+        if (pronta && Math.max(pronta.width, pronta.height) <= teto) fonte = pronta;
+        else if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
           const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
           fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
           fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
@@ -1669,6 +1681,7 @@ if (gl) {
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
+      if (pronta && pronta.close) pronta.close();
       if (++texturas === 2) { comecar(); carregarTrem(); }
     } catch (e) { if (!comecou) comecar(); } };   /* não conseguiu montar a imagem: entra sem cortina em vez de travar */
     img.onerror = () => { if (!comecou) comecar(); };
@@ -3432,8 +3445,9 @@ let cortina = null;
 if (comCortina) {
   medir();
   cortina = criarCortina($("pano"), {
-    aoComecar() {    /* o pano começou a correr: o salão já acorda por trás (trem e globos rodando), ainda embaçado */
-      penumbra = 1; coberto = false; sujo = true; acordar();
+    aoComecar() {    /* o pano começou a correr: o trem já sai andando por trás; o salão só volta a ser desenhado quando o pano
+                        abrir (redesenhar por baixo do desfoque enquanto o pano corre é o que mais pesa no celular) */
+      penumbra = 1; const v = TREM.filme; if (v && v.paused && v.src) { const q = v.play(); if (q && q.catch) q.catch(() => {}); }
     },
     aoAbrir() {      /* as metades terminaram de correr: o salão acorda e entra em foco */
       coberto = false; sujo = true; acordar();
@@ -3446,6 +3460,31 @@ if (comCortina) {
   /* rede: se em 20 segundos o salão ainda não chegou, entra do jeito que der em vez de deixar a cortina presa */
   setTimeout(() => { if (!comecou) comecar(); }, 20000);
 }
+/* a logo nunca fica por baixo dos botões do alto (comprar pacote e sacola): se em algum tamanho de tela eles se
+   encostarem, a logo desce até ficar logo abaixo deles */
+(function guardaLogo() {
+  const topo = $("topo"), logo = topo.querySelector("h1"), botoes = [$("pacote-botao"), $("sacola-botao")];
+  let base = null, pedido = false;
+  function ajustar() {
+    pedido = false; topo.style.paddingTop = "";
+    base = parseFloat(getComputedStyle(topo).paddingTop) || 0;
+    const L = logo.getBoundingClientRect(); let desce = 0;
+    const V = $("voltar-cortina").getBoundingClientRect(), fundo = Math.max(L.bottom, V.bottom);
+    for (const bt of botoes) {
+      if (!bt || bt.hidden || getComputedStyle(bt).display === "none") continue;
+      const B = bt.getBoundingClientRect();
+      const lados = !(B.right <= Math.min(L.left, V.left) - 6 || B.left >= Math.max(L.right, V.right) + 6);
+      if (lados && B.top < fundo + 6 && B.bottom > L.top - 6) desce = Math.max(desce, B.bottom + 8 - L.top);
+    }
+    if (desce > 0) topo.style.paddingTop = (base + desce).toFixed(0) + "px";
+  }
+  const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(ajustar); } };
+  addEventListener("resize", pedir); addEventListener("orientationchange", pedir);
+  new MutationObserver(pedir).observe(app, { attributes: true, attributeFilter: ["class"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+  botoes.forEach((bt) => bt && bt.addEventListener("transitionend", (e) => { if (e.propertyName === "top") pedir(); }));
+  logo.querySelector("img").addEventListener("load", pedir); pedir();
+})();
 /* voltar cortina: a página recomeça do pano fechado (os arquivos já estão no aparelho, volta rápido) */
 $("voltar-cortina").hidden = !comCortina;
 $("voltar-cortina").addEventListener("click", () => { app.style.transition = "opacity .35s ease"; app.style.opacity = "0"; setTimeout(() => location.reload(), 350); });
