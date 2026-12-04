@@ -859,47 +859,12 @@ const YAW_ESTRELA = (ESTRELA.x / 6336 - 0.5) * Math.PI;
 const PLACA = { x0: 4990, x1: 6170, y0: 1860, y1: 2520 };
 const YAW_PLACA = [(PLACA.x0 / 6336 - 0.5) * Math.PI, (PLACA.x1 / 6336 - 0.5) * Math.PI];
 /* ---------- o trenzinho do teto ----------
-   O trem da foto foi recortado em quatro peças (img/trem.webp, com o teto limpo por baixo, a fumaça e um floco de
-   fumaça). No salão ele dá a volta inteira no trilho, que na foto é uma elipse: cada peça vai de um ponto da elipse a
-   outro, em pé, menor e espelhada quando passa pelo fundo. A velocidade é constante na volta de verdade (longe parece
-   mais devagar). Sempre que a pessoa entra no salão o trem parte do lugar da foto, devagar no começo: assim o salão,
-   a abertura e o primeiro quadro de cada vídeo de canto continuam iguais. */
-const TREM = {
-  c: [3350.97, 2080.85], a: 1269.96, b: 356.11, u: [0.99949, -0.03197],   /* centro, semieixos e inclinação do trilho */
-  volta: 30, arranque: 2.6,                                              /* segundos por volta; segundos para pegar velocidade */
-  pecas: [   /* x, y, w, h na panorâmica; ax, ay na folha */
-    { x: 2453, y: 2187, w: 188, h: 189, ax: 0, ay: 462, nx: 192 },
-    { x: 2631, y: 2236, w: 205, h: 165, ax: 384, ay: 462 },
-    { x: 2844, y: 2272, w: 210, h: 164, ax: 593, ay: 462 },
-    { x: 3056, y: 2246, w: 304, h: 198, ax: 0, ay: 656 },
-  ],
-  remendo: { x: 2438, y: 2004, w: 937, h: 455, ax: 0, ay: 0 },
-  fumaca: { x: 2941, y: 2019, w: 363, h: 253, ax: 310, ay: 656 },
-  floco: { ax: 736, ay: 712, r: 56 },
-  chamine: [3274, 2258],
-  bolhas: [[3809, 2405, 45], [3981, 2325, 50], [4151, 2375, 50]],         /* bolas de glitter penduradas na frente do trilho */
-  fios: [[3808, 2280, 2362], [3976, 2175, 2277], [4146, 2205, 2327]],
-  FLOCOS: 10,
-};
-(function () {
-  const T = TREM, v = [-T.u[1], T.u[0]];
-  T.p = (th) => { const ca = T.a * Math.cos(th), sb = T.b * Math.sin(th); return [T.c[0] + ca * T.u[0] + sb * v[0], T.c[1] + ca * T.u[1] + sb * v[1]]; };
-  T.prof = (th) => 0.81 + 0.19 * Math.sin(th);   /* tamanho pela distância: 1 na frente, 0,62 no fundo */
-  /* s = comprimento "de verdade" ao longo da volta: ds = dθ / prof. Tabela para ir de s a θ */
-  const N = 2048, ss = new Float32Array(N + 1); let acc = 0;
-  for (let i = 0; i <= N; i++) { ss[i] = acc; const th = (i + 0.5) / N * 2 * Math.PI; acc += (2 * Math.PI / N) / T.prof(th); }
-  T.S = ss[N];
-  T.sDe = (th) => { th = ((th % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); const f = th / (2 * Math.PI) * N, i = Math.floor(f); return ss[i] + (ss[Math.min(i + 1, N)] - ss[i]) * (f - i); };
-  T.thDe = (s) => { s = ((s % T.S) + T.S) % T.S; let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ss[m] <= s) lo = m; else hi = m; } return (lo + (s - ss[lo]) / (ss[hi] - ss[lo])) / N * 2 * Math.PI; };
-  /* na foto o trem está no arco da frente (θ entre 0 e π): acha o θ de um x da panorâmica */
-  const thDoX = (x) => { let lo = 0.0001, hi = Math.PI - 0.0001; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (T.p(m)[0] > x) lo = m; else hi = m; } return (lo + hi) / 2; };
-  /* o quadro de uma peça: origem no ponto de trás, eixo x até o ponto da frente, eixo y em pé (menor no fundo) */
-  TREM.quadro = function (sTras, sFrente) {
-    const T = TREM, a = T.thDe(sTras), b = T.thDe(sFrente), pa = T.p(a), pb = T.p(b), k = T.prof(T.thDe((sTras + sFrente) / 2));
-    return { o: pa, x: [pb[0] - pa[0], pb[1] - pa[1]], y: [0, -100 * k] };
-  };
-  T.pecas.forEach((q) => { q.s0 = T.sDe(thDoX(q.x)); q.s1 = T.sDe(thDoX(q.x + q.w)); q.base = T.quadro(q.s0, q.s1); });
-})();
+   Vídeo gerado no Aivana a partir da própria foto (recorte do teto, câmera parada): o trem dá a volta inteira no trilho
+   e o último quadro é igual ao primeiro, então o laço não tem emenda. O vídeo cobre o retângulo x, y, w, h da
+   panorâmica e só entra numa elipse esfumada em volta do trilho (centro c, semieixos a e b mais a folga, inclinação u);
+   fora dela continua a foto. Sem o vídeo (ou com movimento reduzido) o trem fica parado como na foto. */
+const TREM = { x: 2030, y: 1338, w: 2640, h: 1485, c: [3350.97, 2080.85], a: 1269.96, b: 356.11, u: [0.99949, -0.03197], folga: [190, 250] };
+TREM.yaw0 = (TREM.x / 6336 - 0.5) * Math.PI; TREM.yaw1 = ((TREM.x + TREM.w) / 6336 - 0.5) * Math.PI;
 const cam = { yaw: 0, zoom: 1, vel: 0 };
 /* zoom do salão: menor que 1 afasta. No celular e no Duo abre bem afastado, vendo do brinquedão ao castelo; no computador,
    que já é largo, quase igual. A pessoa aproxima e afasta com dois dedos ou com a rodinha, sem passar de 120 graus de largura */
@@ -931,7 +896,6 @@ if (gl) {
   gl.attachShader(prog, fazer(gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}"));
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
     varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD, masc, luzes, trem; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme, temMasc, temLuzes, tremW; uniform vec3 tem; uniform vec4 sel;
-    uniform vec4 tA[${TREM.pecas.length}], tB[${TREM.pecas.length}], puf[${TREM.FLOCOS}], fumP;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
@@ -952,43 +916,15 @@ if (gl) {
           }
         }
       }`).join("\n      ")}
-      /* o trenzinho: sobre uma cópia do salão com o teto limpo, as peças vão para onde estão agora; a cópia entra por cima
-         com o peso tremW (no lugar da foto as duas são iguais, então nada muda quando o peso muda) */
+      /* o trenzinho: o quadro do vídeo entra dentro da elipse do trilho com o peso tremW (o vídeo nasceu da própria foto,
+         então trocar uma pelo outro não muda nada na tela) */
       if (tremW > 0.001) {
-        vec2 rp = uv * 6336.0 - vec2(${TREM.c[0].toFixed(2)}, ${TREM.c[1].toFixed(2)});
-        if (abs(rp.x) < 1450.0 && rp.y > -580.0 && rp.y < 540.0) {
-          vec3 m = c;
-          vec2 rr = rp - vec2(${(TREM.remendo.x - TREM.c[0]).toFixed(2)}, ${(TREM.remendo.y - TREM.c[1]).toFixed(2)});
-          if (rr.x > 0.0 && rr.y > 0.0 && rr.x < ${TREM.remendo.w}.0 && rr.y < ${TREM.remendo.h}.0) {
-            vec4 k = texture2D(trem, (rr + vec2(${TREM.remendo.ax}.0, ${TREM.remendo.ay}.0)) / 1024.0); m = m * (1.0 - k.a) + k.rgb;
-          }
-          float occ = 1.0;
-          ${TREM.bolhas.map(([x, y, r]) => `occ *= smoothstep(${r - 1.5}, ${r + 1}.0, length(rp - vec2(${(x - TREM.c[0]).toFixed(2)}, ${(y - TREM.c[1]).toFixed(2)})));`).join("\n          ")}
-          ${TREM.fios.map(([x, y0, y1]) => `occ *= 1.0 - (1.0 - smoothstep(0.8, 2.0, abs(rp.x - ${(x - TREM.c[0]).toFixed(2)}))) * step(${(y0 - TREM.c[1]).toFixed(2)}, rp.y) * step(rp.y, ${(y1 - TREM.c[1]).toFixed(2)});`).join("\n          ")}
-          ${TREM.pecas.map((q, k) => `{
-            vec2 h = vec2(dot(tA[${k}].xy, rp), dot(tA[${k}].zw, rp)) + tB[${k}].xy - vec2(${(q.x - TREM.c[0]).toFixed(2)}, ${(q.y - TREM.c[1]).toFixed(2)});
-            if (h.x > 0.0 && h.y > 0.0 && h.x < ${q.w}.0 && h.y < ${q.h}.0) {
-              vec4 k = texture2D(trem, (h + vec2(${q.ax}.0, ${q.ay}.0)) / 1024.0);
-              ${q.nx !== undefined ? `k = mix(k, texture2D(trem, (h + vec2(${q.nx}.0, ${q.ay}.0)) / 1024.0), tB[${k}].z);` : ""}
-              m = m * (1.0 - k.a * occ) + k.rgb * occ;
-            }
-          }`).join("\n          ")}
-          {   /* a fumaça da foto: fica no ar, sobe e se desfaz quando o trem parte */
-            vec2 cf = vec2(${(TREM.fumaca.x + TREM.fumaca.w / 2 - TREM.c[0]).toFixed(2)}, ${(TREM.fumaca.y + TREM.fumaca.h / 2 - TREM.c[1]).toFixed(2)});
-            vec2 h = (rp - cf - fumP.xy) / fumP.z + vec2(${(TREM.fumaca.w / 2).toFixed(1)}, ${(TREM.fumaca.h / 2).toFixed(1)});
-            if (fumP.w > 0.003 && h.x > 0.0 && h.y > 0.0 && h.x < ${TREM.fumaca.w}.0 && h.y < ${TREM.fumaca.h}.0) {
-              vec4 k = texture2D(trem, (h + vec2(${TREM.fumaca.ax}.0, ${TREM.fumaca.ay}.0)) / 1024.0) * fumP.w * occ; m = m * (1.0 - k.a) + k.rgb;
-            }
-          }
-          ${Array.from({ length: TREM.FLOCOS }, (_, i) => `{
-            vec2 q = (rp - puf[${i}].xy) / puf[${i}].z;
-            if (puf[${i}].w > 0.003 && dot(q, q) < 1.0) {
-              q = vec2(${Math.cos(i * 2.4).toFixed(4)} * q.x - ${Math.sin(i * 2.4).toFixed(4)} * q.y, ${Math.sin(i * 2.4).toFixed(4)} * q.x + ${Math.cos(i * 2.4).toFixed(4)} * q.y);
-              vec4 k = texture2D(trem, (q * ${TREM.floco.r - 1}.0 + vec2(${TREM.floco.ax}.0, ${TREM.floco.ay}.0)) / 1024.0) * puf[${i}].w * occ; m = m * (1.0 - k.a) + k.rgb;
-            }
-          }`).join("\n          ")}
-          c = mix(c, m, tremW);
-        }
+        vec2 px = uv * 6336.0, h = (px - vec2(${TREM.x}.0, ${TREM.y}.0)) / vec2(${TREM.w}.0, ${TREM.h}.0);
+        vec2 r = px - vec2(${TREM.c[0].toFixed(2)}, ${TREM.c[1].toFixed(2)});
+        r = vec2(dot(r, vec2(${TREM.u[0]}, ${TREM.u[1]})), dot(r, vec2(${-TREM.u[1]}, ${TREM.u[0]})));
+        float e = length(r / vec2(${(TREM.a + TREM.folga[0]).toFixed(1)}, ${(TREM.b + TREM.folga[1]).toFixed(1)}));
+        float mk = smoothstep(1.0, 0.86, e) * smoothstep(0.0, 0.02, h.x) * smoothstep(1.0, 0.98, h.x) * smoothstep(0.0, 0.03, h.y) * smoothstep(1.0, 0.97, h.y);
+        if (mk > 0.0) c = mix(c, texture2D(trem, h).rgb, tremW * mk);
       }
       /* a placa TOM sobre a lona da cozinha (feita no Aivana e posta na foto): as lâmpadas acendem numa onda que
          corre pelas letras, como letreiro de teatro, e cintilam de leve; só os miolos claros das lâmpadas mudam */
@@ -1191,22 +1127,20 @@ function desenharAvioes(t) {
   [atrA.pos, atrA.cor, atrA.bar].forEach((a) => { if (a !== atrS) gl.disableVertexAttribArray(a); });
   gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, bufS); gl.enableVertexAttribArray(atrS); gl.vertexAttribPointer(atrS, 2, gl.FLOAT, false, 0, 0);
 }
-/* a folha do trem entra depois do salão e na mesma resolução dele (no celular o salão é reduzido): no lugar da foto
-   as peças ficam idênticas ao que já estava na tela */
+/* o vídeo do trem entra depois do salão; toca em laço, sem som, e só sobe quadros novos para a placa quando o teto
+   está à vista. Até o primeiro quadro chegar (ou com movimento reduzido) vale o trem parado da foto */
 function carregarTrem() {
-  if (!gl || semMovimento || CAPTURA || TREM.pedido) return;
-  TREM.pedido = true;
-  const img = new Image(); img.onload = () => { try {
-    let fonte = img; const k = TREM.escala || 1;
-    if (k < 0.99) { fonte = document.createElement("canvas"); fonte.width = fonte.height = Math.round(1024 * k); fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height); }
-    gl.useProgram(prog); gl.activeTexture(gl.TEXTURE7);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fonte);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    TREM.ok = true; sujo = true;
-  } catch (e) {} }; img.src = "img/trem.webp?v=78";
+  if (!gl || semMovimento || CAPTURA || TREM.filme) return;
+  const v = TREM.filme = document.createElement("video");
+  v.muted = v.defaultMuted = true; v.loop = true; v.playsInline = true; v.preload = "auto";
+  ["muted", "playsinline", "webkit-playsinline", "loop"].forEach((a) => v.setAttribute(a, ""));
+  v.setAttribute("aria-hidden", "true"); v.className = "escondido"; app.appendChild(v);
+  v.addEventListener("playing", () => { TREM.pronto = true; TREM.novo = true; });
+  if (v.requestVideoFrameCallback) { const avisa = () => { TREM.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
+  else setInterval(() => { TREM.novo = true; }, 42);
+  v.addEventListener("error", () => { TREM.semArquivo = true; });
+  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=80";
+  fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => { v.src = src; v.load(); });
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (gl) {
@@ -1214,10 +1148,12 @@ if (gl) {
   const buf = bufS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const a = atrS = gl.getAttribLocation(prog, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "luzes", "temLuzes", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme", "trem", "tremW", "tA", "tB", "puf", "fumP"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
-  /* o trenzinho: a folha com as peças entra na unidade 7; até chegar (ou com movimento reduzido) o trem fica como na foto */
+  ["e", "d", "vivo", "vivoE", "vivoD", "masc", "temMasc", "luzes", "temLuzes", "yaw", "tanv", "t", "tem", "penumbra", "prop", "sel", "selF", "semFilme", "trem", "tremW"].forEach((n) => uni[n] = gl.getUniformLocation(prog, n));
+  /* o trenzinho: os quadros do vídeo entram na unidade 7; até chegar (ou com movimento reduzido) o trem fica como na foto */
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
+  [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1i(uni.trem, 7); gl.uniform1f(uni.tremW, 0);
   /* a máscara das silhuetas clicáveis: entra quando a imagem chega; até lá vale o foco em elipse */
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
@@ -1250,7 +1186,7 @@ if (gl) {
         }
         while (gl.getError() !== gl.NO_ERROR) {}
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, fonte);
-        if (gl.getError() !== gl.OUT_OF_MEMORY || teto <= 1024) { TREM.escala = Math.min(TREM.escala || 1, (fonte.width || fonte.naturalWidth) / img.naturalWidth); break; }
+        if (gl.getError() !== gl.OUT_OF_MEMORY || teto <= 1024) break;
       }
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -1323,47 +1259,21 @@ document.querySelectorAll("#formatos button").forEach((b) => b.addEventListener(
 let semFilme = 0, ultimoQuadro = 0;
 let selF = 0, sel = [0, 0, 1, 1], coberto = false;   // coberto = um vídeo de canto tapa o salão: não desenhar nem tocar nada por baixo
 let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
-/* onde estão o trem e a fumaça agora (tremT0 = quando ele partiu; volta para o lugar da foto sempre que o salão some) */
-let tremT0 = null;
-const tremA = new Float32Array(4 * TREM.pecas.length), tremB = new Float32Array(4 * TREM.pecas.length), tremPuf = new Float32Array(4 * TREM.FLOCOS);
-TREM.yaw0 = (2000 / 6336 - 0.5) * ARCO; TREM.yaw1 = (4700 / 6336 - 0.5) * ARCO;
-function tremAndou(tau) {   /* quanto o trem andou (em s) depois de tau segundos: acelera devagar e segue constante */
-  const vS = TREM.S / TREM.volta, A = TREM.arranque;
-  return tau <= 0 ? 0 : tau < A ? vS * tau * tau / (2 * A) : vS * (tau - A / 2);
-}
-function trilhar(t) {
-  const T = TREM, tau = tremT0 === null ? 0 : (t - tremT0) / 1000, D = tremAndou(tau);
-  T.pecas.forEach((q, k) => {
-    const f = T.quadro(q.s0 - D, q.s1 - D), b = q.base;
-    let det = f.x[0] * f.y[1] - f.y[0] * f.x[1]; if (Math.abs(det) < 1e-3) det = det < 0 ? -1e-3 : 1e-3;
-    const i00 = f.y[1] / det, i01 = -f.y[0] / det, i10 = -f.x[1] / det, i11 = f.x[0] / det;
-    const m00 = b.x[0] * i00 + b.y[0] * i10, m01 = b.x[0] * i01 + b.y[0] * i11, m10 = b.x[1] * i00 + b.y[1] * i10, m11 = b.x[1] * i01 + b.y[1] * i11;
-    const ox = f.o[0] - T.c[0], oy = f.o[1] - T.c[1];
-    /* o primeiro vagão está dentro de um facho de luz na foto: fora dali usa a versão sem a névoa */
-    const dS = D % T.S, longe = Math.min(dS, T.S - dS) * T.a, nevoa = Math.min(1, Math.max(0, longe / 160));
-    tremA.set([m00, m01, m10, m11], 4 * k);
-    tremB.set([b.o[0] - T.c[0] - (m00 * ox + m01 * oy), b.o[1] - T.c[1] - (m10 * ox + m11 * oy), nevoa * nevoa * (3 - 2 * nevoa), 1], 4 * k);
-  });
-  /* a fumaça da foto sobe e se desfaz; a chaminé solta um floco a cada 0,29 s, que cresce, sobe e some */
-  gl.uniform4f(uni.fumP, 0, -16 * tau, 1 + 0.05 * tau, Math.pow(Math.max(0, 1 - tau / 3.2), 1.3));
-  const loco = T.pecas[T.pecas.length - 1], VIDA = 2.9, PASSO = 0.29;
-  for (let i = 0; i < T.FLOCOS; i++) {
-    const n = Math.floor(tau / PASSO) - i, tb = n * PASSO, idade = tau - tb;
-    if (tb <= 0.15 || idade > VIDA) { tremPuf.set([0, 0, 1, 0], 4 * i); continue; }
-    const Db = tremAndou(tb), f = T.quadro(loco.s0 - Db, loco.s1 - Db), b = loco.base;
-    /* a chaminé no quadro da peça, levada para onde a peça estava quando o floco saiu */
-    const bx = T.chamine[0] - b.o[0], by = T.chamine[1] - b.o[1], bd = b.x[0] * b.y[1] - b.y[0] * b.x[1];
-    const lx = (b.y[1] * bx - b.y[0] * by) / bd, ly = (-b.x[1] * bx + b.x[0] * by) / bd;
-    const px = f.o[0] + f.x[0] * lx + f.y[0] * ly, py = f.o[1] + f.x[1] * lx + f.y[1] * ly;
-    const prof = -f.y[1] / 100, k = idade / VIDA;
-    const forca = 0.45 + 0.55 * Math.min(1, tb / T.arranque);
-    const sorte = Math.sin(n * 12.9898) * 43758.5453 - Math.floor(Math.sin(n * 12.9898) * 43758.5453);   /* cada floco do seu jeito */
-    const sobe = (30 + 14 * sorte) * (1 - Math.exp(-idade * 1.4)) / 1.4;                                   /* sobe rápido e vai parando */
-    tremPuf.set([px - T.c[0] + (sorte - 0.5) * 34 * Math.sqrt(idade) * prof, py - T.c[1] - sobe * prof, prof * (16 + (58 + 26 * sorte) * Math.pow(k, 0.55)),
-      Math.min(1, idade / 0.18) * Math.pow(1 - k, 1.4) * (0.95 + 0.25 * sorte) * forca], 4 * i);
+/* o trem: toca enquanto o salão está aceso e o teto à vista; quadro novo sobe para a placa e entra com o peso da penumbra.
+   O peso só começa a subir com o primeiro quadro na placa, e sobe devagar (o primeiro quadro é a própria foto) */
+function trilhar(campo) {
+  const T = TREM, v = T.filme; if (!v || T.semArquivo) return false;
+  const naTela = penumbra > 0.01 && Math.abs(cam.yaw - Math.max(T.yaw0, Math.min(T.yaw1, cam.yaw))) < campo + 0.1;
+  if (naTela && v.paused && v.readyState >= 2 && !coberto) v.play().catch(() => {});
+  if ((!naTela || coberto) && !v.paused) v.pause();
+  if (naTela && T.pronto && v.readyState >= 2 && (T.novo || !T.naPlaca)) {
+    gl.activeTexture(gl.TEXTURE7);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); T.naPlaca = true; T.novo = false; sujo = true; } catch (e) { T.semArquivo = true; return false; }
   }
-  gl.uniform4fv(uni.tA, tremA); gl.uniform4fv(uni.tB, tremB); gl.uniform4fv(uni.puf, tremPuf);
-  gl.uniform1f(uni.tremW, T.ok ? penumbra : 0);
+  if (!T.naPlaca) return false;
+  T.mistura = Math.min(1, (T.mistura || 0) + 0.04);
+  gl.uniform1f(uni.tremW, penumbra * T.mistura);
+  return naTela;
 }
 /* desenha só quando algo mudou: a câmera, a luz, ou um quadro novo de algum vídeo */
 function desenhar(t) {
@@ -1396,8 +1306,7 @@ function desenhar(t) {
   if (semFilme > 0.01 && t - ultimoQuadro > 33) sujo = true;
   if (penumbra > 0.01 && (USA_LUZES || Math.abs(YAW_ESTRELA - cam.yaw) < 1.2) && t - ultimoQuadro > 33) sujo = true;   /* a estrela do teto (e o pisca-pisca, se ligado) precisam de quadros novos, mas só quando estão à vista */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
-  if (penumbra <= 0.01) tremT0 = null; else if (tremT0 === null && TREM.ok) tremT0 = t;
-  if (TREM.ok && penumbra > 0.01 && Math.abs(cam.yaw - Math.max(TREM.yaw0, Math.min(TREM.yaw1, cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* o trem só pede quadros novos quando está à vista */
+  if (trilhar(campo) && TREM.mistura < 1) sujo = true;   /* o trem pede quadro novo a cada quadro do vídeo (acima) e enquanto entra */
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_PLACA[0], Math.min(YAW_PLACA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* a placa TOM pisca: quadros novos só com ela à vista */
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
@@ -1409,7 +1318,6 @@ function desenhar(t) {
   gl.uniform1f(uni.selF, selF); gl.uniform4f(uni.sel, sel[0], sel[1], sel[2], sel[3]);
   gl.uniform1f(uni.semFilme, semFilme);
   gl.uniform3f(uni.tem, tem[0], tem[1], tem[2]);
-  if (TREM.ok) trilhar(t);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   desenharAvioes(t);
 }
