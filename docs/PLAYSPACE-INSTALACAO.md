@@ -1301,6 +1301,62 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Insta: conectar o Instagram pelo Zernio, o jeito fácil (3.65)
+
+Pedido do dono (05/12): "de uma maneira simples ... eu consiga conectar o Instagram, que apareça as conversas no Instagram" (no Insta do Play Space).
+
+**Como liga (uma vez só).** Insta → **Contas** → caixa do Instagram → "Conectar em 2 passos":
+1. **Abrir o Zernio** (zernio.com → API Keys) e criar uma chave. Ela começa com `sk_`.
+2. Colar a chave no campo e tocar em **Salvar**. O Insta confere a chave com o Zernio na hora. A chave errada é recusada, com o aviso, e nada é guardado.
+
+**Depois:**
+- Aparecem as **contas do Instagram que já estão no Zernio**, cada uma com o botão **Usar no Insta**. Um toque: a conta entra, o Insta vai para Conversas e as conversas chegam (as antigas não ficam marcadas como não lidas).
+- **Conectar outro Instagram** (ou "Conectar o Instagram", quando o Zernio não tem nenhum): abre a página do Zernio e do Instagram para entrar e liberar. Na volta, o Insta abre em Contas com "@conta conectada ✓".
+- Cada conta conectada tem **Conferir agora** e **Desconectar**. Desconectar só tira a conta do Insta: ela continua no Zernio, e as conversas guardadas continuam no Insta.
+- **Trocar a chave**: mostra o campo de novo.
+
+**Como as mensagens chegam.** Pela caixa de entrada do Zernio, na mesma conferência de tempos em tempos do Instagram:
+- no máximo a cada minuto, com o Insta aberto;
+- a cada 3 minutos, com o Play Space em uso;
+- só as conversas que mudaram são lidas de novo.
+
+Mensagem nova conta como não lida, e o aviso no celular funciona como antes (conversa nova, ou cliente que volta a falar depois de um dia). A foto vem com o endereço. A menção no story vira "Marcou a loja no story". A mensagem apagada fica de fora.
+
+**Segurança.**
+- Só o gestor vê e mexe.
+- A chave fica no banco do Play Space; a tela só vê o fim dela.
+- A volta do Zernio confere o mesmo gestor e o pedido feito há até 30 minutos.
+- A conta precisa estar no Zernio da chave guardada.
+
+**Custo.** O Zernio é pago à parte, no site dele: cada Instagram ligado lá conta no plano do Zernio.
+
+**O jeito antigo** (o app da Meta, sem o Zernio) continua igual, fechado em "Outro jeito: o app da Meta".
+
+**Também:** abrir o Insta direto em Contas (ou tocar em "Conferir agora") não mostra mais o aviso falso "Não deu para conectar".
+
+**Conferido:**
+- **t474** (servidor, 23 conferências, com um Zernio de mentira):
+  - a chave fora do formato e a recusada;
+  - a atendente não mexe;
+  - a lista só com o Instagram;
+  - a chave nunca vai inteira para a tela;
+  - "Usar no Insta" traz as conversas, com nome, @, foto, story e a apagada de fora;
+  - "Conferir agora" traz a mensagem nova e a conversa nova como não lidas, sem repetir;
+  - a conferência por trás;
+  - "Conectar o Instagram" e a volta: certa, repetida, com outro código, sem login, e sem o número da conta;
+  - Desconectar;
+  - a chave cancelada e a chave nova;
+  - sem erros no PHP.
+- **t474ui** (tela, 13 conferências):
+  - os 2 passos;
+  - Salvar;
+  - "Usar no Insta" leva às Conversas;
+  - a conversa aberta;
+  - a conta conectada;
+  - "Trocar a chave";
+  - no celular a tela cabe;
+  - sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Zerar as contas a pagar (3.64)
 
 Pedido do dono (05/12): "coloque a opção lá, zerar, o contas a pagar, o botão zerar, para mim zerar tudo" (para lançar tudo de novo).

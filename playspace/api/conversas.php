@@ -15,14 +15,14 @@ if (($_SERVER['HTTP_X_PLAY'] ?? '') !== '1') falha('Pedido sem o cabeçalho do a
 $acao = (string)($in['acao'] ?? '');
 iniciarSessao();
 $u = exigir(['gestor']);
-if (!in_array($acao, ['ig_conectar'], true)) session_write_close();
+if (!in_array($acao, ['ig_conectar', 'zr_conectar'], true)) session_write_close();
 cvTabelas(); $db = db();
 
 $lista = function (string $onde = '', array $p = [], int $lim = 400) use ($db): array {
   $q = $db->prepare('SELECT * FROM cv_conversas' . ($onde !== '' ? ' WHERE ' . $onde : '') . ' ORDER BY COALESCE(ultima_em, criado_em) DESC, id DESC LIMIT ' . $lim); $q->execute($p);
   return array_map('cvPublica', $q->fetchAll());
 };
-$contas = fn() => ['insta' => igPublico(igCfg()), 'zap' => zapPublico(zapCfg())];
+$contas = fn() => ['insta' => igPublico(igCfg()), 'zap' => zapPublico(zapCfg()), 'zernio' => zrPublico(zrCfg())];
 
 switch ($acao) {
   case 'dados': {   /* tudo de uma vez: as conversas, as contas e os avisos; o Instagram é conferido por trás (no máximo a cada minuto) */
@@ -75,6 +75,26 @@ switch ($acao) {
     $id = (string)($in['conta'] ?? ''); $c = igCfg(); $antes = count($c['contas']); $c['contas'] = array_values(array_filter($c['contas'], fn($x) => (string)$x['id'] !== $id));
     if (count($c['contas']) === $antes) falha('Conta não encontrada.', 404); igGravar($c); responder(['contas' => $contas()]);
   }
+
+  /* ---------- Instagram pelo Zernio (3.65, o jeito fácil) ---------- */
+  case 'zr_salvar': {   /* a chave do Zernio: confere na hora (a lista das contas) antes de guardar */
+    $k = trim((string)($in['chave'] ?? ''));
+    if (!preg_match('/^sk_[A-Za-z0-9]{16,200}$/', $k)) falha('A chave do Zernio começa com sk_ (no Zernio: API Keys). Copie de novo, inteira.');
+    $L = zrContasZernio($k); $c = zrCfg(); $c['chave'] = $k; zrGravar($c);
+    responder(['zernio' => $L, 'contas' => $contas()]);
+  }
+  case 'zr_contas': { responder(['zernio' => zrContasZernio(), 'contas' => $contas()]); }   /* as contas do Instagram que estão no Zernio */
+  case 'zr_usar': {   /* "Usar no Insta": a conta passa a aparecer; as conversas chegam por trás */
+    $conta = zrUsar((string)($in['conta'] ?? '')); zrTrazerDepois((string)$conta['id']);
+    responder(['conta' => ['id' => (string)$conta['id'], 'usuario' => (string)$conta['usuario']], 'contas' => $contas()]);
+  }
+  case 'zr_conectar': {   /* o endereço do Zernio para conectar um Instagram (volta no insta-zernio.php) */
+    if (zrCfg()['chave'] === '') falha('Primeiro cole a chave do Zernio.');
+    $e = bin2hex(random_bytes(16)); $_SESSION['zr_estado'] = $e; $_SESSION['zr_estado_em'] = time(); session_write_close();
+    responder(['url' => zrConectarUrl($e)]);
+  }
+  case 'zr_sincronizar': { $r = zrSincronizar((string)($in['conta'] ?? '')); responder(['resultado' => $r, 'contas' => $contas()]); }
+  case 'zr_sair': { zrSair((string)($in['conta'] ?? '')); responder(['contas' => $contas()]); }   /* sai do Insta (continua no Zernio; as conversas guardadas ficam) */
 
   /* ---------- WhatsApp ---------- */
   case 'zap_salvar': {   /* o servidor da Evolution API: o endereço e a chave (apikey) */

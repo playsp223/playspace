@@ -109,7 +109,7 @@ function cvNome(array $cv): string {
   return $t !== '' ? '+' . $t : 'Cliente';
 }
 function cvContaNome(string $canal, string $conta): string {
-  if ($canal === 'ig') { foreach (igCfg()['contas'] as $c) if ((string)$c['id'] === $conta) return '@' . $c['usuario']; return ''; }
+  if ($canal === 'ig') { foreach (array_merge(igCfg()['contas'], zrCfg()['contas']) as $c) if ((string)$c['id'] === $conta) return '@' . $c['usuario']; return ''; }
   foreach (zapCfg()['contas'] as $c) if ((string)$c['id'] === $conta) return (string)$c['nome']; return '';
 }
 function cvPublica(array $c): array {
@@ -364,12 +364,139 @@ function zapHistorico(string $id, int $chats = 60, int $porChat = 40): array {
 }
 
 /* ==========================================================
+   INSTAGRAM PELO ZERNIO (3.65, o jeito fácil). Pedido do dono: "de uma maneira simples ... eu consiga conectar o Instagram, que apareça
+   as conversas". O gestor cola a chave do Zernio uma vez (zernio.com → API Keys); depois toca em "Usar no Insta" (a conta que já está no
+   Zernio) ou em "Conectar o Instagram" (o login é na página do Zernio/Instagram e volta no insta-zernio.php). As conversas e as mensagens
+   vêm da caixa de entrada do Zernio, na conferência de tempos em tempos (a mesma do Instagram oficial). A chave fica no banco, fora do site.
+   ========================================================== */
+const ZR_BASE = 'https://zernio.com/api/v1';
+function zrCfg(): array {
+  $c = cfg('insta_zernio', null); $c = (is_array($c) ? $c : []) + ['chave' => '', 'contas' => [], 'base' => ''];
+  if (!is_array($c['contas'])) $c['contas'] = [];
+  return $c;
+}
+function zrGravar(array $c): void { gravarCfg('insta_zernio', $c); }
+function zrRetornoUrl(string $estado): string { return urlBase() . '/api/insta-zernio.php?e=' . $estado; }
+function zrPublico(array $c): array {
+  return ['temChave' => $c['chave'] !== '', 'chave' => mascara((string)$c['chave']),
+    'contas' => array_map(fn($x) => ['id' => (string)$x['id'], 'usuario' => (string)$x['usuario'], 'nome' => (string)($x['nome'] ?? ''), 'foto' => (string)($x['foto'] ?? ''),
+      'conectadoEm' => (string)($x['conectado_em'] ?? ''), 'sincronizadoEm' => (string)($x['sync_em'] ?? ''), 'erro' => (string)($x['erro'] ?? '')], array_values($c['contas']))];
+}
+/* uma pergunta ao Zernio (GET, com a chave guardada ou a que está sendo conferida) */
+function zrGet(string $caminho, array $q = [], ?string $chave = null, int $tempo = 25): array {
+  $c = zrCfg(); $k = $chave ?? (string)$c['chave']; if ($k === '') throw new RuntimeException('Falta a chave do Zernio (Insta → Contas).');
+  $url = rtrim($c['base'] !== '' ? (string)$c['base'] : ZR_BASE, '/') . '/' . ltrim($caminho, '/') . ($q ? '?' . http_build_query($q) : '');   /* (o endereço muda só nos testes) */
+  try { [$st, $j, $raw] = http('GET', $url, ['Authorization: Bearer ' . $k], null, $tempo); }
+  catch (Throwable $e) { throw new RuntimeException('Não consegui falar com o Zernio. Tente de novo em instantes.'); }
+  if ($st === 401) throw new RuntimeException('O Zernio recusou a chave. No Zernio, crie uma chave nova (API Keys) e cole aqui de novo.');
+  if ($st >= 400) throw new RuntimeException('O Zernio respondeu com erro ' . $st . ': ' . mb_substr(msgErro($j, $raw, $st), 0, 200));
+  return is_array($j) ? $j : [];
+}
+/* a lista de dentro da resposta (o Zernio põe em "accounts", "data", "messages"...) */
+function zrLista(array $j, array $chaves): array {
+  if (isset($j[0])) return array_values($j);
+  foreach ($chaves as $k) if (isset($j[$k]) && is_array($j[$k])) return array_values($j[$k]);
+  return [];
+}
+/* as contas do Instagram que estão no Zernio */
+function zrContasZernio(?string $chave = null): array {
+  $o = [];
+  foreach (zrLista(zrGet('accounts', ['platform' => 'instagram'], $chave), ['accounts', 'data']) as $a) {
+    if (!is_array($a) || strtolower((string)($a['platform'] ?? '')) !== 'instagram') continue;
+    $id = (string)($a['_id'] ?? $a['id'] ?? $a['accountId'] ?? ''); if ($id === '') continue;
+    $o[] = ['id' => $id, 'usuario' => ltrim((string)($a['username'] ?? ''), '@'), 'nome' => (string)($a['displayName'] ?? $a['name'] ?? ''),
+      'foto' => (string)($a['profilePicture'] ?? $a['profilePictureUrl'] ?? $a['avatar'] ?? ''), 'ativa' => !array_key_exists('isActive', $a) || !empty($a['isActive'])];
+  }
+  return $o;
+}
+/* o endereço do "Conectar o Instagram" (no primeiro perfil do Zernio, o principal) */
+function zrConectarUrl(string $estado): string {
+  $P = zrLista(zrGet('profiles'), ['profiles', 'data']); $perfil = (string)($P[0]['_id'] ?? $P[0]['id'] ?? '');
+  if ($perfil === '') throw new RuntimeException('O Zernio ainda não tem nenhum perfil. Entre no zernio.com, crie um perfil e tente de novo.');
+  $j = zrGet('connect/instagram', ['profileId' => $perfil, 'redirect_url' => zrRetornoUrl($estado)]);
+  $u = (string)($j['authUrl'] ?? $j['url'] ?? ''); if (!preg_match('~^https?://~i', $u)) throw new RuntimeException('O Zernio não mandou o endereço para conectar. Tente de novo.');
+  return $u;
+}
+/* a conta do Zernio passa a aparecer no Insta (as conversas chegam por trás, com zrTrazerDepois) */
+function zrUsar(string $id): array {
+  $achada = null; foreach (zrContasZernio() as $a) if ($a['id'] === $id) $achada = $a;
+  if (!$achada) throw new RuntimeException('Esta conta do Instagram não está no seu Zernio.');
+  $c = zrCfg(); $ja = []; foreach ($c['contas'] as $x) if ((string)$x['id'] === $id) $ja = $x;
+  $conta = ['id' => $id, 'usuario' => $achada['usuario'], 'nome' => $achada['nome'], 'foto' => $achada['foto'], 'conectado_em' => (string)($ja['conectado_em'] ?? '') ?: agora(),
+    'sync_em' => (string)($ja['sync_em'] ?? ''), 'sync_ts' => (int)($ja['sync_ts'] ?? 0), 'erro' => ''];
+  $c['contas'] = array_values(array_filter($c['contas'], fn($x) => (string)$x['id'] !== $id)); $c['contas'][] = $conta; zrGravar($c);
+  return $conta;
+}
+function zrSair(string $id): void {
+  $c = zrCfg(); $antes = count($c['contas']); $c['contas'] = array_values(array_filter($c['contas'], fn($x) => (string)$x['id'] !== $id));
+  if (count($c['contas']) === $antes) throw new RuntimeException('Conta não encontrada.'); zrGravar($c);
+}
+/* as primeiras conversas, depois da resposta (quem tocou não espera); a mesma trava da conferência */
+function zrTrazerDepois(string $id): void {
+  cvDepois(function () use ($id) {
+    $tf = @fopen(pastaDados() . '/insta-sinc.trava', 'c'); if ($tf) @flock($tf, LOCK_EX);
+    try { zrSincronizar($id, false, 30); } catch (Throwable $e) { }
+    if ($tf) { @flock($tf, LOCK_UN); @fclose($tf); }
+  });
+}
+/* uma mensagem do Zernio no formato de guardar ($part: o cliente da conversa) */
+function zrMsg(array $m, string $part): ?array {
+  if (!empty($m['isDeleted'])) return null;
+  $dir = strtolower((string)($m['direction'] ?? '')); $quem = (string)($m['senderId'] ?? (is_array($m['sender'] ?? null) ? ($m['sender']['id'] ?? '') : ''));
+  $daLoja = $dir !== '' ? $dir === 'outgoing' : ($part !== '' && $quem !== '' && $quem !== $part);
+  $tipo = 'texto'; $midia = '';
+  foreach ((array)($m['attachments'] ?? []) as $a) {
+    if (!is_array($a)) continue; $t = strtolower((string)($a['type'] ?? $a['mimeType'] ?? ''));
+    $tipo = preg_match('/image|photo|gif/', $t) ? 'foto' : (preg_match('/video|reel/', $t) ? 'video' : (preg_match('/audio/', $t) ? 'audio' : (preg_match('/sticker/', $t) ? 'figurinha' : (preg_match('/file|document|pdf/', $t) ? 'arquivo' : 'outro'))));
+    $midia = (string)($a['url'] ?? (is_array($a['payload'] ?? null) ? ($a['payload']['url'] ?? '') : '')); break;
+  }
+  $texto = is_string($m['message'] ?? null) ? $m['message'] : (is_string($m['text'] ?? null) ? $m['text'] : '');
+  if ($texto === '' && !empty($m['isStoryMention'])) $texto = 'Marcou a loja no story';
+  if ($texto === '' && (!empty($m['isStoryReply']) || !empty($m['storyReply']))) $texto = 'Respondeu ao story';
+  $contato = $daLoja ? $part : ($part !== '' ? $part : $quem);
+  return ['contato' => $contato, 'm' => ['ext' => (string)($m['id'] ?? $m['_id'] ?? ''), 'de' => $daLoja ? 'loja' : 'cliente', 'texto' => $texto, 'tipo' => $tipo, 'midia' => $midia,
+    'ts' => cvTsDe($m['createdAt'] ?? $m['createdTime'] ?? $m['timestamp'] ?? agoraTs())]];
+}
+/* a conferência: as conversas que mudaram desde a última vez, com as mensagens mais novas de cada uma */
+function zrSincronizar(string $id, bool $aovivo = true, int $max = 50, int $porConversa = 30): array {
+  $c = zrCfg(); $conta = null; foreach ($c['contas'] as $x) if ((string)$x['id'] === $id) $conta = $x;
+  if (!$conta) throw new RuntimeException('Conta do Instagram não encontrada.');
+  $desde = (int)($conta['sync_ts'] ?? 0); $maior = $desde; $vistas = 0; $novas = 0; $erro = '';
+  try {
+    $C = zrLista(zrGet('inbox/conversations', ['accountId' => $id, 'platform' => 'instagram', 'limit' => max(1, min(100, $max))]), ['data', 'conversations']);
+    foreach ($C as $cv) {
+      if (!is_array($cv)) continue; $cid = (string)($cv['id'] ?? $cv['_id'] ?? ''); if ($cid === '') continue;
+      if (isset($cv['accountId']) && (string)$cv['accountId'] !== $id) continue;
+      $up = cvTsDe($cv['updatedTime'] ?? $cv['updatedAt'] ?? 0); if ($desde && $up < $desde) continue;
+      $maior = max($maior, $up); $vistas++;
+      $part = (string)($cv['participantId'] ?? '');
+      $info = ['nome' => (string)($cv['participantName'] ?? ''), 'usuario' => ltrim((string)($cv['participantUsername'] ?? ''), '@'),
+        'foto' => (string)($cv['participantPicture'] ?? $cv['participantProfilePic'] ?? $cv['participantAvatar'] ?? '')];
+      $M = zrLista(zrGet('inbox/conversations/' . rawurlencode($cid) . '/messages', ['accountId' => $id, 'limit' => $porConversa, 'sortOrder' => 'desc']), ['messages', 'data']);
+      $M = array_values(array_filter($M, 'is_array'));
+      usort($M, fn($a, $b) => cvTsDe($a['createdAt'] ?? 0) <=> cvTsDe($b['createdAt'] ?? 0));   /* (da mais antiga para a mais nova) */
+      foreach ($M as $mm) {
+        $g = zrMsg($mm, $part); if (!$g || $g['contato'] === '') continue;
+        if (cvGuardar('ig', $id, $g['contato'], $g['m'], $info, $aovivo && $desde > 0)) $novas++;
+      }
+    }
+  } catch (Throwable $e) { $erro = $e->getMessage(); }
+  $c = zrCfg(); foreach ($c['contas'] as $i => $x) if ((string)$x['id'] === $id) {
+    if ($erro === '') { $c['contas'][$i]['sync_ts'] = $maior; $c['contas'][$i]['sync_em'] = agora(); } $c['contas'][$i]['erro'] = $erro; }
+  zrGravar($c); cvAvisarDepois();
+  if ($erro !== '') throw new RuntimeException($erro);
+  return ['conversas' => $vistas, 'novas' => $novas];
+}
+
+/* ==========================================================
    A conferência de tempos em tempos (o Instagram, para o que o webhook não trouxe): roda depois da resposta de quem estiver usando
    o Play Space ou o Insta, no máximo a cada 3 minutos, e não atrasa ninguém
    ========================================================== */
 function cvSincronizarDepois(): void {
-  try { $c = cfg('insta', null); if (!is_array($c) || empty($c['contas'])) return; } catch (Throwable $e) { return; }
+  try { $c = cfg('insta', null); $z = cfg('insta_zernio', null); if ((!is_array($c) || empty($c['contas'])) && (!is_array($z) || empty($z['contas']))) return; } catch (Throwable $e) { return; }
   $GLOBALS['CV_AVISOS_MARCADO'] = true;   /* (os avisos saem aqui mesmo, no fim) */
   cvDepois(function () { $tf = @fopen(pastaDados() . '/insta-sinc.trava', 'c'); if ($tf && !@flock($tf, LOCK_EX | LOCK_NB)) return;   /* 3.11 */
-    foreach (igCfg()['contas'] as $x) { try { igSincronizar((string)$x['id']); } catch (Throwable $e) { } } foreach ($GLOBALS['CV_AVISOS'] as $a) cvAvisar($a); $GLOBALS['CV_AVISOS'] = []; });
+    foreach (igCfg()['contas'] as $x) { try { igSincronizar((string)$x['id']); } catch (Throwable $e) { } }
+    foreach (zrCfg()['contas'] as $x) { try { zrSincronizar((string)$x['id']); } catch (Throwable $e) { } }   /* 3.65 */
+    foreach ($GLOBALS['CV_AVISOS'] as $a) cvAvisar($a); $GLOBALS['CV_AVISOS'] = []; });
 }

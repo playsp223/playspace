@@ -110,6 +110,12 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .copia { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--card2); font: 600 13px/1.3 ui-monospace, Menlo, Consolas, monospace; word-break: break-all; }
 .copia span { flex: 1; } .copia button { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--text); color: var(--card); font: 800 12.5px var(--font); }
 details.passos { border-radius: 18px; background: rgba(219, 232, 218, .55); padding: 0 14px; margin: 6px 0 14px; } details.passos summary { padding: 12px 0; font-weight: 800; cursor: pointer; }
+.zr { border-radius: 18px; background: var(--card2); padding: 14px; margin: 4px 0 12px; } .zr h3 { margin: 0 0 8px; font: 700 16px var(--disp); }
+.zr-p { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; } .zr-p > b { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.zr-linha { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .zr-linha:first-of-type { border-top: 0; } .zr-linha .av { width: 40px; height: 40px; } .zr-linha b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zr-nota { font-size: 12.5px; color: var(--muted); margin: 8px 0 0; } .bt-link { border: 0; background: none; padding: 0; color: var(--brand-d); font-weight: 800; text-decoration: underline; }
+.zr .bt:not(.forte):not(.ink) { background: #fff; border: 1px solid var(--line); }
+details.passos.outro { background: var(--card2); }
 details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { margin: 0 0 10px; } details.passos li .copia { margin-top: 6px; }
 .chave { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border-radius: 18px; background: var(--card2); }
 .chave b { display: block; } .chave span { font-size: 14px; color: var(--muted); }
@@ -187,8 +193,9 @@ const copiar = async t => { try { await navigator.clipboard.writeText(t); toast(
 /* ---------- o estado ---------- */
 const E = { tela: 'conversas', conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null };
 const naoLidasTotal = () => E.conversas.reduce((t, c) => t + (c.naoLidas ? 1 : 0), 0);
-const contasDe = canal => !E.contas ? [] : canal === 'ig' ? E.contas.insta.contas.map(x => ({ id: x.id, nome: '@' + x.usuario, canal })) : E.contas.zap.contas.map(x => ({ id: x.id, nome: x.nome, canal }));
-const temConta = () => E.contas && (E.contas.insta.contas.length || E.contas.zap.contas.length);
+const igTodas = () => !E.contas ? [] : [...(E.contas.zernio ? E.contas.zernio.contas : []), ...E.contas.insta.contas];   /* 3.65: as do Zernio e as do app da Meta */
+const contasDe = canal => !E.contas ? [] : canal === 'ig' ? igTodas().map(x => ({ id: x.id, nome: '@' + x.usuario, canal })) : E.contas.zap.contas.map(x => ({ id: x.id, nome: x.nome, canal }));
+const temConta = () => E.contas && (igTodas().length || E.contas.zap.contas.length);
 
 async function carregar() {
   try { const d = await api('dados'); E.conversas = d.conversas; E.contas = d.contas; E.avisos = d.avisos; E.marca = d.marca; E.eu = d.eu; E.carregou = true; }
@@ -268,21 +275,24 @@ function htmlContas() {
   const ig = E.contas.insta, z = E.contas.zap, data = s => { const d = dataDe(s); return isNaN(d) ? '' : quandoCurto(s) + (mesmoDia(d, new Date()) ? '' : ' ' + hora(d)); };
   const copia = t => `<div class="copia"><span>${esc(t)}</span><button class="tap" data-copiar="${esc(t)}">Copiar</button></div>`;
   return `<div class="titulo"><h1>Contas</h1></div><div class="folha">
-  <div class="caixa"><h2><span class="canal ig">${ic(IC.ig, 18, 2.4)}</span>Instagram</h2><p>A conexão oficial da Meta: as mensagens chegam na hora pelo Instagram, e o Insta confere de tempos em tempos.</p>
+  <div class="caixa"><h2><span class="canal ig">${ic(IC.ig, 18, 2.4)}</span>Instagram</h2><p>Conecte o Instagram da loja e as conversas do direct aparecem aqui.</p>
+    ${htmlZernio(data)}
     ${ig.contas.map(x => `<div class="conta">${avatar({ id: x.id, nome: '@' + x.usuario, foto: x.foto, canal: 'ig' })}<div style="min-width:0"><b>@${esc(x.usuario)}</b><span>${x.erro ? `<span class="erro">${esc(x.erro)}</span>` : `<span class="est on">Conectada</span> · conferida ${esc(data(x.sincronizadoEm) || 'agora há pouco')}${x.webhookEm ? ' · última mensagem ao vivo ' + esc(data(x.webhookEm)) : ''}`}</span></div>
       <div class="conta-bts"><button class="bt peq tap" data-act="ig-sync" data-id="${esc(x.id)}">${ic(IC.refaz, 16)} Conferir agora</button><button class="bt peq perigo tap" data-act="ig-sair" data-id="${esc(x.id)}">Desconectar</button></div></div>`).join('')}
-    ${ig.appId && ig.temSegredo ? `<button class="bt forte largo tap" data-act="ig-conectar" style="margin:6px 0 12px">${ic(IC.ig, 18)} Conectar ${ig.contas.length ? 'outra' : 'uma'} conta do Instagram</button>` : ''}
-    <details class="passos" ${ig.appId && ig.temSegredo ? '' : 'open'}><summary>Como ligar o Instagram (uma vez só)</summary><ol>
+    <details class="passos outro" ${ig.appId && !(E.contas.zernio && E.contas.zernio.temChave) ? 'open' : ''}><summary>Outro jeito: o app da Meta (sem o Zernio)</summary>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:14px">A conexão oficial da Meta, sem pagar o Zernio: mais passos, feitos uma vez só. As mensagens chegam na hora pelo Instagram.</p>
+    ${ig.appId && ig.temSegredo ? `<button class="bt forte largo tap" data-act="ig-conectar" style="margin:0 0 12px">${ic(IC.ig, 18)} Conectar ${ig.contas.length ? 'outra' : 'uma'} conta pelo app da Meta</button>` : ''}
+    <ol>
       <li>A conta do Instagram da loja precisa ser <b>profissional</b> (Empresa ou Criador de conteúdo): no Instagram, Configurações → Tipo de conta.</li>
       <li>Em <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>, entre com o Facebook do dono e toque em <b>Criar app</b> → tipo <b>Empresa</b>. No app, adicione o produto <b>Instagram</b> → <b>Configuração da API com login do Instagram</b>.</li>
       <li>Copie o <b>ID do app do Instagram</b> e a <b>Chave secreta do app do Instagram</b> para os campos abaixo e toque em Salvar.</li>
       <li>Em <b>Configurar o login comercial do Instagram</b>, no campo "URLs de redirecionamento OAuth", cole este endereço:${copia(ig.retorno)}</li>
       <li>Em <b>Configurar webhooks</b>: no "URL de callback" cole ${copia(ig.webhook)} e no "Verificar token" cole ${copia(ig.verificar)} Toque em <b>Verificar e salvar</b> e ligue o campo <b>messages</b>.</li>
       <li>Em <b>Funções do app → Funções → Testadores do Instagram</b>, adicione a conta da loja; no Instagram da loja, aceite o convite (Configurações → Apps e sites → Convites de testador).</li>
-      <li>Volte aqui e toque em <b>Conectar uma conta do Instagram</b>: o Instagram pergunta se libera; toque em Permitir.</li></ol></details>
+      <li>Volte aqui e toque em <b>Conectar uma conta pelo app da Meta</b>: o Instagram pergunta se libera; toque em Permitir.</li></ol>
     <div class="dois"><div class="campo"><label for="ig-app">ID do app do Instagram</label><input id="ig-app" inputmode="numeric" autocomplete="off" value="${esc(ig.appId)}" placeholder="só números"></div>
       <div class="campo"><label for="ig-seg">Chave secreta do app</label><input id="ig-seg" type="password" autocomplete="off" placeholder="${ig.temSegredo ? 'guardada (' + esc(ig.segredo) + ') · deixe vazio para manter' : 'cole aqui'}"></div></div>
-    <button class="bt ink tap" data-act="ig-salvar">${ic(IC.ok, 18)} Salvar</button></div>
+    <button class="bt ink tap" data-act="ig-salvar" style="margin-bottom:14px">${ic(IC.ok, 18)} Salvar</button></details></div>
 
   <div class="caixa"><h2><span class="canal wa">${ic(IC.wa, 18, 2.2)}</span>WhatsApp</h2><p>Pelo QR Code, como o WhatsApp Web: o Insta vê as conversas do número (as antigas também). O celular da loja continua funcionando igual.</p>
     ${z.contas.map(x => `<div class="conta">${avatar({ id: x.id, nome: x.nome, canal: 'wa' })}<div style="min-width:0"><b>${esc(x.nome)}${x.numero ? ' · ' + esc(telTxt(x.numero)) : ''}</b><span>${x.conectadoEm ? `<span class="est on">Conectado</span>${x.ultima ? ' · última mensagem ' + esc(data(x.ultima)) : ''}${x.historicoEm ? ' · histórico trazido' : ''}` : '<span class="est off">Desconectado</span> · leia o QR Code de novo'}${x.erro ? ` · <span class="erro">${esc(x.erro)}</span>` : ''}</span></div>
@@ -295,6 +305,32 @@ function htmlContas() {
     <div class="dois"><div class="campo"><label for="zap-url">Endereço do servidor</label><input id="zap-url" inputmode="url" autocapitalize="none" autocomplete="off" value="${esc(z.url)}" placeholder="https://whats.suaempresa.com.br"></div>
       <div class="campo"><label for="zap-chave">Chave (apikey)</label><input id="zap-chave" type="password" autocomplete="off" placeholder="${z.temChave ? 'guardada (' + esc(z.chave) + ') · deixe vazio para manter' : 'cole aqui'}"></div></div>
     <button class="bt ink tap" data-act="zap-salvar">${ic(IC.ok, 18)} Salvar e conferir</button></div></div>`;
+}
+
+/* ---------- 3.65: o Instagram pelo Zernio (o jeito fácil) ---------- */
+function htmlZernio(data) {
+  const zr = E.contas.zernio || { temChave: false, chave: '', contas: [] }, usadas = new Set(zr.contas.map(x => x.id));
+  const contas = zr.contas.map(x => `<div class="conta">${avatar({ id: x.id, nome: '@' + x.usuario, foto: x.foto, canal: 'ig' })}<div style="min-width:0"><b>@${esc(x.usuario)}</b><span>${x.erro ? `<span class="erro">${esc(x.erro)}</span>` : `<span class="est on">Conectada</span> · ${x.sincronizadoEm ? 'conferida ' + esc(data(x.sincronizadoEm)) : 'trazendo as conversas…'}`}</span></div>
+      <div class="conta-bts"><button class="bt peq tap" data-act="zr-sync" data-id="${esc(x.id)}">${ic(IC.refaz, 16)} Conferir agora</button><button class="bt peq perigo tap" data-act="zr-sair" data-id="${esc(x.id)}">Desconectar</button></div></div>`).join('');
+  const campoChave = `<div class="campo" style="margin:0 0 10px"><label for="zr-chave">Chave do Zernio</label><input id="zr-chave" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk_..."></div>
+    <button class="bt forte tap" data-act="zr-salvar">${ic(IC.ok, 18)} Salvar</button>${zr.temChave ? ' <button class="bt tap" data-act="zr-trocar-nao">Cancelar</button>' : ''}`;
+  if (!zr.temChave || E.zrTrocar) return contas + `<div class="zr" id="zr"><h3>Conectar em 2 passos</h3>
+    <div class="zr-p"><b>1</b><div>Abra o Zernio e crie uma chave (<b>API Keys</b> → criar). Copie a chave: ela começa com <b>sk_</b>.<br><a class="bt peq ink tap" href="https://zernio.com/dashboard/api-keys" target="_blank" rel="noopener" style="margin-top:8px">Abrir o Zernio</a></div></div>
+    <div class="zr-p"><b>2</b><div style="flex:1;min-width:0">Cole a chave aqui e toque em Salvar.<div style="margin-top:8px">${campoChave}</div></div></div></div>`;
+  if (E.zrLista == null && !E.zrBuscando) setTimeout(zrBuscar, 0);
+  const lista = (E.zrLista || []).filter(a => !usadas.has(a.id));
+  const doZernio = E.zrLista == null ? `<p class="zr-nota" style="margin:0 0 10px">Procurando as contas do seu Zernio…</p>`
+    : E.zrErro ? `<p class="zr-nota" style="margin:0 0 10px"><span style="color:var(--red)">${esc(E.zrErro)}</span> <button class="bt-link tap" data-act="zr-buscar">Tentar de novo</button></p>`
+    : lista.length ? `<h3>Contas do Instagram no seu Zernio</h3>${lista.map(a => `<div class="zr-linha">${avatar({ id: a.id, nome: '@' + a.usuario, foto: a.foto, canal: 'ig' })}<b>@${esc(a.usuario)}</b><button class="bt peq forte tap" data-act="zr-usar" data-id="${esc(a.id)}">Usar no Insta</button></div>`).join('')}` : '';
+  return contas + `<div class="zr" id="zr">${doZernio}
+    <button class="bt ${lista.length ? '' : 'forte '}largo tap" data-act="zr-conectar" style="margin-top:${lista.length ? 10 : 0}px">${ic(IC.ig, 18)} Conectar ${zr.contas.length || lista.length ? 'outro' : 'o'} Instagram</button>
+    <p class="zr-nota">Pelo Zernio (chave ${esc(zr.chave)}) · <button class="bt-link tap" data-act="zr-trocar">Trocar a chave</button><br>O Zernio é um serviço à parte: cada Instagram ligado lá conta no plano do Zernio.</p></div>`;
+}
+async function zrBuscar() {
+  E.zrBuscando = true; E.zrErro = '';
+  try { const d = await api('zr_contas'); E.zrLista = d.zernio; E.contas = d.contas; }
+  catch (e) { E.zrLista = []; E.zrErro = e.message; }
+  finally { E.zrBuscando = false; if (E.tela === 'contas') desenhar(); }
 }
 
 /* ---------- os avisos ---------- */
@@ -369,7 +405,8 @@ async function novidades() {
 }
 
 /* ---------- os toques ---------- */
-function ir(t) { E.tela = t; if (t !== 'conversas') { E.aberta = null; history.replaceState(null, '', '#' + t); } else history.replaceState(null, '', E.aberta ? '#c=' + E.aberta.id : '#'); desenhar(); }
+function ir(t) { E.tela = t; if (t === 'contas' && E.contas && E.contas.zernio && E.contas.zernio.temChave && !E.zrBuscando) E.zrLista = null;   /* 3.65: a lista do Zernio e as contas, atualizadas ao abrir Contas */
+  if (t !== 'conversas') { E.aberta = null; history.replaceState(null, '', '#' + t); } else history.replaceState(null, '', E.aberta ? '#c=' + E.aberta.id : '#'); desenhar(); }
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-conta],[data-act],[data-copiar]'); if (!el || el.disabled) return;
   if (el.dataset.ir) return ir(el.dataset.ir);
@@ -381,6 +418,15 @@ document.addEventListener('click', async e => {
   if (a === 'voltar') { E.aberta = null; history.replaceState(null, '', '#'); return desenhar(); }
   if (a === 'fechar') return fecharJanela();
   if (a === 'nao-lida') return ocupado(async () => { await api('lida', { id: E.aberta.id, naoLida: true }); const c = E.conversas.find(x => x.id === E.aberta.id); if (c) c.naoLidas = 1; E.aberta = null; history.replaceState(null, '', '#'); desenhar(); toast('Marcada como não lida'); });
+  if (a === 'zr-salvar') return ocupado(async () => { const d = await api('zr_salvar', { chave: $('#zr-chave').value.trim() }); E.contas = d.contas; E.zrLista = d.zernio; E.zrErro = ''; E.zrTrocar = false; desenhar();
+    toast(d.zernio.some(x => !d.contas.zernio.contas.some(y => y.id === x.id)) ? 'Chave guardada ✓ Agora toque em "Usar no Insta" ao lado da conta' : 'Chave guardada ✓ Agora toque em "Conectar o Instagram"', 6000); });
+  if (a === 'zr-trocar' || a === 'zr-trocar-nao') { E.zrTrocar = a === 'zr-trocar'; desenhar(); if (E.zrTrocar) $('#zr-chave')?.focus(); return; }
+  if (a === 'zr-buscar') { E.zrLista = null; desenhar(); return; }
+  if (a === 'zr-usar') return ocupado(async () => { const d = await api('zr_usar', { conta: id }); E.contas = d.contas; toast('@' + d.conta.usuario + ' conectada ✓ As conversas estão chegando (leva até 1 minuto)', 7000);
+    E.tela = 'conversas'; history.replaceState(null, '', '#'); desenhar(); [3000, 8000, 20000].forEach(t => setTimeout(novidades, t)); });
+  if (a === 'zr-conectar') return ocupado(async () => { const d = await api('zr_conectar'); location.href = d.url; });
+  if (a === 'zr-sync') return ocupado(async () => { const d = await api('zr_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
+  if (a === 'zr-sair') { if (!confirm('Tirar esta conta do Insta? Ela continua no Zernio, e as conversas guardadas continuam aqui.')) return; return ocupado(async () => { const d = await api('zr_sair', { conta: id }); E.contas = d.contas; E.zrLista = null; desenhar(); }); }
   if (a === 'ig-salvar') return ocupado(async () => { const d = await api('ig_salvar', { appId: $('#ig-app').value, segredo: $('#ig-seg').value }); E.contas = d.contas; desenhar(); toast('Guardado. Agora toque em Conectar uma conta do Instagram.'); });
   if (a === 'ig-conectar') return ocupado(async () => { const d = await api('ig_conectar'); location.href = d.url; });
   if (a === 'ig-sync') return ocupado(async () => { const d = await api('ig_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
@@ -400,7 +446,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('.fu
 /* ---------- o endereço: #c=12 abre a conversa; #contas, #avisos; a volta do Instagram traz o resultado ---------- */
 function rota() {
   const h = location.hash.slice(1), p = new URLSearchParams(h);
-  if (p.has('contas')) { E.tela = 'contas'; desenhar(); toast(p.get('m') || (p.get('contas') === 'ok' ? 'Conta conectada' : 'Não deu para conectar'), 7000); history.replaceState(null, '', '#contas'); return; }
+  if (p.get('contas')) { E.tela = 'contas';   /* 3.65: só a volta da conexão (#contas=ok|erro); o #contas sozinho não avisa nada */
+    desenhar(); toast(p.get('m') || (p.get('contas') === 'ok' ? 'Conta conectada' : 'Não deu para conectar'), 7000); history.replaceState(null, '', '#contas'); return; }
   if (h === 'contas' || h === 'avisos') { E.tela = h; desenhar(); return; }
   if (p.has('c')) abrir(+p.get('c'), true);
 }

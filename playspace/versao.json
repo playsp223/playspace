@@ -1,5 +1,5 @@
 {
-  "versao": "3.64",
+  "versao": "3.65",
   "arquivos": [
     "api/.htaccess",
     "api/api.php",
@@ -12,6 +12,7 @@
     "api/insta-retorno.php",
     "api/insta-webhook.php",
     "api/insta-zap.php",
+    "api/insta-zernio.php",
     "api/lib.php",
     "api/push-lib.php",
     "api/whats-lib.php",
