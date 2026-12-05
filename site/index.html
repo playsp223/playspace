@@ -52,7 +52,14 @@ button { font: inherit; color: inherit; }
 .palco > canvas { opacity: 0; transition: opacity .7s ease, filter 1.7s cubic-bezier(.3, 0, .2, 1); }
 .palco > canvas.pronto { opacity: 1; }
 .palco > canvas.embacado { filter: blur(26px) brightness(.7) saturate(.8); transition: none; }
-.palco > canvas.nitido { transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
+.palco > canvas.nitido { transition: none; }
+/* o véu da cortina: uma cópia pequena e borrada do salão, por cima dele; ao abrir some de uma vez, por igual, só na
+   opacidade (o salão por baixo já está nítido e rodando). Sem desfoque ao vivo: nada para o aparelho recalcular */
+.palco > canvas.veu { opacity: 1; transition: opacity 1.6s cubic-bezier(.33, 0, .25, 1); pointer-events: none; }
+.palco > canvas.veu.some { opacity: 0; }
+/* o desfoque do salão esmaece nas bordas; a foto de baixo também fica desfocada e maior, para nenhuma borda aparecer nítida */
+.palco:has(> canvas.pronto) > img { transition: none; }   /* a foto de baixo some atrás do salão: nada de animar o que não se vê */
+.palco:has(> canvas.embacado) > img { filter: blur(26px) brightness(.7) saturate(.8); transform: scale(1.15); transition: none; }   /* depois de abrir, sem filtro nem transição: custo zero */
 .palco > video {
   left: 50%; right: auto; width: calc(var(--ph, 100vh) * 0.5625); margin-left: calc(var(--ph, 100vh) * -0.28125); object-fit: fill;
   transform-origin: 50% 50%; backface-visibility: hidden;
@@ -134,6 +141,13 @@ button { font: inherit; color: inherit; }
   color: var(--mostarda); pointer-events: none; transition: opacity .3s ease;
 }
 .topo.apagado { opacity: 0; }
+.topo.apagado .voltar-cortina { pointer-events: none; }
+.voltar-cortina {
+  pointer-events: auto; margin-top: 6px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgb(232 178 66 / .55); background: rgb(20 14 12 / .72); color: var(--creme-fraco);
+  font: 600 10px/1 var(--titulo); letter-spacing: .12em; text-transform: uppercase;
+}
+.voltar-cortina:hover, .voltar-cortina:focus-visible { background: var(--mostarda); color: var(--carvao); }
 .topo h1 { margin: 0; line-height: 0; }
 .topo h1 img { display: block; width: clamp(170px, 22vw, 280px); height: auto; filter: drop-shadow(0 3px 10px rgb(0 0 0 / .55)); }
 .dica {
@@ -901,6 +915,7 @@ button { font: inherit; color: inherit; }
 
   <header class="topo apagado" id="topo">
     <h1><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998"></h1>
+    <button class="voltar-cortina" id="voltar-cortina" type="button"><span aria-hidden="true">&#8634;</span>&ensp;Voltar cortina</button>
   </header>
   <p class="dica apagada" id="dica">Toque nos pontos de luz<span class="so-largo"> &middot; arraste para olhar em volta</span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
@@ -1242,6 +1257,11 @@ const ESTRELA = { x: 3990, y: 2100, r: 66 };
 const YAW_ESTRELA = (ESTRELA.x / 6336 - 0.5) * Math.PI;
 /* a placa TOM sobre a lona da cozinha: retângulo que a contém, em pontos da panorâmica */
 const PLACA = { x0: 4990, x1: 6170, y0: 1860, y1: 2520 };
+/* o globo de luz espelhado no meio do teto: centro e raios em pontos da panorâmica */
+const GLOBO = { x: 3400, y: 2005, rx: 104, ry: 112 };
+const YAW_GLOBO = (GLOBO.x / 6336 - 0.5) * Math.PI;
+/* os globos pendurados à direita, sobre as engrenagens: centro x, y e raio, do de trás para o da frente */
+const GLOBOS_DIR = [[4210, 2580, 85], [4360, 2458, 85], [4224, 2467, 47], [4432, 2354, 55], [4151, 2376, 51], [3982, 2327, 50], [3810, 2410, 46]];
 const YAW_PLACA = [(PLACA.x0 / 6336 - 0.5) * Math.PI, (PLACA.x1 / 6336 - 0.5) * Math.PI];
 /* os lacinhos de fita das cadeiras da mesa de festa: acendem e apagam devagar, cada um no seu tempo.
    img/lacos.png cobre este retângulo da panorâmica (em meia resolução): vermelho = o laço recortado da própria foto,
@@ -1294,6 +1314,40 @@ if (gl) {
   gl.attachShader(prog, fazer(gl.FRAGMENT_SHADER, `precision ${precisao} float;
     varying vec2 p; uniform sampler2D e, d, vivo, vivoE, vivoD, masc, trem, tremM, lacoM; uniform float yaw, tanv, t, penumbra, prop, selF, semFilme, temMasc, tremW, temLaco; uniform vec3 tem; uniform vec4 sel;
     float h(vec2 q){ return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453); }
+    /* um globo de espelhinhos: gira em laço de 20 s, as plaquinhas piscam quando passam pela luz e jogam pontinhos de
+       luz que rodam em volta até "alcance" raios de distância. g = centro x, y e raios x, y em pontos da panorâmica;
+       k = plaquinhas por radiano (4,46 = 28 na volta); s = semente, para cada globo girar e piscar do seu jeito */
+    vec3 globo(vec3 c, vec2 px, vec4 g, float k, float alcance, float s) {
+      vec2 dg = (px - g.xy) / g.zw;
+      float r2 = dot(dg, dg);
+      if (penumbra < 0.003 || r2 > alcance * alcance) return c;
+      float voltas = floor(k * 6.2832 + 0.5);
+      float giro = mod(t + s * 3.7, 20.0) * 0.31416;
+      float rr = sqrt(r2);
+      if (r2 < 1.0) {
+        float z = sqrt(1.0 - r2);
+        float lat = asin(clamp(dg.y, -1.0, 1.0));
+        float lon = atan(dg.x, z) + giro;
+        vec2 cel = vec2(lon * k, lat * k);
+        vec2 id = floor(cel), f = fract(cel); id.x = mod(id.x, voltas);
+        float vaoX = smoothstep(0.0, 0.14, f.x) * smoothstep(1.0, 0.86, f.x), vaoY = smoothstep(0.0, 0.14, f.y) * smoothstep(1.0, 0.86, f.y);
+        float lonC = (id.x + 0.5) / k - giro, latC = (id.y + 0.5) / k;
+        vec3 n = vec3(sin(lonC) * cos(latC), sin(latC), cos(lonC) * cos(latC));
+        float brilho = pow(max(dot(n, normalize(vec3(0.62, -0.35, 0.85))), 0.0), 18.0);
+        vec2 sid = id + s * 17.0;
+        float pisca = pow(h(sid), 10.0) * (0.5 + 0.5 * sin(t * 3.0 + h(sid + 7.0) * 6.283));
+        vec3 espelho = c * (0.55 + 0.3 * h(sid + 3.0)) * vaoX * vaoY + vec3(1.0, 0.86, 0.62) * (brilho * 1.6 + pisca * 0.9) * vaoX * vaoY;
+        return mix(c, espelho, smoothstep(1.0, 0.9, rr) * penumbra * (s > 0.5 ? 0.7 : 0.85));
+      }
+      float a = atan(dg.y, dg.x) + mod(t + s * 5.0, 40.0) * 0.15708;
+      vec2 cel = vec2(a * 7.6394, log(rr) * 5.0);   /* 48 pontinhos por volta, em anéis */
+      vec2 id = floor(cel), f = fract(cel) - 0.5; id.x = mod(id.x, 48.0); id += s * 31.0;
+      vec2 o = vec2(h(id) - 0.5, h(id + 5.0) - 0.5) * 0.5;
+      float ponto = smoothstep(0.24, 0.06, length(f - o)) * step(0.35, h(id + 11.0));
+      float cint = 0.65 + 0.35 * sin(t * 2.2 + h(id + 2.0) * 6.283);
+      float perto = smoothstep(1.0, 1.25, rr) * smoothstep(alcance, alcance * 0.25, rr);
+      return c + vec3(1.0, 0.88, 0.66) * ponto * cint * perto * penumbra * (s > 0.5 ? 0.35 : 0.5);
+    }
     void main(){
       float x = p.x * tanv * prop, y = p.y * tanv;
       float ang = yaw + atan(x, 1.0), alt = y / sqrt(x * x + 1.0);
@@ -1320,6 +1374,15 @@ if (gl) {
         if (h.x > 0.0 && h.y > 0.0 && h.x < 1.0 && h.y < 1.0) {
           float mk = texture2D(tremM, h).r * smoothstep(0.0, 0.012, h.x) * smoothstep(1.0, 0.988, h.x);
           if (mk > 0.002) c = mix(c, texture2D(trem, h).rgb, tremW * mk);
+        }
+      }
+      /* os globos espelhados: o grande do meio do teto e os pendurados à direita, sobre as engrenagens.
+         Os da direita vão de trás para a frente, para o da frente ficar por cima */
+      {
+        vec2 px = uv * 6336.0;
+        c = globo(c, px, vec4(${GLOBO.x}.0, ${GLOBO.y}.0, ${GLOBO.rx}.0, ${GLOBO.ry}.0), 4.4563, 10.0, 0.0);
+        if (px.x > 3700.0 && px.x < 4700.0 && px.y > 2150.0 && px.y < 2850.0) {
+          ${GLOBOS_DIR.map((g, i) => `c = globo(c, px, vec4(${g[0]}.0, ${g[1]}.0, ${g[2]}.0, ${g[2]}.0), 3.1831, 3.2, ${i + 1}.0);`).join("\n          ")}
         }
       }
       /* a placa TOM sobre a lona da cozinha (feita no Aivana e posta na foto): as lâmpadas acendem numa onda que
@@ -1548,8 +1611,8 @@ function carregarTrem() {
   if (v.requestVideoFrameCallback) { const avisa = () => { TREM.novo = true; v.requestVideoFrameCallback(avisa); }; v.requestVideoFrameCallback(avisa); }
   else setInterval(() => { TREM.novo = true; }, 42);
   v.addEventListener("error", () => { TREM.semArquivo = true; });
-  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=100";
-  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=100";
+  const url = "video/trem" + (celular ? "-m" : "") + ".mp4?v=102";
+  const mi = new Image(); mi.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE6); gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, mi); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); TREM.temMascara = true; sujo = true; } catch (e) {} }; mi.src = "img/trem-mascara.png?v=102";
   fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => { v.src = src; v.load(); });
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1590,7 +1653,18 @@ if (gl) {
   }
   [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach(([arq, i, nome]) => {
     const img = new Image();
-    img.onload = () => { try {
+    /* a foto é enorme: decodifica (e, no celular, já reduz) fora da linha principal antes de subir para a placa, senão a
+       cortina engasga enquanto balança esperando o salão */
+    let pronta = null;
+    img.onload = () => {
+      const teto0 = Math.min(maiorTextura, celular ? 3072 : 8192), maior = Math.max(img.naturalWidth, img.naturalHeight);
+      const k = Math.min(1, teto0 / maior);
+      const prep = k < 1 && window.createImageBitmap
+        ? createImageBitmap(img, { resizeWidth: Math.floor(img.naturalWidth * k), resizeHeight: Math.floor(img.naturalHeight * k), resizeQuality: "high" }).then((bm) => { pronta = bm; }, () => {})
+        : (img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+      prep.then(subir);
+    };
+    const subir = () => { try {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar.
@@ -1598,7 +1672,8 @@ if (gl) {
          tenta de novo com a imagem menor */
       for (let teto = Math.min(maiorTextura, celular ? 3072 : 8192); ; teto = Math.floor(teto / 2)) {
         let fonte = img;
-        if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
+        if (pronta && Math.max(pronta.width, pronta.height) <= teto) fonte = pronta;
+        else if (Math.max(img.naturalWidth, img.naturalHeight) > teto) {
           const k = teto / Math.max(img.naturalWidth, img.naturalHeight);
           fonte = document.createElement("canvas"); fonte.width = Math.floor(img.naturalWidth * k); fonte.height = Math.floor(img.naturalHeight * k);
           fonte.getContext("2d").drawImage(img, 0, 0, fonte.width, fonte.height);
@@ -1610,6 +1685,7 @@ if (gl) {
       [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
+      if (pronta && pronta.close) pronta.close();
       if (++texturas === 2) { comecar(); carregarTrem(); }
     } catch (e) { if (!comecou) comecar(); } };   /* não conseguiu montar a imagem: entra sem cortina em vez de travar */
     img.onerror = () => { if (!comecou) comecar(); };
@@ -1690,7 +1766,7 @@ function trilhar(campo) {
     try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); T.naPlaca = true; T.novo = false; sujo = true; } catch (e) { T.semArquivo = true; return false; }
   }
   if (!T.naPlaca || !T.temMascara) return false;
-  T.mistura = Math.min(1, (T.mistura || 0) + 0.04);
+  T.mistura = Math.min(1, (T.mistura || 0) + 0.25);
   gl.uniform1f(uni.tremW, penumbra * T.mistura);
   return naTela;
 }
@@ -1698,7 +1774,7 @@ function trilhar(campo) {
 function desenhar(t) {
   visto = cam.yaw;
   if (!gl || texturas < 2) return;
-  const alvo = estado === "salao" && !CAPTURA ? 1 : 0;
+  const alvo = (estado === "salao" || estado === "abrindo") && !CAPTURA ? 1 : 0;   /* aceso já atrás da cortina: ao abrir, trem e globos já estão rodando */
   if (Math.abs(alvo - penumbra) > 0.004) { penumbra += (alvo - penumbra) * 0.14; sujo = true; } else penumbra = alvo;
   if (cam.yaw !== ultimo.yaw || cam.zoom !== ultimo.zoom || PROP !== ultimo.prop) sujo = true;
   if (selF > 0.01) { selF *= 0.93; sujo = true; } else selF = 0;
@@ -1727,6 +1803,7 @@ function desenhar(t) {
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_MESA[0], Math.min(YAW_MESA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 40) sujo = true;   /* velas e lacinhos da mesa: quadros novos só com a mesa à vista */
   if (COM_AVIOES && progA && !CAPTURA && !semMovimento && t - ultimoQuadro > 30) sujo = true;
   if (trilhar(campo) && TREM.mistura < 1) sujo = true;   /* o trem pede quadro novo a cada quadro do vídeo (acima) e enquanto entra */
+  if (penumbra > 0.01 && Math.abs(YAW_GLOBO - cam.yaw) < campo + 0.9 && t - ultimoQuadro > 33) sujo = true;   /* o globo gira: quadros novos só com ele à vista */
   if (penumbra > 0.01 && Math.abs(cam.yaw - Math.max(YAW_PLACA[0], Math.min(YAW_PLACA[1], cam.yaw))) < campo + 0.1 && t - ultimoQuadro > 33) sujo = true;   /* a placa TOM pisca: quadros novos só com ela à vista */
   if (!sujo) return;
   sujo = false; ultimoQuadro = t; ultimo = { yaw: cam.yaw, zoom: cam.zoom, prop: PROP };
@@ -1848,7 +1925,7 @@ const QUADRO = {
   redes:     [[0, .5], [3.0, .5], [4.2, .42], [5.3, .37], [6.3, .5], [7.2, .56]],
   fantoches: [[0, .5], [2.4, .5], [3.5, .56]],
   pelucias:  [[0, .5], [2.2, .53], [3.6, .64], [4.6, .66]],
-  cozinha:   [[0, .5], [2.4, .5], [3.6, .56]],
+  cozinha:   [[0, .5], [1.3, .5], [2.3, .56]],   /* a troca para o fogão acontece escondida no brilho dourado (1,2 a 1,8 s) */
 };
 function faixa(c) {
   const q = QUADRO[c.id], t = c.ida.currentTime || 0; if (!q) return .5;
@@ -1944,8 +2021,10 @@ CANTOS.forEach((c, i) => {
     /* no celular, versão de 720p: um terço do peso, começa mais rápido. No computador de tela larga o vídeo é ampliado
        até cobrir a tela: lá vai a versão 4K (2160 x 3840, ampliada no Topaz a partir da mesma animação) */
     const leve = celular ? "-m" : PC_4K ? "-4k" : "";
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${PC_4K ? 99 : 94}`;
-    c.ida._leve = `video/ida-${c.id}-m.mp4?v=94`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    /* a cozinha ganhou passagem mágica nova (brilhinhos dourados em vez de passar entre os dois tocos): número próprio */
+    const nv = c.id === "cozinha" ? 105 : PC_4K ? 99 : 94, nm = c.id === "cozinha" ? 105 : 94;
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${nv}`;
+    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${nm}`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
 });
@@ -1994,7 +2073,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 4.4, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
@@ -2831,7 +2910,7 @@ function abrirSemCortina() {
   }));
 }
 /* cria a cortina sobre a tela dada; aoAbrir é chamado quando as metades terminam de correr, aoSair quando somem */
-function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
+function criarCortina(pano, { aoPegar, aoComecar, aoAbrir, aoSair }) {
   const g = pano.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
   if (!g) return null;
   /* espaço da cortina: x de -A a A (A = largura / altura), y de -1 (chão) a 1 (teto), z para a frente (pregas) */
@@ -3168,7 +3247,7 @@ function criarCortina(pano, { aoPegar, aoAbrir, aoSair }) {
   let abrindo = false, tAbre = 0, avisou = false; const sanefaDiv = $("sanefa");
   function abrir() {
     if (!livre) { querAbrir = true; for (const p of paineis) p.alvo = 0; return; }       // o salão ainda está chegando: abre assim que ele estiver pronto
-    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; pega = null; apoio = null; pegaCordao = null; rajada(110); pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
+    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; aoComecar && aoComecar(); pega = null; apoio = null; pegaCordao = null; rajada(110); pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
   function andar(dt) {
     if (!abrindo) return; tAbre += dt;
     const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -3358,11 +3437,31 @@ function comecar() {
   }
   entrarPelaCortina();
 }
+let veu = null;
+function velar() {
+  try {
+    const W = tela.width, H = tela.height; if (!W || !H) return;
+    const mini = document.createElement("canvas"); mini.width = Math.max(16, Math.round(W / 24)); mini.height = Math.max(16, Math.round(H / 24));
+    const m = mini.getContext("2d"); m.imageSmoothingEnabled = true; m.imageSmoothingQuality = "high"; m.drawImage(tela, 0, 0, mini.width, mini.height);
+    const c = document.createElement("canvas"); c.width = Math.max(32, Math.round(W / 6)); c.height = Math.max(32, Math.round(H / 6));
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    const pad = Math.round(c.width / 20);
+    if ("filter" in x) x.filter = "blur(" + Math.max(2, Math.round(c.width / 160)) + "px)";
+    x.drawImage(mini, -pad, -pad, c.width + 2 * pad, c.height + 2 * pad);
+    x.filter = "none"; x.fillStyle = "rgba(14, 8, 6, .32)"; x.fillRect(0, 0, c.width, c.height);   /* o salão fica mais escuro atrás do pano */
+    c.className = "veu"; c.setAttribute("aria-hidden", "true"); tela.after(c); veu = c;
+  } catch (e) { veu = null; tela.classList.add("embacado"); }   /* não deu para copiar: volta ao desfoque antigo */
+}
+function desvelar() {
+  if (!veu) { tela.classList.remove("embacado"); setTimeout(() => tela.classList.add("nitido"), 1900); return; }
+  const v = veu; veu = null;
+  requestAnimationFrame(() => { v.classList.add("some"); setTimeout(() => v.remove(), 1800); });
+}
 function entrarPelaCortina() {
   /* atrás da cortina o salão já está no lugar, parado e embaçado; os vídeos dele vão chegando enquanto isso */
   cam.zoom = zoomSalao(); cam.yaw = prender(olharInicial());
-  tela.classList.add("pronto", "embacado");
-  sujo = true; desenhar(performance.now()); coberto = true;
+  tela.classList.add("pronto");
+  penumbra = 1; sujo = true; desenhar(performance.now()); velar(); coberto = true;
   JANELAS.forEach((w) => { if (w.filme) { w.filme.autoplay = false; w.filme.removeAttribute("autoplay"); } });   // só começam a rodar quando a cortina abrir
   ligarSalao();
   cortina.liberar();
@@ -3372,9 +3471,13 @@ let cortina = null;
 if (comCortina) {
   medir();
   cortina = criarCortina($("pano"), {
+    aoComecar() {    /* o pano começou a correr: o trem já sai andando por trás; o salão só volta a ser desenhado quando o pano
+                        abrir (redesenhar por baixo do desfoque enquanto o pano corre é o que mais pesa no celular) */
+      penumbra = 1; const v = TREM.filme; if (v && v.paused && v.src) { const q = v.play(); if (q && q.catch) q.catch(() => {}); }
+    },
     aoAbrir() {      /* as metades terminaram de correr: o salão acorda e entra em foco */
       coberto = false; sujo = true; acordar();
-      tela.classList.remove("embacado"); setTimeout(() => tela.classList.add("nitido"), 1900);
+      desvelar();
     },
     aoSair() { abertura.hidden = true; noSalao(); },
   });
@@ -3383,6 +3486,34 @@ if (comCortina) {
   /* rede: se em 20 segundos o salão ainda não chegou, entra do jeito que der em vez de deixar a cortina presa */
   setTimeout(() => { if (!comecou) comecar(); }, 20000);
 }
+/* a logo nunca fica por baixo dos botões do alto (comprar pacote e sacola): se em algum tamanho de tela eles se
+   encostarem, a logo desce até ficar logo abaixo deles */
+(function guardaLogo() {
+  const topo = $("topo"), logo = topo.querySelector("h1"), botoes = [$("pacote-botao"), $("sacola-botao")];
+  let base = null, pedido = false;
+  function ajustar() {
+    pedido = false; topo.style.paddingTop = "";
+    base = parseFloat(getComputedStyle(topo).paddingTop) || 0;
+    const L = logo.getBoundingClientRect(); let desce = 0;
+    const V = $("voltar-cortina").getBoundingClientRect(), fundo = Math.max(L.bottom, V.bottom);
+    for (const bt of botoes) {
+      if (!bt || bt.hidden || getComputedStyle(bt).display === "none") continue;
+      const B = bt.getBoundingClientRect();
+      const lados = !(B.right <= Math.min(L.left, V.left) - 6 || B.left >= Math.max(L.right, V.right) + 6);
+      if (lados && B.top < fundo + 6 && B.bottom > L.top - 6) desce = Math.max(desce, B.bottom + 8 - L.top);
+    }
+    if (desce > 0) topo.style.paddingTop = (base + desce).toFixed(0) + "px";
+  }
+  const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(ajustar); } };
+  addEventListener("resize", pedir); addEventListener("orientationchange", pedir);
+  new MutationObserver(pedir).observe(app, { attributes: true, attributeFilter: ["class"] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pedir);
+  botoes.forEach((bt) => bt && bt.addEventListener("transitionend", (e) => { if (e.propertyName === "top") pedir(); }));
+  logo.querySelector("img").addEventListener("load", pedir); pedir();
+})();
+/* voltar cortina: a página recomeça do pano fechado (os arquivos já estão no aparelho, volta rápido) */
+$("voltar-cortina").hidden = !comCortina;
+$("voltar-cortina").addEventListener("click", () => { app.style.transition = "opacity .35s ease"; app.style.opacity = "0"; setTimeout(() => location.reload(), 350); });
 if (!gl) { $("formatos").hidden = true; $("dica").textContent = "Toque para entrar"; comecar(); }
 </script>
 </body>
