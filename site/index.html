@@ -114,7 +114,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- seletor de formato ---------- */
 .formatos {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(12px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(8px + env(safe-area-inset-top, 0px));
   display: flex; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgb(20 14 12 / .72);
   transition: opacity .3s ease;
@@ -136,7 +136,7 @@ button { font: inherit; color: inherit; }
 /* ---------- marca e dica, discretas ---------- */
 .topo {
   position: absolute; inset: 0 0 auto; z-index: 2; display: grid; justify-items: center; gap: 4px;
-  padding-block: 16px 46px; padding-left: var(--lado-e); padding-right: var(--lado-d);
+  padding-block: 6px 46px; padding-left: var(--lado-e); padding-right: var(--lado-d);
   background: linear-gradient(rgb(20 14 12 / .7), rgb(20 14 12 / 0));
   color: var(--mostarda); pointer-events: none; transition: opacity .3s ease;
 }
@@ -274,7 +274,7 @@ button { font: inherit; color: inherit; }
 .botao.cheio { min-width: 210px; }
 .botao.feito { background: var(--creme); }
 .sacola-botao {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(12px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(5px + env(safe-area-inset-top, 0px));
   min-height: 44px; padding: 4px 14px 2px 12px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--mostarda); color: var(--carvao); box-shadow: 0 6px 18px rgb(0 0 0 / .45);
   font: 700 13px/1 var(--titulo); letter-spacing: .1em; text-transform: uppercase;
@@ -673,7 +673,7 @@ button { font: inherit; color: inherit; }
 .pacote-botao:hover, .sacola-botao:hover { background: rgb(255 255 255 / .86); transform: translateY(-1px); }
 .pacote-botao:active, .sacola-botao:active { transform: scale(.97); }
 .pacote-botao {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(14px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(6px + env(safe-area-inset-top, 0px));
   display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px 0 15px; border-radius: 999px; cursor: pointer;
   opacity: 0; pointer-events: none;
 }
@@ -683,13 +683,13 @@ button { font: inherit; color: inherit; }
 .cobrindo .pacote-botao { opacity: 0; pointer-events: none; }
 .sacola-botao b { min-width: 22px; height: 22px; padding: 2px 6px 0; box-sizing: border-box; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
 .sacola-botao svg { margin-top: -2px; }
-.no-salao.tem-sacola .pacote-botao { top: calc(70px + env(safe-area-inset-top, 0px)); }
-@media (min-width: 621px) { .pacote-botao { min-height: 54px; top: calc(18px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 17px; font-size: 17px; } .no-salao.tem-sacola .pacote-botao { top: calc(80px + env(safe-area-inset-top, 0px)); } }
+.no-salao.tem-sacola .pacote-botao { top: calc(58px + env(safe-area-inset-top, 0px)); }
+@media (min-width: 621px) { .pacote-botao { min-height: 54px; top: calc(8px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 17px; font-size: 17px; } .no-salao.tem-sacola .pacote-botao { top: calc(68px + env(safe-area-inset-top, 0px)); } }
 /* celular em pé: o botão fica no alto, centrado, em cima da logo (que desce um pouco); com sacola, ele vai para a esquerda */
 @media (max-width: 620px) {
-  .pacote-botao { top: calc(12px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin-inline: auto; width: max-content; min-height: 44px; padding: 0 18px 0 14px; font-size: 14.5px; }
-  .no-salao.tem-sacola .pacote-botao { top: calc(12px + env(safe-area-inset-top, 0px)); left: var(--lado-e); right: auto; margin-inline: 0; }
-  .topo { padding-top: calc(68px + env(safe-area-inset-top, 0px)); }
+  .pacote-botao { top: calc(5px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin-inline: auto; width: max-content; min-height: 44px; padding: 0 18px 0 14px; font-size: 14.5px; }
+  .no-salao.tem-sacola .pacote-botao { top: calc(5px + env(safe-area-inset-top, 0px)); left: var(--lado-e); right: auto; margin-inline: 0; }
+  .topo { padding-top: calc(55px + env(safe-area-inset-top, 0px)); }
 }
 .assinatura { justify-self: center; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--linha); width: 100%; display: grid; justify-items: center; }
 .assinatura img { display: block; width: 132px; height: auto; filter: drop-shadow(0 2px 4px rgb(120 80 20 / .18)); }
