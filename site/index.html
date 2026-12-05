@@ -633,6 +633,31 @@ button { font: inherit; color: inherit; }
 .cab-conta { color: var(--creme-fraco); font-family: var(--redonda); letter-spacing: .12em; }
 .compra .preco { font: 600 30px/1 var(--redonda); color: var(--tinta); letter-spacing: -.01em; }
 
+/* o menu dos produtos mais enxuto: ocupa menos a tela e deixa o canto aparecer por cima */
+.folha { gap: 8px; padding-block: 20px calc(14px + env(safe-area-inset-bottom, 0px)); }
+.folha::before { margin: -8px 0 0; }
+.folha h2 { font-size: 22px; }
+.folha .resumo { font-size: 14px; line-height: 1.35; }
+.cab-trilho { height: 186px; }
+.cab-trilho li { width: 124px; margin-left: -62px; }
+.cabideiro.prateleira .cab-trilho li { transform-origin: 50% 150px; }
+.cab-peca img { height: 150px; }
+.cabideiro.prateleira .cab-barra { inset: 146px 0 auto; }
+.vidro { top: -4px; width: 160px; height: 188px; margin-left: -80px; border-radius: 24px; }
+.cab-escolha { gap: 6px; }
+.cab-nomes > div { min-height: 50px; }
+.cab-seta { width: 38px; height: 38px; font-size: 16px; }
+.cab-nomes { grid-template-columns: 38px minmax(0, 1fr) 38px; }
+.cab-escolha strong { font-size: 17px; }
+.cab-escolha span { font-size: 13px; line-height: 1.3; }
+.compra { gap: 8px; }
+.compra .preco { font-size: 24px; }
+.folha .botao { min-height: 40px; font-size: 14px; }
+.folha .passo button { width: 38px; height: 38px; }
+.assinatura { margin-top: 2px; padding-top: 8px; }
+.assinatura img { width: 96px; }
+@media (min-width: 621px) { .folha { padding-bottom: 18px; } }
+
 /* a peça que gira no painel (pipoca): num quadradinho de vitrine, em vez de flutuar no escuro */
 .heroi-quadro { -webkit-mask-image: none; mask-image: none; border-radius: 26px; box-shadow: 0 0 0 1px rgb(255 255 255 / .9), 0 0 0 6px rgb(255 255 255 / .6), 0 22px 40px -16px rgb(0 0 0 / .45); }
 .heroi span { color: var(--creme-fraco); }
