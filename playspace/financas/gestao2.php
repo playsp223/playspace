@@ -214,6 +214,34 @@ function apLoteDesfazer(array $in, array $eu): array {
   return ['n' => $u->rowCount()];
 }
 
+/* 3.64 (o dono: "coloque a opção lá, zerar ... o botão zerar, para mim zerar tudo"): zerar as contas a pagar, para lançar tudo de novo.
+   Só a conta principal, com a senha. Saem as contas de Contas a pagar → Todas (as a pagar e as pagas com vencimento), ou só as a pagar.
+   Saem como as outras tiradas (com quem e quando; nada é apagado de vez). A chave ganha "zer:" na frente: a mesma planilha anexada de
+   novo entra como conta nova. O Desfazer devolve tudo. Antes, a cópia do banco inteiro. Os outros lançamentos das Finanças não mudam. */
+function apZerarW(bool $so): string { return "removido_em IS NULL AND tipo = 'despesa' AND " . ($so ? "situacao = 'aberto'" : "(situacao = 'aberto' OR vencimento != '')"); }
+function apZerarConta(bool $so): array {
+  $r = db()->query('SELECT COUNT(*) n, COALESCE(ROUND(SUM(valor), 2), 0) v FROM fin_lanc WHERE ' . apZerarW($so))->fetch();
+  return ['n' => (int)$r['n'], 'v' => round((float)$r['v'], 2)];
+}
+function apZerarPrevia(): array { flPreparar(); return ['todas' => apZerarConta(false), 'abertas' => apZerarConta(true), 'ultima' => cfg('ap_zerado', null)]; }
+function apZerar(array $in, array $eu): array {
+  flPreparar(); $db = db(); $so = ($in['quais'] ?? '') === 'abertas'; $t = apZerarConta($so);
+  if (!$t['n']) falha($so ? 'Não há contas a pagar para zerar.' : 'Não há contas para zerar.', 409);
+  $copia = copiarBanco('Nada foi tirado.'); $em = agora(); $quem = (string)$eu['nome'];
+  $u = $db->prepare("UPDATE fin_lanc SET removido_em = ?, removido_por = ?, chave = 'zer:' || chave WHERE " . apZerarW($so)); $u->execute([$em, $quem]);
+  $n = $u->rowCount();
+  gravarCfg('ap_zerado', ['em' => $em, 'por' => $quem, 'n' => $n, 'v' => $t['v'], 'so_abertas' => $so, 'copia' => $copia]);
+  return ['n' => $n, 'v' => $t['v'], 'em' => $em];
+}
+function apZerarDesfazer(array $in, array $eu): array {
+  flPreparar(); $db = db(); $em = (string)($in['em'] ?? ''); $z = cfg('ap_zerado', null);
+  if (!preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', $em) || !is_array($z) || ($z['em'] ?? '') !== $em || !empty($z['desfeito_em'])) falha('Nada para desfazer.', 409);
+  $u = $db->prepare("UPDATE fin_lanc SET removido_em = NULL, removido_por = '', chave = substr(chave, 5) WHERE removido_em = ? AND removido_por = ? AND tipo = 'despesa' AND chave LIKE 'zer:%'");
+  $u->execute([$em, (string)$z['por']]);
+  gravarCfg('ap_zerado', $z + ['desfeito_em' => agora(), 'desfeito_por' => (string)$eu['nome']]);
+  return ['n' => $u->rowCount()];
+}
+
 /* 3.61: as contas a pagar pelo Excel ("anexar Excel e atualizar os dados"). A planilha atualiza as contas que já estão no sistema
    (pelo código PS-123 da planilha baixada daqui, ou pela mesma conta: o fornecedor, a descrição e o dia) e lança as que faltam.
    Nunca desfaz um pagamento; com previa, só conta o que vai mudar (a tela mostra antes de gravar). 3.62: com "substituir", o que veio
@@ -256,6 +284,9 @@ function apImportar(array $in, array $eu): array {
       $m = null; $como = '';
       if ($cod) { $porId->execute([$cod]); $m = $porId->fetch() ?: null; if (!$m) { $erro($n, "o código PS-$cod não é de uma conta do sistema"); continue; } $como = 'cod'; }
       else { $porChave->execute([$chave]); $m = $porChave->fetch() ?: null; if ($m) $como = 'chave'; }
+      /* 3.64: a conta zerada (o código PS- de uma planilha baixada antes de zerar) entra como conta nova */
+      if ($m && $m['removido_em'] !== null && strncmp((string)$m['chave'], 'zer:', 4) === 0) { $m = null; $cod = 0; $como = '';
+        if ($desc === '') { $erro($n, 'sem a descrição nem o fornecedor'); continue; } if ($ref === '') { $erro($n, 'sem o vencimento (a data)'); continue; } }
       if ($m && $m['removido_em'] !== null) { $o['tiradas']++; continue; }
       if ($m && isset($usados[(int)$m['id']])) { $erro($n, 'a mesma conta (PS-' . (int)$m['id'] . ') aparece duas vezes na planilha'); continue; }
       if (!$m) { $parec->execute([$ref, $ref]);

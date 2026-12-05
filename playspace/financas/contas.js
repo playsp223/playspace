@@ -203,6 +203,37 @@ function apDesfazerLote(r) {
     catch (e) { aviso(e.message); }
     a.remove(); };
 }
+/* 3.64 (o dono: "o botão zerar, para mim zerar tudo"): zerar as contas a pagar, para lançar tudo de novo. Só a conta principal, com a senha */
+function apBtnZerar() { return EU && EU.principal ? '<button class="btn btn-ghost ap-zerar" data-gpx="zerar" title="Tirar as contas a pagar do sistema, para lançar tudo de novo">Zerar</button>' : ''; }
+async function apFolhaZerar() {
+  let P; try { P = await api('ap_zerar_previa'); } catch (e) { aviso(e.message); return; }
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`, T = P.todas, A = P.abertas, u = P.ultima;
+  if (!T.n) { aviso('Não há contas a pagar para zerar.'); return; }
+  const ult = u && u.em ? ` Zerada por último em ${esc(apLoteQuando(u))} por ${esc(u.por || '')}${u.desfeito_em ? ' (desfeito)' : ''}.` : '';
+  const corpo = `<p class="sub" style="margin:0 0 10px">As contas saem de Contas a pagar, para você lançar tudo de novo (pelo Excel ou à mão). Os outros lançamentos das Finanças não mudam.</p>
+    <div class="ap-lotes"><label class="ap-lote"><input type="radio" name="ap-zq" value="todas" checked><span><b>Todas as contas</b><small>as a pagar e as pagas · ${n(T.n, 'conta', 'contas')} · ${brl(T.v)}</small></span></label>
+    <label class="ap-lote"><input type="radio" name="ap-zq" value="abertas"${A.n ? '' : ' disabled'}><span><b>Só as a pagar</b><small>as pagas ficam · ${n(A.n, 'conta a pagar', 'contas a pagar')} · ${brl(A.v)}</small></span></label></div>
+    <label class="lbl" for="ap-z-senha">Sua senha, para confirmar</label><input class="inp" id="ap-z-senha" type="password" autocomplete="current-password">
+    <p class="sub ap-z-nota">Antes de zerar, o sistema guarda uma cópia do banco inteiro. Fica registrado quem zerou e quando.${ult}</p>`;
+  const qual = f => (($('input[name="ap-zq"]:checked', f) || {}).value) === 'abertas' ? 'abertas' : 'todas';
+  const f = gFolha('Zerar as contas a pagar', corpo, { ok: 'Zerar', fazer: async f => {
+    const s = $('#ap-z-senha', f).value; if (!s) throw new Error('Digite a sua senha para confirmar.');
+    const r = await api('ap_zerar', { quais: qual(f), senha: s }); apDesfazerZerar(r); gDepois(); } });
+  const bt = $('button[type=submit]', f), rot = () => { const x = qual(f) === 'abertas' ? A : T; bt.textContent = x.n === 1 ? 'Zerar a conta' : `Zerar as ${int(x.n)} contas`; };
+  bt.classList.add('ap-zerar-ok'); rot(); $$('input[name="ap-zq"]', f).forEach(i => { i.onchange = rot; });
+}
+/* depois de zerar: a barra com o Desfazer (15 segundos) */
+function apDesfazerZerar(r) {
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`;
+  $$('.ap-desf').forEach(e => e.remove());
+  const a = document.createElement('div'); a.className = 'ap-desf'; a.setAttribute('role', 'status');
+  a.innerHTML = `<span>${n(r.n, 'conta tirada', 'contas tiradas')} ✓ ${brl(r.v)}</span><button type="button" class="btn">Desfazer</button>`;
+  document.body.appendChild(a); const t = setTimeout(() => a.remove(), 15000), b = $('button', a);
+  b.onclick = async () => { clearTimeout(t); b.disabled = true;
+    try { const d = await api('ap_zerar_desfazer', { em: r.em }); aviso(d.n ? `Desfeito ✓ ${n(d.n, 'conta voltou', 'contas voltaram')}` : 'Nada para desfazer'); gDepois(); }
+    catch (e) { aviso(e.message); }
+    a.remove(); };
+}
 function apBaixarExcel() {
   const P = GS.pagar; if (!P) { aviso('Espere a lista carregar.'); return; } const pagas = GS.pagarVer === 'pagas';
   const linhas = P.linhas.map(l => ['PS-' + l.id, l.vencimento || l.data, l.fornecedor, l.descricao, l.valor, l.situacao === 'aberto' ? 'A pagar' : 'Paga', l.situacao === 'aberto' ? '' : (l.pago_em || ''),

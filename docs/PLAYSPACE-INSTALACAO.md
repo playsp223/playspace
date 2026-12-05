@@ -1301,6 +1301,31 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Zerar as contas a pagar (3.64)
+
+Pedido do dono (05/12): "coloque a opção lá, zerar, o contas a pagar, o botão zerar, para mim zerar tudo" (para lançar tudo de novo).
+
+**Onde.** Finanças → Contas a pagar → botão **Zerar** (em vermelho, no alto). Só a **conta principal** das Finanças vê o botão; as outras contas não veem e, mesmo forçando, o servidor recusa ("Só a conta principal zera as contas a pagar").
+
+**Como funciona.**
+- A folha mostra quantas contas saem e o total, em duas escolhas:
+  - **Todas as contas** (já marcada): as a pagar e as pagas, tudo o que aparece em Contas a pagar → Todas;
+  - **Só as a pagar**: as pagas ficam.
+- Pede a **senha** da conta principal de novo. A senha errada é recusada ("A senha não confere. Nada foi tirado.") e a pessoa continua na sessão.
+- Antes de zerar, o sistema guarda a **cópia do banco inteiro** (Ajustes do Play Space → Cópias).
+- As contas **saem** como as outras tiradas (fica registrado quem tirou e quando; nada é apagado de vez).
+- Depois, a barra "N contas tiradas ✓" com o **Desfazer** (15 segundos): todas voltam como estavam.
+- A folha mostra quando foi zerada por último e por quem.
+- **Não mudam**: as receitas, as despesas pagas sem vencimento (o histórico das Finanças), as contas tiradas antes, os fornecedores e o resto das Finanças.
+
+**Lançar de novo.** O mesmo Excel anexado de novo entra como contas novas (nada fica preso como "tirada"), com ou sem os códigos PS- de uma planilha baixada antes de zerar. A planilha do sistema anterior (Importar dados) também entra de novo.
+
+**Também:** no "Começar as Finanças do zero" (Conta), a senha errada não tira mais a pessoa da sessão.
+
+**Conferido:**
+- **t473** (servidor, 15 conferências; tela, 12): a prévia conta certo; outra conta das Finanças é recusada; a senha errada é recusada sem tirar da sessão; "Só as a pagar" e "Todas"; o Desfazer devolve tudo com a mesma chave; desfazer de novo é recusado; a conta tirada antes não muda; a cópia do banco é feita; a planilha com os códigos PS- e a mesma planilha sem os códigos entram de novo sem duplicar; o botão só na conta principal; no celular a folha cabe; sem erros na página nem no PHP.
+- **t471** (o Excel das contas a pagar, 3.62) continua passando.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O site da loja nunca abre a prévia: sem o "ver a tela como" Gestor / Operador (3.63)
 
 Pedido do dono (04/12, com dois vídeos do computador da loja): "o operador tá conseguindo trocar o usuário. Isso é gravíssimo".

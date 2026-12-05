@@ -173,7 +173,7 @@ function finZerarResumo(PDO $db): array {
 if ($acao === 'fin_zerar_previa') { soPrincipal($ehPrincipal); responder(['agora' => finZerarResumo($db), 'ultima' => cfg('fin_zerado', null)]); }
 if ($acao === 'fin_zerar') {
   soPrincipal($ehPrincipal);
-  if (!password_verify((string)($in['senha'] ?? ''), (string)$eu['senha'])) { finErrou($ip); usleep(400000); falha('A senha não confere. Nada foi apagado.', 401); }
+  if (!password_verify((string)($in['senha'] ?? ''), (string)$eu['senha'])) { finErrou($ip); usleep(400000); falha('A senha não confere. Nada foi apagado.', 403); }   /* 3.64: 403 (o 401 tirava da sessão) */
   $forn = !empty($in['fornecedores']); $frel = !empty($in['freelas']); $antes = finZerarResumo($db);
   $copia = copiarBanco('Nada foi apagado.');
   $db->beginTransaction();
@@ -293,6 +293,14 @@ if ($acao === 'ap_reabrir') responder(apReabrir($in, $eu));
 if ($acao === 'ap_importar') responder(apImportar($in, $eu));   /* 3.61: as contas a pagar pelo Excel (a prévia e o atualizar) */
 if ($acao === 'ap_lote_pagar') responder(apLotePagar($in, $eu));   /* 3.62: todas as contas a pagar de uma importação, pagas de uma vez */
 if ($acao === 'ap_lote_desfazer') responder(apLoteDesfazer($in, $eu));
+/* 3.64: zerar as contas a pagar (só a conta principal; com a senha de novo). A senha errada responde 403 (o 401 tiraria a pessoa da sessão) */
+if ($acao === 'ap_zerar_previa' || $acao === 'ap_zerar' || $acao === 'ap_zerar_desfazer') { if (!$ehPrincipal) falha('Só a conta principal zera as contas a pagar.', 403); }
+if ($acao === 'ap_zerar_previa') responder(apZerarPrevia());
+if ($acao === 'ap_zerar') {
+  if (!password_verify((string)($in['senha'] ?? ''), (string)$eu['senha'])) { finErrou($ip); usleep(400000); falha('A senha não confere. Nada foi tirado.', 403); }
+  responder(apZerar($in, $eu));
+}
+if ($acao === 'ap_zerar_desfazer') responder(apZerarDesfazer($in, $eu));
 if ($acao === 'fl_painel') responder(flPainel($in));
 if ($acao === 'pl_listar') responder(plListar());
 if ($acao === 'pl_criar') responder(plCriar($in, $eu));

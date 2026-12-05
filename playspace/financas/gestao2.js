@@ -80,7 +80,7 @@ async function carregarPagar() {
 function telaPagar() {
   const P = GS.pagar, pagas = GS.pagarVer === 'pagas';
   const cab = `<div class="topo"><div><h1>Contas a pagar</h1><div class="sub">O que vence e o que já foi pago · toque em <b>Pagar</b> quando pagar uma conta</div></div>
-      <div class="lista-acoes">${apBtnLotes(P)}<button class="btn btn-ghost" data-gpx="importar" title="Atualizar as contas pela planilha do Excel (.xlsx)">📎 Anexar Excel</button><button class="btn btn-ghost" data-gpx="baixar" title="Baixar estas contas numa planilha do Excel (para mudar e anexar de volta)">Baixar em Excel</button><button class="btn btn-brand g-novo" data-gp="nova">+ Conta a pagar</button></div></div>`;
+      <div class="lista-acoes">${apBtnZerar()}${apBtnLotes(P)}<button class="btn btn-ghost" data-gpx="importar" title="Atualizar as contas pela planilha do Excel (.xlsx)">📎 Anexar Excel</button><button class="btn btn-ghost" data-gpx="baixar" title="Baixar estas contas numa planilha do Excel (para mudar e anexar de volta)">Baixar em Excel</button><button class="btn btn-brand g-novo" data-gp="nova">+ Conta a pagar</button></div></div>`;
   const S = P ? P.somas : GS.apagar;
   const nc = n => `${int(n)} ${n === 1 ? 'conta' : 'contas'}`;
   const kp = S ? `<div class="grade">${kpi('Em atraso', brl(S.vencidas.v), S.vencidas.n ? `${nc(S.vencidas.n)} vencidas` : 'nada vencido', S.vencidas.n ? 'alerta' : '')}${kpi('A pagar hoje', brl(S.vencemHoje.v), S.vencemHoje.n ? `${nc(S.vencemHoje.n)} vencem hoje` : 'nada vence hoje', S.vencemHoje.n ? 'devido' : '')}${kpi('Próximos 7 dias', brl(S.semana.v), nc(S.semana.n))}${kpi('Total devido', brl(S.total.v), `${nc(S.total.n)} a pagar, de todos os meses`, S.total.n ? 'devido' : '')}</div>` : '';
@@ -98,7 +98,7 @@ function telaPagar() {
 }
 function ligarPagar() {
   $$('[data-gp]').forEach(b => b.onclick = () => formDespesa(null, 'aberto'));
-  $$('[data-gpx]').forEach(b => b.onclick = () => ({ importar: apImportarExcel, baixar: apBaixarExcel, lotes: apFolhaLotes })[b.dataset.gpx]());   /* 3.61/3.62 (contas.js) */
+  $$('[data-gpx]').forEach(b => b.onclick = () => ({ importar: apImportarExcel, baixar: apBaixarExcel, lotes: apFolhaLotes, zerar: apFolhaZerar })[b.dataset.gpx]());   /* 3.61/3.62/3.64 (contas.js) */
   $$('[data-gpv]').forEach(b => b.onclick = () => { GS.pagarVer = b.dataset.gpv; GS.pagar = null; gestaoDesenhar('pagar'); });
   gLigaMesNav(() => { GS.pagar = null; gestaoDesenhar('pagar'); });
   apLigarPer();   /* 3.61 */
