@@ -1125,6 +1125,10 @@ button { font: inherit; color: inherit; }
 </div>
 
 <script>
+const celular = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 820;
+/* o que enfeita mas não é preciso para abrir (vídeo da sanefa, máscaras de luz) espera o salão chegar: a conexão fica toda
+   para o que a cortina e o salão precisam, e o site abre antes */
+let salaoChegou = () => {}; const depoisDoSalao = new Promise((r) => { salaoChegou = r; });
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
    video  = true quando existe video/ida-<id>.mp4 (sem som): toca uma vez e para no último quadro; sem vídeo, a câmera só se aproxima.
@@ -1659,7 +1663,7 @@ if (gl) {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; img.src = "img/destaque.png?v=90"; }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; depoisDoSalao.then(() => { img.src = celular ? "img/destaque-m.png?v=107" : "img/destaque.png?v=90"; }); }
   /* a máscara do trem (onde o vídeo do teto entra): unidade 6, chega junto com o vídeo */
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -1674,9 +1678,12 @@ if (gl) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.uniform1i(uni.lacoM, 8);
     const li = new Image(); li.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE8); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, li); gl.uniform1f(uni.temLaco, 1); sujo = true; } catch (e) {} };
-    li.src = "img/lacos.png?v=86";
+    depoisDoSalao.then(() => { li.src = "img/lacos.png?v=86"; });
   }
-  [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach(([arq, i, nome]) => {
+  /* a foto leve (3072 de altura, um quarto do peso) chega primeiro e já abre o salão: no celular é a mesma imagem que a placa
+     usaria; no computador, logo depois que o salão abriu, a foto inteira em resolução máxima toma o lugar dela por trás */
+  const texPano = [];
+  const metade = ([arq, i, nome], fina) => {
     const img = new Image();
     /* a foto é enorme: decodifica (e, no celular, já reduz) fora da linha principal antes de subir para a placa, senão a
        cortina engasga enquanto balança esperando o salão */
@@ -1690,8 +1697,9 @@ if (gl) {
       prep.then(subir);
     };
     const subir = () => { try {
-      gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      gl.useProgram(prog); gl.activeTexture(gl.TEXTURE0 + i);
+      const antiga = texPano[i]; texPano[i] = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texPano[i]);
       /* imagem maior do que a placa aceita (ou, no celular, maior do que a tela precisa): reduz antes de enviar.
          Se a placa recusar por falta de memória (o celular não avisa: só deixa aquela metade do salão preta),
          tenta de novo com a imagem menor */
@@ -1711,16 +1719,19 @@ if (gl) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.uniform1i(uni[nome], i);
       if (pronta && pronta.close) pronta.close();
-      if (++texturas === 2) { comecar(); carregarTrem(); }
-    } catch (e) { if (!comecou) comecar(); } };   /* não conseguiu montar a imagem: entra sem cortina em vez de travar */
-    img.onerror = () => { if (!comecou) comecar(); };
+      if (antiga) gl.deleteTexture(antiga);
+      sujo = true;
+      if (!fina && ++texturas === 2) { comecar(); carregarTrem(); }
+    } catch (e) { if (!fina && !comecou) comecar(); } };   /* não conseguiu montar a imagem: entra sem cortina em vez de travar */
+    img.onerror = () => { if (!fina && !comecou) comecar(); };
     img.src = arq;
-  });
+  };
+  [["img/pano-e-m.jpg?v=107", 0, "e"], ["img/pano-d-m.jpg?v=107", 1, "d"]].forEach((m) => metade(m, false));
+  if (!celular) depoisDoSalao.then(() => setTimeout(() => [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach((m) => metade(m, true)), 400));
 }
 /* cada vídeo em laço vira uma textura, atualizada só enquanto aquele trecho está na tela */
 /* três pesos de vídeo: 4K para tela grande de computador, 1440p para computador comum e 1080p para celular,
    que é o que todo Android e iPhone decodifica sem engasgar */
-const celular = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 820;
 const grande = !celular && Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1) >= 3000;
 if (gl && !CAPTURA) JANELAS.forEach((w, n) => {
   const v = w.filme = document.createElement("video");
@@ -3432,13 +3443,13 @@ function criarSanefa(div) {
     requestAnimationFrame(quadro);
   }
   const url = `video/sanefa${SANEFA_CEL ? "-m" : ""}.mp4?v=83`;
-  fetch(url).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => {
+  depoisDoSalao.then(() => fetch(url)).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b), () => url).then((src) => {
     v.src = src; v.load(); const p = v.play(); if (p && p.catch) p.catch(() => {});
     requestAnimationFrame(quadro);
   });
 }
 function comecar() {
-  if (comecou) return; comecou = true;
+  if (comecou) return; comecou = true; setTimeout(salaoChegou, 0);
   medir(); window.addEventListener("resize", medir);
   if (!gl || texturas < 2) tela.hidden = true;
   palco.classList.remove("carregando");
