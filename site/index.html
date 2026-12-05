@@ -1947,7 +1947,7 @@ function quadroAQuadro(t) {
    desliza devagar para onde a cena acontece. Cada par é [segundo do vídeo, centro da faixa: 0 = topo, 1 = pé]. */
 const QUADRO = {
   camarim:   [[0, .5], [1.3, .5], [3.0, .45], [4.5, .43]],
-  redes:     [[0, .5], [3.0, .5], [4.2, .42], [5.3, .37], [6.3, .5], [7.2, .56]],
+  redes:     [[0, .5], [1.6, .5], [3.0, .6], [6.2, .62], [7.4, .6]],   /* urso pula da mesa, corre e mergulha na piscina de bolinhas */
   fantoches: [[0, .5], [2.4, .5], [3.5, .56]],
   pelucias:  [[0, .5], [2.2, .53], [3.6, .64], [4.6, .66]],
   cozinha:   [[0, .5], [1.3, .5], [2.3, .56]],   /* a troca para o fogão acontece escondida no brilho dourado (1,2 a 1,8 s) */
@@ -2046,8 +2046,9 @@ CANTOS.forEach((c, i) => {
     /* no celular, versão de 720p: um terço do peso, começa mais rápido. No computador de tela larga o vídeo é ampliado
        até cobrir a tela: lá vai a versão 4K (2160 x 3840, ampliada no Topaz a partir da mesma animação) */
     const leve = celular ? "-m" : PC_4K ? "-4k" : "";
-    /* a cozinha ganhou passagem mágica nova (brilhinhos dourados em vez de passar entre os dois tocos): número próprio */
-    const nv = c.id === "cozinha" ? 105 : PC_4K ? 99 : 94, nm = c.id === "cozinha" ? 105 : 94;
+    /* o brinquedão ganhou entrada nova em 4K (urso pula da mesa e mergulha na piscina de bolinhas): número próprio.
+       a cozinha ganhou passagem mágica nova (brilhinhos dourados em vez de passar entre os dois tocos): número próprio */
+    const nv = c.id === "cozinha" ? 105 : c.id === "redes" ? 106 : PC_4K ? 99 : 94, nm = c.id === "cozinha" ? 105 : c.id === "redes" ? 106 : 94;
     c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${nv}`;
     c.ida._leve = `video/ida-${c.id}-m.mp4?v=${nm}`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
@@ -2098,7 +2099,7 @@ function noSalao() {
   if (!jaArrastou) $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 8.2, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
