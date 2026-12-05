@@ -65,6 +65,7 @@ button { font: inherit; color: inherit; }
   transform-origin: 50% 50%; backface-visibility: hidden;
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
+.palco > video.deitado { width: calc(var(--ph, 100vh) * 1.77778); margin-left: calc(var(--ph, 100vh) * -0.88889); }   /* computador: o vídeo do canto é deitado (16:9), feito para a tela larga */
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
 
@@ -1936,7 +1937,25 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") cam.vel = 0.035;
 });
 
+/* no computador, o olhar acompanha o mouse de leve: passar o mouse para um lado vira a cabeça um pouquinho para lá,
+   como quem está dentro do salão. Só com mouse, sem arrastar, e nunca com movimento reduzido */
+const OLHAR_MOUSE = !celular && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const olhar = { alvo: 0, posto: 0 };
+window.addEventListener("pointermove", (e) => {
+  if (!OLHAR_MOUSE || e.pointerType !== "mouse") return;
+  const x = e.clientX / Math.max(1, innerWidth) - 0.5;
+  olhar.alvo = Math.sign(x) * Math.pow(Math.min(1, Math.abs(x) * 2), 1.4) * 0.09;   /* até uns 5 graus para cada lado, mais forte perto da borda */
+}, { passive: true });
+document.documentElement.addEventListener("mouseleave", () => { olhar.alvo = 0; });
+function seguirMouse() {
+  if (!OLHAR_MOUSE) return;
+  if (estado !== "salao" || arrasto || pinca) { olhar.posto = olhar.alvo = 0; return; }   /* arrastar ou entrar num canto: o lugar onde está vira o novo centro */
+  const d = (olhar.alvo - olhar.posto) * 0.045;
+  if (Math.abs(d) < 0.00004) return;   /* parado de vez: nada de rastejar frações de ponto */
+  const antes = cam.yaw; cam.yaw = prender(cam.yaw + d); olhar.posto += cam.yaw - antes;
+}
 function quadroAQuadro(t) {
+  seguirMouse();
   if (zoomAlvo !== null) {
     if (estado !== "salao") zoomAlvo = null;
     else { const z = cam.zoom + (zoomAlvo - cam.zoom) * 0.22; if (Math.abs(zoomAlvo - z) < 0.002) { zoomPara(zoomAlvo); zoomAlvo = null; } else zoomPara(z); }
@@ -1964,7 +1983,7 @@ const QUADRO = {
   cozinha:   [[0, .5], [1.3, .5], [2.3, .56]],   /* a troca para o fogão acontece escondida no brilho dourado (1,2 a 1,8 s) */
 };
 function faixa(c) {
-  const q = QUADRO[c.id], t = c.ida.currentTime || 0; if (!q) return .5;
+  const q = !c.ida._deitado && QUADRO[c.id], t = c.ida.currentTime || 0; if (!q) return .5;
   let i = 0; while (i < q.length - 1 && t > q[i + 1][0]) i++;
   if (i === q.length - 1) return q[i][1];
   const [t0, y0] = q[i], [t1, y1] = q[i + 1], k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
@@ -2050,7 +2069,12 @@ function tocar(v, fim, espera = 0, aoMostrar) {
    Em tela mais larga que ele (computador, Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo
    vídeo do celular, só ampliado */
 const PC_4K = !celular && innerWidth / innerHeight > 0.8 && innerWidth * (window.devicePixelRatio || 1) >= 1200;
-const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * 9 / 16) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
+/* No computador de tela deitada cada canto tem o seu próprio vídeo deitado (16:9, ida-<id>-pc.mp4): começa no mesmo quadro
+   que a tela mostra e voa até o canto, sem ampliar nada. O celular e o Duo continuam com o vídeo em pé */
+const PC_DEITADO = !celular && innerWidth / innerHeight > 1.2;
+const V_PC = 111;   /* troque o número quando trocar os vídeos deitados */
+const propIda = (c) => c.ida && c.ida._deitado ? 16 / 9 : 9 / 16;
+const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * propIda(c)) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
@@ -2061,7 +2085,11 @@ CANTOS.forEach((c, i) => {
        ficar com o outro guardado. A cozinha ganhou passagem mágica nova (brilhinhos dourados em vez de passar entre os dois tocos): número próprio */
     const nv = c.id === "cozinha" ? 105 : c.id === "redes" ? 108 : PC_4K ? 99 : 94, nm = c.id === "cozinha" ? 105 : c.id === "redes" ? 108 : 94;
     c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${nv}`;
-    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${nm}`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
+    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${nm}`;
+    if (PC_DEITADO) {
+      c.ida._deitado = true; c.ida.classList.add("deitado");
+      c.ida._url = `video/ida-${c.id}-pc.mp4?v=${V_PC}`; c.ida._leve = `video/ida-${c.id}-pc-m.mp4?v=${V_PC}`;
+    }   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
 });
@@ -2111,13 +2139,15 @@ function noSalao() {
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
 const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
+/* o mesmo, para os vídeos deitados do computador */
+const CHEGA_PC = { redes: 7.0, fantoches: 6.6, camarim: 5.8, pelucias: 4.8, cozinha: 4.0, brindes: 4.0 };
 let visita = 0;
 function ir(i, px, py, zona) {
   if (estado !== "salao") return;
   estado = "indo"; atual = i; cam.vel = 0; palco.style.cursor = ""; app.classList.add("ja-tocou");
   const c = CANTOS[i];
   if (c.idaV) c.yawIda = yawVert(c);
-  const chega = CHEGA[c.id];
+  const chega = (c.ida && c.ida._deitado ? CHEGA_PC : CHEGA)[c.id];
   /* 1. mostra na hora que o toque pegou: onda no dedo e clarão no canto */
   if (px !== undefined) {
     const r = app.getBoundingClientRect(), o = document.createElement("div");
@@ -2130,7 +2160,7 @@ function ir(i, px, py, zona) {
   if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
   const alvo = c.yawIda;
-  const encaixe = PROP > 9 / 16 ? PROP / (9 / 16) : 1;   /* tela mais larga que o vídeo: amplia até cobrir tudo */
+  const pv = propIda(c), encaixe = PROP > pv ? PROP / pv : 1;   /* tela mais larga que o vídeo: amplia até cobrir tudo */
   const giro = Math.min(560, 260 + Math.abs(alvo - cam.yaw) * 320 + (encaixe - 1) * 300);
   const eu = ++visita; let chegou = false;
   const chegarJa = () => { if (chegou || eu !== visita) return; chegou = true; chegar(c); };
