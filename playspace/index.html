@@ -324,7 +324,7 @@ body.mn .trilho .fab > svg { width: 15px; height: 15px; flex: none; stroke-width
 @media (min-width: 1280px) and (max-width: 1365.98px) {   /* a janela mais estreita com o menu aberto: quando ninguém no espaço é de outra unidade (so-minha), a coluna Unidade sai (está no cartão do menu) e os nomes cabem */
   body.mn .esp-lst.so-minha .esp-cabec, body.mn .esp-lst.so-minha .esp-it { grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) minmax(152px, 1.05fr) 52px 96px 100px; }
   body.mn .esp-lst.so-minha .esp-cabec > span:nth-child(5), body.mn .esp-lst.so-minha .esp-it > .un { display: none; }
-  body.mn .esp-lst.so-minha .esp-it > .en { grid-column: 5; } body.mn .esp-lst.so-minha .esp-it .tmp, body.mn .esp-lst.so-minha .esp-it .at { grid-column: 6; } body.mn .esp-lst.so-minha .esp-it .acoes-e { grid-column: 7; } }
+  body.mn .esp-lst.so-minha .esp-it > .en { grid-column: 5; } body.mn .esp-lst.so-minha .esp-it > .tp { grid-column: 6; } body.mn .esp-lst.so-minha .esp-it .acoes-e { grid-column: 7; } }
 /* 1.40: a faixa de quando a internet cai (e de quando ela volta e o que ficou guardado vai para o servidor) */
 #off { position: fixed; z-index: 58; top: max(8px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 24px); padding: 8px 16px; border-radius: 999px; background: var(--tinta); color: var(--creme); font-size: 13px; line-height: 1.3; box-shadow: 0 8px 22px rgba(59, 50, 40, .25); }
 #off i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #f2b33d; } #off.env i { background: #6fcf8a; } #off.prob { background: var(--coral); } #off.prob i { background: var(--creme); }
@@ -1088,7 +1088,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-it.cobranca { border-color: var(--erro); }
 .esp-it > .quem { position: absolute; inset: 0; border-radius: inherit; }   /* a linha inteira abre a comanda; o sininho e a Saída ficam por cima */
 .esp-it:has(> .quem:active) { transform: scale(.985); }
-.esp-it > .l1, .esp-it > .l2, .esp-it > .tmp { position: relative; cursor: pointer; }
+.esp-it > .l1, .esp-it > .l2, .esp-it > .tp { position: relative; cursor: pointer; }
 /* 1.16: o responsável (.l2) vem primeiro e em destaque; a criança (.l1) vem em segundo, menor */
 .esp-it .l1 { grid-column: 1; grid-row: 2; display: flex; align-items: center; gap: 6px; min-width: 0; }
 .esp-it .l1 b { font-weight: 700; font-size: 12px; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1111,7 +1111,8 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-it .l1 .cb { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: var(--erro); border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
 .esp-it .l2 { grid-column: 1; grid-row: 1; display: block; min-width: 0; font-family: var(--display); font-size: 15px; line-height: 20px; font-weight: 600; color: var(--tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .esp-it .l2 .elo { display: inline-flex; vertical-align: -1px; margin-right: 3px; color: var(--coral); }
-.esp-it .tmp { grid-column: 2; grid-row: 1 / span 2; font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: -.01em; text-align: right; white-space: nowrap; }
+.esp-it > .tp { grid-column: 2; grid-row: 1 / span 2; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; }   /* 3.66 (a foto do iPhone: o relógio embaixo do "Saída"): o relógio e o "passou" numa caixinha que ocupa a coluna toda; o Safari errava o relógio alinhado sozinho no fim da coluna */
+.esp-it .tmp { display: block; max-width: none; font-family: var(--display); font-weight: 800; font-size: 17px; letter-spacing: -.01em; text-align: right; white-space: nowrap; }
 /* 0.89: os filtros da lista são os serviços da loja, todos em maiúsculas pequenas; com a recreação escolhida, abrem-se ao lado Horas avulsas e Pacotes */
 .esp-cab .dias button { text-transform: uppercase; font-size: 11.5px; letter-spacing: .04em; }
 .esp-cab .dias .sub { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 3px; margin-left: -3px; border-radius: 999px; background: var(--menta); }
@@ -1527,9 +1528,9 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-col > header + .esp-it, .esp-col > header + .esp-fam > .esp-it:first-child, .esp-sub + .esp-it, .esp-sub + .esp-fam > .esp-it:first-child { border-top: 0; }
 .esp-cols .esp-col .esp-fam { display: block; padding: 0; gap: 0; background: none; border-radius: 0; } .esp-cols .esp-col .esp-fam > .esp-it { flex: none; height: 52px; border: 0; border-top: 1px solid var(--borda); border-radius: 0; } .esp-cols .esp-col .esp-fam > .esp-it + .esp-it { border-top-color: transparent; }
 .esp-cols .esp-col > header + .esp-fam > .esp-it:first-child, .esp-cols .esp-col .esp-sub + .esp-fam > .esp-it:first-child { border-top: 0; }   /* a família: uma embaixo da outra, sem risco no meio */
-.esp-col .esp-it .tmp { grid-row: 1; align-self: end; font-size: 16px; line-height: 1.1; }
-.esp-col .esp-it .tmp:has(+ .at:empty) { grid-row: 1 / span 2; align-self: center; }   /* 1.24: nada embaixo do relógio: ele fica no meio da linha */
-.esp-it .at { grid-column: 2; grid-row: 2; align-self: start; position: relative; cursor: pointer; text-align: right; font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--tinta-2); white-space: nowrap; }
+.esp-col .esp-it .tmp { font-size: 16px; line-height: 1.1; }   /* (sem nada embaixo, o relógio fica no meio da linha sozinho: o "passou" vazio não ocupa lugar) */
+.esp-it .at { display: block; margin-top: 1px; text-align: right; font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--tinta-2); white-space: nowrap; }
+.esp-it .at:empty { display: none; }
 .esp-it.acabando .at { color: var(--aviso); } .esp-it.passou .at { color: var(--erro); }
 .esp-it .l1 .qt { flex: none; font-style: normal; font-size: 11px; font-weight: 800; color: var(--tinta-2); }
 @media (max-width: 1080px) { .esp-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1613,11 +1614,11 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-lst .esp-it > .sv { display: flex; align-items: center; gap: 7px; grid-column: 4; grid-row: 1 / span 2; min-width: 0; position: relative; cursor: pointer; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; }
 .esp-lst .esp-it > .sv > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .esp-lst .esp-it > .en { display: block; grid-column: 6; grid-row: 1 / span 2; position: relative; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--tinta-2); white-space: nowrap; }
-.esp-lst .esp-it .tmp { grid-column: 7; grid-row: 1; align-self: end; justify-self: end; font-size: 17px; line-height: 1.15; }
-.esp-lst .esp-it .at { grid-column: 7; grid-row: 2; align-self: start; justify-self: end; text-align: right; font-size: 11px; }   /* 1.24: embaixo do relógio (justify-self: o que for mais largo que a coluna avança para a esquerda, nunca para cima do botão) */
-.esp-lst .esp-it .tmp:has(+ .at:empty) { grid-row: 1 / span 2; align-self: center; }   /* nada embaixo do relógio: ele fica no meio da linha */
+.esp-lst .esp-it > .tp { grid-column: 7; } .esp-lst .esp-it .tmp { font-size: 17px; line-height: 1.15; }
+.esp-lst .esp-it .at { font-size: 11px; }   /* 1.24: embaixo do relógio (3.66: na mesma caixinha; o que for mais largo que a coluna avança para a esquerda, nunca para cima do botão) */
 .esp-lst .esp-it .acoes-e { grid-column: 8; grid-row: 1 / span 2; justify-self: end; position: relative; z-index: 1; }
-.esp-lst .esp-it .tmp { max-width: 100%; overflow: hidden; text-overflow: clip; font-variant-numeric: tabular-nums; }   /* 2.86: o relógio nunca passa da coluna dele (para baixo do botão) */
+.esp-lst .esp-it .acoes-e.c2 .bt .rt { display: none; } .esp-lst .esp-it .acoes-e.c2 .bt { padding: 0 9px; } .esp-lst .esp-it .acoes-e.c2 .bt.canc-al { padding: 0 7px; }   /* 3.66: o carrinho que acabou de sair (com o Cancelar e a contagem): na lista, os dois botões só com o ícone, para caberem na coluna (antes passavam por cima do relógio) */
+.esp-lst .esp-it .tmp { font-variant-numeric: tabular-nums; }
 .esp-it > .un, .esp-it .un-m { display: none; }   /* 1.06: a unidade em que a criança está: uma coluna na lista, no lugar do selo de pagamento */
 .esp-lst .esp-it > .un { display: block; grid-column: 5; grid-row: 1 / span 2; position: relative; cursor: pointer; min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: .03em; color: var(--tinta-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .esp-lst .esp-it > .un.sem { font-weight: 700; color: var(--apagado); }
@@ -1639,20 +1640,19 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
   .esp-lst .esp-it > .pt { grid-row: 1 / span 2; } .esp-lst .esp-it .l2 { grid-column: 2; grid-row: 1; font-size: 15px; line-height: 20px; }
   .esp-lst .esp-it .l1 { grid-column: 2; grid-row: 2; } .esp-lst .esp-it .l1 b { font-size: 12px; } .esp-lst .esp-it .l1 .obs-bt.mini { height: 16px; padding: 0 6px; font-size: 9.5px; }
   .esp-lst .esp-it > .sv { grid-column: 3; grid-row: 1 / span 2; } .esp-lst .esp-it > .en { display: none; }
-  .esp-lst .esp-it .tmp { grid-column: 5; grid-row: 1; align-self: end; font-size: 16px; line-height: 1.1; } .esp-lst .esp-it .at { grid-column: 5; grid-row: 2; align-self: start; text-align: right; font-size: 11px; }
-  .esp-lst .esp-it .tmp:has(+ .at:empty) { grid-row: 1 / span 2; align-self: center; }
+  .esp-lst .esp-it > .tp { grid-column: 5; } .esp-lst .esp-it .tmp { font-size: 16px; line-height: 1.1; }
   .esp-lst .esp-it .acoes-e { grid-column: 6; grid-row: 1 / span 2; }
 }
 @container (max-width: 760px) {   /* 1.24: mais estreito: a coluna da unidade sai (a unidade está no alto da tela; quando a lista mistura unidades, vai para a linha da criança) */
   .esp-lst .esp-it, .esp-lst .esp-fam > .esp-it { grid-template-columns: 16px minmax(0, 1.25fr) minmax(0, 1.25fr) 104px 100px; }   /* 2.86: 104 (era 92) */
   .esp-lst .esp-it > .un { display: none; } .esp-lst.varias .esp-it .un-m { display: inline; font-style: normal; font-weight: 800; color: var(--coral); letter-spacing: .02em; } .esp-lst.varias .esp-it .un-m.mesma { display: none; } .esp-lst.varias .esp-it .un-m:not(.mesma) { flex: none; max-width: none; }   /* a de outra unidade não encolhe: se faltar lugar, cede o nome */
-  .esp-lst .esp-it .tmp, .esp-lst .esp-it .at { grid-column: 4; } .esp-lst .esp-it .acoes-e { grid-column: 5; }
+  .esp-lst .esp-it > .tp { grid-column: 4; } .esp-lst .esp-it .acoes-e { grid-column: 5; }
 }
 @container (max-width: 590px) {   /* celular: o serviço vai para a linha da criança ("LAURA · AVULSA"). 1.24: a partir de 590 (de 561 a 590 o RECREAÇÃO cortava ao lado da pílula) */
   .esp-lst .esp-it, .esp-lst .esp-fam > .esp-it { grid-template-columns: 16px minmax(0, 1fr) auto auto; column-gap: 9px; padding: 0 8px 0 12px; }
   .esp-lst .esp-it > .sv { display: none; } .esp-lst .esp-it .sv-m { display: inline; font-style: normal; font-weight: 800; color: var(--tinta); letter-spacing: .02em; }
   .esp-lst .esp-it > .un { display: none; } .esp-lst.varias .esp-it .un-m { display: inline; font-style: normal; font-weight: 800; color: var(--coral); letter-spacing: .02em; } .esp-lst.varias .esp-it .un-m.mesma { display: none; } .esp-lst.varias .esp-it .un-m:not(.mesma) { flex: none; max-width: none; } .esp-lst.varias .esp-it:has(.un-m:not(.mesma)) .l1 .sv-m { display: none; }   /* 1.24: na linha de quem está na outra unidade, a unidade no lugar do serviço. No celular a unidade só aparece na linha quando a lista mistura mais de uma (ela já está no alto da tela) */
-  .esp-lst .esp-it .tmp, .esp-lst .esp-it .at { grid-column: 3; } .esp-lst .esp-it .acoes-e { grid-column: 4; }
+  .esp-lst .esp-it > .tp { grid-column: 3; } .esp-lst .esp-it .acoes-e { grid-column: 4; }
 }
 /* 0.97: copiar o CPF, e os clientes pelo começo do CPF no cadastro */
 .copia { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--menta); color: var(--tinta); vertical-align: middle; margin-left: 6px; flex: none; }
@@ -2659,7 +2659,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.65';
+const VERSAO = '3.66';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8337,15 +8337,14 @@ function linhaEspaco(c, fam = 1) {
     <span class="sv" ${abre}><span>${c.festa ? 'FESTA' : esc((servicoTempo() || { n: 'RECREAÇÃO' }).n)}</span>${plBt ? `<button type="button" class="sel ${pl}${mk ? ' marcado' : ''} tap" data-act="plano-trocar" data-id="${c.id}" title="${mk ? 'Marcado pelo gestor · ' : ''}Toque para trocar PACOTE / AVULSA (com a senha do gestor)" aria-label="${tg}: trocar para pacote ou avulsa">${tg}</button>` : `<i class="sel ${pl}${mk ? ' marcado' : ''}"${mk ? ' title="Marcado pelo gestor"' : ''}>${tg}</i>`}</span>
     ${celUnidade(c.uni, abre)}
     <span class="en num" ${abre}>${hora(c.entrou)}</span>
-    <b class="num tmp" ${abre} data-esp-t title="${subEspaco(c)}">${hms(segDentro(c))}</b>
-    <span class="at" ${abre} data-esp-at>${subCurto(c)}</span>
+    <span class="tp" ${abre}><b class="num tmp" data-esp-t title="${subEspaco(c)}">${hms(segDentro(c))}</b><span class="at" data-esp-at>${subCurto(c)}</span></span>
     <span class="acoes-e">${podeManual() ? `<button class="bt tap" data-act="saida-rapida" data-id="${c.id}" aria-label="Saída de ${esc(c.nome)}">${ic(IC.sair, 14)}<span class="rt">Saída</span></button>` : ''}</span>
   </div>`;
 }
 // a linha do que saiu da loja (carrinho, fusquinha), na coluna "Fora da loja": com quem está (a criança e o responsável), há quanto tempo saiu
 // e o botão Devolveu. O nome do serviço fica no título do grupo. Com tempo comprado (o fusquinha), a bolinha segue a da criança.
 function linhaAluguel(a, fam = 1) {
-  const c = crianca(a.crianca), st = alugSit(a), abre = `data-act="ficha" data-id="${c.id}"`;
+  const c = crianca(a.crianca), st = alugSit(a), abre = `data-act="ficha" data-id="${c.id}"`, cb = btCancAlug(a, c, true);
   return `<div class="esp-it alug ${st}${alugSelTem(a) ? ' sel' : ''}" data-alug="${esc(a.id)}">
     <button class="quem tap" ${abre} aria-label="Abrir a comanda de ${esc(c.resp || c.nome)}: ${esc(alugNome(a))} fora da loja"></button>${chkAlug(a, c)}
     <i class="pt" aria-hidden="true">${ic(IC.carrinho, 15, 2.3)}</i>
@@ -8354,9 +8353,8 @@ function linhaAluguel(a, fam = 1) {
     <span class="sv" ${abre}><span>${esc(alugNome(a))}</span></span>
     ${celUnidade(a.uni, abre)}
     <span class="en num" ${abre}>${hora(a.ini)}</span>
-    <b class="num tmp" ${abre} data-alug-t title="${alugSub(a)}">${alugTempo(a)}</b>
-    <span class="at" ${abre} data-alug-at>${alugSubCurto(a)}</span>
-    <span class="acoes-e">${btCancAlug(a, c, true)}<button class="bt tap" data-act="devolver" data-id="${c.id}" data-s="${esc(a.s)}" aria-label="${esc(alugNome(a))} de ${esc(c.nome)} voltou para a loja">${ic(IC.check, 14, 2.6)}<span class="rt">Devolveu</span></button></span>
+    <span class="tp" ${abre}><b class="num tmp" data-alug-t title="${alugSub(a)}">${alugTempo(a)}</b><span class="at" data-alug-at>${alugSubCurto(a)}</span></span>
+    <span class="acoes-e${cb ? ' c2' : ''}">${cb}<button class="bt tap" data-act="devolver" data-id="${c.id}" data-s="${esc(a.s)}" aria-label="${esc(alugNome(a))} de ${esc(c.nome)} voltou para a loja">${ic(IC.check, 14, 2.6)}<span class="rt">Devolveu</span></button></span>
   </div>`;
 }
 /* 2.64 (o dono: "uma opção de selecionar os carrinhos e dar baixa nos carrinhos que eu selecionar todos de uma vez. E uma opção, quando
@@ -13498,7 +13496,7 @@ setInterval(() => {
   $$('[data-troca-ate]').forEach(el => { const r = +el.dataset.trocaAte - Date.now(); if (r > 0) { el.textContent = mss(r / 1000); return; } const t = $('#tk-troca'); if (t && !gestor()) t.innerHTML = trocaPapelHtml(); const q = $('#cp-troca'); if (q && !gestor()) q.innerHTML = trocaCupomHtml(cupomDe(q.dataset.id)); });   // 1.57
   $$('[data-cort-rel]').forEach(el => { const c = crianca(el.dataset.cortRel); if (!c || !c.entrou) return; const t = relCortesia(c), n = el.firstChild; if (n && n.nodeType === 3 && n.nodeValue !== t) n.nodeValue = t; });   // 1.56: o relógio da cortesia
   $$('[data-cancela]').forEach(el => { const c = crianca(el.dataset.cancela); if (c && noPrazoCancelar(c)) { el.textContent = mss(faltaCancelar(c)); return; } const b = el.closest('.canc-link'); if (b) b.remove(); });
-  $$('[data-cancela-a]').forEach(el => { const a = (S.alugueis || []).find(x => String(x.id) === el.dataset.cancelaA); if (a && alugCancPrazo(a)) { const t = mss(faltaAlug(a)); if (el.textContent !== t) el.textContent = t; return; } const b = el.closest('[data-act="alug-cancelar"]'); if (b) b.remove(); });   /* 3.25 */
+  $$('[data-cancela-a]').forEach(el => { const a = (S.alugueis || []).find(x => String(x.id) === el.dataset.cancelaA); if (a && alugCancPrazo(a)) { const t = mss(faltaAlug(a)); if (el.textContent !== t) el.textContent = t; return; } const b = el.closest('[data-act="alug-cancelar"]'); if (b) { const p = b.parentElement; b.remove(); if (p) p.classList.remove('c2'); } });   /* 3.25. 3.66: sem o Cancelar, o Devolveu volta a ter o nome */
   $$('[data-ficha-cancela]').forEach(el => { const c = crianca(el.dataset.fichaCancela), e = estadoCancelar(c); if (e !== el.dataset.estado) { el.dataset.estado = e; el.innerHTML = c ? blocoCancelar(c) : ''; } });
   $$('[data-canc-prazo]').forEach(el => { const c = crianca(el.dataset.cancPrazo); if (c && c.entrou) el.innerHTML = prazoCancelarTxt(c); });
   if (CANCELA && $('#x-ok')) resumoCancelar();

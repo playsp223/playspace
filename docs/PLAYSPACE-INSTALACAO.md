@@ -1301,6 +1301,23 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O relógio da lista no lugar certo no iPhone e no iPad (3.66)
+
+Pedido do dono (06/12, com a foto do telefone): "ainda tá bugando ... as horas. Quero que você conserte isso no meu telefone, não pode ficar bugado. E nos telefones revise se isso não tá bugado também."
+
+**O que acontecia.** Na lista de quem está no espaço, no Safari (iPhone e iPad), o relógio saía da coluna dele: ficava embaixo do botão **Saída**, na altura do "passou X min", e aparecia cortado. No Chrome e no computador estava certo. O Safari errava a posição do relógio quando ele era alinhado sozinho no fim da coluna (a conta do tamanho saía zero).
+
+**O conserto.** O relógio e o "passou X min" agora ficam juntos numa caixinha só, que ocupa a coluna inteira. Dentro dela, os dois ficam à direita e no meio da linha (sem nada embaixo, o relógio fica no meio). O que for maior que a coluna avança para a esquerda, nunca para baixo do botão. Vale para a lista, para a tela por serviço (colunas) e para a linha dos carrinhos.
+
+**Também:** o carrinho que acabou de sair (com o "Cancelar" e a contagem) mostra os dois botões só com o ícone na lista, para caberem. Antes, nos primeiros minutos, eles passavam por cima do relógio. Quando o prazo de cancelar acaba, o "Devolveu" volta a ter o nome.
+
+**Conferido** (t475, com 9 crianças, uma família, uma que passou 1 min, uma com 10 horas e um carrinho de bebê):
+- 40 larguras, de 320 a 1366 (telefones em pé e deitados, dobráveis e tablets): o relógio inteiro, dentro da caixinha, longe do Saída, e o "passou" sem encostar em nada;
+- 8 aparelhos em pé e deitados (iPhone SE, 12, 14 Pro Max, 15 Pro Max, Pixel 7, Galaxy S9+, iPad Mini e iPad);
+- a tela por serviço (colunas) em 6 larguras;
+- a linha do carrinho com o Cancelar;
+- sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Insta: conectar o Instagram pelo Zernio, o jeito fácil (3.65)
 
 Pedido do dono (05/12): "de uma maneira simples ... eu consiga conectar o Instagram, que apareça as conversas no Instagram" (no Insta do Play Space).
