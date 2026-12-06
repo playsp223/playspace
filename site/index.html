@@ -166,7 +166,13 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity .4s ease;
 }
 .dica.apagada { opacity: 0; }
-.dica .pilula { display: inline-block; padding: 8px 16px 7px; border-radius: 999px; background: var(--mostarda); color: #2a1408; font: 700 13px/1.2 var(--titulo); letter-spacing: .02em; text-transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / .5); }
+.pilula { display: inline-block; padding: 8px 16px 7px; border-radius: 999px; background: var(--mostarda); color: #2a1408; font: 700 13px/1.2 var(--titulo); letter-spacing: .02em; text-transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / .5); }
+/* embaixo da etiqueta dourada, o gesto de arrastar em letra branca bem legível */
+.arraste { display: block; margin-top: 10px; color: #fff; font: 700 12.5px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .8); }
+.arraste i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
+.arraste i + i { animation-direction: alternate-reverse; }
+.arraste i { font-size: 1.35em; line-height: .8; vertical-align: -.08em; }
+@media (min-width: 900px) { .puxe .pilula { font-size: 18px; padding: 10px 22px 9px; } .puxe .arraste { font-size: 15px; margin-top: 14px; } }
 .dica i { display: inline-block; font-style: normal; animation: vai-e-vem 1.8s ease-in-out infinite; }
 @keyframes vai-e-vem { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 
@@ -460,18 +466,16 @@ button { font: inherit; color: inherit; }
 .sanefa-viva { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .puxe {
   position: absolute; left: 0; right: 0; top: 29%; margin: 0; text-align: center; pointer-events: none;   /* logo abaixo da sanefa, não no meio da tela */
-  font: 700 clamp(13px, 1.5vw, 19px)/1 var(--titulo); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: #ffe9b4;
-  text-shadow: 0 2px 10px rgb(0 0 0 / .9), 0 0 22px rgb(0 0 0 / .7); transition: opacity .5s ease; animation: chama-puxe 2.6s ease-in-out infinite;
+  font: 700 13px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; color: #fff;
+  text-shadow: 0 2px 10px rgb(0 0 0 / .9), 0 0 22px rgb(0 0 0 / .7); transition: opacity .5s ease;
 }
-.puxe i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
-.puxe i + i { animation-direction: alternate-reverse; }
 .puxe.some { opacity: 0; animation: none; }
-.puxe.aguarda { animation: none; opacity: .55; letter-spacing: .28em; }
+.puxe.aguarda { animation: none; opacity: .7; letter-spacing: .28em; }
 @keyframes chama-puxe { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 7/10) { .sanefa { aspect-ratio: 3.6 / 1; background-image: url("img/cortina/sanefa-m.webp?v=83"); } .puxe { top: 21%; } }   /* celular em pé: enquadramento próprio */
 @media (prefers-reduced-motion: reduce) {
-  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
+  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .arraste i { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -944,14 +948,14 @@ button { font: inherit; color: inherit; }
   <div class="abertura" id="abertura">
     <canvas id="pano" role="button" tabindex="0" aria-label="Cortina de teatro fechada. Puxe a cortina, ou aperte Enter, para abrir."></canvas>
     <div class="sanefa" id="sanefa" aria-hidden="true"></div>
-    <p class="puxe" id="puxe"><i>&larr;</i>&ensp;Puxe a cortina&ensp;<i>&rarr;</i></p>
+    <p class="puxe" id="puxe"><span class="pilula">Arraste a cortina</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para o lado&ensp;<i>&rarr;</i></span></p>
   </div>
 
   <header class="topo apagado" id="topo">
     <h1><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998"></h1>
     <button class="voltar-cortina" id="voltar-cortina" type="button"><span aria-hidden="true">&#8634;</span>&ensp;Voltar cortina</button>
   </header>
-  <p class="dica apagada" id="dica"><span class="pilula">Toque nos botões dourados</span><span class="so-largo"> &middot; arraste para olhar em volta</span></p>
+  <p class="dica apagada" id="dica"><span class="pilula">Toque nos botões dourados</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para os lados&ensp;<i>&rarr;</i></span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
     <button type="button" data-formato="padrao" aria-pressed="false">Padrão</button>
     <button type="button" data-formato="duo" aria-pressed="false">Duo</button>
@@ -3421,7 +3425,7 @@ function criarCortina(pano, { aoPegar, aoComecar, aoAbrir, aoSair }) {
   }, 500);
   function liberar() {                                     // o salão chegou: agora a cortina pode abrir
     if (livre) return; livre = true; ultimoToque = performance.now();
-    const aviso = $("puxe"); aviso.classList.remove("aguarda"); aviso.innerHTML = "<i>&larr;</i>&ensp;Puxe a cortina&ensp;<i>&rarr;</i>";
+    const aviso = $("puxe"); aviso.classList.remove("aguarda"); aviso.innerHTML = `<span class="pilula">Arraste a cortina</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para o lado&ensp;<i>&rarr;</i></span>`;
     if (querAbrir) abrir();
   }
   function encerrar() { vivo = false; const perde = g.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext(); }
