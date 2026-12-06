@@ -167,6 +167,11 @@ button { font: inherit; color: inherit; }
 }
 .dica.apagada { opacity: 0; }
 .pilula { display: inline-block; padding: 6px 13px 5px; border-radius: 999px; background: rgb(20 12 8 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .25); font: 600 12px/1.2 var(--titulo); letter-spacing: .03em; text-transform: none; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+/* a etiqueta de baixo do salão leva a mesma bolinha com dedinho dos cantos, em miniatura */
+.pilula.com-icone { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
+.mini-farol { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(255 255 255 / .16); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 8px 1px rgb(255 255 255 / .22); animation: bate 1.6s ease-in-out infinite; }
+.mini-farol svg { width: 11px; height: 11px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+.mini-farol::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .55); animation: anel 1.8s ease-out infinite; }
 /* embaixo da etiqueta dourada, o gesto de arrastar em letra branca bem legível */
 .arraste { display: block; margin-top: 10px; color: #fff; font: 700 12.5px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .8); }
 .arraste i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
@@ -480,7 +485,7 @@ button { font: inherit; color: inherit; }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 7/10) { .sanefa { aspect-ratio: 3.6 / 1; background-image: url("img/cortina/sanefa-m.webp?v=83"); } .puxe { top: 21%; } }   /* celular em pé: enquadramento próprio */
 @media (prefers-reduced-motion: reduce) {
-  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .arraste i { animation: none; }
+  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .arraste i, .mini-farol, .mini-farol::after { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -960,7 +965,7 @@ button { font: inherit; color: inherit; }
     <h1><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998"></h1>
     <button class="voltar-cortina" id="voltar-cortina" type="button"><span aria-hidden="true">&#8634;</span>&ensp;Voltar cortina</button>
   </header>
-  <p class="dica apagada" id="dica"><span class="pilula">Toque nas bolinhas</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para os lados&ensp;<i>&rarr;</i></span></p>
+  <p class="dica apagada" id="dica"><span class="pilula com-icone"><i class="mini-farol" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#2c1c04" stroke-width=".7" d="M9 11.2V5.5a1.5 1.5 0 0 1 3 0V10h.6a1.4 1.4 0 0 1 1.3.9 1.4 1.4 0 0 1 2.5.3 1.4 1.4 0 0 1 2.6.8V16c0 3.3-2.2 6-5.5 6h-1.2c-1.9 0-3.1-.8-4.2-2.2l-3.5-4.7a1.5 1.5 0 0 1 2.3-1.9L9 15z"/></svg></i>Toque para ver os produtos</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para os lados&ensp;<i>&rarr;</i></span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
     <button type="button" data-formato="padrao" aria-pressed="false">Padrão</button>
     <button type="button" data-formato="duo" aria-pressed="false">Duo</button>
