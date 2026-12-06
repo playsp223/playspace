@@ -1301,6 +1301,27 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Pacote, Avulsa ou Convidado: trocar entre os três (3.67)
+
+Pedido do dono (06/12): "colocar uma criança como convidado e ela não deveria estar como convidado. Aí o convidado, você pode colocar naquela segunda telinha que ele é convidado e uma opção de desmarcar o convidado para caso eu queira selecionar tanto no pacote quanto no avulso" e "quando aparecer aquela opção, pacote avulso convidado ... eu poder trocar entre os três".
+
+**Como funciona.** Na lista de quem está no espaço, a etiqueta **PACOTE**, **AVULSA** ou **CONVIDADO** é um botão para todos (antes, quem estava na festa não tinha o botão). O toque abre a folha **Pacote, avulsa ou convidado**, com as três opções e a de agora marcada como "agora". Sempre com a senha de um gestor (qualquer gestor), e tudo fica no registro da criança.
+
+- **Estava como CONVIDADO por engano → PACOTE ou AVULSA:** a criança sai da festa. A presença dela na festa sai (não conta mais no combinado nem no relatório da festa) e a visita vira recreação **desde a hora em que entrou**, cobrada na saída como as outras. A folha avisa: "Sai da festa de … A visita vira recreação desde as 14:05 (quando entrou) e é cobrada na saída".
+- **PACOTE ou AVULSA → CONVIDADO:** passa para a festa de hoje desta unidade, como o "Passar para a festa" da ficha: o tempo desta visita não é cobrado e não gasta horas (as cobranças ainda não pagas desta visita saem). Se a festa passar do combinado, aparece o aviso para cobrar o adicional.
+- **Mais de uma festa hoje na unidade:** ao tocar em CONVIDADO aparece "Qual festa?", com a festa que está no horário já escolhida.
+- **Sem festa hoje na unidade:** a opção CONVIDADO aparece apagada ("não há festa hoje nesta unidade").
+- **Aniversariante:** a folha mostra "está como ANIVERSARIANTE"; dá para passar a CONVIDADO (na mesma festa) ou sair da festa (PACOTE ou AVULSA).
+- **PACOTE ↔ AVULSA** continua como antes: muda só os dados da visita, a cobrança da saída não muda.
+
+O registro diz o que mudou e quem autorizou, por exemplo: "Gestor tirou da festa de ALICE: agora AVULSA (era CONVIDADO) · a visita é cobrada desde as 14:05 · por CAMILA" ou "Gestor passou para a festa de ALICE como CONVIDADO (era PACOTE) · o tempo desta visita não é cobrado · por CAMILA".
+
+**Conferido** (t476, com nomes inventados e três festas de hoje, duas no Morumbi e uma em outra unidade):
+- servidor: sem a senha ou com a senha errada nada muda; CONVIDADO → AVULSA tira da festa, a festa deixa de contar a criança e a recreação é cobrada desde a entrada (70 min = R$ 240); PACOTE → CONVIDADO passa para a festa e a saída não debita nada; ANIVERSARIANTE → CONVIDADO na mesma festa; de uma festa para a outra; festa que não existe ou de outra unidade dá erro; PACOTE ↔ AVULSA como antes;
+- tela no telefone (390 e 320) e no computador (1366): a etiqueta é um botão também na festa, as três opções, o "Qual festa?", os textos de cada escolha, a senha errada, e a lista depois da troca;
+- prévia (o modo de demonstração): CONVIDADO e a volta para PACOTE, com a presença e o registro;
+- sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O relógio da lista no lugar certo no iPhone e no iPad (3.66)
 
 Pedido do dono (06/12, com a foto do telefone): "ainda tá bugando ... as horas. Quero que você conserte isso no meu telefone, não pode ficar bugado. E nos telefones revise se isso não tá bugado também."

@@ -3327,6 +3327,52 @@ function festaEntrada(array $f, array $c, string $papel, array $u): array {
 }
 // a entrada na festa desfeita ou cancelada: a presença que nasceu nela sai (quem já tinha vindo antes, hoje, continua contando)
 function tirarPresencaDaEntrada(array $c): void { if (empty($c['festa_id']) || !$c['entrou']) return; db()->prepare('DELETE FROM festa_presencas WHERE festa_id = ? AND crianca_id = ? AND quando >= ?')->execute([(int)$c['festa_id'], (int)$c['id'], (string)$c['entrou']]); db()->prepare('UPDATE festas SET mudou_em = ? WHERE id = ?')->execute([agora(), (int)$c['festa_id']]); }
+/* 3.67 (o dono: "colocar uma criança como convidado e ela não deveria estar como convidado ... uma opção de desmarcar o convidado para caso eu
+   queira selecionar tanto no pacote quanto no avulso" e "pacote avulso convidado ... eu poder trocar entre os três"): a troca da folha
+   Pacote | Avulsa | Convidado quando a festa entra na conta, sempre com a senha de um gestor. Sair da festa: a presença que nasceu nesta
+   visita sai e a visita vira recreação desde a entrada (cobrada na saída, como as outras). CONVIDADO: passa para a festa de hoje desta
+   unidade (como o "Passar para a festa": as cobranças ainda não pagas desta visita saem e o tempo não é cobrado) */
+function nomeDaFesta(int $fid): string {
+  $q = db()->prepare('SELECT c.nome FROM festas f LEFT JOIN criancas c ON c.id = f.crianca_id WHERE f.id = ?'); $q->execute([$fid]); $n = (string)($q->fetchColumn() ?: '');
+  return $n !== '' ? $n : 'CLIENTE DA PLANILHA';
+}
+function planoFesta(array $c, string $p, int $fid, string $senha, array $u): array {
+  $db = db(); $id = (int)$c['id']; $fa = !empty($c['festa_id']) ? (int)$c['festa_id'] : 0; $papel = '';
+  if ($fa) { $q = $db->prepare('SELECT papel FROM festa_presencas WHERE festa_id = ? AND crianca_id = ? ORDER BY id DESC LIMIT 1'); $q->execute([$fa, $id]); $papel = (string)($q->fetchColumn() ?: 'convidado'); }
+  $f = null;
+  if ($p === 'convidado') {
+    $f = festaComConta($fid ?: $fa); if (!$f) falha('Escolha a festa de hoje.', 404); $nomeF = nomeDaFesta((int)$f['id']);
+    if ($f['data'] !== date('Y-m-d')) falha('A festa de ' . $nomeF . ' não é hoje.');
+    $un = unidadeDoPedido(); if ($un !== null && $f['unidade_id'] !== null && (int)$f['unidade_id'] !== $un) falha('A festa de ' . $nomeF . ' é em outra unidade.');
+    if (!$fa && substr((string)$c['entrou'], 0, 10) !== date('Y-m-d')) falha($c['nome'] . ' está no espaço desde outro dia: dê a saída antes.');
+    if ($fa === (int)$f['id'] && $papel === 'convidado') falha($c['nome'] . ' já está como CONVIDADO.');
+  }
+  $g = autorizadorPelaSenha('plano', $senha, $u); $por = maiusculo(primeiroNome((string)$g['nome']));
+  if ($fa) $era = $papel === 'aniversariante' ? 'ANIVERSARIANTE' : 'CONVIDADO'; else $era = (planoPreferido($c) ?: planoDaCrianca($c)) === 'pacote' ? 'PACOTE' : 'AVULSA';
+  if ($f && $fa === (int)$f['id']) {   // na mesma festa: o aniversariante passa a convidado
+    $db->prepare("UPDATE festa_presencas SET papel = 'convidado', a_mais = 0 WHERE festa_id = ? AND crianca_id = ?")->execute([$fa, $id]);
+    $db->prepare('UPDATE festas SET mudou_em = ? WHERE id = ?')->execute([agora(), $fa]);
+    registrar('alt', $id, (string)$c['nome'], 'Gestor trocou na festa de ' . nomeDaFesta($fa) . ': agora CONVIDADO (era ' . $era . ') · por ' . $por);
+    return ['plano' => 'convidado', 'festa' => $fa, 'por' => (string)$g['nome']];
+  }
+  if ($fa) {   // sai da festa: a presença que nasceu nesta visita sai (quem já tinha vindo antes, hoje, continua contando)
+    tirarPresencaDaEntrada($c);
+    $db->prepare("UPDATE criancas SET festa_id = NULL, plano_pref = '', plano_pref_em = NULL WHERE id = ?")->execute([$id]);
+    $c = crianca($id) ?: array_merge($c, ['festa_id' => null]);
+  }
+  if ($f) {   // passa para a festa
+    $r = festaEntrada($f, $c, 'convidado', $u);
+    $db->prepare("UPDATE criancas SET plano_pref = '', plano_pref_em = NULL WHERE id = ?")->execute([$id]);
+    $txt = $fa ? 'Gestor passou da festa de ' . nomeDaFesta($fa) . ' para a festa de ' . nomeDaFesta((int)$f['id']) . ' · CONVIDADO (era ' . $era . ') · por ' . $por
+      : 'Gestor passou para a festa de ' . nomeDaFesta((int)$f['id']) . ' como CONVIDADO (era ' . $era . ') · o tempo desta visita não é cobrado · por ' . $por;
+    $db->prepare("UPDATE registros SET tipo = 'alt', texto = ? WHERE id = ?")->execute([$txt, (int)$r['registro']]);   // (não é uma entrada nova: é a troca do gestor)
+    return ['plano' => 'convidado', 'festa' => (int)$f['id'], 'por' => (string)$g['nome'], 'a_mais' => (bool)$r['a_mais'], 'pos' => (int)$r['pos']];
+  }
+  $auto = planoDaCrianca($c) === 'pacote' ? 'pacote' : 'avulso';
+  $db->prepare('UPDATE criancas SET plano_pref = ?, plano_pref_em = ? WHERE id = ?')->execute([$p === $auto ? '' : $p, $p === $auto ? null : (string)$c['entrou'], $id]);
+  registrar('alt', $id, (string)$c['nome'], 'Gestor tirou da festa de ' . nomeDaFesta($fa) . ': agora ' . ($p === 'pacote' ? 'PACOTE' : 'AVULSA') . ' (era ' . $era . ') · a visita é cobrada desde as ' . date('H:i', strtotime((string)$c['entrou'])) . ' · por ' . $por);
+  return ['plano' => $p, 'festa' => null, 'por' => (string)$g['nome'], 'marcado' => $p !== $auto];
+}
 // a saída de quem está na festa: não debita nada e não cobra (o que foi comprado nesta visita e ficou a pagar continua na conta da saída)
 function saidaDaFesta(array $c, string $origem, string $quando): array {
   $db = db(); $min = minutosDaVisita($c, strtotime($quando)); $fid = (int)$c['festa_id'];

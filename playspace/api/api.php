@@ -1284,8 +1284,8 @@ switch ($acao) {
   case 'plano_trocar': { /* 2.89 (o dono: "o gestor, quando clicar em cima do avulso ou pacote, tem a opção de mudar ... é só para questão de dados ... só o gestor pode fazer") */
     $u = exigir(); if ((string)($in['senha'] ?? '') === '') falha('Digite a senha do gestor.', 403);   /* 2.90 (o dono: "peça a senha do gestor, de qualquer gestor"): sempre, até no login do gestor */
     $c = crianca((int)($in['id'] ?? 0)); if (!$c || empty($c['entrou'])) falha('Esta criança não está no espaço agora.', 404);
-    if (!empty($c['festa_id'])) falha('Na festa não há pacote nem avulso.', 409);
-    $p = (string)($in['plano'] ?? ''); if ($p !== 'pacote' && $p !== 'avulso') falha('Escolha PACOTE ou AVULSA.');
+    $p = (string)($in['plano'] ?? ''); if ($p !== 'pacote' && $p !== 'avulso' && $p !== 'convidado') falha('Escolha PACOTE, AVULSA ou CONVIDADO.');
+    if ($p === 'convidado' || !empty($c['festa_id'])) responder(planoFesta($c, $p, (int)($in['festa'] ?? 0), (string)$in['senha'], $u));   /* 3.67: CONVIDADO (passar para a festa) ou sair da festa */
     $u = autorizadorPelaSenha('plano', (string)$in['senha'], $u);   /* a senha de qualquer gestor; quem troca é ele */
     $auto = planoDaCrianca($c) === 'pacote' ? 'pacote' : 'avulso'; $era = planoPreferido($c) ?: $auto;
     $db->prepare('UPDATE criancas SET plano_pref = ?, plano_pref_em = ? WHERE id = ?')->execute([$p === $auto ? '' : $p, $p === $auto ? null : (string)$c['entrou'], (int)$c['id']]);   /* voltar ao que o sistema já dizia tira a marca */

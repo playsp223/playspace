@@ -1578,13 +1578,21 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-it button.sel:hover { box-shadow: 0 0 0 2px color-mix(in srgb, var(--tinta) 22%, transparent); }
 .esp-it button.sel.marcado, .esp-it i.sel.marcado { outline: 1.5px dashed color-mix(in srgb, var(--tinta) 45%, transparent); outline-offset: 1px; }
 .esp-it button.sv-m { background: none; border: 0; padding: 0 0 0 4px; margin: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
-.pl-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+.pl-ops { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 14px 0 10px; }   /* 3.67: Pacote, Avulsa e Convidado, uma embaixo da outra */
 .pl-op { display: flex; gap: 10px; align-items: center; text-align: left; padding: 14px; border-radius: 14px; border: 1.5px solid var(--borda-2); background: var(--card); color: var(--tinta); font: inherit; cursor: pointer; min-height: 64px; }
 .pl-op > i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--borda-2); display: grid; place-items: center; flex: none; }
 .pl-op b { display: block; font-size: 15px; letter-spacing: .05em; } .pl-op small { display: block; color: var(--apagado); font-size: 12px; margin-top: 2px; }
 .pl-op.on { border-color: var(--ok); background: var(--ok-bg); } .pl-op.on > i { background: var(--ok); border-color: var(--ok); color: #fff; }
 .pl-op[disabled] { opacity: .6; }
 .pl-op small em { font-style: normal; font-weight: 800; color: var(--tinta); }   /* 2.90: "agora" na opção de agora */
+.pl-ops .pl-op { min-height: 56px; padding: 11px 14px; }
+.pl-fes { display: grid; gap: 6px; margin: 0 0 12px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--coral) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--coral) 25%, transparent); }   /* 3.67: com mais de uma festa hoje, qual */
+.pl-fes-t { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--apagado); }
+.pl-fe { display: flex; gap: 9px; align-items: center; text-align: left; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--borda-2); border-left: 4px solid var(--u, var(--coral)); background: var(--card); color: var(--tinta); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.pl-fe > i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--borda-2); display: grid; place-items: center; flex: none; }
+.pl-fe small { display: block; color: var(--apagado); font-size: 11.5px; font-weight: 600; margin-top: 1px; }
+.pl-fe.on { border-color: var(--ok); border-left-color: var(--u, var(--coral)); background: var(--ok-bg); } .pl-fe.on > i { background: var(--ok); border-color: var(--ok); color: #fff; }
+#pl-exp:empty { display: none; }
 .esp-cab.lst .dias { order: -1; flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .esp-lst { background: var(--card); border: 1px solid var(--borda); border-radius: 20px; box-shadow: var(--sombra); overflow: hidden; }
 .esp-lst .esp-cabec, .esp-lst .esp-it { display: grid; grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) minmax(152px, 1.05fr) minmax(108px, .7fr) 52px 96px 100px; grid-template-rows: auto; column-gap: 12px; row-gap: 0; align-items: center; align-content: center; padding: 0 12px 0 18px; }
@@ -2642,7 +2650,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.66';
+const VERSAO = '3.67';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8102,20 +8110,44 @@ const planoRotulo = c => c.festa ? 'festa' : prefPlano(c) || (planoDe(c) === 'pa
 /* 2.90 (o dono: "peça a senha para trocar o pacote ... peça a senha do gestor, de qualquer gestor"): o botão é de todos; a folha pede
    sempre a senha de um gestor. A opção diferente da de agora já vem escolhida: é só digitar a senha e tocar em "Trocar" */
 let PLX = null;
-const rotPlano = v => v === 'pacote' ? 'PACOTE' : 'AVULSA';
-const plOps = () => [['pacote', 'usa as horas do pacote'], ['avulso', 'recreação avulsa']].map(([v, s]) => `<button type="button" class="pl-op tap${PLX.v === v ? ' on' : ''}" data-act="plano-op" data-v="${v}" role="radio" aria-checked="${PLX.v === v}"><i aria-hidden="true">${PLX.v === v ? ic(IC.check, 14, 3) : ''}</i><span><b>${rotPlano(v)}</b><small>${PLX.ag === v ? '<em>agora</em> · ' : ''}${s}</small></span></button>`).join('');
+const rotPlano = v => v === 'pacote' ? 'PACOTE' : v === 'convidado' ? 'CONVIDADO' : v === 'aniversariante' ? 'ANIVERSARIANTE' : 'AVULSA';
+/* 3.67 (o dono: "colocar uma criança como convidado e ela não deveria estar como convidado ... uma opção de desmarcar o convidado para caso eu
+   queira selecionar tanto no pacote quanto no avulso" e "pacote avulso convidado ... e eu poder trocar entre os três"): a folha tem PACOTE,
+   AVULSA e CONVIDADO, também para quem está na festa. Sair da festa: a visita vira recreação desde a entrada (cobrada na saída, como as
+   outras). CONVIDADO: passa para a festa de hoje desta unidade (o tempo desta visita não é cobrado). Com mais de uma festa hoje, escolhe qual */
+const plAgora = c => c.festa ? (c.festaPapel === 'aniversariante' ? 'aniversariante' : 'convidado') : planoRotulo(c);
+const plFestas = c => { const L = festasHojeAqui(); if (c && c.festa && !L.some(f => f.id === c.festa)) { const f = festaPorId(c.festa); if (f) L.unshift(f); } return L; };
+const plFesta = f => `festa de ${esc(f.nome || '—')}${f.tema ? ' · ' + esc(f.tema) : ''}`;
+const plMesmo = () => !!PLX && PLX.v === PLX.ag && (PLX.v !== 'convidado' || PLX.f === PLX.fAg);
+const plBotao = () => !PLX.v ? 'Escolha uma opção' : plMesmo() ? `Já está como ${rotPlano(PLX.v)}` : `Trocar para ${rotPlano(PLX.v)}`;
+function plOps() { const c = crianca(PLX.id); if (!c) return ''; const FH = plFestas(c), naF = !!c.festa, od = !naF && !!c.entrou && isoDia(c.entrou) !== isoDia(agora);
+  const conv = !FH.length ? 'não há festa hoje nesta unidade' : od ? 'está no espaço desde outro dia' : FH.length === 1 ? `${plFesta(FH[0])} · não cobra` : 'de uma festa de hoje · não cobra';
+  return [['pacote', naF ? 'sai da festa · usa as horas do pacote' : 'usa as horas do pacote'], ['avulso', naF ? 'sai da festa · recreação avulsa' : 'recreação avulsa'], ['convidado', conv]].map(([v, s]) => {
+    const on = PLX.v === v, off = v === 'convidado' && (!FH.length || od);
+    return `<button type="button" class="pl-op tap${on ? ' on' : ''}" data-act="plano-op" data-v="${v}" role="radio" aria-checked="${on}"${off ? ' disabled' : ''}><i aria-hidden="true">${on ? ic(IC.check, 14, 3) : ''}</i><span><b>${rotPlano(v)}</b><small>${PLX.ag === v ? '<em>agora</em> · ' : ''}${s}</small></span></button>`; }).join(''); }
+function plFesOps() { const c = crianca(PLX.id), FH = c ? plFestas(c) : []; if (PLX.v !== 'convidado' || FH.length < 2) return '';
+  return `<div class="pl-fes" role="radiogroup" aria-label="Qual festa?"><b class="pl-fes-t">Qual festa?</b>${FH.map(f => { const on = PLX.f === f.id;
+    return `<button type="button" class="pl-fe tap${on ? ' on' : ''}" data-act="plano-fe" data-v="${f.id}" role="radio" aria-checked="${on}" style="--u:${corUni(f.uni)}"><i aria-hidden="true">${on ? ic(IC.check, 12, 3) : ''}</i><span>${plFesta(f)}<small>${esc(horaFestaTxt(f))}${c.festa === f.id ? ' · agora' : ''}</small></span></button>`; }).join('')}</div>`; }
+function plExplica() { const c = crianca(PLX.id); if (!c || !PLX.v || plMesmo()) return ''; const f = festaPorId(PLX.f), fa = c.festa ? festaPorId(c.festa) : null;
+  if (PLX.v === 'convidado') return c.festa && c.festa === PLX.f ? `Continua na ${fa ? plFesta(fa) : 'festa'}, agora como <b>CONVIDADO</b>.` : `<b>Passa para a ${f ? plFesta(f) : 'festa'}.</b> O tempo desta visita não é cobrado e não gasta horas.`;
+  if (c.festa) return `<b>Sai da ${fa ? plFesta(fa) : 'festa'}.</b> A visita vira recreação desde as ${hora(c.entrou)} (quando entrou) e é cobrada na saída, como as outras.`;
+  return 'Muda só os dados desta visita (a lista e o registro). A cobrança não muda: na saída, a escolha Pacote | Avulso continua igual.'; }
 function folhaPlano(id) {
-  const c = crianca(id); if (!c || !c.entrou || c.festa) return;
-  const ag = planoRotulo(c); PLX = { id: c.id, ag, v: ag === 'pacote' ? 'avulso' : 'pacote' };
-  abrirFolha('Pacote ou avulsa', `<p class="explica"><b>${esc(c.nome)}</b>${c.resp ? ' · ' + esc(c.resp) : ''} está como <b>${rotPlano(ag)}</b>.</p>
-    <div class="pl-ops" id="pl-ops" role="radiogroup" aria-label="Pacote ou avulsa">${plOps()}</div>
+  const c = crianca(id); if (!c || !c.entrou) return;
+  const ag = plAgora(c), FH = plFestas(c), fa = c.festa ? festaPorId(c.festa) : null;
+  PLX = { id: c.id, ag, fAg: c.festa || 0, f: c.festa || (FH.find(festaNoHorario) || FH[0] || {}).id || 0, v: ag === 'pacote' ? 'avulso' : ag === 'avulso' ? 'pacote' : '' };   // (na festa, nada vem escolhido)
+  abrirFolha('Pacote, avulsa ou convidado', `<p class="explica"><b>${esc(c.nome)}</b>${c.resp ? ' · ' + esc(c.resp) : ''} está como <b>${rotPlano(ag)}</b>${fa ? ' na ' + plFesta(fa) : ''}.</p>
+    <div class="pl-ops" id="pl-ops" role="radiogroup" aria-label="Pacote, avulsa ou convidado">${plOps()}</div>
+    <div id="pl-fes">${plFesOps()}</div>
     <div class="campo"><label for="pl-senha">Senha do gestor<span class="obg" aria-hidden="true">*</span> <span class="leve">· qualquer gestor</span></label>${campoSenha('pl-senha')}</div>
-    <p class="explica">Muda só os dados desta visita (a lista e o registro). A cobrança não muda: na saída, a escolha Pacote | Avulso continua igual.</p>
-    <div class="pe-f"><button type="button" class="bt forte largo tap" id="pl-ok" data-act="plano-ok">${ic(IC.check)} <span id="pl-ok-t">Trocar para ${rotPlano(PLX.v)}</span></button></div>`);
+    <p class="explica" id="pl-exp">${plExplica()}</p>
+    <div class="pe-f"><button type="button" class="bt forte largo tap" id="pl-ok" data-act="plano-ok"${!PLX.v ? ' disabled' : ''}>${ic(IC.check)} <span id="pl-ok-t">${plBotao()}</span></button></div>`);
   setTimeout(() => { const i = $('#pl-senha'); if (i) i.focus(); }, 250);
 }
-function planoEscolher(v) { if (!PLX) return; PLX.v = v === 'pacote' ? 'pacote' : 'avulso'; const o = $('#pl-ops'); if (o) o.innerHTML = plOps();
-  const b = $('#pl-ok'), t = $('#pl-ok-t'); if (t) t.textContent = PLX.v === PLX.ag ? `Já está como ${rotPlano(PLX.v)}` : `Trocar para ${rotPlano(PLX.v)}`; if (b) b.disabled = PLX.v === PLX.ag; }
+function plRedesenha() { const o = $('#pl-ops'); if (o) o.innerHTML = plOps(); const fe = $('#pl-fes'); if (fe) fe.innerHTML = plFesOps(); const x = $('#pl-exp'); if (x) x.innerHTML = plExplica();
+  const b = $('#pl-ok'), t = $('#pl-ok-t'); if (t) t.textContent = plBotao(); if (b) b.disabled = !PLX.v || plMesmo(); }
+function planoEscolher(v) { if (!PLX) return; PLX.v = v === 'pacote' || v === 'convidado' ? v : 'avulso'; plRedesenha(); }
+function planoFestaSel(v) { if (!PLX) return; PLX.f = +v; plRedesenha(); }
 /* 3.02 (o dono: "coloca uma trava nesses botões também, tipo, pedir a senha do gestor e você tem certeza que você vai alterar isso?"): as
    regras da loja em Ajustes (a Regra das horas e as outras escolhas) só mudam depois do "Tem certeza?" e da senha de um gestor (qualquer
    um). O servidor confere a senha e anota quem mudou. O tema, a animação e a tela de início são de cada pessoa: mudam sem senha */
@@ -8136,17 +8168,43 @@ async function rgOk(el) { if (!RGX) return; const { k, v } = RGX, nv = isNaN(+v)
     RGX = null; fecharFolha(); desenhar(); deuCerto('Regra alterada');
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('rg-senha', e); } }
 async function planoOk(el) {
-  if (!PLX) return; const c = crianca(PLX.id), v = PLX.v; if (!c || !c.entrou || c.festa) { fecharFolha(); return; }
-  const era = planoRotulo(c), auto = planoDe(c) === 'pacote' ? 'pacote' : 'avulso'; if (v === era) { toast(`Já está como ${rotPlano(v)}`); return; }
+  if (!PLX) return; const c = crianca(PLX.id), v = PLX.v; if (!c || !c.entrou) { fecharFolha(); return; }
+  if (!v) { toast('Escolha PACOTE, AVULSA ou CONVIDADO'); return; } if (plMesmo()) { toast(`Já está como ${rotPlano(v)}`); return; }
+  const f = v === 'convidado' ? festaPorId(PLX.f) : null; if (v === 'convidado' && !f) { toast('Não há festa hoje nesta unidade'); return; }
   const senha = senhaDe('pl-senha'); if (!senha) { toast('Digite a senha do gestor'); const i = $('#pl-senha'); if (i) i.focus(); return; }
+  const era = plAgora(c), fa = c.festa ? festaPorId(c.festa) : null, saiu = !!c.festa && !(f && f.id === c.festa);
   el.disabled = true;
   try {
-    if (MODO === 'servidor') await api('plano_trocar', { id: c.id, plano: v, senha });
-    else { const g = quemAutorizaPrevia('plano', senha); if (!g) throw new Error('A senha não confere com a do gestor.');
-      registrar('alt', c.nome, `Gestor trocou a recreação para ${rotPlano(v)} (era ${rotPlano(era)}) · só nos dados · por ${MAI(primeiro(g.nome || 'gestor'))}`); }
-    c.plano_pref = v === auto ? '' : v; c.plano_pref_em = +c.entrou; PLX = null;
-    fecharFolha(); desenhar(); deuCerto(`${c.nome}: agora ${rotPlano(v)}`); if (MODO === 'servidor') carregar().catch(() => {});
+    let r = null, por = '';
+    if (MODO === 'servidor') { r = await api('plano_trocar', { id: c.id, plano: v, senha, ...(f ? { festa: f.id } : {}) }); por = (r && r.por) || ''; }
+    else { const g = quemAutorizaPrevia('plano', senha); if (!g) throw new Error('A senha não confere com a do gestor.'); por = g.nome || 'gestor'; }
+    r = plAplica(c, v, f, era, fa, por, r); PLX = null;
+    fecharFolha(); desenhar(); deuCerto(v === 'convidado' ? `${c.nome}: agora CONVIDADO da festa de ${f.nome}` : saiu ? `${c.nome} saiu da festa: agora ${rotPlano(v)}` : `${c.nome}: agora ${rotPlano(v)}`);
+    if (r && r.a_mais && f) setTimeout(() => toast(`Passou do combinado: ${r.pos}ª criança numa festa de ${capFesta(f)}. Cobre o adicional de festa (${brl(festaCfg().extra)} por criança) do responsável de ${f.nome}.`, () => abrirAdicional(f.id), 'Cobrar o adicional'), 900);
+    if (MODO === 'servidor') carregar().catch(() => {});
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('pl-senha', e); }
+}
+/* 3.67: a troca na tela (na prévia, também a festa e o registro; no servidor, até os dados novos chegarem) */
+function plAplica(c, v, f, era, fa, por, r) { const prev = MODO !== 'servidor', P = MAI(primeiro(por || 'gestor')), nF = x => `festa de ${x ? x.nome || '—' : '—'}`, fa0 = c.festa;
+  let aMais = false, pos = 0;
+  if (c.festa && !(f && f.id === c.festa)) {   // sai da festa: a presença que nasceu nesta visita sai
+    if (prev) S.festaPres = (S.festaPres || []).filter(x => !(x.festa === c.festa && x.crianca === c.id && +new Date(x.quando) >= +new Date(c.entrou) - 60000));
+    c.festa = null; c.festaPapel = null; }
+  if (v === 'convidado') {
+    if (c.festa === f.id) { c.festaPapel = 'convidado'; const p = prev && (S.festaPres || []).find(x => x.festa === f.id && x.crianca === c.id); if (p) { p.papel = 'convidado'; p.a_mais = false; }
+      if (prev) registrar('alt', c.nome, `Gestor trocou na ${nF(f)}: agora CONVIDADO (era ${rotPlano(era)}) · por ${P}`); }
+    else {
+      if (prev) { if (!S.festaPres) S.festaPres = [];
+        if (!S.festaPres.some(x => x.festa === f.id && x.crianca === c.id)) { pos = S.festaPres.filter(x => x.festa === f.id && x.papel === 'convidado').length + 1; aMais = capFesta(f) > 0 && pos > capFesta(f); S.festaPres.push({ festa: f.id, crianca: c.id, papel: 'convidado', quando: new Date(), a_mais: aMais }); }
+        const ini = c.entrou, autos = (S.compras || []).filter(x => x.crianca === c.id && x.auto && x.quando >= ini && !(S.pagamentos || []).some(q => q.venda === x.id));   // (as cobranças ainda não pagas desta visita saem, como no "Passar para a festa")
+        S.compras = (S.compras || []).filter(x => !autos.includes(x)); c.pacote = Math.max(0, (c.pacote || 0) - autos.reduce((t, x) => t + minDe(x), 0) / 60);
+        registrar('alt', c.nome, fa0 ? `Gestor passou da ${nF(fa)} para a ${nF(f)} · CONVIDADO (era ${rotPlano(era)}) · por ${P}` : `Gestor passou para a ${nF(f)} como CONVIDADO (era ${rotPlano(era)}) · o tempo desta visita não é cobrado · por ${P}`); }
+      c.festa = f.id; c.festaPapel = 'convidado'; c.atraso = null; }
+    c.plano_pref = ''; c.plano_pref_em = null; if (!prev) c.plano = 'festa';
+  } else if (prev) { const auto = planoDe(c) === 'pacote' ? 'pacote' : 'avulso'; c.plano_pref = v === auto ? '' : v; c.plano_pref_em = +c.entrou;
+    registrar('alt', c.nome, fa0 ? `Gestor tirou da ${nF(fa)}: agora ${rotPlano(v)} (era ${rotPlano(era)}) · a visita é cobrada desde as ${hora(c.entrou)} · por ${P}` : `Gestor trocou a recreação para ${rotPlano(v)} (era ${rotPlano(era)}) · só nos dados · por ${P}`); }
+  else { c.plano_pref = v; c.plano_pref_em = +c.entrou; if (c.plano === 'festa') c.plano = v; }
+  return prev ? { a_mais: aMais, pos } : r;
 }
 function planoDe(c) {
   if (c.festa) return 'festa';   // 1.29: está numa festa (não cobra, não gasta horas)
@@ -8311,13 +8369,13 @@ const uniMovel = id => { const n = nomeUni(id); return n ? `<i class="un-m${+id 
    Abre a nota da compra (com mais de uma hoje, escolhe qual); a nota já emitida abre para ver, imprimir ou enviar */
 const nfListaBt = (c, uni, vids) => !c || nfUniBloq(uni || c.uni || minhaUni()) || (S.balcao && c.id === S.balcao.id) ? '' : `<button type="button" class="nf-l tap" data-act="nf-lista" data-id="${c.id}"${vids && vids.length ? ` data-v="${vids.join(',')}"` : ''} title="Nota fiscal: emitir ou ver (pode ser antes da saída)" aria-label="Nota fiscal de ${esc(c.resp || c.nome)}">NF</button>`;
 function linhaEspaco(c, fam = 1) {
-  const st = situacaoTempo(c), at = !aberta(c) && c.atraso && c.atraso.n ? c.atraso : null, abre = `data-act="ficha" data-id="${c.id}"`, pl = planoRotulo(c), mk = !!prefPlano(c), plBt = !c.festa, tg = c.festa ? (c.festaPapel === 'aniversariante' ? 'ANIVERSARIANTE' : 'CONVIDADO') : pl === 'pacote' ? 'PACOTE' : 'AVULSA';   // 1.29: na festa
+  const st = situacaoTempo(c), at = !aberta(c) && c.atraso && c.atraso.n ? c.atraso : null, abre = `data-act="ficha" data-id="${c.id}"`, pl = planoRotulo(c), mk = !!prefPlano(c), tg = c.festa ? (c.festaPapel === 'aniversariante' ? 'ANIVERSARIANTE' : 'CONVIDADO') : pl === 'pacote' ? 'PACOTE' : 'AVULSA';   // 1.29: na festa
   return `<div class="esp-it ${st}${at ? ' cobranca' : ''}${cortDe(c) ? ' cort' : ''}${S.chegou === c.id ? ' chegou' : ''}" data-esp="${c.id}">
     <button class="quem tap" ${abre} aria-label="Abrir a comanda de ${esc(c.resp || c.nome)}${c.resp ? ', criança ' + esc(c.nome) : ''}"></button>
     <i class="pt" aria-hidden="true"></i>
     <span class="l2" ${abre} title="Responsável${fam > 1 ? ' · ' + fam + ' juntos' : ''}"><span class="l2-n">${fam > 1 ? `<i class="elo">${ic(IC.elo, 11, 2.6)}</i>` : ''}${esc(c.resp || 'sem responsável')}</span>${recLista(c)}${cortLista(c)}${notaIc(c)}${nfListaBt(c, c.uni)}</span>
-    <span class="l1" ${abre} title="Criança"><b>${esc(c.nome)}</b>${plBt ? `<button type="button" class="sv-m tap" data-act="plano-trocar" data-id="${c.id}" title="Trocar PACOTE / AVULSA (com a senha do gestor)">· ${tg}</button>` : `<i class="sv-m"> · ${c.festa ? 'FESTA' : tg}</i>`}${uniMovel(c.uni)}${c.obs ? `<button type="button" class="obs obs-bt on mini tap" data-act="obs-ver" data-id="${c.id}" title="Tem observação: toque para ver" aria-label="Ver a observação de ${esc(c.nome)}">OBS</button>` : ''}</span>
-    <span class="sv" ${abre}><span>${c.festa ? 'FESTA' : esc((servicoTempo() || { n: 'RECREAÇÃO' }).n)}</span>${plBt ? `<button type="button" class="sel ${pl}${mk ? ' marcado' : ''} tap" data-act="plano-trocar" data-id="${c.id}" title="${mk ? 'Marcado pelo gestor · ' : ''}Toque para trocar PACOTE / AVULSA (com a senha do gestor)" aria-label="${tg}: trocar para pacote ou avulsa">${tg}</button>` : `<i class="sel ${pl}${mk ? ' marcado' : ''}"${mk ? ' title="Marcado pelo gestor"' : ''}>${tg}</i>`}</span>
+    <span class="l1" ${abre} title="Criança"><b>${esc(c.nome)}</b><button type="button" class="sv-m tap" data-act="plano-trocar" data-id="${c.id}" title="Trocar PACOTE / AVULSA / CONVIDADO (com a senha do gestor)">· ${tg}</button>${uniMovel(c.uni)}${c.obs ? `<button type="button" class="obs obs-bt on mini tap" data-act="obs-ver" data-id="${c.id}" title="Tem observação: toque para ver" aria-label="Ver a observação de ${esc(c.nome)}">OBS</button>` : ''}</span>
+    <span class="sv" ${abre}><span>${c.festa ? 'FESTA' : esc((servicoTempo() || { n: 'RECREAÇÃO' }).n)}</span><button type="button" class="sel ${pl}${mk ? ' marcado' : ''} tap" data-act="plano-trocar" data-id="${c.id}" title="${mk ? 'Marcado pelo gestor · ' : ''}Toque para trocar PACOTE / AVULSA / CONVIDADO (com a senha do gestor)" aria-label="${tg}: trocar para pacote, avulsa ou convidado">${tg}</button></span>
     ${celUnidade(c.uni, abre)}
     <span class="en num" ${abre}>${hora(c.entrou)}</span>
     <span class="tp" ${abre}><b class="num tmp" data-esp-t title="${subEspaco(c)}">${hms(segDentro(c))}</b><span class="at" data-esp-at>${subCurto(c)}</span></span>
@@ -12923,7 +12981,7 @@ const ACOES = {
   reabrir: el => folhaReabrir(+el.dataset.id),
   'cliente-atender': el => { const id = +el.dataset.id; if (!crianca(id)) return; const pre = CAD_PRE; cadastroFeito(); fecharFolha(); setTimeout(() => atender(id, false, pre), 260); },   /* a criança já está salva: larga o cadastro novo e vai direto para o atendimento dela */
   'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */
-  'plano-trocar': el => folhaPlano(+el.dataset.id), 'plano-ok': el => planoOk(el), 'plano-op': el => planoEscolher(el.dataset.v),   /* 2.89, 2.90 */
+  'plano-trocar': el => folhaPlano(+el.dataset.id), 'plano-ok': el => planoOk(el), 'plano-op': el => planoEscolher(el.dataset.v), 'plano-fe': el => planoFestaSel(el.dataset.v),   /* 2.89, 2.90, 3.67 */
   'obs-ver': el => { const c = crianca(el.dataset.id); if (c && c.obs) toast(`${c.nome}: ${c.obs}`, () => folhaFicha(c.id), 'Ficha'); },   /* o OBS da lista: o texto aparece só com o toque, no aviso do pé da tela */
   'obs-abre': el => { const cx = el.closest('.obs-cx'), c = crianca(el.dataset.id), corpo = cx && $('.obs-corpo', cx), bt = cx && $('.obs-bt', cx); if (!c || !corpo) return;
     const abre = corpo.hidden || el !== bt && !el.closest('.obs-corpo') ; corpo.hidden = !abre; if (bt) bt.setAttribute('aria-expanded', abre); cx.classList.toggle('aberta', abre);
