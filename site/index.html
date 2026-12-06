@@ -79,23 +79,23 @@ button { font: inherit; color: inherit; }
 /* o marcador de cada canto: um ponto de luz pequeno, com um anel fino que se abre, e o nome embaixo */
 /* o miolo do farol cai exatamente no ponto da zona (u, v): a etiqueta é centrada nele, e o nome fica embaixo */
 /* dez/2026: bolinha dourada transparente com dedinho dentro, pulsando (o modelo 3 escolhido), e o nome numa etiqueta dourada */
-.zona .nome { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 8px; white-space: nowrap; transform: translate(-50%, -15px); }
+.zona .nome { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 6px; white-space: nowrap; transform: translate(-50%, -12px); }
 .zona .farol {
-  position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgb(255 233 160 / .55), rgb(242 182 50 / .42) 60%, rgb(212 138 18 / .35));
-  box-shadow: 0 0 0 2px rgb(255 255 255 / .75), 0 0 14px 3px rgb(255 190 50 / .45); animation: bate 1.4s ease-in-out infinite;
+  position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 10px 2px rgb(255 255 255 / .22); animation: bate 1.6s ease-in-out infinite;
 }
-.zona .farol svg { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
-.zona .farol::before, .zona .farol::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgb(255 215 94 / .7); animation: anel 1.8s ease-out infinite; }
+.zona .farol svg { width: 12px; height: 12px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+.zona .farol::before, .zona .farol::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .55); animation: anel 1.8s ease-out infinite; }
 .zona .farol::after { animation-delay: .9s; }
 .zona .nome b {
-  padding: 5px 11px 4px; border-radius: 999px; background: var(--mostarda); color: #2a1408; box-shadow: 0 3px 8px rgb(0 0 0 / .5);
-  font: 700 12.5px/1.2 var(--titulo); letter-spacing: .02em;
+  padding: 4px 9px 3px; border-radius: 999px; background: rgb(20 12 8 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .22);
+  font: 600 11px/1.2 var(--titulo); letter-spacing: .03em; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
 }
-@keyframes bate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes bate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes anel { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.3); opacity: 0; } }
 /* na primeira visita, uma mãozinha mostra o gesto em cima do portal; some depois do primeiro toque */
-.zona .nome.com-dedo { transform: translate(-50%, -48px); } .zona .nome.com-dedo b { order: -1; }   /* o nome sobe, para a mão ter espaço embaixo */
+.zona .nome.com-dedo { transform: translate(-50%, -40px); } .zona .nome.com-dedo b { order: -1; }   /* o nome sobe, para a mão ter espaço embaixo */
 .zona .dedo { position: absolute; left: 50%; top: 31px; width: 30px; height: 30px; color: #fff; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .8)); animation: toque-dedo 2.4s ease-in-out infinite; pointer-events: none; }
 @keyframes toque-dedo { 0%, 100% { transform: translate(-2px, 12px); opacity: 0; } 22% { transform: translate(-2px, 12px); opacity: 1; } 48% { transform: translate(-13px, -4px); opacity: 1; } 60% { transform: translate(-13px, -4px) scale(.88); opacity: 1; } 84% { transform: translate(-6px, 6px); opacity: 0; } }
 .ja-tocou .zona .dedo { display: none; }
@@ -166,13 +166,13 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity .4s ease;
 }
 .dica.apagada { opacity: 0; }
-.pilula { display: inline-block; padding: 8px 16px 7px; border-radius: 999px; background: var(--mostarda); color: #2a1408; font: 700 13px/1.2 var(--titulo); letter-spacing: .02em; text-transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / .5); }
+.pilula { display: inline-block; padding: 6px 13px 5px; border-radius: 999px; background: rgb(20 12 8 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .25); font: 600 12px/1.2 var(--titulo); letter-spacing: .03em; text-transform: none; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
 /* embaixo da etiqueta dourada, o gesto de arrastar em letra branca bem legível */
 .arraste { display: block; margin-top: 10px; color: #fff; font: 700 12.5px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .8); }
 .arraste i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
 .arraste i + i { animation-direction: alternate-reverse; }
 .arraste i { font-size: 1.35em; line-height: .8; vertical-align: -.08em; }
-@media (min-width: 900px) { .puxe .pilula { font-size: 18px; padding: 10px 22px 9px; } .puxe .arraste { font-size: 15px; margin-top: 14px; } }
+@media (min-width: 900px) { .puxe .pilula { font-size: 15px; padding: 8px 18px 7px; } .puxe .arraste { font-size: 13.5px; margin-top: 12px; } }
 .dica i { display: inline-block; font-style: normal; animation: vai-e-vem 1.8s ease-in-out infinite; }
 @keyframes vai-e-vem { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 
@@ -955,7 +955,7 @@ button { font: inherit; color: inherit; }
     <h1><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998"></h1>
     <button class="voltar-cortina" id="voltar-cortina" type="button"><span aria-hidden="true">&#8634;</span>&ensp;Voltar cortina</button>
   </header>
-  <p class="dica apagada" id="dica"><span class="pilula">Toque nos botões dourados</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para os lados&ensp;<i>&rarr;</i></span></p>
+  <p class="dica apagada" id="dica"><span class="pilula">Toque nas bolinhas</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para os lados&ensp;<i>&rarr;</i></span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
     <button type="button" data-formato="padrao" aria-pressed="false">Padrão</button>
     <button type="button" data-formato="duo" aria-pressed="false">Duo</button>
