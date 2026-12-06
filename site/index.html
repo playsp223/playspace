@@ -6,12 +6,14 @@
 <!--CONTEUDO-->
 <title>Play Space</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>if (/claude/i.test(location.hostname)) document.documentElement.style.setProperty("--seg-topo", "0px");</script>
 <meta name="description" content="Passeie por dentro da Play Space: arraste para olhar em volta e toque em um canto para chegar mais perto.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Josefin+Sans:wght@400;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
 <style>
 /* Layout: um passeio. O salão é uma panorâmica que se arrasta para olhar em volta; pontos de
    luz marcam os cantos. Tocar em um vira a câmera para lá e entra; o que se faz ali sobe por baixo. */
 :root {
+  --seg-topo: env(safe-area-inset-top, 0px);   /* a faixa do relógio do celular; dentro do app do Claude a barra dele já ocupa esse espaço */
   color-scheme: dark;
   --carvao: #1b1716;
   --carvao-2: #2a2321;
@@ -122,7 +124,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- seletor de formato ---------- */
 .formatos {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(8px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(8px + var(--seg-topo));
   display: flex; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgb(20 14 12 / .72);
   transition: opacity .3s ease;
@@ -294,7 +296,7 @@ button { font: inherit; color: inherit; }
 .botao.cheio { min-width: 210px; }
 .botao.feito { background: var(--creme); }
 .sacola-botao {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(5px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(5px + var(--seg-topo));
   min-height: 44px; padding: 4px 14px 2px 12px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--mostarda); color: var(--carvao); box-shadow: 0 6px 18px rgb(0 0 0 / .45);
   font: 700 13px/1 var(--titulo); letter-spacing: .1em; text-transform: uppercase;
@@ -360,7 +362,7 @@ button { font: inherit; color: inherit; }
 .loja .miolo {
   box-sizing: border-box; width: min(100%, 560px); min-height: 100%; margin-inline: auto;
   display: grid; align-content: start; gap: 18px;
-  padding-block: calc(14px + env(safe-area-inset-top, 0px)) calc(26px + env(safe-area-inset-bottom, 0px));
+  padding-block: calc(14px + var(--seg-topo)) calc(26px + env(safe-area-inset-bottom, 0px));
   padding-left: var(--lado-e); padding-right: var(--lado-d);
 }
 .loja header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -530,9 +532,9 @@ button { font: inherit; color: inherit; }
   transition: transform .34s cubic-bezier(.2, .9, .2, 1), opacity .2s ease; transition-delay: calc(var(--n) * 35ms);
 }
 .fach-arara.foco .leque img { opacity: 1; transform: translate(calc(-50% + var(--dx)), -46%) rotate(var(--giro)) scale(1); }
-.fach-voltar { position: absolute; z-index: 3; left: 0; top: calc(0px + env(safe-area-inset-top, 0px)); }
+.fach-voltar { position: absolute; z-index: 3; left: 0; top: calc(0px + var(--seg-topo)); }
 .fach-titulo {
-  position: absolute; z-index: 3; left: 0; right: 0; top: calc(20px + env(safe-area-inset-top, 0px)); margin: 0; text-align: center; pointer-events: none;
+  position: absolute; z-index: 3; left: 0; right: 0; top: calc(20px + var(--seg-topo)); margin: 0; text-align: center; pointer-events: none;
   font: 700 clamp(15px, 2.4vw, 22px)/1 var(--titulo); letter-spacing: .32em; text-transform: uppercase; color: var(--mostarda); text-shadow: 0 2px 10px rgb(0 0 0 / .8);
 }
 .fach-dica {
@@ -575,7 +577,7 @@ button { font: inherit; color: inherit; }
 /* o botão de voltar: uma pílula de vidro branco, grande, sempre à vista em cima do vídeo */
 .voltar {
   display: inline-flex; align-items: center; gap: 8px;
-  min-height: 48px; margin-top: calc(12px + env(safe-area-inset-top, 0px)); padding: 0 20px 0 14px;
+  min-height: 48px; margin-top: calc(12px + var(--seg-topo)); padding: 0 20px 0 14px;
   border: 1px solid rgb(255 255 255 / .9); border-radius: 999px;
   background: linear-gradient(160deg, rgb(255 255 255 / .74), rgb(255 255 255 / .5));
   -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
@@ -586,7 +588,7 @@ button { font: inherit; color: inherit; }
 .voltar svg { width: 20px; height: 20px; flex: none; }
 .voltar:hover { background: rgb(255 255 255 / .86); transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 14px 32px rgb(0 0 0 / .4), 0 1px 3px rgb(0 0 0 / .2); }
 .voltar:active { transform: scale(.97); }
-@media (min-width: 621px) { .voltar { min-height: 54px; margin-top: calc(18px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 16px; font-size: 18px; } .voltar svg { width: 22px; height: 22px; } }
+@media (min-width: 621px) { .voltar { min-height: 54px; margin-top: calc(18px + var(--seg-topo)); padding: 0 24px 0 16px; font-size: 18px; } .voltar svg { width: 22px; height: 22px; } }
 
 /* a folha: branca, de cantos redondos, subindo por cima do vídeo */
 .folha {
@@ -721,7 +723,7 @@ button { font: inherit; color: inherit; }
 .pacote-botao:hover, .sacola-botao:hover { background: rgb(255 255 255 / .86); transform: translateY(-1px); }
 .pacote-botao:active, .sacola-botao:active { transform: scale(.97); }
 .pacote-botao {
-  position: absolute; z-index: 5; right: var(--lado-d); top: calc(6px + env(safe-area-inset-top, 0px));
+  position: absolute; z-index: 5; right: var(--lado-d); top: calc(6px + var(--seg-topo));
   display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 20px 0 15px; border-radius: 999px; cursor: pointer;
   opacity: 0; pointer-events: none;
 }
@@ -731,13 +733,13 @@ button { font: inherit; color: inherit; }
 .cobrindo .pacote-botao { opacity: 0; pointer-events: none; }
 .sacola-botao b { min-width: 22px; height: 22px; padding: 2px 6px 0; box-sizing: border-box; border-radius: 999px; background: #1d1d1f; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
 .sacola-botao svg { margin-top: -2px; }
-.no-salao.tem-sacola .pacote-botao { top: calc(58px + env(safe-area-inset-top, 0px)); }
-@media (min-width: 621px) { .pacote-botao { min-height: 54px; top: calc(8px + env(safe-area-inset-top, 0px)); padding: 0 24px 0 17px; font-size: 17px; } .no-salao.tem-sacola .pacote-botao { top: calc(68px + env(safe-area-inset-top, 0px)); } }
+.no-salao.tem-sacola .pacote-botao { top: calc(58px + var(--seg-topo)); }
+@media (min-width: 621px) { .pacote-botao { min-height: 54px; top: calc(8px + var(--seg-topo)); padding: 0 24px 0 17px; font-size: 17px; } .no-salao.tem-sacola .pacote-botao { top: calc(68px + var(--seg-topo)); } }
 /* celular em pé: o botão fica no alto, centrado, em cima da logo (que desce um pouco); com sacola, ele vai para a esquerda */
 @media (max-width: 620px) {
-  .pacote-botao { top: calc(5px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin-inline: auto; width: max-content; min-height: 44px; padding: 0 18px 0 14px; font-size: 14.5px; }
-  .no-salao.tem-sacola .pacote-botao { top: calc(5px + env(safe-area-inset-top, 0px)); left: var(--lado-e); right: auto; margin-inline: 0; }
-  .topo { padding-top: calc(55px + env(safe-area-inset-top, 0px)); }
+  .pacote-botao { top: calc(5px + var(--seg-topo)); left: 0; right: 0; margin-inline: auto; width: max-content; min-height: 44px; padding: 0 18px 0 14px; font-size: 14.5px; }
+  .no-salao.tem-sacola .pacote-botao { top: calc(5px + var(--seg-topo)); left: var(--lado-e); right: auto; margin-inline: 0; }
+  .topo { padding-top: calc(55px + var(--seg-topo)); }
 }
 .assinatura { justify-self: center; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--linha); width: 100%; display: grid; justify-items: center; }
 .assinatura img { display: block; width: 132px; height: auto; filter: drop-shadow(0 2px 4px rgb(120 80 20 / .18)); }
