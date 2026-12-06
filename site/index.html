@@ -78,17 +78,24 @@ button { font: inherit; color: inherit; }
 }
 /* o marcador de cada canto: um ponto de luz pequeno, com um anel fino que se abre, e o nome embaixo */
 /* o miolo do farol cai exatamente no ponto da zona (u, v): a etiqueta é centrada nele, e o nome fica embaixo */
-.zona .nome { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 9px; white-space: nowrap; transform: translate(-50%, -13px); }
-.zona .farol { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgb(255 236 190 / .9); background: rgb(20 12 6 / .28); }
-.zona .farol::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff3cf; box-shadow: 0 0 8px 2px rgb(255 214 120 / .9); }
-.zona .farol::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid rgb(255 226 150 / .95); animation: anel 2.4s cubic-bezier(.2, .6, .3, 1) infinite; }
-.zona .nome b {
-  color: var(--creme); font: 600 9.5px/1 var(--titulo); letter-spacing: .26em; padding-left: .26em; text-transform: uppercase;
-  text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 12px rgb(0 0 0 / .9);
+/* dez/2026: bolinha dourada transparente com dedinho dentro, pulsando (o modelo 3 escolhido), e o nome numa etiqueta dourada */
+.zona .nome { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 8px; white-space: nowrap; transform: translate(-50%, -15px); }
+.zona .farol {
+  position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgb(255 233 160 / .55), rgb(242 182 50 / .42) 60%, rgb(212 138 18 / .35));
+  box-shadow: 0 0 0 2px rgb(255 255 255 / .75), 0 0 14px 3px rgb(255 190 50 / .45); animation: bate 1.4s ease-in-out infinite;
 }
-@keyframes anel { 0% { transform: scale(1); opacity: .95; } 80%, 100% { transform: scale(2.5); opacity: 0; } }
+.zona .farol svg { width: 15px; height: 15px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+.zona .farol::before, .zona .farol::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgb(255 215 94 / .7); animation: anel 1.8s ease-out infinite; }
+.zona .farol::after { animation-delay: .9s; }
+.zona .nome b {
+  padding: 5px 11px 4px; border-radius: 999px; background: var(--mostarda); color: #2a1408; box-shadow: 0 3px 8px rgb(0 0 0 / .5);
+  font: 700 12.5px/1.2 var(--titulo); letter-spacing: .02em;
+}
+@keyframes bate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes anel { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.3); opacity: 0; } }
 /* na primeira visita, uma mãozinha mostra o gesto em cima do portal; some depois do primeiro toque */
-.zona .nome.com-dedo { transform: translate(-50%, -31.5px); } .zona .nome.com-dedo b { order: -1; }   /* o nome sobe, para a mão ter espaço embaixo */
+.zona .nome.com-dedo { transform: translate(-50%, -48px); } .zona .nome.com-dedo b { order: -1; }   /* o nome sobe, para a mão ter espaço embaixo */
 .zona .dedo { position: absolute; left: 50%; top: 31px; width: 30px; height: 30px; color: #fff; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .8)); animation: toque-dedo 2.4s ease-in-out infinite; pointer-events: none; }
 @keyframes toque-dedo { 0%, 100% { transform: translate(-2px, 12px); opacity: 0; } 22% { transform: translate(-2px, 12px); opacity: 1; } 48% { transform: translate(-13px, -4px); opacity: 1; } 60% { transform: translate(-13px, -4px) scale(.88); opacity: 1; } 84% { transform: translate(-6px, 6px); opacity: 0; } }
 .ja-tocou .zona .dedo { display: none; }
@@ -159,6 +166,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity .4s ease;
 }
 .dica.apagada { opacity: 0; }
+.dica .pilula { display: inline-block; padding: 8px 16px 7px; border-radius: 999px; background: var(--mostarda); color: #2a1408; font: 700 13px/1.2 var(--titulo); letter-spacing: .02em; text-transform: none; box-shadow: 0 4px 14px rgb(0 0 0 / .5); }
 .dica i { display: inline-block; font-style: normal; animation: vai-e-vem 1.8s ease-in-out infinite; }
 @keyframes vai-e-vem { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 
@@ -463,7 +471,7 @@ button { font: inherit; color: inherit; }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 7/10) { .sanefa { aspect-ratio: 3.6 / 1; background-image: url("img/cortina/sanefa-m.webp?v=83"); } .puxe { top: 21%; } }   /* celular em pé: enquadramento próprio */
 @media (prefers-reduced-motion: reduce) {
-  .fagulha, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
+  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .puxe i { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -943,7 +951,7 @@ button { font: inherit; color: inherit; }
     <h1><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998"></h1>
     <button class="voltar-cortina" id="voltar-cortina" type="button"><span aria-hidden="true">&#8634;</span>&ensp;Voltar cortina</button>
   </header>
-  <p class="dica apagada" id="dica">Toque nos pontos de luz<span class="so-largo"> &middot; arraste para olhar em volta</span></p>
+  <p class="dica apagada" id="dica"><span class="pilula">Toque nos botões dourados</span><span class="so-largo"> &middot; arraste para olhar em volta</span></p>
   <div class="formatos apagado" id="formatos" role="group" aria-label="Formato da tela">
     <button type="button" data-formato="padrao" aria-pressed="false">Padrão</button>
     <button type="button" data-formato="duo" aria-pressed="false">Duo</button>
@@ -2098,7 +2106,8 @@ ZONAS.forEach((z) => {
   b.type = "button"; b.className = "zona"; b.hidden = true;
   b.setAttribute("aria-label", "Ir até: " + c.nome);
   const mao = '<svg class="dedo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="#2c1c04" stroke-width=".7" d="M9 11.200V5.500a1.500 1.500 0 0 1 3 0V10h.6a1.400 1.400 0 0 1 1.300.9 1.400 1.400 0 0 1 2.500.3 1.400 1.400 0 0 1 2.600.8V16c0 3.300-2.200 6-5.500 6h-1.200c-1.900 0-3.100-.8-4.200-2.200l-3.500-4.700a1.500 1.500 0 0 1 2.300-1.900L9 15z"/></svg>';
-  b.innerHTML = z.muda ? "" : `<span class="nome${c.chamada ? " com-dedo" : ""}"><i class="farol" aria-hidden="true"></i><b>${c.curto || c.nome}</b>${c.chamada ? mao : ""}</span>`;
+  const dedinho = mao.replace('class="dedo"', 'class="dedinho"');
+  b.innerHTML = z.muda ? "" : `<span class="nome${c.chamada ? " com-dedo" : ""}"><i class="farol" aria-hidden="true">${dedinho}</i><b>${c.curto || c.nome}</b></span>`;
   if (z.muda) { b.tabIndex = -1; b.setAttribute("aria-hidden", "true"); }
   b.addEventListener("click", () => ir(z.canto, undefined, undefined, z));
   ["pointerenter", "pointerdown"].forEach((ev) => b.addEventListener(ev, () => priorizar(c)));
