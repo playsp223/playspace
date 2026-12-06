@@ -952,7 +952,7 @@ button { font: inherit; color: inherit; }
 
   <div class="abertura" id="abertura">
     <canvas id="pano" role="button" tabindex="0" aria-label="Cortina de teatro fechada. Puxe a cortina, ou aperte Enter, para abrir."></canvas>
-    <div class="sanefa" id="sanefa" aria-hidden="true"></div>
+    <div class="sanefa" id="sanefa" aria-hidden="true" hidden></div>
     <p class="puxe" id="puxe"><span class="pilula">Arraste a cortina</span><span class="arraste"><i>&larr;</i>&ensp;Arraste para o lado&ensp;<i>&rarr;</i></span></p>
   </div>
 
@@ -3293,9 +3293,10 @@ function criarCortina(pano, { aoPegar, aoComecar, aoAbrir, aoSair }) {
     g.bindBuffer(g.ARRAY_BUFFER, bufP); g.bufferData(g.ARRAY_BUFFER, pontos.subarray(0, nPart * 4), g.DYNAMIC_DRAW);
     g.vertexAttribPointer(atP, 4, g.FLOAT, false, 0, 0); g.drawArrays(g.POINTS, 0, nPart);
   }
-  const sanefa = new Image();                              // a sanefa também precisa estar baixada: senão ela aparece aos pedaços
-  sanefa.onload = sanefa.onerror = () => { (sanefa.decode ? sanefa.decode() : Promise.resolve()).catch(() => {}).then(() => { temSanefa = true; }); };
-  sanefa.src = `img/cortina/sanefa${SANEFA_CEL ? "-m" : ""}.webp?v=83`;
+  const sanefaDiv0 = $("sanefa"), sanefa = new Image();                              // a sanefa também precisa estar baixada: senão ela aparece aos pedaços
+  if (sanefaDiv0.hidden) temSanefa = true;   // sem sanefa: não precisa esperar a imagem dela
+  else sanefa.onload = sanefa.onerror = () => { (sanefa.decode ? sanefa.decode() : Promise.resolve()).catch(() => {}).then(() => { temSanefa = true; }); };
+  if (!sanefaDiv0.hidden) sanefa.src = `img/cortina/sanefa${SANEFA_CEL ? "-m" : ""}.webp?v=83`;
   function balancar() {                                    // ao aparecer, o pano chega balançando, como quem acabou de descer
     for (const p of paineis) for (let k = p.NX * 3; k < p.n * 3; k += 3) {
       const baixo = Math.min(1, (TOPO - p.pos[k + 1]) / ALTURA);
@@ -3343,7 +3344,7 @@ function criarCortina(pano, { aoPegar, aoComecar, aoAbrir, aoSair }) {
   }
   function abrir() {
     if (!livre) { querAbrir = true; for (const p of paineis) p.alvo = 0; return; }       // o salão ainda está chegando: abre assim que ele estiver pronto
-    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; partirSanefa(); aoComecar && aoComecar(); pega = null; apoio = null; pegaCordao = null; rajada(110); pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
+    if (abrindo || !vivo) return; abrindo = true; tAbre = 0; if (!sanefaDiv.hidden) partirSanefa(); aoComecar && aoComecar(); pega = null; apoio = null; pegaCordao = null; rajada(110); pano.classList.remove("pegando"); $("puxe").classList.add("some"); }
   function andar(dt) {
     if (!abrindo) return; tAbre += dt;
     const k = Math.min(1, tAbre / 1.9); abre = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -3586,7 +3587,7 @@ if (comCortina) {
     aoSair() { abertura.hidden = true; noSalao(); },
   });
   if (cortina) { const aviso = $("puxe"); aviso.classList.add("aguarda"); aviso.textContent = "Preparando o salão"; }
-  if (cortina) criarSanefa($("sanefa"));
+  /* dez/2026: a sanefa (babado de cima) saiu a pedido; criarSanefa fica guardada caso ela volte */
   /* rede: se em 20 segundos o salão ainda não chegou, entra do jeito que der em vez de deixar a cortina presa */
   setTimeout(() => { if (!comecou) comecar(); }, 20000);
 }
