@@ -91,8 +91,8 @@ button { font: inherit; color: inherit; }
 .zona .farol::before, .zona .farol::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .55); animation: anel 1.8s ease-out infinite; }
 .zona .farol::after { animation-delay: .9s; }
 .zona .nome b {
-  padding: 4px 9px 3px; border-radius: 999px; background: rgb(20 12 8 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .22);
-  font: 600 11px/1.2 var(--titulo); letter-spacing: .03em; text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+  padding: 4px 10px 3px; border-radius: 999px; background: rgb(122 60 224 / .92); color: #fff; border: 1px solid rgb(255 255 255 / .45);
+  font: 700 12px/1.2 var(--titulo); letter-spacing: .03em; text-shadow: 0 1px 2px rgb(40 0 80 / .6); box-shadow: 0 2px 10px rgb(0 0 0 / .45);   /* roxo: destoa do salão dourado e se vê de longe */
 }
 @keyframes bate { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes anel { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.3); opacity: 0; } }
@@ -168,14 +168,18 @@ button { font: inherit; color: inherit; }
   pointer-events: none; transition: opacity .4s ease;
 }
 .dica.apagada { opacity: 0; }
-.pilula { display: inline-block; padding: 6px 13px 5px; border-radius: 999px; background: rgb(20 12 8 / .55); color: #fff; border: 1px solid rgb(255 255 255 / .25); font: 600 12px/1.2 var(--titulo); letter-spacing: .03em; text-transform: none; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.pilula { display: inline-block; padding: 7px 15px 6px; border-radius: 999px; background: rgb(122 60 224 / .94); color: #fff; border: 1px solid rgb(255 255 255 / .5); font: 700 13.5px/1.2 var(--titulo); letter-spacing: .03em; text-transform: none; box-shadow: 0 3px 12px rgb(0 0 0 / .45); }
+.dica .pilula { animation: chama-dica 2.4s ease-in-out infinite; }   /* pisca de leve para chamar o olho, sem parar */
+.dica .arraste { animation: pisca-arraste 2.4s ease-in-out infinite; }
+@keyframes chama-dica { 0%, 100% { transform: scale(1); box-shadow: 0 3px 12px rgb(0 0 0 / .45), 0 0 0 0 rgb(160 110 255 / .7); } 50% { transform: scale(1.06); box-shadow: 0 3px 12px rgb(0 0 0 / .45), 0 0 0 9px rgb(160 110 255 / 0); } }
+@keyframes pisca-arraste { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 /* a etiqueta de baixo do salão leva a mesma bolinha com dedinho dos cantos, em miniatura */
 .pilula.com-icone { display: inline-flex; align-items: center; gap: 8px; padding-left: 6px; }
 .mini-farol { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgb(255 255 255 / .16); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8), 0 0 8px 1px rgb(255 255 255 / .22); animation: bate 1.6s ease-in-out infinite; }
 .mini-farol svg { width: 11px; height: 11px; color: #fff; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
 .mini-farol::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .55); animation: anel 1.8s ease-out infinite; }
 /* embaixo da etiqueta dourada, o gesto de arrastar em letra branca bem legível */
-.arraste { display: block; margin-top: 10px; color: #fff; font: 700 12.5px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .8); }
+.arraste { display: block; margin-top: 10px; color: #fff; font: 700 13.5px/1.2 var(--titulo); letter-spacing: .14em; text-transform: uppercase; text-shadow: 0 1px 4px rgb(0 0 0 / .95), 0 0 14px rgb(0 0 0 / .8); }
 .arraste i { font-style: normal; display: inline-block; animation: vai-e-vem 1.3s ease-in-out infinite alternate; }
 .arraste i + i { animation-direction: alternate-reverse; }
 .arraste i { font-size: 1.35em; line-height: .8; vertical-align: -.08em; }
@@ -487,7 +491,7 @@ button { font: inherit; color: inherit; }
 @keyframes vai-e-vem { from { transform: translateX(-5px); } to { transform: translateX(5px); } }
 @media (max-aspect-ratio: 7/10) { .sanefa { aspect-ratio: 3.6 / 1; background-image: url("img/cortina/sanefa-m.webp?v=83"); } .puxe { top: 21%; } }   /* celular em pé: enquadramento próprio */
 @media (prefers-reduced-motion: reduce) {
-  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .arraste i, .mini-farol, .mini-farol::after { animation: none; }
+  .fagulha, .zona .farol, .zona .farol::before, .zona .farol::after, .zona .dedo, .puxe, .arraste, .arraste i, .mini-farol, .mini-farol::after, .dica .pilula { animation: none; }
   .fagulha { opacity: .8; }
 }
 
@@ -1937,7 +1941,7 @@ palco.addEventListener("pointermove", (e) => {
   const antes = cam.yaw; cam.yaw = prender(cam.yaw - dx / porRad);
   cam.vel = (cam.yaw - antes) / Math.max(1, agora - arrasto.t) * 16;
   arrasto = { x: e.clientX, x0: arrasto.x0, y: e.clientY, t: agora };
-  if (moveu && !jaArrastou) { jaArrastou = true; $("dica").classList.add("apagada"); }
+  if (moveu && !jaArrastou) { jaArrastou = true; }   /* a dica do chão fica mesmo depois de arrastar (pedido dez/2026) */
 });
 const soltar = () => { arrasto = null; palco.classList.remove("arrastando"); };
 palco.addEventListener("pointerup", (e) => {
@@ -2160,7 +2164,7 @@ function preCarga() {
 function noSalao() {
   estado = "salao"; atual = -1;
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
-  if (!jaArrastou) $("dica").classList.remove("apagada");
+  $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
 const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
