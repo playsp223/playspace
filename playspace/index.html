@@ -989,6 +989,13 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .push-c .push-b { display: flex; gap: 8px; flex-wrap: wrap; flex: none; } .push-c .bt { min-height: 46px; }
 .push-c.on { border-style: solid; border-color: var(--borda); padding: 10px 14px; } .push-c.on .push-ic { width: 36px; height: 36px; border-radius: 12px; background: var(--ok-bg); color: var(--ok); } .push-c.on .txt b { font-size: 14.5px; }
 .push-c.aviso .push-ic { background: var(--mostarda-2); }
+.som-c { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--borda); margin: 4px 0 12px; }
+.som-c .push-ic { flex: none; width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: var(--menta); color: var(--tinta); }
+.som-c .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .som-c .txt b { font: 800 15px/1.25 var(--display); } .som-c .txt > span { font-size: 13px; color: var(--tinta-2); line-height: 1.4; }
+.som-c .som-n { font: 700 13px var(--corpo, inherit); color: var(--tinta-2); margin-left: 6px; white-space: nowrap; }
+.som-c .som-r { width: 100%; max-width: 420px; height: 28px; margin-top: 4px; accent-color: var(--tinta); cursor: pointer; }
+.som-c .push-b { flex: none; } .som-c .bt { min-height: 46px; }
+@media (max-width: 560px) { .som-c { flex-wrap: wrap; } .som-c .push-b { width: 100%; } .som-c .push-b .bt { width: 100%; } }
 @media (max-width: 560px) { .push-c { flex-wrap: wrap; } .push-c .push-b { width: 100%; } .push-c .push-b .bt { flex: 1 1 auto; } }
 /* 1.25: os finalizados do dia */
 .esp-fora.fim .fim-it .quem { flex: 1; min-width: 0; } .fim-v { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; text-align: right; font-size: 14px; }
@@ -2663,6 +2670,7 @@ const IC = {
   lapis: '<path d="M4 20l4-1 10-10-3-3L5 16z"/>',
   relatorio: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/>',   // 1.19: o relatório (extrato) do cliente
   check: '<path d="M5 12l5 5L20 7"/>',
+  som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   sino: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>',
   renova: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
@@ -2694,7 +2702,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.82';
+const VERSAO = '3.83';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -9764,6 +9772,7 @@ function telaAprovar() {
     ${PUSH.estado !== 'ligado' ? htmlPush() : ''}
     <div class="ap-lista" id="ap-lista">${htmlAprovarTela()}</div>
     ${PUSH.estado === 'ligado' ? htmlPush() : ''}
+    ${htmlSom()}
     <div class="ap-pe">${gestor() ? `<button type="button" class="bt tap" data-ir="painel">${ic(IC.painel, 18)} Painel</button>` : ''}<button type="button" class="bt tap" data-act="autorizacoes">Autorizações já respondidas</button>${supervisorOuMais() ? `<button type="button" class="bt tap" data-act="hist-aut">${ic(IC.historico, 18)} Histórico de autorizações</button>` : ''}<button type="button" class="bt tap" data-act="cancelamentos">Todos os cancelamentos</button></div>
   </section>`;
 }
@@ -10502,7 +10511,27 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
   if (LADO) buscarHistorico().then(() => { if ($('#nf-corpo')) redesenharNF(); });
 }
 // o bipe curto de quando chega um pedido (só na tela de quem autoriza)
-function bipe() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; BIPE = BIPE || new C(); const o = BIPE.createOscillator(), g = BIPE.createGain(), t = BIPE.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + 0.14); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(g); g.connect(BIPE.destination); o.start(t); o.stop(t + 0.42); if (navigator.vibrate) navigator.vibrate(180); } catch (e) { } }
+/* 3.83 (o dono: "Coloca uma opção de aumentar o volume da notificação por dentro do sistema"): o volume do bipe, de 0 (mudo) a 10, guardado
+   neste aparelho (Aprovações, Conta e Ajustes → Som dos avisos). O 3 é o bipe de antes (que era baixinho); acima dele o som fica mais forte de
+   verdade: mais ganho, um timbre mais agudo/cheio e um compressor para não estourar; no 9 e no 10 ele toca duas vezes. O limite final ainda é o
+   volume do computador. */
+const SOM_K = 'ps-som-vol', somVol = () => { const v = +lido(SOM_K, 6); return isNaN(v) ? 6 : Math.max(0, Math.min(10, Math.round(v))); };
+function bipe(teste) { try { const L = somVol(); if (!L && !teste) { if (navigator.vibrate) navigator.vibrate(180); return; } if (!L) return;
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return; BIPE = BIPE || new C(); if (BIPE.state === 'suspended' && BIPE.resume) BIPE.resume();
+  const ac = BIPE, pico = L <= 3 ? 0.14 * L / 3 : 0.14 * Math.pow(1 / 0.14, (L - 3) / 7), cheio = L >= 6, vezes = L >= 9 ? 2 : 1;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.15;
+  const fim = ac.createGain(); fim.gain.value = L >= 8 ? 1.6 : 1; comp.connect(fim); fim.connect(ac.destination);
+  for (let k = 0; k < vezes; k++) { const t = ac.currentTime + 0.02 + k * 0.5, g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + 0.02); g.gain.setValueAtTime(pico, t + 0.22); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42); g.connect(comp);
+    const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + 0.14); o.connect(g); o.start(t); o.stop(t + 0.44);
+    if (cheio) { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.type = 'square'; o2.frequency.setValueAtTime(880, t); o2.frequency.setValueAtTime(1175, t + 0.14); g2.gain.value = Math.min(0.5, (L - 5) * 0.1); o2.connect(g2); g2.connect(g); o2.start(t); o2.stop(t + 0.44); } }
+  if (navigator.vibrate) navigator.vibrate(180); } catch (e) { } }
+const somRotulo = L => L ? (L <= 2 ? 'baixo' : L === 3 ? 'como era antes' : L <= 5 ? 'médio' : L <= 7 ? 'alto' : L <= 8 ? 'bem alto' : 'máximo (toca 2 vezes)') : 'mudo';
+function htmlSom() { const L = somVol();
+  return `<div class="som-c" id="som-c"><span class="push-ic">${ic(IC.som, 20)}</span><div class="txt"><b>Volume do som dos avisos <span class="som-n" id="som-n">${L} · ${somRotulo(L)}</span></b><span>O bipe que toca quando chega um pedido ou um aviso. Fica guardado neste aparelho. Se ainda estiver baixo, aumente também o volume do computador.</span>
+    <input type="range" class="som-r" id="som-r" min="0" max="10" step="1" value="${L}" aria-label="Volume do som dos avisos, de 0 a 10"></div><div class="push-b"><button type="button" class="bt tap" data-act="som-testar">${ic(IC.som, 18)} Testar o som</button></div></div>`; }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'som-r') { const L = Math.max(0, Math.min(10, +e.target.value || 0)); guardar(SOM_K, L); document.querySelectorAll('#som-n').forEach(n => n.textContent = `${L} · ${somRotulo(L)}`); } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'som-r') bipe(true); });
 const quemPede = p => { const a = MAI((p.dados || {}).atendente || ''), l = primeiro(p.por); return a && a !== MAI(l) ? `${a} (login ${l})` : l; };   // 1.25: o nome da atendente que pediu
 const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
   <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
@@ -12940,7 +12969,7 @@ const AJ_GRUPOS = [
   ['loja', 'A loja e a equipe', [['Unidades', 'as unidades e qual é este aparelho'], ['Computadores da loja', 'entrar pela unidade, sem senha'], ['Equipe', 'quem usa o sistema e o papel de cada um'], ['Aparência', 'tela inicial, tema, bonequinhos e comemorações']]],
   ['horas', 'Horas, serviços e pacotes', [['Regra das horas', 'tolerância, cancelamento e horas do pacote'], ['Serviços e preços', 'recreação, carrinhos e o preço de cada um'], ['Pacotes de horas', 'a tabela de pacotes à venda'], ['Produtos do pacote', 'os produtos que vão com o pacote']]],
   ['metas', 'Metas e relatórios', [['Metas', 'a meta do dia e do mês de cada unidade'], ['Relatório do dia por e-mail', 'quem recebe o resumo do dia']]],
-  ['impressao', 'Cupom e impressão', [['Cupom impresso', 'modelo, tamanho, impressora e impressão direta']]],
+  ['impressao', 'Cupom, impressão e som', [['Cupom impresso', 'modelo, tamanho, impressora e impressão direta'], ['Som dos avisos', 'o volume do bipe neste aparelho']]],
   ['clientes', 'Clientes', [['Cadastros', 'editar ou remover um cadastro'], ['Sapateiras', 'o mapa e a quantidade de sapateiras'], ['iDFace', 'o reconhecimento facial']]],
   ['festas', 'Festas', [['Festas: a planilha', 'trazer as festas da planilha do Excel']]],
   ['contato', 'Instagram e WhatsApp', [['Insta: Instagram e WhatsApp', 'as conversas da loja num lugar só'], ['WhatsApp da loja', 'o número conectado pelo QR Code'], ['Avisos automáticos no WhatsApp', 'as mensagens de chegada e saída ao responsável']]],
@@ -13028,6 +13057,7 @@ function telaAjustes0() {
       </div>
       ${MODO === 'servidor' && gestor() ? `<div class="card" id="aj-maq"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.entrar, 20)} Computadores da loja</h2><span class="pill ${maqLer() ? 'p-ok' : 'p-neutro'}">${maqLer() ? 'Este computador entra sem senha' : 'Este aparelho pede senha'}</span></div>
         <button class="grupo tap" data-act="maq-lista" style="width:100%"><div class="it"><div class="txt"><b>Entrar pela unidade, sem senha</b><span>Libere cada computador do balcão uma vez: a tela de entrar passa a mostrar só as unidades, e a equipe entra num toque</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button></div>` : ''}
+      <div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.som, 20)} Som dos avisos</h2></div>${htmlSom()}</div>
       <div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.cupom, 20)} Cupom impresso</h2><span class="pill ${modoPapel() === 'nao' ? 'p-neutro' : 'p-ok'}">${modoPapel() === 'auto' ? 'Imprime sozinho aqui' : modoPapel() === 'nao' ? 'Este aparelho não imprime' : 'Mostra o cupom aqui'}</span></div>
         <button class="grupo tap" data-act="papel-ajustes" style="width:100%"><div class="it"><div class="txt"><b>${esc(lojaPapel().nome)}${lojaPapel().tel ? ' · ' + esc(lojaPapel().tel) : ''}</b><span>Toque para mudar o nome, o telefone e o aviso do cupom, escolher o que este aparelho faz, ou imprimir um teste</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button>
         <button class="grupo tap" data-act="papel-ajustes" id="tk-imp-ir" style="width:100%;margin-top:8px"><div class="it"><div class="txt"><b>Impressora do cupom · trocar a impressora</b><span>Para o cupom passar a sair em outra impressora neste computador (por exemplo, a Bematech MP-4200 TH)</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button>
@@ -13423,7 +13453,7 @@ const ACOES = {
   cancelar: el => folhaCancelar(+el.dataset.id), 'canc-ok': el => confirmarCancelar(el), cancelamentos: () => folhaCancelamentos(),
   'pn-uni': el => { const id = +el.dataset.id || 0, noSel = !!el.closest('.pn-sel'); guardar('ps-painel-uni', id); desenhar(true); if (noSel) { const b = $('.pn-sel [data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); } },   // (o foco volta para o botão escolhido)
   'av-visto': el => marcarVisto(+el.dataset.id),   // 1.25: o aviso da gestora
-  'push-ligar': () => pushLigar(), 'push-desligar': () => pushDesligar(), 'push-testar': () => pushTestar(), 'push-ver': () => pushVerEstado(),   /* 1.32 */
+  'push-ligar': () => pushLigar(), 'push-desligar': () => pushDesligar(), 'push-testar': () => pushTestar(), 'som-testar': () => bipe(true), 'push-ver': () => pushVerEstado(),   /* 1.32 */
   'av-vistos': () => marcarVisto(avisosParaMim().map(x => x.id)),   // (só os que estão no painel)
   'canc-motivo': el => { const alvo = el.dataset.alvo || 'x-motivo', t = $('#' + alvo); if (!t) return; t.value = el.dataset.t; const cp = $('#' + alvo + '-campo'); if (cp) cp.classList.remove('falta'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },   // (1.20: o motivo do cancelamento da saída do carrinho usa o mesmo atalho, em outro campo)
   'canc-visto': el => marcarVisto(+el.dataset.id), 'canc-vistos': () => marcarVisto(0),
@@ -13496,7 +13526,7 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
   'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
   conversa: el => { const c = convDe(el.dataset.id); if (!c.lidas && MODO === 'servidor') api('mensagens_lidas', { crianca: c.crianca }).catch(() => {}); c.lidas = true; S.zapAberta = c.id; S.zapModo = 'papo'; desenhar(); $('.papo').animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' }); },
   'zap-lista': () => { S.zapModo = 'lista'; desenhar(); },

@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzz. Volume do som dos avisos (3.83)
+
+Pedido do dono: "Coloca uma opção de aumentar o volume da notificação por dentro do sistema".
+
+- O bipe que toca quando chega um pedido de autorização ou o aviso de saldo excluído agora tem volume de **0 (mudo) a 10**, guardado **em cada aparelho**. Fica em três lugares: na tela **Aprovações** (embaixo dos pedidos), na folha da **Conta** (toque no seu nome, vale para todos os perfis) e em **Ajustes → Cupom, impressão e som → Som dos avisos**.
+- **Testar o som** toca o bipe na hora; soltar o controle também toca, para ouvir o volume escolhido.
+- O **3** é o bipe de antes (baixinho). O padrão passou a ser **6**. Acima do 3 o som fica mais forte de verdade (mais ganho, um timbre mais cheio e um compressor para não distorcer); no **9 e no 10** ele toca duas vezes. O limite final continua sendo o volume do computador.
+- No 0 não toca som (o celular ainda vibra).
+
 ## 6zzzzz. O PCD ao lado do nome, na entrada (3.82)
 
 Pedido do dono: "lá no nome, coloca um PCD e um PCD aceso quando o atendente marcar PCD ... dando entrada na loja, ele pode marcar esse botãozinho, vai ficar brilhante e a criança está identificada como PCD. Aí fica azulzinho brilhante".
