@@ -1301,6 +1301,28 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar a impressora do cupom em Ajustes (3.70)
+
+Pedido do dono: a Bematech MP-4200 TH não imprimia (era a conexão), os cupons foram para uma impressora comum e, depois do conserto, o sistema continuou mandando tudo para a impressora comum, "não tá dando opção de trocar". Ele quer "dentro do sistema ... ter a opção de trocar a impressora", em Configurações.
+
+**Por que ficava preso.** O ícone Play Space abre o Chrome (ou o Edge) com a impressão direta (`--kiosk-printing`), sem janela. Sem janela, o Chrome manda o cupom para **a última impressora escolhida naquele perfil** (a pasta `%LOCALAPPDATA%\PlaySpace\Navegador`), e não segue a impressora padrão do Windows. Mudar a padrão do Windows não adianta: é preciso escolher a impressora uma vez na janela do Chrome, com o mesmo perfil.
+
+**Onde fica.** Ajustes → Cupom impresso → botão **"Impressora do cupom · trocar a impressora"** (também dentro da folha do Cupom impresso, logo abaixo dos testes). O bloco explica o motivo e mostra os 3 passos:
+1. Tocar em **"Trocar a impressora (Windows)"**: baixa o arquivo `Trocar a impressora do Play Space.bat`. No Mac, **"Copiar o comando (Mac)"** e colar no Terminal.
+2. Fechar a janela do Play Space e abrir o arquivo. Se a janela ainda estiver aberta, o arquivo espera ("O Play Space ainda está aberto. Feche a janela ... e depois aperte uma tecla aqui"). Depois ele abre o Play Space no mesmo perfil, **sem** a impressão direta, já na folha **"Trocar a impressora do cupom"**.
+3. Na folha, **"Imprimir o cupom de teste"** (uma via só). Na janela do Chrome, em **Destino**, escolher a **MP-4200 TH** (em "Ver mais", se não aparecer; Margens: Nenhuma) e Imprimir. Saiu certo: fechar e abrir de novo pelo ícone. Daí em diante, todo cupom vai para a impressora nova.
+
+Para voltar à outra impressora, é o mesmo caminho. No computador que não abre pelo ícone (sem a impressão direta), o bloco só lembra: na hora de imprimir, escolha a impressora em Destino; o Chrome guarda a última.
+
+O "Ajuste da impressão" (3.46, `?ajuste=1`) continua igual e agora também espera a janela do Play Space fechar antes de abrir.
+
+**Conferido:**
+- prévia (1366 e 390): o botão em Ajustes, o bloco com os passos e os botões, a folha rolando até ele, o texto do ícone, sem rolar para o lado no celular;
+- o arquivo `.bat` baixado do servidor de teste: endereço com `?impressora=1`, a espera pela janela, sem `--kiosk-printing`, só letras sem acento;
+- o comando do Mac (fecha o Play Space e abre na troca, sem a impressão direta);
+- aberto com `?impressora=1`: a folha "Trocar a impressora do cupom" abre sozinha e o endereço fica limpo; o cupom de teste manda uma via;
+- sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom legível com 2+ crianças, lixeirinha da criança, PCD pelo pedido ao gestor e divisão do pacote obrigatória (3.69)
 
 **1. O cupom com 2 crianças ou mais sai com a letra do tamanho normal.** Pedido do dono: "quando tem duas crianças, ela sai muito pequena, quase ilegível ... aumenta o tamanho da notinha, mas não diminui o tamanho da letra". O Chrome encolhe a página inteira quando ela é mais alta que o papel. Agora a letra nunca muda:
