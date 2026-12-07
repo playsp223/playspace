@@ -921,8 +921,15 @@ switch ($acao) {
         /* 3.32: sem escolher o produto, só os valores: a parte do produto vira a venda "PRODUTO DO PACOTE" (sem mexer no estoque) */
         $lv['dupv'] = round((float)$lv['valor'], 2);   /* 3.52: o valor cheio do pacote (antes da divisão), para o pedido duplicado */
         $dvL = null; $dv = is_array($i) && is_array($i['div'] ?? null) ? $i['div'] : null; $dpid = $dv ? (int)($dv['p'] ?? 0) : 0; $dvv = $dv ? round((float)($dv['v'] ?? 0), 2) : 0.0;
-        if ($dv && ($dpid > 0 || $dvv > 0.004)) { $dp = $dpid > 0 ? produto($dpid) : null; if ($dpid > 0 && (!$dp || !$dp['ativo'])) falha('O produto escolhido para o pacote saiu da lista. Escolha outro.'); if ($dvv <= 0 || $dvv >= (float)$lv['valor'] - 0.004) falha('Confira a divisão do pacote: o valor do produto tem que ser mais que R$ 0 e menos que ' . dinheiro((float)$lv['valor']) . '.');
-          $lv['valor'] = round((float)$lv['valor'] - $dvv, 2); $dvL = $dp ? ['servico' => (string)$dp['nome'], 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'mais' => ['produto' => (int)$dp['id'], 'qtd' => 1], 'ck' => 'produto'] : ['servico' => SERV_PROD_PAC, 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'ck' => 'produto']; }
+        /* 3.78 (o dono: "se eu for ajustar o valor do pacote para mais do que tá, eu posso ... Eu não posso colocar menos"): com k (a parte do
+           pacote), a soma pacote + produto pode passar do preço do pacote, nunca ficar abaixo; o cliente paga a soma */
+        $dk = $dv && isset($dv['k']) && is_numeric($dv['k']) ? round((float)$dv['k'], 2) : null;
+        if ($dk !== null) { $pv = round((float)$lv['valor'], 2);
+          if ($dk <= 0.004 || $dvv < 0 || $dk + $dvv < $pv - 0.004) falha('Confira a divisão do pacote: pacote + produto não pode ficar abaixo de ' . dinheiro($pv) . ' (pode ser mais), com o pacote maior que R$ 0.');
+          if ($dk + $dvv > max(100000, $pv * 5)) falha('Confira a divisão do pacote: o valor ficou alto demais.');
+          if ($dvv <= 0.004 && $dpid <= 0) { $lv['valor'] = $dk; $dv = null; } }
+        if ($dv && ($dpid > 0 || $dvv > 0.004)) { $dp = $dpid > 0 ? produto($dpid) : null; if ($dpid > 0 && (!$dp || !$dp['ativo'])) falha('O produto escolhido para o pacote saiu da lista. Escolha outro.'); if ($dvv <= 0 || ($dk === null && $dvv >= (float)$lv['valor'] - 0.004)) falha('Confira a divisão do pacote: o valor do produto tem que ser mais que R$ 0 e menos que ' . dinheiro((float)$lv['valor']) . '.');
+          $lv['valor'] = $dk !== null ? $dk : round((float)$lv['valor'] - $dvv, 2); $dvL = $dp ? ['servico' => (string)$dp['nome'], 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'mais' => ['produto' => (int)$dp['id'], 'qtd' => 1], 'ck' => 'produto'] : ['servico' => SERV_PROD_PAC, 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'ck' => 'produto']; }
         $linhas[] = $lv; if ($dvL) $linhas[] = $dvL; }
     }
     // produtos: a tela manda o produto, a quantidade e o valor que mostrou. Se o valor mudou no meio do atendimento, avisa em vez de cobrar outro

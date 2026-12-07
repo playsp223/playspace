@@ -1301,6 +1301,15 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Divisão do pacote: pode passar do preço, nunca ficar abaixo (3.78)
+
+Pedido do dono: "se eu for ajustar o valor do pacote para mais do que tá, eu posso. Então, se eu quiser colocar 1.250 e R$200 num produto, para ficar tudo 1.400, eu posso. Eu não posso colocar menos".
+
+- Na Divisão do pacote do Atendimento, pacote + produto pode dar **mais** que o preço do pacote (ex.: pacote de R$ 1.250 dividido em pacote R$ 1.200 + produto R$ 200 = R$ 1.400). O cliente paga a soma; o Total a pagar acompanha.
+- **Abaixo do preço do pacote, nunca**: a conta fica vermelha e a venda não segue. O pacote continua tendo que ser maior que R$ 0.
+- O campo digitado manda: o outro só se completa sozinho enquanto ninguém digitou nele. Digitar só o pacote (ex.: R$ 1.300) com produto R$ 0 também vale.
+- O servidor confere a mesma regra.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Recado do cliente, em laranja, também fora do espaço (3.77)
 
 Pedido do dono, com a foto da comanda de um cliente que não estava no espaço: "coloque uma opção recado ... em vermelhinho ou laranjinha, ó, recado". O botão "Recado do responsável" da comanda passou a se chamar **Recado**, em laranja. O recado continua do responsável (vale para todas as crianças do CPF) e agora aparece com a etiqueta laranja **RECADO** seguida do texto em vermelho ao lado do nome, em todas as telas: comanda, busca, Banco de horas, atendimento, esteja o cliente no espaço ou não. Para mudar ou apagar, toque no recado (ou em "Mudar" na comanda).
