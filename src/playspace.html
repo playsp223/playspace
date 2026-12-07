@@ -1593,6 +1593,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pl-fe small { display: block; color: var(--apagado); font-size: 11.5px; font-weight: 600; margin-top: 1px; }
 .pl-fe.on { border-color: var(--ok); border-left-color: var(--u, var(--coral)); background: var(--ok-bg); } .pl-fe.on > i { background: var(--ok); border-color: var(--ok); color: #fff; }
 #pl-exp:empty { display: none; }
+.pl-nota { display: flex; gap: 7px; align-items: flex-start; } .pl-nota > svg { flex: none; margin-top: 2px; }   /* 3.68: o aviso da troca na saída */
 .esp-cab.lst .dias { order: -1; flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .esp-lst { background: var(--card); border: 1px solid var(--borda); border-radius: 20px; box-shadow: var(--sombra); overflow: hidden; }
 .esp-lst .esp-cabec, .esp-lst .esp-it { display: grid; grid-template-columns: 16px minmax(0, 1.6fr) minmax(0, 1fr) minmax(152px, 1.05fr) minmax(108px, .7fr) 52px 96px 100px; grid-template-rows: auto; column-gap: 12px; row-gap: 0; align-items: center; align-content: center; padding: 0 12px 0 18px; }
@@ -2650,7 +2651,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.67';
+const VERSAO = '3.68';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -6999,7 +7000,7 @@ function folhaSaida(id, corrigir = false) {
   if (juntas.length || carros.length) { folhaSaidaGrupo([c, ...juntas], carros, true); return; }   // 1.07: o responsável tem mais de uma criança no espaço: uma conta só, com o "Tirar" em cada linha
   const voltouAV = !corrigir && !!AV_VOLTA && AV_VOLTA.base === c.id;   /* 2.93 */
   AV = !corrigir && AV_VOLTA && AV_VOLTA.base === c.id && AV_VOLTA.ids.has(c.id) ? new Set([c.id]) : new Set(); AV_VOLTA = null; FAMSIM = horasCpf() ? new Set(AV) : new Set();
-  if (!voltouAV && !corrigir && ehPcd(c)) famMarcar(c.id, false);   /* 2.93: a PCD abre em "Pagar avulso" (com o desconto), sem as horas da família */   // 1.11: cada saída começa descontando do pacote (a não ser que volte de "Adicionar serviços")
+  if (!voltouAV && !corrigir) { if (ehPcd(c)) famMarcar(c.id, false); else plSaidaMarca(c); }   /* 2.93: a PCD abre em "Pagar avulso" (com o desconto), sem as horas da família */   // 1.11: cada saída começa descontando do pacote (a não ser que volte de "Adicionar serviços")
   SAI = null; FAMJA = c.id; const k = contaSaida(c), p = periodo(); descNovo('saida', c.id); altSaidaNovo([c.id], false); altpSaida(c.id);   // 1.39   // 1.04: cada saída começa sem desconto
   abrirFolha('Pagamento da saída', `<div class="sai-grade"><div class="sai-esq">
     ${pgDetalhes(c)}${avisoParou([c])}
@@ -7157,7 +7158,7 @@ const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servic
     ${g.L.length ? `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${g.L[0].c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>` : ''}
     ${tiraPagoLink(g.L.length && g.L[0].c)}
     ${pgSec('Pagamento')}
-    ${segAvulso(g.L.some(x => x.k.pac > 0 || x.k.fam), !g.L.some(famMarcada), (g.L.find(x => !x.c.festa && x.k.n > 0) || { c: {} }).c.id || 0)}${htmlFamSel(g)}${g.L.filter(x => g.L.length < 2 || x.k.usaFam).map(x => famNota(x.c, x.k, g.L.length > 1, g.L.length < 2)).join('')}
+    ${segAvulso(g.L.some(x => x.k.pac > 0 || x.k.fam), !g.L.some(famMarcada), (g.L.find(x => !x.c.festa && x.k.n > 0) || { c: {} }).c.id || 0)}${htmlFamSel(g)}${plNotaSaida(g.L)}${g.L.filter(x => g.L.length < 2 || x.k.usaFam).map(x => famNota(x.c, x.k, g.L.length > 1, g.L.length < 2)).join('')}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
     ${g.L.filter(x => !x.k.n && x.k.desfeitas).map(x => `<div class="marca">${ic(IC.check, 18, 2.6)}<span>O que o cliente comprou cobre a visita${g.L.length > 1 ? ' de ' + esc(x.c.nome) : ''}: <b>${dur(x.k.desfeitas * p)} de recreação a menos na conta</b>.</span></div>`).join('')}
     ${g.L.map(x => temVoucher(x.c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado${g.L.length > 1 ? ' (' + esc(x.c.nome) + ')' : ''}:</b> ${porExt(p)} desta visita ficou por conta dele.</span></div>`
@@ -7182,7 +7183,7 @@ function folhaSaidaGrupo(G, carros = [], so1 = false) {   // 1.25: carros = o qu
   const fora = volta ? new Set([...volta.fora].filter(i => G.some(c => c.id === i))) : mem ? new Set([...mem.fora].filter(i => !(so1 && i === b0) && G.some(c => c.id === i))) : new Set(G.filter(c => !(so1 && c.id === b0)).map(c => c.id)), foraA = volta && volta.foraA ? new Set([...volta.foraA].filter(i => carros.some(a => String(a.id) === i))) : new Set();
   if (volta && volta.alug) for (const a of carros) if (!volta.alug.includes(String(a.id))) foraA.add(String(a.id));   // o carrinho que saiu em "Adicionar serviços" (o cliente leva) fica fora da conta: não é devolvido agora
   const vav = AV_VOLTA && AV_VOLTA.base === b0 ? AV_VOLTA : null, av = !!(vav && vav.ids.size); AV_VOLTA = null;
-  SAI = { ids: G.map(c => c.id), fora, av, alug: carros.map(a => String(a.id)), foraA, base: b0, so1 }; memSai(); AV = vav && vav.fam ? new Set(vav.ids) : av ? new Set(SAI.ids) : new Set(); FAMSIM = vav && vav.fam ? new Set(vav.fam) : horasCpf() ? new Set(AV) : new Set(); FAMJA = 'g'; if (!vav) for (const k of G) if (ehPcd(k)) famMarcar(k.id, false);   /* 2.93: a PCD abre em "Avulso" */   /* 2.13: a escolha de cada criança volta igual */ descNovo('saida', b0); altSaidaNovo([b0, ...SAI.ids.filter(i => i !== b0)], true); altpSaida(b0); const g = contaGrupo();   // av (1.11): a conta inteira paga avulso
+  SAI = { ids: G.map(c => c.id), fora, av, alug: carros.map(a => String(a.id)), foraA, base: b0, so1 }; memSai(); AV = vav && vav.fam ? new Set(vav.ids) : av ? new Set(SAI.ids) : new Set(); FAMSIM = vav && vav.fam ? new Set(vav.fam) : horasCpf() ? new Set(AV) : new Set(); FAMJA = 'g'; if (!vav) for (const k of G) { if (ehPcd(k)) famMarcar(k.id, false); else plSaidaMarca(k); }   /* 2.93: a PCD abre em "Avulso" */   /* 2.13: a escolha de cada criança volta igual */ descNovo('saida', b0); altSaidaNovo([b0, ...SAI.ids.filter(i => i !== b0)], true); altpSaida(b0); const g = contaGrupo();   // av (1.11): a conta inteira paga avulso
   abrirFolha(tituloConta(G.filter(c => !fora.has(c.id)).length, carros.length), `
 <div class="sai-grade"><div class="sai-esq">
     ${pgDetalhes(G[0] || crianca(b0), false)}${avisoParou(G)}
@@ -7323,7 +7324,7 @@ const htmlContaSaida = (c, k, hh) => { const p = periodo(), minhas = horasPropri
     ${hh ? '' : `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>`}
     ${tiraPagoLink(c)}
     ${pgSec('Pagamento')}
-    ${hh ? '' : segAvulso(k.pac > 0 || !!k.fam, k.pac > 0 ? !!k.av : !!(k.fam && !k.usaFam), k.n > 0 && !c.festa ? c.id : 0) + famNota(c, k)}
+    ${hh ? '' : segAvulso(k.pac > 0 || !!k.fam, k.pac > 0 ? !!k.av : !!(k.fam && !k.usaFam), k.n > 0 && !c.festa ? c.id : 0) + famNota(c, k) + plNotaSaida([{ c, k }])}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
     ${k.n ? '' : (k.desfeitas ? `<div class="marca">${ic(IC.check, 18, 2.6)}<span>${hh ? 'Com essa hora' : 'O que o cliente comprou cobre a visita'}: <b>${dur(k.desfeitas * p)} de recreação a menos na conta</b>.</span></div>` : '')}
     ${temVoucher(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado:</b> ${porExt(p)} desta visita ficou por conta dele.</span></div>`
@@ -8107,6 +8108,18 @@ const ehPacoteVenda = v => !v.auto && !v.voucher && minDe(v) > 0 && (v.servico ?
    muda só o dado da visita (a etiqueta, as colunas Horas avulsas / Pacotes e o registro); a cobrança, o relógio e a saída seguem planoDe() */
 const prefPlano = c => !c || !c.entrou || c.festa || !c.plano_pref ? '' : MODO === 'servidor' || +c.plano_pref_em === +c.entrou ? c.plano_pref : '';
 const planoRotulo = c => c.festa ? 'festa' : prefPlano(c) || (planoDe(c) === 'pacote' ? 'pacote' : 'avulso');
+/* 3.68 (o dono: "tudo que for tipo trocado, você mude no financeiro, né? Mude tipo tudo e coloque tipo no histórico alteração"; e "Mudar a
+   cobrança também"): a troca do gestor vale na saída. AVULSA: a saída abre em "Pagar avulso" (paga a recreação avulsa; as horas do pacote
+   ficam guardadas). PACOTE: abre em "Descontar do pacote" (as horas da criança ou, pelo CPF, as do responsável; sem horas, o "Descontar do
+   pacote" vende um pacote na hora). A atendente ainda pode tocar no outro lado, e a folha avisa. O que é pago entra no caixa e nas Finanças
+   como as outras vendas; a troca fica no registro como "Alteração". A PCD continua sempre na avulsa (2.93) */
+const plSaida = c => !c || c.festa || ehPcd(c) ? '' : prefPlano(c);
+function plSaidaMarca(c) { const v = plSaida(c); if (v) famMarcar(c.id, v === 'pacote'); }
+const plNotaSaida = L => L.filter(x => x && x.c && x.k && plSaida(x.c)).map(x => { const v = plSaida(x.c), k = x.k, tem = k.pac > 0 || !!k.fam, usa = k.pac > 0 ? !k.av : !!k.usaFam, nm = L.length > 1 ? ' ' + esc(x.c.nome) : '';
+  const t = v === 'avulso' ? (usa ? 'aqui está em "Descontar do pacote": usa as horas do pacote' : 'paga a recreação avulsa; as horas do pacote ficam guardadas')
+    : !tem ? (k.n > 0 ? 'sem horas no pacote: toque em "Descontar do pacote" para vender um pacote nesta conta' : 'usa as horas do pacote') : usa ? 'usa as horas do pacote' : 'aqui está em "Pagar avulso": paga a recreação avulsa';
+  return `<p class="explica pl-nota" data-pl="${x.c.id}">${ic(IC.cadeado, 15)} <span><b>O gestor trocou${nm} para ${rotPlano(v)}:</b> ${t}.</span></p>`; }).join('');
+const ehAltPlano = t => /^(Alteração: gestor |Gestor (trocou a recreação|trocou na festa|tirou da festa|passou para a festa|passou da festa))/.test(t || '');
 /* 2.90 (o dono: "peça a senha para trocar o pacote ... peça a senha do gestor, de qualquer gestor"): o botão é de todos; a folha pede
    sempre a senha de um gestor. A opção diferente da de agora já vem escolhida: é só digitar a senha e tocar em "Trocar" */
 let PLX = null;
@@ -8131,7 +8144,8 @@ function plFesOps() { const c = crianca(PLX.id), FH = c ? plFestas(c) : []; if (
 function plExplica() { const c = crianca(PLX.id); if (!c || !PLX.v || plMesmo()) return ''; const f = festaPorId(PLX.f), fa = c.festa ? festaPorId(c.festa) : null;
   if (PLX.v === 'convidado') return c.festa && c.festa === PLX.f ? `Continua na ${fa ? plFesta(fa) : 'festa'}, agora como <b>CONVIDADO</b>.` : `<b>Passa para a ${f ? plFesta(f) : 'festa'}.</b> O tempo desta visita não é cobrado e não gasta horas.`;
   if (c.festa) return `<b>Sai da ${fa ? plFesta(fa) : 'festa'}.</b> A visita vira recreação desde as ${hora(c.entrou)} (quando entrou) e é cobrada na saída, como as outras.`;
-  return 'Muda só os dados desta visita (a lista e o registro). A cobrança não muda: na saída, a escolha Pacote | Avulso continua igual.'; }
+  return PLX.v === 'avulso' ? '<b>Muda a cobrança:</b> na saída, paga a recreação avulsa e as horas do pacote ficam guardadas. Fica no registro como alteração.'   /* 3.68 */
+    : '<b>Muda a cobrança:</b> na saída, usa as horas do pacote (sem horas, dá para vender um pacote na saída). Fica no registro como alteração.'; }
 function folhaPlano(id) {
   const c = crianca(id); if (!c || !c.entrou) return;
   const ag = plAgora(c), FH = plFestas(c), fa = c.festa ? festaPorId(c.festa) : null;
@@ -8192,17 +8206,17 @@ function plAplica(c, v, f, era, fa, por, r) { const prev = MODO !== 'servidor', 
     c.festa = null; c.festaPapel = null; }
   if (v === 'convidado') {
     if (c.festa === f.id) { c.festaPapel = 'convidado'; const p = prev && (S.festaPres || []).find(x => x.festa === f.id && x.crianca === c.id); if (p) { p.papel = 'convidado'; p.a_mais = false; }
-      if (prev) registrar('alt', c.nome, `Gestor trocou na ${nF(f)}: agora CONVIDADO (era ${rotPlano(era)}) · por ${P}`); }
+      if (prev) registrar('alt', c.nome, `Alteração: gestor trocou na ${nF(f)}: agora CONVIDADO (era ${rotPlano(era)}) · por ${P}`); }
     else {
       if (prev) { if (!S.festaPres) S.festaPres = [];
         if (!S.festaPres.some(x => x.festa === f.id && x.crianca === c.id)) { pos = S.festaPres.filter(x => x.festa === f.id && x.papel === 'convidado').length + 1; aMais = capFesta(f) > 0 && pos > capFesta(f); S.festaPres.push({ festa: f.id, crianca: c.id, papel: 'convidado', quando: new Date(), a_mais: aMais }); }
         const ini = c.entrou, autos = (S.compras || []).filter(x => x.crianca === c.id && x.auto && x.quando >= ini && !(S.pagamentos || []).some(q => q.venda === x.id));   // (as cobranças ainda não pagas desta visita saem, como no "Passar para a festa")
         S.compras = (S.compras || []).filter(x => !autos.includes(x)); c.pacote = Math.max(0, (c.pacote || 0) - autos.reduce((t, x) => t + minDe(x), 0) / 60);
-        registrar('alt', c.nome, fa0 ? `Gestor passou da ${nF(fa)} para a ${nF(f)} · CONVIDADO (era ${rotPlano(era)}) · por ${P}` : `Gestor passou para a ${nF(f)} como CONVIDADO (era ${rotPlano(era)}) · o tempo desta visita não é cobrado · por ${P}`); }
+        registrar('alt', c.nome, fa0 ? `Alteração: gestor passou da ${nF(fa)} para a ${nF(f)} · CONVIDADO (era ${rotPlano(era)}) · por ${P}` : `Alteração: gestor passou para a ${nF(f)} como CONVIDADO (era ${rotPlano(era)}) · o tempo desta visita não é cobrado · por ${P}`); }
       c.festa = f.id; c.festaPapel = 'convidado'; c.atraso = null; }
     c.plano_pref = ''; c.plano_pref_em = null; if (!prev) c.plano = 'festa';
   } else if (prev) { const auto = planoDe(c) === 'pacote' ? 'pacote' : 'avulso'; c.plano_pref = v === auto ? '' : v; c.plano_pref_em = +c.entrou;
-    registrar('alt', c.nome, fa0 ? `Gestor tirou da ${nF(fa)}: agora ${rotPlano(v)} (era ${rotPlano(era)}) · a visita é cobrada desde as ${hora(c.entrou)} · por ${P}` : `Gestor trocou a recreação para ${rotPlano(v)} (era ${rotPlano(era)}) · só nos dados · por ${P}`); }
+    registrar('alt', c.nome, fa0 ? `Alteração: gestor tirou da ${nF(fa)}: agora ${rotPlano(v)} (era ${rotPlano(era)}) · a visita é cobrada desde as ${hora(c.entrou)} · por ${P}` : `Alteração: gestor trocou a recreação para ${rotPlano(v)} (era ${rotPlano(era)}) · na saída ${v === 'avulso' ? 'paga a recreação avulsa e não usa as horas do pacote' : 'usa as horas do pacote'} · por ${P}`); }
   else { c.plano_pref = v; c.plano_pref_em = +c.entrou; if (c.plano === 'festa') c.plano = v; }
   return prev ? { a_mais: aMais, pos } : r;
 }
@@ -12057,7 +12071,7 @@ function extratoDe(fam, d) {
       pag: av > 0 ? (np > 0.004 ? 'a receber' : formasTxt(o)) : '', extra: am ? (avulsa ? 'recreação avulsa ' : 'além do pacote ') + dur(am) : '', valor: av, np, efeito: -Math.max(0, (x.deb || 0) - am), un: uni(x) }); }
   for (const c of fam) { if (!c.entrou) continue; const A = abertos.get(c.id) || [], am = A.reduce((t, v) => t + minDe(v), 0), av = centavos(A.reduce((t, v) => t + v.v, 0));
     E.push({ q: new Date(agora), tipo: 'agora', crianca: c.id, titulo: 'No espaço agora', quem: varias ? c.nome : '', info: 'entrou às ' + hora(c.entrou), pag: av > 0 ? 'acerta na saída' : '', extra: am ? `recreação ${planoDe(c) === 'pacote' ? 'além do pacote' : 'avulsa'} até agora ${dur(am)}` : '', valor: av, np: av, efeito: 0, un: nomeUni(c.uni) || '' }); }
-  for (const g of d.ocorr || []) E.push({ q: g.q, tipo: 'ocorr', crianca: g.crianca || 0, titulo: g.tipo === 'canc' && /^Saída d/.test(g.texto || '') ? 'Saída cancelada' : g.tipo === 'alt' && /^Horas do pacote corrigidas/.test(g.texto || '') ? 'Horas alteradas pelo gestor' : g.tipo === 'alt' && /^Nota fiscal nº/.test(g.texto || '') ? 'Nota fiscal cancelada' : g.tipo === 'alt' && /^Troca de pagamento/.test(g.texto || '') ? 'Troca de pagamento' : OCORR_REL[g.tipo] || 'Ocorrência',   /* 1.56 */ quem: varias && g.crianca ? nomeDe(g.crianca) : '', info: g.texto || '', pag: '', extra: '', valor: 0, np: 0, efeito: 0, un: '' });
+  for (const g of d.ocorr || []) E.push({ q: g.q, tipo: 'ocorr', crianca: g.crianca || 0, titulo: g.tipo === 'canc' && /^Saída d/.test(g.texto || '') ? 'Saída cancelada' : g.tipo === 'alt' && /^Horas do pacote corrigidas/.test(g.texto || '') ? 'Horas alteradas pelo gestor' : g.tipo === 'alt' && /^Nota fiscal nº/.test(g.texto || '') ? 'Nota fiscal cancelada' : g.tipo === 'alt' && /^Troca de pagamento/.test(g.texto || '') ? 'Troca de pagamento' : g.tipo === 'alt' && ehAltPlano(g.texto) ? 'Alteração: pacote, avulsa ou convidado' : OCORR_REL[g.tipo] || 'Ocorrência',   /* 3.68 */   /* 1.56 */ quem: varias && g.crianca ? nomeDe(g.crianca) : '', info: g.texto || '', pag: '', extra: '', valor: 0, np: 0, efeito: 0, un: '' });
   const ordem = { compra: 0, visita: 1, ocorr: 2, agora: 3 }; E.sort((a, b) => a.q - b.q || ordem[a.tipo] - ordem[b.tipo] || (a.n || 0) - (b.n || 0));   // na mesma hora: a compra antes da visita, e o que foi lançado primeiro antes
   // o saldo de cada linha. O saldo de hoje é o do sistema (sem o que a visita que está correndo ainda vai acertar). Quando os movimentos
   // guardados não explicam esse saldo (cadastro antigo, horas que vieram de antes), a diferença para mais é o saldo no início do histórico;

@@ -1285,11 +1285,13 @@ switch ($acao) {
     $u = exigir(); if ((string)($in['senha'] ?? '') === '') falha('Digite a senha do gestor.', 403);   /* 2.90 (o dono: "peça a senha do gestor, de qualquer gestor"): sempre, até no login do gestor */
     $c = crianca((int)($in['id'] ?? 0)); if (!$c || empty($c['entrou'])) falha('Esta criança não está no espaço agora.', 404);
     $p = (string)($in['plano'] ?? ''); if ($p !== 'pacote' && $p !== 'avulso' && $p !== 'convidado') falha('Escolha PACOTE, AVULSA ou CONVIDADO.');
+    /* 3.68 (o dono: "tudo que for tipo trocado, você mude no financeiro ... e coloque no histórico alteração"): a troca vale na saída (a tela
+       abre em "Pagar avulso" para AVULSA e em "Descontar do pacote" para PACOTE) e o registro diz "Alteração: ..." */
     if ($p === 'convidado' || !empty($c['festa_id'])) responder(planoFesta($c, $p, (int)($in['festa'] ?? 0), (string)$in['senha'], $u));   /* 3.67: CONVIDADO (passar para a festa) ou sair da festa */
     $u = autorizadorPelaSenha('plano', (string)$in['senha'], $u);   /* a senha de qualquer gestor; quem troca é ele */
     $auto = planoDaCrianca($c) === 'pacote' ? 'pacote' : 'avulso'; $era = planoPreferido($c) ?: $auto;
     $db->prepare('UPDATE criancas SET plano_pref = ?, plano_pref_em = ? WHERE id = ?')->execute([$p === $auto ? '' : $p, $p === $auto ? null : (string)$c['entrou'], (int)$c['id']]);   /* voltar ao que o sistema já dizia tira a marca */
-    if ($p !== $era) registrar('alt', (int)$c['id'], (string)$c['nome'], 'Gestor trocou a recreação para ' . ($p === 'pacote' ? 'PACOTE' : 'AVULSA') . ' (era ' . ($era === 'pacote' ? 'PACOTE' : 'AVULSA') . ') · só nos dados · por ' . maiusculo(primeiroNome((string)$u['nome'])));
+    if ($p !== $era) registrar('alt', (int)$c['id'], (string)$c['nome'], 'Alteração: gestor trocou a recreação para ' . ($p === 'pacote' ? 'PACOTE' : 'AVULSA') . ' (era ' . ($era === 'pacote' ? 'PACOTE' : 'AVULSA') . ') · na saída ' . ($p === 'avulso' ? 'paga a recreação avulsa e não usa as horas do pacote' : 'usa as horas do pacote') . ' · por ' . maiusculo(primeiroNome((string)$u['nome'])));
     responder(['plano' => $p, 'marcado' => $p !== $auto, 'por' => (string)$u['nome']]);
   }
   case 'venda_horas': { // 1.55: o gestor corrige as horas de um pacote (lançado errado), com o motivo

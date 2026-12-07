@@ -1301,6 +1301,29 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A troca Pacote / Avulsa muda a cobrança, aparece nas Finanças e no histórico como Alteração (3.68)
+
+Pedido do dono (06/12): "tudo que for tipo trocado, você mude no financeiro, né? Mude tipo tudo e coloque tipo no histórico alteração". Na pergunta, escolheu **"Mudar a cobrança também"**.
+
+**Na saída.** A troca que o gestor faz na etiqueta da lista (com a senha) agora vale na cobrança:
+- **Trocou para AVULSA** (a criança tinha pacote): a saída já abre em **"Pagar avulso"**. Paga a recreação avulsa e as horas do pacote ficam guardadas.
+- **Trocou para PACOTE**: a saída já abre em **"Descontar do pacote"**. Usa as horas da criança ou, pelo CPF, as do responsável. Sem horas em lugar nenhum, o aviso manda tocar em "Descontar do pacote", que vende um pacote ali mesmo.
+- A folha mostra o aviso **"O gestor trocou para AVULSA: paga a recreação avulsa; as horas do pacote ficam guardadas"** (ou PACOTE). A atendente ainda pode tocar no outro lado; aí o aviso diz que está diferente da troca.
+- Na saída em conjunto (irmãos), cada criança abre no lado da troca ("Pacote | Avulso" ao lado do nome).
+- A criança PCD continua sempre na avulsa (2.93).
+- A folha da troca agora explica: "Muda a cobrança: na saída, paga a recreação avulsa e as horas do pacote ficam guardadas. Fica no registro como alteração."
+
+**No dinheiro e nas Finanças.** O que é pago na saída é uma venda como as outras: entra no Caixa do dia e nas Finanças (a avulsa em "Recreação avulsa"). Em **Finanças → Controle de caixa → Destrinchar o dia**, há uma parte nova, **"Alterações · pacote, avulsa ou convidado"**: cada troca do gestor no dia e na unidade, com a hora, a criança, o responsável, o que mudou e quem autorizou.
+
+**No histórico.** O registro de toda troca começa com **"Alteração:"**, por exemplo "Alteração: gestor trocou a recreação para AVULSA (era PACOTE) · na saída paga a recreação avulsa e não usa as horas do pacote · por CAMILA". Também as trocas de festa da 3.67 ("Alteração: gestor passou para a festa de ..."). No histórico do cliente (Relatório do cliente), essas linhas aparecem com o título **"Alteração: pacote, avulsa ou convidado"** (antes era "Valor alterado"). As trocas antigas também ganham esse título.
+
+**Conferido** (t477, com nomes inventados):
+- servidor: o registro "Alteração: ..."; a criança com pacote trocada para AVULSA saiu pagando R$ 240 (1h30 de recreação avulsa) no Pix e as 2h do pacote ficaram iguais; a criança avulsa trocada para PACOTE saiu usando 1h do pacote do irmão, sem pagar nada; a criança sem troca continua como antes;
+- tela no telefone (390) e no computador (1366): a saída abre no lado certo, com o aviso; tocar no outro lado muda o aviso e a conta; sem horas, o aviso de vender um pacote; a conta em conjunto com a irmã; "Hoje na recepção" e o histórico do cliente com "Alteração";
+- Finanças (1440 e 390): o Destrinchar o dia com as 4 alterações e a recreação avulsa no caixa;
+- prévia (modo de demonstração): a troca, o registro e a saída em "Pagar avulso";
+- sem erros na página e no servidor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Pacote, Avulsa ou Convidado: trocar entre os três (3.67)
 
 Pedido do dono (06/12): "colocar uma criança como convidado e ela não deveria estar como convidado. Aí o convidado, você pode colocar naquela segunda telinha que ele é convidado e uma opção de desmarcar o convidado para caso eu queira selecionar tanto no pacote quanto no avulso" e "quando aparecer aquela opção, pacote avulso convidado ... eu poder trocar entre os três".
