@@ -1414,7 +1414,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .div-l { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }   /* 3.34: à esquerda o título e a conta; à direita os campos */
 .div-t { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .div-cs { display: flex; gap: 8px; margin-left: auto; }
-.div-c { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; font-weight: 700; color: var(--tinta-2); } .div-c input { width: 92px; min-height: 32px; border-radius: 10px; border: 1px solid var(--borda-2); background: var(--creme-2); color: var(--tinta); padding: 0 10px; font: inherit; font-size: 13.5px; font-weight: 700; text-align: right; }
+.div-c { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; font-weight: 700; color: var(--tinta-2); } .div-rs { position: relative; display: block; } .div-rs i { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-style: normal; font-size: 12px; font-weight: 700; color: var(--tinta-2); pointer-events: none; } .div-c input { padding-left: 30px !important; } .div-c input { width: 118px; min-height: 32px; border-radius: 10px; border: 1px solid var(--borda-2); background: var(--creme-2); color: var(--tinta); padding: 0 10px; font: inherit; font-size: 13.5px; font-weight: 700; text-align: right; }
 .div-conta { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); display: inline-flex; align-items: center; gap: 5px; } .pcd-esp { display: flex; gap: 8px; align-items: flex-start; color: var(--coral); } .pcd-esp span { color: var(--tinta); }   /* 3.69 */
 .div-conta.ok { color: var(--ok); } .div-conta.erro { color: var(--erro); } .div-conta.falta { color: var(--coral); }   /* 3.69 */
 .pg-pac-agora { background: var(--ok-bg); color: var(--tinta); }
@@ -2671,7 +2671,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.80';
+const VERSAO = '3.81';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5482,6 +5482,13 @@ const divTot = i => { const k = CARRINHO; if (!k) return 0; const l = altLinhas(
 /* 3.78 (o dono: "se eu for ajustar o valor do pacote para mais do que tá, eu posso ... Eu não posso colocar menos"): a soma pode passar do
    preço do pacote (ex.: pacote R$ 1.200 + produto R$ 200 = R$ 1.400, num pacote de R$ 1.250): o cliente paga a soma. Abaixo do preço, nunca.
    O campo digitado manda; o outro só se completa sozinho enquanto ninguém digitou nele (vk = a parte do pacote, vp = a do produto) */
+/* 3.81 (o dono: "coloque a opção sempre tipo em reais ... 1.250, 200, não 0,200, para ficar bem travado em dinheiro"): os campos da divisão
+   são de dinheiro: "R$" na frente, o milhar com ponto, a vírgula com no máximo 2 casas (nunca "0,200"); ao sair do campo, "1.250,00" */
+const reaisCampo = v => { const [a, b] = valTxt(v).split(','); return a.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + b; };
+function reaisDigitando(t) { let x = String(t || '').replace(/[^\d,]/g, ''); const k = x.indexOf(',');
+  let a = k < 0 ? x : x.slice(0, k), b = k < 0 ? null : x.slice(k + 1).replace(/,/g, '').slice(0, 2);
+  a = a.replace(/^0+(?=\d)/, '').slice(0, 7); return a.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (b != null ? ',' + b : ''); }
+const reaisNum = t => { const x = String(t || '').replace(/\./g, '').replace(',', '.'); return x === '' || x === '.' ? NaN : +x; };
 const divK = (d, tot) => d && d.vk != null ? d.vk : centavos(tot - ((d && d.vp) || 0));
 const divSoma = (d, tot) => centavos(divK(d, tot) + ((d && d.vp) || 0));
 const divVale = (d, tot) => !!d && d.vp >= 0 && divK(d, tot) > 0.004 && divSoma(d, tot) >= tot - 0.004;
@@ -5496,8 +5503,8 @@ function htmlDivUm(i) {
   const d = (k.div || {})[i] || null, tot = centavos(l.v), [cls, txt] = divConta(i, tot), ok = divVale(d, tot);
   return `<div class="div-pac" id="dv-${i}" data-i="${i}" title="Só para os relatórios: na notinha do cliente sai só o pacote">
     <div class="div-l"><b class="div-t">${ic(IC.presente, 15)} Divisão do pacote ${dur(l.min)} · ${brl2(tot)}</b><span class="div-conta${cls ? ' ' + cls : ''}" id="dv-c-${i}">${txt}</span></div>
-    <span class="div-cs"><label class="div-c"><span>Pacote</span><input id="dv-pac-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d && Number.isFinite(divK(d, tot)) ? valTxt(divK(d, tot)) : ''}"></label>
-    <label class="div-c"><span>Produto</span><input id="dv-pro-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d && Number.isFinite(d.vp) ? valTxt(d.vp) : ''}"></label></span></div>`; }
+    <span class="div-cs"><label class="div-c"><span>Pacote</span><span class="div-rs"><i>R$</i><input id="dv-pac-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d && Number.isFinite(divK(d, tot)) ? reaisCampo(divK(d, tot)) : ''}"></span></label>
+    <label class="div-c"><span>Produto</span><span class="div-rs"><i>R$</i><input id="dv-pro-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${d && Number.isFinite(d.vp) ? reaisCampo(d.vp) : ''}"></span></label></span></div>`; }
 function htmlDivPac() { const k = CARRINHO; if (!k || !(k.pac || []).length || k.festa) return ''; k.div = k.div || {}; return k.pac.map(htmlDivUm).join(''); }
 function divRedesenha() { const k = CARRINHO, box = $('#v-div'); if (!k || !box) return; k.div = k.div || {};
   for (const i of Object.keys(k.div)) if (!k.pac.includes(+i)) delete k.div[i];   /* tirou o pacote: a divisão dele sai */
@@ -5516,14 +5523,16 @@ function divFalta(L) { const k = CARRINHO; if (!k || k.festa) return false;
     const b = $('#dv-' + l.pac); if (b) { b.classList.add('falta'); setTimeout(() => b.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); } return true; }
   return false; }
 document.addEventListener('input', e => { const t = e.target, m = t && t.id ? /^dv-(pac|pro)-(\d+)$/.exec(t.id) : null; if (!m || !CARRINHO) return; const i = +m[2];
-  CARRINHO.div = CARRINHO.div || {}; const tot = divTot(i), v = numero(t.value), outro = $(m[1] === 'pac' ? '#dv-pro-' + i : '#dv-pac-' + i);
+  { const f = reaisDigitando(t.value); if (f !== t.value) t.value = f; }   /* 3.81: só dinheiro */
+  CARRINHO.div = CARRINHO.div || {}; const tot = divTot(i), v = reaisNum(t.value), outro = $(m[1] === 'pac' ? '#dv-pro-' + i : '#dv-pac-' + i);
   if (String(t.value).trim() === '') { delete CARRINHO.div[i]; if (outro) outro.value = ''; }   /* 3.69: apagou: os dois ficam vazios (e falta digitar) */
   else if (v >= 0) { const d0 = CARRINHO.div[i] || {}, d = { vp: d0.vp, vk: d0.vk != null ? d0.vk : (Number.isFinite(d0.vp) ? centavos(tot - d0.vp) : undefined), mp: !!d0.mp, mk: !!d0.mk }, cv = centavos(v);
-    if (m[1] === 'pac') { d.vk = cv; d.mk = true; if (!d.mp || !Number.isFinite(d.vp)) { d.vp = centavos(Math.max(0, tot - cv)); if (outro) outro.value = valTxt(d.vp); } }
-    else { d.vp = cv; d.mp = true; if (!d.mk || !Number.isFinite(d.vk)) { d.vk = centavos(Math.max(0, tot - cv)); if (outro) outro.value = valTxt(d.vk); } }
+    if (m[1] === 'pac') { d.vk = cv; d.mk = true; if (!d.mp || !Number.isFinite(d.vp)) { d.vp = centavos(Math.max(0, tot - cv)); if (outro) outro.value = reaisCampo(d.vp); } }
+    else { d.vp = cv; d.mp = true; if (!d.mk || !Number.isFinite(d.vk)) { d.vk = centavos(Math.max(0, tot - cv)); if (outro) outro.value = reaisCampo(d.vk); } }
     CARRINHO.div[i] = d; }   /* 3.78: um completa o outro só enquanto o outro não foi digitado: a soma pode passar do preço do pacote */
   else CARRINHO.div[i] = { vp: NaN };
   divPinta(i); const b = $('#dv-' + i); if (b) b.classList.remove('falta'); divTotalPinta(); });
+document.addEventListener('focusout', e => { const t = e.target; if (!t || !t.id || !/^dv-(pac|pro)-\d+$/.test(t.id) || String(t.value).trim() === '') return; const v = reaisNum(t.value); if (v >= 0) t.value = reaisCampo(v); });   /* 3.81: "1.250,00" */
 function divTotalPinta() { const t = $('#v-total'), ok = $('#v-ok'); if (!CARRINHO || !t || CARRINHO.festa) return; const L = linhasDoCarrinho(), total = centavos(L.reduce((a, l) => a + l.v, 0) + divExtra());   /* 3.78: o total com o que passou do pacote */
   t.textContent = brl(total); if (ok && !ok.disabled && total > 0 && /Pagamento|Somar na saída/.test(ok.textContent)) ok.innerHTML = `${VOLTA_SAIDA ? 'Somar na saída' : 'Pagamento'} · ${brl(total)} ${ic(IC.vai, 18, 2.6)}`; }
 function salvarPacotes() { if (MODO === 'servidor') api('regra_salvar', { pacotes: S.cfg.pacotes }).then(r => { if (r.regra && Array.isArray(r.regra.pacotes)) S.cfg.pacotes = r.regra.pacotes; }).catch(e => toast(e.message)); }

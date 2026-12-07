@@ -823,6 +823,13 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzz. Divisão do pacote em reais (3.81)
+
+Pedido do dono: "coloque a opção sempre tipo em reais, sabe? Tipo 1.250, 200, não 0,200, para ficar bem travado em dinheiro".
+
+- Os campos Pacote e Produto da Divisão do pacote têm o "R$" na frente e só aceitam dinheiro: números, o milhar com ponto (1.250) e a vírgula com no máximo 2 casas (nunca "0,200").
+- Ao sair do campo, e no campo que se completa sozinho, o valor fica no formato 1.250,00 / 200,00.
+
 ## 6zzz. O número da sapateira na via da loja, na entrada e na saída (3.80)
 
 Pedido do dono: "Na via de entrada tem que ser a sapateira e na via de saída."

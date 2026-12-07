@@ -1,5 +1,5 @@
 {
-  "versao": "3.80",
+  "versao": "3.81",
   "arquivos": [
     "api/.htaccess",
     "api/api.php",
