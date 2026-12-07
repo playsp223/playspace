@@ -2681,7 +2681,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.74';
+const VERSAO = '3.75';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4440,7 +4440,7 @@ function listaParaQuem(q) {
     return `<div class="cliente-ja sug pq-nada"><small class="rot-cr">${inteiro ? (cpfValido(txt) ? 'Nenhum cliente com o CPF ' + esc(cpfFmt(dig)) : 'Confira o CPF: os números não batem') : soNumerosBusca(txt) ? 'Nenhum cliente com o CPF começando com ' + esc(cpfFmt(dig)) + (dig.length >= 4 ? ' nem com esse telefone' : '') : 'Nenhum cliente com esse nome'}</small>
       <p class="explica">${it && it.cort ? 'A cortesia é para quem já tem cadastro. Cliente novo? Cadastre primeiro (no +) e depois volte aqui.' : `É cliente novo? Toque em <b>Cliente novo: cadastrar</b>, aqui embaixo: ao terminar o cadastro, ${it && it.pfut ? 'o Pacote futuro abre para ele' : it && it.vpac ? 'a venda do pacote abre para ele' : it && it.vfut ? 'a Venda futura abre para ele' : it && it.festa ? 'a Festa abre para ele' : 'o atendimento abre' + (it ? ' com ' + esc(it.curto.replace(/^O /, 'o ')) + ' já na venda' : '')}.`}</p></div>`; }
   /* 2.94: com as horas do CPF, o Vender pacote e o Pacote futuro são do responsável: o saldo somado e um botão só */
-  if (it && (it.pfut || it.vpac) && horasCpf()) return r.L.slice(0, 8).map(x => { const tot = x.fam.reduce((t, k) => t + saldoAgora(k), 0), alvo = pqAlvo(x.fam), resp = x.c.resp || alvo.nome;
+  if (it && (it.pfut || it.vpac) && horasCpf()) return r.L.slice(0, 8).map(x => { const tot = saldoCpfAgora(x.fam), alvo = pqAlvo(x.fam), resp = x.c.resp || alvo.nome;
     return `<div class="cliente-ja pq-cli"><div class="cab"><div class="txt"><b>${esc(resp)}</b><span>${docCurto(x.c)}${x.fam.length > 1 ? ' · ' + x.fam.length + ' crianças' : ''}</span></div></div>
     <button type="button" class="cr pq-resp tap" data-act="pq-resp" data-id="${alvo.id}" aria-label="${it.cort ? 'Cortesia' : it.pfut ? 'Pacote futuro' : 'Vender pacote'} para ${esc(resp)}"><span class="pq-sal"><small>Saldo do CPF</small><b class="num">${hm(tot)}</b></span><span class="txt"><b>${it.cort ? 'Cortesia' : it.pfut ? 'Pacote futuro' : 'Vender pacote'} para ${esc(resp)}</b><span>As horas ficam no CPF: ${x.fam.length > 1 ? 'qualquer criança usa (' + esc(juntar(x.fam.map(k => primeiro(k.nome)))) + ')' : esc(alvo.nome) + ' usa'}</span></span><em>${it.cort ? 'Dar' : it.pfut ? 'Lançar' : 'Vender'} ${ic(IC.vai, 14, 2.6)}</em></button></div>`; }).join('')
     + (r.L.length > 8 ? `<p class="explica">Há mais ${r.L.length - 8}: escreva mais um pouco para afinar.</p>` : '');
@@ -4518,7 +4518,7 @@ function cortLancarPrevia(p, quem) {   /* (prévia) a cortesia liberada: o pacot
 let CORT = null;   /* { id: a criança que recebe (com as horas do CPF, a mesma do Vender pacote) } */
 function folhaCortesia(id) {
   const c = crianca(id); if (!c) return; const g = gestor();   /* 3.56: o operador também (pede ao gestor, ou libera com a senha do gestor) */
-  const F = horasCpf() ? familia(c) : [c], tot = F.reduce((t, k) => t + saldoAgora(k), 0); CORT = { id: c.id, tot };
+  const F = horasCpf() ? familia(c) : [c], tot = saldoCpfAgora(F); CORT = { id: c.id, tot };
   abrirFolha('Cortesia de horas', `
     ${pgDetalhes(c, false)}
     <p class="explica">As horas entram de presente, sem cobrar, ${horasCpf() && F.length > 1 ? 'no CPF: qualquer criança usa (' + esc(juntar(F.map(k => primeiro(k.nome)))) + ')' : 'para ' + esc(c.nome)}. Saldo de agora: <b>${hm(tot)}</b>. No Caixa do dia aparece em <b>Cortesias</b>, sem valor.</p>
@@ -5144,7 +5144,7 @@ async function folhaCorrigirHoras(id) {
   HC = { cid: alvo.id, modo: 'mais', cpf: cpfH ? F.map(x => x.id) : null }; const L = d ? d.vendas.filter(podeAlterarHoras).sort((a, b) => b.quando - a.quando) : [];
   const dentro = F.filter(x => x.entrou && planoDe(x) !== 'pacote');
   abrirFolha('Corrigir as horas', `<div id="hc-corpo" style="display:flex;flex-direction:column;gap:12px">
-    <div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b><span>${cpfH ? 'saldo do CPF' : 'saldo de agora'}: <b id="hc-saldo0">${dur(F.reduce((t, x) => t + saldoMin(x), 0))}</b>${cpfH ? ' · ' + F.length + ' crianças: ' + esc(juntar(F.map(x => x.nome))) : F.length > 1 ? ' (as crianças juntas)' : ''}</span></div></div>
+    <div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b><span>${cpfH ? 'saldo do CPF' : 'saldo de agora'}: <b id="hc-saldo0">${dur(F.reduce((t, x) => t + saldoGuardado(x), 0))}</b>${cpfH ? ' · ' + F.length + ' crianças: ' + esc(juntar(F.map(x => x.nome))) : F.length > 1 ? ' (as crianças juntas)' : ''}</span></div></div>
     <p class="explica">Só o gestor. Some ou tire horas quando a equipe lançou errado: não é venda (não entra no caixa), fica registrado com o motivo e o seu nome.</p>
     ${F.length > 1 && !cpfH ? `<div class="campo"><label>Nas horas de quem</label><div class="ent-chips" id="hc-quem">${F.map(x => `<button type="button" class="ent-chip tap" data-act="hc-quem" data-id="${x.id}" aria-pressed="${x.id === alvo.id}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.nome)}</b><small>saldo ${hm(saldoMin(x))}</small></span></button>`).join('')}</div></div>` : ''}
     <div class="seg" id="hc-modo">${[['mais', 'Somar horas'], ['menos', 'Tirar horas']].map(([v, n]) => `<button type="button" data-act="hc-modo" data-v="${v}" aria-pressed="${v === 'mais'}">${n}</button>`).join('')}</div>
@@ -5157,7 +5157,7 @@ async function folhaCorrigirHoras(id) {
     <button type="button" class="bt claro largo tap" data-act="hc-vender" data-id="${(dentro[0] || alvo).id}">${ic(IC.presente, 16)} Vender o pacote agora</button></div>`);
   const i = $('#hc-h'); if (i) { i.addEventListener('input', hcConta); setTimeout(() => { if (i.isConnected) i.focus(); }, 300); } hcConta();
 }
-const hcSaldo = () => HC && HC.cpf ? HC.cpf.map(crianca).filter(Boolean).reduce((t, x) => t + saldoMin(x), 0) : saldoMin(crianca(HC.cid));   /* 3.17: o saldo do CPF */
+const hcSaldo = () => HC && HC.cpf ? HC.cpf.map(crianca).filter(Boolean).reduce((t, x) => t + saldoGuardado(x), 0) : saldoGuardado(crianca(HC.cid));   /* 3.75: como no servidor, sem a cobrança avulsa da entrada */   /* 3.17: o saldo do CPF */
 function hcConta() { const c = HC && crianca(HC.cid), o = $('#hc-fica'); if (!c || !o) return; const m = lerHorasTxt(val('hc-h')), s = hcSaldo(), quem = HC.cpf ? 'Saldo do CPF' : c.nome; o.classList.remove('falta');
   if (m == null || !(m > 0)) { o.textContent = `${quem}: ${dur(s)} agora`; return; }
   const novo = HC.modo === 'mais' ? s + m : s - m; if (novo < 0) { o.classList.add('falta'); o.textContent = `não dá: ${HC.cpf ? 'o CPF' : c.nome} tem ${dur(s)}`; return; }
@@ -7065,7 +7065,7 @@ function famConta(c, k, tomado) {
   k.usaFam = true; if (tomado) for (const y of de) tomado[y.id] = (tomado[y.id] || 0) + y.min;
   k.n = fica; k.valor = Math.max(0, fica - ja) * (st ? precoDe(c, st.v) : 0) + Math.min(fica, ja) * (ja ? c.atraso.valor / ja : 0); k.desfeitas = Math.max(0, ja - fica);
 }
-const famNota = (c, k, nome, bt = true) => !k.fam ? '' : `<p class="explica fam-nota" data-fam="${c.id}">${ic(IC.horas, 15)} <span><b>Pacote da família${nome ? ' · ' + esc(c.nome) : ''}:</b> ${k.usaFam ? 'desconta' : 'dá para descontar'} ${dur(k.fam.min)} das horas de ${esc(juntar(k.fam.de.map(y => y.nome)))} (a família tem ${hm(k.fam.tem)} guardadas)${k.usaFam || k.pac > 0 || nome ? '' : '. Toque em "Descontar do pacote" para usar'}.</span>${bt && (k.pac > 0 || nome) ? `<button type="button" class="link tap" data-act="saida-fam" data-id="${c.id}">${k.usaFam ? 'Não usar as horas da família' : 'Usar as horas da família'}</button>` : ''}</p>`;
+const famNota = (c, k, nome, bt = true) => !k.fam ? '' : `<p class="explica fam-nota" data-fam="${c.id}">${ic(IC.horas, 15)} <span><b>Pacote da família${nome ? ' · ' + esc(c.nome) : ''}:</b> ${k.usaFam ? 'desconta' : 'dá para descontar'} ${dur(k.fam.min)} das horas de ${esc(juntar(k.fam.de.map(y => y.nome)))}${nome ? '' : ` (a família tem ${hm(k.fam.tem)} guardadas)`}${k.usaFam || k.pac > 0 || nome ? '' : '. Toque em "Descontar do pacote" para usar'}.</span>${bt && (k.pac > 0 || nome) ? `<button type="button" class="link tap" data-act="saida-fam" data-id="${c.id}">${k.usaFam ? 'Não usar as horas da família' : 'Usar as horas da família'}</button>` : ''}</p>`;
 const famTemTxt = c => { const t = famLivres(c).reduce((s, y) => s + y.tem, 0); return t >= periodo() ? ` · a família tem ${hm(t)} no pacote: na saída, dá para descontar` : ''; };
 function famUsarPrevia(c) {   /* (prévia) as horas passam do irmão para a visita, antes da conta da saída (como no servidor) */
   const k = contaSaida(c); if (!k.usaFam) return null; const soma = (x, m) => { if (x.pmin != null) x.pmin += m; else x.pacote = Math.max(0, x.pacote + m / 60); };
@@ -7313,8 +7313,9 @@ function saiQuem(id) { if (!SAI || !$('#sg-ok')) return; if (SAI.fora.has(id)) {
 function saiQuemTodas() { if (!SAI || !$('#sg-ok')) return; SAI.fora.clear(); atualizarGrupo(); }
 const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servicoTempo(), A = g.A || [], so = !A.length && !(SAI.alug || []).length, varias = g.L.length + A.length > 1, nomes = SAI.ids.length + (SAI.alug || []).length > 1, de = c => nomes ? ' · ' + esc(c.nome) : '', L = []; let antes = 0, minhas = 0, depois = 0;
   const tirar = (k, v, nome) => varias ? `<button type="button" class="pgt-x tap" data-act="saida-tirar" data-${k}="${esc(String(v))}" title="Tirar ${esc(nome)} desta conta: ${k === 'id' ? 'paga à parte, ou sai depois' : 'fica fora da loja e é cobrado na devolução'}" aria-label="Tirar ${esc(nome)} desta conta">Tirar</button>` : '';
-  for (const { c, k } of g.L) { const m = horasProprias(k); antes += saldoAntesSaida(c) + (k.usaFam ? k.fam.de.filter(y => !g.L.some(z => z.c.id === y.id)).reduce((t, y) => t + y.min, 0) : 0); minhas += m; depois += saldoDepois(c, k);
+  for (const { c, k } of g.L) { const m = horasProprias(k); antes += saldoAntesSaida(c) + (k.usaFam ? k.fam.de.filter(y => !g.L.some(z => z.c.id === y.id)).reduce((t, y) => t + y.min, 0) : 0); minhas += m;
     L.push(...linhasVisita(c, k, { de: de(c), tirar: quem ? '' : tirar('id', c.id, c.nome), modo: g.L.length > 1 && !c.festa && (k.pac > 0 || !!k.fam || k.n > 0) ? htmlModo({ c, k }) : '' })); }
+  depois = Math.max(0, antes - minhas);   /* 3.75: o saldo depois é o de antes menos o que as visitas usam (as horas que um irmão dá a outro desta conta saem uma vez só) */
   for (const y of A) L.push(...linhasCarrinho(y, tirar('a', y.a.id, alugNome(y.a))));   // 1.25: o que saiu da loja com este responsável
   if (g.desc > 0) L.push(linhaDesc(g.desc, descErro(g.bruto, 'saida', SAI.base)));
   const fora = quem ? [] : saiFora(), foraA = saiForaA(), nf = fora.length + foraA.length, v = g.receber;   /* 3.58: com o "Quem vai sair?", a criança desmarcada aparece lá */
@@ -8427,6 +8428,14 @@ const subCurto = c => parou(c) ? parouTxt(c) : aberta(c) ? '' : passouSeg(c) > 0
 const pctEspaco = c => cobertoMin(c) ? Math.min(100, segDentro(c) / (cobertoMin(c) * 60) * 100) : 100;
 // o saldo: o que fica guardado se a criança sair agora (a visita em curso já descontada, em períodos inteiros)
 const saldoAgora = c => Math.max(0, pacMin(c) - usadoAgora(c));
+/* 3.75 (o dono: "3 crianças, cada uma usou 1h30, comprou um pacote de 15 horas e tá dando 13h30"): o saldo do CPF é um caixa só. A cobrança
+   avulsa que o sistema lançou na entrada de quem chegou sem horas (ainda não paga) não é hora comprada: na saída ela é desfeita e a visita sai
+   das horas da família. Então o saldo do CPF = o que as crianças têm guardado (sem essas cobranças) menos o que as visitas de agora vão usar */
+const autosVis = c => c.entrou && c.atraso ? c.atraso.n * periodo() : 0;   // as cobranças avulsas desta visita que ainda não foram pagas
+const saldoGuardado = c => Math.max(0, pacMin(c) - autosVis(c) - c.usado);   // o que está guardado (sem a visita de agora e sem essas cobranças)
+const saldoCpfAgora = F => { F = F.filter(Boolean); if (F.length < 2 || !horasCpf()) return F.reduce((t, x) => t + saldoAgora(x), 0); let caixa = 0, pcd = 0;
+  for (const x of F) { if (ehPcd(x)) { pcd += saldoAgora(x); continue; } caixa += saldoGuardado(x) - (x.entrou && !x.festa ? cobrar(minConta(x)) : 0); }
+  return Math.max(0, caixa) + pcd; };
 const saldoTxt = c => 'saldo ' + hm(saldoAgora(c));
 // 0.91: a observação do cliente é só para a equipe. Na tela fica um OBS: vermelho e aceso quando há observação, apagado quando não há.
 // O texto só aparece com um toque no OBS (o responsável pode estar olhando a tela) e some com outro. No mesmo lugar dá para escrever ou mudar.
@@ -8485,7 +8494,7 @@ const comSaldoFicha = c => famCpf(c).some(comSaldoFicha1);
    login do gestor, pede a senha do gestor */
 const spComprou = (c, m, ed) => ed ? `<button type="button" class="f-comp tap" data-act="comprou-editar" data-id="${c.id}" title="Alterar o que comprou${gestor() ? '' : ' (com a senha do gestor)'}">comprou<b class="num">${hm(m)} ${ic(IC.lapis, 13)}</b></button>` : `<span>comprou<b class="num">${hm(m)}</b></span>`;
 let CE = null;   // { id, tot (o comprou de agora), us (o usado) }
-function folhaComprou(id) { const c = crianca(id); if (!c) return; const F = famCpf(c), tot = F.reduce((t, x) => t + pacMin(x), 0), us = F.reduce((t, x) => t + usadoAgora(x), 0);
+function folhaComprou(id) { const c = crianca(id); if (!c) return; const F = famCpf(c), tot = F.reduce((t, x) => t + pacMin(x) - autosVis(x), 0), us = F.reduce((t, x) => t + usadoAgora(x), 0);   /* 3.75: sem a cobrança avulsa da entrada (não é hora comprada) */
   CE = { id: c.id, tot, us };
   abrirFolha('Alterar o que comprou', `<div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">${esc(c.nome)} · comprou ${hm(tot)} · usou ${hm(us)} · saldo ${hm(Math.max(0, tot - us))}${F.length > 1 ? ' (as crianças do CPF juntas)' : ''}</span></div></div>
     <p class="explica">Escreva quanto o cliente comprou de verdade. O saldo acompanha (comprou − usou). Não é venda: não entra no caixa. Fica registrado com o motivo e o nome do gestor.</p>
@@ -8518,7 +8527,7 @@ async function salvarComprou(el) { if (!CE) return; const c = crianca(CE.id); if
    do gestor no que comprou) fica no próprio saldo. O "comprou" e o "consumiu" continuam no Histórico. */
 const saldoCaixa = (c, rot, tit, m, ed) => ed ? `<button type="button" class="f-comp tem tap" data-act="comprou-editar" data-id="${c.id}" title="${tit} · toque para ajustar as horas${gestor() ? '' : ' (com a senha do gestor)'}">${rot}<b class="num">${hm(m)} ${ic(IC.lapis, 13)}</b></button>` : `<span class="tem" title="${tit}">${rot}<b class="num">${hm(m)}</b></span>`;
 const saldoFicha = (c, ed) => { const F = famCpf(c); if (F.length < 2) return saldoFicha1(c, ed);
-  return saldoCaixa(c, 'saldo do CPF', 'As horas do CPF: todas as crianças do responsável usam', F.reduce((t, x) => t + saldoAgora(x), 0), ed); };
+  return saldoCaixa(c, 'saldo do CPF', 'As horas do CPF: todas as crianças do responsável usam', saldoCpfAgora(F), ed); };
 const saldoFicha1 = (c, ed) => saldoCaixa(c, 'saldo', c.entrou ? 'O que fica guardado se sair agora' : 'O que está guardado para a próxima visita', saldoAgora(c), ed);
 // o saldo que fica depois da saída: o que as novas cobranças por atraso somam (e as desfeitas tiram) também entra na conta
 const saldoDepois = (c, k) => Math.max(0, pacMin(c) + (Math.max(0, k.n - (c.atraso ? c.atraso.n : 0)) - (k.desfeitas || 0)) * periodo() - c.usado - k.deb + (k.av ? k.av.min : 0));
@@ -12442,7 +12451,7 @@ function desenharLado() {
      embaixo, pequeno, o total que já comprou */
   const ultCompra = d ? d.vendas.filter(v => (ehPacoteVenda(v) || v.imp) && minDe(v) > 0).sort((a, b) => b.quando - a.quando)[0] : null;
   const hComp = { n: '…', sub: '' };
-  const comprado = famPac.reduce((t, c) => t + c.pacote * 60, 0), usado = famPac.reduce((t, c) => t + usadoAgora(c), 0), tem = famPac.reduce((t, c) => t + saldoAgora(c), 0);   // os cartões somam só as crianças com pacote (a recreação avulsa do irmão não é hora comprada)
+  const famH = horasCpf() && fam.length > 1 ? fam : famPac, comprado = famH.reduce((t, c) => t + pacMin(c) - autosVis(c), 0), usado = famH.reduce((t, c) => t + usadoAgora(c), 0), tem = horasCpf() && fam.length > 1 ? saldoCpfAgora(fam) : famPac.reduce((t, c) => t + saldoAgora(c), 0);   /* 3.75: com as horas do CPF, a família toda (sem a cobrança avulsa da entrada) */   // os cartões somam só as crianças com pacote (a recreação avulsa do irmão não é hora comprada)
   if (ultCompra) { hComp.n = hm(minDe(ultCompra)); hComp.sub = `<small class="h-ult">${ultCompra.imp ? 'do sistema anterior' : 'última compra · ' + diaCurto(ultCompra.quando)}</small><small class="h-ult">ao todo ${hm(comprado)}</small>`; }
   else if (d) { hComp.n = hm(comprado); hComp.sub = '<small class="h-ult">ao todo</small>'; }
   const ultima = c => { const v = d && d.visitas.find(x => x.crianca === c.id); return v ? +v.dia : ultimaVisita(c); };
@@ -12547,7 +12556,7 @@ const famChaveBanco = c => docDe(c) || (tel8(c) ? 't' + tel8(c) : 'i' + c.id);
 function famsBanco() { const L = criOrdem(), X = MODO === 'servidor' ? criIdx() : null; if (X && X.famsB && X.famsB.n === L.length) return X.famsB.g;   /* (no servidor, uma vez por lista) */
   const g = [], onde = new Map(); for (const c of L) { const k = famChaveBanco(c), a = onde.get(k); if (a) a.push(c); else { const n = [c]; onde.set(k, n); g.push(n); } }
   if (X) X.famsB = { n: L.length, g }; return g; }
-const saldoFam = g => g.reduce((t, c) => t + saldoAgora(c), 0);
+const saldoFam = g => saldoCpfAgora(g);   /* 3.75 */
 const filtroBancoFam = g => (S.bancoFiltro || 'todas') === 'emdia' ? saldoFam(g) >= periodo() : true;
 function linhasBancoCpf() {
   const q = (S.bancoBusca || '').toLowerCase(), fams = famsBanco().filter(g => (!q || g.some(c => bateCliente(c, q))) && filtroBancoFam(g));
@@ -13781,7 +13790,7 @@ setInterval(() => {
   { const gc = $('#sg-conta'), gb = $('#sg-ok'); if (gc && gb && !gb.disabled && SAI) { const g = contaGrupo(); if (!g.L.length && !g.A.length) fecharFolha(); else if (gc.dataset.k !== chaveGrupo(g)) atualizarGrupo(); } }   // 1.07: a conta em conjunto também acompanha o relógio
   if ($('#sa-box')) altSaidaRedesenha(false);   // 1.39: o "Alterar pacote" da saída acompanha (o pedido respondido, o item que entrou)
   $$('[data-ficha-pago]').forEach(el => { const c = crianca(el.dataset.fichaPago); if (!c) return; const k = chavePago(c); if (el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = pagoFicha(c); } });   // 1.02: o que falta receber (nasceu uma cobrança por atraso, ou foi recebido)
-  $$('[data-banco-fam]').forEach(el => { const s = el.dataset.bancoFam.split(',').reduce((t, i) => { const c = crianca(i); return t + (c ? saldoAgora(c) : 0); }, 0); if (el.dataset.k !== String(s)) { el.dataset.k = s; const b = $('b', el); if (b) b.textContent = hm(s); el.classList.toggle('zero', !(s > 0)); } });   /* 3.15: o saldo do CPF */
+  $$('[data-banco-fam]').forEach(el => { const s = saldoCpfAgora(el.dataset.bancoFam.split(',').map(crianca)); if (el.dataset.k !== String(s)) { el.dataset.k = s; const b = $('b', el); if (b) b.textContent = hm(s); el.classList.toggle('zero', !(s > 0)); } });   /* 3.15: o saldo do CPF */
   $$('[data-banco-saldo]').forEach(el => { const c = crianca(el.dataset.bancoSaldo); if (!c) return; const s = saldoAgora(c); if (el.dataset.k !== String(s)) { el.dataset.k = s; const b = $('b', el); if (b) b.textContent = hm(s); el.classList.toggle('zero', !(s > 0)); } });   // o saldo do Banco de horas só muda de período em período
   $$('[data-ficha-saldo]').forEach(el => { const c = crianca(el.dataset.fichaSaldo); if (!c) return; const k = pacMin(c) + '|' + usadoAgora(c); if (el.dataset.k !== k) { el.dataset.k = k; el.innerHTML = saldoFicha(c, el.dataset.ed === '1'); } });   // o saldo da comanda acompanha o relógio
   if (MODO !== 'servidor') { let novas = 0; for (const c of S.criancas) if (c.entrou) novas += acertarDemo(c); if (novas) desenhar(true); }
