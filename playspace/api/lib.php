@@ -1092,6 +1092,7 @@ function pedidoCriar(array $u, array $in): array {
       if (nfUnidadeBloqueada((int)($v['unidade_id'] ?? 0))) falha('Na Anália Franco a nota fiscal não sai pelo Play Space (é outro CNPJ).', 403);   /* 2.85 */
       $q = $db->prepare("SELECT * FROM pedidos WHERE tipo = 'nf' AND venda_id = ? AND status IN ('pendente', 'liberado', 'usado') ORDER BY id DESC LIMIT 1"); $q->execute([$vendaId]); $ja = $q->fetch();
       if ($ja) return $ja['status'] === 'pendente' ? pedidoDecidir((int)$ja['id'], $u, true, 'proprio', true) : ['pedido' => pedidoPublico($ja), 'ja' => true];   // uma nota por compra (1.55: a pedida antes, que esperava o gestor, sai agora)
+      if (nfProdutoDoPacote($v)) falha('Este produto foi vendido junto com o pacote: a nota sai pelo NF do pacote, com o valor dos dois.');   /* 3.74 */
       $nfNome = mb_substr(maiusculo((string)($in['nf_nome'] ?? '')), 0, 120); if ($nfNome === '') $nfNome = (string)($c['resp'] ?: $c['nome']);
       $bruto = array_key_exists('nf_doc', $in) ? (string)$in['nf_doc'] : (($c['doc_tipo'] ?? 'cpf') === 'cpf' ? (string)$c['cpf'] : ''); $dig = (string)preg_replace('/\D/', '', $bruto);
       if ($dig !== '' && strlen($dig) !== 11 && strlen($dig) !== 14) falha('Confira o CPF ou o CNPJ da nota: o CPF tem 11 números e o CNPJ, 14.');
@@ -1335,6 +1336,18 @@ function nfJuntaSoltar(array $m, string $res, ?array $canc): void {
   $db->prepare('UPDATE pedidos SET dados = ?, valor = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), $vv === false ? (float)$m['valor'] : round((float)$vv, 2), (int)$m['id']]);
 }
 // as outras compras da nota junta: do mesmo cliente (a criança ou os irmãos), com valor e sem outra nota
+/* 3.74 (o dono: "só dá a opção de tirar a nota fiscal de pacote"): o produto vendido junto com um pacote (a mesma venda, a mesma hora, o
+   mesmo cliente) não tem a nota dele: ele entra na nota do pacote (a nota junta) */
+function nfProdutoDoPacote(array $v): bool {
+  $sv = mb_strtoupper(trim((string)($v['servico'] ?? '')));
+  if ((int)($v['produto_id'] ?? 0) <= 0 && $sv !== SERV_PROD_PAC) return false;
+  $t = strtotime((string)$v['quando']); if (!$t) return false;
+  $c = crianca((int)$v['crianca_id']); $fam = [(int)$v['crianca_id']]; if ($c) foreach (irmaosDe($c) as $x) $fam[] = (int)$x['id'];
+  $q = db()->prepare("SELECT servico FROM vendas WHERE crianca_id IN (" . implode(',', array_fill(0, count($fam), '?')) . ") AND id != ? AND minutos > 0 AND auto = 0 AND valor > 0.004 AND COALESCE(produto_id, 0) = 0 AND quando BETWEEN ? AND ?");
+  $q->execute(array_merge($fam, [(int)$v['id'], date('Y-m-d H:i:s', $t - 10), date('Y-m-d H:i:s', $t + 10)]));
+  foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $s) { $s = trim((string)$s); if ($s === '' || preg_match('/^PACOTE\b/iu', $s)) return true; }
+  return false;
+}
 function nfJuntaConferir(array $m, array $junta): array {
   $db = db(); $q = $db->prepare('SELECT * FROM vendas WHERE id = ?'); $q->execute([(int)$m['venda_id']]); $vm = $q->fetch(); $q->closeCursor(); if (!$vm) falha('A compra da nota não existe mais.', 404);
   $cm = crianca((int)$vm['crianca_id']); $fam = [(int)$vm['crianca_id']]; if ($cm) foreach (irmaosDe($cm) as $x) $fam[] = (int)$x['id'];
@@ -2662,7 +2675,9 @@ function finalizadosDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: 
      linha, e = quantas têm a nota emitida, v = quais (a tela abre a nota delas) */
   $todas = []; foreach ([$vis, $dev, $sem] as $G) foreach ($G as $x) foreach ($x['vids'] ?? [] as $i) $todas[(int)$i] = 1; $emit = [];
   if ($todas) foreach ($db->query("SELECT DISTINCT venda_id FROM pedidos WHERE tipo = 'nf' AND status = 'usado' AND venda_id IN (" . implode(',', array_keys($todas)) . ")")->fetchAll(PDO::FETCH_COLUMN) as $i) $emit[(int)$i] = 1;
-  $nf = function (array $x) use ($emit): array { $L = array_values(array_unique(array_map('intval', $x['vids'] ?? []))); unset($x['vids']); $x['nf'] = ['n' => count($L), 'e' => count(array_filter($L, fn($i) => isset($emit[$i]))), 'v' => $L]; return $x; };
+  $dentro = []; $semNf = array_diff(array_keys($todas), array_keys($emit));   /* 3.74: o produto vendido com o pacote não conta (a nota dele é a do pacote) */
+  if ($semNf) { $qd = $db->query("SELECT * FROM vendas WHERE id IN (" . implode(',', array_map('intval', $semNf)) . ") AND (COALESCE(produto_id, 0) > 0 OR UPPER(servico) = '" . SERV_PROD_PAC . "')"); foreach ($qd->fetchAll() as $vd) if (nfProdutoDoPacote($vd)) $dentro[(int)$vd['id']] = 1; }
+  $nf = function (array $x) use ($emit, $dentro): array { $L = array_values(array_unique(array_map('intval', $x['vids'] ?? []))); unset($x['vids']); $C = array_values(array_filter($L, fn($i) => !isset($dentro[$i]))); $x['nf'] = ['n' => count($C), 'e' => count(array_filter($C, fn($i) => isset($emit[$i]))), 'v' => $L]; return $x; };
   $vis = array_map($nf, $vis); $dev = array_map($nf, $dev); $sem = array_map($nf, $sem);
   return ['visitas' => $vis, 'devolvidos' => array_values($dev), 'semEntrada' => array_values($sem)];
 }

@@ -1301,6 +1301,15 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Produto vendido com o pacote: só o NF do pacote (3.74)
+
+Pedido do dono (com a foto do PACOTE 15 HORAS e do TRENZINHO DO NATAL, vendidos juntos): "Quando eu tirar a nota fiscal de pacote e tiver o produto embutido, não pode dar opção para mim tirar a opção de nota fiscal de produto se eu tirei no pacote de horas ... Você tem que juntar o valor do produto e do pacote, e só dá a opção de tirar a nota fiscal de pacote".
+
+- Vale para todo produto vendido junto com um pacote (a mesma venda, a mesma hora, o mesmo cliente), escolhido na lista de produtos ou pela divisão do pacote (3.72 valia só para a divisão).
+- O produto **não tem mais o botão NF**, nem antes nem depois da nota do pacote. O NF do pacote abre a nota com o valor dos dois somado e a descrição só do pacote.
+- Na nota junta e na lista "qual compra?", o produto não aparece: o pacote mostra o valor somado.
+- O servidor também recusa a nota só do produto, e o NF dos Finalizados do dia não fica vermelho por causa dele.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A comanda mostra só o saldo do CPF (3.73)
 
 Pedido do dono (com a foto da comanda no Banco de horas): tirar o "comprou" e o "usou", que estavam confundindo, e deixar só o **saldo do CPF** (ou **saldo**, quando o responsável tem uma criança só).

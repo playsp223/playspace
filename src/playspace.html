@@ -2664,7 +2664,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.73';
+const VERSAO = '3.74';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -10506,7 +10506,7 @@ const NF_ANALIA_MSG = 'Na Anália Franco a nota fiscal não sai pelo Play Space 
 const nfUniBloq = un => { const u = un ? unidadeDe(un) : null; return !!u && String(u.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('analia'); };
 const temNF = v => !!v && !v.imp && v.v > 0.004 && !nfUniBloq(v.un || v.uni);   /* 3.36: a recreação avulsa também com a criança ainda no espaço */   // a nota é da compra com valor. 2.55: a recreação avulsa também (com a criança ainda no espaço, só depois da saída: a conta fecha lá)
 const podePedirCancelamento = v => !podeEstornar() && !!v && !v.auto && (MODO === 'servidor' ? !!v.canc : !v.imp && agora - v.quando <= VENDA_CANCELA_DIAS * 86400000);
-const chipNF = v => { if (!temNF(v)) return ''; const p = nfDaVenda(v), e = p ? p.status : '';
+const chipNF = v => { if (!temNF(v) || nfNoPacote(v)) return '';   /* 3.74: o produto do pacote não tem o NF dele */ const p = nfDaVenda(v), e = p ? p.status : '';
   const [cls, txt] = e === 'usado' ? ['ok', 'NF ' + (p.numero ? 'nº ' + esc(p.numero) : 'emitida')] : e === 'liberado' ? ['lib', 'NF a emitir'] : e === 'pendente' ? ['esp', 'NF pedida'] : e === 'negado' ? ['nao', 'NF negada'] : ['', 'NF'];
   return `<button type="button" class="nf-ch tap ${cls}" data-act="nf" data-id="${v.id}" title="Nota fiscal desta compra" aria-label="Nota fiscal desta compra: ${txt === 'NF' ? 'pedir' : txt}">${ic(IC.cupom, 13)}${txt}</button>`; };
 const acoesDaCompra = v => { if (v.outra) return ''; const pede = podePedirCancelamento(v), cv = pede ? cvDaVenda(v) : null, nf = chipNF(v);
@@ -10634,7 +10634,7 @@ async function nfDaFicha(cid, vids) {   /* 2.60: vids = as compras da linha dos 
   const c = crianca(cid); if (!c) return; if (nfTravada(c) && !vids) { toast(NF_TRAVA_MSG); return; } if (document.querySelector('#folha .folha-fundo')) fecharFolha();
   if (!LADO || LADO.id !== c.id || !LADO.dados) { abrirHistorico(c.id); for (let i = 0; i < 80 && LADO && LADO.id === c.id && !LADO.dados && !LADO.erro; i++) await espera(150); }
   if (!LADO || LADO.id !== c.id) return; if (!LADO.dados) { toast(LADO.erro || 'O histórico do cliente não carregou. Tente de novo.'); return; }
-  const L = LADO.dados.vendas.filter(temNF), hj = L.filter(v => doDia(v.quando)), M = vids && vids.length ? L.filter(v => vids.includes(v.id)) : [];
+  const L = LADO.dados.vendas.filter(v => temNF(v) && !nfNoPacote(v)), hj = L.filter(v => doDia(v.quando)), M = vids && vids.length ? L.filter(v => vids.includes(v.id)) : [];
   /* 3.40: duas compras ou mais ainda sem nota (as da linha dos Finalizados, ou as de hoje): abre a nota junta, com todas marcadas */
   const junta = (M.length > 1 ? M : !M.length && hj.length > 1 ? hj : []).filter(v => !nfJaTem(v));
   if (junta.length > 1) { folhaNFJunta(c.id, junta.map(v => v.id)); return; }
@@ -10647,8 +10647,7 @@ async function nfDaFicha(cid, vids) {   /* 2.60: vids = as compras da linha dos 
 }
 /* a lista das compras, para tirar a nota de uma só */
 function nfLista(c, lista, txt) {
-  const preso = x => { const d = !nfJaTem(x) && nfDonoPac(x); return !!d && !nfJaTem(d) && lista.includes(d); };   /* 3.72: o produto do pacote sai junto com o pacote */
-  const vt = v => centavos(v.v + lista.filter(x => preso(x) && nfDonoPac(x) === v).reduce((t, x) => t + x.v, 0)); lista = lista.filter(x => !preso(x));
+  const vt = v => centavos(v.v + nfProdsDoPac(v).reduce((t, x) => t + x.v, 0)); lista = lista.filter(x => !nfNoPacote(x));   /* 3.72/3.74: o produto do pacote sai junto com o pacote */
   const st = v => { const p = nfDaVenda(v), e = p ? p.status : ''; return e === 'usado' ? 'NF ' + (p.numero ? 'nº ' + esc(p.numero) : 'emitida') : e === 'liberado' ? 'NF a emitir' : e === 'pendente' ? 'NF pedida' : e === 'negado' ? 'NF negada' : 'sem nota'; };
   abrirFolha('Nota fiscal · qual compra?', `<p class="explica">${txt}</p>
     <div style="display:grid;gap:8px">${lista.map(v => `<button type="button" class="aj-pag tap" data-act="nf" data-id="${v.id}"><span class="aj-h">${diaCurto(v.quando)}<br>${hora(v.quando)}</span><span class="txt"><b>${esc(nomeCompraTxt(v))}</b><small class="${nfJaTem(v) ? 'nf-sim' : ''}">${st(v)}</small></span><b class="num">${brl2(vt(v))}</b></button>`).join('')}</div>${nflLink(c)}`); }
@@ -10804,12 +10803,13 @@ function nfJ(v, p) {
 function nfJCab(c, v, J, cab0) {
   if (!J) return cab0;
   const quem = (t) => `<div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b><span>${t}</span></div></div>`, linha = x => `<span class="nfj-h">${diaCurto(x.quando)}<br>${hora(x.quando)}</span>`;
-  if (J.sel) { const base = (NF.base || []).map(vendaLado).filter(Boolean), sel = new Set(NF.sel), n = sel.size;
-    return quem(`${base.length} compras sem nota · as marcadas saem numa nota só`) + `<div class="grupo nfj-lista">${base.map(x => `<label class="it nfj-it"><input type="checkbox" class="nfj-ck" value="${x.id}"${sel.has(x.id) ? ' checked' : ''}${NF_EMITINDO || nfPresoAo(x, NF.base) ? ' disabled' : ''}>${linha(x)}<span class="txt"><b>${esc(nomeCompraTxt(x))}</b><small>${nfPresoAo(x, NF.base) ? 'produto do pacote: vai na nota do pacote (só o valor)' : ehProdV(x) ? 'produto: entra no valor do serviço' : devDaCompra(x) ? 'pago: ' + esc(devDaCompra(x)) : 'ainda não foi paga'}</small></span><b class="num">${brl2(x.v)}</b></label>`).join('')}
+  const comP = x => centavos(x.v + nfProdsDoPac(x).reduce((t, y) => t + y.v, 0));   /* 3.74: o pacote com o valor do produto dele (a linha do produto não aparece) */
+  if (J.sel) { const base = (NF.base || []).map(vendaLado).filter(x => x && !nfPresoAo(x, NF.base)), sel = new Set(NF.sel.filter(id => base.some(x => x.id === id))), n = sel.size;
+    return quem(`${base.length} compras sem nota · as marcadas saem numa nota só`) + `<div class="grupo nfj-lista">${base.map(x => `<label class="it nfj-it"><input type="checkbox" class="nfj-ck" value="${x.id}"${sel.has(x.id) ? ' checked' : ''}${NF_EMITINDO || nfPresoAo(x, NF.base) ? ' disabled' : ''}>${linha(x)}<span class="txt"><b>${esc(nomeCompraTxt(x))}</b><small>${nfPresoAo(x, NF.base) ? 'produto do pacote: vai na nota do pacote (só o valor)' : ehProdV(x) ? 'produto: entra no valor do serviço' : devDaCompra(x) ? 'pago: ' + esc(devDaCompra(x)) : 'ainda não foi paga'}</small></span><b class="num">${brl2(comP(x))}</b></label>`).join('')}
       <div class="it nfj-tot"><div class="txt"><b>Total da nota</b><small>${n ? n + (n === 1 ? ' compra marcada' : ' compras marcadas') : 'nenhuma compra marcada'}</small></div><b class="num" id="nfj-total">${brl2(J.total)}</b></div></div>
       <button type="button" class="link tap nfj-cada" data-act="nf-cada">Uma nota para cada compra</button>`; }
-  if (J.feita) return quem(`nota junta · ${J.L.length} compras`) + `<div class="grupo nfj-lista">${J.L.map(x => `<div class="it nfj-it">${linha(x)}<span class="txt"><b>${esc(nomeCompraTxt(x))}</b></span><b class="num">${brl2(x.v)}</b></div>`).join('')}
-      <div class="it nfj-tot"><div class="txt"><b>Total da nota</b></div><b class="num">${brl2(J.total)}</b></div></div>`;
+  if (J.feita) { const LJ = J.L.filter(x => !nfNoPacote(x) || !J.L.includes(nfDonoPac(x))); return quem(`nota junta · ${LJ.length} ${LJ.length === 1 ? 'compra' : 'compras'}`) + `<div class="grupo nfj-lista">${LJ.map(x => `<div class="it nfj-it">${linha(x)}<span class="txt"><b>${esc(nomeCompraTxt(x))}</b></span><b class="num">${brl2(J.L.includes(x) && nfProdsDoPac(x).length ? comP(x) : x.v)}</b></div>`).join('')}
+      <div class="it nfj-tot"><div class="txt"><b>Total da nota</b></div><b class="num">${brl2(J.total)}</b></div></div>`; }
   return cab0 + `<div class="marca nf-esp">${ic(IC.cupom, 18)}<span><b>Esta compra está numa nota junta</b>${J.principal ? ', com a compra de ' + esc(nomeCompraTxt(J.principal)) : ''}${J.total ? ' · a nota inteira: ' + brl2(J.total) : ''}. Corrigir, desfazer ou cancelar vale para a nota inteira.</span></div>`;
 }
 function nfJuntaPrincipal() {   /* a compra principal: a festa, o pacote, a recreação, o resto e o produto, nesta ordem; a que já tem a nota aberta; a mais nova */
@@ -10820,6 +10820,7 @@ function nfJuntaPrincipal() {   /* a compra principal: a festa, o pacote, a recr
   NF.id = m.id; NF.junta = L.filter(x => x.id !== m.id).map(x => x.id);
 }
 function folhaNFJunta(cid, ids) {
+  ids = [...new Set([...ids, ...ids.flatMap(id => nfProdsDoPac(vendaLado(id)).filter(x => temNF(x) && !nfJaTem(x)).map(x => x.id))])];   /* 3.74 */
   const c = crianca(cid), L = ids.map(vendaLado).filter(v => v && temNF(v) && !nfJaTem(v)); if (!c || !L.length) return; if (L.length === 1) { folhaNF(L[0].id); return; }
   if (document.querySelector('#folha .folha-fundo')) fecharFolha();
   NFL = null; NF = { id: 0, cid: c.id, j: true, base: L.map(v => v.id), sel: L.map(v => v.id), junta: [] }; nfJuntaPrincipal(); const v = vendaLado(NF.id);
@@ -10833,9 +10834,13 @@ const nfJuntarLink = v => { if (nfJaTem(v)) return ''; const o = nfOutrasHoje(v)
    pacote. Não precisa anexar as informações do produto, mas o valor do produto tem que estar anexado à nota"): o produto da divisão do
    pacote (3.31/3.32: a venda "no pacote", que nasce junto do pacote, na mesma venda) vai sempre na nota do pacote: uma nota só, com a
    descrição do pacote e o valor dos dois. A nota do pacote abre já com o produto; a do produto abre a do pacote */
-const nfNoPacote = v => !!v && ehProdV(v) && /no pacote/i.test(String(v.itens || ''));
-function nfDonoPac(x) { if (!nfNoPacote(x) || !LADO || !LADO.dados) return null; const t = +x.quando;
-  return LADO.dados.vendas.filter(v => v.id < x.id && v.crianca === x.crianca && ehPacoteVenda(v) && Math.abs(+v.quando - t) < 10000).sort((a, b) => b.id - a.id)[0] || null; }
+/* 3.74 (o dono, com a foto do PACOTE 15 HORAS e do TRENZINHO DO NATAL, vendidos juntos: "só dá a opção de tirar a nota fiscal de pacote"):
+   todo produto vendido junto com o pacote (na mesma venda, a mesma hora) está dentro do pacote: o produto não tem o NF dele, nem antes nem
+   depois; a nota sai pelo NF do pacote, com o valor dos dois */
+function nfDonoPac(x, L) { L = L || (LADO && LADO.dados && LADO.dados.vendas); if (!x || !L || !ehProdV(x)) return null; const t = +x.quando;
+  return L.filter(v => v !== x && !ehProdV(v) && ehPacoteVenda(v) && v.v > 0.004 && Math.abs(+v.quando - t) < 10000)
+    .sort((a, b) => (a.crianca === x.crianca ? 0 : 1) - (b.crianca === x.crianca ? 0 : 1) || Math.abs(a.id - x.id) - Math.abs(b.id - x.id))[0] || null; }
+const nfNoPacote = v => !!nfDonoPac(v);
 const nfProdsDoPac = v => v && LADO && LADO.dados && ehPacoteVenda(v) ? LADO.dados.vendas.filter(x => nfNoPacote(x) && nfDonoPac(x) === v) : [];
 /* a nota do pacote com o produto dele (os dois sem nota): os ids da nota junta, ou null */
 function nfPacoteJunto(v) { if (!v || nfJaTem(v)) return null; const dono = nfNoPacote(v) ? nfDonoPac(v) : v; if (!dono || !temNF(dono) || nfJaTem(dono)) return null;
@@ -10850,6 +10855,7 @@ document.addEventListener('change', e => { const t = e.target; if (!t || !t.clas
 function folhaNF(id) {
   const v = LADO && LADO.dados && LADO.dados.vendas.find(x => x.id === +id), c = v && crianca(v.crianca); if (!v || !c || !temNF(v)) return;
   if (nfTravada(c) && (nfDaVenda(v) || {}).status !== 'usado') { toast(NF_TRAVA_MSG); return; }   /* 2.58 */
+  const dn = nfDonoPac(v); if (dn) { folhaNF(dn.id); return; }   /* 3.74: o produto do pacote: a nota é a do pacote */
   const pj = nfPacoteJunto(v); if (pj) { folhaNFJunta(c.id, pj); return; }   /* 3.72: o pacote e o produto dele: uma nota só */
   NF = { id: v.id, cid: c.id }; NFL = null; if (NF_MSG && NF_MSG.venda === v.id && NF_MSG.tipo !== 'emitindo' && NF_MSG.tipo !== 'incerto') NF_MSG = null;
   abrirFolha('Nota fiscal', `<div id="nf-corpo" style="display:flex;flex-direction:column;gap:12px">${htmlNF(v, c)}</div>${nfJuntarLink(v)}${nflLink(c)}`); lerVoltaNF();
