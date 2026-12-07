@@ -2681,7 +2681,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.75';
+const VERSAO = '3.76';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7313,7 +7313,12 @@ function saiQuem(id) { if (!SAI || !$('#sg-ok')) return; if (SAI.fora.has(id)) {
 function saiQuemTodas() { if (!SAI || !$('#sg-ok')) return; SAI.fora.clear(); atualizarGrupo(); }
 const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servicoTempo(), A = g.A || [], so = !A.length && !(SAI.alug || []).length, varias = g.L.length + A.length > 1, nomes = SAI.ids.length + (SAI.alug || []).length > 1, de = c => nomes ? ' · ' + esc(c.nome) : '', L = []; let antes = 0, minhas = 0, depois = 0;
   const tirar = (k, v, nome) => varias ? `<button type="button" class="pgt-x tap" data-act="saida-tirar" data-${k}="${esc(String(v))}" title="Tirar ${esc(nome)} desta conta: ${k === 'id' ? 'paga à parte, ou sai depois' : 'fica fora da loja e é cobrado na devolução'}" aria-label="Tirar ${esc(nome)} desta conta">Tirar</button>` : '';
-  for (const { c, k } of g.L) { const m = horasProprias(k); antes += saldoAntesSaida(c) + (k.usaFam ? k.fam.de.filter(y => !g.L.some(z => z.c.id === y.id)).reduce((t, y) => t + y.min, 0) : 0); minhas += m;
+  /* 3.76 (o dono: saída só de 2 das 3 crianças, "Horas disponíveis 3h"): com as horas do CPF, as horas disponíveis são as da família toda
+     (também as dos irmãos que ficam no espaço ou não vieram); a visita de quem fica sai na saída dela */
+  const cpfTodo = horasCpf() && g.L.length > 0, fica = cpfTodo ? familia(g.L[0].c).filter(x => !g.L.some(z => z.c.id === x.id) && !ehPcd(x)) : [];
+  if (cpfTodo) antes += fica.reduce((t, x) => t + saldoGuardado(x), 0);
+  const ficaDentro = fica.filter(x => x.entrou && !x.festa && saldoGuardado(x) > 0);
+  for (const { c, k } of g.L) { const m = horasProprias(k); antes += saldoAntesSaida(c) + (cpfTodo ? 0 : k.usaFam ? k.fam.de.filter(y => !g.L.some(z => z.c.id === y.id)).reduce((t, y) => t + y.min, 0) : 0); minhas += m;
     L.push(...linhasVisita(c, k, { de: de(c), tirar: quem ? '' : tirar('id', c.id, c.nome), modo: g.L.length > 1 && !c.festa && (k.pac > 0 || !!k.fam || k.n > 0) ? htmlModo({ c, k }) : '' })); }
   depois = Math.max(0, antes - minhas);   /* 3.75: o saldo depois é o de antes menos o que as visitas usam (as horas que um irmão dá a outro desta conta saem uma vez só) */
   for (const y of A) L.push(...linhasCarrinho(y, tirar('a', y.a.id, alugNome(y.a))));   // 1.25: o que saiu da loja com este responsável
@@ -7329,7 +7334,7 @@ const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servic
     ${tiraPagoLink(g.L.length && g.L[0].c)}
     ${pgSec('Pagamento')}
     ${segAvulso(g.L.some(x => x.k.pac > 0 || x.k.fam), !g.L.some(famMarcada), (g.L.find(x => !x.c.festa && x.k.n > 0) || { c: {} }).c.id || 0)}${htmlFamSel(g)}${plNotaSaida(g.L)}${g.L.filter(x => g.L.length < 2 || x.k.usaFam).map(x => famNota(x.c, x.k, g.L.length > 1, g.L.length < 2)).join('')}
-    ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
+    ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}${ficaDentro.length && minhas > 0 ? `<p class="explica">${esc(juntar(ficaDentro.map(x => x.nome)))} continua no espaço: o tempo ${ficaDentro.length > 1 ? 'delas' : 'dela'} sai dessas horas na saída ${ficaDentro.length > 1 ? 'delas' : 'dela'}.</p>` : ''}
     ${g.L.filter(x => !x.k.n && x.k.desfeitas).map(x => `<div class="marca">${ic(IC.check, 18, 2.6)}<span>O que o cliente comprou cobre a visita${g.L.length > 1 ? ' de ' + esc(x.c.nome) : ''}: <b>${dur(x.k.desfeitas * p)} de recreação a menos na conta</b>.</span></div>`).join('')}
     ${g.L.map(x => temVoucher(x.c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado${g.L.length > 1 ? ' (' + esc(x.c.nome) + ')' : ''}:</b> ${porExt(p)} desta visita ficou por conta dele.</span></div>`
       : x.k.n && !voucherNaEntrada() ? `<button type="button" class="marca tap vou-saida" data-act="saida-voucher" data-id="${x.c.id}">${ic(IC.presente, 18)}<span><b>Tem voucher${g.L.length > 1 ? ' para ' + esc(x.c.nome) : ''}?</b> Usar agora: ${brl(umaCobranca(x.c))} a menos.</span>${ic(IC.vai, 18)}</button>` : '').join('')}`; };

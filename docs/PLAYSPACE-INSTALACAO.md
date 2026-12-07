@@ -1301,6 +1301,12 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Saída de parte das crianças: as horas disponíveis são as da família (3.76)
+
+Pedido do dono (urgente): saída só de João e Celina, com a Carolina ainda no espaço e o pacote de 15h da família nas horas da Carolina. A tela mostrava **Horas disponíveis 3h · Saldo após confirmação 0h**: contava só as horas que vinham da Carolina para esta saída.
+
+**Agora**, com as horas do CPF, as horas disponíveis são as da família toda (também as de quem fica no espaço ou não veio): **15h · 3h · 12h**. Embaixo aparece "CAROLINA continua no espaço: o tempo dela sai dessas horas na saída dela". O que é gravado não mudou (já estava certo).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Saldo de horas certo com várias crianças do mesmo CPF (3.75)
 
 Pedido do dono (crítico): três crianças do mesmo responsável, cada uma ficou 1h30, a família comprou um pacote de 15 horas, e a saída mostrava **Saldo após confirmação 13h30** (o certo é 10h30). A comanda também mostrava "comprou 18h · usou 4h30 · saldo 13h30".
