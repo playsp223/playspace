@@ -2680,7 +2680,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.70';
+const VERSAO = '3.71';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3210,7 +3210,10 @@ function telaSemServidor(arquivo) {
     if (t.isConnected) { t.textContent = 'Ainda sem resposta (' + hora(new Date()) + '). Tenta de novo em 10 segundos.'; SEM_SRV_T = setTimeout(tenta, 10000); } };
   SEM_SRV_T = setTimeout(tenta, 10000);
 }
-async function depoisDeEntrar(doLogin = false) { OCIOSO_ULT = Date.now(); lerEtapas(); await gzRapido(); if (OFF.fila.length) await offEnviar(); try { await carregar(); } catch (e) { if (!e.rede && e.status !== 401 && e.status !== 403) telaErroServidor(e.message); throw e; } if (gestor() && (doLogin || !HASH_INICIO)) S.tela = inicioGestor(); desenhar(); conferirAtualizacao(false); oferecerLimpeza(); }
+async function depoisDeEntrar(doLogin = false) { OCIOSO_ULT = doLogin ? Date.now() : ociosoGuardado(); ociosoGuardar(OCIOSO_ULT); OCIOSO_ENTRANDO = true;   /* 3.71 */
+  try { lerEtapas(); await gzRapido(); if (OFF.fila.length) await offEnviar(); try { await carregar(); } catch (e) { if (!e.rede && e.status !== 401 && e.status !== 403) telaErroServidor(e.message); throw e; } } finally { OCIOSO_ENTRANDO = false; }
+  if (!doLogin && ociosoVencido()) { fimRapido(); await sairSozinho(); return false; }   /* 3.71: o gestor que ficou logado e saiu do computador: sai antes de mostrar a tela */
+  if (gestor() && (doLogin || !HASH_INICIO)) S.tela = inicioGestor(); desenhar(); conferirAtualizacao(false); oferecerLimpeza(); }
 /* ---------- 0.98: limpar os cadastros (começar do zero) ---------- */
 // Para quando os testes acabam e a loja vai começar de verdade. Saem todos os cadastros (crianças e responsáveis, com as fotos) e o que
 // nasceu deles: horas, vendas, pagamentos, visitas e o movimento do dia. Ficam a equipe, a regra, os serviços, os pacotes, os produtos
@@ -3724,6 +3727,7 @@ async function fazerCopia(el) {
 let ABRINDO = false;
 async function abrirRapido() {
   const g = await IDB.ler('dados'); if (!g || !g.d || !g.d.eu || !Array.isArray(g.d.criancas) || Date.now() - (+g.em || 0) > 7 * 86400000) return false;
+  if (g.d.eu.papel === 'gestor' && ehComputador() && !ociosoTeste() && Date.now() - ociosoGuardado() >= OCIOSO_MS) return false;   /* 3.71 */
   try {
     MODO = 'servidor'; ABRINDO = true; document.body.classList.add('abrindo'); lerEtapas(); aplicarDados({ ...g.d, pedidos: [], avisos: [] });
     PED_SINAL = ''; AV_SINAL = null; AV_JA = null; ULTIMA_CARGA = '';   // a carga de agora conta como a primeira (os avisos e os pedidos chegam com ela)
@@ -3939,14 +3943,26 @@ const OCIOSO_MS = 5 * 60000, OCIOSO_AVISO = 30000;
 let OCIOSO_ULT = Date.now(), OCIOSO_SAINDO = false;
 const ehComputador = () => { try { return matchMedia('(pointer: fine)').matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); } catch (e) { return false; } };
 /* 2.07 (o dono: "tira a questão dos 5 minutos do sistema, não precisa, ele tem que ficar logado, aberto na tela do atendente"): desligada */
-const OCIOSO_LIGADO = false;
-const ociosoLigado = () => OCIOSO_LIGADO && MODO === 'servidor' && !!(EU && EU.id) && !JANELA_PARADA && !OCIOSO_SAINDO && ehComputador() && !lido('ps-sem-sair-sozinho', 0) && !document.querySelector('#l-login, #g-login, #janela-uma');
-function ociosoMexeu() { OCIOSO_ULT = Date.now(); if ($('#ocioso')) ociosoAviso(false); }
+/* 3.71 (o dono: "toda vez que eu logar em um computador, eu quero que ele deslogue com 5 minutos de inatividade do meu perfil ... de todo
+   gestor"): volta só para o perfil de gestor, em qualquer computador. O operador, o supervisor e o login da unidade continuam logados (a
+   tela do atendente fica aberta, como pediu a 2.07); no celular e no tablet o gestor continua logado (os pedidos chegam lá). O último
+   toque fica guardado no aparelho (ps-ocioso-ult): fechar a janela ou desligar o computador não escapa da trava; ao abrir de novo, se já
+   passaram os 5 minutos, o sistema sai antes de mostrar a tela do gestor. A opção ps-sem-sair-sozinho (para os testes) só vale no
+   servidor de teste do próprio computador (127.0.0.1). */
+const OCIOSO_CHAVE = 'ps-ocioso-ult';
+let OCIOSO_GRAVOU = 0, OCIOSO_ENTRANDO = false;
+const ociosoTeste = () => !!lido('ps-sem-sair-sozinho', 0) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+const ociosoDoPerfil = () => MODO === 'servidor' && !!(EU && EU.id) && gestor() && ehComputador() && !ociosoTeste();
+const ociosoLigado = () => ociosoDoPerfil() && !JANELA_PARADA && !OCIOSO_SAINDO && !OCIOSO_ENTRANDO && !document.body.classList.contains('so') && !document.querySelector('#l-login, #g-login, #janela-uma');
+function ociosoGuardar(t) { OCIOSO_GRAVOU = t; try { localStorage.setItem(OCIOSO_CHAVE, String(t)); } catch (e) { } }
+const ociosoGuardado = () => { let t = 0; try { t = +localStorage.getItem(OCIOSO_CHAVE) || 0; } catch (e) { } return t > 0 && t <= Date.now() ? t : Date.now(); };
+const ociosoVencido = () => ociosoDoPerfil() && Date.now() - OCIOSO_ULT >= OCIOSO_MS && !OFF.fila.length && navigator.onLine !== false && !NF_EMITINDO;
+function ociosoMexeu() { OCIOSO_ULT = Date.now(); if (OCIOSO_ULT - OCIOSO_GRAVOU >= 5000) ociosoGuardar(OCIOSO_ULT); if ($('#ocioso')) ociosoAviso(false); }
 for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'input']) window.addEventListener(ev, ociosoMexeu, { capture: true, passive: true });
 function ociosoAviso(mostra, seg) {
   let o = $('#ocioso'); if (!mostra) { if (o) o.remove(); return; }
   if (!o) { o = document.createElement('div'); o.id = 'ocioso'; o.setAttribute('role', 'status'); o.innerHTML = `<span id="ocioso-t"></span><button type="button" class="bt forte tap" data-act="ocioso-ficar">Continuar aqui</button>`; document.body.appendChild(o); }
-  const t = $('#ocioso-t'); if (t) t.textContent = `Por segurança, o sistema sai sozinho em ${seg} s (5 minutos sem uso).`;
+  const t = $('#ocioso-t'); if (t) t.textContent = `Por segurança, o login de gestor sai sozinho em ${seg} s (5 minutos sem uso).`;
 }
 function ociosoConferir() {
   if (!ociosoLigado()) { if ($('#ocioso')) ociosoAviso(false); return; }
@@ -3958,7 +3974,7 @@ async function sairSozinho() {   /* o mesmo "Sair" do menu (1.40), com o aviso n
   OCIOSO_SAINDO = true; ociosoAviso(false);
   try { clearInterval(SYNC_T); IDB.tirar('dados'); try { await api('sair'); } catch (e) { }
     ETAPA_FEITA = true; RASC_CAD = []; salvarEtapas(); fecharFolha(); telaEntrar();
-    const c = $('#l-login') && $('#l-login').closest('.campo'); if (c) { const n = document.createElement('p'); n.id = 'saiu-sozinho'; n.setAttribute('role', 'status'); n.textContent = 'O sistema saiu sozinho depois de 5 minutos sem uso, por segurança. Entre de novo.'; c.before(n); }
+    const c = $('#l-login') && $('#l-login').closest('.campo'), h = $('.entrada-card h1'); if (c || h) { const n = document.createElement('p'); n.id = 'saiu-sozinho'; n.setAttribute('role', 'status'); n.textContent = 'Por segurança, o login de gestor saiu sozinho depois de 5 minutos sem uso. Entre de novo.'; if (c) c.before(n); else h.after(n); }
   } finally { OCIOSO_SAINDO = false; OCIOSO_ULT = Date.now(); }
 }
 setInterval(ociosoConferir, 1000);
@@ -3972,7 +3988,7 @@ async function iniciar() {
       const e = await api('estado'); MODO = 'servidor'; conferirVersaoLocal();
       if (e.primeiro_acesso) { fimRapido(); return telaCriarGestor(); }
       if (!e.usuario) { fimRapido(); IDB.tirar('dados'); return telaEntrar(); }
-      await depoisDeEntrar(); fimRapido(); ligarSincronia(); return;
+      const ok = await depoisDeEntrar(); fimRapido(); if (ok !== false) ligarSincronia(); return;   /* 3.71: false = o gestor saiu sozinho */
     } catch (err) { fimRapido(); if (!err.rede) { toast(err.message); if (err.status !== 401 && err.status !== 403) telaErroServidor(err.message); return; } if (await offAbrirGuardado()) return; }   /* 2.23 */   // 1.40: sem internet, com o que ficou guardado neste aparelho
   }
   if (PS_LOJA) { telaSemServidor(!ATU.podeAqui); return; }   /* 3.63: o site da loja nunca abre a prévia */
@@ -13596,7 +13612,7 @@ const ACOES = {
   'maq-esquecer': async () => { const m = maqLer(); maqGuardar(null); if (m) { try { await api('maquina_tirar', { chave: m.c }); } catch (e) { } } deuCerto('Este computador volta a pedir usuário e senha'); folhaMaquinas(); },
   'maq-tirar': async el => { try { const r = await api('maquina_tirar', { id: +el.dataset.id }); pintarMaquinas(r.maquinas || []); deuCerto('Acesso tirado: esse computador volta a pedir usuário e senha'); } catch (e) { toast(e.message); } },
   entrar: async () => { try { await api('entrar', { login: val('l-login'), senha: ($('#l-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); }   /* 1.91: o login escorrega e some (era 0,7 s parado) */ catch (e) { ursoReage('nao'); toast(e.message); } },
-  'criar-gestor': async () => { try { await api('criar_gestor', { nome: val('g-nome'), login: val('g-login'), senha: ($('#g-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(); ligarSincronia(); } catch (e) { ursoReage('nao'); toast(e.message); } },
+  'criar-gestor': async () => { try { await api('criar_gestor', { nome: val('g-nome'), login: val('g-login'), senha: ($('#g-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); } catch (e) { ursoReage('nao'); toast(e.message); } },
   sair: async () => { if (MODO === 'servidor') { if (OFF.fila.length) { toast(`Ainda ${OFF.fila.length === 1 ? 'há 1 registro feito' : 'há ' + OFF.fila.length + ' registros feitos'} sem internet esperando para ir ao servidor. Espere a internet voltar para sair.`); return; } clearInterval(SYNC_T); IDB.tirar('dados'); try { await api('sair'); } catch (e) {}   /* 1.40 */ ETAPA_FEITA = true; RASC_CAD = []; salvarEtapas(); /* ao sair, os cadastros pela metade (dados do responsável) não ficam no aparelho */ fecharFolha(); telaEntrar(); return; } toast('Na prévia não há login'); },
   'trocar-senha': () => abrirFolha('Trocar a minha senha', `<div class="campo"><label for="s-atual">Senha atual</label><input id="s-atual" type="password" autocomplete="current-password"></div><div class="campo"><label for="s-nova">Senha nova (pelo menos 6)</label><input id="s-nova" type="password" autocomplete="new-password"></div><button class="bt forte largo tap" data-act="trocar-senha-ok">${ic(IC.check)} Trocar</button>`),
   'trocar-senha-ok': async () => { try { await api('trocar_senha', { atual: ($('#s-atual') || { value: '' }).value, nova: ($('#s-nova') || { value: '' }).value }); fecharFolha(); deuCerto('Senha trocada'); } catch (e) { toast(e.message); } },

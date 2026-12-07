@@ -1301,6 +1301,19 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O login de gestor sai sozinho com 5 minutos sem uso no computador (3.71)
+
+Pedido do dono: "toda vez que eu logar em um computador, eu quero que ele deslogue com 5 minutos de inatividade do meu perfil ... de todo gestor".
+
+- **Quem sai:** todo login com o perfil **Gestor**, em qualquer computador (o da loja ou outro). O **operador**, o **supervisor** e o login da **unidade** continuam logados o dia inteiro (a tela do atendente fica aberta, como pediu a 2.07). No **celular** e no **tablet**, o gestor continua logado (os pedidos de autorização chegam lá).
+- **Sem uso** = ninguém mexeu no mouse, no teclado ou na tela. Nos últimos 30 segundos aparece o aviso "Por segurança, o login de gestor sai sozinho em X s", com o botão **"Continuar aqui"** (mexer no mouse também segura).
+- Saiu: volta para a tela de entrar (no computador da loja, para as unidades), com o aviso "Por segurança, o login de gestor saiu sozinho depois de 5 minutos sem uso. Entre de novo." O servidor também encerra o login.
+- **Fechar a janela não escapa:** o último toque fica guardado no computador. Se o gestor fechar a janela (ou desligar o computador) e alguém abrir o sistema depois dos 5 minutos, ele sai antes de mostrar a tela do gestor.
+- Como na 2.02: não sai no meio da emissão de uma nota, nem sem internet, nem com registro feito sem internet esperando para ir ao servidor (sai assim que a internet voltar e os registros forem enviados).
+- As Finanças têm o login delas e não mudaram.
+
+**Conferido** (servidor de teste, com logins de teste): o gestor no computador (aviso aos 4 min 40 s, mouse e "Continuar aqui" seguram, aos 5 min sai e o servidor encerra); fechar e abrir de novo depois de 6 min (sai sem mostrar a tela do gestor nem por um instante); abrir de novo com 1 min (continua, o relógio segue do último toque); o operador parado 10 min (continua, também ao abrir de novo); o gestor no celular (continua); sem erros na página e no servidor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar a impressora do cupom em Ajustes (3.70)
 
 Pedido do dono: a Bematech MP-4200 TH não imprimia (era a conexão), os cupons foram para uma impressora comum e, depois do conserto, o sistema continuou mandando tudo para a impressora comum, "não tá dando opção de trocar". Ele quer "dentro do sistema ... ter a opção de trocar a impressora", em Configurações.
