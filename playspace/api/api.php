@@ -507,13 +507,7 @@ switch ($acao) {
       if (!array_key_exists('senha', $in)) falha('Só o gestor ' . ($pcd ? 'marca' : 'desmarca') . ' a criança PCD. Digite a senha do gestor.', 403);
       $g = autorizadorPelaSenha('pcd', (string)$in['senha'], $u); $como = ' (senha do gestor ' . maiusculo(primeiroNome((string)$g['nome'])) . ')';
     }
-    if ((int)($c['pcd'] ?? 0) === $pcd) responder(['ok' => true, 'pcd' => $pcd, 'ja' => true]);
-    $db->exec('BEGIN IMMEDIATE');
-    try { $db->prepare('UPDATE criancas SET pcd = ? WHERE id = ?')->execute([$pcd, (int)$c['id']]); $mud = pcdRefazVisita($c, $pcd); $db->exec('COMMIT'); }
-    catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
-    registrar('cad', (int)$c['id'], (string)$c['nome'], ($pcd ? 'Marcada como criança PCD: ' . pcdDesc() . '% de desconto na recreação' : 'Deixou de estar marcada como criança PCD')
-      . (!empty($c['entrou']) ? ' · durante a visita (entrou ' . substr((string)$c['entrou'], 11, 5) . ')' : '') . ' · por ' . primeiroNome((string)$u['nome']) . $como);
-    responder(['ok' => true, 'pcd' => $pcd, 'visita' => $mud]);
+    responder(pcdMudar($c, $pcd, $u, $como));   /* 3.69: a mesma conta do pedido de PCD (lib.php) */
   }
   case 'crianca_salvar': {
     $u = exigir(); $id = (int)($in['id'] ?? 0);
@@ -605,17 +599,31 @@ switch ($acao) {
     responder(['rec' => $t]);
   }
   case 'crianca_apagar': {
-    $u = exigir(['gestor']); $c = crianca((int)($in['id'] ?? 0)); if (!$c) falha('Criança não encontrada.', 404);   // 1.00: remover cadastro é só do gestor
-    // 0.92: as horas compradas nunca expiram. Remover o cadastro esconde o saldo: com horas guardadas, só o gestor remove, e confirmando.
-    // Nada é apagado do banco (o cadastro fica inativo, com as horas, as vendas e as visitas), e a remoção vira uma linha do dia.
-    $guardado = $c['ativo'] ? restante($c) : 0;
-    if ($guardado > 0 && $u['papel'] !== 'gestor') falha($c['nome'] . ' tem ' . hm($guardado) . ' guardadas, e as horas não expiram. Só o gestor remove um cadastro com horas.', 403);
-    if ($guardado > 0 && empty($in['confirmado'])) falha($c['nome'] . ' tem ' . hm($guardado) . ' guardadas, e as horas não expiram. Confirme para remover o cadastro mesmo assim.', 409);
-    if ($guardado > 0) registrar('cad', (int)$c['id'], (string)$c['nome'], 'Cadastro removido com ' . hm($guardado) . ' guardadas (as horas continuam no banco de dados) · por ' . primeiroNome((string)$u['nome']));
-    $db->prepare('UPDATE criancas SET ativo = 0, idface_id = NULL, sapateira = NULL WHERE id = ?')->execute([$c['id']]);
+    /* 3.69 (o dono: "eu preciso que o operador consiga excluir a criança, porque como as horas ficam pelo CPF, não faz diferença ... uma
+       lixeirinha do lado do 100 horas"): a lixeirinha do histórico do cliente. O operador apaga quando o responsável tem outra criança: as horas
+       guardadas passam para ela (o saldo do CPF não muda). A única criança do responsável, só o gestor (com horas, confirmando: elas ficam no
+       banco, como antes). Nunca com a criança no espaço ou com um carrinho na rua. Nada sai do banco: o cadastro fica inativo (1.00, 0.92) */
+    $u = exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
+    $ehG = ($u['papel'] ?? '') === 'gestor'; $quem = maiusculo(primeiroNome((string)$u['nome']));
+    if (!empty($c['entrou'])) falha($c['nome'] . ' está no espaço. Dê a saída antes de apagar o cadastro.', 409);
+    $q = $db->prepare("SELECT 1 FROM vendas WHERE crianca_id = ? AND alug != '' AND voltou IS NULL LIMIT 1"); $q->execute([(int)$c['id']]); $rua = (bool)$q->fetchColumn(); $q->closeCursor();
+    if ($rua) falha($c['nome'] . ' está com um carrinho que ainda não voltou. Faça a devolução antes de apagar o cadastro.', 409);
+    $irm = irmaosDe($c); $para = null; foreach ($irm as $x) if ((int)$x['id'] === (int)($in['para'] ?? 0)) $para = $x; if (!$para && $irm) { $k = chaveDocCadastro($c); foreach ($irm as $x) if ($k !== '' && chaveDocCadastro($x) === $k) { $para = $x; break; } if (!$para) $para = $irm[0]; }   /* as horas vão para quem tem o mesmo CPF (o telefone só quando não há) */
+    if (!$para && !$ehG) falha('É a única criança deste responsável: só o gestor apaga. Para corrigir o nome, toque no nome da criança.', 403);
+    $guardado = restante($c);
+    if ($guardado > 0 && !$para && empty($in['confirmado'])) falha($c['nome'] . ' tem ' . hm($guardado) . ' guardadas, e as horas não expiram. Confirme para remover o cadastro mesmo assim.', 409);
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+      if ($guardado > 0 && $para) { $db->prepare('UPDATE criancas SET pacote_min = pacote_min - ? WHERE id = ?')->execute([$guardado, (int)$c['id']]); $db->prepare('UPDATE criancas SET pacote_min = pacote_min + ? WHERE id = ?')->execute([$guardado, (int)$para['id']]); }
+      $db->prepare('UPDATE criancas SET ativo = 0, idface_id = NULL, sapateira = NULL WHERE id = ?')->execute([$c['id']]);
+      $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'A CRIANÇA SAIU DO CADASTRO' WHERE tipo = 'pcd' AND crianca_id = ? AND status = 'pendente'")->execute([(int)$c['id']]);   /* o pedido de PCD dela não vale mais */
+      $db->exec('COMMIT');
+    } catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
+    registrar('cad', (int)$c['id'], (string)$c['nome'], 'Cadastro apagado (cadastro nº ' . (int)$c['id'] . ')' . ($guardado > 0 ? ($para ? ' · as ' . hm($guardado) . ' guardadas passaram para ' . $para['nome'] : ' com ' . hm($guardado) . ' guardadas (as horas continuam no banco de dados)') : '') . ' · por ' . $quem);
+    if ($guardado > 0 && $para) registrar('alt', (int)$para['id'], (string)$para['nome'], 'Horas do cadastro apagado de ' . $c['nome'] . ' (nº ' . (int)$c['id'] . '): +' . hm($guardado) . ' no saldo · por ' . $quem);
     if ($c['idface_id'] !== null) gravarCfg('apagar_' . (int)$c['idface_id'], (int)$c['idface_id']);
     apagarCfg('mandar_' . $c['id']); apagarCfg('foto_' . $c['id']);
-    responder();
+    responder(['ok' => true, 'para' => $para ? (int)$para['id'] : null, 'horas' => $guardado]);
   }
   case 'sapateira': { // escolhe (ou tira, n = 0) a sapateira de uma criança; cada número só pode estar com uma criança de cada vez
     exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);

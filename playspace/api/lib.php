@@ -939,7 +939,7 @@ function avisosDaGestora(array $u): array {
 // de quem pediu. Fica guardado quem pediu, quem decidiu, quando e como (toque ou senha), e o que foi feito com a autorização.
 // status: pendente → liberado (o desconto pode ser usado; a nota pode ser emitida) → usado (o desconto foi aplicado; a venda foi cancelada;
 // a nota foi emitida, com o número) | negado | cancelado (quem pediu desistiu, ou a venda saiu).
-const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado'];   /* 3.52: o pedido duplicado (o gestor libera) */   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
+const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd'];   /* 3.52: o pedido duplicado (o gestor libera) */   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
 const PARC_LIVRE = 4;   // 1.65: no crédito, até 4x qualquer um vende; de 5x a 12x, só com a liberação do gestor
 function parcLivre(): int { return max(1, min(12, (int)(regra()['festa']['parcelas'] ?? PARC_LIVRE))); }   // (a mesma regra do "em até 4x sem juros")   // 1.33: valor = alterar o valor de um pacote ou de um produto na venda
 const PEDIDO_VALE_MIN = 30;   // o desconto liberado vale por 30 min; depois disso, pede de novo
@@ -948,7 +948,7 @@ const PEDIDO_JUNTO_SEG = 120;   // o desconto já usado em parte só completa a 
 function podeDecidir(array $u, string $tipo): bool { return $tipo === 'cancelar_venda' ? podeEstornar($u) : ($tipo === 'valor' ? in_array($u['papel'] ?? '', ['gestor', 'supervisor'], true) : ($u['papel'] ?? '') === 'gestor'); }   // 1.33: a alteração de valor, a supervisora ou o gestor
 function quemDecide(string $tipo): string { return $tipo === 'cancelar_venda' ? quemEstorna() : ($tipo === 'valor' ? 'o supervisor ou o gestor' : 'o gestor'); }
 const PARC_ONDE = ['festa' => 'festa', 'venda' => 'venda', 'saida' => 'saída', 'devolucao' => 'devolução', 'receber' => 'a receber'];   // 1.89: de onde é o pedido do crédito em mais vezes
-const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado'];   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
+const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd'];   /* 3.69: e o pedido de PCD */   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
 function pedido(int $id): ?array { $q = db()->prepare('SELECT * FROM pedidos WHERE id = ?'); $q->execute([$id]); return $q->fetch() ?: null; }
 function pedidoPublico(array $p): array {
   $d = json_decode((string)$p['dados'], true);
@@ -1031,6 +1031,13 @@ function pedidoCriar(array $u, array $in): array {
     $hMin = 0; foreach ($its as $x) if ($x['k'] === 'pac') $hMin += (int)round((float)$x['h'] * 60);
     $dm = fn($s) => substr($s, 8, 2) . '/' . substr($s, 5, 2);
     $texto = (empty($in['pac']) ? 'Venda futura: ' : 'Pacote futuro: ') . $oque . ($hMin > 0 ? ' · ' . dur($hMin) . ' para o cliente' : '') . ' · ' . dinheiro($valor) . ($desc > 0 ? ' · desconto ' . dinheiro($desc) : '') . ($aj !== '' ? ' · valor ajustado: ' . $aj : '') . ' · fecha em ' . $dm($fecha) . ' · pagamento em ' . $dm($paga) . ' · vendedora ' . $vend;
+  } elseif ($tipo === 'pcd') { /* 3.69 (o dono: "Quando a criança for PCD, eu tenho a opção de solicitar ao gestor mudança. E o gestor recebe a
+       notificação de PCD"): marcar (ou desmarcar) a criança PCD, pedido ao gestor; liberado, vale na hora (como a senha do gestor, 2.56) */
+    $c = crianca((int)($in['crianca'] ?? 0)); if (!$c || !$c['ativo']) falha('Cliente não encontrado.', 404);
+    $pcd = empty($in['pcd']) ? 0 : 1; if ((int)($c['pcd'] ?? 0) === $pcd) falha($c['nome'] . ($pcd ? ' já está marcada como criança PCD.' : ' não está marcada como criança PCD.'), 409);
+    $motivo = mb_substr(trim((string)preg_replace('/\s+/u', ' ', $motivo)), 0, 120);
+    $dados = ['pcd' => $pcd]; $texto = $pcd ? 'Marcar como criança PCD' . (pcdDesc() > 0 ? ' · ' . pcdDesc() . '% de desconto na recreação' : '') : 'Desmarcar a criança PCD · volta ao preço cheio';
+    $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'TROCADO POR OUTRO PEDIDO' WHERE tipo = 'pcd' AND crianca_id = ? AND status = 'pendente'")->execute([(int)$c['id']]);
   } elseif ($tipo === 'cortesia') { /* 3.30: a cortesia pedida no atendimento: as horas e o motivo; liberada, as horas entram na hora */
     $c = crianca((int)($in['crianca'] ?? 0)); if (!$c || !$c['ativo']) falha('Cliente não encontrado.', 404);
     $min = (int)($in['min'] ?? 0); if ($min < 1 || $min > 6000) falha('Escolha quantas horas de cortesia (até 100 horas de uma vez).');
@@ -1123,12 +1130,32 @@ function pedidoDecidir(int $id, array $g, bool $ok, string $como = 'toque', bool
   }
   if ($ok && $tipo === 'valor' && $p['venda_id'] !== null) { $extra['alterada'] = alterarVendaNaSaida($p, $g); $status = 'usado'; $resultado = 'VALOR ALTERADO NA VENDA'; }   // 1.39
   if ($ok && $tipo === 'cortesia') { $extra['cortesia'] = cortesiaLancar($p, $g); $status = 'usado'; $resultado = 'AS HORAS ENTRARAM NO SALDO'; }   /* 3.30 */
+  if ($ok && $tipo === 'pcd') { $extra['pcd'] = pcdLancar($p, $g); $status = 'usado'; $resultado = $extra['pcd']['pcd'] ? 'MARCADA COMO CRIANÇA PCD' : 'DESMARCADA (NÃO É MAIS PCD)'; }   /* 3.69 */
   if ($ok && $tipo === 'venda_futura') { $extra['vfut'] = vfutLancar($p, $g); $status = 'usado'; $resultado = !empty($extra['vfut']['fiado']) ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; }   /* 2.08; 3.05: o pacote futuro vira a venda do dia (fiado) */
   $q = $db->prepare('UPDATE pedidos SET status = ?, decidido_por = ?, decidido_nome = ?, decidido_em = ?, como = ?, resultado = ?' . ($status === 'usado' ? ', feito_por = ?, feito_nome = ?, feito_em = ?' : '') . ' WHERE id = ?' . ($status === 'usado' ? '' : " AND status = 'pendente'"));
   $q->execute(array_merge([$status, (int)$g['id'], (string)$g['nome'], $agora, $como, $resultado], $status === 'usado' ? [(int)$g['id'], (string)$g['nome'], $agora] : [], [$id]));
   if (!$q->rowCount()) falha('Este pedido já foi respondido em outro aparelho.', 409);
   if ($status === 'usado' && $tipo === 'valor') $db->prepare('UPDATE pedidos SET usado = valor WHERE id = ?')->execute([$id]);   // 1.39
   return ['pedido' => pedidoPublico(pedido($id))] + $extra;
+}
+/* 2.56: marca (ou desmarca) a criança PCD; no meio da visita, a recreação lançada (e não paga) acompanha. $u = quem marcou; $como = o
+   complemento do registro (a senha do gestor, 2.56; o pedido, 3.69) */
+function pcdMudar(array $c, int $pcd, array $u, string $como = ''): array {
+  if ((int)($c['pcd'] ?? 0) === $pcd) return ['ok' => true, 'pcd' => $pcd, 'ja' => true];
+  $db = db(); $db->exec('BEGIN IMMEDIATE');
+  try { $db->prepare('UPDATE criancas SET pcd = ? WHERE id = ?')->execute([$pcd, (int)$c['id']]); $mud = pcdRefazVisita($c, $pcd); $db->exec('COMMIT'); }
+  catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
+  registrar('cad', (int)$c['id'], (string)$c['nome'], ($pcd ? 'Marcada como criança PCD: ' . pcdDesc() . '% de desconto na recreação' : 'Deixou de estar marcada como criança PCD')
+    . (!empty($c['entrou']) ? ' · durante a visita (entrou ' . substr((string)$c['entrou'], 11, 5) . ')' : '') . ' · por ' . primeiroNome((string)$u['nome']) . $como);
+  return ['ok' => true, 'pcd' => $pcd, 'visita' => $mud];
+}
+/* 3.69: o pedido de PCD liberado: marca (ou desmarca) na hora, no nome do gestor. Primeiro marca o pedido: dois aparelhos liberando juntos não fazem duas vezes */
+function pcdLancar(array $p, array $g): array {
+  $c = crianca((int)$p['crianca_id']); if (!$c || !$c['ativo']) falha('Cliente não encontrado (saiu do cadastro): o pedido não vale mais.', 404);
+  $d = json_decode((string)$p['dados'], true); $pcd = is_array($d) && !empty($d['pcd']) ? 1 : 0;
+  $q = db()->prepare("UPDATE pedidos SET status = 'usado' WHERE id = ? AND status = 'pendente'"); $q->execute([(int)$p['id']]); if (!$q->rowCount()) falha('Este pedido já foi respondido em outro aparelho.', 409);
+  $outro = (int)$p['pedido_por'] !== (int)$g['id'];
+  return pcdMudar($c, $pcd, $g, $outro ? ' · pedido de ' . maiusculo(primeiroNome((string)$p['pedido_nome'])) : '');
 }
 /* 3.30: a cortesia liberada: o pacote de R$ 0 (PACOTE CORTESIA, como o botão Cortesia do gestor) com as horas do pedido, no nome de quem
    liberou. O pedido fica com a venda (venda_id). Primeiro marca o pedido: dois aparelhos liberando juntos não lançam duas vezes */

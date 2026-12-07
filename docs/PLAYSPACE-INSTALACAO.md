@@ -1301,6 +1301,39 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom legível com 2+ crianças, lixeirinha da criança, PCD pelo pedido ao gestor e divisão do pacote obrigatória (3.69)
+
+**1. O cupom com 2 crianças ou mais sai com a letra do tamanho normal.** Pedido do dono: "quando tem duas crianças, ela sai muito pequena, quase ilegível ... aumenta o tamanho da notinha, mas não diminui o tamanho da letra". O Chrome encolhe a página inteira quando ela é mais alta que o papel. Agora a letra nunca muda:
+- até 190 mm a página sai inteira (1 criança no Natal: 189 mm, como antes);
+- com 2 ou 3 crianças, primeiro os enfeites ficam menores (a logo do Natal menor, o enfeite do rodapé sai, espaços mais curtos): 2 crianças 186 mm, 3 crianças 182 mm;
+- com 4 crianças ou mais (ou um relatório do cliente comprido), o cupom sai em **2 partes** (ou mais), do mesmo tamanho, cada uma com a letra normal. A divisão é sempre entre uma criança e outra (ou entre partes do cupom), nunca no meio de uma linha. A impressora pode cortar entre as partes.
+
+**2. A lixeirinha da criança (histórico do cliente).** Pedido do dono: "eu preciso que o operador consiga excluir a criança, porque como as horas ficam pelo CPF, não faz diferença ... uma lixeirinha do lado do 100 horas".
+- No **Histórico do cliente → Crianças**, ao lado da etiqueta de cada criança, a lixeirinha vermelha. Tocando, abre **"Apagar a criança"**, que explica o que acontece; o botão vermelho "Apagar NOME" confirma.
+- **As horas guardadas passam para a outra criança do mesmo CPF**: o saldo do responsável não muda. A folha mostra "As Xh guardadas passam para NOME".
+- **O operador** apaga quando o responsável tem outra criança. A única criança do responsável, só o gestor apaga (o operador não vê a lixeirinha); com horas, elas continuam no banco, como antes.
+- Não apaga com a criança no espaço, com um carrinho que não voltou ou com um atendimento aberto (aparece o aviso).
+- Nada sai do banco: as compras, as visitas e o histórico ficam guardados. Fica no histórico "Cadastro apagado (cadastro nº N) · as Xh guardadas passaram para NOME · por QUEM" e, na outra criança, "Horas do cadastro apagado de NOME: +Xh no saldo".
+- Um pedido de PCD que esperava para a criança apagada é cancelado junto.
+
+**3. PCD: a atendente pede ao gestor.** Pedido do dono: "Quando a criança for PCD, eu tenho a opção de solicitar ao gestor mudança. E o gestor recebe a notificação de PCD."
+- Na folha do PCD (o cadeado na ficha), além do "Marcar PCD com a senha" (a senha do gestor, como na 2.56), o botão **"Pedir ao gestor"**.
+- O gestor recebe o aviso no celular ("Pedido de criança PCD") e o pedido aparece na tela dele, com "Marcar PCD" (ou "Desmarcar PCD") e "Negar".
+- Liberado, a criança fica marcada na hora (a recreação desta visita, ainda não paga, já ganha o desconto). Fica no histórico "Marcada como criança PCD · por GESTOR · pedido de ATENDENTE".
+- Na tela da atendente, o pedido fica no alto (aguardando, liberado ou negado), e a folha do PCD mostra "Pedido enviado ao gestor às HH:MM" enquanto espera.
+
+**4. A divisão do pacote é obrigatória.** Pedido do dono: "eu preciso que obrigatoriamente elas coloquem um valor, mesmo que seja 0 produto ... ela sempre colocar 0".
+- Ao escolher o pacote, os dois campos (Pacote e Produto) vêm **vazios**, com o aviso "Digite o valor do produto, mesmo que seja R$ 0".
+- Sem digitar, não vai para o pagamento: aparece "Digite a divisão do pacote: o valor do produto (mesmo que seja 0) e o do pacote" e a caixa fica vermelha.
+- Digitando 0 no produto, o pacote se completa sozinho com o valor inteiro ("Só as horas"), e segue. Apagando um valor, os dois ficam vazios de novo.
+
+**Conferido** (t478, com nomes inventados):
+- cupom de entrada de 1 a 6 crianças, Natal e normal, tamanho normal e compacto, e o PDF como o Chrome manda para a impressora: a letra igual em todos; 4 e 6 crianças em 2 partes iguais;
+- servidor: a atendente apaga a criança e as horas vão para a irmã (o saldo do CPF igual: 720 min antes e depois); as travas (no espaço, única criança, já apagada); o pedido de PCD (pedir, trocar o pedido, a gestora liberar e negar, a atendente não libera o próprio pedido); a senha do gestor continua valendo;
+- tela no servidor (1366 e 390): a lixeirinha, a folha "Apagar a criança", as horas para a criança do mesmo CPF (não para a que só tem o mesmo telefone); o "Pedir ao gestor", o pedido em foco na tela da gestora com "Marcar PCD", a atendente vendo a criança virar PCD sozinha; a divisão vazia trava, o 0 completa e segue;
+- prévia (modo de demonstração): a lixeirinha e o pedido de PCD;
+- sem erros na página e no servidor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A troca Pacote / Avulsa muda a cobrança, aparece nas Finanças e no histórico como Alteração (3.68)
 
 Pedido do dono (06/12): "tudo que for tipo trocado, você mude no financeiro, né? Mude tipo tudo e coloque tipo no histórico alteração". Na pergunta, escolheu **"Mudar a cobrança também"**.

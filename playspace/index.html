@@ -1430,7 +1430,8 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .div-t { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .div-cs { display: flex; gap: 8px; margin-left: auto; }
 .div-c { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; font-weight: 700; color: var(--tinta-2); } .div-c input { width: 92px; min-height: 32px; border-radius: 10px; border: 1px solid var(--borda-2); background: var(--creme-2); color: var(--tinta); padding: 0 10px; font: inherit; font-size: 13.5px; font-weight: 700; text-align: right; }
-.div-conta { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); display: inline-flex; align-items: center; gap: 5px; } .div-conta.ok { color: var(--ok); } .div-conta.erro { color: var(--erro); }
+.div-conta { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); display: inline-flex; align-items: center; gap: 5px; } .pcd-esp { display: flex; gap: 8px; align-items: flex-start; color: var(--coral); } .pcd-esp span { color: var(--tinta); }   /* 3.69 */
+.div-conta.ok { color: var(--ok); } .div-conta.erro { color: var(--erro); } .div-conta.falta { color: var(--coral); }   /* 3.69 */
 .pg-pac-agora { background: var(--ok-bg); color: var(--tinta); }
 .cx-q { font-style: normal; display: inline-flex; align-items: baseline; gap: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: var(--tinta); color: var(--creme); font-size: 12.5px; font-weight: 800; } .cx-q i { font-style: normal; font-weight: 600; font-size: 10.5px; opacity: .75; } .cx-q.zero { background: var(--borda); color: var(--tinta-2); }   /* 3.29 */
 
@@ -1842,7 +1843,14 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .tam-compacto .papel.natal .c-topo { flex-direction: column; text-align: center; } .tam-compacto .papel .c-logo.c-nat { width: 48mm; }
 .tam-economico .papel .c-ass-art, .tam-economico .papel .c-nat-pe, .tam-economico .papel .c-nat-fim { display: none; } .tam-economico .papel .c-ass-nat { margin-top: 7mm; }
 .papel-previa .papel .c-ass-nat { border-bottom: 1px dashed #B9A070; }
-@media print { .papel .c-nat-i { image-rendering: pixelated; } }   /* 3.45: na impressora, cada ponto do desenho sai preto ou branco (sem cinza) */
+@media print { .papel .c-nat-i { image-rendering: pixelated; } }
+/* 3.69 (o dono: "quando tem duas crianças, ela sai muito pequena, quase ilegível ... aumenta o tamanho da notinha, mas não diminui o tamanho
+   da letra"): o cupom alto demais é apertado em degraus, só nos desenhos e nos espaços (a letra nunca muda); se ainda passar, sai em páginas */
+#cupom-print.ap1 .papel .c-logo.c-nat { width: 46mm; } #cupom-print.ap1 .papel .c-nat-fim { display: none; }
+#cupom-print.ap2 .papel .c-logo.c-nat { width: 34mm; } #cupom-print.ap2 .papel .c-ass-art, #cupom-print.ap2 .papel .c-nat-pe { display: none; } #cupom-print.ap2 .papel .c-ass-nat { margin-top: 7mm; }
+#cupom-print.ap2 .papel .c-via { margin: 1.6mm 0 1.4mm; } #cupom-print.ap2 .papel .c-div { margin: 1.5mm 0; } #cupom-print.ap2 .papel .c-esp { height: 1.4mm; } #cupom-print.ap2 .papel .c-rod { margin-top: 1.4mm; } #cupom-print.ap2 .papel .c-aviso { margin-top: 1.6mm; } #cupom-print.ap2 .papel .c-assina { margin-top: 7mm; }
+#cupom-print.ap3 .papel .c-logo.c-nat { width: 24mm; } #cupom-print.ap3 .papel .c-logo.cor, #cupom-print.ap3 .papel .c-logo.pb { width: 16mm; }
+#cupom-print .c-quebra { break-before: page; page-break-before: always; }   /* 3.45: na impressora, cada ponto do desenho sai preto ou branco (sem cinza) */
 #cupom-print { position: fixed; left: -300vw; top: 0; width: 72mm; }
 @media print {
   body.imprimindo { background: #fff !important; margin: 0 !important; padding: 0 !important; }
@@ -2100,6 +2108,9 @@ details.outro > summary::before { content: "+ "; } details.outro[open] > summary
 .h-nums .tem { background: var(--menta); border-color: transparent; }
 .h-cr { background: var(--card); border: 1px solid var(--borda); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .h-cr .quem { display: flex; align-items: center; gap: 10px; text-align: left; min-width: 0; width: 100%; }
+.h-cr-l { display: flex; align-items: center; gap: 8px; min-width: 0; } .h-cr-l .quem { flex: 1 1 auto; width: auto; }   /* 3.69: a lixeirinha ao lado */
+.h-lixo { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--borda); background: var(--card); color: var(--erro); cursor: pointer; } .h-lixo:hover { background: var(--erro-bg); border-color: var(--erro); }
+.cr-lixo-h { display: flex; gap: 8px; align-items: flex-start; color: var(--ok); } .cr-lixo-h span { color: var(--tinta); }
 .h-cr .quem .txt { flex: 1; min-width: 0; } .h-cr .quem .txt b { display: block; font-family: var(--display); font-weight: 600; font-size: 16px; } .h-cr .quem .txt span { display: block; font-size: 12.5px; color: var(--tinta-2); }
 .h-saldo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .h-saldo span { background: var(--creme-2); border-radius: 12px; padding: 7px 10px; display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: var(--tinta-2); min-width: 0; }
@@ -2668,7 +2679,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.68';
+const VERSAO = '3.69';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5457,15 +5468,15 @@ const divJaFeita = l => !!(l && l.alt && ALT && ALT.lib && ALT.lib.id === l.alt 
 const divTot = i => { const k = CARRINHO; if (!k) return 0; const l = altLinhas(linhasDoCarrinho(), k.id).find(x => x.pac === i); return l ? centavos(l.v) : 0; };
 const divVale = (d, tot) => !!d && d.vp >= 0 && d.vp < tot - 0.004;
 function divConta(i, tot) { const d = ((CARRINHO || {}).div || {})[i];
-  if (!d) return ['ok', `${ic(IC.check, 13, 2.6)} Sem produto · pacote ${brl2(tot)}`];   /* 3.34: não trava */
+  if (!d) return ['falta', 'Digite o valor do produto, mesmo que seja R$ 0'];   /* 3.69 (o dono: "obrigatoriamente elas coloquem um valor, mesmo que seja 0"): sem digitar, não segue (era 3.34: não trava) */
   return divVale(d, tot) ? ['ok', `${ic(IC.check, 13, 2.6)} ${d.vp > 0 ? `Pacote ${brl2(centavos(tot - d.vp))} + produto ${brl2(d.vp)} = ${brl2(tot)}` : `Só as horas: pacote ${brl2(tot)}`}`] : ['erro', `A soma tem que dar ${brl2(tot)}, com o pacote maior que R$ 0.`]; }
 function htmlDivUm(i) {
-  const k = CARRINHO, l = k && altLinhas(linhasDoCarrinho(), k.id).find(x => x.pac === i); if (!l || divJaFeita(l)) return '';
+  const k = CARRINHO, l = k && altLinhas(linhasDoCarrinho(), k.id).find(x => x.pac === i); if (!l || divJaFeita(l) || !(l.v > 0.004)) return '';
   const d = (k.div || {})[i] || null, tot = centavos(l.v), [cls, txt] = divConta(i, tot), ok = divVale(d, tot);
   return `<div class="div-pac" id="dv-${i}" data-i="${i}" title="Só para os relatórios: na notinha do cliente sai só o pacote">
     <div class="div-l"><b class="div-t">${ic(IC.presente, 15)} Divisão do pacote ${dur(l.min)} · ${brl2(tot)}</b><span class="div-conta${cls ? ' ' + cls : ''}" id="dv-c-${i}">${txt}</span></div>
-    <span class="div-cs"><label class="div-c"><span>Pacote</span><input id="dv-pac-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ok ? valTxt(centavos(tot - d.vp)) : d ? '' : valTxt(tot)}"></label>
-    <label class="div-c"><span>Produto</span><input id="dv-pro-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ok ? valTxt(d.vp) : d ? '' : '0,00'}"></label></span></div>`; }
+    <span class="div-cs"><label class="div-c"><span>Pacote</span><input id="dv-pac-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ok ? valTxt(centavos(tot - d.vp)) : ''}"></label>
+    <label class="div-c"><span>Produto</span><input id="dv-pro-${i}" data-i="${i}" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${ok ? valTxt(d.vp) : ''}"></label></span></div>`; }
 function htmlDivPac() { const k = CARRINHO; if (!k || !(k.pac || []).length || k.festa) return ''; k.div = k.div || {}; return k.pac.map(htmlDivUm).join(''); }
 function divRedesenha() { const k = CARRINHO, box = $('#v-div'); if (!k || !box) return; k.div = k.div || {};
   for (const i of Object.keys(k.div)) if (!k.pac.includes(+i)) delete k.div[i];   /* tirou o pacote: a divisão dele sai */
@@ -5478,13 +5489,13 @@ function divLinhas(L) { const k = CARRINHO; if (!k || !k.div || k.festa) return 
     out.push({ ...l, vTab: l.vTab != null ? l.vTab : l.v, v: centavos(l.v - vp), div: { v: vp } }, { q: 1, servico: PROD_PAC, min: 0, v: vp, itens: 'no pacote', dentro: true }); }
   return out; }
 function divFalta(L) { const k = CARRINHO; if (!k || k.festa) return false;
-  for (const l of L) { if (l.pac == null || divJaFeita(l)) continue; const d = (k.div || {})[l.pac]; if (!d || d.vp === 0 || l.div) continue;   /* 3.34: sem mexer = sem produto */
-    toast(!d ? 'Escreva a divisão do pacote: o valor do pacote (horas) e o do produto' : 'Confira a divisão do pacote: a soma tem que dar o preço do pacote');
+  for (const l of L) { if (l.pac == null || divJaFeita(l) || (!(l.v > 0.004) && !l.div)) continue; const d = (k.div || {})[l.pac]; if (d && (d.vp === 0 || l.div)) continue;   /* 3.69: sem digitar, não segue (era 3.34: sem mexer = sem produto) */
+    toast(!d ? 'Digite a divisão do pacote: o valor do produto (mesmo que seja 0) e o do pacote' : 'Confira a divisão do pacote: a soma tem que dar o preço do pacote');
     const b = $('#dv-' + l.pac); if (b) { b.classList.add('falta'); setTimeout(() => b.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); } return true; }
   return false; }
 document.addEventListener('input', e => { const t = e.target, m = t && t.id ? /^dv-(pac|pro)-(\d+)$/.exec(t.id) : null; if (!m || !CARRINHO) return; const i = +m[2];
   CARRINHO.div = CARRINHO.div || {}; const tot = divTot(i), v = numero(t.value), outro = $(m[1] === 'pac' ? '#dv-pro-' + i : '#dv-pac-' + i);
-  if (String(t.value).trim() === '') { delete CARRINHO.div[i]; if (outro) outro.value = m[1] === 'pac' ? '0,00' : valTxt(tot); }   /* apagou: volta para sem produto */
+  if (String(t.value).trim() === '') { delete CARRINHO.div[i]; if (outro) outro.value = ''; }   /* 3.69: apagou: os dois ficam vazios (e falta digitar) */
   else if (v >= 0 && v <= tot) { const vp = centavos(m[1] === 'pac' ? tot - v : v); CARRINHO.div[i] = { vp }; if (outro) outro.value = valTxt(m[1] === 'pac' ? vp : tot - vp); }   /* um completa o outro: a soma é sempre o preço do pacote */
   else CARRINHO.div[i] = { vp: NaN };
   divPinta(i); const b = $('#dv-' + i); if (b) b.classList.remove('falta'); });
@@ -6513,6 +6524,37 @@ function viasPapel(spec) { const l = htmlPapel(spec, 'loja'); if (!l) return [];
 let IMPRIMINDO = false;
 const PAPEL_ALT_MIN = 82;   // 1.14: em mm. A página do cupom nunca fica mais baixa do que os 80 mm da largura: página mais larga do que alta vai para a impressora deitada, e o cupom sai de lado
 let FILA_IMP = [];   /* 3.41: os cupons que chegaram enquanto outro imprimia */
+/* 3.69 (o dono: "quando tem duas crianças, ela sai muito pequena, quase ilegível ... aumenta o tamanho da notinha, mas não diminui o tamanho
+   da letra, não pode ser menor que isso"): o Chrome põe cada página inteira no papel da impressora; a página mais alta que o papel encolhe,
+   e a letra junto. O cupom de entrada de 1 criança no Natal (o mais alto que sai legível) tem 189 mm: nenhuma página passa de 190 mm.
+   Acima disso, três degraus, um de cada vez: os desenhos menores, depois sem os desenhos de baixo e com menos espaço, depois o desenho
+   do alto pequeno. A letra nunca muda. Se ainda passar (muitas crianças, o relatório do cliente), o cupom sai em mais de uma página,
+   cortando entre as partes (antes de uma criança, da linha tracejada, do rodapé, da assinatura), com as páginas do mesmo tamanho */
+const PAPEL_ALT_MAX = 190;
+const papelMm = px => px * 25.4 / 96;
+function papelCabe(a) {
+  a.classList.remove('ap1', 'ap2', 'ap3'); a.querySelectorAll('.c-quebra').forEach(e => e.classList.remove('c-quebra'));
+  const mede = () => Math.ceil(papelMm(a.getBoundingClientRect().height)) + 3;   // 1.09: 3 mm de folga no fim (eram 10)
+  let alt = mede(); const A = [alt];
+  for (const k of ['ap1', 'ap2', 'ap3']) { if (alt <= PAPEL_ALT_MAX) return alt; a.classList.add(k); alt = mede(); A.push(alt); }
+  if (alt <= PAPEL_ALT_MAX) return alt;
+  const P = a.querySelector('.papel'); if (!P) return alt;
+  const nPg = x => Math.ceil((x - 3) / (PAPEL_ALT_MAX - 3)), nv = A.findIndex(x => nPg(x) <= nPg(alt));   /* vai em páginas de qualquer jeito: o menor aperto que dá o mesmo número de páginas (os desenhos inteiros) */
+  ['ap1', 'ap2', 'ap3'].forEach((k, i) => { if (i >= nv) a.classList.remove(k); });
+  const t0 = P.getBoundingClientRect().top, tot = papelMm(P.getBoundingClientRect().height), lim = PAPEL_ALT_MAX - 3;
+  const F = [...P.children].filter(e => e.getClientRects().length);
+  const ini = e => papelMm(e.getBoundingClientRect().top - t0 - (parseFloat(getComputedStyle(e).marginTop) || 0));   /* onde a parte começa (com a margem de cima) */
+  const CORTE = '.c-bt, .c-div, .c-rod, .c-ass-nat, .c-assina, .c-aviso';
+  let G = []; F.forEach((e, i) => { if (!i || e.matches(CORTE)) G.push({ e, de: i ? ini(e) : 0, i }); });
+  const fecha = L => L.map((g, j) => ({ ...g, h: (j + 1 < L.length ? L[j + 1].de : tot) - g.de }));
+  G = fecha(G);
+  if (G.some(g => g.h > lim)) { const D = []; for (const g of G) { if (g.h <= lim) { D.push(g); continue; } for (let i = g.i; i < F.length && (i === g.i || !G.some(x => x.i === i)); i++) D.push({ e: F[i], de: i ? ini(F[i]) : 0, i }); } G = fecha(D); }   /* a parte grande demais: corta entre as linhas dela */
+  const junta = m => { const pg = []; let cur = null; for (const g of G) { if (cur && cur.h + g.h > m) { pg.push(cur); cur = null; } if (!cur) cur = { e: g.e, h: 0, i: g.i }; cur.h += g.h; } if (cur) pg.push(cur); return pg; };
+  const n = Math.ceil(tot / lim); let pg = null;
+  for (let m = Math.min(lim, tot / n + 8); ; m += 6) { pg = junta(Math.min(m, lim)); if (pg.length <= n || m >= lim) break; }   /* as páginas parecidas: a última não fica com uma linha só */
+  pg.forEach((p, j) => { if (j) p.e.classList.add('c-quebra'); });
+  return Math.max(PAPEL_ALT_MIN, Math.ceil(Math.max(...pg.map(p => p.h))) + 3);
+}
 function imprimirPapel(vias) {
   const fila = (Array.isArray(vias) ? vias : [vias]).filter(Boolean); if (!fila.length) return; if (IMPRIMINDO) { FILA_IMP.push(...fila); return; } IMPRIMINDO = true;
   let a = $('#cupom-print'); if (!a) { a = document.createElement('div'); a.id = 'cupom-print'; document.body.appendChild(a); }
@@ -6524,7 +6566,7 @@ function imprimirPapel(vias) {
     a.innerHTML = html; const im = [...a.querySelectorAll('img')];   /* 3.42: os desenhos de Natal: espera ficarem prontos (no máximo 3 s) */
     if (im.length && !a.dataset.pronto) { let foi = false; const vai = () => { if (foi) return; foi = true; a.dataset.pronto = '1'; fila.unshift(html); proxima(); };
       Promise.all(im.map(x => x.decode ? x.decode().catch(() => { }) : Promise.resolve())).then(vai); setTimeout(vai, 3000); return; }
-    delete a.dataset.pronto; const alt = Math.ceil(a.getBoundingClientRect().height * 25.4 / 96) + 3;   // 1.09: 3 mm de folga no fim (eram 10)
+    delete a.dataset.pronto; const alt = papelCabe(a);   /* 3.69: apertado (só desenhos e espaços) ou em páginas: a letra nunca encolhe */
     st.textContent = `@page { size: 80mm ${Math.max(PAPEL_ALT_MIN, alt)}mm; margin: 0; }`; document.body.classList.add('imprimindo');
     let seguiu = false, espera = 0; const segue = () => { if (seguiu) return; seguiu = true; window.removeEventListener('afterprint', segue); clearTimeout(espera); setTimeout(proxima, 300); };
     window.addEventListener('afterprint', segue); espera = setTimeout(segue, 45000);   // se o navegador não avisar que terminou, a via seguinte vai assim mesmo
@@ -7057,13 +7099,30 @@ const pcdBotao = c => (S.balcao && c.id === S.balcao.id) || !(pcdDesc() > 0) ? '
   ? `<button class="bt tap pcd-bt on" data-act="pcd-ficha" data-id="${c.id}" title="Criança PCD: ${pcdDesc()}% de desconto na recreação avulsa. ${gestor() ? 'Toque para desmarcar.' : 'Só o gestor desmarca.'}">${ic(IC.check)} PCD ${pcdDesc()}%${gestor() ? '' : ' ' + ic(IC.cadeado, 15)}</button>`
   : `<button class="bt tap pcd-bt" data-act="pcd-ficha" data-id="${c.id}" title="Marcar como criança PCD: só o gestor (ou com a senha do gestor)">${ic(IC.cadeado)} PCD</button>`;
 function folhaPcd(cid) {
-  const c = crianca(cid); if (!c) return; const marca = !c.pcd, d = pcdDesc();
+  const c = crianca(cid); if (!c) return; const marca = !c.pcd, d = pcdDesc(), pend = pcdPendente(c);   /* 3.69: o pedido ao gestor que espera */
   abrirFolha(marca ? 'Marcar como criança PCD' : 'Desmarcar a criança PCD', `<div class="linha">${avatar(c)}<div class="txt"><b>${esc(c.nome)}</b><span>${nomeResp(c)}${c.entrou ? ' · no espaço desde ' + hora(c.entrou) : ''}</span></div></div>
     <p class="explica">${marca ? `A criança PCD paga ${100 - d}% do valor na recreação avulsa e no tempo além do pacote. Pacote de horas e carrinhos não têm desconto.${c.entrou ? ' <b>Vale já nesta visita:</b> a recreação lançada até agora (e ainda não paga) passa a ter o desconto.' : ''}`
       : `A criança deixa de ter o desconto PCD.${c.entrou ? ' A recreação desta visita (ainda não paga) volta ao valor cheio.' : ''}`} Fica anotado no histórico, com quem ${marca ? 'marcou' : 'desmarcou'}.</p>
-    ${gestor() ? '' : `<div class="aut-senha"><p class="explica"><b>Só o gestor ${marca ? 'marca' : 'desmarca'}.</b> Peça para o gestor digitar a senha dele aqui.</p>${campoSenha('pcd-s')}</div>`}
-    <div class="pe-f"><button type="button" class="bt forte largo tap" data-act="pcd-ok" data-id="${c.id}" data-v="${marca ? 1 : 0}">${ic(IC.check)} ${marca ? 'Marcar PCD' : 'Desmarcar PCD'}</button></div>`);
+    ${gestor() ? '' : `<div class="aut-senha"><p class="explica"><b>Só o gestor ${marca ? 'marca' : 'desmarca'}.</b> Peça para o gestor digitar a senha dele aqui, ou toque em <b>Pedir ao gestor</b>: ele recebe o aviso no celular e libera de lá.</p>${campoSenha('pcd-s')}</div>`}
+    ${pend ? `<p class="explica pcd-esp">${ic(IC.sino, 16)}<span><b>Pedido enviado ao gestor</b> às ${hora(pend.em)}. Quando ele liberar, ${marca ? 'a criança fica marcada como PCD' : 'a criança deixa de ser PCD'}.</span></p>` : ''}
+    <div class="pe-f"><button type="button" class="bt forte largo tap" data-act="pcd-ok" data-id="${c.id}" data-v="${marca ? 1 : 0}">${ic(IC.check)} ${marca ? 'Marcar PCD' : 'Desmarcar PCD'}${gestor() ? '' : ' com a senha'}</button>${gestor() ? '' : `<button type="button" class="bt claro largo tap" data-act="pcd-pede" data-id="${c.id}" data-v="${marca ? 1 : 0}"${pend ? ' disabled' : ''}>${ic(IC.sino)} ${pend ? 'Pedido enviado ao gestor' : 'Pedir ao gestor'}</button>`}</div>`);
   if (!gestor()) setTimeout(() => { const i = $('#pcd-s'); if (i) i.focus(); }, 300);
+}
+/* 3.69 (o dono: "Quando a criança for PCD, eu tenho a opção de solicitar ao gestor mudança. E o gestor recebe a notificação de PCD"): na folha
+   do PCD, além da senha do gestor, o "Pedir ao gestor". O gestor recebe o aviso no celular (e o cartão na tela); liberado, a criança fica
+   marcada (ou desmarcada) na hora, com o registro de quem liberou e de quem pediu. O pedido aparece no alto da tela de quem pediu */
+const pcdPendente = c => (S.pedidos || []).find(p => p.tipo === 'pcd' && p.crianca === c.id && p.status === 'pendente') || null;
+async function pcdPedir(el) {
+  const cid = +el.dataset.id, c = crianca(cid), pcd = el.dataset.v === '1'; if (!c) return;
+  const dados = { tipo: 'pcd', crianca: cid, pcd: pcd ? 1 : 0 }; el.disabled = true;
+  try { let p;
+    if (MODO === 'servidor') { const r = await api('pedido_criar', dados); pedidosChegaram(r.pedidos, true); p = pedidoDe(r.pedido); }
+    else { const r = criarPedidoPrevia(dados, null); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); p = r.pedido; }
+    fecharFolha();
+    if (p && p.status === 'usado') { toast(`${c.nome}: ${pcd ? 'marcada como criança PCD' : 'não é mais criança PCD'}`); if (MODO === 'servidor') try { await carregar(); } catch (e) { } }
+    else toast(`Pedido enviado ao gestor: ${pcd ? 'marcar' : 'desmarcar'} ${c.nome} como criança PCD. Quando ele liberar, vale na hora.`);
+    desenhar(true);
+  } catch (e) { toast(e.message); el.disabled = false; }
 }
 /* (prévia) a recreação lançada nesta visita, ainda sem pagar, passa a ter (ou deixa de ter) o desconto: a mesma conta do servidor */
 function pcdVisitaPrevia(c, pcd) {
@@ -7086,6 +7145,48 @@ async function pcdSalvar(el) {
     }
     fecharFolha(); deuCerto(`${(crianca(cid) || c).nome}: ${pcd ? 'marcada como criança PCD' : 'não é mais criança PCD'}`); desenhar(); setTimeout(() => folhaFicha(cid), 280);
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('pcd-s', e); }
+}
+/* 3.69 (o dono: "eu preciso que o operador consiga excluir a criança, porque como as horas ficam pelo CPF, não faz diferença ... uma
+   lixeirinha do lado do 100 horas"): a lixeirinha de cada criança no histórico do cliente. O cadastro sai da lista; as compras, as visitas e
+   o histórico ficam guardados. As horas guardadas passam para outra criança do mesmo responsável (o saldo do CPF não muda). O operador
+   apaga quando há outra criança; a única criança do responsável, só o gestor. Nunca no espaço, com carrinho na rua ou com conta aberta */
+const crLixoPara = c => { const L = familia(c).filter(x => x.id !== c.id && !(S.balcao && x.id === S.balcao.id)), k = docDe(c); return (k && L.find(x => docDe(x) === k)) || L[0] || null; };   /* as horas vão para quem tem o mesmo CPF (o telefone só quando não há) */
+const crLixoBt = (c, fam) => (S.balcao && c.id === S.balcao.id) || (fam.length < 2 && !gestor()) ? '' : `<button type="button" class="h-lixo tap" data-act="cr-lixo" data-id="${c.id}" title="Apagar o cadastro de ${esc(c.nome)}" aria-label="Apagar o cadastro de ${esc(c.nome)}">${ic(IC.lixo, 18)}</button>`;
+function crLixoTrava(c) {
+  if (c.entrou) return `${c.nome} está no espaço. Dê a saída antes de apagar o cadastro.`;
+  if ((S.alugueis || []).some(a => a.crianca === c.id)) return `${c.nome} está com um carrinho que ainda não voltou. Faça a devolução antes de apagar o cadastro.`;
+  if (emAberto(c)) return `${c.nome} tem um atendimento aberto. Termine ou cancele o atendimento antes de apagar o cadastro.`;
+  if (!crLixoPara(c) && !gestor()) return 'É a única criança deste responsável: só o gestor apaga. Para corrigir o nome, toque no nome da criança.';
+  return '';
+}
+function folhaCrLixo(id) {
+  const c = crianca(id); if (!c) return; const t = crLixoTrava(c); if (t) { toast(t); return; }
+  const para = crLixoPara(c), h = saldoMin(c);
+  abrirFolha('Apagar a criança', `<div class="linha">${avatar(c)}<div class="txt"><b>${esc(c.nome)}</b><span>${nomeResp(c)} · cadastro nº ${c.id}</span></div></div>
+    <p class="explica">O cadastro de <b>${esc(c.nome)}</b> sai da lista. As compras, as visitas e o histórico ficam guardados. Fica anotado no histórico, com quem apagou.</p>
+    ${h > 0 ? (para ? `<p class="explica cr-lixo-h">${ic(IC.check, 18, 2.6)}<span>As <b>${hm(h)}</b> guardadas passam para <b>${esc(para.nome)}</b>, do mesmo responsável: o saldo do CPF não muda.</span></p>`
+      : `<p class="explica"><b>${esc(c.nome)} tem ${hm(h)} guardadas</b> e é a única criança do responsável: as horas continuam no banco de dados, mas somem da tela.</p>`) : ''}
+    <div class="pe-f"><button type="button" class="bt perigo largo tap" data-act="cr-lixo-ok" data-id="${c.id}">${ic(IC.lixo)} Apagar ${esc(c.nome)}</button></div>`);
+}
+async function crLixoOk(el) {
+  const c = crianca(+el.dataset.id); if (!c) return; const t = crLixoTrava(c); if (t) { toast(t); return; }
+  const para = crLixoPara(c), h = saldoMin(c), nome = c.nome; el.disabled = true;
+  try {
+    let foi = h > 0 && para ? para : null;
+    if (MODO === 'servidor') { const r = await api('crianca_apagar', { id: c.id, para: para ? para.id : 0, confirmado: 1 }); if (!(r.horas > 0)) foi = null; await carregar(); }
+    else {
+      const por = MAI(primeiro(EU.nome || 'equipe')), soma = (x, v) => { if (x.pmin != null) x.pmin += v; else x.pacote = Math.max(0, (+x.pacote || 0) + v / 60); };
+      if (foi) { soma(c, -h); soma(para, h); }
+      S.criancas = S.criancas.filter(x => x !== c);
+      for (const p of S.pedidos || []) if (p.tipo === 'pcd' && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'A CRIANÇA SAIU DO CADASTRO'; }   /* o pedido de PCD dela não vale mais */
+      registrar('cad', nome, `Cadastro apagado (cadastro nº ${c.id})${h > 0 ? (para ? ` · as ${hm(h)} guardadas passaram para ${para.nome}` : ` com ${hm(h)} guardadas (as horas continuam no banco de dados)`) : ''} · por ${por}`);
+      if (foi) registrar('alt', para.nome, `Horas do cadastro apagado de ${nome} (nº ${c.id}): +${hm(h)} no saldo · por ${por}`);
+    }
+    fecharFolha();
+    if (LADO && LADO.id === c.id) { if (para && crianca(para.id)) { LADO.id = para.id; LADO.dados = null; } else fecharLado(); }
+    desenhar(true); if (LADO && !LADO.cal) { desenharLado(); buscarHistorico(); }
+    deuCerto(`${nome} apagada do cadastro${foi ? ` · as ${hm(h)} passaram para ${foi.nome}` : ''}`);
+  } catch (e) { toast(e.message); el.disabled = false; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'pcd-s') { e.preventDefault(); const b = $('[data-act="pcd-ok"]'); if (b && !b.disabled) b.click(); } });
 function linhasVisita(c, k, o = {}) {   // o: { hh: a hora corrigida, de: " · NOME" (na conta em conjunto), tirar: o botão Tirar }
@@ -10188,7 +10289,7 @@ const htmlAviso = x => !x.troca ? htmlAvisoCanc(x) : `<div class="aut-it aviso t
 const euId = () => EU.id || (S.equipe.find(x => x.login === EU.login) || {}).id || 1;
 const podeDecidirTipo = t => t === 'cancelar_venda' ? podeEstornar() : t === 'valor' ? supervisorOuMais() : gestor();   // 1.33: a alteração de valor, a supervisora ou o gestor
 const PARC_ONDE = { festa: 'festa', venda: 'venda', saida: 'saída', devolucao: 'devolução', receber: 'a receber' };   // 1.89: de onde é o pedido do crédito em mais vezes
-const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado';   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
+const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado' || t === 'pcd';   /* 3.69 */   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
 const pedidoDe = p => ({ ...p, em: dataDe(p.em), dec_em: p.dec_em ? dataDe(p.dec_em) : null, feito_em: p.feito_em ? dataDe(p.feito_em) : null, vale: p.vale ? dataDe(p.vale) : null, dados: p.dados || {} });
 const pedidoPorId = id => (S.pedidos || []).find(p => p.id === +id) || null;
 /* 1.69 (o dono: "quando um pedido ficar aguardando a aprovação do gestor, elas podem fechar esse pedido, porém ele vai ficar destacado lá em
@@ -10203,7 +10304,7 @@ function mpEstado(p) {
   if (p.status === 'pendente') return { cls: 'esp', txt: p.tipo === 'valor' ? 'Aguardando a aprovação da supervisora ou do gestor' : 'Aguardando a aprovação do gestor', sai: false };
   if (p.status === 'negado') return { cls: 'neg', txt: `Não aprovado por ${quem} · toque para ver`, sai: true };
   if (PED_FINALIZA.includes(p.tipo)) return p.vale && agora >= p.vale ? { cls: 'venc', txt: 'A aprovação venceu · toque para ver', sai: true } : { cls: 'ok', txt: `Aprovado por ${quem} · toque para finalizar`, sai: false };
-  return { cls: 'ok', txt: p.tipo === 'cancelar_venda' ? `Cancelamento feito por ${quem} · toque para fechar` : p.tipo === 'venda_futura' ? `Aprovado por ${quem} · toque para fechar` : p.tipo === 'cortesia' ? `Cortesia de ${hm((p.dados || {}).min || 0)} liberada por ${quem} · toque para fechar` : `Nota autorizada por ${quem} · toque para fechar`, sai: true };   /* 3.05: o pacote futuro não é nota */
+  return { cls: 'ok', txt: p.tipo === 'cancelar_venda' ? `Cancelamento feito por ${quem} · toque para fechar` : p.tipo === 'venda_futura' ? `Aprovado por ${quem} · toque para fechar` : p.tipo === 'cortesia' ? `Cortesia de ${hm((p.dados || {}).min || 0)} liberada por ${quem} · toque para fechar` : p.tipo === 'pcd' ? `${(p.dados || {}).pcd ? 'Marcada como PCD' : 'Desmarcada como PCD'} por ${quem} · toque para fechar` : `Nota autorizada por ${quem} · toque para fechar`, sai: true };   /* 3.05: o pacote futuro não é nota */
 }
 function meusPedidosAbertos() {
   const v = pedVistos(), u = typeof minhaUni === 'function' ? minhaUni() : null;
@@ -10225,6 +10326,7 @@ function abrirMeuPedido(id) {
   if (p.tipo === 'parcelas') { const o = (p.dados || {}).onde || 'festa'; if (o === 'festa') folhaFesta(c.id); else if (o === 'saida' && c.entrou) { SAI_VOLTA = null; AV_VOLTA = null; pedirSaida(c.id); } else ACOES.ficha({ dataset: { id: c.id } }); return; }   /* 1.89 */
   if (p.tipo === 'nf' || p.tipo === 'cancelar_venda') { ACOES.historico({ dataset: { id: c.id } }); return; }
   if (p.tipo === 'cortesia') { if (p.status === 'pendente') atender(c.id); return; }   /* 3.30 */
+  if (p.tipo === 'pcd') { folhaFicha(c.id); return; }   /* 3.69 */
   if ((p.dados || {}).onde === 'saida' && c.entrou) { SAI_VOLTA = null; AV_VOLTA = null; pedirSaida(c.id); return; }
   if ((p.dados || {}).onde === 'devolucao') { const al = (S.alugueis || []).find(x => x.crianca === c.id); if (al) devolver(c.id, al.s, true); else ACOES.ficha({ dataset: { id: c.id } }); return; }   /* 3.23: volta para a devolução */
   atender(c.id);
@@ -10249,6 +10351,8 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
   const quem = primeiro(p.dec) || 'O gestor', cliente = p.resp || p.nome;
   if (p.tipo === 'cortesia') { const h = hm((p.dados || {}).min || 0); if (p.status === 'usado') avisar(`${quem} liberou a cortesia de ${h} para ${cliente}: as horas já estão no saldo.`); else if (p.status === 'negado') avisar(`${quem} não liberou a cortesia de ${h} para ${cliente}.`);   /* 3.30 */
     cortRedesenha(); return; }
+  if (p.tipo === 'pcd') { const m = !!(p.dados || {}).pcd; if (p.status === 'usado') avisar(`${quem} ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD${m ? `: ${pcdDesc()}% de desconto na recreação` : ''}.`); else if (p.status === 'negado') avisar(`${quem} não ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD.`);   /* 3.69 */
+    if (p.status === 'usado' && MODO === 'servidor') setTimeout(() => carregar().then(() => desenhar(true)).catch(() => { }), 60); return; }
   if (p.tipo === 'valor') { if (ALTP && ALTP.ped === p.id && $('#pg-altp-box')) { altpResposta(p); return; }   /* 2.73 */
     if (ALTS && ALTS.ped === p.id && $('#sa-box')) { altSaidaResposta(p); return; }   // 1.39: na saída
     if (p.venda && (p.dados || {}).onde === 'saida') { const it = (p.dados.item || {}).n || 'o item'; if (p.status === 'usado') avisar(`${quem} aprovou ${altTxt(p.dados)} para ${cliente}: o valor já mudou na conta da saída.`); else if (p.status === 'negado') avisar(`${quem} não aprovou a alteração de valor de ${it} (${cliente}).`); return; }
@@ -10270,7 +10374,7 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
 function bipe() { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; BIPE = BIPE || new C(); const o = BIPE.createOscillator(), g = BIPE.createGain(), t = BIPE.currentTime; o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + 0.14); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.14, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(g); g.connect(BIPE.destination); o.start(t); o.stop(t + 0.42); if (navigator.vibrate) navigator.vibrate(180); } catch (e) { } }
 const quemPede = p => { const a = MAI((p.dados || {}).atendente || ''), l = primeiro(p.por); return a && a !== MAI(l) ? `${a} (login ${l})` : l; };   // 1.25: o nome da atendente que pediu
 const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
-  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
+  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
 function desenharPedidos() { // o cartão fica por cima de tudo (folha aberta, histórico): quem autoriza vê na hora, onde estiver
   desenharMeusPed();   /* 1.69: os pedidos de quem pediu, no alto da tela */
   const a = $('#aut'); if (!a) return; const so = document.body.classList.contains('so'), L = so ? [] : pedidosParaMim(), A = so ? [] : avisosNovos();   // 1.25: e os cancelamentos novos (só a gestora)
@@ -11660,7 +11764,7 @@ let AUT_LISTA = null;
 /* ---- 2.29 (o dono: "no gestor ... o histórico de autorização para que a gente consiga ver quem autorizou e o que autorizou"): os pedidos de um
    período, com quem pediu, quem autorizou (ou negou), como e o resultado. Filtros: o período, o tipo, a situação e a busca ---- */
 let HA = null;   // { de, ate, per, tipo, st, q, L, carregando }
-const HA_TIPOS = [['', 'Todos'], ['desconto', 'Descontos'], ['valor', 'Alterar valor/pacote'], ['cancelar_venda', 'Cancelamentos'], ['parcelas', 'Crédito 5x a 12x'], ['nf', 'Notas fiscais'], ['venda_futura', 'Venda/Pacote futuro'], ['cortesia', 'Cortesias']];
+const HA_TIPOS = [['', 'Todos'], ['desconto', 'Descontos'], ['valor', 'Alterar valor/pacote'], ['cancelar_venda', 'Cancelamentos'], ['parcelas', 'Crédito 5x a 12x'], ['nf', 'Notas fiscais'], ['venda_futura', 'Venda/Pacote futuro'], ['cortesia', 'Cortesias'], ['pcd', 'Criança PCD']];   /* 3.69 */
 const HA_ST = [['', 'Todas'], ['sim', 'Liberados'], ['nao', 'Negados'], ['esp', 'Esperando']];
 const haSit = p => p.status === 'pendente' ? 'esp' : p.status === 'negado' ? 'nao' : ['liberado', 'usado'].includes(p.status) ? 'sim' : 'out';
 const haComo = p => p.como === 'senha' ? 'com a senha, no balcão' : p.como === 'proprio' ? 'ele mesmo (pediu e já liberou)' : p.como === 'toque' ? 'na tela dele (celular ou computador)' : '';
@@ -11740,6 +11844,9 @@ function criarPedidoPrevia(d, senha) {
     for (const p of S.pedidos) if (p.tipo === 'valor' && !p.venda && p.por_id === euId() && p.crianca === c.id && ((p.dados || {}).item || {}).k === it.k && (p.status === 'pendente' || p.status === 'liberado')) {   /* 2.73: o pedido do pacote e o do produto, cada um à parte */ p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
   } else if (tipo === 'venda_futura') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; valor = centavos(+d.valor || 0);   /* 2.08 */
     dados = { oque: MAI(d.oque || ''), fecha: d.fecha, paga: d.paga, vendedora: MAI(d.vendedora || ''), obs: MAI(d.obs || ''), pac: d.pac ? 1 : 0, ...(+d.desconto > 0 ? { desconto: centavos(+d.desconto), subtotal: centavos(+d.subtotal || 0) } : {}), ...(d.ajuste ? { ajuste: MAI(String(d.ajuste)).slice(0, 200) } : {}), ...(d.pac && Array.isArray(d.itens) ? { itens: d.itens.slice(0, 40) } : {}) };   /* 2.97 · 3.01 · 3.05 */ motivo = dados.obs; texto = (d.pac ? 'Pacote futuro' : 'Venda futura') + vfTexto(dados, valor).slice('Venda futura'.length);
+  } else if (tipo === 'pcd') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const pcd = d.pcd ? 1 : 0; if ((c.pcd ? 1 : 0) === pcd) return { erro: c.nome + (pcd ? ' já está marcada como criança PCD.' : ' não está marcada como criança PCD.') };   /* 3.69 */
+    motivo = motivo.replace(/\s+/g, ' ').trim().slice(0, 120); dados = { pcd }; texto = pcd ? 'Marcar como criança PCD' + (pcdDesc() > 0 ? ` · ${pcdDesc()}% de desconto na recreação` : '') : 'Desmarcar a criança PCD · volta ao preço cheio';
+    for (const p of S.pedidos) if (p.tipo === 'pcd' && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
   } else if (tipo === 'cortesia') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const min = Math.round(+d.min || 0); if (!(min >= 1 && min <= 6000)) return { erro: 'Escolha quantas horas de cortesia (até 100 horas de uma vez).' };   /* 3.30 */
     motivo = motivo.replace(/\s+/g, ' ').trim().slice(0, 80); if (motivo.length < 3) return { erro: 'Escreva o motivo da cortesia.' }; dados = { min }; texto = `Cortesia: ${dur(min)} de presente`;
     for (const p of S.pedidos) if (p.tipo === 'cortesia' && p.por_id === euId() && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
@@ -11772,6 +11879,9 @@ function decidirPedidoPrevia(p, ok, como, quem, senha) { // quem = quem decide; 
     const r = cancelarVendaPrevia(v, c, (p.motivo + (outro ? ' (PEDIDO DE ' + (at && at !== pn ? at + ', LOGIN ' + pn : pn) + ')' : '')).slice(0, 300), { nome: primeiro(nome).toUpperCase(), nomeCompleto: nome, papel: quem.papel }, outro ? at || pn : null, outro ? pn : ''); if (r.erro) return r;
     status = 'usado'; resultado = r.devolver ? 'DEVOLVER AO CLIENTE: ' + r.devolver : 'VENDA CANCELADA'; extra.cancelada = r; p.feito_por = nome; p.feito_em = new Date(); }
   if (ok && p.tipo === 'cortesia') { const r = cortLancarPrevia(p, quem); if (r.erro) return r; status = 'usado'; resultado = 'AS HORAS ENTRARAM NO SALDO'; p.feito_por = nome; p.feito_em = new Date(); }   /* 3.30 */
+  if (ok && p.tipo === 'pcd') { const c = crianca(p.crianca); if (!c) { p.status = 'cancelado'; p.resultado = 'O CLIENTE SAIU DO CADASTRO'; return { erro: 'Cliente não encontrado (saiu do cadastro): o pedido não vale mais.' }; }   /* 3.69 */
+    const pcd = !!(p.dados || {}).pcd; if (!!c.pcd !== pcd) { pcdVisitaPrevia(c, pcd); c.pcd = pcd; registrar('cad', c.nome, (pcd ? `Marcada como criança PCD: ${pcdDesc()}% de desconto na recreação` : 'Deixou de estar marcada como criança PCD') + (c.entrou ? ' · durante a visita (entrou ' + hora(c.entrou) + ')' : '') + ' · por ' + primeiro(nome) + (p.por_id !== (quem.id || euId()) ? ' · pedido de ' + MAI(primeiro(p.por)) : '')); }
+    status = 'usado'; resultado = pcd ? 'MARCADA COMO CRIANÇA PCD' : 'DESMARCADA (NÃO É MAIS PCD)'; p.feito_por = nome; p.feito_em = new Date(); }
   if (ok && p.tipo === 'venda_futura') { vfLancarPrevia(p, quem); status = 'usado'; resultado = (p.dados || {}).fiado ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; p.feito_por = nome; p.feito_em = new Date(); }   /* 2.08 */
   if (ok && p.tipo === 'valor' && p.venda) { const r = alterarCompraPrevia(p, quem); if (r.erro) return r; status = 'usado'; resultado = 'VALOR ALTERADO NA VENDA'; p.usado = p.valor; p.feito_por = nome; p.feito_em = new Date(); }   // 1.39
   p.status = status; p.dec = nome; p.dec_em = new Date(); p.como = como; p.resultado = resultado; if (status === 'liberado' && semVendaTipo(p.tipo)) p.vale = new Date(Date.now() + PEDIDO_VALE_MIN * 60000);
@@ -12088,7 +12198,7 @@ function extratoDe(fam, d) {
       pag: av > 0 ? (np > 0.004 ? 'a receber' : formasTxt(o)) : '', extra: am ? (avulsa ? 'recreação avulsa ' : 'além do pacote ') + dur(am) : '', valor: av, np, efeito: -Math.max(0, (x.deb || 0) - am), un: uni(x) }); }
   for (const c of fam) { if (!c.entrou) continue; const A = abertos.get(c.id) || [], am = A.reduce((t, v) => t + minDe(v), 0), av = centavos(A.reduce((t, v) => t + v.v, 0));
     E.push({ q: new Date(agora), tipo: 'agora', crianca: c.id, titulo: 'No espaço agora', quem: varias ? c.nome : '', info: 'entrou às ' + hora(c.entrou), pag: av > 0 ? 'acerta na saída' : '', extra: am ? `recreação ${planoDe(c) === 'pacote' ? 'além do pacote' : 'avulsa'} até agora ${dur(am)}` : '', valor: av, np: av, efeito: 0, un: nomeUni(c.uni) || '' }); }
-  for (const g of d.ocorr || []) E.push({ q: g.q, tipo: 'ocorr', crianca: g.crianca || 0, titulo: g.tipo === 'canc' && /^Saída d/.test(g.texto || '') ? 'Saída cancelada' : g.tipo === 'alt' && /^Horas do pacote corrigidas/.test(g.texto || '') ? 'Horas alteradas pelo gestor' : g.tipo === 'alt' && /^Nota fiscal nº/.test(g.texto || '') ? 'Nota fiscal cancelada' : g.tipo === 'alt' && /^Troca de pagamento/.test(g.texto || '') ? 'Troca de pagamento' : g.tipo === 'alt' && ehAltPlano(g.texto) ? 'Alteração: pacote, avulsa ou convidado' : OCORR_REL[g.tipo] || 'Ocorrência',   /* 3.68 */   /* 1.56 */ quem: varias && g.crianca ? nomeDe(g.crianca) : '', info: g.texto || '', pag: '', extra: '', valor: 0, np: 0, efeito: 0, un: '' });
+  for (const g of d.ocorr || []) E.push({ q: g.q, tipo: 'ocorr', crianca: g.crianca || 0, titulo: g.tipo === 'canc' && /^Saída d/.test(g.texto || '') ? 'Saída cancelada' : g.tipo === 'alt' && /^Horas do pacote corrigidas/.test(g.texto || '') ? 'Horas alteradas pelo gestor' : g.tipo === 'alt' && /^Nota fiscal nº/.test(g.texto || '') ? 'Nota fiscal cancelada' : g.tipo === 'alt' && /^Troca de pagamento/.test(g.texto || '') ? 'Troca de pagamento' : g.tipo === 'alt' && /^Horas do cadastro apagado/.test(g.texto || '') ? 'Horas de um cadastro apagado' : g.tipo === 'cad' && /^Cadastro apagado/.test(g.texto || '') ? 'Cadastro apagado' : g.tipo === 'alt' && ehAltPlano(g.texto) ? 'Alteração: pacote, avulsa ou convidado' : OCORR_REL[g.tipo] || 'Ocorrência',   /* 3.68 */   /* 1.56 */ quem: varias && g.crianca ? nomeDe(g.crianca) : '', info: g.texto || '', pag: '', extra: '', valor: 0, np: 0, efeito: 0, un: '' });
   const ordem = { compra: 0, visita: 1, ocorr: 2, agora: 3 }; E.sort((a, b) => a.q - b.q || ordem[a.tipo] - ordem[b.tipo] || (a.n || 0) - (b.n || 0));   // na mesma hora: a compra antes da visita, e o que foi lançado primeiro antes
   // o saldo de cada linha. O saldo de hoje é o do sistema (sem o que a visita que está correndo ainda vai acertar). Quando os movimentos
   // guardados não explicam esse saldo (cadastro antigo, horas que vieram de antes), a diferença para mais é o saldo no início do histórico;
@@ -12272,8 +12382,8 @@ function desenharLado() {
     ${htmlAnotacoes(base)}
     <div class="sec"><div class="sec-cab"><h2 style="font-size:16px">${varias ? 'Crianças' : 'Criança'}</h2>${varias ? `<span class="pill p-neutro">${fam.length}</span>` : ''}<button class="link tap" data-act="outra-crianca" data-id="${base.id}" title="Cadastrar outra criança deste responsável, sem escrever os dados dele de novo">${ic(IC.mais, 14, 2.8)} Outra criança</button></div>
       ${comPac && horasCpf() ? `<div class="h-saldo h-cpf" title="As horas do CPF: todas as crianças do responsável usam"><span>comprou<b class="num">${hm(comprado)}</b></span><span>consumiu<b class="num">${hm(usado)}</b></span><span class="tem">saldo do CPF<b class="num">${hm(tem)}</b></span></div>` : ''}   <!-- 3.24: só o saldo do CPF -->
-      ${fam.map(c => { const [et, cls] = estado(c), u = ultima(c); return `<div class="h-cr">
-        <button class="quem tap" data-act="ficha" data-id="${c.id}" aria-label="Abrir a ficha de ${esc(c.nome)}">${avatar(c)}<span class="txt"><b>${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}</b><span>${naOutra(c) ? 'Em outra unidade agora' : c.entrou ? 'No espaço desde ' + hora(c.entrou) : u ? 'Veio por último em ' + diaCurto(new Date(u)) : 'Ainda não veio brincar'}${c.sapateira ? ' · sapateira ' + c.sapateira : ''}</span><span class="cad-n">Cadastro nº ${c.id}</span></span><span class="pill ${c.entrou && !naOutra(c) ? 'p-ok' : cls}">${c.entrou && !naOutra(c) ? 'No espaço' : et}</span></button>
+      ${fam.map(c => { const [et, cls] = estado(c), u = ultima(c); return `<div class="h-cr"><div class="h-cr-l">
+        <button class="quem tap" data-act="ficha" data-id="${c.id}" aria-label="Abrir a ficha de ${esc(c.nome)}">${avatar(c)}<span class="txt"><b>${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}</b><span>${naOutra(c) ? 'Em outra unidade agora' : c.entrou ? 'No espaço desde ' + hora(c.entrou) : u ? 'Veio por último em ' + diaCurto(new Date(u)) : 'Ainda não veio brincar'}${c.sapateira ? ' · sapateira ' + c.sapateira : ''}</span><span class="cad-n">Cadastro nº ${c.id}</span></span><span class="pill ${c.entrou && !naOutra(c) ? 'p-ok' : cls}">${c.entrou && !naOutra(c) ? 'No espaço' : et}</span></button>${crLixoBt(c, fam)}</div>
         ${pacDe(c) && !horasCpf() ? `<div class="h-saldo"><span>comprou<b class="num">${hm(c.pacote * 60)}</b></span><span>consumiu<b class="num">${hm(usadoAgora(c))}</b></span><span class="tem">saldo<b class="num">${hm(saldoAgora(c))}</b></span></div>` : ''}
         ${c.obs ? `<p class="h-obs"><button type="button" class="obs-bt on mini tap" data-act="obs-ver" data-id="${c.id}" aria-label="Ver a observação de ${esc(c.nome)}">OBS</button><span>Tem observação. Toque no OBS para ver.</span></p>` : ''}
         <div class="acoes"><button class="bt forte tap" data-act="vender" data-id="${c.id}">${ic(IC.mais, 16)} ${emAberto(c) ? 'Continuar o atendimento' : 'Vender'}</button>${COM_WHATS ? `<button class="bt tap" data-act="renovar" data-id="${c.id}">${ic(IC.zap, 16)} ${semHoras(c) ? 'Mandar mensagem' : 'Chamar para renovar'}</button>` : ''}</div>
@@ -13011,7 +13121,8 @@ const ACOES = {
     const c = crianca(DEV.cid), a = (S.alugueis || []).find(x => x.crianca === DEV.cid && x.s === DEV.s); if (!c || !a) { fecharFolha(); desenhar(true); return; } el.disabled = true; devolverJa(c, a, r.partes, null, descEnvio(DEV.total0, 'devolucao', DEV.cid)); },
   reabrir: el => folhaReabrir(+el.dataset.id),
   'cliente-atender': el => { const id = +el.dataset.id; if (!crianca(id)) return; const pre = CAD_PRE; cadastroFeito(); fecharFolha(); setTimeout(() => atender(id, false, pre), 260); },   /* a criança já está salva: larga o cadastro novo e vai direto para o atendimento dela */
-  'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */
+  'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */ 'pcd-pede': el => pcdPedir(el),   /* 3.69 */
+  'cr-lixo': el => folhaCrLixo(+el.dataset.id), 'cr-lixo-ok': el => crLixoOk(el),   /* 3.69 */
   'plano-trocar': el => folhaPlano(+el.dataset.id), 'plano-ok': el => planoOk(el), 'plano-op': el => planoEscolher(el.dataset.v), 'plano-fe': el => planoFestaSel(el.dataset.v),   /* 2.89, 2.90, 3.67 */
   'obs-ver': el => { const c = crianca(el.dataset.id); if (c && c.obs) toast(`${c.nome}: ${c.obs}`, () => folhaFicha(c.id), 'Ficha'); },   /* o OBS da lista: o texto aparece só com o toque, no aviso do pé da tela */
   'obs-abre': el => { const cx = el.closest('.obs-cx'), c = crianca(el.dataset.id), corpo = cx && $('.obs-corpo', cx), bt = cx && $('.obs-bt', cx); if (!c || !corpo) return;
@@ -13778,7 +13889,7 @@ function fecharFoco() { const f = document.getElementById('foco'); if (f) f.remo
 /* 2.91 (o dono, com a foto da janela: "deixe mais organizadas as informações"): o pedido em partes. O título é o começo do texto
    ("Alterar o pacote", "Nota fiscal"...); o resto vira linhas (separadas por " · "). No pedido de alterar o pacote ou o valor, os dados do
    pedido montam o antes e o depois (horas e valor) e a diferença */
-const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado' };
+const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado', pcd: 'Criança PCD' };   /* 3.69 */
 function pedPartes(p) {
   const d = p.dados || {}, t = String(p.texto || ''), i = t.indexOf(': '); let tit = PED_TIT[p.tipo] || 'Pedido', resto = t;
   if (i > 0 && i <= 32) { tit = t.slice(0, i); resto = t.slice(i + 2); }
@@ -13801,7 +13912,7 @@ function desenharFoco(L) {
       const ainda = pedidosParaMim().some(x => x.id === id); if (ainda) { f.querySelectorAll('[data-foco]').forEach(x => { x.disabled = false; }); return; }   /* não foi (sem internet, já respondido): fica */
       toast(b.dataset.foco === 'sim' ? 'Autorizado ✓' : 'Negado'); foco().id = 0; focoPedidos(false); }); }
   foco().id = p.id; const cli = p.resp ? p.resp + ' · ' + p.nome : (p.nome || ''), uni = p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + nomeUni(p.uni) : '';
-  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : 'Autorizar';
+  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : 'Autorizar';   /* 3.69 */
   const P = pedPartes(p), A = P.ad, dif = A && Math.abs(A.dif) >= 0.005 ? `<b>${A.dif > 0 ? '+' : '−'} ${brl(Math.abs(A.dif)).replace(/^− /, '')}</b> ${A.dif > 0 ? 'a mais' : 'a menos'}` : A ? 'mesmo valor' : '';
   const corpo = A ? `${A.nome ? `<p class="foco-cli">${esc(A.nome)}</p>` : ''}<div class="foco-ad"><div><small>Antes</small><b>${esc(A.antes.v)}</b>${A.antes.h ? `<span>${esc(A.antes.h)}</span>` : ''}</div><i aria-hidden="true">→</i><div class="novo"><small>Depois</small><b>${esc(A.depois.v)}</b>${A.depois.h ? `<span${A.hMuda ? ' class="muda"' : ''}>${esc(A.depois.h)}</span>` : ''}${A.prod ? `<em>${esc(A.prod)}</em>` : ''}</div></div><p class="foco-dif">${dif}${A.onde ? ' · ' + A.onde : ''}</p>`
     : P.linhas.length ? `<ul class="foco-lin">${P.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
