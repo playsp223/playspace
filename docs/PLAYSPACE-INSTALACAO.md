@@ -1301,6 +1301,16 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Pacote com produto: uma nota de serviço só (3.72)
+
+Pedido do dono: "por mais que eu discrimine pacote de produto lá dentro do sistema, quando eu colocar um pacote e tiver um produto dentro, ele tem que fazer só uma nota de serviço com as observações do pacote. Não precisa anexar as informações do produto, mas o valor do produto tem que estar anexado à nota".
+
+- O produto da divisão do pacote (3.31/3.32: a venda "no pacote", que nasce junto do pacote) vai **sempre** na nota do pacote: uma NFS-e só, com a descrição do pacote ("Recreação infantil: pacote de X horas") e o **valor dos dois** somado. O nome do produto não sai na nota.
+- Tocar no NF do pacote ou no NF do produto (no histórico, nos Finalizados do dia ou na lista de compras) abre a mesma nota junta, já com os dois marcados.
+- Na nota junta, o produto do pacote fica marcado junto com o pacote ("vai na nota do pacote, só o valor"): desmarcar o pacote tira os dois.
+- Na lista "qual compra?", o produto do pacote some e o pacote mostra o valor somado.
+- O pacote que já teve a nota emitida sozinho antes desta versão: o produto continua com a nota dele.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O login de gestor sai sozinho com 5 minutos sem uso no computador (3.71)
 
 Pedido do dono: "toda vez que eu logar em um computador, eu quero que ele deslogue com 5 minutos de inatividade do meu perfil ... de todo gestor".
