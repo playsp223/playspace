@@ -1965,6 +1965,7 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .obs-alerta svg { flex: none; margin-top: 2px; } .obs-alerta span { min-width: 0; } .obs-alerta b { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .h-saldo button.f-comp { background: var(--creme-2); border: 0; border-radius: 12px; padding: 7px 10px; display: flex; flex-direction: column; align-items: flex-start; font: inherit; font-size: 12px; font-weight: 700; color: var(--tinta-2); min-width: 0; cursor: pointer; text-align: left; }   /* 2.77: o comprou com o lápis */
 .h-saldo.f-saldo button.f-comp { padding: 9px 12px; font-size: 12.5px; } .h-saldo button.f-comp:hover { box-shadow: inset 0 0 0 2px var(--coral); } .h-saldo button.f-comp b { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .h-saldo button.f-comp b svg { color: var(--coral); flex: none; }
+.h-saldo.f-saldo { grid-template-columns: 1fr; } .h-saldo.f-saldo button.f-comp.tem { background: var(--menta); }   /* 3.73: só o saldo */
 .h-saldo.f-saldo span { padding: 9px 12px; font-size: 12.5px; } .h-saldo.f-saldo b { font-size: 21px; line-height: 1.15; }   /* 0.86: o saldo na comanda */
 #f-nome, #f-resp { text-transform: uppercase; } #f-nome::placeholder, #f-resp::placeholder { text-transform: none; }
 .marca.reab > .bt { background: var(--coral); color: #fff; }
@@ -2663,7 +2664,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.72';
+const VERSAO = '3.73';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8496,9 +8497,12 @@ async function salvarComprou(el) { if (!CE) return; const c = crianca(CE.id); if
       registrar('alt', alvo.nome, `Ajuste do gestor: ${delta > 0 ? '+' : '−'}${dur(Math.abs(delta))} nas horas · comprou passa a ${hm(m)} · ${mot} · por ${MAI(primeiro(EU.nome || 'gestor'))}`); }
     const id = CE.id, us = CE.us; CE = null; desenhar(); folhaFicha(id); if (LADO) abrirHistorico(LADO.id); deuCerto(`Comprou: ${hm(m)} · saldo ${hm(Math.max(0, m - us))}`);
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('ce-s', e); } }
-const saldoFicha = (c, ed) => { const F = famCpf(c); if (F.length < 2) return saldoFicha1(c, ed); const soma = f => F.reduce((t, x) => t + f(x), 0);
-  return `${spComprou(c, soma(pacMin), ed)}<span>usou<b class="num">${hm(soma(usadoAgora))}</b></span><span class="tem" title="As horas do CPF: todas as crianças do responsável usam">saldo do CPF<b class="num">${hm(soma(saldoAgora))}</b></span>`; };
-const saldoFicha1 = (c, ed) => `${spComprou(c, pacMin(c), ed)}<span>usou<b class="num">${hm(usadoAgora(c))}</b></span><span class="tem" title="${c.entrou ? 'O que fica guardado se sair agora' : 'O que está guardado para a próxima visita'}">saldo<b class="num">${hm(saldoAgora(c))}</b></span>`;
+/* 3.73: pedido do dono, a comanda mostra só o saldo (do CPF quando são várias crianças): "comprou" e "usou" confundiam. O lápis (ajuste
+   do gestor no que comprou) fica no próprio saldo. O "comprou" e o "consumiu" continuam no Histórico. */
+const saldoCaixa = (c, rot, tit, m, ed) => ed ? `<button type="button" class="f-comp tem tap" data-act="comprou-editar" data-id="${c.id}" title="${tit} · toque para ajustar as horas${gestor() ? '' : ' (com a senha do gestor)'}">${rot}<b class="num">${hm(m)} ${ic(IC.lapis, 13)}</b></button>` : `<span class="tem" title="${tit}">${rot}<b class="num">${hm(m)}</b></span>`;
+const saldoFicha = (c, ed) => { const F = famCpf(c); if (F.length < 2) return saldoFicha1(c, ed);
+  return saldoCaixa(c, 'saldo do CPF', 'As horas do CPF: todas as crianças do responsável usam', F.reduce((t, x) => t + saldoAgora(x), 0), ed); };
+const saldoFicha1 = (c, ed) => saldoCaixa(c, 'saldo', c.entrou ? 'O que fica guardado se sair agora' : 'O que está guardado para a próxima visita', saldoAgora(c), ed);
 // o saldo que fica depois da saída: o que as novas cobranças por atraso somam (e as desfeitas tiram) também entra na conta
 const saldoDepois = (c, k) => Math.max(0, pacMin(c) + (Math.max(0, k.n - (c.atraso ? c.atraso.n : 0)) - (k.desfeitas || 0)) * periodo() - c.usado - k.deb + (k.av ? k.av.min : 0));
 /* ---------- reabrir a visita: a criança saiu e voltou logo em seguida ---------- */

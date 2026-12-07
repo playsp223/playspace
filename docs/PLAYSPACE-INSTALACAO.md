@@ -1301,6 +1301,14 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A comanda mostra só o saldo do CPF (3.73)
+
+Pedido do dono (com a foto da comanda no Banco de horas): tirar o "comprou" e o "usou", que estavam confundindo, e deixar só o **saldo do CPF** (ou **saldo**, quando o responsável tem uma criança só).
+
+- A comanda (a janela do cliente) mostra uma caixa só, larga, com o saldo.
+- O lápis do ajuste do gestor (o "comprou", 2.77) passou para a própria caixa do saldo: tocar nela abre o mesmo ajuste.
+- O **Histórico** continua mostrando comprou, consumiu e saldo, para quem precisar conferir.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Pacote com produto: uma nota de serviço só (3.72)
 
 Pedido do dono: "por mais que eu discrimine pacote de produto lá dentro do sistema, quando eu colocar um pacote e tiver um produto dentro, ele tem que fazer só uma nota de serviço com as observações do pacote. Não precisa anexar as informações do produto, mas o valor do produto tem que estar anexado à nota".
