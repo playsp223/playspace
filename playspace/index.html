@@ -1803,6 +1803,7 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .papel .c-doc { margin-top: .5mm; font-size: 11.5px; }
 .papel .c-div { margin: 2.5mm 0; }
 .papel .c-esp { height: 2.6mm; }
+.papel .c-sap b { font-size: 13px; letter-spacing: .3px; }   /* 3.80: o número da sapateira em destaque na via da loja (entrada e saída) */
 .papel .c-bt { margin-bottom: .4mm; } .papel .c-bt b { font-size: 12.5px; } .papel .c-bt.c-bd b { font-size: 12px; }
 .papel .c-tit.c-bt { font-size: 12.5px; }
 .papel .c-titulo { margin-bottom: 2.2mm; font-size: 12.5px; letter-spacing: .1em; }
@@ -2687,7 +2688,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.79';
+const VERSAO = '3.80';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -6492,7 +6493,7 @@ function htmlPapel0(spec, via = 'loja') {
   }
   if (spec.tipo === 'saida') { // 1.07: spec.grupo = a saída em conjunto: cada criança com a visita dela, e um pagamento só
     const A = spec.alug || [], G = spec.grupo && (spec.grupo.length || A.length) ? spec.grupo : [spec], varias = G.length > 1, quem = x => varias ? crianca(x.id) || c : c, nomes = G.length + A.length > 1;   // 1.25: A = os carrinhos da conta do responsável
-    const bloco = (x, i) => { const k = quem(x); return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>SAÍDA · ${esc(k.nome)}</b>${anos(k)}${loja ? ' · cadastro ' + k.id : ''}</p>
+    const bloco = (x, i) => { const k = quem(x); return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>SAÍDA · ${esc(k.nome)}</b>${anos(k)}${loja ? ' · cadastro ' + k.id : ''}</p>${loja && x.sap ? `<p class="c-sap"><b>SAPATEIRA ${+x.sap}</b></p>` : ''}
       <p>Entrada ${hPapel(x.entrou)} · saída ${hPapel(x.saiu)} · ficou ${dur(ficouMin(x.min))}</p>
       <p>${x.plano === 'festa' ? 'Festa · sem desconto de horas' : (x.plano === 'pacote' && !x.n && !x.av && x.deb > 0 ? 'Tempo descontado: ' : 'Tempo contado: ') + dur(x.deb)}</p>`; };   // 1.30: sem o saldo de horas do cliente, só o tempo descontado
     const pcdIt = (k, i) => { const d = pcdDesc(); return k && k.pcd && d > 0 && d < 100 && i.v > 0.004 ? { ...i, cheio: centavos(i.v * 100 / (100 - d)) } : i; };   /* 2.55: o valor cheio da recreação da criança PCD */
@@ -6516,7 +6517,7 @@ function htmlPapel0(spec, via = 'loja') {
   // 1.15: quem entra sem pacote está na recreação avulsa: o cupom diz o valor de cada período e que o acerto é na saída (não há "até quando").
   // ja = o tempo que a criança já tinha ao entrar e não é de pacote (o voucher, um resto de tempo comprado): aparece ao lado da entrada
   const bloco = (x, i) => { const pac = planoDe(x) === 'pacote', ja = x.entrou && !pac ? Math.max(0, saldoMin(x) - (x.atraso ? x.atraso.n : 0) * p) : 0;
-    return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>${esc(x.nome)}</b>${anos(x)}</p>${loja && x.entrou ? `<p>Cadastro ${x.id}${x.sapateira ? ' · Sapateira ' + x.sapateira : ''}</p>` : ''}
+    return `${i ? '<p class="c-esp"></p>' : ''}<p class="c-bt"><b>${esc(x.nome)}</b>${anos(x)}</p>${loja && x.entrou ? `<p>Cadastro ${x.id}</p>${x.sapateira ? `<p class="c-sap"><b>SAPATEIRA ${+x.sapateira}</b></p>` : ''}` : ''}
     ${x.entrou ? `<p>Entrada ${hPapel(x.entrou)} · ${x.festa ? festaNoPapel(x) : pac ? 'pacote de horas' : (st ? esc(st.n) + ' avulsa' : 'acerto na saída') + (x.pcd ? ' · ' + rotPcd() : '')}</p>` : ''}
     ${st && x.entrou && !x.festa ? (pac ? `<p>Acabando as horas${x.pcd ? ' · ' + rotPcd() : ''}: ${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min</p>`
       : `<p>${ja > 0 ? dur(ja) + (temVoucher(x) ? ' do voucher' : ' já comprado') + ' · depois, ' : ''}${brl2(precoDe(x, st.v))} a cada ${st.min || 30} min, na saída</p>`) : ''}`; };
@@ -7434,7 +7435,7 @@ async function confirmarGrupo(el) {
   const Q = [], P = repartirGrupo(g, dsc, pag, Q).sort((x, y) => (y.k.av ? 1 : 0) - (x.k.av ? 1 : 0)), sai = agoraJa(),   /* 2.14: quem paga avulso sai primeiro: as horas dele ficam livres para os irmãos */ nomes = P.map(x => x.c.nome), verbo = P.length === 1 ? 'saiu' : 'saíram';   // Q (1.25): cada carrinho com a parte dele
   const devTxt = Y => Y.length ? juntar(Y.map(y => alugNome(y.a))) + (Y.length === 1 ? ' devolvido' : ' devolvidos') : '';
   const pedG = pedPapel('saida', SAI.base), atdG = g.L.map(x => abriuDe(x.c)).find(Boolean) || (g.A || []).map(y => y.a.vend).find(Boolean) || '';   /* 2.22 */   // 1.33
-  const papelDe = (L, Y) => ({ tipo: 'saida', ped: pedG, atd: atdG, id: L.length ? L[0].c.id : Y.length ? Y[0].a.crianca : SAI.base, grupo: L.map(x => ({ id: x.c.id, plano: planoDe(x.c), entrou: x.c.entrou, saiu: sai, min: x.k.min, deb: x.k.deb, proprias: horasProprias(x.k), saldo: saldoDepois(x.c, x.k), n: x.k.n, valor: x.bruto, pend: x.k.pend || 0, pendi: x.k.pend > 0 ? pendItens(x.c) : [], av: x.k.av || null })),
+  const papelDe = (L, Y) => ({ tipo: 'saida', ped: pedG, atd: atdG, id: L.length ? L[0].c.id : Y.length ? Y[0].a.crianca : SAI.base, grupo: L.map(x => ({ id: x.c.id, sap: x.c.sapateira || 0, plano: planoDe(x.c), entrou: x.c.entrou, saiu: sai, min: x.k.min, deb: x.k.deb, proprias: horasProprias(x.k), saldo: saldoDepois(x.c, x.k), n: x.k.n, valor: x.bruto, pend: x.k.pend || 0, pendi: x.k.pend > 0 ? pendItens(x.c) : [], av: x.k.av || null })),
     alug: Y.map(y => ({ id: y.a.crianca, item: alugNome(y.a), saiu: y.a.ini, outroDia: !alugHoje(y.a), voltou: sai, ficou: Math.floor(alugSeg(y.a) / 60), fixo: alugFixo(y.a), comprou: y.a.min || 0, extra: y.x, pend: y.resto })),
     desc: centavos(L.reduce((t, x) => t + (x.dsc ? x.dsc.valor : 0), 0) + Y.reduce((t, y) => t + (y.dsc ? y.dsc.valor : 0), 0)), formas: L === P && Y === Q ? pag || [] : [...L.flatMap(x => x.pag), ...Y.flatMap(y => y.pag)] });   // o cupom da conta: cada criança, cada carrinho, e um pagamento só
   const papel = papelDe(P, Q), recebeu = g.receber > 0 && pag ? ` · recebido ${brl(g.receber)} (${textoPag(pag)})` : '', desconto = dsc ? ` · desconto de ${brl(dsc.valor)}` : '';
@@ -7551,7 +7552,7 @@ function confirmarSaida(el) {
   if (receber > 0 && PAG && PAG.onde === 'saida' && $('#pg-formas')) { PAG.total = receber; const r = pagPartes();
     if (r.erro) { toast(PAG.formas.length ? r.erro : `Como recebeu ${brl(receber)}? Toque na forma de pagamento`); const a = $('#pg-formas'); if (a) a.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     pag = r.partes; }
-  const papel = { tipo: 'saida', atd: abriuDe(c), id: c.id, plano: planoDe(c), entrou: c.entrou, saiu: corr ? corr.em : agoraJa(), min: k.min, deb: k.deb, proprias: horasProprias(k), saldo: saldoDepois(c, k), n: k.n, valor: bruto, pend: k.pend || 0, pendi: k.pend > 0 ? pendItens(c) : [], av: k.av || null, desc: dsc ? dsc.valor : 0, formas: pag || [], ped: pedPapel('saida', c.id) };   // 1.06: toda saída tem o cupom, com ou sem pagamento (quem usa as horas também assina a saída)
+  const papel = { tipo: 'saida', atd: abriuDe(c), id: c.id, sap: c.sapateira || 0, plano: planoDe(c), entrou: c.entrou, saiu: corr ? corr.em : agoraJa(), min: k.min, deb: k.deb, proprias: horasProprias(k), saldo: saldoDepois(c, k), n: k.n, valor: bruto, pend: k.pend || 0, pendi: k.pend > 0 ? pendItens(c) : [], av: k.av || null, desc: dsc ? dsc.valor : 0, formas: pag || [], ped: pedPapel('saida', c.id) };   // 1.06: toda saída tem o cupom, com ou sem pagamento (quem usa as horas também assina a saída)
   el.disabled = true; const cupomId = saida(c, 'mão', corr, pag, papel, dsc, false, !!k.av); if (MODO !== 'servidor') { fecharFolha(); desenhar(); if (cupomId) folhaCupom(cupomId, true); else papelDepois(papel); }
 }
 // (servidor) depois da saída: a supervisão corrige a hora de uma visita dos últimos dois dias

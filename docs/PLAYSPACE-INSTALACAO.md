@@ -823,6 +823,12 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzz. O número da sapateira na via da loja, na entrada e na saída (3.80)
+
+Pedido do dono: "Na via de entrada tem que ser a sapateira e na via de saída."
+
+**Como ficou.** Na via da loja do cupom de entrada, o número sai numa linha própria, em negrito: **SAPATEIRA 12**, logo abaixo do cadastro (antes ia pequeno, na mesma linha do cadastro). Na via de saída, a mesma linha aparece embaixo do nome de cada criança que saiu (na saída em conjunto, cada uma com a sua). A via do cliente continua sem a sapateira.
+
 ## 6zz. Sapateira obrigatória na entrada da recreação (3.79)
 
 Pedido do dono: "A gente não pode dar a opção de prosseguir sem escolher a sapateira. Se for para recreação, para o play, tem que escolher a sapateira para poder prosseguir."
