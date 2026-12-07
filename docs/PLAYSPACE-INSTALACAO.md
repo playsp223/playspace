@@ -823,6 +823,12 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zz. Sapateira obrigatória na entrada da recreação (3.79)
+
+Pedido do dono: "A gente não pode dar a opção de prosseguir sem escolher a sapateira. Se for para recreação, para o play, tem que escolher a sapateira para poder prosseguir."
+
+**Como ficou.** Quando a criança entra na recreação, a pergunta da sapateira não tem mais o botão "Sem sapateira" nem o X, e não fecha pelo fundo, pelo Esc nem arrastando para baixo: só sai escolhendo o número (aparece o aviso "Escolha a sapateira para continuar"). Se outra tela abrir por cima, quando ela fechar a pergunta volta. O Desfazer da entrada continua valendo. Na entrada da **festa** continua dando para seguir sem sapateira, como antes. Trocar ou tirar a sapateira depois, pela ficha, não mudou.
+
 ## 6z. Blindagem do operador (1.21)
 
 Pedido do dono: um usuário do tipo operador, com acesso só ao que ele precisa, e que **não consiga desfazer a venda que ele mesmo gerou**. A preocupação é o desvio: vender, receber e apagar a venda.

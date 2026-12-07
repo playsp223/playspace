@@ -2136,6 +2136,7 @@ body.quieto .a-card, body.quieto .conv, body.quieto .oficina, body.quieto .tiles
 .alca { width: 40px; height: 5px; border-radius: 3px; background: var(--borda-2); margin: 4px auto 2px; flex: none; touch-action: none; }
 .folha .cab-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 3; background: var(--creme); box-shadow: 0 -12px 0 var(--creme); margin: 0 -4px; padding: 0 4px 6px; }
 .folha h2 { font-size: 22px; font-weight: 800; }
+.sap-trava .cab-f .fechar { display: none; }   /* 3.79 */
 .fechar { width: 34px; height: 34px; border-radius: 50%; background: var(--menta); display: flex; align-items: center; justify-content: center; flex: none; }
 @media (min-width: 820px) {
   .folha-fundo { align-items: center; }
@@ -2669,7 +2670,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.78';
+const VERSAO = '3.79';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4232,14 +4233,19 @@ async function liberarSap(n) { // tira o número de quem estiver com ele (sapate
 // seguir sem ("Sem sapateira": festa, bebê de colo). Ela não é mais escolhida no cadastro. A pergunta abre logo depois da entrada e antes do
 // cupom, para o número já sair nele; fechar a folha é o mesmo que seguir sem. O Desfazer da entrada continua valendo (e solta o número).
 let SAP_ENT = null;   // a pergunta que está na tela: { id, depois(quieto) }
+let SAP_VOLTA = 0;     // 3.79: a criança da recreação cuja pergunta foi coberta por outra folha: quando ela fechar, a pergunta volta
+// 3.79: a pergunta obrigatória está na tela (fechar pelo X, pelo fundo, pelo Esc ou arrastando não vale: só escolhendo o número)
+function sapTravada() { const fp = $('#folha .folha-fundo.sap-trava:not(.saindo)'); if (!fp) return false; const el = $('#sap-ent', fp), c = el && crianca(+el.dataset.id);
+  if (!c || !c.entrou || c.sapateira) return false; toast('Escolha a sapateira para continuar: na recreação ela é obrigatória'); return true; }
 function pedirSapateira(id, depois) { // depois(quieto): o que vem em seguida (o cupom). quieto = outra folha tomou o lugar da pergunta: o cupom só fica guardado
   const c = crianca(id);
   if (!c || !c.entrou || c.sapateira) { if (depois && c && c.entrou) depois(false); return; }   // quem já está com uma (a visita foi reaberta) não é perguntado de novo
-  SAP_TODAS = false;
+  SAP_TODAS = false; SAP_VOLTA = 0; const obriga = !c.festa;   /* 3.79 (o dono: "não pode prosseguir sem escolher a sapateira"): na recreação a pergunta só fecha com um número; na festa continua o "Sem sapateira" */
   abrirFolha('Sapateira', `<div class="linha" id="sap-ent" data-id="${c.id}">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">${pontos(nomeCri(c), 'entrou às ' + hora(c.entrou))}</span></div></div>
-    <p class="explica">Toque no número onde ficou o sapato. As hachuradas já estão em uso.</p>
+    <p class="explica">${obriga ? '<b>Escolha a sapateira para continuar.</b> Na recreação ela é obrigatória. ' : ''}Toque no número onde ficou o sapato. As hachuradas já estão em uso.</p>
     ${gradeSap(0, c.id, 'entrada')}
-    <button type="button" class="bt claro largo tap" id="sap-sem" data-act="sap-sem">Sem sapateira</button>`);
+    ${obriga ? '' : '<button type="button" class="bt claro largo tap" id="sap-sem" data-act="sap-sem">Sem sapateira</button>'}`);
+  if (obriga) { const fp = $('#folha .folha-fundo'); if (fp) fp.classList.add('sap-trava'); }
   SAP_ENT = { id: c.id, depois: q => { const k = crianca(id); if (depois && k && k.entrou) depois(!!q); } };
 }
 async function marcarSapEntrada(id, n) { // o número tocado na pergunta da entrada: guarda e segue para o cupom
@@ -8078,7 +8084,7 @@ function deuCerto(txt, desfazer, ms = 6000) {   // ms: quanto tempo o botão Des
 // o que deu certo mas traz um alerta junto (o 2º voucher do dia): o alerta continua aparecendo na faixa, com o Desfazer quando há
 function deuCertoOu(alerta, txt, desfazer) { if (alerta) toast(alerta, desfazer); else deuCerto(txt, desfazer); }
 function abrirFolha(titulo, html, rotulo) {
-  if (SAP_ENT) { const s = SAP_ENT; SAP_ENT = null; s.depois(true); }   // 1.16: outra folha tomou o lugar da pergunta da sapateira: o cupom da entrada fica guardado
+  if (SAP_ENT) { const s = SAP_ENT, k = crianca(s.id); SAP_ENT = null; if (k && !k.festa) SAP_VOLTA = s.id; s.depois(true); }   // 3.79: a pergunta volta depois   // 1.16: outra folha tomou o lugar da pergunta da sapateira: o cupom da entrada fica guardado
   guardarEtapa(false);   // a folha que estava aberta e não foi concluída (atendimento, cadastro novo) fica guardada antes de trocar
   const f = $('#folha'); if (LADO && innerWidth < 820) fecharLado();   // no celular a aba do histórico ocupa a tela: sai para a folha aparecer
   f.innerHTML = `<div class="folha-fundo" data-fecha><div class="folha" role="dialog" aria-modal="true" aria-label="${rotulo ? esc(rotulo) : String(titulo).replace(/<[^>]*>/g, '')}"><div class="alca"></div>
@@ -8089,7 +8095,7 @@ function abrirFolha(titulo, html, rotulo) {
   const folha = $('.folha', f), alca = $('.alca', f); let y0 = null, dy = 0;
   const ini = e => { if (folha.scrollTop > 0 && e.target !== alca) return; y0 = e.touches[0].clientY; folha.style.transition = 'none'; };
   const move = e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); folha.style.transform = `translateY(${dy}px)`; };
-  const fim = () => { if (y0 == null) return; folha.style.transition = ''; if (dy > 110) fecharFolha(); else folha.style.transform = ''; y0 = null; dy = 0; };
+  const fim = () => { if (y0 == null) return; folha.style.transition = ''; if (dy > 110 && !sapTravada()) fecharFolha(); else folha.style.transform = ''; y0 = null; dy = 0; };
   folha.addEventListener('touchstart', ini, { passive: true }); folha.addEventListener('touchmove', move, { passive: true }); folha.addEventListener('touchend', fim);
   vendRecolher(f);   /* 2.96: o nome que já vem escolhido aparece recolhido */
 }
@@ -8099,6 +8105,7 @@ function fecharFolha() {
   const depois = PAPEL && PAPEL.depois && $('#tk-previa', fundo) ? PAPEL.depois : null; if (depois) PAPEL.depois = null;   // 1.00: o cupom da venda feita na saída fechou: a saída abre de novo
   if (depois) setTimeout(depois, 0);
   const sapE = SAP_ENT && $('#sap-ent', fundo) ? SAP_ENT : null; if (sapE) { SAP_ENT = null; setTimeout(() => sapE.depois(false), 0); }   // 1.16: a pergunta da sapateira fechou (com número ou sem): agora o cupom
+  if (SAP_VOLTA && !$('#sap-ent', fundo)) setTimeout(() => { const id = SAP_VOLTA, k = crianca(id); if (!id || $('#folha .folha-fundo:not(.saindo)')) return; SAP_VOLTA = 0; if (k && k.entrou && !k.sapateira && !k.festa) pedirSapateira(id, null); }, 450);   /* 3.79 */
   guardarEtapa(true);   // fechou sem concluir: o atendimento (ou o cadastro novo) fica guardado para continuar de onde parou
   if (ATD_FAZ && $('#atd-ok', fundo)) { const v = ATD_VOLTA; ATD_FAZ = null; ATD_VOLTA = null; if (v) setTimeout(v, 0); }   // 1.25: a folha do nome fechou sem confirmar
   fundo.classList.add('saindo'); document.body.classList.remove('travado'); setTimeout(desenharPedidos, 0);   // (o cartão dos pedidos acompanha: no painel, ele só aparece com uma folha por cima)
@@ -13675,7 +13682,7 @@ document.addEventListener('click', e => {
     S.cfg[k] = isNaN(+v) ? v : +v; if (k === 'tema') { guardar('ps-tema', v); aplicarTema(); } else if (k === 'anim') { escolherAnim(v); } else if (k === 'inicio') { guardar('ps-inicio', v); S.espServ = ''; } else if (k === 'inicioGestor') { guardar('ps-inicio-gestor', v); delete S.cfg.inicioGestor; } else if (MODO === 'servidor') api('regra_salvar', { [k]: S.cfg[k] }).then(() => deuCerto('Regra salva')).catch(e => toast(e.message)); desenhar(); return; }
   const segLocal = e.target.closest('[data-seg]'); if (segLocal && !segLocal.dataset.act) { const pai = segLocal.parentElement; $$('[data-seg]', pai).forEach(b => { b.setAttribute('aria-pressed', b === segLocal); b.style.borderColor = ''; b.style.background = ''; }); if (pai.id === 'p-brq') { segLocal.style.borderColor = 'var(--coral)'; segLocal.style.background = 'var(--coral-2)'; } return; }
   const act = e.target.closest('[data-act]'); if (act && ACOES[act.dataset.act]) { if (ABRINDO && !['fechar', 'nada', 'atualizar', 'atualizar-agora'].includes(act.dataset.act)) { toast('Só um instante: buscando a lista de agora…'); return; } ACOES[act.dataset.act](act); return; }   /* 1.58 */
-  const f = e.target.closest('[data-fecha]'); if (f && (f.tagName === 'BUTTON' || (e.target === f && TOQUE_INI === f && !temSelecao()))) fecharFolha();
+  const f = e.target.closest('[data-fecha]'); if (f && (f.tagName === 'BUTTON' || (e.target === f && TOQUE_INI === f && !temSelecao())) && !sapTravada()) fecharFolha();
 });
 document.addEventListener('change', e => {
   const t = e.target; if (t.id === 'pc-parc') { contaPacote(); return; }
@@ -13735,7 +13742,7 @@ document.addEventListener('paste', e => {
   if (txt && /[\n\t;]/.test(txt)) { e.preventDefault(); clearTimeout(IM_T); mostrarPlanilha(lerTabela(txt), ''); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if ($('#folha .folha-fundo')) fecharFolha(); else if (LADO) fecharLado(); }
+  if (e.key === 'Escape') { if ($('#folha .folha-fundo')) { if (!sapTravada()) fecharFolha(); } else if (LADO) fecharLado(); }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-act]')) { e.preventDefault(); e.target.click(); }
   if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) && e.target.matches('.pn-sel [role="tab"]')) { const bs = $$('.pn-sel [role="tab"]'), i = bs.indexOf(e.target), j = e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + bs.length) % bs.length; e.preventDefault(); if (bs[j]) bs[j].focus(); return; }   // 1.27: as setas andam entre as unidades do painel
   if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'zap-texto') { e.preventDefault(); ACOES.enviar(); }
