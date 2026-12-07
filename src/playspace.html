@@ -1547,6 +1547,11 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .rec-l.novo { display: none; color: var(--apagado); font-weight: 700; font-size: 11.5px; } .rec-l.novo::before { content: "+ recado"; }
 @media (hover: hover) { .esp-it:hover .rec-l.novo { display: inline-block; } }
 .rec-t { font-style: normal; font-weight: 800; color: var(--erro); }
+/* 3.77 (o dono, com a foto da comanda de quem não está no espaço: "coloque uma opção recado ... em vermelhinho ou laranjinha, ó, recado"):
+   o botão vira "Recado", em laranja, e o recado ao lado do nome ganha a etiqueta RECADO (em todas as telas, esteja o cliente no espaço ou não) */
+.rec-tag { display: inline-block; vertical-align: 1px; margin-right: 5px; padding: 2px 6px; border-radius: 6px; background: #E8731A; color: #fff; font: 800 9.5px/1.2 var(--display); letter-spacing: .08em; font-style: normal; }
+.bt.rec-bt { border-color: #E8731A; color: #C25A0C; background: #FFF1E4; } .bt.rec-bt svg { color: #E8731A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bt.rec-bt { color: #FFB57A; background: #3B2A1E; } } :root[data-theme="dark"] .bt.rec-bt { color: #FFB57A; background: #3B2A1E; }
 .rec-f { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--erro); background: var(--erro-bg); color: var(--erro); }
 .rec-f > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .rec-f b { font: 800 16px/1.25 var(--texto); white-space: normal; } .rec-f small { color: var(--tinta-2); font-weight: 700; font-size: 11.5px; }
 .rec-f .link { flex: none; }
@@ -2664,7 +2669,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.76';
+const VERSAO = '3.77';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8454,13 +8459,13 @@ const recTem = () => { if (REC_K !== S.criancas) { REC_K = S.criancas; REC_TEM =
 const recDepois = (x, m) => { const a = +dataDe(x.rec_em), b = +dataDe(m.rec_em); return a > b || (a === b && !!x.rec && !m.rec); };   /* (no mesmo instante, o recado escrito vale) */
 const recadoDe = c => { if (!c || !recTem()) return null; let m = c.rec_em ? c : null; for (const x of familia(c)) if (x.rec_em && (!m || recDepois(x, m))) m = x; return m && m.rec ? m : null; };
 const recTit = r => 'Recado do responsável' + (r.rec_por ? ' · ' + r.rec_por : '') + (r.rec_em ? ' · ' + quandoCurto(dataDe(r.rec_em)) : '');
-const recLista = c => { const r = recadoDe(c); return r ? `<button type="button" class="rec-l tap" data-act="rec-abre" data-id="${c.id}" title="${esc(recTit(r))} · toque para mudar">${esc(r.rec)}</button>`
+const recLista = c => { const r = recadoDe(c); return r ? `<button type="button" class="rec-l tap" data-act="rec-abre" data-id="${c.id}" title="${esc(recTit(r))} · toque para mudar"><i class="rec-tag">RECADO</i>${esc(r.rec)}</button>`
   : `<button type="button" class="rec-l novo tap" data-act="rec-abre" data-id="${c.id}" title="Escrever um recado do responsável (fica aqui, em vermelho)" aria-label="Escrever um recado do responsável"></button>`; };   /* (o "+ recado" vem do CSS: não entra no texto da linha) */
-const recTexto = c => { const r = recadoDe(c); return r ? ` <em class="rec-t" title="${esc(recTit(r))}">${esc(r.rec)}</em>` : ''; };
+const recTexto = c => { const r = recadoDe(c); return r ? ` <em class="rec-t" title="${esc(recTit(r))}"><i class="rec-tag">RECADO</i>${esc(r.rec)}</em>` : ''; };
 const recFicha = (c, ler) => { const r = recadoDe(c); return r ? `<div class="rec-f">${ic(IC_NOTA, 16, 2.4)}<span><b>${esc(r.rec)}</b><small>${esc(recTit(r))}</small></span>${ler ? '' : `<button type="button" class="link tap" data-act="rec-abre" data-id="${c.id}" data-volta="ficha">Mudar</button>`}</div>` : ''; };
 function recFolha(id, volta) { const c = crianca(id); if (!c) return; const r = recadoDe(c), v = volta === 'ficha' ? 'ficha' : '';
-  abrirFolha('Recado do responsável', `<div class="rec-ed">
-    <div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">Fica à vista, em vermelho, ao lado do nome do responsável, para toda a equipe e em todas as crianças dele.</span></div></div>
+  abrirFolha('Recado', `<div class="rec-ed">
+    <div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">Fica à vista, em vermelho, ao lado do nome do responsável, para toda a equipe e em todas as crianças dele, esteja no espaço ou não (busca, banco de horas, atendimento).</span></div></div>
     <div class="campo"><label for="rec-txt">Recado</label><input id="rec-txt" type="text" maxlength="80" autocomplete="off" value="${esc(r ? r.rec : '')}" placeholder="Ex.: 3 HORAS · 10 HORAS"></div>
     ${r ? `<small class="obs-meta">${esc(recTit(r))}</small>` : ''}
     <div class="acoes"><button type="button" class="bt forte tap" data-act="rec-salvar" data-id="${c.id}" data-volta="${v}">${ic(IC.check, 14)} Guardar</button>${r ? `<button type="button" class="bt claro tap" data-act="rec-apagar" data-id="${c.id}" data-volta="${v}">Apagar o recado</button>` : ''}<button type="button" class="bt claro tap" data-act="rec-fechar" data-id="${c.id}" data-volta="${v}">Cancelar</button></div></div>`);
@@ -9778,7 +9783,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
       ${COM_WHATS ? `<button class="bt tap" data-act="avisar" data-id="${c.id}">${ic(IC.zap)} WhatsApp</button>` : ''}
       ${rostoPronto() ? `<button class="bt ${c.rosto ? '' : 'forte'} tap" data-act="rosto-cam" data-id="${c.id}">${ic(IC.rosto)} ${c.rosto ? 'Refazer o rosto no iDFace' : 'Cadastrar rosto no iDFace'}</button>` : ''}
       ${semIdface() ? '' : `<label class="bt tap" for="ficha-foto">${ic(IC.camera)} ${c.foto ? 'Trocar a foto' : (rostoPronto() && COM_WHATS ? 'Foto para o WhatsApp' : 'Tirar a foto')}</label><input type="file" id="ficha-foto" data-id="${c.id}" accept="image/*" capture="user" hidden>`}
-      ${recadoDe(c) ? '' : `<button type="button" class="bt tap" data-act="rec-abre" data-id="${c.id}" data-volta="ficha" title="Um recado que fica em vermelho ao lado do nome do responsável (ex.: 3 HORAS)">${ic(IC_NOTA)} Recado do responsável</button>`}
+      ${recadoDe(c) ? '' : `<button type="button" class="bt rec-bt tap" data-act="rec-abre" data-id="${c.id}" data-volta="ficha" title="Um recado que fica em vermelho ao lado do nome do responsável (ex.: 3 HORAS)">${ic(IC_NOTA)} Recado</button>`}
       ${c.obs ? '' : obsCaixa(c)}
     </div>
     ${c.visitas.length ? `<div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Visitas</h2><span class="pill p-neutro">${c.visitas.length}</span></div>

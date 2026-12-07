@@ -1301,6 +1301,10 @@ Pedido do dono: a cópia automática, a cada 7 dias.
 
 Pedido do dono (com a foto da lista): o fusquinha que está fora mostra, na coluna **Tempo**, só o relógio de quanto tempo está fora, sem o "até agora R$ 360" embaixo. Quanto cobrar aparece na **devolução**, e a comanda do cliente (a ficha) continua dizendo o que soma até agora, para quem precisar conferir. O "passou X min" do carrinho com tempo comprado continua.
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Recado do cliente, em laranja, também fora do espaço (3.77)
+
+Pedido do dono, com a foto da comanda de um cliente que não estava no espaço: "coloque uma opção recado ... em vermelhinho ou laranjinha, ó, recado". O botão "Recado do responsável" da comanda passou a se chamar **Recado**, em laranja. O recado continua do responsável (vale para todas as crianças do CPF) e agora aparece com a etiqueta laranja **RECADO** seguida do texto em vermelho ao lado do nome, em todas as telas: comanda, busca, Banco de horas, atendimento, esteja o cliente no espaço ou não. Para mudar ou apagar, toque no recado (ou em "Mudar" na comanda).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Saída de parte das crianças: as horas disponíveis são as da família (3.76)
 
 Pedido do dono (urgente): saída só de João e Celina, com a Carolina ainda no espaço e o pacote de 15h da família nas horas da Carolina. A tela mostrava **Horas disponíveis 3h · Saldo após confirmação 0h**: contava só as horas que vinham da Carolina para esta saída.
