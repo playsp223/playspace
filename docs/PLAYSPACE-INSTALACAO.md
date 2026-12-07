@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzz. O PCD ao lado do nome, na entrada (3.82)
+
+Pedido do dono: "lá no nome, coloca um PCD e um PCD aceso quando o atendente marcar PCD ... dando entrada na loja, ele pode marcar esse botãozinho, vai ficar brilhante e a criança está identificada como PCD. Aí fica azulzinho brilhante".
+
+- No Atendimento, com a criança fora do espaço, aparece um botãozinho **PCD** ao lado do nome: em cada criança do "Quem vai entrar?" e, quando só há uma criança, ao lado do nome dela no alto.
+- Tocou, ele fica **azul brilhante** e a criança passa a ser PCD, o mesmo PCD do cadastro: o desconto na recreação avulsa (o botão "Dar entrada" já mostra o preço com o desconto) e o selo em toda parte. Tocou de novo, desmarca.
+- A atendente marca sem a senha do gestor, porque é o início do atendimento (a regra da 2.56). Com a criança já no espaço, continua só pelo botão PCD da ficha, com o gestor.
+- Fica no histórico do cliente: "Marcada como criança PCD · na entrada · por (nome)".
+
 ## 6zzzz. Divisão do pacote em reais (3.81)
 
 Pedido do dono: "coloque a opção sempre tipo em reais, sabe? Tipo 1.250, 200, não 0,200, para ficar bem travado em dinheiro".

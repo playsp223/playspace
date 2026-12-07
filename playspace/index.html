@@ -2043,6 +2043,12 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 2.13: o check de quem desconta das horas, na conta em conjunto */
 .fam-sel { margin: 10px 0 4px; } .fam-sel .fam-todas, .ent-sel .fam-todas { align-self: center; display: inline-flex; align-items: center; gap: 6px; }
 .ent-chip:disabled { opacity: .5; cursor: default; }
+/* 3.82: o PCD da entrada, ao lado do nome. Marcado, fica azul brilhante */
+.ent-par { display: inline-flex; align-items: center; gap: 6px; }
+.pcd-ent { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 30px; padding: 0 10px; border-radius: 999px; border: 2px solid var(--borda-2); background: var(--card); color: var(--tinta-2); font: 800 12px/1 var(--texto); letter-spacing: .05em; cursor: pointer; vertical-align: middle; transition: background .2s, border-color .2s, color .2s, box-shadow .2s; }
+.pcd-ent:hover { border-color: #1e88ff; color: #1e88ff; }
+.pcd-ent[aria-pressed="true"] { background: #1e88ff; border-color: #1e88ff; color: #fff; box-shadow: 0 0 0 3px rgba(30,136,255,.25), 0 0 14px rgba(30,136,255,.75); }
+.pcd-ent:disabled { opacity: .6; cursor: wait; }
 #sg-quem { margin: 2px 0 14px; }   /* 3.58: "Quem vai sair?" no alto da conta */
 /* 2.64: o check dos carrinhos (para dar baixa e imprimir o cupom de vários de uma vez) e a barra que aparece embaixo */
 .alug-chk { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--borda-2); background: var(--card); color: transparent; vertical-align: middle; cursor: pointer; transition: background .2s, border-color .2s, transform .3s var(--spring); }
@@ -2688,7 +2694,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.81';
+const VERSAO = '3.82';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -10054,10 +10060,31 @@ let QUEM_ABRE = null;
 let ENT_SEL = null, ENT_LOTE = null;
 const btEntrarUm = c => (saldoCpf(c) >= periodo() ? `<button type="button" class="bt forte largo tap" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" title="Não precisa vender nada: a criança entra usando as horas que já tem">${ic(IC.entrar)} Dar entrada com o saldo (${hm(saldoCpf(c))}${saldoMin(c) < saldoCpf(c) - 0.5 ? ' do CPF' : ''})</button>`
       : `<button type="button" class="bt forte largo tap av-entrar" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" title="Sem pacote: a criança entra na recreação avulsa e o cliente acerta na saída, pelo tempo que ela ficar"><span>${ic(IC.entrar)} Dar entrada · Recreação avulsa</span><small>${esc(precoTempo(c))} · acerta na saída${ehPcd(c) ? '' : esc(famTemTxt(c))}</small></button>`);
+/* 3.82 (o dono: "lá no nome, coloca um PCD ... dando entrada na loja, ele pode marcar esse botãozinho, vai ficar brilhante e a criança está
+   identificada como PCD. Aí fica azulzinho brilhante"): na entrada (a criança fora do espaço), o PCD ao lado do nome. A atendente marca
+   (ou desmarca) sem a senha do gestor (a regra da 2.56: "só o gestor pode marcar caso não seja marcado no início do atendimento").
+   Marcado, vale o mesmo PCD do cadastro: o desconto na recreação avulsa e o selo em toda parte. Fica no histórico, "na entrada" */
+const pcdEntBt = x => !(pcdDesc() > 0) || x.entrou ? '' : `<button type="button" class="pcd-ent tap" data-act="pcd-ent" data-id="${x.id}" aria-pressed="${!!x.pcd}" title="${x.pcd ? `Criança PCD: ${pcdDesc()}% de desconto na recreação avulsa. Toque para desmarcar` : `Marcar como criança PCD (${pcdDesc()}% de desconto na recreação avulsa)`}">PCD</button>`;
+const entChips = c => semIdface() && !c.entrou && familia(c).filter(x => !x.entrou).length >= 2;
+async function pcdEntrada(el) {
+  const cid = +el.dataset.id, c = crianca(cid); if (!c || c.entrou) return; const pcd = !c.pcd; el.disabled = true;
+  try {
+    if (MODO === 'servidor') { await api('crianca_pcd', { id: cid, pcd: pcd ? 1 : 0, entrada: 1 }); await carregar(); }
+    else { c.pcd = pcd; registrar('cad', c.nome, (pcd ? `Marcada como criança PCD: ${pcdDesc()}% de desconto na recreação` : 'Deixou de estar marcada como criança PCD') + ' · na entrada · por ' + EU.nome); }
+    const x = crianca(cid) || c; toast(`${x.nome}: ${x.pcd ? 'criança PCD (' + rotPcd() + ')' : 'não é mais criança PCD'}`);
+  } catch (e) { toast(e.message); }
+  pcdEntRedesenha();
+}
+function pcdEntRedesenha() {   /* o atendimento aberto acompanha: o botão, o preço da entrada e o da recreação */
+  for (const b of document.querySelectorAll('.pcd-ent')) { const x = crianca(+b.dataset.id); if (x) { b.disabled = false; b.setAttribute('aria-pressed', String(!!x.pcd)); } }
+  const base = ENT_SEL ? crianca(ENT_SEL.base) : null, sl = document.getElementById('v-ent-sel'); if (sl && base) sl.outerHTML = htmlEntSel(base);
+  const b = document.getElementById('v-entrar-saldo'), c = b ? crianca(+b.dataset.id) : null; if (b && c) { const h = b.hidden; b.outerHTML = btEntrar(c); const b2 = document.getElementById('v-entrar-saldo'); if (b2) b2.hidden = h; }
+  if (document.getElementById('v-servicos')) atualizarCarrinho();
+}
 function htmlEntSel(c) { const F = familia(c).filter(x => !x.entrou); if (F.length < 2 || !F.some(x => x.id === c.id)) { ENT_SEL = null; return ''; }
   /* 2.38 (o dono: "quando eu anexo 2 ou 3 crianças, tem que dar a opção de escolher 3 sapateiras"): as cadastradas juntas já vêm marcadas */
   if (!ENT_SEL || ENT_SEL.base !== c.id) { const ids = new Set([c.id]); if (filaVale() && CAD_FILA.includes(c.id)) for (const i of CAD_FILA) if (F.some(x => x.id === i)) ids.add(i); ENT_SEL = { base: c.id, ids }; }
-  return `<div class="campo ent-sel" id="v-ent-sel"><label>Quem vai entrar? <span class="leve">· toque para marcar (pode ser mais de uma)</span></label><div class="ent-chips">${F.map(x => `<button type="button" class="ent-chip tap" data-act="ent-marca" data-id="${x.id}" aria-pressed="${ENT_SEL.ids.has(x.id)}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.nome)}</b><small>${ehPcd(x) ? pcdAvTxt(x) : saldoCpf(x) >= periodo() ? (saldoMin(x) < saldoCpf(x) - 0.5 ? 'pacote · saldo do CPF ' : 'pacote · saldo ') + hm(saldoCpf(x)) : 'recreação avulsa'}</small></span></button>`).join('')}${F.some(x => !ENT_SEL.ids.has(x.id)) ? `<button type="button" class="link tap fam-todas" data-act="ent-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; }   /* 2.18: Marcar todas */
+  return `<div class="campo ent-sel" id="v-ent-sel"><label>Quem vai entrar? <span class="leve">· toque para marcar (pode ser mais de uma)</span></label><div class="ent-chips">${F.map(x => `<span class="ent-par"><button type="button" class="ent-chip tap" data-act="ent-marca" data-id="${x.id}" aria-pressed="${ENT_SEL.ids.has(x.id)}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.nome)}</b><small>${ehPcd(x) ? pcdAvTxt(x) : saldoCpf(x) >= periodo() ? (saldoMin(x) < saldoCpf(x) - 0.5 ? 'pacote · saldo do CPF ' : 'pacote · saldo ') + hm(saldoCpf(x)) : 'recreação avulsa'}</small></span></button>${pcdEntBt(x)}</span>`).join('')}${F.some(x => !ENT_SEL.ids.has(x.id)) ? `<button type="button" class="link tap fam-todas" data-act="ent-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; }   /* 2.18: Marcar todas */
 const btEntrar = c => { const M = ENT_SEL && ENT_SEL.base === c.id ? [...ENT_SEL.ids].map(crianca).filter(x => x && !x.entrou) : null;
   if (!M || (M.length === 1 && M[0].id === c.id)) return btEntrarUm(c);
   return M.length ? `<button type="button" class="bt forte largo tap av-entrar" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" title="Entram de uma vez: cada uma com o saldo dela ou na recreação avulsa"><span>${ic(IC.entrar)} Dar entrada · ${M.length === 1 ? esc(M[0].nome) : M.length + ' crianças'}</span><small>${esc(M.map(x => x.nome + (ehPcd(x) ? ' (' + pcdAvTxt(x) + ')' : saldoCpf(x) >= periodo() ? ' (pacote · saldo' + (saldoMin(x) < saldoCpf(x) - 0.5 ? ' do CPF' : ' ' + hm(saldoMin(x))) + ')' : ' (avulsa)')).join(' · '))}</small></button>`
@@ -10131,7 +10158,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
   const semH = VOLTA_SAIDA && SEMH ? crianca(SEMH) : null; SEMH = 0;
   const notaPre = semH ? `<p class="retoma" id="v-pre">${ic(IC.presente, 16)}<span><b>${esc(semH.nome)} está sem horas no pacote.</b> Escolha o pacote e toque em <b>Somar na saída</b>: o pacote entra na conta e o tempo sai dele.</span></p>` : it && it.vpac ? `<p class="retoma" id="v-pre">${ic(IC.presente, 16)}<span>${pre && pre.cpf ? `<b>Venda do pacote para ${esc(c.resp || c.nome)}, sem entrada.</b> As horas ficam no CPF: qualquer criança dele usa. Escolha o pacote e toque em Pagamento. O comprovante sai como sempre.` : '<b>Venda do pacote, sem entrada.</b> Escolha o pacote e toque em Pagamento: a criança não entra agora. O comprovante sai como sempre.'}</span></p>` : it && it.semItem ? '' : it ? `<p class="retoma" id="v-pre">${ic(it.pac ? IC.presente : IC.sacola, 16)}<span><b>${esc(it.curto)} já está na venda.</b> Confira e toque em Pagamento.</span></p>` : '';
   abrirFolha('Atendimento', `<div id="v-escolha" class="atd"><div class="at-cli">
-    <div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">${pre && pre.cpf && pre.venderPac ? cpfLinha(c) : nomeCri(c, true) + (c.pcd ? ` <em class="selo-pcd">${rotPcd()}</em>` : '')}${fones(c) ? ' · ' + esc(fones(c)) : ''}</span>${c.entrou || c.sapateira ? `<span style="white-space:normal">${[c.entrou ? 'no espaço desde ' + hora(c.entrou) : '', c.sapateira ? 'sapateira ' + c.sapateira : ''].filter(Boolean).join(' · ')}</span>` : ''}</div><button class="bt tap" data-act="historico" data-id="${c.id}">${ic(IC.historico)} Histórico</button></div>
+    <div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">${pre && pre.cpf && pre.venderPac ? cpfLinha(c) : nomeCri(c, true) + (!c.entrou && pcdDesc() > 0 && !entChips(c) ? ' ' + pcdEntBt(c) : c.pcd ? ` <em class="selo-pcd">${rotPcd()}</em>` : '')}${fones(c) ? ' · ' + esc(fones(c)) : ''}</span>${c.entrou || c.sapateira ? `<span style="white-space:normal">${[c.entrou ? 'no espaço desde ' + hora(c.entrou) : '', c.sapateira ? 'sapateira ' + c.sapateira : ''].filter(Boolean).join(' · ')}</span>` : ''}</div><button class="bt tap" data-act="historico" data-id="${c.id}">${ic(IC.historico)} Histórico</button></div>
     ${obsAlerta(c)}
     ${comSaldoFicha(c) ? `<div class="h-saldo f-saldo" data-ficha-saldo="${c.id}" data-k="${pacMin(c)}|${usadoAgora(c)}" aria-label="Horas do cliente">${saldoFicha(c)}</div>` : ''}
     ${semIdface() && !c.entrou ? htmlEntSel(c) + btEntrar(c) : ''}</div><div class="at-itens">${blocoFestaEntrada(c)}
@@ -13249,7 +13276,7 @@ const ACOES = {
     const c = crianca(DEV.cid), a = (S.alugueis || []).find(x => x.crianca === DEV.cid && x.s === DEV.s); if (!c || !a) { fecharFolha(); desenhar(true); return; } el.disabled = true; devolverJa(c, a, r.partes, null, descEnvio(DEV.total0, 'devolucao', DEV.cid)); },
   reabrir: el => folhaReabrir(+el.dataset.id),
   'cliente-atender': el => { const id = +el.dataset.id; if (!crianca(id)) return; const pre = CAD_PRE; cadastroFeito(); fecharFolha(); setTimeout(() => atender(id, false, pre), 260); },   /* a criança já está salva: larga o cadastro novo e vai direto para o atendimento dela */
-  'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */ 'pcd-pede': el => pcdPedir(el),   /* 3.69 */
+  'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ent': el => pcdEntrada(el),   /* 3.82 */ 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */ 'pcd-pede': el => pcdPedir(el),   /* 3.69 */
   'cr-lixo': el => folhaCrLixo(+el.dataset.id), 'cr-lixo-ok': el => crLixoOk(el),   /* 3.69 */
   'plano-trocar': el => folhaPlano(+el.dataset.id), 'plano-ok': el => planoOk(el), 'plano-op': el => planoEscolher(el.dataset.v), 'plano-fe': el => planoFestaSel(el.dataset.v),   /* 2.89, 2.90, 3.67 */
   'obs-ver': el => { const c = crianca(el.dataset.id); if (c && c.obs) toast(`${c.nome}: ${c.obs}`, () => folhaFicha(c.id), 'Ficha'); },   /* o OBS da lista: o texto aparece só com o toque, no aviso do pé da tela */

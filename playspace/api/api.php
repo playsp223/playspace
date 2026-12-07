@@ -503,7 +503,8 @@ switch ($acao) {
        marca ou desmarca; os outros, com a senha do gestor. No meio da visita, a recreação lançada (e não paga) acompanha */
     $u = exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
     $pcd = empty($in['pcd']) ? 0 : 1; $como = '';
-    if ($u['papel'] !== 'gestor') {
+    if (!empty($in['entrada']) && empty($c['entrou'])) $como = ' · na entrada';   /* 3.82: no início do atendimento (a criança fora do espaço), a atendente marca o PCD ao lado do nome, sem a senha (a regra da 2.56) */
+    elseif ($u['papel'] !== 'gestor') {
       if (!array_key_exists('senha', $in)) falha('Só o gestor ' . ($pcd ? 'marca' : 'desmarca') . ' a criança PCD. Digite a senha do gestor.', 403);
       $g = autorizadorPelaSenha('pcd', (string)$in['senha'], $u); $como = ' (senha do gestor ' . maiusculo(primeiroNome((string)$g['nome'])) . ')';
     }
