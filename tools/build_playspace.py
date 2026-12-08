@@ -19,7 +19,7 @@ head = head.replace('<title>Play Space Horas</title>', '''<title>Play Space Hora
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Play Space">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">''')
-html = ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+html = ('<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n'
         '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>\n'
         + head + '</head>\n<body>\n' + body.rstrip('\n') + '\n</body>\n</html>\n')
 # 3.63: a cópia do site da loja leva a marca ps-loja: ela nunca abre a prévia (o "ver a tela como" Gestor / Operador)

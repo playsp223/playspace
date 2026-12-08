@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzz. No celular, o sistema se comporta como um app: sem zoom e com a tela travada (3.86)
+
+Pedido do dono: "ele não pode dar aquela opção de dar zoom na tela, que você fica meio que perdido, parecendo um site ... ele tem que entrar no telefone e travar a tela ... se comportar como se fosse um app".
+
+- **Vale para:** o Play Space, as Finanças e o Insta, em todo celular e tablet (iPhone, Samsung, dobráveis, iPad). O Notas é um sistema à parte e não mudou.
+- **Sem zoom:** os dois dedos (pinça) não aumentam a tela, os dois toques seguidos também não, e tocar num campo para digitar não dá mais aquele zoom do iPhone. No iPhone, o gesto de zoom do Safari é cancelado pelo próprio sistema (o Safari ignora o "sem zoom" da página).
+- **Tela travada:** a página não anda para o lado e não "estica" (o elástico) quando chega no começo ou no fim. A lista que é maior que a tela rola só dentro dela.
+- **Toque de app:** segurar o dedo num botão não seleciona o texto e não abre o menu de copiar; segurar numa foto não abre o menu de salvar. Campos de digitar continuam normais (copiar e colar funcionam).
+- **No computador nada muda** (o Ctrl + e o Ctrl − continuam funcionando).
+- **Duas telas que passavam da borda no celular** (consertadas): Finanças → **Painel** (as "Contas que vencem" empurravam a tela para o lado; agora, no celular, cada conta vira um cartãozinho: em cima o selo e o valor, embaixo o nome e o botão **Pagar**) e Finanças → **Comissões** (a tabela das regras deixava a página com quase o dobro da largura e a barra de baixo sumia para o lado; agora a tabela rola de lado só dentro dela e a barra fica no lugar).
+- **Dica:** no iPhone, para abrir sem a barra do Safari, toque em Compartilhar → **"Adicionar à Tela de Início"**. No Android, no Chrome: menu ⋮ → **"Adicionar à tela inicial"** / "Instalar app".
+
+**Conferido** (servidor de teste, com logins de teste): todas as telas do gestor e do operador, a folha do "+" e todas as abas das Finanças em 14 tamanhos (320, Galaxy Z Fold fechado 344, Galaxy S24 360, iPhone SE 375, iPhone 14 390, iPhone 15 393, iPhone 17/18 402, Galaxy 412, iPhone Air 420, iPhone 15 Pro Max 430, iPhone 17/18 Pro Max 440, Fold aberto 673, iPad mini 744 e o iPhone deitado 852): nenhuma passa da borda, medido também sem a trava extra (overflow-x: clip) para ver o conserto de verdade. Antes: Comissões passava em todos os 14 e o Painel nos 6 menores (até o iPhone 15). A trava do zoom (viewport, touch-action, overscroll e o gesto do Safari cancelado) conferida nas três telas.
+
 ## 6zzzzzzzz. Zerar as contas a pagar em qualquer acesso das Finanças (3.85)
 
 Pedido do dono: "no sistema da Renata, ela não tá com opção de ... zerar", "tem que aparecer no perfil dela".

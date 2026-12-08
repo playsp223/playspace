@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#FAF3E9">
 <title>Play Space Finanças</title>
@@ -29,6 +29,20 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--texto); -webkit-font-smoothing: antialiased; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* 3.86 (o dono: "ele não pode dar aquela opção de dar zoom na tela ... tem que entrar no telefone e travar a tela ... se comportar como
+   se fosse um app"): no celular e no tablet não há zoom com dois dedos nem com dois toques (touch-action), a tela não "estica" quando
+   chega no fim (overscroll) e nada faz a página andar para o lado. O texto do botão não fica selecionado ao segurar o dedo, e a foto
+   não abre o menu de salvar. No computador nada muda (o Ctrl + e o Ctrl - continuam). */
+html { touch-action: pan-x pan-y; overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+@media (hover: none) and (pointer: coarse) {
+  html, body { overflow-x: clip; }
+  * { -webkit-tap-highlight-color: transparent; }
+  button, [role="button"], [role="tab"], .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable="true"] { -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+  img, svg { -webkit-user-drag: none; -webkit-touch-callout: none; }
+}
 h1, h2, h3, .kpi .val, .marca b { font-family: var(--display); }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -101,7 +115,7 @@ textarea.inp { resize: vertical; min-height: 64px; font-family: inherit; }
 .cab-cartao { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 .dois { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .dois > .cartao { margin-top: 16px; }
-.rolar { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; }
+.rolar { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; padding: 0 4px; position: relative; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -167,6 +181,14 @@ td small.g-obs { margin-top: 2px; } td .sub { font-size: 12.5px; color: var(--in
 #g-pdias svg { height: 200px; }
 table.g-lanc tr[data-gpl], table.g-lanc tr[data-gfv], table.g-lanc tr[data-gfd], table.g-lanc tr[data-pll] { cursor: pointer; }
 table.g-lanc tr[data-gpl]:hover td, table.g-lanc tr[data-gfv]:hover td, table.g-lanc tr[data-gfd]:hover td, table.g-lanc tr[data-pll]:hover td { background: var(--soft); }
+/* 3.86: no celular as "Contas que vencem" do Painel viram cartõezinhos (selo e valor em cima, nome e Pagar embaixo): nada passa da borda */
+@media (max-width: 600px) {
+  table.g-prox, table.g-prox tbody { display: block; }
+  table.g-prox tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "vence valor" "nome pagar"; gap: 6px 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  table.g-prox td { display: block; padding: 0; border: 0; max-width: none; }
+  table.g-prox td:nth-child(1) { grid-area: vence; } table.g-prox td:nth-child(2) { grid-area: nome; overflow-wrap: anywhere; }
+  table.g-prox td:nth-child(3) { grid-area: valor; font-weight: 700; } table.g-prox td:nth-child(4) { grid-area: pagar; }
+}
 .pl-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .pl-card { text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--sombra); display: flex; flex-direction: column; gap: 6px; cursor: pointer; font: inherit; color: var(--ink); min-height: 170px; }
 .pl-card:hover { border-color: var(--brand); } .pl-card b { font-size: 17px; } .pl-quando { margin-top: auto; font-size: 12px; }
@@ -779,23 +801,25 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.85"></script>
-<script src="gestao2.js?v=3.85"></script>
-<script src="planilhas.js?v=3.85"></script>
-<script src="caixa.js?v=3.85"></script>
-<script src="festas.js?v=3.85"></script>
-<script src="freelas.js?v=3.85"></script>
-<script src="adiant.js?v=3.85"></script>
-<script src="comissoes.js?v=3.85"></script>
-<script src="clientes.js?v=3.85"></script>
-<script src="comprovantes.js?v=3.85"></script>
-<script src="contas.js?v=3.85"></script>
-<script src="animacoes.js?v=3.85"></script>
-<script src="menu.js?v=3.85"></script>
-<script src="meta.js?v=3.85"></script>
-<script src="vivo.js?v=3.85"></script>
-<script src="datas.js?v=3.85"></script>
+<script src="gestao.js?v=3.86"></script>
+<script src="gestao2.js?v=3.86"></script>
+<script src="planilhas.js?v=3.86"></script>
+<script src="caixa.js?v=3.86"></script>
+<script src="festas.js?v=3.86"></script>
+<script src="freelas.js?v=3.86"></script>
+<script src="adiant.js?v=3.86"></script>
+<script src="comissoes.js?v=3.86"></script>
+<script src="clientes.js?v=3.86"></script>
+<script src="comprovantes.js?v=3.86"></script>
+<script src="contas.js?v=3.86"></script>
+<script src="animacoes.js?v=3.86"></script>
+<script src="menu.js?v=3.86"></script>
+<script src="meta.js?v=3.86"></script>
+<script src="vivo.js?v=3.86"></script>
+<script src="datas.js?v=3.86"></script>
 <script>
+/* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 /* Play Space Finanças 1.0: o que é crítico e delicado do negócio, com login próprio. Os números vêm do Play Space (só leitura). */
 'use strict';
 const $ = (s, el) => (el || document).querySelector(s), $$ = (s, el) => [...(el || document).querySelectorAll(s)];
@@ -947,7 +971,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.85';
+const PS_PAGINA = '3.86';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

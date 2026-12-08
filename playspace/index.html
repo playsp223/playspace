@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>Play Space Horas</title>
 <meta name="robots" content="noindex, nofollow">
@@ -193,6 +193,19 @@ button.chip.vf-bt { background: #2F9E62; border-color: #2F9E62; color: #fff; } b
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* 2.86 (a foto do iPad: o relógio cortado embaixo do "Saída"): o Safari do iPad/iPhone não aumenta sozinho os textos */
 body { margin: 0; background: var(--creme); color: var(--tinta); font: 15px/1.45 var(--texto); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+/* 3.86 (o dono: "ele não pode dar aquela opção de dar zoom na tela ... tem que entrar no telefone e travar a tela ... se comportar como
+   se fosse um app"): no celular e no tablet não há zoom com dois dedos nem com dois toques (touch-action), a tela não "estica" quando
+   chega no fim (overscroll) e nada faz a página andar para o lado. O texto do botão não fica selecionado ao segurar o dedo, e a foto
+   não abre o menu de salvar. No computador nada muda (o Ctrl + e o Ctrl - continuam). */
+html { touch-action: pan-x pan-y; overscroll-behavior: none; }
+body { overscroll-behavior: none; }
+@media (hover: none) and (pointer: coarse) {
+  html, body { overflow-x: clip; }
+  * { -webkit-tap-highlight-color: transparent; }
+  button, [role="button"], [role="tab"], .btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, select, [contenteditable="true"] { -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default; }
+  img, svg { -webkit-user-drag: none; -webkit-touch-callout: none; }
+}
 body.travado { overflow: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
@@ -2565,6 +2578,8 @@ body.abrindo::after { content: ''; position: fixed; z-index: 90; top: 0; left: 0
 
 <script>
 'use strict';
+/* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2702,7 +2717,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.85';
+const VERSAO = '3.86';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
