@@ -256,6 +256,19 @@ switch ($acao) {
     if ($dia > date('Y-m-d')) falha('Esse dia ainda não chegou.'); session_write_close(); $so = $u['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2);
     responder(['dia' => $dia, 'caixa' => caixaDoDia($so, $dia), 'finalizados' => finalizadosDoDia($so, $dia)]);
   }
+  case 'painel_periodo': { /* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): o painel do gestor em outros dias */
+    exigir(['gestor']); [$de, $ate] = periodoDoPedido($in); session_write_close();
+    responder(['de' => $de, 'ate' => $ate, 'painel' => painelDoDia($de, $ate, true)]);
+  }
+  case 'vouchers': { /* 3.90 (o dono: "uma observação de quem colocou voucher e para que cliente ... Só o gestor pode ver") */
+    exigir(['gestor']); [$de, $ate] = periodoDoPedido($in); session_write_close();
+    responder(['de' => $de, 'ate' => $ate, 'vouchers' => vouchersDoPeriodo($de, $ate)]);
+  }
+  case 'voucher_obs': { /* 3.90: o gestor escreve ou corrige a observação do voucher */
+    exigir(['gestor']); $id = (int)($in['id'] ?? 0); $q = $db->prepare("SELECT id FROM vendas WHERE id = ? AND voucher != ''"); $q->execute([$id]);
+    if (!$q->fetch()) falha('Esse voucher não existe mais.', 404);
+    $obs = obsVoucher($in['obs'] ?? ''); $db->prepare('UPDATE vendas SET voucher_obs = ? WHERE id = ?')->execute([$obs, $id]); responder(['ok' => true, 'id' => $id, 'obs' => $obs]);
+  }
   case 'criar_gestor': { // só quando ainda não existe ninguém
     if ((int)$db->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() > 0) falha('O primeiro gestor já foi criado. Entre com o login dele.', 409);
     // 1.49 (auditoria): o primeiro gestor só nasce nas 2 primeiras horas depois que o site novo foi aberto (quem instala cria logo em seguida);
@@ -1032,7 +1045,7 @@ switch ($acao) {
     $ad = [];   // 1.04: o desconto sai das vendas desta venda, em proporção ao valor de cada uma
     if ($desc && $cheio > 0) { $faltas = []; foreach ($linhas as $i => $l) if (!isset($devIdx[$i])) $faltas[$vendas[$i]] = (float)$l['valor'];   /* 1.47: o desconto não mexe no carrinho que fica para a devolução */ $ad = aplicarDesconto($desc, $faltas, $c, $u); if ($ad) { $regs[] = $ad['registro']; $total = round($total - $ad['valor'], 2); usarAutorizacao($desc, (float)$ad['valor']); } }
     $vinfo = null;   // o voucher entra por último: com cobrança por atraso a receber, ele cobre essa cobrança em vez de somar tempo
-    if ($comVoucher) { $v = usarVoucher($c, $u); $vendas[] = $v['venda']; $regs[] = $v['registro']; $min += $v['minutos']; $c = crianca((int)$c['id']); $vinfo = ['n' => $v['n'], 'cobriu' => $v['cobriu']]; }
+    if ($comVoucher) { $v = usarVoucher($c, $u, $vend, obsVoucher($in['voucher_obs'] ?? ''));   /* 3.90: quem colocou (a atendente escolhida) e a observação */ $vendas[] = $v['venda']; $regs[] = $v['registro']; $min += $v['minutos']; $c = crianca((int)$c['id']); $vinfo = ['n' => $v['n'], 'cobriu' => $v['cobriu']]; }
     if ($pg && $aPagar > 0) { // fica anotado em cada venda e numa linha do dia ("Pagamento · R$ 680 · Pix R$ 200 + Dinheiro R$ 480")
       $antesPg = (int)$db->query('SELECT COALESCE(MAX(id), 0) FROM pagamentos')->fetchColumn();
       $pago = gravarPagamento($devIdx ? array_values(array_filter($vendas, fn($v, $i) => !isset($devIdx[$i]), ARRAY_FILTER_USE_BOTH)) : $vendas, $pg, (int)$c['id'], (int)$u['id']);   // 1.47: sem o carrinho, que fica para a devolução

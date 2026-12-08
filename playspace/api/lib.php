@@ -578,6 +578,11 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE cancelamentos ADD COLUMN caixa INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 65');
   }
+  if ($v < 66) { /* 3.90: o voucher com quem colocou (a atendente escolhida) e a observação */
+    try { $pdo->exec("ALTER TABLE vendas ADD COLUMN voucher_por TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
+    try { $pdo->exec("ALTER TABLE vendas ADD COLUMN voucher_obs TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 66');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -1981,7 +1986,7 @@ function voucherJaTem(array $c): string { return $c['nome'] . ($c['entrou'] ? ' 
 // do voucher entra no lugar (o saldo fica igual, o valor a receber diminui). Sem cobrança pendente, entra como um período grátis no saldo:
 // passou dele (mais a tolerância), o tempo a mais é cobrado normalmente, ou sai do pacote de quem tem.
 // Devolve a venda, o registro, os minutos que entraram no saldo, o que cobriu e quantos vouchers a criança usou hoje (o 2º fica marcado).
-function usarVoucher(array $c, array $u): array {
+function usarVoucher(array $c, array $u, string $quem = '', string $obs = ''): array {   /* 3.90: quem colocou e a observação */
   $st = servicoTempo(); if (!$st) falha('Não há serviço de tempo de recreação para usar o voucher.');
   if (voucherAberto($c)) falha(voucherJaTem($c));
   $db = db(); $p = periodo(); $cobriu = null;
@@ -1991,6 +1996,7 @@ function usarVoucher(array $c, array $u): array {
     $c = crianca((int)$c['id']); $auto = null;
     if ($c['entrou']) { $qa = $db->prepare('SELECT * FROM vendas WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND NOT EXISTS (SELECT 1 FROM pagamentos p WHERE p.venda_id = vendas.id) ORDER BY id DESC LIMIT 1'); $qa->execute([$c['id'], $c['entrou']]); $auto = $qa->fetch() ?: null; }
     $x = fazerVenda($c, $p, 0.0, (int)$u['id'], 'voucher' . ($n > 1 ? ' (' . $n . 'º de hoje)' : '') . ($auto ? ' · cobriu ' . dur((int)$auto['minutos']) . ' de recreação (' . dinheiro((float)$auto['valor']) . ')' : ''), (string)$st['n'], false, '', ['voucher' => 'sim', 'cheio' => (float)$st['v']]);
+    $db->prepare('UPDATE vendas SET voucher_por = ?, voucher_obs = ? WHERE id = ?')->execute([$quem, $obs, (int)$x['venda']]);   /* 3.90 */
     if ($auto) {   // primeiro entra o período do voucher, depois sai a cobrança: o saldo nunca fica faltando no meio
       $db->prepare('UPDATE criancas SET pacote_min = MAX(0, pacote_min - ?) WHERE id = ?')->execute([(int)$auto['minutos'], $c['id']]);
       $db->prepare('DELETE FROM vendas WHERE id = ?')->execute([$auto['id']]);
@@ -2000,6 +2006,14 @@ function usarVoucher(array $c, array $u): array {
     $db->exec('COMMIT');
   } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } throw $e; }
   return ['venda' => $x['venda'], 'registro' => $x['registro'], 'minutos' => $auto ? 0 : $p, 'cobriu' => $cobriu, 'n' => $n];
+}
+/* 3.90: os vouchers da faixa de dias (a aba Vouchers do gestor): quando, o cliente, a unidade, quem colocou (a atendente escolhida; sem ela,
+   o login) e a observação */
+function vouchersDoPeriodo(string $de, string $ate): array {
+  [$d0, $d1] = faixaDeDatas($de, $ate);
+  $q = db()->prepare("SELECT v.id, v.quando, v.crianca_id, v.unidade_id, v.voucher_por, v.voucher_obs, v.cheio, c.nome, c.resp, us.nome login FROM vendas v LEFT JOIN criancas c ON c.id = v.crianca_id LEFT JOIN usuarios us ON us.id = v.por WHERE v.voucher != '' AND v.quando >= ? AND v.quando < ? ORDER BY v.quando DESC, v.id DESC LIMIT 2000"); $q->execute([$d0, $d1]);
+  return array_map(fn($l) => ['id' => (int)$l['id'], 'quando' => (string)$l['quando'], 'crianca' => (int)$l['crianca_id'], 'nome' => (string)($l['nome'] ?? ''), 'resp' => (string)($l['resp'] ?? ''), 'uni' => $l['unidade_id'] === null ? null : (int)$l['unidade_id'],
+    'quem' => (string)$l['voucher_por'], 'login' => (string)($l['login'] ?? ''), 'obs' => (string)$l['voucher_obs'], 'cheio' => round((float)$l['cheio'], 2)], $q->fetchAll());
 }
 /* 1.70: "no comprovante do cliente só sai o pacote: o produto é como um brinde que vem dentro do pacote". O tipo de cada venda no papel
    (o cupom da saída e o cupom fiscal), o nome dela sem o produto que vem com o pacote, e o produto vendido com um pacote dentro da linha dele */
@@ -2419,32 +2433,90 @@ function metaMesVer(int $uni, string $mes): array {
 function metaPulso(): string {
   return (string)db()->query("SELECT COALESCE(group_concat(chave || '=' || valor, ';'), '') FROM (SELECT chave, valor FROM config WHERE chave IN ('metas', 'meta_alertas') OR chave LIKE 'meta!_bat:%' ESCAPE '!' OR chave LIKE 'meta!_av:%' ESCAPE '!' OR chave LIKE 'meta!_mes:%' ESCAPE '!' ORDER BY chave)")->fetchColumn();
 }
-function painelDoDia(): array {
-  $db = db(); $hoje = date('Y-m-d') . ' 00:00:00'; $o = [];
-  $um = function (int $u) use (&$o) { if (!isset($o[$u])) $o[$u] = ['uni' => $u, 'faturado' => 0.0, 'vendas' => 0, 'desc' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'formas' => array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0), 'cancelados' => 0, 'cancelado' => 0.0, 'servicos' => [], 'notas' => 0, 'notas_v' => 0.0, 'ev' => 0.0, 'evN' => 0]; };
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v, COALESCE(SUM(desc_valor), 0) d FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?) GROUP BY u'); $q->execute([$hoje, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */
+/* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): a faixa de dias do painel, [início, fim) */
+function faixaDeDatas(string $de, string $ate): array { return [$de . ' 00:00:00', date('Y-m-d', strtotime($ate . ' 12:00:00') + 86400) . ' 00:00:00']; }
+function diaValido($d): bool { return is_string($d) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && checkdate((int)substr($d, 5, 2), (int)substr($d, 8, 2), (int)substr($d, 0, 4)); }
+function periodoDoPedido(array $in): array {
+  $de = (string)($in['de'] ?? ''); $ate = (string)($in['ate'] ?? ''); if ($ate === '') $ate = $de;
+  if (!diaValido($de) || !diaValido($ate)) falha('Escolha as datas.');
+  if ($de > $ate) [$de, $ate] = [$ate, $de];
+  $hoje = date('Y-m-d'); if ($de > $hoje) falha('Esse dia ainda não chegou.'); if ($ate > $hoje) $ate = $hoje;
+  if (strtotime($ate . ' 12:00:00') - strtotime($de . ' 12:00:00') > 366 * 86400) falha('Escolha no máximo um ano de cada vez.');
+  return [$de, $ate];
+}
+/* 3.90: a observação do voucher (no atendimento e no lápis do gestor): uma linha, em maiúsculas, até 160 letras */
+function obsVoucher($s): string { return trim(mb_substr(maiusculo(is_string($s) ? $s : ''), 0, 160)); }
+/* 3.90 (o dono: "comparação ... entre horas consumidas e pacotes vendidos"): as horas de pacote usadas nas saídas da faixa, por unidade. A
+   mesma conta dos Finalizados do dia: o tempo debitado da visita menos o tempo avulso vendido nela (o que não é pacote) */
+function horasConsumidas(string $d0, string $d1): array {
+  $db = db(); $q = $db->prepare('SELECT crianca_id, entrou, saiu, debitado_min, COALESCE(unidade_id, 0) u FROM visitas WHERE saiu >= ? AND saiu < ? AND debitado_min > 0'); $q->execute([$d0, $d1]); $V = $q->fetchAll(); $o = [];
+  if (!$V) return $o;
+  $piso = min(array_map(fn($v) => substr((string)$v['entrou'], 0, 10) . ' 00:00:00', $V)); $ids = array_values(array_unique(array_map(fn($v) => (int)$v['crianca_id'], $V))); $antes = []; $avulso = [];
+  foreach (array_chunk($ids, 400) as $parte) { $in = implode(',', $parte);
+    $qa = $db->prepare("SELECT crianca_id, saiu FROM visitas WHERE crianca_id IN ($in) AND saiu >= ? AND saiu < ? ORDER BY saiu"); $qa->execute([$piso, $d1]);   /* as visitas de antes (a conta de cada visita começa na saída anterior) */
+    foreach ($qa->fetchAll() as $l) $antes[(int)$l['crianca_id']][] = (string)$l['saiu'];
+    $qv = $db->prepare("SELECT crianca_id, quando, minutos, auto, voucher, servico, itens FROM vendas WHERE crianca_id IN ($in) AND quando >= ? AND quando < ? AND minutos > 0 AND servico != ? AND alug = '' AND itens NOT LIKE 'tempo a mais%'"); $qv->execute([$piso, $d1, SERV_IMPORTADO]);
+    foreach ($qv->fetchAll() as $l) if (!ehVendaDePacote($l)) $avulso[(int)$l['crianca_id']][] = [(string)$l['quando'], (int)$l['minutos']]; }
+  foreach ($V as $x) { $cid = (int)$x['crianca_id']; $ini = substr((string)$x['entrou'], 0, 10) . ' 00:00:00'; $deSaida = false;
+    foreach ($antes[$cid] ?? [] as $s) if ($s < (string)$x['saiu'] && $s >= $ini) { $ini = $s; $deSaida = true; }
+    $av = 0; foreach ($avulso[$cid] ?? [] as [$qd, $m]) if (($deSaida ? $qd > $ini : $qd >= $ini) && $qd <= (string)$x['saiu']) $av += $m;
+    $u = (int)$x['u']; $o[$u] = ($o[$u] ?? 0) + max(0, (int)$x['debitado_min'] - $av); }
+  return $o;
+}
+/* 3.90: o painel do gestor. Sem datas: hoje (o de sempre, ao vivo). Com datas: a faixa escolhida; $extra traz o que a tela de hoje tira do
+   que já tem (as entradas por hora, as últimas entradas e saídas, os cancelamentos e o faturado de cada dia) */
+function painelDoDia(?string $de = null, ?string $ate = null, bool $extra = false): array {
+  $db = db(); [$hoje, $fim] = $de === null ? diaDoCaixa(null) : faixaDeDatas($de, $ate ?? $de); $o = [];
+  $um = function (int $u) use (&$o, $extra) { if (!isset($o[$u])) { $o[$u] = ['uni' => $u, 'faturado' => 0.0, 'vendas' => 0, 'desc' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'formas' => array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0), 'cancelados' => 0, 'cancelado' => 0.0, 'servicos' => [], 'notas' => 0, 'notas_v' => 0.0, 'notas_c' => 0, 'ev' => 0.0, 'evN' => 0, 'hv' => 0, 'hvN' => 0, 'hc' => 0];
+    if ($extra) $o[$u] += ['dias' => [], 'entradas' => 0, 'saidas' => 0, 'horas' => array_fill(0, 24, 0), 'mov' => [], 'canc' => []]; } };
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v, COALESCE(SUM(desc_valor), 0) d FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['faturado'] = round((float)$l['v'], 2); $o[$u]['vendas'] = (int)$l['n']; $o[$u]['desc'] = round((float)$l['d'], 2); }
-  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND v.servico NOT IN (?, ?) GROUP BY u, p.forma'); $q->execute([$hoje, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */   // 1.31: a unidade em que o dinheiro entrou
+  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND p.quando < ? AND v.servico NOT IN (?, ?) GROUP BY u, p.forma'); $q->execute([$hoje, $fim, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */   // 1.31: a unidade em que o dinheiro entrou
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $f = (string)$l['f']; $o[$u]['formas'][$f] = round(($o[$u]['formas'][$f] ?? 0) + (float)$l['t'], 2); $o[$u]['recebido'] = round($o[$u]['recebido'] + (float)$l['t'], 2); }
-  foreach (devolvidoHoje() as $u => $d) { $um($u); $o[$u]['devolvido'] = $d['total']; $o[$u]['recebido'] = round($o[$u]['recebido'] - $d['total'], 2); foreach ($d['formas'] as $f => $v) $o[$u]['formas'][$f] = round(($o[$u]['formas'][$f] ?? 0) - $v, 2); }   // 1.31: a venda de outro dia devolvida hoje
-  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM cancelamentos WHERE quando >= ? AND tipo != 'desfeita' GROUP BY u"); $q->execute([$hoje]);
+  foreach (devolvidoEntre($hoje, $fim) as $u => $d) { $um($u); $o[$u]['devolvido'] = $d['total']; $o[$u]['recebido'] = round($o[$u]['recebido'] - $d['total'], 2); foreach ($d['formas'] as $f => $v) $o[$u]['formas'][$f] = round(($o[$u]['formas'][$f] ?? 0) - $v, 2); }   // 1.31: a venda de outro dia devolvida hoje
+  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM cancelamentos WHERE quando >= ? AND quando < ? AND tipo != 'desfeita' GROUP BY u"); $q->execute([$hoje, $fim]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['cancelados'] = (int)$l['n']; $o[$u]['cancelado'] = round((float)$l['v'], 2); }
-  // 1.27: o faturado de hoje por serviço (o gráfico do painel). Os produtos da loja num grupo, as festas em outro, o serviço pelo nome (a
+  // 1.27: o faturado por serviço (o gráfico do painel). Os produtos da loja num grupo, as festas em outro, o serviço pelo nome (a
   // recreação, cada carrinho) e os pacotes de horas num grupo só. Só o que tem valor; anda pelo índice da hora da venda, como as contas de cima.
   // O grupo sai da própria venda: trocar o nome de um serviço em Ajustes no meio do dia não muda onde as vendas já feitas aparecem
-  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, servico s, (COALESCE(produto_id, 0) > 0) p, (alug != '') a, (minutos > 0 AND auto = 0 AND voucher = '') m, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?) AND valor > 0 GROUP BY u, s, p, a, m"); $q->execute([$hoje, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */
+  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, servico s, (COALESCE(produto_id, 0) > 0) p, (alug != '') a, (minutos > 0 AND auto = 0 AND voucher = '') m, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) AND valor > 0 GROUP BY u, s, p, a, m"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */
   $sv = []; foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $n = mb_strtoupper(trim((string)$l['s']));
     $g = $l['p'] ? 'PRODUTOS' : (!$l['a'] && $l['m'] && ($n === '' || preg_match('/^PACOTE\b/u', $n)) ? 'PACOTES DE HORAS' : (mb_strpos($n, 'FESTA') !== false ? 'FESTA' : ($n !== '' ? $n : 'OUTROS')));   // (o pacote é a venda de horas sem nome de serviço ou com o nome começando por PACOTE; o resto fica com o nome que tinha na hora da venda)
     if (!isset($sv[$u][$g])) $sv[$u][$g] = ['n' => $g, 'q' => 0, 'v' => 0.0]; $sv[$u][$g]['q'] += (int)$l['n']; $sv[$u][$g]['v'] = round($sv[$u][$g]['v'] + (float)$l['v'], 2); }
   foreach ($sv as $u => $L) { $um($u); $L = array_values($L); usort($L, fn($a, $b) => [$b['v'], $b['q'], $a['n']] <=> [$a['v'], $a['q'], $b['n']]); $o[$u]['servicos'] = $L; }
-  /* 3.89: os eventos de hoje, à parte (fora do faturado): quantos e quanto */
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND servico IN (?, ?) GROUP BY u'); $q->execute([$hoje, SERV_EV_EXT, SERV_EV_PROP]);
+  /* 3.89: os eventos, à parte (fora do faturado): quantos e quanto */
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico IN (?, ?) GROUP BY u'); $q->execute([$hoje, $fim, SERV_EV_EXT, SERV_EV_PROP]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['ev'] = round((float)$l['v'], 2); $o[$u]['evN'] = (int)$l['n']; }
-  // 1.55: as notas fiscais emitidas hoje (na unidade do aparelho em que foram abertas): o faturamento em notas, ao lado do caixa. As
-  // canceladas vêm na lista, sem contar
-  $nf = []; $q = $db->prepare("SELECT * FROM pedidos WHERE tipo = 'nf' AND numero != '' AND feito_em >= ? AND status IN ('usado', 'cancelado') ORDER BY feito_em DESC, id DESC LIMIT 400"); $q->execute([$hoje]);
-  foreach ($q->fetchAll() as $p) { $n = notaPublica($p); if ($n['dentro']) continue; /* 3.40: a compra dentro da nota junta (a nota conta uma vez) */ if ($n['st'] === 'emitida') { $um($n['uni']); $o[$n['uni']]['notas']++; $o[$n['uni']]['notas_v'] = round($o[$n['uni']]['notas_v'] + $n['valor'], 2); } $nf[] = $n; }
-  ksort($o); return ['desde' => $hoje, 'unidades' => array_values($o), 'notas' => $nf];
+  /* 3.90: as horas de pacote vendidas (sem a cortesia, o voucher, o evento e o que veio do sistema antigo) e as usadas nas saídas */
+  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, minutos, auto, voucher, servico, itens FROM vendas WHERE quando >= ? AND quando < ? AND minutos > 0 AND auto = 0 AND voucher = '' AND alug = '' AND servico NOT IN (?, ?, ?, ?)"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CORTESIA]);
+  foreach ($q->fetchAll() as $l) { if (!ehVendaDePacote($l)) continue; $u = (int)$l['u']; $um($u); $o[$u]['hv'] += (int)$l['minutos']; $o[$u]['hvN']++; }
+  foreach (horasConsumidas($hoje, $fim) as $u => $m) { $um((int)$u); $o[(int)$u]['hc'] = (int)$m; }
+  // 1.55: as notas fiscais emitidas (na unidade do aparelho em que foram abertas): o faturamento em notas, ao lado do caixa. As canceladas vêm
+  // na lista, contadas à parte. 3.90: todas contam; a lista leva as mais novas
+  $nf = []; $max = $de === null ? 400 : 150; $q = $db->prepare("SELECT * FROM pedidos WHERE tipo = 'nf' AND numero != '' AND feito_em >= ? AND feito_em < ? AND status IN ('usado', 'cancelado') ORDER BY feito_em DESC, id DESC"); $q->execute([$hoje, $fim]);
+  while ($p = $q->fetch()) { $n = notaPublica($p); if ($n['dentro']) continue; /* 3.40: a compra dentro da nota junta (a nota conta uma vez) */ $um($n['uni']);
+    if ($n['st'] === 'emitida') { $o[$n['uni']]['notas']++; $o[$n['uni']]['notas_v'] = round($o[$n['uni']]['notas_v'] + $n['valor'], 2); } else $o[$n['uni']]['notas_c']++;
+    if (count($nf) < $max) $nf[] = $n; }
+  if ($extra) {
+    $fim2 = date('Y-m-d', strtotime(substr($fim, 0, 10) . ' 12:00:00') + 86400) . ' 00:00:00';   /* (a visita que entrou no último dia e saiu depois da meia-noite) */
+    $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u, d'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);
+    foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['dias'][(string)$l['d']] = round((float)$l['v'], 2); }
+    $q1 = $db->prepare('SELECT COALESCE(unidade_id, 0) u, CAST(substr(entrou, 12, 2) AS INTEGER) h, COUNT(*) n FROM visitas WHERE saiu >= ? AND saiu < ? AND entrou >= ? AND entrou < ? GROUP BY u, h'); $q1->execute([$hoje, $fim2, $hoje, $fim]);
+    $q2 = $db->prepare('SELECT COALESCE(unidade_id, 0) u, CAST(substr(entrou, 12, 2) AS INTEGER) h, COUNT(*) n FROM criancas WHERE entrou IS NOT NULL AND entrou >= ? AND entrou < ? GROUP BY u, h'); $q2->execute([$hoje, $fim]);
+    foreach (array_merge($q1->fetchAll(), $q2->fetchAll()) as $l) { $u = (int)$l['u']; $um($u); $h = max(0, min(23, (int)$l['h'])); $o[$u]['horas'][$h] += (int)$l['n']; $o[$u]['entradas'] += (int)$l['n']; }
+    $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n FROM visitas WHERE saiu >= ? AND saiu < ? GROUP BY u'); $q->execute([$hoje, $fim]);
+    foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['saidas'] = (int)$l['n']; }
+    // as últimas entradas e saídas e os últimos cancelamentos de cada unidade (10 de cada)
+    $qs = $db->prepare('SELECT x.saiu t, x.crianca_id c, k.nome, k.resp FROM visitas x JOIN criancas k ON k.id = x.crianca_id WHERE x.saiu >= ? AND x.saiu < ? AND COALESCE(x.unidade_id, 0) = ? ORDER BY x.saiu DESC LIMIT 10');
+    $qe = $db->prepare('SELECT x.entrou t, x.crianca_id c, k.nome, k.resp FROM visitas x JOIN criancas k ON k.id = x.crianca_id WHERE x.saiu >= ? AND x.saiu < ? AND x.entrou >= ? AND x.entrou < ? AND COALESCE(x.unidade_id, 0) = ? ORDER BY x.entrou DESC LIMIT 10');
+    $qd = $db->prepare('SELECT entrou t, id c, nome, resp FROM criancas WHERE entrou IS NOT NULL AND entrou >= ? AND entrou < ? AND COALESCE(unidade_id, 0) = ? ORDER BY entrou DESC LIMIT 10');
+    $qc = $db->prepare("SELECT * FROM cancelamentos WHERE quando >= ? AND quando < ? AND tipo != 'desfeita' AND COALESCE(unidade_id, 0) = ? ORDER BY quando DESC, id DESC LIMIT 10");
+    foreach (array_keys($o) as $u) { $M = []; $poe = function (array $L, int $e) use (&$M, $u) { foreach ($L as $l) $M[] = ['t' => (string)$l['t'], 'e' => $e, 'crianca' => (int)$l['c'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'uni' => $u]; };
+      $qs->execute([$hoje, $fim, $u]); $poe($qs->fetchAll(), 0); $qe->execute([$hoje, $fim2, $hoje, $fim, $u]); $poe($qe->fetchAll(), 1); $qd->execute([$hoje, $fim, $u]); $poe($qd->fetchAll(), 1);
+      usort($M, fn($a, $b) => [$b['t'], $a['e']] <=> [$a['t'], $b['e']]); $o[$u]['mov'] = array_slice($M, 0, 10);
+      $qc->execute([$hoje, $fim, $u]); $o[$u]['canc'] = array_map('cancelamentoPublico', $qc->fetchAll()); }
+  }
+  ksort($o); return ['desde' => $hoje, 'ate' => $fim, 'unidades' => array_values($o), 'notas' => $nf];
 }
 // 1.30: o caixa do dia da recepção. O que foi RECEBIDO hoje (desde a meia-noite), por unidade (a da venda), por forma de pagamento e pelo que
 // foi pago: a recreação avulsa (o tempo que não é pacote: os períodos, o tempo além do pacote, o avulso da saída), os pacotes de horas, a
@@ -2479,8 +2551,9 @@ function estornarPagosAntes(array $vendas): void {
 // o devolvido hoje, por unidade: [uni => ['total', 'formas', 'grupos', 'itens', 'n']]
 /* 2.26 (o dono: "visualizar caixa de ontem, ou selecionar uma data para visualizar o caixa"): o começo e o fim do dia do caixa; sem dia, hoje */
 function diaDoCaixa(?string $dia = null): array { $d = $dia !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dia) ? $dia : date('Y-m-d'); return [$d . ' 00:00:00', date('Y-m-d', strtotime($d . ' 12:00:00') + 86400) . ' 00:00:00']; }
-function devolvidoHoje(?string $dia = null): array {
-  [$d0, $d1] = diaDoCaixa($dia); $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo, item, venda_id FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?) ORDER BY id'); $q->execute([$d0, $d1, 'ev_ext', 'ev_prop']); $o = [];   /* 3.89: sem os eventos */
+function devolvidoHoje(?string $dia = null): array { [$d0, $d1] = diaDoCaixa($dia); return devolvidoEntre($d0, $d1); }
+function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer faixa de dias (o painel do gestor) */
+  $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo, item, venda_id FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?) ORDER BY id'); $q->execute([$d0, $d1, 'ev_ext', 'ev_prop']); $o = [];   /* 3.89: sem os eventos */
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $v = round((float)$l['valor'], 2); if (!isset($o[$u])) $o[$u] = ['total' => 0.0, 'formas' => [], 'grupos' => [], 'itens' => [], 'n' => 0, 'vendas' => []];
     $o[$u]['total'] = round($o[$u]['total'] + $v, 2); $o[$u]['formas'][$l['forma']] = round(($o[$u]['formas'][$l['forma']] ?? 0) + $v, 2); $o[$u]['grupos'][$l['grupo']] = round(($o[$u]['grupos'][$l['grupo']] ?? 0) + $v, 2); $o[$u]['vendas'][(int)$l['venda_id']] = 1; $o[$u]['n'] = count($o[$u]['vendas']);   // n: quantas vendas devolvidas
     if ((string)$l['item'] !== '') $o[$u]['itens'][$l['item']] = round(($o[$u]['itens'][$l['item']] ?? 0) + $v, 2); }

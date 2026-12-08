@@ -943,6 +943,36 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 :root { --gr-1: #E25B3F; --gr-2: #1F9C87; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --gr-1: #DE6548; --gr-2: #27A892; } }
 :root[data-theme="dark"] { --gr-1: #DE6548; --gr-2: #27A892; }
+/* 3.90: o período do painel, as horas vendidas (verde) x consumidas (vermelho) e a aba Vouchers */
+:root { --hv: #1E8A50; --hc: #C83A2C; --hv-f: rgba(30, 138, 80, .11); --hc-f: rgba(200, 58, 44, .10); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hv: #5BC98A; --hc: #FF7A6B; --hv-f: rgba(91, 201, 138, .14); --hc-f: rgba(255, 122, 107, .13); } }
+:root[data-theme="dark"] { --hv: #5BC98A; --hc: #FF7A6B; --hv-f: rgba(91, 201, 138, .14); --hc-f: rgba(255, 122, 107, .13); }
+.per-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; } .per-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.per-seg button { min-height: 38px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borda); background: var(--card); font-weight: 800; font-size: 13.5px; color: var(--tinta); }
+.per-seg button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); border-color: var(--tinta); }
+.per-datas { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; } .per-datas label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; color: var(--tinta-2); } .per-datas input { width: auto; min-height: 38px; padding: 4px 10px; border-radius: 12px; }
+.pn-espera { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .pn-espera p { margin: 0; display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--tinta-2); }
+.pn-gira { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 2.5px solid var(--borda-2); border-top-color: var(--coral); animation: pn-gira .8s linear infinite; } @keyframes pn-gira { to { transform: rotate(360deg); } }
+.hv-k { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .hv-k > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 14px 10px; border-radius: 16px; }
+.hv-a { background: var(--hv-f); } .hv-b { background: var(--hc-f); } .hv-k small { font-size: 12.5px; font-weight: 800; color: var(--tinta-2); } .hv-k b { font: 800 30px/1.15 var(--display); } .hv-a b { color: var(--hv); } .hv-b b { color: var(--hc); } .hv-k span { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+.hv-barras { display: flex; flex-direction: column; gap: 10px; } .hv-l { display: grid; grid-template-columns: 96px minmax(0, 1fr) 72px; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 700; border-radius: 6px; outline-offset: 4px; }
+.hv-t { display: block; height: 16px; } .hv-t i { display: block; height: 100%; border-radius: 0 4px 4px 0; } .hv-tv { background: var(--hv); } .hv-tc { background: var(--hc); } .hv-l b { font: 800 14px/1.2 var(--display); text-align: right; white-space: nowrap; }
+.hv-s { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--tinta-2); } .hv-s b { font-weight: 800; } .hv-tv-t { color: var(--hv); } .hv-tc-t { color: var(--hc); } .pn-comp td.hv-tv-t { color: var(--hv); } .pn-comp td.hv-tc-t { color: var(--hc); }
+.pn-li time small { display: block; font: 700 11.5px/1.3 var(--texto); }
+.vch-obs-c { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; } .vch-obs-c[hidden] { display: none; }
+.vch { display: flex; flex-direction: column; gap: 12px; } .vch-lista { gap: 0; padding-top: 6px; padding-bottom: 6px; }
+.vch-cab, .vch-li { display: grid; grid-template-columns: 62px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr) 40px; gap: 12px; align-items: center; }
+.vch-cab { padding: 8px 0 6px; font-size: 12px; font-weight: 800; color: var(--tinta-2); } .vch-li { padding: 10px 0; border-top: 1px solid var(--borda); }
+.vch-li time { display: flex; flex-direction: column; font: 800 14px/1.25 var(--display); } .vch-li time small { font: 700 12px/1.3 var(--texto); color: var(--tinta-2); }
+.vch-cli { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; } .vch-cli b { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; } .vch-cli:hover b { text-decoration: underline; } .vch-cli span { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); overflow-wrap: anywhere; }
+.vch-quem { display: flex; flex-direction: column; min-width: 0; } .vch-quem b { font-size: 13.5px; overflow-wrap: anywhere; } .vch-quem small { font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
+.vch-obs { font-size: 13.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; } .vch-obs.vazia { color: var(--apagado); font-weight: 600; }
+.vch-lapis { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--borda); background: var(--card); color: var(--tinta); }
+@media (max-width: 700px) { .hv-k b { font-size: 25px; } .hv-l { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; } .hv-l .hv-t { grid-column: 1 / -1; grid-row: 2; height: 12px; }
+  .per-seg button { padding: 7px 11px; font-size: 13px; } .vch-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vch-cab { display: none; }
+  .vch-li { grid-template-columns: 50px minmax(0, 1fr) 40px; grid-template-areas: "t c l" "q q q" "o o o"; gap: 6px 10px; align-items: start; }
+  .vch-li time { grid-area: t; } .vch-cli { grid-area: c; } .vch-lapis { grid-area: l; } .vch-quem { grid-area: q; padding-left: 60px; } .vch-obs { grid-area: o; padding-left: 60px; }
+  .vch-quem::before, .vch-obs::before { content: attr(data-rot); display: block; font-size: 11px; font-weight: 800; color: var(--tinta-2); } }
 .pn-sel { display: flex; gap: 6px; padding: 5px; background: var(--menta-risco); border: 1px solid var(--borda); border-radius: 24px; overflow-x: auto; scrollbar-width: none; } .pn-sel::-webkit-scrollbar { display: none; }
 .pn-sel button { flex: 1 0 0; min-width: 104px; min-height: 62px; padding: 8px 12px; border-radius: 19px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--tinta-2); transition: background .25s, color .25s, transform .3s var(--spring); }
 .pn-sel button b { font: 800 16.5px/1.15 var(--display); letter-spacing: .03em; text-align: center; overflow-wrap: break-word; max-width: calc(100% + 24px); }   /* (a palavra comprida quebra dentro do botão) */ .pn-sel button small { font-size: 12px; font-weight: 700; white-space: nowrap; } .pn-sel button small i { font-style: normal; }
@@ -2679,6 +2709,7 @@ const IC = {
   vai: '<path d="M9 5l7 7-7 7"/>',
   envia: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
   lapis: '<path d="M4 20l4-1 10-10-3-3L5 16z"/>',
+  voucher: '<path d="M4 6h16v3.5a2.5 2.5 0 0 0 0 5V18H4v-3.5a2.5 2.5 0 0 0 0-5Z"/><path d="M14.5 6v2.2M14.5 10.9v2.2M14.5 15.8V18"/>',   /* 3.90: a aba Vouchers */
   relatorio: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12h5M10 16h5"/>',   // 1.19: o relatório (extrato) do cliente
   check: '<path d="M5 12l5 5L20 7"/>',
   som: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
@@ -2713,7 +2744,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.89';
+const VERSAO = '3.90';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -2876,8 +2907,8 @@ const PAPEIS = { gestor: 'Gestor', supervisor: 'Supervisor', atendente: 'Operado
 // a aba, os botões "Chamar no WhatsApp", os avisos de renovar e os cartões dos Ajustes voltam
 const COM_WHATS = false;
 document.documentElement.dataset.whats = COM_WHATS ? 'sim' : 'nao';
-const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['comissoes', 'Comissões', 'comissoes'], ['aprovar', 'Aprovar', 'aprovar'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['festasmes', 'Festas do mês', 'chapeu'], ['agenda', 'Agenda', 'agenda'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */
-const abasDoPapel = () => TODAS_ABAS.filter(a => (a[0] !== 'ajustes' || supervisorOuMais()) && (a[0] !== 'painel' || gestor()) && (a[0] !== 'comissoes' || gestor()) && (a[0] !== 'festasmes' || gestor()) &&   /* 2.67 */ (a[0] !== 'aprovar' || supervisorOuMais()));   // 1.33: a supervisora também tem as Aprovações   // 1.25: o painel é só do gestor; 1.27: as Aprovações também
+const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['comissoes', 'Comissões', 'comissoes'], ['aprovar', 'Aprovar', 'aprovar'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['festasmes', 'Festas do mês', 'chapeu'], ['agenda', 'Agenda', 'agenda'], ['vouchers', 'Vouchers', 'voucher'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */
+const abasDoPapel = () => TODAS_ABAS.filter(a => (a[0] !== 'ajustes' || supervisorOuMais()) && (a[0] !== 'painel' || gestor()) && (a[0] !== 'comissoes' || gestor()) && (a[0] !== 'festasmes' || gestor()) && (a[0] !== 'vouchers' || gestor()) &&   /* 3.90 */   /* 2.67 */ (a[0] !== 'aprovar' || supervisorOuMais()));   // 1.33: a supervisora também tem as Aprovações   // 1.25: o painel é só do gestor; 1.27: as Aprovações também
 let ABAS = TODAS_ABAS;
 /* ---------- o servidor: api/api.php. Sem ele (a prévia), tudo roda em modo demonstração com os dados de exemplo ---------- */
 const API = 'api/api.php';
@@ -6356,7 +6387,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   const min = L.reduce((a, l) => a + l.min, 0), nome = c.nome, aviso = soAberto ? `${juntar(abertos.map(nomeQ))} de ${nome}: ${qtdAbertos(L) > 1 ? 'saíram' : 'saiu'} da loja · ${ITENS_ABERTO}` : `Venda registrada para ${nome} · ${brl(total)}${dsc ? ' (desconto de ' + brl(dsc.valor) + ')' : ''}${pag && pag.length ? (pag.length === 1 ? ' ' + naForma(pag[0].f) : ' em ' + pag.length + ' formas') : depois && total > 0 ? ' a receber' : ''}${min ? ' · +' + dur(min) + ' de recreação' : ''}${abertos.length ? ' · ' + juntar(abertos.map(nomeQ)) + ': ' + ITENS_ABERTO : ''}`;
   if (MODO === 'servidor') {
     const bt = $('#v-ok'), bp = $('#p-ok'), bd = $('#p-depois'); if (bt) bt.disabled = true; if (bp) bp.disabled = true; if (bd) bd.disabled = true;
-    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), ...dupEnvio(c), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), eventos: L.filter(l => l.ev != null).map(l => ({ t: l.evt, h: l.eh, d: l.ed, v: l.v })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
+    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), ...dupEnvio(c), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), eventos: L.filter(l => l.ev != null).map(l => ({ t: l.evt, h: l.eh, d: l.ed, v: l.v })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, ...(vou && CARRINHO && CARRINHO.vobs ? { voucher_obs: CARRINHO.vobs } : {}), entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
       DUP = null; await carregar(); if (r.sinal) CTS.em = 0; const OJ = r.entrada ? await entrarOutras(outras, vendJ) : { D: [], undo: null, sync: null }; if (festa) ETAPA_FEITA = true; else atendimentoFeito(id); fecharFolha(); desenhar(); celebrarPacote(L, c); const k = crianca(id); deuCertoOu(atencaoVoucher(r.voucher, nome), avisoVoucher(r.voucher, nome) + aviso + (r.lanc ? ' · no caixa de ' + nascBR(r.lanc) : '') + (r.entrada ? ' · entrou' + (k && k.entrou ? ', ' + entrouTxt(k) : '') + entrouTambem(OJ.D) : ''), (cheio > 0 && !podeEstornar()) || r.offline ? null : marcaAtd(async () => { voltarRascunho(id, rasc); largarSapEntrada(id); try { if (OJ.undo) await OJ.undo(); if (r.entrada) await api('desfazer_entrada', { id, registro: r.entrada.registro, mensagem: r.entrada.mensagem, atendente: ATD_NOME }); await api('desfazer_venda', { vendas: r.vendas, registros: r.registros, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar() && (!!r.entrada || abertos.length > 0), r.entrada ? `Desfazer a entrada de ${juntar([nome, ...OJ.D.map(x => x.nome)])}` : `Desfazer a saída de ${juntar(abertos.map(nomeQ))}`)); VOLTA_SAIDA = 0;
       const specV = volta && depois && !(pag && pag.length) ? null : { tipo: 'entrada', id, itens: L.map(l => devL.includes(l) ? { ...linhaPapel(l), aberto: true, dev: l.v } : linhaPapel(l)), formas: pag || [], depois: !!depois && !(pag && pag.length), desc: dsc ? dsc.valor : 0, venda: (r.vendas || [])[0] || 0, festa, ped: pedP, vend: vendJ, vendas: r.vendas || [], ...(sinalI ? { sinal: sinalI } : {}) }, cupomV = q => cupomDaVenda(id, r.cupom, specV, volta, q);
       if (r.entrada) sapateirasJunto([id, ...OJ.D.map(x => x.id)], cupomV); else cupomV(false); }   /* 1.16: entrou junto com a venda: primeiro a sapateira, depois o cupom */   // 0.94: registrou, o cupom sai para o responsável assinar
@@ -6368,7 +6399,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   if (vou && nV > 1) vou.itens = vou.itens.replace(/^voucher/, `voucher (${nV}º de hoje)`);
   const eraAtraso = c.atraso ? { ...c.atraso } : null; let coberta = null;   // (prévia) o voucher pode cobrir uma cobrança por atraso: o Desfazer devolve
   const altFeitas = [];   // 1.33 (prévia): a venda com o valor alterado
-  for (const l of L.map(x => x.nota ? { ...x, itens: x.itens + x.nota } : x)) { if (l.cobre) coberta = cobrirPrevia(c); const mm = l.cobre ? periodo() : l.min, compra = { id: novoId(), crianca: c.id, h: mm / 60, m: mm, v: l.v, ...(l.div ? { pacDiv: +l.div.v || 0 } : {}), servico: l.servico, itens: l.itens, quando: new Date(), por: EU.nome, voucher: l.voucher || '', pcd: !!l.pcd, cheio: l.cheio, uni: minhaUni() || null }; if (l.s) { const x = servicoDe(l.s); if (x && x.volta && !ehTempo(x)) compra.alug = { s: x.id, n: x.n, m: l.aberto ? 0 : x.modo === 'periodo' ? l.q * (x.min || 30) : 0, q: x.modo === 'periodo' ? 1 : l.q }; }   // sai da loja e volta: fica na lista até Devolveu (1.20: em aberto, sem tempo comprado)
+  for (const l of L.map(x => x.nota ? { ...x, itens: x.itens + x.nota } : x)) { if (l.cobre) coberta = cobrirPrevia(c); const mm = l.cobre ? periodo() : l.min, compra = { id: novoId(), crianca: c.id, h: mm / 60, m: mm, v: l.v, ...(l.div ? { pacDiv: +l.div.v || 0 } : {}), servico: l.servico, itens: l.itens, quando: new Date(), por: EU.nome, voucher: l.voucher || '', pcd: !!l.pcd, cheio: l.cheio, uni: minhaUni() || null, ...(l.vou ? { vobs: MAI((CARRINHO && CARRINHO.vobs) || '').trim(), vquem: (CARRINHO && CARRINHO.vend) || '' } : {}) }; if (l.s) { const x = servicoDe(l.s); if (x && x.volta && !ehTempo(x)) compra.alug = { s: x.id, n: x.n, m: l.aberto ? 0 : x.modo === 'periodo' ? l.q * (x.min || 30) : 0, q: x.modo === 'periodo' ? 1 : l.q }; }   // sai da loja e volta: fica na lista até Devolveu (1.20: em aberto, sem tempo comprado)
     S.compras.unshift(compra); novas.push(compra); if (l.alt) altFeitas.push([l, compra]);
     if (l.min) { c.pacote += l.min / 60; c.liberado = true; c.venda = { h: l.min / 60, m: l.min, v: l.v, servico: l.servico, com: l.itens, quando: new Date() }; }
     registrar('venda', c.nome, l.aberto && servicoDe(l.s) ? linhaAberto(servicoDe(l.s), l.q || 1) : `${nomeLinha(l)} · ${brl(l.v)}`); regs.push(S.registros[0]); compra.reg = S.registros[0];
@@ -6607,8 +6638,8 @@ const NAO_REEMB = '<p class="c-rod c-nreemb">NÃO REEMBOLSÁVEL</p>';
 const comNaoReemb = h => { if (!h || h.includes('c-nreemb')) return h; const i = h.lastIndexOf('</div>'); return i < 0 ? h + NAO_REEMB : h.slice(0, i) + NAO_REEMB + h.slice(i); };
 function htmlPapel(spec, via = 'loja') { const h = comNaoReemb(htmlPapel0(spec, via)); if (!h || temaPapel() !== 'natal') return h;
   const c = spec.c || crianca(spec.id), ct = PAPEL_CT != null ? PAPEL_CT : !!c && ((S.balcao && c.id === S.balcao.id) || modoCT());
-  const x = h.replace('<div class="papel ', '<div class="papel natal '), i = x.lastIndexOf('</div>');
-  return x.slice(0, i) + (x.includes('c-ass-nat') ? '' : `<p class="c-nat-pe">${natImg(ct ? 'peTom' : 'pePlay')}</p>`) + `<p class="c-nat-fim">${natImg('neve')}</p>` + x.slice(i); }
+  const x = h.replace('<div class="papel ', '<div class="papel natal ').replace(NAO_REEMB, ''), i = x.lastIndexOf('</div>');   /* 3.90: o "NÃO REEMBOLSÁVEL" sai do meio e vai lá para baixo, depois do desenho */
+  return x.slice(0, i) + (x.includes('c-ass-nat') ? '' : `<p class="c-nat-pe">${natImg(ct ? 'peTom' : 'pePlay')}</p>`) + `<p class="c-nat-fim">${natImg('neve')}</p>` + (h.includes('c-nreemb') ? NAO_REEMB : '') + x.slice(i); }
 // 1.30: só a via da loja (o responsável assina). 1.43: na entrada, duas vias: a da loja e a do cliente (ele fica com a hora em que
 // deixou a criança); saída, devolução, festa, carrinho e pagamento continuam com uma via só
 // 1.66: "de forma alguma no comprovante pode sair valor de produto: para o cliente é só pacote de horas". Com um pacote na venda, o produto
@@ -7661,7 +7692,7 @@ function menuHtml(nPn, badge) {
     + grupo('vender', MN_IC.vender, 'Vender', item('data-act="pacotes" title="Vender um pacote de horas: escolha o pacote e depois o cliente"', 'Vender horas') + item('data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba"', 'Festa'))
     + solto('festas', IC.festa, 'Festas')   /* 1.29: o calendário das festas das unidades */
     + (tem('festasmes') ? solto('festasmes', IC.chapeu, 'Festas do mês') : '')   /* 3.37: só o gestor */
-    + (tem('agenda') ? solto('agenda', IC.agenda, 'Agenda') : '') + (tem('ajustes') ? solto('ajustes', IC.ajustes, 'Ajustes') : '');
+    + (tem('agenda') ? solto('agenda', IC.agenda, 'Agenda') : '') + (tem('vouchers') ? solto('vouchers', IC.voucher, 'Vouchers') : '') + (tem('ajustes') ? solto('ajustes', IC.ajustes, 'Ajustes') : '');
 }
 /* ---------- 2.00: a Casa Tom ---------- */
 /* O dono: "agora a gente está fazendo um sistema para a Casa Tom ... quando eu mudar para a Casa Tom, ele tem que mudar o sistema, por dentro".
@@ -9400,26 +9431,34 @@ const inicioGestor = () => { const v = inicioGestorCfg(); return v === 'painel' 
 const servDaVenda = v => { const n = MAI(v.servico || ''); if (v.prod || (S.produtos || []).some(p => MAI(p.n) === n)) return 'PRODUTOS';
   if (!v.alug && minDe(v) > 0 && !v.auto && !v.voucher && (!n || /^PACOTE(?![0-9A-Z_])/.test(n))) return 'PACOTES DE HORAS';   // (o pacote antes da festa: o pacote "FESTA DO PIJAMA" é pacote)
   return n.includes('FESTA') ? 'FESTA' : n || 'OUTROS'; };   // (o pacote é a venda de horas sem nome de serviço ou com o nome começando por PACOTE: a regra do servidor)
-function painelDia() {
+function painelDia(a, b) {   /* 3.90: a, b = a faixa de dias (só a prévia; o servidor manda pronto pelo pnDados) */
   if (MODO === 'servidor') return (S.painel && S.painel.unidades) || [];
-  const d0 = new Date(agora); d0.setHours(0, 0, 0, 0); const o = new Map(), um = u => { if (!o.has(u)) o.set(u, { uni: u, faturado: 0, vendas: 0, desc: 0, recebido: 0, formas: Object.fromEntries(FORMAS.map(f => [f[0], 0])), cancelados: 0, cancelado: 0, sv: new Map() }); return o.get(u); };
+  const d0 = a ? new Date(a + 'T00:00:00') : new Date(agora), d1 = b ? new Date(b + 'T00:00:00') : new Date(agora); d0.setHours(0, 0, 0, 0); d1.setHours(0, 0, 0, 0); d1.setDate(d1.getDate() + 1);
+  const den = q => q >= d0 && q < d1, o = new Map(), um = u => { if (!o.has(u)) o.set(u, { uni: u, faturado: 0, vendas: 0, desc: 0, recebido: 0, formas: Object.fromEntries(FORMAS.map(f => [f[0], 0])), cancelados: 0, cancelado: 0, sv: new Map(), hv: 0, hvN: 0, hc: 0, notas_c: 0, dias: {}, entradas: 0, saidas: 0, horas: Array(24).fill(0), mov: [], canc: [] }); return o.get(u); };
   const primeira = (unidades()[0] || {}).id || 0, uniDe = v => v ? v.uni || (crianca(v.crianca) || {}).uni || primeira : primeira;   // (prévia) os exemplos sem unidade ficam na primeira
-  for (const v of S.compras || []) if (!v.imp && v.quando >= d0) { const x = um(uniDe(v)); if (evDoServ(v.servico)) { x.ev = centavos((x.ev || 0) + v.v); x.evN = (x.evN || 0) + 1; continue; } x.faturado = centavos(x.faturado + v.v); x.vendas++; x.desc = centavos(x.desc + (v.desc || 0));
+  for (const v of S.compras || []) if (!v.imp && den(v.quando)) { const x = um(uniDe(v)); if (evDoServ(v.servico)) { x.ev = centavos((x.ev || 0) + v.v); x.evN = (x.evN || 0) + 1; continue; } x.faturado = centavos(x.faturado + v.v); x.vendas++; x.desc = centavos(x.desc + (v.desc || 0));
+    const dk = isoDia(v.quando); x.dias[dk] = centavos((x.dias[dk] || 0) + v.v);
+    if (ehPacoteVenda(v) && !v.alug && MAI(v.servico || '') !== CORT_SERV) { x.hv += minDe(v); x.hvN++; }   /* 3.90: as horas de pacote vendidas */
     if (v.v > 0) { const n = servDaVenda(v), s = x.sv.get(n) || { n, q: 0, v: 0 }; s.q++; s.v = centavos(s.v + v.v); x.sv.set(n, s); } }
-  for (const p of S.pagamentos || []) if (p.quando >= d0 && !evDoServ(((S.compras || []).find(v => v.id === p.venda) || {}).servico)) { const x = um(p.uni || uniDe(S.compras.find(v => v.id === p.venda) || { crianca: p.crianca })); x.formas[p.f] = centavos((x.formas[p.f] || 0) + p.v); x.recebido = centavos(x.recebido + p.v); }
-  for (const e of S.estornos || []) if (e.quando >= d0) { const x = um(e.uni || primeira); x.formas[e.f] = centavos((x.formas[e.f] || 0) - e.v); x.recebido = centavos(x.recebido - e.v); }   // 1.31: a venda de outro dia devolvida hoje
-  for (const k of S.cancelamentos || []) if (k.quando >= d0 && cancTipo(k) !== 'desfeita') { const x = um(k.uni || primeira); x.cancelados++; x.cancelado = centavos(x.cancelado + (k.valor || 0)); }
-  for (const n of notasDoDia()) if (n.st === 'emitida') { const x = um(n.uni || primeira); x.notas = (x.notas || 0) + 1; x.notas_v = centavos((x.notas_v || 0) + n.valor); }   // 1.55
-  return [...o.values()].map(({ sv, ...x }) => ({ ...x, servicos: [...sv.values()] }));
+  for (const p of S.pagamentos || []) if (den(p.quando) && !evDoServ(((S.compras || []).find(v => v.id === p.venda) || {}).servico)) { const x = um(p.uni || uniDe(S.compras.find(v => v.id === p.venda) || { crianca: p.crianca })); x.formas[p.f] = centavos((x.formas[p.f] || 0) + p.v); x.recebido = centavos(x.recebido + p.v); }
+  for (const e of S.estornos || []) if (den(e.quando)) { const x = um(e.uni || primeira); x.formas[e.f] = centavos((x.formas[e.f] || 0) - e.v); x.recebido = centavos(x.recebido - e.v); }   // 1.31: a venda de outro dia devolvida hoje
+  for (const k of S.cancelamentos || []) if (den(k.quando) && cancTipo(k) !== 'desfeita') { const x = um(k.uni || primeira); x.cancelados++; x.cancelado = centavos(x.cancelado + (k.valor || 0)); x.canc.push(k); }
+  for (const n of notasDoDia(a, b)) { const x = um(n.uni || primeira); if (n.st === 'emitida') { x.notas = (x.notas || 0) + 1; x.notas_v = centavos((x.notas_v || 0) + n.valor); } else x.notas_c++; }   // 1.55
+  for (const c of S.criancas) { const x = () => um(c.uni || primeira);   /* 3.90: as horas usadas nas saídas e, no período, as entradas e saídas */
+    for (const v of c.visitas || []) { const s = new Date(v.dia), e = iniVisita(v);
+      if (den(s)) { x().hc += +v.deb || 0; x().saidas++; x().mov.push({ t: s, e: 0, crianca: c.id, nome: c.nome, resp: c.resp, uni: c.uni || 0 }); }
+      if (den(e)) { x().entradas++; x().horas[e.getHours()]++; x().mov.push({ t: e, e: 1, crianca: c.id, nome: c.nome, resp: c.resp, uni: c.uni || 0 }); } }
+    if (c.entrou && den(c.entrou)) { x().entradas++; x().horas[c.entrou.getHours()]++; x().mov.push({ t: c.entrou, e: 1, crianca: c.id, nome: c.nome, resp: c.resp, uni: c.uni || 0 }); } }
+  return [...o.values()].map(({ sv, ...x }) => ({ ...x, servicos: [...sv.values()], mov: x.mov.sort((p, q) => q.t - p.t || p.e - q.e).slice(0, 10), canc: x.canc.sort((p, q) => q.quando - p.quando).slice(0, 10) }));
 }
-// 1.55: as notas fiscais emitidas hoje (as canceladas também, à parte): o servidor manda prontas; a prévia tira dos pedidos
-function notasDoDia() {
+// 1.55: as notas fiscais emitidas hoje (as canceladas também, à parte): o servidor manda prontas; a prévia tira dos pedidos. 3.90: a, b = a faixa (prévia)
+function notasDoDia(a, b) {
   if (MODO === 'servidor') return ((S.painel && S.painel.notas) || []).map(n => ({ ...n, quando: dataDe(n.quando) }));
-  const d0 = new Date(agora); d0.setHours(0, 0, 0, 0);
-  return (S.pedidos || []).filter(p => p.tipo === 'nf' && p.numero && p.feito_em && new Date(p.feito_em) >= d0 && (p.status === 'usado' || p.status === 'cancelado'))
+  const d0 = a ? new Date(a + 'T00:00:00') : new Date(agora), d1 = b ? new Date(b + 'T00:00:00') : new Date(agora); d0.setHours(0, 0, 0, 0); d1.setHours(0, 0, 0, 0); d1.setDate(d1.getDate() + 1);
+  return (S.pedidos || []).filter(p => p.tipo === 'nf' && p.numero && p.feito_em && new Date(p.feito_em) >= d0 && new Date(p.feito_em) < d1 && (p.status === 'usado' || p.status === 'cancelado'))
     .map(p => { const d = p.dados || {}; return { id: p.id, numero: p.numero, quando: new Date(p.feito_em), uni: p.uni || 0, crianca: p.crianca, nome: d.nome || '', cliente: p.resp || p.nome, item: d.item || '', valor: +p.valor || 0, por: p.feito_por || '',
       st: p.status === 'usado' ? 'emitida' : 'cancelada', canc: (d.canc || {}).motivo || '', vc: p.status === 'usado' && !(S.compras || []).some(v => v.id === p.venda) }; })
-    .sort((a, b) => b.quando - a.quando);
+    .sort((x, y) => y.quando - x.quando);
 }
 // a unidade de cada coisa, para o painel: a que está anotada, se ainda é conhecida (na prévia, o que não tem unidade fica na primeira)
 const uniNoPainel = u => (u && unidadeDe(u) ? +u : 0) || (MODO !== 'servidor' ? ((unidades()[0] || {}).id || 0) : 0);
@@ -9428,19 +9467,28 @@ function unidadesDoPainel(L = painelDia()) { const U = [...unidades()]; for (con
 // a unidade que o painel mostra: o número dela; 0 = todas; -1 = o que não tem unidade. Fica guardada no aparelho e começa na unidade dele
 function pnUni(U = unidadesDoPainel()) { if (U.length < 2) return 0; const g = lido('ps-painel-uni', null), id = g == null ? minhaUni() : +g; return id === -1 || U.some(u => u.id === id) ? id : 0; }
 // tudo o que o painel mostra de uma unidade (id; 0 = todas; -1 = sem unidade). B: o que é igual para todas (lido uma vez por desenho)
-function painelBase() { const d0 = new Date(agora); d0.setHours(0, 0, 0, 0); return { d0, L: painelDia(), F: finalizadosHoje(), A: alugNaLista(), N: notasDoDia() }; }
+function painelBase() { const [a, b] = perFaixa(PN_PER);
+  if (a === b && a === perHoje()) { const d0 = new Date(agora); d0.setHours(0, 0, 0, 0); return { d0, hoje: true, a, b, rot: 'hoje', L: painelDia(), F: finalizadosHoje(), A: alugNaLista(), N: notasDoDia() }; }
+  const d = pnDados(a, b); return { d0: new Date(a + 'T00:00:00'), hoje: false, a, b, rot: perRot(PN_PER, a, b), ok: !!d, L: d ? d.L : [], F: { V: [], D: [] }, A: alugNaLista(), N: d ? d.N : [] }; }
 function painelResumo(id, B = painelBase()) {
   const da = u => !id || (id === -1 ? !uniNoPainel(u) : uniNoPainel(u) === id), L = B.L.filter(x => da(x.uni)), soma = k => centavos(L.reduce((t, x) => t + (+x[k] || 0), 0)), conta = k => L.reduce((t, x) => t + (+x[k] || 0), 0);
   const formas = Object.fromEntries(FORMAS.map(([f]) => [f, centavos(L.reduce((t, x) => t + (+(x.formas || {})[f] || 0), 0))])), sv = new Map();
   for (const x of L) for (const s of x.servicos || []) { const n = MAI(s.n), o = sv.get(n) || { n, q: 0, v: 0 }; o.q += +s.q || 0; o.v = centavos(o.v + (+s.v || 0)); sv.set(n, o); }
-  const dentro = S.criancas.filter(c => c.entrou && da(c.uni)), mov = [];
-  for (const c of dentro) if (c.entrou >= B.d0) mov.push({ t: c.entrou, e: 1, crianca: c.id, nome: c.nome, resp: c.resp, uni: c.uni || 0 });
-  for (const v of B.F.V) { if (!da(v.uni)) continue; mov.push({ t: v.saiu, e: 0, crianca: v.crianca, nome: v.nome, resp: v.resp, uni: v.uni || 0 }); if (v.entrou >= B.d0) mov.push({ t: v.entrou, e: 1, crianca: v.crianca, nome: v.nome, resp: v.resp, uni: v.uni || 0 }); }
+  const dentro = S.criancas.filter(c => c.entrou && da(c.uni)), mov = [], horas = Array(24).fill(0), dias = {}; let canc, entradas = 0, saidas = 0;
+  if (B.hoje) {
+    for (const c of dentro) if (c.entrou >= B.d0) mov.push({ t: c.entrou, e: 1, crianca: c.id, nome: c.nome, resp: c.resp, uni: c.uni || 0 });
+    for (const v of B.F.V) { if (!da(v.uni)) continue; mov.push({ t: v.saiu, e: 0, crianca: v.crianca, nome: v.nome, resp: v.resp, uni: v.uni || 0 }); if (v.entrou >= B.d0) mov.push({ t: v.entrou, e: 1, crianca: v.crianca, nome: v.nome, resp: v.resp, uni: v.uni || 0 }); }
+    for (const m of mov) if (m.e) horas[m.t.getHours()]++; entradas = mov.filter(m => m.e).length; saidas = mov.filter(m => !m.e).length;
+    canc = (S.cancelamentos || []).filter(x => x.quando >= B.d0 && cancTipo(x) !== 'desfeita' && da(x.uni)).sort((a, b) => b.quando - a.quando);
+  } else {   /* 3.90: outro período: o servidor manda as contas de cada unidade */
+    for (const x of L) { for (const m of x.mov || []) mov.push({ ...m, t: dataDe(m.t), nome: MAI(m.nome || ''), resp: MAI(m.resp || '') }); (x.horas || []).forEach((v, h) => { horas[h] += +v || 0; }); entradas += +x.entradas || 0; saidas += +x.saidas || 0; }
+    canc = L.flatMap(x => (x.canc || []).map(k => ({ ...k, entrou: k.entrou ? dataDe(k.entrou) : null, quando: dataDe(k.quando), visto_em: k.visto_em ? dataDe(k.visto_em) : null }))).sort((a, b) => b.quando - a.quando);
+    for (const x of L) for (const [k, v] of Object.entries(x.dias || {})) dias[k] = centavos((dias[k] || 0) + (+v || 0));
+  }
   mov.sort((a, b) => b.t - a.t || a.e - b.e);
-  const horas = Array(24).fill(0); for (const m of mov) if (m.e) horas[m.t.getHours()]++;
-  const canc = (S.cancelamentos || []).filter(x => x.quando >= B.d0 && cancTipo(x) !== 'desfeita' && da(x.uni)).sort((a, b) => b.quando - a.quando);
-  return { id, dentro: dentro.length, passou: dentro.filter(c => situacaoTempo(c) === 'passou').length, carrinhos: B.A.filter(a => da(a.uni)).reduce((t, a) => t + (a.q || 1), 0), entradas: mov.filter(m => m.e).length, saidas: mov.filter(m => !m.e).length, horas, mov, canc,
-    notas: conta('notas'), notasV: soma('notas_v'), nfL: (B.N || []).filter(n => da(n.uni)),   /* 1.55 */
+  return { id, hoje: !!B.hoje, rot: B.rot || 'hoje', dentro: dentro.length, passou: dentro.filter(c => situacaoTempo(c) === 'passou').length, carrinhos: B.A.filter(a => da(a.uni)).reduce((t, a) => t + (a.q || 1), 0), entradas, saidas, horas, mov, canc, dias,
+    notas: conta('notas'), notasV: soma('notas_v'), notasC: conta('notas_c'), nfL: (B.N || []).filter(n => da(n.uni)),   /* 1.55 */
+    hv: conta('hv'), hvN: conta('hvN'), hc: conta('hc'),   /* 3.90: as horas de pacote vendidas e as usadas (minutos) */
     faturado: soma('faturado'), ev: soma('ev'), evN: conta('evN'), vendas: conta('vendas'), desc: soma('desc'), recebido: soma('recebido'), formas, cancelados: conta('cancelados'), cancelado: soma('cancelado'),
     servicos: [...sv.values()].sort((a, b) => b.v - a.v || b.q - a.q || a.n.localeCompare(b.n)) };
 }
@@ -9449,25 +9497,25 @@ const painelTemAlgo = r => r.dentro + r.carrinhos + r.entradas + r.saidas + r.ve
    Uma série só em cada um (uma cor): quem diz o que é é o título. Os valores que não cabem no desenho estão na dica (passar o mouse,
    tocar ou chegar com o Tab) e na tabela. */
 const grPasso = max => { for (const p of [1, 2, 5, 10, 20, 50, 100]) if (max / p <= 4) return p; return Math.ceil(max / 400) * 100; };
-// as horas que o gráfico mostra: do começo do movimento (9h, ou antes se houve) até a loja fechar (ou depois, se houve)
-function grFaixaHoras(horas) { const com = horas.map((v, h) => v ? h : -1).filter(h => h >= 0), hA = agora.getHours(), fecha = Math.min(24, Math.max(1, +S.cfg.fecha || 22));
+// as horas que o gráfico mostra: do começo do movimento (9h, ou antes se houve) até a loja fechar (ou depois, se houve). 3.90: hj = é hoje (a hora de agora entra)
+function grFaixaHoras(horas, hj = true) { const com = horas.map((v, h) => v ? h : -1).filter(h => h >= 0), hA = hj ? agora.getHours() : 12, fecha = Math.min(24, Math.max(1, +S.cfg.fecha || 22));
   return [Math.max(0, Math.min(9, hA, ...com)), Math.min(23, Math.max(fecha - 1, hA, ...com))]; }
-function grHorasSvg(W, horas, de, ate) {
+function grHorasSvg(W, horas, de, ate, hj = true, rot = 'hoje') {
   const H = W < 520 ? 184 : 216, mE = 26, mD = 6, mT = 22, mB = 24, n = ate - de + 1, pw = W - mE - mD, ph = H - mT - mB, banda = pw / n, lb = Math.max(6, Math.min(24, Math.floor(banda * .56)));
-  const max = Math.max(0, ...horas.slice(de, ate + 1)), passo = grPasso(Math.max(1, max)), teto = Math.max(passo, Math.ceil(max / passo) * passo), y = v => mT + ph - (v / teto) * ph, base = mT + ph, hA = agora.getHours();
+  const max = Math.max(0, ...horas.slice(de, ate + 1)), passo = grPasso(Math.max(1, max)), teto = Math.max(passo, Math.ceil(max / passo) * passo), y = v => mT + ph - (v / teto) * ph, base = mT + ph, hA = hj ? agora.getHours() : -9;
   const cada = banda >= 30 ? 1 : banda >= 17 ? 2 : 3, pico = max > 0 ? horas.indexOf(max, de) : -1, f = v => (Math.round(v * 10) / 10);
   let g = '';
   for (let t = 0; t <= teto; t += passo) g += `<line class="gr-g${t ? '' : ' gr-g0'}" x1="${mE}" x2="${W - mD}" y1="${f(y(t))}" y2="${f(y(t))}"/><text class="gr-ey" x="${mE - 6}" y="${f(y(t) + 4)}" text-anchor="end">${t}</text>`;
   for (let h = de; h <= ate; h++) {
-    const v = horas[h], x0 = mE + (h - de) * banda, cx = x0 + banda / 2, bx = cx - lb / 2, by = y(v), r = Math.min(4, lb / 2, base - by), dica = `${v} ${v === 1 ? 'entrada' : 'entradas'}|das ${h}h às ${h + 1}h`;
-    g += `<g class="gr-col" tabindex="0" role="img" aria-label="${h}h: ${v} ${v === 1 ? 'entrada' : 'entradas'}" data-dica="${dica}">${h === hA ? `<rect class="gr-agora" x="${f(x0 + 1)}" y="${mT - 6}" width="${f(banda - 2)}" height="${ph + 6}" rx="6"/>` : ''}`
+    const v = horas[h], x0 = mE + (h - de) * banda, cx = x0 + banda / 2, bx = cx - lb / 2, by = y(v), r = Math.min(4, lb / 2, base - by), dica = `${v} ${v === 1 ? 'entrada' : 'entradas'}|das ${h}h às ${h + 1}h${hj ? '' : ' · ' + rot}`;
+    g += `<g class="gr-col" tabindex="0" role="img" aria-label="${h}h: ${v} ${v === 1 ? 'entrada' : 'entradas'}" data-dica="${esc(dica)}">${h === hA ? `<rect class="gr-agora" x="${f(x0 + 1)}" y="${mT - 6}" width="${f(banda - 2)}" height="${ph + 6}" rx="6"/>` : ''}`
       + (v > 0 ? `<path class="gr-b" d="M${f(bx)},${base} V${f(by + r)} Q${f(bx)},${f(by)} ${f(bx + r)},${f(by)} H${f(bx + lb - r)} Q${f(bx + lb)},${f(by)} ${f(bx + lb)},${f(by + r)} V${base} Z"/>` : '')
       + (v > 0 && (h === pico || h === hA) ? `<text class="gr-v" x="${f(cx)}" y="${f(by - 6)}" text-anchor="middle">${v}</text>` : '')
       + (h === hA || ((h - de) % cada === 0 && !(cada > 1 && Math.abs(h - hA) < cada)) ? `<text class="gr-ex${h === hA ? ' agora' : ''}" x="${f(cx)}" y="${H - 6}" text-anchor="middle">${h}h</text>` : '')
       + `<rect class="gr-hit" x="${f(x0)}" y="${mT - 6}" width="${f(banda)}" height="${ph + mB + 6}"/></g>`;
   }
-  if (!max) g += `<text class="gr-vazio" x="${f(mE + pw / 2)}" y="${f(mT + ph / 2)}" text-anchor="middle">Nenhuma entrada hoje ainda</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="Entradas por hora, hoje">${g}</svg>`;
+  if (!max) g += `<text class="gr-vazio" x="${f(mE + pw / 2)}" y="${f(mT + ph / 2)}" text-anchor="middle">${hj ? 'Nenhuma entrada hoje ainda' : 'Nenhuma entrada ' + esc(rot)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="group" aria-label="Entradas por hora, ${esc(rot)}">${g}</svg>`;
 }
 // as barras deitadas: o nome, a barra e o valor em cada linha (todas na mesma régua). L: [{ n, v, txt, dica }]
 // 1.31: as porcentagens de um todo, inteiras e somando 100 (o arredondamento comum dá 99% ou 101%): as sobras vão para as maiores frações
@@ -9478,7 +9526,7 @@ function pctsInteiros(vals, total) { const t = Math.max(+total || 0, vals.reduce
   for (let k = 0; falta > 0 && k < ordem.length; k++, falta--) base[ordem[k][1]]++; return base; }
 const grLinhas = (L, cor) => { const max = Math.max(0, ...L.map(x => x.v)); return `<div class="gr-linhas">${L.map(x => `<div class="gr-l${x.v > 0 ? '' : ' zero'}" tabindex="0" data-dica="${esc(x.dica)}"><span class="gr-n">${esc(x.n)}</span><span class="gr-t"><i style="width:${max > 0 && x.v > 0 ? Math.max(1.5, x.v / max * 100).toFixed(1) : 0}%;background:var(${cor})"></i></span><b class="num">${x.txt}</b></div>`).join('')}</div>`; };
 let PN_R = null, GR_T = 0, GR_DICA = null;
-function graficosPainel() { const el = $('#gr-horas'); if (!el || S.tela !== 'painel') return; el.dataset.w = Math.floor(el.clientWidth); if (GR_RO && !el.dataset.ro) { el.dataset.ro = '1'; GR_RO.observe(el); } const r = PN_R || painelResumo(pnUni()), [de, ate] = grFaixaHoras(r.horas); el.innerHTML = grHorasSvg(Math.max(260, Math.floor(el.clientWidth) || 600), r.horas, de, ate); }
+function graficosPainel() { const el = $('#gr-horas'); if (!el || S.tela !== 'painel') return; el.dataset.w = Math.floor(el.clientWidth); if (GR_RO && !el.dataset.ro) { el.dataset.ro = '1'; GR_RO.observe(el); } const r = PN_R || painelResumo(pnUni()), [de, ate] = grFaixaHoras(r.horas, r.hoje); el.innerHTML = grHorasSvg(Math.max(260, Math.floor(el.clientWidth) || 600), r.horas, de, ate, r.hoje, r.rot); }
 addEventListener('resize', () => { clearTimeout(GR_T); GR_T = setTimeout(graficosPainel, 140); });
 /* 1.73: o gráfico refeito sempre que a largura do quadro muda (o histórico abre ou fecha, o menu muda): antes ele era refeito na hora em que o
    histórico abria, e ficava na largura antiga quando o aparelho pede menos movimento ("reduzir movimento") */
@@ -9713,45 +9761,98 @@ function cmaDemo() {
 function cmaDemoAjustar(id, n) { const D = CMA.demo, x = D && D.L.find(l => l.id === id); if (!x) throw new Error('Pedido não encontrado.'); if ((x.vend || '') === n) throw new Error(n ? 'Esse pedido já está com ' + n + '.' : 'Esse pedido já está sem atendente.');
   const G = D.L.filter(l => l.g === x.g), antes = x.vend; G.forEach(l => { l.vend = n; }); return { n: G.length, antes, novo: n }; }
 document.addEventListener('change', e => { const i = e.target; if (i && i.id === 'cma-data' && i.value) { if (i.value >= cxHoje()) { CMA.per = 'hoje'; CMA.dia = ''; } else { CMA.per = 'dia'; CMA.dia = i.value; } desenhar(true); } });
+/* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): o período do painel do gestor (e da aba
+   Vouchers). Hoje é o de sempre, ao vivo; Ontem, 7 dias, Este mês e Escolher datas vêm do servidor e ficam guardados um minuto */
+const PER_OPC = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', '7 dias'], ['mes', 'Este mês'], ['datas', 'Escolher datas']];
+const perHoje = () => isoDia(agora), ddmm = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7), perTemHoje = b => b >= perHoje();
+function perFaixa(P) { const h = new Date(agora); h.setHours(12, 0, 0, 0); const hoje = isoDia(h), menos = n => { const d = new Date(h); d.setDate(d.getDate() - n); return isoDia(d); }, ok = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+  if (P.k === 'ontem') return [menos(1), menos(1)];
+  if (P.k === '7d') return [menos(6), hoje];
+  if (P.k === 'mes') return [hoje.slice(0, 8) + '01', hoje];
+  if (P.k === 'datas') { let a = ok(P.de) ? P.de : hoje, b = ok(P.ate) ? P.ate : a; if (a > b) [a, b] = [b, a]; if (b > hoje) b = hoje; if (a > hoje) a = hoje; return [a, b]; }
+  return [hoje, hoje]; }
+function perRot(P, a, b) { const hoje = perHoje(); if (a === b) return a === hoje ? 'hoje' : P.k === 'ontem' ? 'ontem' : 'em ' + ddmm(a);
+  if (P.k === '7d') return 'nos últimos 7 dias'; if (P.k === 'mes' && b === hoje) return 'em ' + MESES[+a.slice(5, 7) - 1];
+  return 'de ' + ddmm(a) + ' a ' + ddmm(b); }
+const perCurto = (P, a, b) => a === b ? (a === perHoje() ? 'hoje' : P.k === 'ontem' ? 'ontem' : ddmm(a)) : P.k === '7d' ? '7 dias' : P.k === 'mes' && b === perHoje() ? MESES[+a.slice(5, 7) - 1] : ddmm(a) + ' a ' + ddmm(b);
+function perBarra(P, pre) { const [a, b] = perFaixa(P), hoje = perHoje();
+  return `<div class="per-bar"><div class="per-seg" role="group" aria-label="Período">${PER_OPC.map(([k, t]) => `<button type="button" class="tap" data-act="${pre}-per" data-k="${k}" aria-pressed="${P.k === k}">${t}</button>`).join('')}</div>`
+    + (P.k === 'datas' ? `<div class="per-datas"><label>De <input type="date" id="${pre}-de" value="${a}" max="${hoje}"></label><label>até <input type="date" id="${pre}-ate" value="${b}" max="${hoje}"></label></div>` : '') + '</div>'; }
+function perEscolhe(P, k) { if (k === 'datas' && P.k !== 'datas') { const [a, b] = perFaixa(P); P.de = a; P.ate = b; } P.k = PER_OPC.some(o => o[0] === k) ? k : 'hoje'; }
+let PN_PER = { k: 'hoje', de: '', ate: '' }, PND = { ch: '', d: null, em: 0, erro: '', busca: false };
+function pnDados(a, b) {   /* o painel de outro período: { L (as unidades), N (as notas) }, ou null enquanto chega */
+  if (MODO !== 'servidor') return { L: painelDia(a, b), N: notasDoDia(a, b) };
+  const ch = a + '|' + b; if (PND.ch !== ch) PND = { ch, d: null, em: 0, erro: '', busca: false };
+  if (!PND.busca && !PND.erro && (!PND.d || (perTemHoje(b) && Date.now() - PND.em > 60000))) pnBuscar(a, b);
+  return PND.d; }
+async function pnBuscar(a, b) { const ch = a + '|' + b; PND.busca = true;
+  try { const r = await api('painel_periodo', { de: a, ate: b }), p = r.painel || {}; if (PND.ch !== ch) return; PND.d = { L: p.unidades || [], N: (p.notas || []).map(n => ({ ...n, quando: dataDe(n.quando) })) }; PND.em = Date.now(); PND.erro = ''; }
+  catch (e) { if (PND.ch === ch) PND.erro = e.message || 'Não deu para trazer o painel desse período.'; }
+  finally { if (PND.ch === ch) PND.busca = false; if (S.tela === 'painel') desenhar(true); } }
 function telaPainel() {
   const B = painelBase(), U = unidadesDoPainel(B.L), varias = U.length > 1, sem = varias && painelTemAlgo(painelResumo(-1, B)), id = (k => k === -1 && !sem ? 0 : k)(pnUni(U)), r = PN_R = painelResumo(id, B), nP = nParaAprovar(), h = agora.getHours();
   const nomeDe = k => k === -1 ? 'SEM UNIDADE' : k ? nomeUni(k) : 'TODAS', ops = varias ? [...U.map(u => u.id), ...(sem ? [-1] : []), 0] : [];
   const noEspaco = k => S.criancas.filter(c => c.entrou && (!k || (k === -1 ? !uniNoPainel(c.uni) : uniNoPainel(c.uni) === k))).length;
   const sel = varias ? `<div class="pn-sel" role="tablist" aria-label="Unidade que o painel mostra">${ops.map(k => { const q = noEspaco(k); return `<button type="button" class="tap" role="tab" aria-selected="${k === id}" data-act="pn-uni" data-id="${k}"><b>${esc(nomeDe(k))}</b><small>${q ? q + ' no espaço' : 'ninguém no espaço'}${k > 0 && k === minhaUni() ? '<i> · este aparelho</i>' : ''}</small></button>`; }).join('')}</div>` : '';
-  const tile = (cls, rot, v, sub, subCls = '') => `<div class="pn-k ${cls}"><small>${rot}</small><b class="num${String(v).length > 10 ? ' longo' : ''}">${v}</b><span class="${subCls}">${sub}</span></div>`;   // (o valor comprido, como R$ 14.605,90, encolhe mais para caber no celular)
+  const hj = r.hoje, rot = r.rot, pc = hj ? 'hoje' : perCurto(PN_PER, B.a, B.b), tit = (t, tHoje) => hj ? tHoje : `${t} · ${pc}`;
+  const aprov = `<div class="card pn-aprov-c${nP ? ' tem' : ''}"><div class="sec-cab"><h2>Para aprovar <span class="pill p-erro" id="pn-n">${nP || ''}</span></h2><span class="pn-links"><button type="button" class="link tap" data-ir="aprovar">Abrir Aprovações</button><button type="button" class="link tap" data-act="autorizacoes">Autorizações</button><button type="button" class="link tap" data-act="hist-aut">Histórico</button><button type="button" class="link tap" data-ir="comissoes">Comissões</button><button type="button" class="link tap" data-act="cancelamentos">Cancelamentos</button></span></div><div class="pn-aprov" id="pn-aprov">${htmlAprovar()}</div><button type="button" class="bt forte tap pn-aprov-ir" data-ir="aprovar">${ic(IC.aprovar, 18)} Abrir Aprovações <span id="pn-n2">${nP ? '(' + nP + ')' : ''}</span></button></div>`;
+  const cab = faixa('Painel', `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(EU.nome)} · ${dataTxt()}`, chipAvisos());
+  if (!hj && !B.ok) return cab + `
+  <section class="painel" data-uni="${id}">
+    ${aprov}
+    ${perBarra(PN_PER, 'pn')}
+    <div class="card pn-espera">${PND.erro ? `<p>${esc(PND.erro)}</p><button type="button" class="bt tap" data-act="pn-de-novo">Tentar de novo</button>` : `<p><span class="pn-gira" aria-hidden="true"></span> Trazendo o painel ${esc(rot)}…</p>`}</div>
+  </section>`;
+  const tile = (cls, rotT, v, sub, subCls = '') => `<div class="pn-k ${cls}"><small>${rotT}</small><b class="num${String(v).length > 10 ? ' longo' : ''}">${v}</b><span class="${subCls}">${sub}</span></div>`;   // (o valor comprido, como R$ 14.605,90, encolhe mais para caber no celular)
   const kpis = tile('heroi', 'No espaço agora', r.dentro, r.passou ? `${r.passou} ${r.passou === 1 ? 'passou' : 'passaram'} do tempo` : r.dentro ? (r.dentro === 1 ? 'criança' : 'crianças') : 'ninguém por enquanto', r.passou ? 'pas' : '')
-    + tile('', 'Entradas hoje', r.entradas, r.saidas ? `${r.saidas} ${r.saidas === 1 ? 'já saiu' : 'já saíram'}` : 'nenhuma saída ainda')
+    + tile('', tit('Entradas', 'Entradas hoje'), r.entradas, r.saidas ? (hj ? `${r.saidas} ${r.saidas === 1 ? 'já saiu' : 'já saíram'}` : `${r.saidas} ${r.saidas === 1 ? 'saída' : 'saídas'}`) : hj ? 'nenhuma saída ainda' : 'nenhuma saída')
     + tile('', 'Carrinhos fora da loja', r.carrinhos, r.carrinhos ? (r.carrinhos === 1 ? 'ainda não voltou' : 'ainda não voltaram') : 'todos na loja')
-    + tile('', 'Faturado hoje', brl(r.faturado), (r.vendas ? `${r.vendas} ${r.vendas === 1 ? 'venda' : 'vendas'}` : 'nenhuma venda') + metaSub(id, r) + (r.evN ? ` · <em class="pn-ev">eventos à parte ${brl(r.ev)}</em>` : ''))
-    + tile('', 'Caixa do dia', brl(r.recebido), 'recebido desde a meia-noite')
-    + tile('', 'Descontos hoje', brl(r.desc), r.cancelados ? `${r.cancelados} ${r.cancelados === 1 ? 'cancelamento' : 'cancelamentos'}${r.cancelado > 0 ? ' · ' + brl(r.cancelado) + ' não cobrados' : ''}` : 'nenhum cancelamento');
-  const comp = !id && varias ? `<div class="card pn-g pn-comp"><div class="pn-g-cab"><h3>Cada unidade hoje</h3><small>toque no nome para ver só ela</small></div><table><thead><tr><th>Unidade</th><th>No espaço</th><th>Entradas</th><th>Faturado</th><th>Caixa</th><th>Em notas</th></tr></thead><tbody>${ops.filter(q => q).map(q => { const x = painelResumo(q, B); return `<tr><th><button type="button" class="link tap" data-act="pn-uni" data-id="${q}">${esc(nomeDe(q))}</button></th><td class="num" data-rot="No espaço">${x.dentro}</td><td class="num" data-rot="Entradas">${x.entradas}</td><td class="num" data-rot="Faturado">${brl(x.faturado)}</td><td class="num" data-rot="Caixa">${brl(x.recebido)}</td><td class="num" data-rot="Em notas">${brl(x.notasV)}</td></tr>`; }).join('')}</tbody></table></div>` : '';
-  const [de, ate] = grFaixaHoras(r.horas), pico = Math.max(0, ...r.horas), hPico = pico ? r.horas.indexOf(pico) : -1;
+    + tile('', tit('Faturado', 'Faturado hoje'), brl(r.faturado), (r.vendas ? `${r.vendas} ${r.vendas === 1 ? 'venda' : 'vendas'}` : 'nenhuma venda') + (hj ? metaSub(id, r) : '') + (r.evN ? ` · <em class="pn-ev">eventos à parte ${brl(r.ev)}</em>` : ''))
+    + tile('', tit('Caixa', 'Caixa do dia'), brl(r.recebido), hj ? 'recebido desde a meia-noite' : 'recebido ' + esc(rot))
+    + tile('', tit('Descontos', 'Descontos hoje'), brl(r.desc), r.cancelados ? `${r.cancelados} ${r.cancelados === 1 ? 'cancelamento' : 'cancelamentos'}${r.cancelado > 0 ? ' · ' + brl(r.cancelado) + ' não cobrados' : ''}` : 'nenhum cancelamento');
+  const onde = id ? nomeDe(id) : varias ? 'todas as unidades' : U[0] ? U[0].nome : '';
+  /* 3.90 (o dono: "visualizar fácil quantas horas foram vendidas ... horas vendidas em verde e horas consumidas em vermelho"): as horas dos
+     pacotes vendidos no período e as horas de pacote usadas nas saídas do período, na mesma régua */
+  const hvMax = Math.max(r.hv, r.hc, 1), hvSaldo = r.hv - r.hc;
+  const hvCard = `<div class="card pn-g pn-hv"><div class="pn-g-cab"><h3>Horas vendidas x consumidas</h3><small>pacotes de horas · ${esc(rot)}${onde ? ' · ' + esc(onde) : ''}</small></div>
+    <div class="hv-k"><div class="hv-a"><small>Vendidas</small><b class="num">${dur(r.hv)}</b><span>${r.hvN ? `${r.hvN} ${r.hvN === 1 ? 'pacote vendido' : 'pacotes vendidos'}` : 'nenhum pacote vendido'}</span></div><div class="hv-b"><small>Consumidas</small><b class="num">${dur(r.hc)}</b><span>usadas do pacote, nas saídas</span></div></div>
+    <div class="hv-barras">${[['tv', 'Vendidas', r.hv], ['tc', 'Consumidas', r.hc]].map(([k, n, v]) => `<div class="hv-l" tabindex="0" data-dica="${dur(v)}|horas ${n.toLowerCase()} ${esc(rot)}"><span class="hv-n">${n}</span><span class="hv-t"><i class="hv-${k}" style="width:${v > 0 ? Math.max(1.5, v / hvMax * 100).toFixed(1) : 0}%"></i></span><b class="num hv-${k}-t">${dur(v)}</b></div>`).join('')}</div>
+    <p class="hv-s">${!r.hv && !r.hc ? `Nenhuma hora de pacote vendida nem usada ${esc(rot)}.` : hvSaldo > 0 ? `Vendeu <b class="hv-tv-t">${dur(hvSaldo)}</b> a mais do que foi usado.` : hvSaldo < 0 ? `Usaram <b class="hv-tc-t">${dur(-hvSaldo)}</b> a mais do que foi vendido: horas de pacotes comprados antes.` : 'Vendeu o mesmo tanto que foi usado.'}</p></div>`;
+  const comp = !id && varias ? `<div class="card pn-g pn-comp"><div class="pn-g-cab"><h3>Cada unidade ${esc(rot)}</h3><small>toque no nome para ver só ela</small></div><table><thead><tr><th>Unidade</th><th>No espaço</th><th>Entradas</th><th>Faturado</th><th>Caixa</th><th>Em notas</th><th>Vendidas</th><th>Consumidas</th></tr></thead><tbody>${ops.filter(q => q).map(q => { const x = painelResumo(q, B); return `<tr><th><button type="button" class="link tap" data-act="pn-uni" data-id="${q}">${esc(nomeDe(q))}</button></th><td class="num" data-rot="No espaço">${x.dentro}</td><td class="num" data-rot="Entradas">${x.entradas}</td><td class="num" data-rot="Faturado">${brl(x.faturado)}</td><td class="num" data-rot="Caixa">${brl(x.recebido)}</td><td class="num" data-rot="Em notas">${brl(x.notasV)}</td><td class="num hv-tv-t" data-rot="Vendidas">${dur(x.hv)}</td><td class="num hv-tc-t" data-rot="Consumidas">${dur(x.hc)}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+  const [de, ate] = grFaixaHoras(r.horas, hj), pico = Math.max(0, ...r.horas), hPico = pico ? r.horas.indexOf(pico) : -1;
   const tabHoras = `<details class="gr-tab"><summary>Ver em tabela</summary><table><thead><tr><th>Hora</th><th>Entradas</th></tr></thead><tbody>${Array.from({ length: ate - de + 1 }, (_, i) => `<tr><td>${de + i}h</td><td class="num">${r.horas[de + i]}</td></tr>`).join('')}</tbody></table></details>`;
   const pF = pctsInteiros(FORMAS.map(([f]) => r.formas[f] || 0), r.recebido), caixa = grLinhas(FORMAS.map(([f, nf], i) => ({ n: nf, v: r.formas[f] || 0, txt: brl(r.formas[f] || 0), dica: `${brl(r.formas[f] || 0)}|${nf}${r.recebido > 0 ? ' · ' + pF[i] + '% do recebido' : ''}` })), '--gr-2');
   const SV = r.servicos.slice(0, 5), resto = r.servicos.slice(5); if (resto.length) SV.push({ n: resto.length === 1 ? resto[0].n : 'OUTROS', q: resto.reduce((t, s) => t + s.q, 0), v: centavos(resto.reduce((t, s) => t + s.v, 0)) });
-  const pS = pctsInteiros(SV.map(s => s.v), r.faturado), serv = SV.length ? grLinhas(SV.map((s, i) => ({ n: s.n, v: s.v, txt: brl(s.v), dica: `${brl(s.v)}|${s.n} · ${s.q} ${s.q === 1 ? 'venda' : 'vendas'}${r.faturado > 0 ? ' · ' + pS[i] + '% do faturado' : ''}` })), '--gr-2') : '<p class="pn-nada">Nenhuma venda com valor hoje.</p>';
+  const pS = pctsInteiros(SV.map(s => s.v), r.faturado), serv = SV.length ? grLinhas(SV.map((s, i) => ({ n: s.n, v: s.v, txt: brl(s.v), dica: `${brl(s.v)}|${s.n} · ${s.q} ${s.q === 1 ? 'venda' : 'vendas'}${r.faturado > 0 ? ' · ' + pS[i] + '% do faturado' : ''}` })), '--gr-2') : `<p class="pn-nada">Nenhuma venda com valor ${esc(rot)}.</p>`;
   const ondeDe = u => !id && varias && nomeUni(uniNoPainel(u)) ? ' · ' + esc(nomeUni(uniNoPainel(u))) : '';
-  const canc = r.canc.length ? r.canc.slice(0, 5).map(x => `<button type="button" class="pn-li tap" data-act="cancelamentos"><time>${hora(x.quando)}</time><span class="pn-li-t"><b>${cancOQue(x)}</b><span>${esc(quemCancelou(x))}${x.resp || x.nome ? ' · ' + esc(x.resp ? x.resp + (x.nome ? ' · ' + x.nome : '') : x.nome) : ''}${x.motivo ? ' · Motivo: ' + esc(x.motivo) : ''}${ondeDe(x.uni)}</span></span></button>`).join('') : '<p class="pn-nada">Nenhum cancelamento hoje.</p>';
-  const mov = r.mov.length ? r.mov.slice(0, 8).map(m => `<button type="button" class="pn-li tap" data-act="historico" data-id="${m.crianca}"><time>${hora(m.t)}</time><span class="pn-li-t"><b><i class="pn-mv ${m.e ? 'ent' : 'sai'}">${m.e ? 'entrou' : 'saiu'}</i> ${esc(m.resp || m.nome)}</b><span>${esc(m.nome)}${ondeDe(m.uni)}</span></span></button>`).join('') : '<p class="pn-nada">Ninguém entrou nem saiu hoje ainda.</p>';
-  const onde = id ? nomeDe(id) : varias ? 'todas as unidades' : U[0] ? U[0].nome : '';
-  // 1.55: as notas fiscais de hoje: o faturamento em notas ao lado do caixa, e cada nota (a cancelada riscada; a da venda cancelada, com o aviso)
-  const nfDif = centavos(r.recebido - r.notasV), nfPct = r.recebido > 0 ? Math.min(100, Math.round(r.notasV / r.recebido * 100)) : 0;
-  const nfLi = n => { const t = `<time>${hora(n.quando)}</time><span class="pn-li-t"><b>${n.st === 'cancelada' ? '<s>' : ''}NF nº ${esc(n.numero)} · ${brl(n.valor)}${n.st === 'cancelada' ? '</s> <i class="pn-nf-x">cancelada</i>' : ''}</b><span>${esc(n.nome || n.cliente)}${n.item ? ' · ' + esc(n.item) : ''}${n.por ? ' · por ' + esc(primeiro(n.por)) : ''}${ondeDe(n.uni)}${n.canc ? ' · Motivo: ' + esc(n.canc) : ''}${n.vc ? ' · <b class="np">A VENDA FOI CANCELADA: CANCELE A NOTA</b>' : ''}</span></span>`;
+  const quando = d => hj ? hora(d) : `${p2(d.getDate())}/${p2(d.getMonth() + 1)}<small>${hora(d)}</small>`;   /* 3.90: fora de hoje, o dia em cima da hora */
+  const canc = r.canc.length ? r.canc.slice(0, 5).map(x => `<button type="button" class="pn-li tap" data-act="cancelamentos"><time>${quando(x.quando)}</time><span class="pn-li-t"><b>${cancOQue(x)}</b><span>${esc(quemCancelou(x))}${x.resp || x.nome ? ' · ' + esc(x.resp ? x.resp + (x.nome ? ' · ' + x.nome : '') : x.nome) : ''}${x.motivo ? ' · Motivo: ' + esc(x.motivo) : ''}${ondeDe(x.uni)}</span></span></button>`).join('') : `<p class="pn-nada">Nenhum cancelamento ${esc(rot)}.</p>`;
+  const mov = r.mov.length ? r.mov.slice(0, 8).map(m => `<button type="button" class="pn-li tap" data-act="historico" data-id="${m.crianca}"><time>${quando(m.t)}</time><span class="pn-li-t"><b><i class="pn-mv ${m.e ? 'ent' : 'sai'}">${m.e ? 'entrou' : 'saiu'}</i> ${esc(m.resp || m.nome)}</b><span>${esc(m.nome)}${ondeDe(m.uni)}</span></span></button>`).join('') : `<p class="pn-nada">${hj ? 'Ninguém entrou nem saiu hoje ainda.' : 'Ninguém entrou nem saiu ' + esc(rot) + '.'}</p>`;
+  // 1.55: as notas fiscais: o faturamento em notas ao lado do caixa, e cada nota (a cancelada riscada; a da venda cancelada, com o aviso)
+  const nfDif = centavos(r.recebido - r.notasV), nfPct = r.recebido > 0 ? Math.min(100, Math.round(r.notasV / r.recebido * 100)) : 0, nfTot = Math.max(r.nfL.length, r.notas + r.notasC);
+  const nfLi = n => { const t = `<time>${quando(n.quando)}</time><span class="pn-li-t"><b>${n.st === 'cancelada' ? '<s>' : ''}NF nº ${esc(n.numero)} · ${brl(n.valor)}${n.st === 'cancelada' ? '</s> <i class="pn-nf-x">cancelada</i>' : ''}</b><span>${esc(n.nome || n.cliente)}${n.item ? ' · ' + esc(n.item) : ''}${n.por ? ' · por ' + esc(primeiro(n.por)) : ''}${ondeDe(n.uni)}${n.canc ? ' · Motivo: ' + esc(n.canc) : ''}${n.vc ? ' · <b class="np">A VENDA FOI CANCELADA: CANCELE A NOTA</b>' : ''}</span></span>`;
     return n.crianca ? `<button type="button" class="pn-li tap" data-act="historico" data-id="${n.crianca}">${t}</button>` : `<div class="pn-li">${t}</div>`; };
-  const nfCard = `<div class="card pn-g larga pn-nf"><div class="pn-g-cab"><h3>Notas fiscais hoje</h3><small>${r.notas ? `${r.notas} ${r.notas === 1 ? 'nota emitida' : 'notas emitidas'}` : 'nenhuma nota emitida'}${onde ? ' · ' + esc(onde) : ''}</small></div>
+  const nfCard = `<div class="card pn-g larga pn-nf"><div class="pn-g-cab"><h3>${hj ? 'Notas fiscais hoje' : 'Notas fiscais · ' + esc(pc)}</h3><small>${r.notas ? `${r.notas} ${r.notas === 1 ? 'nota emitida' : 'notas emitidas'}` : 'nenhuma nota emitida'}${onde ? ' · ' + esc(onde) : ''}</small></div>
     <div class="pn-nf-k"><div><small>Em notas</small><b class="num">${brl(r.notasV)}</b></div><div><small>No caixa</small><b class="num">${brl(r.recebido)}</b></div><div><small>${nfDif >= 0 ? 'Sem nota' : 'Notas acima do caixa'}</small><b class="num">${brl(Math.abs(nfDif))}</b></div></div>
-    <div class="pn-nf-b" role="img" aria-label="${nfPct}% do caixa com nota fiscal"><i style="width:${nfPct}%"></i></div><p class="pn-nf-p">${r.recebido > 0 ? `<b>${nfPct}%</b> do caixa com nota fiscal` : 'Nada no caixa ainda.'}</p>
-    <div class="pn-lista" id="pn-nf">${r.nfL.length ? r.nfL.slice(0, 8).map(nfLi).join('') + (r.nfL.length > 8 ? `<p class="pn-nada">E mais ${r.nfL.length - 8}: todas em Finanças → Notas fiscais.</p>` : '') : '<p class="pn-nada">Nenhuma nota fiscal emitida hoje.</p>'}</div></div>`;
-  return faixa('Painel', `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(EU.nome)} · ${dataTxt()}`, chipAvisos()) + `
+    <div class="pn-nf-b" role="img" aria-label="${nfPct}% do caixa com nota fiscal"><i style="width:${nfPct}%"></i></div><p class="pn-nf-p">${r.recebido > 0 ? `<b>${nfPct}%</b> do caixa com nota fiscal` : hj ? 'Nada no caixa ainda.' : 'Nada no caixa ' + esc(rot) + '.'}</p>
+    <div class="pn-lista" id="pn-nf">${r.nfL.length ? r.nfL.slice(0, 8).map(nfLi).join('') + (nfTot > 8 ? `<p class="pn-nada">E mais ${nfTot - 8}: todas em Finanças → Notas fiscais.</p>` : '') : `<p class="pn-nada">Nenhuma nota fiscal emitida ${esc(rot)}.</p>`}</div></div>`;
+  /* 3.90: o faturado de cada dia do período (até 31 dias; mais do que isso, de cada mês) */
+  let diasCard = ''; if (!hj && B.a !== B.b) { const L2 = [], d = new Date(B.a + 'T12:00:00'), fim = new Date(B.b + 'T12:00:00'), nd = Math.round((fim - d) / 864e5) + 1;
+    if (nd <= 31) for (; d <= fim; d.setDate(d.getDate() + 1)) { const k = isoDia(d), v = r.dias[k] || 0; L2.push({ n: SEMANA[d.getDay()].slice(0, 3) + ' ' + ddmm(k), v, txt: brl(v), dica: `${brl(v)}|${SEMANA[d.getDay()]}, ${ddmm(k)}` }); }
+    else { const M = new Map(); for (; d <= fim; d.setDate(d.getDate() + 1)) { const k = isoDia(d), m = k.slice(0, 7); M.set(m, centavos((M.get(m) || 0) + (r.dias[k] || 0))); } for (const [m, v] of M) L2.push({ n: MESES[+m.slice(5) - 1] + ' ' + m.slice(0, 4), v, txt: brl(v), dica: `${brl(v)}|${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}` }); }
+    diasCard = `<div class="card pn-g larga"><div class="pn-g-cab"><h3>Faturado por ${nd <= 31 ? 'dia' : 'mês'}</h3><small>vendido: <b class="num">${brl(r.faturado)}</b>${onde ? ' · ' + esc(onde) : ''}</small></div>${grLinhas(L2, '--gr-2')}</div>`; }
+  return cab + `
   <section class="painel" data-uni="${id}">
-    <div class="card pn-aprov-c${nP ? ' tem' : ''}"><div class="sec-cab"><h2>Para aprovar <span class="pill p-erro" id="pn-n">${nP || ''}</span></h2><span class="pn-links"><button type="button" class="link tap" data-ir="aprovar">Abrir Aprovações</button><button type="button" class="link tap" data-act="autorizacoes">Autorizações</button><button type="button" class="link tap" data-act="hist-aut">Histórico</button><button type="button" class="link tap" data-ir="comissoes">Comissões</button><button type="button" class="link tap" data-act="cancelamentos">Cancelamentos</button></span></div><div class="pn-aprov" id="pn-aprov">${htmlAprovar()}</div><button type="button" class="bt forte tap pn-aprov-ir" data-ir="aprovar">${ic(IC.aprovar, 18)} Abrir Aprovações <span id="pn-n2">${nP ? '(' + nP + ')' : ''}</span></button></div>
+    ${aprov}
+    ${perBarra(PN_PER, 'pn')}
     ${sel}
     <div class="pn-kpis">${kpis}</div>
+    ${hvCard}
     ${comp}
     <div class="pn-grade">
-      <div class="card pn-g larga"><div class="pn-g-cab"><h3>Entradas por hora</h3><small>${r.entradas ? `${r.entradas} hoje${hPico >= 0 ? ` · mais movimento às ${hPico}h` : ''}` : 'hoje'}${onde ? ' · ' + esc(onde) : ''}</small></div><div class="gr" id="gr-horas"></div>${tabHoras}</div>
-      <div class="card pn-g"><div class="pn-g-cab"><h3>Caixa do dia</h3><small>recebido: <b class="num">${brl(r.recebido)}</b></small></div>${caixa}</div>
+      ${diasCard}
+      <div class="card pn-g larga"><div class="pn-g-cab"><h3>Entradas por hora</h3><small>${r.entradas ? `${r.entradas} ${esc(rot)}${hPico >= 0 ? ` · mais movimento às ${hPico}h` : ''}` : esc(rot)}${onde ? ' · ' + esc(onde) : ''}</small></div><div class="gr" id="gr-horas"></div>${tabHoras}</div>
+      <div class="card pn-g"><div class="pn-g-cab"><h3>${hj ? 'Caixa do dia' : 'Caixa · ' + esc(pc)}</h3><small>recebido: <b class="num">${brl(r.recebido)}</b></small></div>${caixa}</div>
       <div class="card pn-g"><div class="pn-g-cab"><h3>Faturado por serviço</h3><small>vendido: <b class="num">${brl(r.faturado)}</b></small></div>${serv}</div>
       ${nfCard}
       <div class="card pn-g"><div class="pn-g-cab"><h3>Últimas entradas e saídas</h3><button type="button" class="link tap" data-act="dia">Hoje na recepção</button></div><div class="pn-lista" id="pn-mov">${mov}</div></div>
@@ -9760,6 +9861,45 @@ function telaPainel() {
     <div class="pn-pe"><button type="button" class="bt forte tap" data-ir="horas">${ic(IC.horas, 18)} Lista do espaço</button><button type="button" class="bt tap" data-act="dia">Hoje na recepção</button></div>
   </section>`;
 }
+/* 3.90 (o dono: "eu quero um campo e uma observação de quem colocou voucher e para que cliente que foi e quem foi que colocou. Crie mais um
+   ícone de voucherzinho lá no cantinho do lado do calendário. Só o gestor pode ver"): a aba Vouchers, só do gestor. Cada voucher do shopping
+   usado: quando, o cliente (tocar abre o histórico), a unidade, quem colocou (a atendente escolhida; sem ela, o login) e a observação (o
+   gestor escreve ou corrige no lápis) */
+let VCH_PER = { k: 'mes', de: '', ate: '' }, VCH = { ch: '', L: null, em: 0, erro: '', busca: false, uni: 0 };
+function vchLista(a, b) {
+  if (MODO !== 'servidor') { const d0 = new Date(a + 'T00:00:00'), d1 = new Date(b + 'T00:00:00'); d1.setDate(d1.getDate() + 1);
+    return (S.compras || []).filter(v => v.voucher && v.quando >= d0 && v.quando < d1).map(v => { const c = crianca(v.crianca) || {}; return { id: v.id, quando: v.quando, crianca: v.crianca, nome: c.nome || '', resp: c.resp || '', uni: v.uni || c.uni || 0, quem: v.vquem || '', login: v.por || '', obs: v.vobs || '', cheio: +v.cheio || 0 }; }).sort((x, y) => y.quando - x.quando); }
+  const ch = a + '|' + b; if (VCH.ch !== ch) VCH = { ...VCH, ch, L: null, em: 0, erro: '', busca: false };
+  if (!VCH.busca && !VCH.erro && (!VCH.L || (perTemHoje(b) && Date.now() - VCH.em > 60000))) vchBuscar(a, b);
+  return VCH.L; }
+async function vchBuscar(a, b) { const ch = a + '|' + b; VCH.busca = true;
+  try { const r = await api('vouchers', { de: a, ate: b }); if (VCH.ch !== ch) return; VCH.L = (r.vouchers || []).map(v => ({ ...v, quando: dataDe(v.quando), nome: MAI(v.nome || ''), resp: MAI(v.resp || '') })); VCH.em = Date.now(); VCH.erro = ''; }
+  catch (e) { if (VCH.ch === ch) VCH.erro = e.message || 'Não deu para trazer os vouchers.'; }
+  finally { if (VCH.ch === ch) VCH.busca = false; if (S.tela === 'vouchers') desenhar(true); } }
+const vchAchar = id => { const [a, b] = perFaixa(VCH_PER); return (vchLista(a, b) || []).find(x => +x.id === +id); };
+function telaVouchers() {
+  if (!gestor()) return '';
+  const [a, b] = perFaixa(VCH_PER), rot = perRot(VCH_PER, a, b), T = vchLista(a, b);
+  const cab = faixa('Vouchers', 'Só o gestor vê · quem colocou o voucher, para qual cliente e quando') + `<section class="vch">${perBarra(VCH_PER, 'vo')}`;
+  if (!T) return cab + `<div class="card pn-espera">${VCH.erro ? `<p>${esc(VCH.erro)}</p><button type="button" class="bt tap" data-act="vou-de-novo">Tentar de novo</button>` : `<p><span class="pn-gira" aria-hidden="true"></span> Trazendo os vouchers ${esc(rot)}…</p>`}</div></section>`;
+  const us = [...new Set(T.map(v => uniNoPainel(v.uni)))].filter(Boolean), u = us.includes(VCH.uni) ? VCH.uni : 0, L = u ? T.filter(v => uniNoPainel(v.uni) === u) : T;
+  const seg = us.length > 1 ? `<div class="per-seg vch-uni" role="group" aria-label="Unidade">${[0, ...us].map(k => `<button type="button" class="tap" data-act="vou-uni" data-id="${k}" aria-pressed="${k === u}">${esc(k ? nomeUni(k) : 'Todas')}</button>`).join('')}</div>` : '';
+  const nObs = L.filter(v => v.obs).length, valor = centavos(L.reduce((t, v) => t + (+v.cheio || 0), 0));
+  const tiles = `<div class="pn-kpis vch-k">${[['Vouchers', L.length, rot], ['Valor não cobrado', brl(valor), 'o preço do tempo grátis'], ['Com observação', nObs, L.length - nObs ? `${L.length - nObs} sem observação` : L.length ? 'todos com observação' : '—']].map(([t, v, s]) => `<div class="pn-k"><small>${t}</small><b class="num">${v}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
+  const li = v => { const q = v.quando, un = uniNoPainel(v.uni) && nomeUni(uniNoPainel(v.uni)); return `<div class="vch-li">
+      <time><b>${ddmm(isoDia(q))}</b><small>${hora(q)}</small></time>
+      <button type="button" class="vch-cli tap" data-act="historico" data-id="${v.crianca}" title="Abrir o histórico do cliente"><b>${esc(v.resp || v.nome || 'CLIENTE')}</b><span>${esc(v.nome)}${un ? ' · ' + esc(un) : ''}</span></button>
+      <span class="vch-quem" data-rot="Quem colocou"><b>${esc(v.quem || v.login || '—')}</b>${!v.quem && v.login ? '<small>pelo login</small>' : ''}</span>
+      <span class="vch-obs${v.obs ? '' : ' vazia'}" data-rot="Observação">${v.obs ? esc(v.obs) : 'sem observação'}</span>
+      <button type="button" class="vch-lapis tap" data-act="vou-obs" data-id="${v.id}" aria-label="Escrever a observação do voucher de ${esc(v.resp || v.nome)}" title="Escrever a observação">${ic(IC.lapis, 17)}</button></div>`; };
+  const lista = L.length ? `<div class="vch-cab" aria-hidden="true"><span>Quando</span><span>Cliente</span><span>Quem colocou</span><span>Observação</span><span></span></div>${L.slice(0, 600).map(li).join('')}${L.length > 600 ? `<p class="pn-nada">E mais ${L.length - 600}. Escolha menos dias para ver todos.</p>` : ''}` : `<p class="pn-nada">Nenhum voucher ${esc(rot)}.</p>`;
+  return cab + seg + tiles + `<div class="card vch-lista">${lista}</div></section>`;
+}
+function folhaVoucherObs(id) { if (!gestor()) return; const v = vchAchar(id); if (!v) { toast('Esse voucher não está mais na lista.'); return; }
+  abrirFolha('Observação do voucher', `<p class="explica">${esc(v.resp || v.nome)}${v.nome && v.resp ? ' · ' + esc(v.nome) : ''} · ${ddmm(isoDia(v.quando))} às ${hora(v.quando)}${v.quem || v.login ? ' · colocou: ' + esc(v.quem || v.login) : ''}</p>
+    <div class="campo"><label for="vch-obs-in">Observação</label><input id="vch-obs-in" value="${esc(v.obs || '')}" maxlength="160" autocomplete="off" autocapitalize="characters" placeholder="EX.: CUPOM DO SHOPPING Nº 1234"></div>
+    <button type="button" class="bt forte largo tap" data-act="vou-obs-ok" data-id="${v.id}">${ic(IC.check)} Salvar a observação</button>`);
+  setTimeout(() => { const i = $('#vch-obs-in'); if (i && i.isConnected) i.focus(); }, 250); }
 // as Aprovações: só o que espera a resposta, em cartões grandes (os mesmos pedidos e avisos do cartão e do painel, com os mesmos botões)
 const aprovarSub = () => { const n = nParaAprovar(); return n ? `${n} esperando a sua resposta` : 'Nada esperando a sua resposta'; };
 function htmlAprovarTela() {
@@ -9966,6 +10106,7 @@ const filaVale = () => Date.now() - CAD_FILA_EM < 1200000;   // a fila vale por 
 /* 2.35 (o dono: "só na entrada ... embaixo do PCD, coloca voucher 30 minutos shopping ... pode ser para a Anália e para o Morumbi ... E é só um
    voucher"): marcado no cadastro, o atendimento da criança abre com o voucher marcado (um por visita, como no atendimento) */
 let VOU_NOVO = false; const VOU_CAD = new Set();
+document.addEventListener('input', e => { if (e.target && e.target.id === 'v-vou-obs-in' && CARRINHO) CARRINHO.vobs = e.target.value; });   /* 3.90 */
 const vouNome = () => `Voucher ${(servicoTempo() || {}).min || 30} minutos shopping`;
 function depoisDoCadastro(id, nome, outra, pre, quem) { if (VOU_NOVO) VOU_CAD.add(+id); VOU_NOVO = false;
   CAD_FILA = (CAD_CADEIA && filaVale() ? CAD_FILA.filter(i => i !== +id && naFila(i)) : []).concat(+id); CAD_FILA_EM = Date.now();   // fora da cadeia do "cadastrar outra", a fila recomeça: só esta criança
@@ -10201,7 +10342,8 @@ function atualizarCarrinho() { // redesenha as linhas dos serviços e o total a 
   { const rs = $('#v-ev-resumo'), det = $('#v-eventos'); if (rs && det) { const sel = (CARRINHO.ev || []).map(i => (S.cfg.eventos || [])[i]).filter(Boolean), ne = (S.cfg.eventos || []).filter(evNoLocal).length;
       rs.innerHTML = sel.length ? sel.map(x => `<b class="ev-tx-${evTipo(x)}">${dur(x.h * 60)} · ${brl(x.v)}</b> ${esc(x.desc)}`).join(' + ') : `${ne} ${ne === 1 ? 'evento' : 'eventos'}`; det.classList.toggle('tem', !!sel.length); det.dataset.ev = sel.length && sel.every(x => evTipo(x) === 'ext') ? 'ext' : 'prop'; } }
   const pr = $('#v-produtos .prods'); if (pr) pr.innerHTML = prodsDaLoja().map(botaoProduto).join(''); divRedesenha();   /* 3.31 */
-  { const es = $('#v-entrar-saldo'); if (es) es.hidden = !!linhasDoCarrinho().length || !!CARRINHO.soVenda; }   // com algo escolhido, a entrada vai junto com a venda (a caixa "Dar entrada agora")
+  { const es = $('#v-entrar-saldo'); if (es) es.hidden = !!linhasDoCarrinho().length || !!CARRINHO.soVenda; }
+  { const vo = $('#v-vou-obs'); if (vo) { const on = !!(CARRINHO.vq && linhasDoCarrinho().some(l => l.vou)); vo.hidden = !on; if (!on && CARRINHO.vobs) { CARRINHO.vobs = ''; const i = $('#v-vou-obs-in'); if (i) i.value = ''; } } }   /* 3.90: a observação do voucher */   // com algo escolhido, a entrada vai junto com a venda (a caixa "Dar entrada agora")
   const L = linhasDoCarrinho(), total = centavos(L.reduce((t, l) => t + l.v, 0) + divExtra()), min = L.reduce((t, l) => t + l.min, 0), t = $('#v-total'), ok = $('#v-ok');   /* 3.78: + o que passou do pacote */
   if (t) t.textContent = brl(total); if (ok) { ok.disabled = !L.length; ok.innerHTML = !L.length ? `${ic(IC.check)} Escolha o serviço` : total > 0 ? `${VOLTA_SAIDA ? 'Somar na saída' : 'Pagamento'} · ${brl(total)} ${ic(IC.vai, 18, 2.6)}` : L.some(l => l.aberto) ? `${ic(IC.check)} Registrar a saída${qtdAbertos(L) > 1 ? ' de ' + qtdAbertos(L) + ' carrinhos' : ''} · ${ITENS_ABERTO}` : `${ic(IC.check)} Registrar · ${brl(total)}`; }
   const m = $('#v-tempo'), vc = L.find(l => l.cobre); if (m) { m.hidden = !min && !vc; m.textContent = (min ? `Entra ${dur(min)} de recreação no saldo: fica com ${hm(saldoAgora(crianca(CARRINHO.id)) + min)}. ` : '') + (vc ? `O voucher cobre ${porExt(periodo())} desta visita: ${brl(umaCobranca(crianca(CARRINHO.id)))} a menos na saída.` : ''); }
@@ -10233,7 +10375,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
     ${obsAlerta(c)}
     ${comSaldoFicha(c) ? `<div class="h-saldo f-saldo" data-ficha-saldo="${c.id}" data-k="${pacMin(c)}|${usadoAgora(c)}" aria-label="Horas do cliente">${saldoFicha(c)}</div>` : ''}
     ${semIdface() && !c.entrou ? htmlEntSel(c) + btEntrar(c) : ''}</div><div class="at-itens">${blocoFestaEntrada(c)}
-    ${nota}${notaPre}${VOLTA_SAIDA ? `<p class="retoma" id="v-volta">${ic(IC.sair, 16)}<span><b>Adicionar à saída de ${esc(c.nome)}.</b> Escolha o que o cliente leva: entra no pagamento da saída, que abre de novo em seguida.</span></p>` : ''}<div class="campo">${!servicoTempo() ? '<label>Qual serviço?</label>' : !semIdface() ? '<label>Tempo de recreação <span class="leve">· avulso, de ' + porExt(periodo()) + ' em ' + porExt(periodo()) + '</span></label>' : ''}<div class="servicos" id="v-servicos">${linhasServico('tempo')}</div></div>
+    ${nota}${notaPre}${VOLTA_SAIDA ? `<p class="retoma" id="v-volta">${ic(IC.sair, 16)}<span><b>Adicionar à saída de ${esc(c.nome)}.</b> Escolha o que o cliente leva: entra no pagamento da saída, que abre de novo em seguida.</span></p>` : ''}<div class="campo">${!servicoTempo() ? '<label>Qual serviço?</label>' : !semIdface() ? '<label>Tempo de recreação <span class="leve">· avulso, de ' + porExt(periodo()) + ' em ' + porExt(periodo()) + '</span></label>' : ''}<div class="servicos" id="v-servicos">${linhasServico('tempo')}</div><div class="vch-obs-c" id="v-vou-obs" hidden><label for="v-vou-obs-in">Observação do voucher <span class="leve">· opcional</span></label><input id="v-vou-obs-in" value="${esc((CARRINHO && CARRINHO.vobs) || '')}" maxlength="120" autocomplete="off" autocapitalize="characters" placeholder="EX.: CUPOM DO SHOPPING Nº 1234"></div></div>
     ${pacotesNoAtendimento()}<div id="v-div">${htmlDivPac()}</div>${eventosNoAtendimento()}
     ${outrosServicos().length ? `<div class="campo"><label>Outros serviços</label><div class="servicos" id="v-servicos2">${linhasServico('outros')}</div></div>` : ''}
     ${produtosNoAtendimento()}
@@ -13242,10 +13384,10 @@ function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as an
   if (MODO !== 'servidor') { S.alugueis = alugPrevia(); acertarCuponsPrevia(); }   // (prévia) o que está fora da loja sai das compras; e o cupom acompanha a venda
   conferirFolhaCupom();
   document.body.classList.toggle('quieto', !!quieto); document.body.classList.remove('so'); nav();
-  if ((S.tela === 'painel' && !gestor()) || (S.tela === 'comissoes' && !gestor()) || (S.tela === 'festasmes' && !gestor()) || (S.tela === 'aprovar' && !supervisorOuMais())) S.tela = 'horas';   // (o painel e as Aprovações são só do gestor)
+  if ((S.tela === 'painel' && !gestor()) || (S.tela === 'comissoes' && !gestor()) || (S.tela === 'festasmes' && !gestor()) || (S.tela === 'vouchers' && !gestor()) || (S.tela === 'aprovar' && !supervisorOuMais())) S.tela = 'horas';   // (o painel e as Aprovações são só do gestor)
   PN_R = null;
   const pnTab = quieto && !!$('#miolo details.gr-tab[open]');   // (a gestora abriu a tabela do gráfico: a sincronia não fecha)
-  $('#miolo').innerHTML = ({ painel: telaPainel, aprovar: telaAprovar, horas: telaHoras, banco: telaBanco, zap: telaZap, agenda: telaAgenda, ajustes: telaAjustes, festas: telaFestas, festasmes: telaFestasMes, comissoes: telaComissoes, ct: telaCT, ctvendas: telaCTVendas, ctsinais: telaCTSinais, ctprod: telaCTProd })[S.tela]();
+  $('#miolo').innerHTML = ({ painel: telaPainel, aprovar: telaAprovar, horas: telaHoras, banco: telaBanco, zap: telaZap, agenda: telaAgenda, ajustes: telaAjustes, festas: telaFestas, festasmes: telaFestasMes, vouchers: telaVouchers, comissoes: telaComissoes, ct: telaCT, ctvendas: telaCTVendas, ctsinais: telaCTSinais, ctprod: telaCTProd })[S.tela]();
   graficosPainel();
   if (pnTab) { const d = $('#miolo details.gr-tab'); if (d) d.open = true; }
   $('#hoje').innerHTML = painelHoje();
@@ -13547,6 +13689,17 @@ const ACOES = {
     S.cfg.sapateiras = n; if (MODO === 'servidor') api('regra_salvar', { sapateiras: n }).catch(e => toast(e.message)); deuCerto(`${n} sapateiras`); fecharFolha(); desenhar();
   },
   cancelar: el => folhaCancelar(+el.dataset.id), 'canc-ok': el => confirmarCancelar(el), cancelamentos: () => folhaCancelamentos(),
+  'pn-per': el => { perEscolhe(PN_PER, el.dataset.k); desenhar(true); },   /* 3.90: o período do painel */
+  'pn-de-novo': () => { PND.erro = ''; PND.em = 0; desenhar(true); },
+  'vo-per': el => { perEscolhe(VCH_PER, el.dataset.k); desenhar(true); },   /* 3.90: a aba Vouchers */
+  'vou-uni': el => { VCH.uni = +el.dataset.id || 0; desenhar(true); },
+  'vou-de-novo': () => { VCH.erro = ''; VCH.em = 0; desenhar(true); },
+  'vou-obs': el => folhaVoucherObs(+el.dataset.id),
+  'vou-obs-ok': async el => { if (!gestor()) return; const id = +el.dataset.id, obs = MAI(val('vch-obs-in') || '').trim().slice(0, 160); el.disabled = true;
+    try { if (MODO === 'servidor') { const r = await api('voucher_obs', { id, obs }), x = (VCH.L || []).find(v => +v.id === id); if (x) x.obs = r.obs; }
+      else { const v = (S.compras || []).find(x => x.id === id); if (v) { v.vobs = obs; sync(); } }
+      fecharFolha(); toast(obs ? 'Observação salva' : 'Observação apagada'); desenhar(true); }
+    catch (e) { toast(e.message); el.disabled = false; } },
   'pn-uni': el => { const id = +el.dataset.id || 0, noSel = !!el.closest('.pn-sel'); guardar('ps-painel-uni', id); desenhar(true); if (noSel) { const b = $('.pn-sel [data-id="' + id + '"]'); if (b) b.focus({ preventScroll: true }); } },   // (o foco volta para o botão escolhido)
   'av-visto': el => marcarVisto(+el.dataset.id),   // 1.25: o aviso da gestora
   'push-ligar': () => pushLigar(), 'push-desligar': () => pushDesligar(), 'push-testar': () => pushTestar(), 'som-testar': () => bipe(true), 'push-ver': () => pushVerEstado(),   /* 1.32 */
@@ -13866,6 +14019,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target; if (t.id === 'pc-parc') { contaPacote(); return; }
+  if (t.id === 'pn-de' || t.id === 'pn-ate') { if (t.value) { PN_PER[t.id === 'pn-de' ? 'de' : 'ate'] = t.value; desenhar(true); } return; }   /* 3.90 */
+  if (t.id === 'vo-de' || t.id === 'vo-ate') { if (t.value) { VCH_PER[t.id === 'vo-de' ? 'de' : 'ate'] = t.value; desenhar(true); } return; }
   if (t.id === 'cx-data') { if (t.value) cxVerDia(t.value); return; }   /* 2.26: o caixa de outro dia */
   if ((t.id === 'ha-de' || t.id === 'ha-ate') && HA && t.value) { HA[t.id === 'ha-de' ? 'de' : 'ate'] = t.value; if (HA.ate < HA.de) [HA.de, HA.ate] = [HA.ate, HA.de]; HA.per = ''; $$('[data-act="ha-per"]').forEach(b => b.setAttribute('aria-pressed', 'false')); haCarregar(); return; }   /* 2.29 */
   if (t.id === 'sv-banco' || t.id === 'sv-volta') { svContaVer(); return; }   /* 1.20: a escolha de quando a conta fecha aparece ou some com as marcas do serviço */
