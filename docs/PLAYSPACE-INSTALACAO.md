@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzz. Excluir conta a pagar pela lixeira da linha (3.84)
+
+Pedido do dono: "no sistema da Renata, ela não tá com opção de excluir".
+
+- Nas Finanças, em **Contas a pagar**, cada conta agora tem uma **lixeira (🗑)** no fim da linha, ao lado do **Pagar** (e também nas pagas). Antes o excluir existia, mas ficava escondido: tocar na linha e, no pé da folha, "Tirar este lançamento".
+- A lixeira abre a folha **Excluir conta** com o fornecedor, a descrição, o vencimento e o valor. Se a conta é recorrente, dá para marcar **excluir também as próximas** que ainda estão a pagar; se é dividida entre as empresas, **excluir também as outras partes**.
+- Vale para qualquer acesso das Finanças (não precisa de gestor), como já era o "Tirar". Fica registrado quem excluiu.
+
 ## 6zzzzzz. Volume do som dos avisos (3.83)
 
 Pedido do dono: "Coloca uma opção de aumentar o volume da notificação por dentro do sistema".

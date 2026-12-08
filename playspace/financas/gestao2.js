@@ -47,6 +47,7 @@ function ligarPainel() {
   $$('[data-gfo]').forEach(b => b.onclick = () => fichaFornecedor(+b.dataset.gfo));
   const P = GS.painel; if (!P) return; const acha = id => P.proximas.concat(P.ultimos).find(x => x.id === id);
   $$('[data-gpg]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = acha(+b.dataset.gpg); if (l) folhaPagar(l); });
+  $$('[data-gpdel]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = acha(+b.dataset.gpdel); if (l) folhaExcluirConta(l); });   /* 3.84 */
   $$('tr[data-gpl]').forEach(tr => { const abre = () => { const l = acha(+tr.dataset.gpl); if (l) l.tipo === 'despesa' ? formDespesa(l) : formLanc(l.tipo, l); }; tr.onclick = abre; tr.onkeydown = e => { if (e.key === 'Enter') abre(); }; });
   gGrafDias();
 }
@@ -86,7 +87,7 @@ function telaPagar() {
   const kp = S ? `<div class="grade">${kpi('Em atraso', brl(S.vencidas.v), S.vencidas.n ? `${nc(S.vencidas.n)} vencidas` : 'nada vencido', S.vencidas.n ? 'alerta' : '')}${kpi('A pagar hoje', brl(S.vencemHoje.v), S.vencemHoje.n ? `${nc(S.vencemHoje.n)} vencem hoje` : 'nada vence hoje', S.vencemHoje.n ? 'devido' : '')}${kpi('Próximos 7 dias', brl(S.semana.v), nc(S.semana.n))}${kpi('Total devido', brl(S.total.v), `${nc(S.total.n)} a pagar, de todos os meses`, S.total.n ? 'devido' : '')}</div>` : '';
   const filtro = `<div class="filtros"><div class="chips"><button class="chip ${GS.pagarVer !== 'pagas' && GS.pagarVer !== 'todas' ? 'on' : ''}" data-gpv="abertas">A pagar</button><button class="chip ${pagas ? 'on' : ''}" data-gpv="pagas">Pagas</button><button class="chip ${GS.pagarVer === 'todas' ? 'on' : ''}" data-gpv="todas" title="As pagas e as a pagar juntas">Todas</button>${apFiltroPer()}</div></div>`;
   if (!P) return cab + kp + filtro + '<div class="vazio">Carregando…</div>';
-  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${l.situacao !== 'aberto' ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—'}</td><td>${esc(l.centro || l.grupo)}</td><td>${l.situacao !== 'aberto' ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${l.situacao !== 'aberto' ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}</td></tr>`;
+  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${l.situacao !== 'aberto' ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—'}</td><td>${esc(l.centro || l.grupo)}</td><td>${l.situacao !== 'aberto' ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${l.situacao !== 'aberto' ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}<button type="button" class="g-excluir" data-gpdel="${l.id}" title="Excluir esta conta" aria-label="Excluir esta conta">🗑</button></td></tr>`;
   const cabT = `<thead><tr><th>${pagas || GS.pagarVer === 'todas' ? 'Situação' : 'Vencimento'}</th><th>Fornecedor · descrição</th><th>Local</th><th>Centro de custo</th><th>${pagas ? 'Forma' : GS.pagarVer === 'todas' ? 'Data · forma' : 'Data'}</th><th class="v">Valor</th><th class="v">Devido</th><th class="v">Pago?</th></tr></thead>`;
   let corpo;
   if (!P.linhas.length) corpo = `<div class="vazio">${esc(apVazio(pagas))}<br><button class="btn btn-ghost" style="margin-top:12px" data-gp="nova">+ Conta a pagar</button></div>`;
@@ -104,8 +105,21 @@ function ligarPagar() {
   apLigarPer();   /* 3.61 */
   const acha = id => (GS.pagar ? GS.pagar.linhas : []).find(x => x.id === id);
   $$('[data-gpg]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = acha(+b.dataset.gpg); if (l) folhaPagar(l); });
+  $$('[data-gpdel]').forEach(b => b.onclick = e => { e.stopPropagation(); const l = acha(+b.dataset.gpdel); if (l) folhaExcluirConta(l); });   /* 3.84 */
   $$('tr[data-gpl]').forEach(tr => { const abre = () => { const l = acha(+tr.dataset.gpl); if (l) formDespesa(l); }; tr.onclick = abre; tr.onkeydown = e => { if (e.key === 'Enter') abre(); }; });
   gLigaTog(acha);
+}
+/* 3.84 (o dono: "no sistema da Renata, ela não tá com opção de excluir"): o excluir ficava escondido dentro da conta (tocar na linha e
+   "Tirar este lançamento" no pé da folha). Agora cada linha tem a lixeira, para qualquer acesso das Finanças; fica registrado quem excluiu. */
+function folhaExcluirConta(l) {
+  const rec = l.serie_tot > 1 && l.situacao === 'aberto', div = (l.div || []).length > 1;
+  gFolha('Excluir conta', `<div class="g-resumo-conta"><b>${esc(l.fornecedor || l.descricao)}</b>${l.fornecedor ? `<span>${esc(l.descricao)}</span>` : ''}<span>${l.situacao === 'aberto' ? `Vence em ${dataBR(l.vencimento)}` : `Paga em ${dataBR(l.pago_em || l.data)}`} · ${brl(l.valor)}</span></div>
+    <p class="sub" style="margin:10px 0">A conta sai de Contas a pagar e das Finanças. Fica registrado quem excluiu.</p>
+    ${rec ? `<label class="chk"><input type="checkbox" id="g-xprox"> Excluir também as próximas desta recorrência que ainda estão a pagar</label>` : ''}
+    ${div ? `<label class="chk"><input type="checkbox" id="g-xpartes"> Excluir também as outras partes da conta dividida</label>` : ''}`, {
+    ok: 'Excluir', fazer: async F => { const pr = $('#g-xprox', F), pt = $('#g-xpartes', F);
+      const r = await api('fl_remover', { id: l.id, proximas: !!(pr && pr.checked), partes: !!(pt && pt.checked) });
+      aviso(r.partes ? 'Conta excluída ✓ com as outras partes' : r.proximas ? `Conta excluída ✓ e mais ${int(r.proximas)} da recorrência` : 'Conta excluída ✓'); gDepois(); } });
 }
 function folhaPagar(l) {
   /* 3.61: a conta dividida entre as empresas: pagar as partes juntas (o valor pago é repartido como a conta); e o comprovante, já aqui */

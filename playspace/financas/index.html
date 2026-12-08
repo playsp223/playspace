@@ -188,7 +188,7 @@ tr.g-dia.atraso td { background: var(--bad-bg); color: var(--bad); } tr.g-dia.at
 .g-tog { border: 0; background: none; padding: 2px 0; cursor: pointer; display: inline-flex; vertical-align: middle; } .g-tog i { width: 40px; height: 24px; border-radius: 999px; background: rgba(59, 59, 59, .2); position: relative; display: block; transition: background .15s; }
 .g-tog i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: left .15s; }
 .g-tog.on i { background: var(--ok); } .g-tog.on i::after { left: 19px; } .g-tog.pergunta i { background: var(--warn); } .g-tog:focus-visible i { outline: 3px solid rgba(63, 143, 94, .35); outline-offset: 2px; }
-td .g-tog + .selo { display: block; width: max-content; margin-top: 4px; } td.g-tog-td { white-space: nowrap; } td.g-tog-td .g-mini { margin-left: 8px; vertical-align: middle; }
+td .g-tog + .selo { display: block; width: max-content; margin-top: 4px; } td.g-tog-td { white-space: nowrap; } .g-excluir { border: 0; background: none; cursor: pointer; font-size: 16px; padding: 4px 6px; margin-left: 6px; vertical-align: middle; border-radius: 8px; opacity: .65; } .g-excluir:hover { opacity: 1; background: var(--bad-bg); } td.g-tog-td .g-mini { margin-left: 8px; vertical-align: middle; }
 .g-rec { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: 12px; font-weight: 700; color: #4B3BC4; white-space: nowrap; } .g-rec i { font-style: normal; background: #6250D6; color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 11.5px; }
 .g-rec small { display: inline; font-size: 11.5px; color: var(--ink-3); font-weight: 600; } td .g-rec { display: flex; }
 .g-rec-box { background: var(--soft); border-radius: 16px; padding: 12px 14px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -779,22 +779,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.83"></script>
-<script src="gestao2.js?v=3.83"></script>
-<script src="planilhas.js?v=3.83"></script>
-<script src="caixa.js?v=3.83"></script>
-<script src="festas.js?v=3.83"></script>
-<script src="freelas.js?v=3.83"></script>
-<script src="adiant.js?v=3.83"></script>
-<script src="comissoes.js?v=3.83"></script>
-<script src="clientes.js?v=3.83"></script>
-<script src="comprovantes.js?v=3.83"></script>
-<script src="contas.js?v=3.83"></script>
-<script src="animacoes.js?v=3.83"></script>
-<script src="menu.js?v=3.83"></script>
-<script src="meta.js?v=3.83"></script>
-<script src="vivo.js?v=3.83"></script>
-<script src="datas.js?v=3.83"></script>
+<script src="gestao.js?v=3.84"></script>
+<script src="gestao2.js?v=3.84"></script>
+<script src="planilhas.js?v=3.84"></script>
+<script src="caixa.js?v=3.84"></script>
+<script src="festas.js?v=3.84"></script>
+<script src="freelas.js?v=3.84"></script>
+<script src="adiant.js?v=3.84"></script>
+<script src="comissoes.js?v=3.84"></script>
+<script src="clientes.js?v=3.84"></script>
+<script src="comprovantes.js?v=3.84"></script>
+<script src="contas.js?v=3.84"></script>
+<script src="animacoes.js?v=3.84"></script>
+<script src="menu.js?v=3.84"></script>
+<script src="meta.js?v=3.84"></script>
+<script src="vivo.js?v=3.84"></script>
+<script src="datas.js?v=3.84"></script>
 <script>
 /* Play Space Finanças 1.0: o que é crítico e delicado do negócio, com login próprio. Os números vêm do Play Space (só leitura). */
 'use strict';
@@ -947,7 +947,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.83';
+const PS_PAGINA = '3.84';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
