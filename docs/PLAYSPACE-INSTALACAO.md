@@ -823,6 +823,13 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzz. Baixar a lista de produtos da Casa Tom (3.84)
+
+Pedido do dono: "uma lista com todas as classificações dos produtos que tem na Tom e todos os produtos".
+
+- Na Casa Tom, tela **Produtos**, o botão **Baixar lista** entrega uma planilha (CSV, abre no Excel): primeiro as **categorias** com quantos produtos cada uma tem, e depois **todos os produtos**, por categoria e em ordem alfabética, com preço, estoque e loja.
+- Segue o que a tela mostra: só os da Casa Tom (padrão) ou todo o cadastro, e a busca, se tiver algo escrito. Produto sem categoria entra em "SEM CATEGORIA", no fim.
+
 ## 6zzzzzz. Volume do som dos avisos (3.83)
 
 Pedido do dono: "Coloca uma opção de aumentar o volume da notificação por dentro do sistema".

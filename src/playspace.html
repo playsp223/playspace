@@ -2685,7 +2685,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.83';
+const VERSAO = '3.84';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7979,9 +7979,22 @@ async function sinalReceberOk(el) { const c = $('#sn-ed'); if (!c) return; const
   } catch (e) { toast(e.message); el.disabled = false; } }
 function telaCTProd() {
   const ws = semAcentoCT(CT.pbusca).trim().split(/\s+/).filter(Boolean), F = (S.produtos || []).filter(p => (CT.ptodos || prodNaLoja(p, 'ct')) && ws.every(w => semAcentoCT(p.n).includes(w))), V = F.slice(0, 300);
-  return `<div class="ct-tela">${ctCabeca('Produtos')}<div class="ct-busca"><label class="ct-campo">${ic(IC.ctBusca, 18)}<input id="ct-pbusca" type="search" placeholder="Buscar no cadastro…" value="${esc(CT.pbusca)}" autocomplete="off" aria-label="Buscar no cadastro"></label><button type="button" class="bt claro tap" data-act="ct-ptodos" aria-pressed="${CT.ptodos}">${CT.ptodos ? 'Só os da Casa Tom' : 'Ver todo o cadastro'}</button>${gestor() ? `<button type="button" class="bt claro tap" data-act="ct-importar">Importar relação</button><button type="button" class="bt forte tap" data-act="ct-novo">${ic(IC.mais)} Novo produto</button>` : ''}</div>
+  return `<div class="ct-tela">${ctCabeca('Produtos')}<div class="ct-busca"><label class="ct-campo">${ic(IC.ctBusca, 18)}<input id="ct-pbusca" type="search" placeholder="Buscar no cadastro…" value="${esc(CT.pbusca)}" autocomplete="off" aria-label="Buscar no cadastro"></label><button type="button" class="bt claro tap" data-act="ct-ptodos" aria-pressed="${CT.ptodos}">${CT.ptodos ? 'Só os da Casa Tom' : 'Ver todo o cadastro'}</button>${gestor() ? `<button type="button" class="bt claro tap" data-act="ct-plista">${ic(IC.baixar, 16)} Baixar lista</button><button type="button" class="bt claro tap" data-act="ct-importar">Importar relação</button><button type="button" class="bt forte tap" data-act="ct-novo">${ic(IC.mais)} Novo produto</button>` : ''}</div>
     <p class="explica" id="ct-pconta">${F.length} ${F.length === 1 ? 'produto' : 'produtos'}${CT.ptodos ? ' no cadastro (Play Space e Casa Tom)' : ' da Casa Tom'}${F.length > V.length ? ` · mostrando ${V.length}: escreva parte do nome para achar` : ''}</p>
     <div class="ct-plista">${V.map(p => `<button type="button" class="ct-prow tap" data-act="${gestor() ? 'ct-editar' : 'nada'}" data-p="${p.id}"><b>${esc(p.n)}</b><span>${esc(p.cat || '')}</span><span>${lojasDe(p).map(l => l === 'ct' ? 'Casa Tom' : 'Play Space').join(' · ')}</span><b class="num">${brl(p.v)}</b><span class="num">${p.est == null ? '' : 'estoque ' + p.est}</span></button>`).join('')}</div></div>`; }
+/* 3.84 (o dono: "uma lista com todas as classificações dos produtos que tem na Tom e todos os produtos"): a planilha com as categorias
+   (quantos produtos em cada) e depois todos os produtos por categoria; segue o que a tela mostra (só os da Casa Tom ou todo o cadastro, e a busca) */
+function ctPlanilhaProdutos() {
+  const cel = v => { v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = ' ' + v; return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, lin = (...v) => v.map(cel).join(';');
+  const ws = semAcentoCT(CT.pbusca).trim().split(/\s+/).filter(Boolean), F = (S.produtos || []).filter(p => (CT.ptodos || prodNaLoja(p, 'ct')) && ws.every(w => semAcentoCT(p.n).includes(w)));
+  const catDe = p => String(p.cat || '').trim() || 'SEM CATEGORIA', cmp = (x, y) => x.localeCompare(y, 'pt-BR'), C = new Map();
+  for (const p of F) C.set(catDe(p), (C.get(catDe(p)) || 0) + 1);
+  const cats = [...C.keys()].sort((x, y) => (x === 'SEM CATEGORIA') - (y === 'SEM CATEGORIA') || cmp(x, y));
+  const T = [lin(CT.ptodos ? 'Produtos do cadastro (Play Space e Casa Tom)' : 'Produtos da Casa Tom', dataCurta(agoraJa())), '', lin('CATEGORIAS', 'PRODUTOS'), ...cats.map(c => lin(c, C.get(c))), lin('TOTAL', F.length), '',
+    lin('CATEGORIA', 'PRODUTO', 'PREÇO', 'ESTOQUE', 'LOJA')];
+  for (const c of cats) for (const p of F.filter(x => catDe(x) === c).sort((x, y) => cmp(x.n, y.n)))
+    T.push(lin(c, p.n, Number(p.v || 0).toFixed(2).replace('.', ','), p.est == null ? 'sem controle' : p.est, lojasDe(p).map(l => l === 'ct' ? 'Casa Tom' : 'Play Space').join(' · ')));
+  return { csv: '\uFEFF' + T.join('\r\n') + '\r\n', n: F.length }; }
 /* a planilha de produtos: PRODUTO (ou NOME), PREÇO (ou VALOR) e, se tiver, CATEGORIA; sem títulos, nessa ordem */
 function ctiLinhas(M) {
   const L = (M || []).map(l => (l || []).map(x => String(x == null ? '' : x).trim())).filter(l => l.some(Boolean)); if (!L.length) return [];
@@ -13244,6 +13257,7 @@ const ACOES = {
   'ct-cat': el => { CT.cat = el.dataset.c || ''; $$('.ct-abas [data-c]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.c === CT.cat))); const g = $('#ct-grade'); if (g) g.innerHTML = ctGrade(); },
   'ct-todos': () => { CT.todos = !CT.todos; CT.cat = ''; desenhar(); },
   'ct-ptodos': () => { CT.ptodos = !CT.ptodos; desenhar(); },
+  'ct-plista': () => { const r = ctPlanilhaProdutos(); if (!r.n) { toast('Nenhum produto para pôr na lista.'); return; } baixarCsv(`produtos-casa-tom-${(d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`)(agoraJa())}.csv`, r.csv); },
   'ct-par': el => escolherUnidade(+el.dataset.u),
   'ct-receber': () => ctReceber(), 'ct-desc': () => ctDesconto(), 'ct-ir': () => { const v = $('#ct-venda .ct-tot'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
   'ct-novo': () => folhaProduto(null), 'ct-add': () => folhaCTAdd(), 'ct-add-ok': el => ctAddOk(el),   /* 2.10 */ 'ct-editar': el => folhaProduto(+el.dataset.p),
