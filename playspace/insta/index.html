@@ -148,6 +148,152 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
 .carregando { display: grid; place-items: center; height: 100dvh; color: var(--muted); }
 .barra { display: none; }
 
+/* 3.87: a Agenda (a mesma do CRM da Sophi): no computador o "Meu dia" fica na coluna da lista e os dois calendários na coluna da conversa;
+   no celular um embaixo do outro. As cores pastel dos compromissos são as do CRM. */
+:root { --rosa-bg: #FBE1E7; --rosa-tx: #8C2F4A; --rosa-f: #E06B8B; --pessego-bg: #FCE6D6; --pessego-tx: #87461F; --pessego-f: #E58E55;
+  --amarelo-bg: #F8EEC8; --amarelo-tx: #6F540B; --amarelo-f: #D4A72A; --verde-bg: #DFF1DA; --verde-tx: #2A6226; --verde-f: #58AE52;
+  --azul-bg: #DDE9FA; --azul-tx: #1E4884; --azul-f: #4C83D3; --menta-bg: #D4F1EA; --menta-tx: #166459; --menta-f: #36AE97;
+  --lavanda-bg: #E9E3F8; --lavanda-tx: #483887; --lavanda-f: #8873D6; --ic-fundo: rgba(255, 255, 255, .62); --apagado: #9A9086; --leve-2: #EDE3D6; }
+.cor-rosa { --c-bg: var(--rosa-bg); --c-tx: var(--rosa-tx); --c-f: var(--rosa-f); } .cor-pessego { --c-bg: var(--pessego-bg); --c-tx: var(--pessego-tx); --c-f: var(--pessego-f); }
+.cor-amarelo { --c-bg: var(--amarelo-bg); --c-tx: var(--amarelo-tx); --c-f: var(--amarelo-f); } .cor-verde { --c-bg: var(--verde-bg); --c-tx: var(--verde-tx); --c-f: var(--verde-f); }
+.cor-azul { --c-bg: var(--azul-bg); --c-tx: var(--azul-tx); --c-f: var(--azul-f); } .cor-menta { --c-bg: var(--menta-bg); --c-tx: var(--menta-tx); --c-f: var(--menta-f); }
+.cor-lavanda { --c-bg: var(--lavanda-bg); --c-tx: var(--lavanda-tx); --c-f: var(--lavanda-f); }
+.ps-ideia { --p-bg: var(--leve-2); --p-tx: var(--muted); --p-pt: #B8AFA4; } .ps-roteiro { --p-bg: var(--lavanda-bg); --p-tx: var(--lavanda-tx); --p-pt: var(--lavanda-f); }
+.ps-gravado { --p-bg: var(--amarelo-bg); --p-tx: var(--amarelo-tx); --p-pt: var(--amarelo-f); } .ps-editado { --p-bg: var(--azul-bg); --p-tx: var(--azul-tx); --p-pt: var(--azul-f); }
+.ps-agendado { --p-bg: var(--rosa-bg); --p-tx: var(--rosa-tx); --p-pt: var(--rosa-f); } .ps-postado { --p-bg: var(--verde-bg); --p-tx: var(--verde-tx); --p-pt: var(--verde-f); }
+
+/* a moldura da agenda */
+.app[data-tela="agenda"] .lista-col .painel.ag-p { flex: 1; }
+.ag-p > .md, .ag-p > .ag-cal { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px; scrollbar-width: thin; }
+.md, .ag-cal { display: flex; flex-direction: column; gap: 14px; } .md > *, .ag-cal > * { flex: none; }
+.ag-cal { gap: 16px; container-type: inline-size; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; font-weight: 700; color: var(--muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.chip:hover { color: var(--text); } .chip.on { background: var(--text); border-color: var(--text); color: var(--card); }
+.ic-bt { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--text); flex: none; }
+.ic-bt:hover { background: var(--card2); }
+
+/* o "Meu dia" */
+.md-cab { display: flex; align-items: flex-start; gap: 8px; } .md-cab .q { flex: 1; min-width: 0; }
+.md-cab small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-d); }
+.md-cab b { display: block; font: 800 28px/1.1 var(--disp); letter-spacing: -.02em; margin-top: 2px; }
+.md-cab .q > span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.md-hoje { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--text); color: var(--card); font-size: 12.5px; font-weight: 800; flex: none; margin-top: 4px; }
+.md-semana { display: grid; grid-template-columns: 22px repeat(7, minmax(0, 1fr)) 22px; align-items: center; gap: 2px; }
+.md-seta { width: 22px; height: 44px; display: grid; place-items: center; color: var(--apagado); border-radius: 8px; border: 0; background: none; padding: 0; }
+.md-seta:hover { color: var(--text); background: var(--card2); }
+.md-d { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 5px; border-radius: 14px; border: 0; background: none; color: var(--muted); min-width: 0; }
+.md-d:hover { background: var(--card2); }
+.md-d small { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.md-d b { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.md-d i { width: 5px; height: 5px; border-radius: 50%; } .md-d i.tem { background: var(--brand); }
+.md-d.hoje b { color: var(--brand-d); } .md-d.on, .md-d.on:hover { background: var(--text); color: var(--card); } .md-d.on b { color: var(--card); } .md-d.on i.tem { background: var(--card); }
+.md-prog { display: flex; align-items: center; gap: 10px; }
+.md-barra { flex: 1; height: 6px; border-radius: 999px; background: var(--leve-2); overflow: hidden; }
+.md-barra i { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.md-prog small { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.md-novo { position: relative; display: flex; align-items: center; margin: 0; }
+.md-campo { width: 100%; height: 46px; padding: 0 48px 0 40px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font-size: 14.5px; outline: 0; }
+.md-campo:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-soft); } .md-campo::placeholder { color: var(--apagado); }
+.md-novo-ic { position: absolute; left: 12px; color: var(--apagado); pointer-events: none; display: grid; }
+.md-ok { position: absolute; right: 6px; width: 34px; height: 34px; border-radius: 10px; border: 0; display: grid; place-items: center; background: var(--text); color: var(--card); opacity: 0; transform: scale(.8); pointer-events: none; transition: opacity .2s, transform .3s cubic-bezier(.2, .8, .2, 1); }
+.md-novo .md-campo:not(:placeholder-shown) ~ .md-ok { opacity: 1; transform: none; pointer-events: auto; }
+.md-rapidos { display: flex; flex-wrap: wrap; gap: 6px; }
+.md-rap { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 10px; border-radius: 999px; border: 0; font-size: 12.5px; font-weight: 800; background: var(--c-bg); color: var(--c-tx); }
+.md-rap:hover { box-shadow: 0 0 0 2px var(--c-f); }
+.md-lista, .ag-comps { display: flex; flex-direction: column; gap: 8px; }
+.md-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--c-bg); color: var(--c-tx); transition: opacity .3s; }
+.md-ic { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; background: var(--ic-fundo); flex: none; }
+.md-q { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 1px; color: inherit; border: 0; background: none; padding: 0; }
+.md-q small { font-size: 11.5px; font-weight: 800; opacity: .85; display: flex; align-items: center; gap: 4px; }
+.md-q b { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; line-height: 1.25; overflow-wrap: anywhere; }
+.md-q > span { font-size: 12px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-check { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 2px solid var(--c-f); background: transparent; color: transparent; padding: 0; transition: background .25s, color .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+.md-check:hover { background: var(--ic-fundo); color: var(--c-f); } .md-check.on { background: var(--c-f); color: #fff; transform: scale(1.08); }
+.md-item.feito { opacity: .6; } .md-item.feito .md-q b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.md-item.novo { animation: md-entra .6s cubic-bezier(.2, .8, .2, 1); } @keyframes md-entra { from { transform: scale(.88); opacity: 0; } }
+.md-vazio { text-align: center; padding: 22px 10px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13.5px; }
+.md-vazio svg { color: var(--apagado); } .md-vazio b { color: var(--text); font: 700 16px var(--disp); }
+
+/* os dois calendários */
+.ag-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ag-modo { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 20px; background: #fff; border: 1px solid var(--line); text-align: left; color: var(--muted); min-width: 0; }
+.ag-modo > svg { flex: none; } .ag-modo span { min-width: 0; } .ag-modo b { display: block; font-size: 15px; color: var(--text); }
+.ag-modo small { display: block; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-modo.on { background: var(--text); border-color: var(--text); color: var(--card); } .ag-modo.on b { color: var(--card); } .ag-modo.on small { opacity: .8; }
+.widgets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.widget { min-width: 0; border-radius: 22px; padding: 14px 16px; background: #fff; border: 1px solid var(--line); }
+.widget small { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.widget b { display: block; font: 800 28px/1.1 var(--disp); letter-spacing: -.03em; margin-top: 6px; }
+.widget p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); } .widget.w-atencao b { color: var(--brand-d); }
+.widget.w2 { background: var(--text); border-color: var(--text); color: var(--card); } .widget.w2 small, .widget.w2 p { color: rgba(255, 251, 244, .75); }
+.cal-barra { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.cal-nav { display: flex; align-items: center; gap: 6px; } .cal-nav b { min-width: 140px; text-align: center; font: 700 16px var(--disp); }
+.cal-legenda { display: flex; gap: 6px 14px; flex-wrap: wrap; } .cal-leg { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.pt { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex: none; } .pt[class*="ps-"] { background: var(--p-pt); } .pt.comp { background: var(--c-f); }
+.cal-cab-sem { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0 2px 8px; }
+.cal-cab-sem span { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--apagado); text-align: center; }
+.cal-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dia { position: relative; min-height: 100px; min-width: 0; border-radius: 14px; padding: 8px 6px 6px; text-align: left; display: flex; flex-direction: column; gap: 4px; background: var(--card2); border: 1px solid transparent; color: var(--text); transition: box-shadow .3s, border-color .3s, background .3s; }
+.cal-dia:hover { border-color: var(--line); box-shadow: 0 8px 20px rgba(120, 80, 50, .12); }
+.cal-dia .n { font-size: 13px; font-weight: 800; color: var(--muted); width: 26px; height: 26px; border-radius: 9px; display: grid; place-items: center; flex: none; }
+.cal-dia.hoje .n { background: var(--brand); color: #fff; box-shadow: 0 6px 14px rgba(226, 91, 63, .35); }
+.cal-dia.sel { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: #fff; } .cal-dia.fora { opacity: .42; }
+.cal-chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal-chip { display: flex; align-items: center; gap: 5px; height: 22px; padding: 0 7px; border-radius: 7px; font-size: 11.5px; font-weight: 700; min-width: 0; overflow: hidden; }
+.cal-chip b { font-weight: 800; font-variant-numeric: tabular-nums; flex: none; } .cal-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-chip.comp { background: var(--c-bg); color: var(--c-tx); } .cal-chip.comp.feito span { text-decoration: line-through; opacity: .75; }
+.cal-chip.post { background: var(--p-bg); color: var(--p-tx); } .cal-chip.post.ps-postado span { text-decoration: line-through; opacity: .8; }
+.cal-mais { font-size: 11px; font-weight: 800; color: var(--apagado); padding-left: 4px; }
+.cal-pontos { display: none; gap: 3px; flex-wrap: wrap; justify-content: center; }
+.ag-sec { padding: 16px; border-radius: 22px; background: #fff; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.ag-sec-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ag-sec-cab h2 { margin: 0; display: flex; align-items: center; gap: 8px; font: 700 18px/1.2 var(--disp); min-width: 0; }
+.ag-sec-cab h2 .n { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; background: var(--card2); font: 800 12px/24px var(--font); text-align: center; color: var(--muted); }
+.ag-link { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 999px; border: 0; background: var(--brand-soft); color: var(--brand-d); font-weight: 800; font-size: 13.5px; white-space: nowrap; flex: none; }
+.ag-marcar { display: flex; flex-direction: column; gap: 10px; }
+.ag-vazio, .ag-dica { margin: 0; color: var(--muted); font-size: 14px; } .ag-dica { font-size: 13px; }
+.post-lista { display: flex; flex-direction: column; gap: 6px; }
+.post-linha { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 10px; border-radius: 16px; background: var(--card2); box-shadow: inset 3px 0 0 var(--p-pt); min-width: 0; }
+.post-hora { flex: none; width: 46px; display: flex; flex-direction: column; align-items: center; font-variant-numeric: tabular-nums; color: var(--apagado); }
+.post-hora b { font-size: 14px; font-weight: 800; color: var(--text); } .post-hora small { font-size: 11px; } .post-linha.atrasado .post-hora b { color: var(--red); }
+.post-linha .meio { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0; color: inherit; }
+.post-linha .t { display: block; font-weight: 800; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-linha .s { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-linha.ps-postado .t { text-decoration: line-through; color: var(--muted); }
+.post-st { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px; border-radius: 999px; border: 0; font-size: 12px; font-weight: 800; background: var(--p-bg); color: var(--p-tx); white-space: nowrap; }
+/* coluna estreita (tablet, janela pequena, celular): o calendário mostra bolinhas no lugar dos nomes */
+@container (max-width: 640px) {
+  .cal-chips { display: none; } .cal-pontos { display: flex; } .cal-dia { min-height: 54px; align-items: center; padding: 5px 2px; gap: 3px; } .cal-dia .n { width: 28px; height: 28px; }
+  .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ag-modo { padding: 10px 12px; gap: 10px; } .ag-modo small { display: none; } .cal-nav b { min-width: 0; flex: 1; } .cal-nav { flex: 1; }
+}
+
+/* o editor (como no app de rotina) */
+.janela.larga { width: min(600px, 100%); }
+.ed { display: flex; flex-direction: column; gap: 14px; } .ed h3 { margin: 0; } .ed h3 small { display: block; font: 700 13px var(--font); color: var(--muted); margin-top: 2px; }
+.ed .campo { margin: 0; } .ed .campo label em { font-style: normal; font-weight: 600; color: var(--muted); }
+.ed .campo textarea { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; outline: 0; resize: vertical; min-height: 96px; line-height: 1.45; }
+.ed .campo textarea:focus { border-color: var(--brand); }
+.ed-topo { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 22px; background: var(--c-bg); color: var(--c-tx); }
+.ed-ic { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; background: var(--ic-fundo); flex: none; }
+.ed-tit { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 21px; font-weight: 800; letter-spacing: -.01em; color: inherit; padding: 6px 0; outline: 0; }
+.ed-tit::placeholder { color: inherit; opacity: .55; }
+.ed-cores { display: flex; gap: 12px; flex-wrap: wrap; padding: 6px; }
+.ed-cor { width: 32px; height: 32px; border-radius: 50%; background: var(--c-bg); border: 2px solid var(--c-f); position: relative; padding: 0; }
+.ed-cor.on::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--text); }
+.ed-icones { display: flex; gap: 6px; flex-wrap: wrap; }
+.ed-icb { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); background: var(--card2); border: 1px solid var(--line); padding: 0; }
+.ed-icb.on { background: var(--text); color: var(--card); border-color: var(--text); }
+.ed-linhas { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.ed-linha { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 12px; } .ed-linha + .ed-linha { border-top: 1px solid var(--line); }
+.ed-rot { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; color: var(--muted); }
+.ed-val { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#ed-horas { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; } #ed-horas::-webkit-scrollbar { display: none; }
+.ed-campo { height: 38px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 14px; outline: 0; min-width: 0; }
+.ed-campo:focus { border-color: var(--brand); } #ed-dias .ed-campo { width: 150px; flex: none; } .ed-hora { width: 130px; } .ed-dica { color: var(--muted); font-size: 12.5px; }
+.ed .janela-bts { flex-wrap: wrap; align-items: center; } .ed-espaco { flex: 1; } .ed-pergunta { flex: 1 1 100%; font-weight: 800; }
+@media (hover: none) and (pointer: coarse) { .md-campo, .ed-campo { font-size: 16px; } }
+
 @media (max-width: 1100px) { .app { grid-template-columns: 84px minmax(300px, 360px) 1fr; } .menu { padding: 14px 10px; } .marca span, .mi span, .menu-pe { display: none; } .mi { justify-content: center; padding: 0; } .marca { justify-content: center; padding: 4px 0 14px; } .mi b { position: absolute; margin: -22px 0 0 26px; } .mi { position: relative; } }
 @media (max-width: 760px) {
   body { overflow: auto; } .app { display: block; padding: 0; height: auto; min-height: 100dvh; } .menu { display: none; }
@@ -161,6 +307,19 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   .barra button[aria-current="page"] { background: var(--brand-soft); color: var(--brand-d); } .barra b { position: absolute; top: 4px; right: 10px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--brand); color: #fff; font: 800 11px/18px var(--font); }
   .dois { grid-template-columns: 1fr; } .conta-bts { grid-column: 1 / -1; }
   .titulo h1 { font-size: 28px; }
+}
+/* 3.87: a Agenda no celular: o "Meu dia" em cima e os calendários embaixo, na mesma rolagem */
+@media (max-width: 760px) {
+  .app[data-tela="agenda"] .col.lista-col { min-height: 0; padding-bottom: 12px; }
+  .app[data-tela="agenda"]:not([data-v="conversa"]) .col.conversa { display: block; position: static; inset: auto; z-index: auto; min-height: 0; background: none; padding: 0 12px calc(96px + env(safe-area-inset-bottom)); }
+  .app[data-tela="agenda"] .col .painel.ag-p { height: auto; border-radius: 24px; border: 1px solid var(--line); overflow: visible; }
+  .ag-p > .md, .ag-p > .ag-cal { overflow: visible; padding: 14px; }
+  .cal-chips { display: none; } .cal-pontos { display: flex; } .cal-dia { min-height: 50px; align-items: center; padding: 5px 2px; gap: 3px; }
+  .widgets { grid-template-columns: repeat(2, minmax(0, 1fr)); } .widget { padding: 12px 14px; } .widget b { font-size: 24px; }
+  .ed-linha { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ed .janela-bts { display: grid; grid-template-columns: 1fr 1fr; } .ed-espaco { display: none; } .ed .janela-bts .bt { width: 100%; }
+  #ed-x, #pe-x { grid-column: 1 / -1; order: 3; } .ed-pergunta { grid-column: 1 / -1; }
+  .janela.larga { padding: 18px; }
 }
 </style>
 </head>
@@ -179,7 +338,8 @@ const IC = {
   ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c.3 1.5 1.5 3.2 3 4.2l1.2-.9 1.8.8-.4 1.6c-2.6.2-6.4-3.3-6.4-6l1.4-.6.8 1.8z" fill="currentColor" stroke="none"/>',
   ok: '<path d="m5 12 5 5L20 7"/>', copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', refaz: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', fora: '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
-  casa: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>'
+  casa: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>',
+  agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'
 };
 const ic = (p, n = 22, sw = 2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 async function api(acao, dados = {}, arquivo = '../api/conversas.php') {
@@ -213,9 +373,9 @@ const contasDe = canal => !E.contas ? [] : canal === 'ig' ? igTodas().map(x => (
 const temConta = () => E.contas && (igTodas().length || E.contas.zap.contas.length);
 
 async function carregar() {
-  try { const d = await api('dados'); E.conversas = d.conversas; E.contas = d.contas; E.avisos = d.avisos; E.marca = d.marca; E.eu = d.eu; E.carregou = true; }
+  try { const d = await api('dados'); E.conversas = d.conversas; E.contas = d.contas; E.avisos = d.avisos; E.marca = d.marca; E.eu = d.eu; E.carregou = true; if (d.agenda) { E.ag = d.agenda; E.agMarca = d.ag; } }
   catch (e) { if (e.status === 401 || e.status === 403) return semLogin(e.message); $('#raiz').innerHTML = `<div class="carregando"><div class="vazio"><b>O Insta não abriu</b>${esc(e.message)}<br><br><button class="bt forte tap" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
-  desenhar(); rota(); vigiar();
+  desenhar(); rota(); vigiar(); agVigiarIniciar();
 }
 function semLogin(msg) {
   $('#raiz').innerHTML = `<div class="carregando"><div class="vazio" style="max-width:420px"><div class="ilus">${ic(IC.ig, 36)}</div><b>Entre no Play Space como gestor</b>O Insta usa o mesmo login do Play Space e é só do gestor.${msg && !/Entre de novo/.test(msg) ? '<br><br>' + esc(msg) : ''}<br><br><a class="bt forte tap" href="../">Abrir o Play Space</a></div></div>`;
@@ -223,13 +383,13 @@ function semLogin(msg) {
 
 /* ---------- o desenho ---------- */
 function desenhar() {
-  const nl = naoLidasTotal(), nav = [['conversas', 'Conversas', IC.conversas], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
+  const nl = naoLidasTotal(), nav = [['conversas', 'Conversas', IC.conversas], ['agenda', 'Agenda', IC.agenda], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
   $('#raiz').innerHTML = `<div class="app" data-tela="${E.tela}" data-v="${E.aberta && E.tela === 'conversas' ? 'conversa' : 'lista'}">
     <nav class="menu" aria-label="Menu"><div class="marca"><span class="marca-ic">${ic(IC.ig, 22, 2.2)}</span><span>Play Space Insta<small>Instagram e WhatsApp</small></span></div>
       ${nav.map(([k, t, i]) => `<button class="mi tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} title="${t}">${ic(i, 21)}<span>${t}</span>${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}
       <div class="menu-pe"><span>Só para ver: a equipe continua respondendo no celular da loja.</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
-    <section class="col lista-col">${E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
-    <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>
+    ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
+    <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>`}
     <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, 24)}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
   const b = $('#busca'); if (b) b.addEventListener('input', () => { E.busca = b.value; pintarLista(); });
   rolarFim();
@@ -409,7 +569,8 @@ function vigiar() { clearInterval(VIG); VIG = setInterval(() => { if (!document.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && E.carregou) novidades(); });
 async function novidades() {
   try {
-    const d = await api('novidades', { marca: E.marca }); if (!d.conversas.length) { E.marca = d.marca; return; } E.marca = d.marca;
+    const d = await api('novidades', { marca: E.marca }); if (d.ag != null && d.ag !== E.agMarca) agRecarregar();   /* 3.87: outro aparelho mexeu na Agenda */
+    if (!d.conversas.length) { E.marca = d.marca; return; } E.marca = d.marca;
     for (const c of d.conversas) { const i = E.conversas.findIndex(x => x.id === c.id); if (i >= 0) E.conversas.splice(i, 1); E.conversas.unshift(c); }
     E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
     const aberta = E.aberta && d.conversas.find(c => c.id === E.aberta.id);
@@ -418,6 +579,421 @@ async function novidades() {
     if (aberta) { const r = await api('conversa', { id: aberta.id }); E.msgs = r.mensagens; E.aberta = r.conversa; const c = E.conversas.find(x => x.id === aberta.id); if (c) c.naoLidas = 0; const m = $('#msgs'), noFim = m && m.scrollHeight - m.scrollTop - m.clientHeight < 80; const p = $('#conversa'); if (p) { p.innerHTML = htmlConversa(); if (noFim) rolarFim(); } pintarLista(); }
   } catch (e) { if (e.status === 401) semLogin(e.message); }
 }
+
+/* ==========================================================
+   3.87: a Agenda (a mesma do CRM da Sophi): o "Meu dia" com check, compromissos marcados com um toque
+   e dois calendários (Compromissos e Postagens). Fica guardada no servidor do Play Space: todos os gestores
+   veem a mesma agenda, e a tela aberta em outro aparelho se acerta sozinha.
+   ========================================================== */
+const AGI = {
+  agenda: IC.agenda, mais: '<path d="M12 5v14M5 12h14"/>', voltar: '<path d="M15 5l-7 7 7 7"/>', seta: '<path d="m9 5 7 7-7 7"/>', chevD: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', conversa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+  nota: '<path d="M14 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  lixo: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>', relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  local: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  dinheiro: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+  estrela: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  telefone: '<path d="M5 4h3.5l1.8 4.4-2.2 1.4a11 11 0 0 0 6.1 6.1l1.4-2.2L20 15.5V19a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/>',
+  casa: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>', sino: '<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  camera: '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>',
+  pessoas: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.3c2.4.2 4.2 1.7 4.7 4.7"/>',
+  livro: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M8.5 7.5h7"/>',
+  cafe: '<path d="M5 9h12v5.5A4.5 4.5 0 0 1 12.5 19h-3A4.5 4.5 0 0 1 5 14.5z"/><path d="M17 10.5h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3.5v2.5M12 3v3"/>',
+  coracao: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+  repetir: '<path d="M4.5 11a7.5 7.5 0 0 1 13-4.5L19.5 9M19.5 4.5V9H15M19.5 13a7.5 7.5 0 0 1-13 4.5L4.5 15M4.5 19.5V15H9"/>'
+};
+const agIc = (k, n = 18, sw = 2) => ic(AGI[k] || AGI.estrela, n, sw);
+const CORES_AG = ['rosa', 'pessego', 'amarelo', 'verde', 'azul', 'menta', 'lavanda'];
+const NOME_COR = { rosa: 'Rosa', pessego: 'Pêssego', amarelo: 'Amarelo', verde: 'Verde', azul: 'Azul', menta: 'Menta', lavanda: 'Lavanda' };
+const ICONES_COMP = ['estrela', 'telefone', 'conversa', 'local', 'casa', 'camera', 'pessoas', 'dinheiro', 'nota', 'livro', 'cafe', 'coracao'];
+/* atalhos de um toque: o compromisso já fica marcado; depois é só tocar nele para mudar */
+const RAPIDOS = [
+  { titulo: 'Responder o direct', icone: 'conversa', cor: 'verde' },
+  { titulo: 'Gravar conteúdo', icone: 'camera', cor: 'rosa' },
+  { titulo: 'Postar stories', icone: 'estrela', cor: 'pessego' },
+  { titulo: 'Reunião', icone: 'pessoas', cor: 'lavanda' },
+  { titulo: 'Ligar para clientes', icone: 'telefone', cor: 'azul' }
+];
+const REPETIR = [['nao', 'Sem repetir'], ['diario', 'Todo dia'], ['uteis', 'Dias úteis'], ['semanal', 'Toda semana'], ['mensal', 'Todo mês']];
+const LEMBRETE_C = [['nao', 'Sem lembrete'], ['0', 'Na hora'], ['15', '15 min antes'], ['60', '1 h antes']];
+const STATUS_POST = [['ideia', 'Ideia'], ['roteiro', 'Roteiro pronto'], ['gravado', 'Gravado'], ['editado', 'Editado'], ['agendado', 'Agendado'], ['postado', 'Postado']];
+const TIPOS_POST = ['Reels', 'Carrossel', 'Stories', 'Foto', 'Live', 'Vídeo longo'];
+const REDES = ['Instagram', 'TikTok', 'YouTube', 'Facebook'];
+const SEM_C = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const nomeRepetir = k => (REPETIR.find(r => r[0] === k) || REPETIR[0])[1];
+const nomeStatus = k => (STATUS_POST.find(s => s[0] === k) || STATUS_POST[0])[1];
+
+/* ---------- as datas (dia = "AAAA-MM-DD") ---------- */
+const p2 = n => String(n).padStart(2, '0');
+const isoDia = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const hojeDia = () => isoDia(new Date());
+const dDia = s => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(NaN); };
+const addDias = (dia, n) => { const d = dDia(dia); d.setDate(d.getDate() + n); return isoDia(d); };
+const diasAte = dia => Math.round((dDia(dia) - dDia(hojeDia())) / 864e5);
+const maiuscula = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const fmtDM = v => { const d = dDia(v); return isNaN(d) ? '' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1); };
+const fmtHora = v => String(v || '').slice(11, 16);
+const quando = v => { const n = diasAte(v); return n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : n === -1 ? 'Ontem' : maiuscula(SEMANA[dDia(v).getDay()]) + ', ' + fmtDM(v); };
+const agoraMin = () => { const d = new Date(); return isoDia(d) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const uid = () => Date.now().toString(36).slice(-6) + (Math.random().toString(36).slice(2, 10) + '00000000').slice(0, 8);
+
+/* ---------- o estado ---------- */
+E.ag = { comps: [], posts: [] }; E.agMarca = 0;
+const AG = { modo: (() => { try { return localStorage.getItem('insta_ag_modo') === 'posts' ? 'posts' : 'comps'; } catch (e) { return 'comps'; } })(), dia: '', mes: '' };
+const MD = { dia: '', novo: '' };
+
+/* ---------- compromissos: quando acontecem ---------- */
+/* { id, titulo, dia, hora ('' = a qualquer momento), cor, icone, repetir, lembrete, obs, feitos: {dia: true}, pulados: {dia: true} } */
+function ocorreEm(c, dia) {
+  if (!c || !c.dia || dia < c.dia || (c.pulados && c.pulados[dia])) return false;
+  const r = c.repetir || 'nao', d = dDia(dia), d0 = dDia(c.dia);
+  if (r === 'diario') return true;
+  if (r === 'uteis') return d.getDay() > 0 && d.getDay() < 6;
+  if (r === 'semanal') return d.getDay() === d0.getDay();
+  if (r === 'mensal') return d.getDate() === d0.getDate();
+  return dia === c.dia;
+}
+const compsDoDia = dia => E.ag.comps.filter(c => ocorreEm(c, dia)).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
+const postsDoDia = dia => E.ag.posts.filter(p => p.quando && p.quando.slice(0, 10) === dia).sort((a, b) => a.quando.localeCompare(b.quando));
+const acharComp = id => E.ag.comps.find(c => c.id === id);
+const acharPost = id => E.ag.posts.find(p => p.id === id);
+/* tudo o que tem num dia: os compromissos e as postagens; os que faltam em cima e os ticados embaixo;
+   em cada parte, "a qualquer momento" primeiro (como no app de rotina), depois por horário */
+function itensDoDia(dia) {
+  const out = [];
+  compsDoDia(dia).forEach(c => out.push({ k: 'comp', id: c.id, hora: c.hora || '', titulo: c.titulo || 'Compromisso', sub: c.obs || '', cor: c.cor || 'lavanda', icone: c.icone || 'estrela', feito: !!(c.feitos && c.feitos[dia]), rep: (c.repetir || 'nao') !== 'nao' }));
+  postsDoDia(dia).forEach(p => out.push({ k: 'post', id: p.id, hora: fmtHora(p.quando), titulo: p.titulo || 'Postagem', sub: [p.tipo, p.rede].filter(Boolean).join(' · '), tipo: 'Postar', cor: 'rosa', icone: 'camera', feito: p.status === 'postado' }));
+  return out.sort((a, b) => (a.feito ? 1 : 0) - (b.feito ? 1 : 0) || (a.hora ? 1 : 0) - (b.hora ? 1 : 0) || a.hora.localeCompare(b.hora));
+}
+
+/* ---------- escrever rápido: "15h Reunião", "amanhã 9:30 dentista" ---------- */
+function lerTexto(txt, diaBase) {
+  let t = ' ' + String(txt || '') + ' ', dia = diaBase || hojeDia(), hora = '';
+  if (/\samanh[ãa]\s/i.test(t)) { dia = addDias(hojeDia(), 1); t = t.replace(/\samanh[ãa]\s/i, ' '); }
+  else if (/\shoje\s/i.test(t)) { dia = hojeDia(); t = t.replace(/\shoje\s/i, ' '); }
+  const m = /\s(?:[àa]s\s+)?([01]?\d|2[0-3])(?::([0-5]\d)|h([0-5]\d)?)(?=[\s,.;])/i.exec(t);
+  if (m) { hora = p2(+m[1]) + ':' + (m[2] || m[3] || '00'); t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length); }
+  return { titulo: t.replace(/\s+/g, ' ').trim().replace(/^[-–·,:]\s*/, ''), dia, hora };
+}
+function adivinhar(t) {
+  const s = semAcento(t);
+  if (/grav|video|reels|post|stories|story|foto|conteudo|roteiro|insta/.test(s)) return { icone: 'camera', cor: 'rosa' };
+  if (/ligar|ligacao|telefon/.test(s)) return { icone: 'telefone', cor: 'pessego' };
+  if (/whats|mensag|respond|direct|comentario/.test(s)) return { icone: 'conversa', cor: 'verde' };
+  if (/festa|aniversari|loja|unidade|evento|espaco/.test(s)) return { icone: 'casa', cor: 'azul' };
+  if (/reuni|call|mentoria|aula|curso|treinamento/.test(s)) return { icone: 'pessoas', cor: 'lavanda' };
+  if (/pagar|boleto|banco|proposta|contrato|comissao/.test(s)) return { icone: 'dinheiro', cor: 'amarelo' };
+  if (/cafe|almoco|jantar/.test(s)) return { icone: 'cafe', cor: 'pessego' };
+  return { icone: 'estrela', cor: CORES_AG[E.ag.comps.length % CORES_AG.length] };
+}
+function tipoDoTexto(t) { const s = semAcento(t); return /carrossel/.test(s) ? 'Carrossel' : /stories|story/.test(s) ? 'Stories' : /\blive\b/.test(s) ? 'Live' : /\bfoto\b/.test(s) ? 'Foto' : /youtube|video longo/.test(s) ? 'Vídeo longo' : 'Reels'; }
+
+/* ---------- o "Meu dia" ---------- */
+function cartaoItem(x, dia) {
+  const ref = x.k + '|' + x.id;
+  return `<div class="md-item cor-${x.cor}${x.feito ? ' feito' : ''}${MD.novo === x.id ? ' novo' : ''}">
+    <span class="md-ic">${agIc(x.icone, 18)}</span>
+    <button type="button" class="md-q" data-md-abrir="${esc(ref)}" data-dia="${dia}"><small>${esc(x.hora || 'A qualquer momento')}${x.rep ? ' ' + agIc('repetir', 11, 2.4) : ''}${x.tipo ? ' · ' + esc(x.tipo) : ''}</small><b>${esc(x.titulo)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}</button>
+    <button type="button" class="md-check${x.feito ? ' on' : ''}" data-md-check="${esc(ref)}" data-dia="${dia}" aria-pressed="${x.feito}" aria-label="${x.feito ? 'Desmarcar' : 'Marcar como feito'}: ${esc(x.titulo)}">${agIc('check', 15, 3)}</button>
+  </div>`;
+}
+const htmlRapidos = dia => `<div class="md-rapidos" aria-label="Marcar com um toque">${RAPIDOS.map((r, i) => `<button type="button" class="md-rap tap cor-${r.cor}" data-md-rap="${i}" data-dia="${dia}" title="Marcar “${esc(r.titulo)}” ${esc(quando(dia).toLowerCase())}">${agIc(r.icone, 15)}${esc(r.titulo)}</button>`).join('')}</div>`;
+const htmlNovo = (dia, ph = 'Ex.: 15h Reunião com a equipe') => `<form class="md-novo" data-md-form data-dia="${dia}"><span class="md-novo-ic">${agIc('mais', 18, 2.6)}</span><input class="md-campo" name="t" placeholder="${esc(ph)}" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="Novo compromisso: ${esc(quando(dia).toLowerCase())}"><button type="submit" class="md-ok" aria-label="Marcar">${agIc('check', 16, 2.8)}</button></form>`;
+function htmlMeuDia() {
+  const hoje = hojeDia(), dia = MD.dia || hoje, its = itensDoDia(dia), feitos = its.filter(x => x.feito).length;
+  const dom = addDias(dia, -dDia(dia).getDay()), semana = Array.from({ length: 7 }, (_, i) => addDias(dom, i));
+  const longo = maiuscula(dDia(dia).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const n = diasAte(dia), nome = n === 0 ? 'Hoje' : n === 1 ? 'Amanhã' : n === -1 ? 'Ontem' : maiuscula(SEMANA[dDia(dia).getDay()]);
+  return `<div class="md-cab"><div class="q"><small>Meu dia</small><b>${esc(nome)}</b><span>${esc(longo)}</span></div>${dia !== hoje ? `<button type="button" class="md-hoje tap" data-md-dia="${hoje}">Hoje</button>` : ''}</div>
+    <div class="md-semana">
+      <button type="button" class="md-seta" data-md-dia="${addDias(dia, -7)}" aria-label="Semana anterior">${agIc('voltar', 15, 2.4)}</button>
+      ${semana.map(d => { const k = itensDoDia(d).length; return `<button type="button" class="md-d tap${d === dia ? ' on' : ''}${d === hoje ? ' hoje' : ''}" data-md-dia="${d}" aria-label="${esc(quando(d))}${k ? ', ' + k + (k === 1 ? ' item' : ' itens') : ''}"${d === dia ? ' aria-current="date"' : ''}><small>${SEM_C[dDia(d).getDay()]}</small><b>${+d.slice(8)}</b><i class="${k ? 'tem' : ''}"></i></button>`; }).join('')}
+      <button type="button" class="md-seta" data-md-dia="${addDias(dia, 7)}" aria-label="Próxima semana">${agIc('seta', 15, 2.4)}</button>
+    </div>
+    ${its.length ? `<div class="md-prog"><span class="md-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${its.length}" aria-valuenow="${feitos}" aria-label="Feitos"><i style="width:${Math.round(feitos / its.length * 100)}%"></i></span><small><b>${feitos}</b> de ${its.length} ${feitos === its.length ? 'feitos · dia completo' : 'feitos'}</small></div>` : ''}
+    ${htmlNovo(dia)}${htmlRapidos(dia)}
+    <div class="md-lista">${its.length ? its.map(x => cartaoItem(x, dia)).join('') : `<div class="md-vazio">${agIc('cafe', 28, 1.6)}<b>Dia livre</b><span>Toque num atalho acima: o compromisso já fica marcado.</span></div>`}</div>`;
+}
+
+/* ---------- os dois calendários, separados pelo ícone ---------- */
+function linhaPost(p) {
+  const atras = p.quando && p.status !== 'postado' && p.quando < agoraMin();
+  return `<div class="post-linha ps-${p.status}${atras ? ' atrasado' : ''}">
+    <span class="post-hora">${p.quando ? `<b>${fmtHora(p.quando)}</b><small>${fmtDM(p.quando)}</small>` : agIc('estrela', 17)}</span>
+    <button type="button" class="meio" data-ag-post="${esc(p.id)}"><span class="t">${esc(p.titulo)}</span><span class="s">${esc([p.tipo, p.rede].filter(Boolean).join(' · '))}${atras ? ' · passou da hora' : ''}</span></button>
+    <button type="button" class="post-st" data-ag-st="${esc(p.id)}" title="Mudar a etapa" aria-label="Etapa: ${esc(nomeStatus(p.status))}. Mudar">${esc(nomeStatus(p.status))}${agIc('chevD', 12, 2.6)}</button>
+  </div>`;
+}
+function htmlCal() {
+  const hoje = hojeDia(); if (!AG.dia) AG.dia = hoje; if (!AG.mes) AG.mes = AG.dia.slice(0, 7);
+  const [a, mm] = AG.mes.split('-').map(Number), prim = new Date(a, mm - 1, 1), ini = addDias(isoDia(prim), -((prim.getDay() + 6) % 7));
+  const dias = Array.from({ length: 42 }, (_, i) => addDias(ini, i)), posts = AG.modo === 'posts';
+  const modos = `<div class="ag-modos" role="tablist" aria-label="Qual calendário">
+    <button type="button" role="tab" class="ag-modo tap${!posts ? ' on' : ''}" data-ag-modo="comps" aria-selected="${!posts}">${agIc('agenda', 21)}<span><b>Compromissos</b><small>o que fazer em cada dia</small></span></button>
+    <button type="button" role="tab" class="ag-modo tap${posts ? ' on' : ''}" data-ag-modo="posts" aria-selected="${posts}">${agIc('camera', 21)}<span><b>Postagens</b><small>o que gravar e quando postar</small></span></button></div>`;
+  const doDia = d => posts ? postsDoDia(d) : compsDoDia(d);
+  const chip = (x, d) => posts ? `<span class="cal-chip post ps-${x.status}"><b>${fmtHora(x.quando)}</b><span>${esc(x.titulo)}</span></span>`
+    : `<span class="cal-chip comp cor-${x.cor}${x.feitos && x.feitos[d] ? ' feito' : ''}"><b>${x.hora || '·'}</b><span>${esc(x.titulo)}</span></span>`;
+  const ponto = x => posts ? `<i class="pt ps-${x.status}"></i>` : `<i class="pt comp cor-${x.cor}"></i>`;
+  const grade = dias.map(d => {
+    const ev = doDia(d), fora = d.slice(0, 7) !== AG.mes, nome = posts ? (ev.length === 1 ? ' postagem' : ' postagens') : (ev.length === 1 ? ' compromisso' : ' compromissos');
+    return `<button type="button" class="cal-dia tap${d === hoje ? ' hoje' : ''}${d === AG.dia ? ' sel' : ''}${fora ? ' fora' : ''}" data-ag-dia="${d}" aria-label="${esc(quando(d))}${ev.length ? ', ' + ev.length + nome : ''}"><span class="n">${+d.slice(8)}</span>
+      <span class="cal-chips">${ev.slice(0, 3).map(x => chip(x, d)).join('')}${ev.length > 3 ? `<span class="cal-mais">+${ev.length - 3}</span>` : ''}</span><span class="cal-pontos">${ev.slice(0, 4).map(ponto).join('')}</span></button>`;
+  }).join('');
+  let widgets = '', legenda = '', diaHtml = '', extra = '';
+  if (posts) {
+    const ini2 = addDias(hoje, -((dDia(hoje).getDay() + 6) % 7)), fim = addDias(ini2, 6), mes = hoje.slice(0, 7), ps = E.ag.posts;
+    const naSemana = ps.filter(p => p.quando && p.quando.slice(0, 10) >= ini2 && p.quando.slice(0, 10) <= fim), nPost = naSemana.filter(p => p.status === 'postado').length;
+    const paraGravar = ps.filter(p => ['ideia', 'roteiro'].includes(p.status) && p.quando && p.quando.slice(0, 10) >= hoje && p.quando.slice(0, 10) <= addDias(hoje, 7));
+    const atrasadas = ps.filter(p => p.quando && p.status !== 'postado' && p.quando < agoraMin());
+    const postadasMes = ps.filter(p => p.status === 'postado' && p.quando && p.quando.slice(0, 7) === mes).length, semData = ps.filter(p => !p.quando);
+    widgets = `<div class="widgets">
+      <div class="widget"><small>${agIc('agenda', 14)}Nesta semana</small><b>${naSemana.length}</b><p>${nPost} já ${nPost === 1 ? 'postada' : 'postadas'}</p></div>
+      <div class="widget${paraGravar.length ? ' w-atencao' : ''}"><small>${agIc('camera', 14)}Para gravar</small><b>${paraGravar.length}</b><p>nos próximos 7 dias</p></div>
+      <div class="widget${atrasadas.length ? ' w-atencao' : ''}"><small>${agIc('relogio', 14)}Atrasadas</small><b>${atrasadas.length}</b><p>${atrasadas.length ? 'passou da hora de postar' : 'tudo em dia'}</p></div>
+      <div class="widget w2"><small>${agIc('estrela', 14)}Postadas em ${MESES[+mes.slice(5) - 1]}</small><b>${postadasMes}</b><p>${semData.length} ${semData.length === 1 ? 'ideia guardada' : 'ideias guardadas'}</p></div></div>`;
+    legenda = `<div class="cal-legenda">${STATUS_POST.map(([k, t]) => `<span class="cal-leg"><i class="pt ps-${k}"></i>${t}</span>`).join('')}</div>`;
+    const lista = postsDoDia(AG.dia);
+    diaHtml = `<section class="ag-sec" id="ag-dia"><div class="ag-sec-cab"><h2>${agIc('camera', 18)} ${esc(quando(AG.dia))}</h2><button type="button" class="ag-link tap" data-ag-novo-post data-dia="${AG.dia}">${agIc('mais', 14, 2.6)} Postagem</button></div>
+      <form class="md-novo" data-post-form data-dia="${AG.dia}"><span class="md-novo-ic">${agIc('camera', 17)}</span><input class="md-campo" name="t" placeholder="Nova postagem · ex.: 18h Reels da festa" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="Nova postagem: ${esc(quando(AG.dia).toLowerCase())}"><button type="submit" class="md-ok" aria-label="Marcar">${agIc('check', 16, 2.8)}</button></form>
+      ${lista.length ? `<div class="post-lista">${lista.map(linhaPost).join('')}</div>` : `<p class="ag-vazio">Nada para postar neste dia. Escreva acima ou toque em <b>Postagem</b>.</p>`}</section>`;
+    extra = `<section class="ag-sec"><div class="ag-sec-cab"><h2>${agIc('estrela', 18)} Ideias sem data <span class="n">${semData.length}</span></h2><button type="button" class="ag-link tap" data-ag-novo-post data-dia="">${agIc('mais', 14, 2.6)} Ideia</button></div>
+      <p class="ag-dica">Guarde aqui o que ainda não tem dia. Toque para escolher quando postar.</p>
+      ${semData.length ? `<div class="post-lista">${semData.map(linhaPost).join('')}</div>` : `<p class="ag-vazio">Nenhuma ideia guardada.</p>`}</section>`;
+  } else {
+    const its = itensDoDia(AG.dia).filter(x => x.k === 'comp');
+    diaHtml = `<section class="ag-sec" id="ag-dia"><div class="ag-sec-cab"><h2>${agIc('agenda', 18)} ${esc(quando(AG.dia))}</h2><button type="button" class="ag-link tap" data-ag-novo-comp data-dia="${AG.dia}">${agIc('mais', 14, 2.6)} Compromisso</button></div>
+      <div class="ag-marcar">${htmlNovo(AG.dia)}${htmlRapidos(AG.dia)}</div>
+      ${its.length ? `<div class="ag-comps">${its.map(x => cartaoItem(x, AG.dia)).join('')}</div>` : `<p class="ag-vazio">Nenhum compromisso neste dia.</p>`}</section>`;
+  }
+  return `${modos}${widgets}
+    <div class="cal-barra"><div class="cal-nav"><button type="button" class="ic-bt tap" data-ag-mes="-1" aria-label="Mês anterior">${agIc('voltar', 20, 2.2)}</button><b>${maiuscula(MESES[mm - 1])} ${a}</b><button type="button" class="ic-bt tap" data-ag-mes="1" aria-label="Próximo mês">${agIc('seta', 20, 2.2)}</button><button type="button" class="bt peq tap" data-ag-mes="0">Hoje</button></div>${legenda}</div>
+    <div class="cal-card"><div class="cal-cab-sem">${['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map(d => `<span>${d}</span>`).join('')}</div><div class="cal-grade">${grade}</div></div>
+    ${diaHtml}${extra}`;
+}
+const htmlAgenda = () => `<section class="col lista-col"><div class="titulo"><h1>Agenda</h1></div><div class="painel ag-p"><div class="md" id="ag-md">${htmlMeuDia()}</div></div></section>
+    <section class="col conversa"><div class="painel ag-p"><div class="ag-cal" id="ag-cal">${htmlCal()}</div></div></section>`;
+/* repinta sem perder o que estava escrito nos campos (nem o lugar da rolagem) */
+function pintarAgenda() {
+  if (E.tela !== 'agenda') { MD.novo = ''; return; }
+  [['#ag-md', htmlMeuDia], ['#ag-cal', htmlCal]].forEach(([s, f]) => {
+    const el = $(s); if (!el) return;
+    const ins = $$('form input', el), vs = ins.map(x => x.value), foco = ins.indexOf(document.activeElement), rol = el.scrollTop, l0 = $('.md-lista', el), rl = l0 ? l0.scrollTop : 0;
+    el.innerHTML = f();
+    const novos = $$('form input', el); novos.forEach((x, i) => { if (vs[i]) x.value = vs[i]; });
+    if (foco >= 0 && novos[foco]) { novos[foco].focus({ preventScroll: true }); const v = novos[foco].value.length; try { novos[foco].setSelectionRange(v, v); } catch (e) { } }
+    el.scrollTop = rol; const l = $('.md-lista', el); if (l) l.scrollTop = rl;
+  });
+  MD.novo = '';
+}
+
+/* ---------- guardar no servidor (a tela muda na hora; se o servidor recusar, volta como estava lá) ---------- */
+let AGR = 0;
+async function agRecarregar() { const n = ++AGR; try { const d = await api('agenda'); if (n !== AGR) return; E.ag = d.agenda; E.agMarca = d.ag; pintarAgenda(); } catch (e) { if (e.status === 401) semLogin(e.message); } }
+const agMarcaNova = (antes, ag) => { if (ag > antes + 1) agRecarregar(); else E.agMarca = ag; };
+async function agSalvar(item, tipo) {
+  const antes = E.agMarca;
+  try { const r = await api('ag_salvar', { item: { ...item, tipo } }); const L = tipo === 'comp' ? E.ag.comps : E.ag.posts, i = L.findIndex(x => x.id === r.item.id); if (i >= 0) L[i] = r.item; else L.push(r.item); agMarcaNova(antes, r.ag); }
+  catch (e) { toast('Não foi guardado: ' + e.message); agRecarregar(); }
+}
+async function agApagar(id, tipo, msg) {
+  const k = tipo === 'comp' ? 'comps' : 'posts'; E.ag[k] = E.ag[k].filter(x => x.id !== id);
+  fecharJanela(); pintarAgenda(); toast(msg);
+  const antes = E.agMarca; try { const r = await api('ag_apagar', { id }); agMarcaNova(antes, r.ag); } catch (e) { toast(e.message); agRecarregar(); }
+}
+function criarComp(dados) {
+  const c = Object.assign({ id: 'c' + uid(), titulo: 'Compromisso', dia: hojeDia(), hora: '', cor: 'lavanda', icone: 'estrela', repetir: 'nao', lembrete: 'nao', obs: '', feitos: {}, pulados: {} }, dados);
+  E.ag.comps.push(c); MD.novo = c.id; MD.dia = c.dia; pintarAgenda();
+  toast('Marcado: ' + c.titulo + ' · ' + quando(c.dia).toLowerCase() + (c.hora ? ' às ' + c.hora : '. Toque nele para pôr horário'));
+  agSalvar(c, 'comp');
+}
+function criarPost(r) {
+  const p = { id: 'p' + uid(), titulo: r.titulo, tipo: tipoDoTexto(r.titulo), rede: 'Instagram', quando: r.dia ? r.dia + 'T' + (r.hora || '18:00') : '', status: 'ideia', antes: '', legenda: '', obs: '' };
+  E.ag.posts.push(p); pintarAgenda();
+  toast('Postagem marcada: ' + p.titulo + (p.quando ? ' · ' + quando(p.quando).toLowerCase() + ' às ' + fmtHora(p.quando) : ''));
+  agSalvar(p, 'post');
+}
+async function marcarItem(ref, dia, botao) {
+  const i = ref.indexOf('|'), k = ref.slice(0, i), id = ref.slice(i + 1), antes = E.agMarca;
+  if (botao) { botao.classList.toggle('on'); const it = botao.closest('.md-item'); if (it) it.classList.toggle('feito'); }
+  await new Promise(r => setTimeout(r, 160));   /* deixa ver o check antes de reorganizar */
+  if (k === 'comp') {
+    const c = acharComp(id); if (!c) return;
+    if (!c.feitos || Array.isArray(c.feitos)) c.feitos = {};
+    const marcou = !c.feitos[dia]; if (marcou) c.feitos[dia] = true; else delete c.feitos[dia];
+    pintarAgenda();
+    if (marcou) { const rest = itensDoDia(dia).filter(x => !x.feito).length; toast(rest ? 'Feito: ' + c.titulo : 'Tudo feito ' + (dia === hojeDia() ? 'hoje' : 'neste dia') + '. Bom trabalho!'); }
+    try { const r = await api('ag_marcar', { id, dia, feito: marcou }); Object.assign(c, r.item); agMarcaNova(antes, r.ag); } catch (e) { toast(e.message); agRecarregar(); }
+    return;
+  }
+  const p = acharPost(id); if (!p) return;
+  const marcou = p.status !== 'postado';
+  if (marcou) { p.antes = p.status; p.status = 'postado'; } else p.status = p.antes || 'agendado';
+  pintarAgenda(); if (marcou) toast('Postado: ' + p.titulo);
+  try { const r = await api('ag_marcar', { id, dia, feito: marcou }); Object.assign(p, r.item); agMarcaNova(antes, r.ag); } catch (e) { toast(e.message); agRecarregar(); }
+}
+
+/* ---------- o editor do compromisso (como no app de rotina: nome grande, cores, linhas) ---------- */
+function editorComp(c0 = null, diaAberto = null) {
+  const novo = !c0, c = c0 ? JSON.parse(JSON.stringify(c0)) : { id: 'c' + uid(), titulo: '', dia: diaAberto || MD.dia || hojeDia(), hora: '', cor: 'lavanda', icone: 'estrela', repetir: 'nao', lembrete: 'nao', obs: '', feitos: {}, pulados: {} };
+  const ocorr = diaAberto || c.dia, horas = ['', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
+  const f = janela(`<div class="ed">
+    <h3>${novo ? 'Novo compromisso' : 'Compromisso'}${(c.repetir || 'nao') !== 'nao' ? `<small>Repete: ${esc(nomeRepetir(c.repetir).toLowerCase())}</small>` : ''}</h3>
+    <div class="ed-topo cor-${c.cor}" id="ed-topo"><span class="ed-ic" id="ed-ic">${agIc(c.icone, 26)}</span><input class="ed-tit" id="ed-t" value="${esc(c.titulo)}" placeholder="Toque para dar um nome" maxlength="120" aria-label="Nome do compromisso"></div>
+    <div class="ed-cores" role="radiogroup" aria-label="Cor">${CORES_AG.map(k => `<button type="button" class="ed-cor cor-${k}${k === c.cor ? ' on' : ''}" data-ed-cor="${k}" role="radio" aria-checked="${k === c.cor}" aria-label="${NOME_COR[k]}" title="${NOME_COR[k]}"></button>`).join('')}</div>
+    <div class="ed-icones" aria-label="Ícone">${ICONES_COMP.map(k => `<button type="button" class="ed-icb${k === c.icone ? ' on' : ''}" data-ed-ic="${k}" aria-label="Ícone ${k}" aria-pressed="${k === c.icone}">${agIc(k, 18)}</button>`).join('')}</div>
+    <div class="ed-linhas">
+      <div class="ed-linha"><span class="ed-rot">${agIc('agenda', 17)} Dia</span><div class="ed-val"><div class="chips" id="ed-dias">${[['Hoje', hojeDia()], ['Amanhã', addDias(hojeDia(), 1)]].map(([t, v]) => `<button type="button" class="chip${c.dia === v ? ' on' : ''}" data-d="${v}">${t}</button>`).join('')}<input class="ed-campo" type="date" id="ed-d" value="${esc(c.dia)}" aria-label="Outro dia"></div></div></div>
+      <div class="ed-linha"><span class="ed-rot">${agIc('relogio', 17)} Horário</span><div class="ed-val"><div class="chips" id="ed-horas">${horas.map(h => `<button type="button" class="chip${(c.hora || '') === h ? ' on' : ''}" data-h="${h}">${h || 'A qualquer momento'}</button>`).join('')}</div><input class="ed-campo ed-hora" type="time" id="ed-h" value="${esc(c.hora || '')}" step="300" aria-label="Outro horário"></div></div>
+      <div class="ed-linha"><span class="ed-rot">${agIc('repetir', 17)} Repetir</span><div class="ed-val"><div class="chips" id="ed-rep">${REPETIR.map(([k, t]) => `<button type="button" class="chip${(c.repetir || 'nao') === k ? ' on' : ''}" data-r="${k}">${t}</button>`).join('')}</div></div></div>
+      <div class="ed-linha"><span class="ed-rot">${agIc('sino', 17)} Lembrete</span><div class="ed-val"><div class="chips" id="ed-lb">${LEMBRETE_C.map(([k, t]) => `<button type="button" class="chip${(c.lembrete || 'nao') === k ? ' on' : ''}" data-l="${k}">${t}</button>`).join('')}</div><small class="ed-dica" id="ed-lb-dica"${c.hora ? ' hidden' : ''}>Escolha um horário para o lembrete tocar.</small></div></div>
+      <div class="ed-linha"><span class="ed-rot">${agIc('nota', 17)} Anotação</span><div class="ed-val"><input class="ed-campo" id="ed-o" value="${esc(c.obs || '')}" maxlength="200" placeholder="Opcional"></div></div>
+    </div>
+    <div class="janela-bts" id="ed-pe">${novo ? '' : `<button type="button" class="bt perigo peq tap" id="ed-x">${agIc('lixo', 16)} Apagar</button>`}<span class="ed-espaco"></span><button type="button" class="bt tap" data-act="fechar">Cancelar</button><button type="button" class="bt forte tap" id="ed-ok">${agIc('check', 18, 2.4)} Salvar</button></div></div>`);
+  const el = $('.janela', f); el.classList.add('larga');
+  const D_ = $('#ed-d', el), H = $('#ed-h', el), T = $('#ed-t', el);
+  const marca = (g, attr, v) => $$(`#${g} .chip`, el).forEach(b => b.classList.toggle('on', b.dataset[attr] === v));
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-ed-cor],[data-ed-ic],#ed-dias [data-d],#ed-horas [data-h],#ed-rep [data-r],#ed-lb [data-l]'); if (!b) return;
+    const d = b.dataset;
+    if (d.edCor) { c.cor = d.edCor; $$('.ed-cor', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); $('#ed-topo', el).className = 'ed-topo cor-' + c.cor; }
+    else if (d.edIc) { c.icone = d.edIc; $$('.ed-icb', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); $('#ed-ic', el).innerHTML = agIc(c.icone, 26); }
+    else if (d.d != null) { D_.value = d.d; marca('ed-dias', 'd', d.d); }
+    else if (d.h != null) { H.value = d.h; marca('ed-horas', 'h', d.h); $('#ed-lb-dica', el).hidden = !!d.h; }
+    else if (d.r) { c.repetir = d.r; marca('ed-rep', 'r', d.r); }
+    else if (d.l) { c.lembrete = d.l; marca('ed-lb', 'l', d.l); }
+  });
+  D_.addEventListener('input', () => marca('ed-dias', 'd', D_.value));
+  H.addEventListener('input', () => { marca('ed-horas', 'h', H.value); $('#ed-lb-dica', el).hidden = !!H.value; });
+  const salvar = () => {
+    Object.assign(c, { titulo: T.value.trim() || 'Compromisso', dia: D_.value || c.dia, hora: H.value || '', obs: $('#ed-o', el).value.trim() });
+    const i = E.ag.comps.findIndex(x => x.id === c.id); if (i >= 0) E.ag.comps[i] = c; else E.ag.comps.push(c);
+    fecharJanela(); MD.novo = c.id; if (novo) MD.dia = c.dia; pintarAgenda();
+    toast((novo ? 'Marcado: ' : 'Salvo: ') + c.titulo + ' · ' + quando(c.dia).toLowerCase() + (c.hora ? ' às ' + c.hora : ''));
+    if (c.lembrete !== 'nao' && c.hora) pedirNotificacao();
+    agSalvar(c, 'comp');
+  };
+  $('#ed-ok', el).addEventListener('click', salvar);
+  T.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); salvar(); } });
+  if (!novo) $('#ed-x', el).addEventListener('click', () => {
+    const rep = (c0.repetir || 'nao') !== 'nao', pe = $('#ed-pe', el);
+    pe.innerHTML = `<span class="ed-pergunta">${rep ? 'Este compromisso repete. Apagar qual?' : 'Apagar este compromisso?'}</span><button type="button" class="bt tap" data-act="fechar">Cancelar</button>${rep ? `<button type="button" class="bt tap" id="ed-x1">Só ${diasAte(ocorr) === 0 ? 'hoje' : 'em ' + fmtDM(ocorr)}</button>` : ''}<button type="button" class="bt perigo tap" id="ed-xt">${rep ? 'Todos os dias' : 'Apagar'}</button>`;
+    $('#ed-xt', el).addEventListener('click', () => agApagar(c.id, 'comp', 'Compromisso apagado'));
+    if (rep) $('#ed-x1', el).addEventListener('click', async () => {
+      const x = acharComp(c.id); fecharJanela(); if (!x) return;
+      x.pulados = Object.assign({}, Array.isArray(x.pulados) ? {} : x.pulados, { [ocorr]: true }); pintarAgenda(); toast('Tirado só deste dia');
+      const antes = E.agMarca; try { const r = await api('ag_pular', { id: c.id, dia: ocorr }); Object.assign(x, r.item); agMarcaNova(antes, r.ag); } catch (e) { toast(e.message); agRecarregar(); }
+    });
+  });
+  if (novo) setTimeout(() => T.focus(), 60);
+}
+
+/* ---------- o editor da postagem ---------- */
+function editorPost(p0 = null, dia = null) {
+  const novo = !p0, p = p0 ? JSON.parse(JSON.stringify(p0)) : { id: 'p' + uid(), titulo: '', tipo: 'Reels', rede: 'Instagram', quando: dia ? dia + 'T18:00' : '', status: 'ideia', antes: '', legenda: '', obs: '' };
+  const chips = (id, lista, atual, attr) => `<div class="chips" id="${id}">${lista.map(([k, t]) => `<button type="button" class="chip${k === atual ? ' on' : ''}" data-${attr}="${esc(k)}">${esc(t)}</button>`).join('')}</div>`;
+  const f = janela(`<div class="ed">
+    <h3>${novo ? 'Nova postagem' : 'Postagem'}<small>${p.quando ? esc(quando(p.quando) + ' às ' + fmtHora(p.quando)) : 'Sem data: fica nas ideias'}</small></h3>
+    <div class="campo"><label for="pe-t">Título</label><input id="pe-t" value="${esc(p.titulo)}" maxlength="120" placeholder="Ex.: Tour pelo espaço" autocomplete="off"></div>
+    <div class="campo"><label>Formato</label>${chips('pe-tipo', TIPOS_POST.map(t => [t, t]), p.tipo, 'tp')}</div>
+    <div class="campo"><label>Onde</label>${chips('pe-rede', REDES.map(t => [t, t]), p.rede, 'rd')}</div>
+    <div class="dois"><div class="campo"><label for="pe-d">Dia <em>(vazio = ideia sem data)</em></label><input type="date" id="pe-d" value="${esc(p.quando.slice(0, 10))}"></div><div class="campo"><label for="pe-h">Hora</label><input type="time" id="pe-h" value="${esc(p.quando ? p.quando.slice(11, 16) : '18:00')}" step="300"></div></div>
+    <div class="campo"><label>Etapa</label>${chips('pe-st', STATUS_POST, p.status, 'st')}</div>
+    <div class="campo"><label for="pe-l">Legenda <em>(opcional)</em></label><textarea id="pe-l" rows="4" maxlength="2200">${esc(p.legenda || '')}</textarea></div>
+    <div class="janela-bts" id="pe-pe">${novo ? '' : `<button type="button" class="bt perigo peq tap" id="pe-x">${agIc('lixo', 16)} Apagar</button>`}<span class="ed-espaco"></span><button type="button" class="bt tap" data-act="fechar">Cancelar</button><button type="button" class="bt forte tap" id="pe-ok">${agIc('check', 18, 2.4)} Salvar</button></div></div>`);
+  const el = $('.janela', f); el.classList.add('larga');
+  el.addEventListener('click', e => {
+    const b = e.target.closest('#pe-tipo [data-tp],#pe-rede [data-rd],#pe-st [data-st]'); if (!b) return;
+    $$('.chip', b.parentElement).forEach(x => x.classList.toggle('on', x === b));
+    if (b.dataset.tp) p.tipo = b.dataset.tp; if (b.dataset.rd) p.rede = b.dataset.rd;
+    if (b.dataset.st) { if (b.dataset.st === 'postado' && p.status !== 'postado') p.antes = p.status; p.status = b.dataset.st; }
+  });
+  const salvar = () => {
+    const d = $('#pe-d', el).value, h = $('#pe-h', el).value || '18:00';
+    Object.assign(p, { titulo: $('#pe-t', el).value.trim() || 'Postagem', quando: d ? d + 'T' + h : '', legenda: $('#pe-l', el).value.trim() });
+    const i = E.ag.posts.findIndex(x => x.id === p.id); if (i >= 0) E.ag.posts[i] = p; else E.ag.posts.push(p);
+    fecharJanela(); if (p.quando && AG.modo === 'posts') { AG.dia = p.quando.slice(0, 10); AG.mes = AG.dia.slice(0, 7); }
+    pintarAgenda(); toast(novo ? 'Postagem criada' : 'Postagem salva'); agSalvar(p, 'post');
+  };
+  $('#pe-ok', el).addEventListener('click', salvar);
+  $('#pe-t', el).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); salvar(); } });
+  if (!novo) $('#pe-x', el).addEventListener('click', () => {
+    $('#pe-pe', el).innerHTML = `<span class="ed-pergunta">Apagar esta postagem?</span><button type="button" class="bt tap" data-act="fechar">Cancelar</button><button type="button" class="bt perigo tap" id="pe-xt">Apagar</button>`;
+    $('#pe-xt', el).addEventListener('click', () => agApagar(p.id, 'post', 'Postagem apagada'));
+  });
+  if (novo) setTimeout(() => $('#pe-t', el).focus(), 60);
+}
+function escolherEtapa(p) {
+  const f = janela(`<h3>Mudar a etapa</h3><p>${esc(p.titulo)}</p><div class="chips">${STATUS_POST.map(([k, t]) => `<button type="button" class="chip${k === p.status ? ' on' : ''}" data-et="${k}"><i class="pt ps-${k}"></i>${t}</button>`).join('')}</div><div class="janela-bts"><button type="button" class="bt tap" data-act="fechar">Fechar</button></div>`);
+  $('.janela', f).addEventListener('click', e => {
+    const b = e.target.closest('[data-et]'); if (!b) return;
+    const k = b.dataset.et; fecharJanela(); if (k === p.status) return;
+    if (k === 'postado') p.antes = p.status; p.status = k;
+    pintarAgenda(); toast(p.titulo + ': ' + nomeStatus(k).toLowerCase()); agSalvar(p, 'post');
+  });
+}
+
+/* ---------- os toques da agenda ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-md-dia],[data-md-rap],[data-md-check],[data-md-abrir],[data-ag-modo],[data-ag-mes],[data-ag-dia],[data-ag-novo-comp],[data-ag-novo-post],[data-ag-post],[data-ag-st]');
+  if (!t || t.disabled || t.closest('.janela')) return;
+  const d = t.dataset;
+  if (d.mdDia) { MD.dia = d.mdDia; return pintarAgenda(); }
+  if (d.mdRap != null) { const r = RAPIDOS[+d.mdRap]; return criarComp({ titulo: r.titulo, icone: r.icone, cor: r.cor, dia: d.dia || MD.dia || hojeDia() }); }
+  if (d.mdCheck) return marcarItem(d.mdCheck, d.dia || hojeDia(), t);
+  if (d.mdAbrir) { const i = d.mdAbrir.indexOf('|'), k = d.mdAbrir.slice(0, i), id = d.mdAbrir.slice(i + 1); if (k === 'comp') { const c = acharComp(id); if (c) editorComp(c, d.dia); } else { const p = acharPost(id); if (p) editorPost(p); } return; }
+  if (d.agModo) { AG.modo = d.agModo; try { localStorage.setItem('insta_ag_modo', AG.modo); } catch (x) { } return pintarAgenda(); }
+  if (d.agMes != null) {
+    if (d.agMes === '0') { AG.dia = hojeDia(); AG.mes = AG.dia.slice(0, 7); } else { const [a, m] = AG.mes.split('-').map(Number); AG.mes = isoDia(new Date(a, m - 1 + +d.agMes, 1)).slice(0, 7); }
+    return pintarAgenda();
+  }
+  if (d.agDia) {
+    AG.dia = d.agDia; AG.mes = d.agDia.slice(0, 7); pintarAgenda();
+    const s = $('#ag-dia'); if (s && s.getBoundingClientRect().top > innerHeight - 140) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  if (t.hasAttribute('data-ag-novo-comp')) return editorComp(null, d.dia || AG.dia || hojeDia());
+  if (t.hasAttribute('data-ag-novo-post')) return editorPost(null, d.dia || null);
+  if (d.agPost) { const p = acharPost(d.agPost); if (p) editorPost(p); return; }
+  if (d.agSt) { const p = acharPost(d.agSt); if (p) escolherEtapa(p); }
+});
+/* escrever e Enter: marca na hora */
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-md-form],[data-post-form]'); if (!f) return;
+  e.preventDefault();
+  const inp = f.elements.t, v = inp.value.trim(); if (!v) { inp.focus(); return; }
+  const post = f.hasAttribute('data-post-form'), onde = f.closest('#ag-md') ? '#ag-md' : '#ag-cal';
+  const r = lerTexto(v, f.dataset.dia || MD.dia || hojeDia()); if (!r.titulo) { toast('Escreva o que é'); return; }
+  inp.value = '';
+  if (post) criarPost(r);
+  else { const g = adivinhar(r.titulo); criarComp({ titulo: r.titulo, dia: r.dia, hora: r.hora, icone: g.icone, cor: g.cor, lembrete: r.hora ? '15' : 'nao' }); }
+  setTimeout(() => { const i = $(onde + ' ' + (post ? '[data-post-form]' : '[data-md-form]') + ' input'); if (i) i.focus({ preventScroll: true }); }, 30);
+});
+
+/* ---------- os lembretes: compromissos e postagens na hora (com o Insta aberto) ---------- */
+const AVISADOS = new Set(); let VAG = 0;
+function pedirNotificacao() { try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { } }
+function notificar(titulo, corpo, tag) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const op = { body: corpo, tag: 'ag-' + tag, icon: '../img/icone-192.png' };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('../').then(r => { if (r) r.showNotification(titulo, op); else new Notification(titulo, op); }).catch(() => { });
+    else new Notification(titulo, op);
+  } catch (e) { }
+}
+function vigiarAgenda() {
+  const agora = new Date(), hoje = hojeDia();
+  const tocar = (chave, q, titulo, corpo) => { if (agora < q || AVISADOS.has(chave)) return; AVISADOS.add(chave); if ((agora - q) / 60000 > 10) return; toast(titulo + ' · ' + corpo, 9000); notificar(titulo, corpo, chave); };
+  const em = (dia, hm, menos = 0) => { const q = dDia(dia), [h, m] = String(hm).split(':').map(Number); q.setHours(h, m - menos, 0, 0); return q; };
+  E.ag.comps.forEach(c => {
+    if (!c.hora || !c.lembrete || c.lembrete === 'nao' || !ocorreEm(c, hoje) || (c.feitos && c.feitos[hoje])) return;
+    tocar('c' + c.id + hoje, em(hoje, c.hora, +c.lembrete || 0), c.titulo, c.lembrete === '0' ? 'agora' : 'às ' + c.hora);
+  });
+  E.ag.posts.forEach(p => { if (!p.quando || p.status === 'postado' || p.quando.slice(0, 10) !== hoje) return; tocar('p' + p.id + p.quando, em(hoje, p.quando.slice(11, 16)), 'Hora de postar', p.titulo); });
+}
+function agVigiarIniciar() { vigiarAgenda(); if (!VAG) VAG = setInterval(vigiarAgenda, 30000); }
 
 /* ---------- os toques ---------- */
 function ir(t) { E.tela = t; if (t === 'contas' && E.contas && E.contas.zernio && E.contas.zernio.temChave && !E.zrBuscando) E.zrLista = null;   /* 3.65: a lista do Zernio e as contas, atualizadas ao abrir Contas */
@@ -460,10 +1036,11 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('.fu
 
 /* ---------- o endereço: #c=12 abre a conversa; #contas, #avisos; a volta do Instagram traz o resultado ---------- */
 function rota() {
+  if (!E.carregou) return;   /* 3.87: sem o login, mudar o endereço não abre uma tela vazia */
   const h = location.hash.slice(1), p = new URLSearchParams(h);
   if (p.get('contas')) { E.tela = 'contas';   /* 3.65: só a volta da conexão (#contas=ok|erro); o #contas sozinho não avisa nada */
     desenhar(); toast(p.get('m') || (p.get('contas') === 'ok' ? 'Conta conectada' : 'Não deu para conectar'), 7000); history.replaceState(null, '', '#contas'); return; }
-  if (h === 'contas' || h === 'avisos') { E.tela = h; desenhar(); return; }
+  if (h === 'contas' || h === 'avisos' || h === 'agenda') { E.tela = h; desenhar(); return; }
   if (p.has('c')) abrir(+p.get('c'), true);
 }
 window.addEventListener('hashchange', rota);

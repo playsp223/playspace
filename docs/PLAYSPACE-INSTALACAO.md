@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzz. Insta: a Agenda (a mesma do CRM da Sophi) na barra (3.87)
+
+Pedido do dono: "Queria que copiasse a agenda do crm da Sophia e colocasse nesse barra insta".
+
+- **Onde fica:** no Insta (só o gestor), botão **Agenda** no menu do computador e na barra de baixo do celular (entre Conversas e Contas).
+- **Meu dia:** a semana com os dias para tocar, a barra de "X de Y feitos", o campo para escrever rápido (ex.: "15h Reunião com a equipe" ou "amanhã 9:30 dentista": o horário e o dia saem do texto) e os atalhos de um toque (Responder o direct, Gravar conteúdo, Postar stories, Reunião, Ligar para clientes). Cada compromisso tem o check redondo; o feito fica riscado e desce para o fim.
+- **Compromisso:** tocar nele abre o editor como no app de rotina: nome grande, 7 cores pastel, 12 ícones, dia, horário (ou "a qualquer momento"), repetir (todo dia, dias úteis, toda semana, todo mês), lembrete (na hora, 15 min ou 1 h antes) e anotação. O que repete pode ser apagado só de um dia ou de todos.
+- **Dois calendários:** **Compromissos** (o que fazer em cada dia) e **Postagens** (o que gravar e quando postar). Nas Postagens: os números da semana (nesta semana, para gravar, atrasadas, postadas no mês), a etapa de cada postagem (Ideia, Roteiro pronto, Gravado, Editado, Agendado, Postado) com a cor dela, formato (Reels, Carrossel, Stories, Foto, Live, Vídeo longo), onde (Instagram, TikTok, YouTube, Facebook), legenda e as **Ideias sem data**. A postagem do dia também aparece no Meu dia, com o check que marca "Postado".
+- **Guardada no servidor do Play Space** (tabela `ag_itens`, criada sozinha): todos os gestores veem a mesma agenda, e a tela aberta em outro aparelho se acerta sozinha em até 12 segundos. Apagar só esconde (fica guardado no banco).
+- **Lembretes:** com o Insta aberto, o lembrete aparece na tela e como aviso do aparelho (o navegador pede a permissão na primeira vez que um lembrete é salvo).
+- **No celular:** o Meu dia em cima e o calendário embaixo, na mesma rolagem; o calendário mostra bolinhas coloridas no lugar dos nomes, e tocar no dia mostra a lista daquele dia.
+
+**Conferido** (servidor de teste, login de teste): 29 conferências no servidor (criar, mudar, check, desfazer, tirar um dia, apagar, campos com lixo limpos, ids errados recusados, operador e sem login recusados) e 59 na tela (computador e celular: escrever, atalhos, check, editor, repetir, navegar no mês, postagens e etapas, ideia sem data, apagar, dois aparelhos ao mesmo tempo, as outras abas do Insta) sem nenhum erro na página. Nada passa da borda em 7 larguras de computador/tablet (1920 a 761) e 8 de celular (320, Fold 344, Galaxy 360, iPhone SE 375, iPhone 15 393, Pro Max 440, iPad mini 744 e o iPhone deitado).
+
 ## 6zzzzzzzzz. No celular, o sistema se comporta como um app: sem zoom e com a tela travada (3.86)
 
 Pedido do dono: "ele não pode dar aquela opção de dar zoom na tela, que você fica meio que perdido, parecendo um site ... ele tem que entrar no telefone e travar a tela ... se comportar como se fosse um app".

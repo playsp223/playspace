@@ -500,3 +500,67 @@ function cvSincronizarDepois(): void {
     foreach (zrCfg()['contas'] as $x) { try { zrSincronizar((string)$x['id']); } catch (Throwable $e) { } }   /* 3.65 */
     foreach ($GLOBALS['CV_AVISOS'] as $a) cvAvisar($a); $GLOBALS['CV_AVISOS'] = []; });
 }
+/* ---------- 3.87: a Agenda (a mesma do CRM da Sophi): compromissos e postagens, guardados aqui para todos os gestores verem a mesma ----------
+   Cada item é uma linha (id escolhido pela tela: c... compromisso, p... postagem) com os dados em JSON. "rev" sobe a cada mudança:
+   a tela compara com a sua marca para saber se outro aparelho mexeu. Apagar só marca apagado_em (fica guardado). */
+const AG_CORES = ['rosa', 'pessego', 'amarelo', 'verde', 'azul', 'menta', 'lavanda'];
+const AG_ICONES = ['estrela', 'telefone', 'conversa', 'local', 'casa', 'camera', 'pessoas', 'dinheiro', 'nota', 'livro', 'cafe', 'coracao'];
+const AG_REPETIR = ['nao', 'diario', 'uteis', 'semanal', 'mensal'];
+const AG_LEMBRETE = ['nao', '0', '15', '60'];
+const AG_STATUS = ['ideia', 'roteiro', 'gravado', 'editado', 'agendado', 'postado'];
+const AG_TIPOS = ['Reels', 'Carrossel', 'Stories', 'Foto', 'Live', 'Vídeo longo'];
+const AG_REDES = ['Instagram', 'TikTok', 'YouTube', 'Facebook'];
+const AG_MAX = 5000;
+function agTabelas(): void {
+  static $ok = false; if ($ok) return; $ok = true;
+  db()->exec("CREATE TABLE IF NOT EXISTS ag_itens (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, dados TEXT NOT NULL, rev INTEGER NOT NULL DEFAULT 0, por TEXT NOT NULL DEFAULT '',
+    criado_em TEXT NOT NULL, atualizado_em TEXT NOT NULL, apagado_em TEXT)");
+}
+function agS($v): string { return is_scalar($v) ? (string)$v : ''; }
+function agMarca(): int { agTabelas(); return (int)db()->query('SELECT COALESCE(MAX(rev), 0) FROM ag_itens')->fetchColumn(); }
+function agDia($v): string { $v = agS($v); return preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $v, $m) && checkdate((int)$m[2], (int)$m[3], (int)$m[1]) ? $v : ''; }
+function agHora($v): string { $v = agS($v); return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v) ? $v : ''; }
+function agUm($v, array $ok, string $padrao): string { $v = agS($v); return in_array($v, $ok, true) ? $v : $padrao; }
+function agLinha($v, int $max): string { return cvTxt((string)preg_replace('/\s+/u', ' ', agS($v)), $max); }
+function agDias($v): object {   /* {"2026-12-08": true, ...}: só datas de verdade, no máximo os 400 dias mais novos */
+  $o = []; if (is_array($v) || is_object($v)) foreach ((array)$v as $k => $x) { $k = agDia($k); if ($k !== '' && $x) $o[$k] = true; }
+  krsort($o); return (object)array_slice($o, 0, 400, true);
+}
+function agLimpa(array $x, string $tipo): array {   /* o que vem da tela passa por aqui: cada campo só com o que pode ter */
+  if ($tipo === 'comp') {
+    $dia = agDia($x['dia'] ?? ''); if ($dia === '') throw new RuntimeException('Escolha o dia do compromisso.');
+    return ['titulo' => agLinha($x['titulo'] ?? '', 120) ?: 'Compromisso', 'dia' => $dia, 'hora' => agHora($x['hora'] ?? ''),
+      'cor' => agUm($x['cor'] ?? '', AG_CORES, 'lavanda'), 'icone' => agUm($x['icone'] ?? '', AG_ICONES, 'estrela'), 'repetir' => agUm($x['repetir'] ?? '', AG_REPETIR, 'nao'),
+      'lembrete' => agUm($x['lembrete'] ?? '', AG_LEMBRETE, 'nao'), 'obs' => agLinha($x['obs'] ?? '', 200), 'feitos' => agDias($x['feitos'] ?? []), 'pulados' => agDias($x['pulados'] ?? [])];
+  }
+  $q = agS($x['quando'] ?? ''); if (!preg_match('/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)$/', $q, $m) || agDia($m[1]) === '' || agHora($m[2]) === '') $q = '';
+  return ['titulo' => agLinha($x['titulo'] ?? '', 120) ?: 'Postagem', 'tipo' => agUm($x['tipo'] ?? '', AG_TIPOS, 'Reels'), 'rede' => agUm($x['rede'] ?? '', AG_REDES, 'Instagram'),
+    'quando' => $q, 'status' => agUm($x['status'] ?? '', AG_STATUS, 'ideia'), 'antes' => agUm($x['antes'] ?? '', AG_STATUS, ''),
+    'legenda' => cvTxt(agS($x['legenda'] ?? ''), 2200), 'obs' => cvTxt(agS($x['obs'] ?? ''), 500)];
+}
+function agPublico(array $x): array {
+  $d = json_decode((string)$x['dados'], true); if (!is_array($d)) $d = [];
+  if ($x['tipo'] === 'comp') { $d['feitos'] = (object)($d['feitos'] ?? []); $d['pulados'] = (object)($d['pulados'] ?? []); }
+  return ['id' => (string)$x['id']] + $d;
+}
+function agLista(): array {
+  agTabelas(); $r = ['comps' => [], 'posts' => []];
+  foreach (db()->query('SELECT id, tipo, dados FROM ag_itens WHERE apagado_em IS NULL ORDER BY criado_em, id') as $x) $r[$x['tipo'] === 'comp' ? 'comps' : 'posts'][] = agPublico($x);
+  return $r;
+}
+function agAchar(string $id): ?array { agTabelas(); $q = db()->prepare('SELECT * FROM ag_itens WHERE id = ?'); $q->execute([$id]); $x = $q->fetch(); return $x ?: null; }
+function agGravar(string $id, string $tipo, array $dados, string $por): array {
+  agTabelas(); $db = db(); $j = (string)json_encode($dados, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); $agora = agora();
+  $db->beginTransaction();
+  try {
+    $x = agAchar($id);
+    if ($x && $x['apagado_em'] !== null) throw new RuntimeException('Este item foi apagado em outro aparelho.');
+    if ($x && $x['tipo'] !== $tipo) throw new RuntimeException('Item inválido.');
+    if (!$x && (int)$db->query('SELECT COUNT(*) FROM ag_itens WHERE apagado_em IS NULL')->fetchColumn() >= AG_MAX) throw new RuntimeException('A agenda está cheia (5.000 itens). Apague os antigos.');
+    $rev = (int)$db->query('SELECT COALESCE(MAX(rev), 0) FROM ag_itens')->fetchColumn() + 1;
+    if ($x) $db->prepare('UPDATE ag_itens SET dados = ?, rev = ?, por = ?, atualizado_em = ? WHERE id = ?')->execute([$j, $rev, $por, $agora, $id]);
+    else $db->prepare('INSERT INTO ag_itens (id, tipo, dados, rev, por, criado_em, atualizado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$id, $tipo, $j, $rev, $por, $agora, $agora]);
+    $db->commit();
+  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  return ['item' => agPublico(['id' => $id, 'tipo' => $tipo, 'dados' => $j]), 'ag' => $rev];
+}

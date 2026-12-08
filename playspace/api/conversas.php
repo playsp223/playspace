@@ -28,13 +28,13 @@ switch ($acao) {
   case 'dados': {   /* tudo de uma vez: as conversas, as contas e os avisos; o Instagram é conferido por trás (no máximo a cada minuto) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome']]);
+    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca()]);
   }
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => []]);
-    responder(['marca' => $ult, 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200)]);
+    if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca()]);   /* 3.87: e a marca da Agenda */
+    responder(['marca' => $ult, 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
   }
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
@@ -55,6 +55,34 @@ switch ($acao) {
     if (!$L) falha('Este login ainda não tem os avisos ligados em nenhum aparelho. Toque em "Ativar avisos neste aparelho".');
     $r = pushMandar($L, fn($i) => ['t' => 'Instagram · conversa nova', 'b' => 'Teste: é assim que chega o aviso quando um cliente começa a conversar.', 'tag' => 'cv-teste', 'url' => './insta/']);
     responder(['enviados' => $r['ok'], 'erros' => $r['erro']]);
+  }
+
+  /* ---------- 3.87: a Agenda (a mesma do CRM da Sophi) ---------- */
+  case 'agenda': responder(['agenda' => agLista(), 'ag' => agMarca()]);
+  case 'ag_salvar': {   /* criar ou mudar um compromisso ou uma postagem */
+    $x = $in['item'] ?? null; if (!is_array($x)) falha('Item inválido.');
+    $id = agS($x['id'] ?? ''); $tipo = agS($x['tipo'] ?? '');
+    if (!preg_match('/^[cp][a-z0-9]{6,24}$/', $id) || !in_array($tipo, ['comp', 'post'], true) || $id[0] !== ($tipo === 'comp' ? 'c' : 'p')) falha('Item inválido.');
+    responder(agGravar($id, $tipo, agLimpa($x, $tipo), (string)$u['nome']));
+  }
+  case 'ag_marcar': {   /* o check: o servidor junta com o que já está guardado (dois aparelhos marcando ao mesmo tempo não se atropelam) */
+    $x = agAchar(agS($in['id'] ?? '')); if (!$x || $x['apagado_em'] !== null) falha('Este item foi apagado em outro aparelho.', 404);
+    $d = agPublico($x); unset($d['id']); $feito = !empty($in['feito']); $tipo = (string)$x['tipo'];
+    if ($tipo === 'comp') { $dia = agDia($in['dia'] ?? ''); if ($dia === '') falha('Dia inválido.'); $f = (array)$d['feitos']; if ($feito) $f[$dia] = true; else unset($f[$dia]); $d['feitos'] = $f; }
+    elseif ($feito) { if (($d['status'] ?? '') !== 'postado') { $d['antes'] = $d['status'] ?? 'ideia'; $d['status'] = 'postado'; } }
+    elseif (($d['status'] ?? '') === 'postado') $d['status'] = in_array($d['antes'] ?? '', ['ideia', 'roteiro', 'gravado', 'editado', 'agendado'], true) ? $d['antes'] : 'agendado';
+    responder(agGravar((string)$x['id'], $tipo, agLimpa($d, $tipo), (string)$u['nome']));
+  }
+  case 'ag_pular': {   /* compromisso que repete: tirar só um dia */
+    $x = agAchar(agS($in['id'] ?? '')); if (!$x || $x['apagado_em'] !== null || $x['tipo'] !== 'comp') falha('Compromisso não encontrado.', 404);
+    $dia = agDia($in['dia'] ?? ''); if ($dia === '') falha('Dia inválido.');
+    $d = agPublico($x); unset($d['id']); $p = (array)$d['pulados']; $p[$dia] = true; $d['pulados'] = $p;
+    responder(agGravar((string)$x['id'], 'comp', agLimpa($d, 'comp'), (string)$u['nome']));
+  }
+  case 'ag_apagar': {   /* apagar fica guardado: só some da agenda */
+    $x = agAchar(agS($in['id'] ?? '')); if (!$x) falha('Item não encontrado.', 404);
+    if ($x['apagado_em'] === null) $db->prepare('UPDATE ag_itens SET apagado_em = ?, por = ?, atualizado_em = ?, rev = (SELECT COALESCE(MAX(rev), 0) + 1 FROM ag_itens) WHERE id = ?')->execute([agora(), (string)$u['nome'], agora(), (string)$x['id']]);
+    responder(['ag' => agMarca()]);
   }
 
   /* ---------- Instagram ---------- */
