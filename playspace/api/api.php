@@ -136,7 +136,7 @@ function dados(array $eu): array {
     if ($m['de'] === 'ela' && empty($m['lida'])) $conversas[$cid]['lidas'] = false;
   }
   $compromissos = array_map(fn($x) => ['id' => (int)$x['id'], 'dia' => $x['dia'], 'hora' => $x['hora'], 'titulo' => $x['titulo'], 'tipo' => $x['tipo'], 'sub' => $x['sub'], 'obs' => $x['obs'], 'feito' => !empty($x['feito']), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id']], $db->query('SELECT * FROM compromissos WHERE 1' . soUniSql($vis, 'unidade_id') . ' ORDER BY dia, hora')->fetchAll());
-  $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico != ?' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO]); $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
+  $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?)' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */ $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
   $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u)], $db->query('SELECT id, nome, login, papel, unidade_id, vende FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
   $q = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE auto = 1 AND quando >= ? AND itens NOT LIKE 'avulsa%'" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $ah = $q->fetch(); $atrasoHoje = ['n' => (int)$ah['n'], 'valor' => (float)$ah['v']];   // 1.15: o tempo além do pacote nas últimas 24 h (a recreação avulsa é venda comum, acertada na saída)
   $q = $db->prepare("SELECT COALESCE(SUM(voucher != ''), 0) nv, COALESCE(SUM(CASE WHEN voucher != '' THEN cheio ELSE 0 END), 0) vv, COALESCE(SUM(pcd = 1), 0) np, COALESCE(SUM(CASE WHEN pcd = 1 THEN cheio - valor - desc_valor ELSE 0 END), 0) vp, COALESCE(SUM(desc_valor), 0) vd FROM vendas WHERE quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $dh = $q->fetch();
@@ -242,13 +242,13 @@ switch ($acao) {
     $q = db()->prepare("SELECT p.quando, p.valor, p.venda_id vid, COALESCE(p.unidade_id, v.unidade_id, 0) u, v.servico s, (COALESCE(v.produto_id, 0) > 0) pr, v.alug a, v.minutos m, v.auto au, v.voucher vo, v.festa_id fid, v.itens it, v.vendedora vd, c.id cid, c.nome, c.resp, us.nome por
       FROM pagamentos p JOIN vendas v ON v.id = p.venda_id LEFT JOIN criancas c ON c.id = p.crianca_id LEFT JOIN usuarios us ON us.id = p.por WHERE p.quando >= ? AND p.quando < ? AND p.forma = ? ORDER BY p.quando, p.id LIMIT 2000");
     $q->execute([$d0, $d1, $f]); $L = [];
-    foreach ($q->fetchAll() as $l) { if (!$bate((int)$l['u'])) continue; $g = grupoDoCaixa($l);
+    foreach ($q->fetchAll() as $l) { if (!$bate((int)$l['u'])) continue; $g = grupoDoCaixa($l); if (strpos($g, 'ev_') === 0) continue;   /* 3.89 */
       $oque = trim((string)$l['s']) !== '' ? mb_strtoupper(trim((string)$l['s'])) : ((int)$l['m'] > 0 ? 'PACOTE ' . dur((int)$l['m']) : 'VENDA');
       if ($g === 'festa' && !empty($l['fid'])) $oque = rotuloFestaCaixa((int)$l['fid'], (string)$l['s']);
       $L[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'oque' => mb_substr($oque, 0, 80), 'it' => mb_substr((string)$l['it'], 0, 60), 'g' => $g, 'vend' => (string)$l['vd'], 'por' => (string)$l['por'], 'uni' => (int)$l['u'], 'vid' => (int)$l['vid'], 'au' => (int)$l['au']]; }   /* 3.54: a venda (a lixeira) */
     $qd = db()->prepare('SELECT e.quando, e.valor, e.grupo, e.item, COALESCE(e.unidade_id, 0) u, c.id cid, c.nome, c.resp FROM estornos e LEFT JOIN criancas c ON c.id = e.crianca_id WHERE e.quando >= ? AND e.quando < ? AND e.forma = ? ORDER BY e.id');
     $qd->execute([$d0, $d1, $f]); $D = [];   // o devolvido neste dia de uma venda de outro dia (sai do caixa de hoje)
-    foreach ($qd->fetchAll() as $l) if ($bate((int)$l['u'])) $D[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'g' => (string)$l['grupo'], 'oque' => (string)$l['item'], 'uni' => (int)$l['u']];
+    foreach ($qd->fetchAll() as $l) if ($bate((int)$l['u']) && strpos((string)$l['grupo'], 'ev_') !== 0) $D[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'g' => (string)$l['grupo'], 'oque' => (string)$l['item'], 'uni' => (int)$l['u']];
     responder(['dia' => $dia, 'forma' => $f, 'itens' => $L, 'dev' => $D]);
   }
   case 'caixa_dia': { /* 2.26: o caixa e os finalizados de outro dia (Finalizados do dia → Ontem / outra data); quem não é o gestor vê só a unidade dele */
@@ -933,6 +933,16 @@ switch ($acao) {
           $lv['valor'] = $dk !== null ? $dk : round((float)$lv['valor'] - $dvv, 2); $dvL = $dp ? ['servico' => (string)$dp['nome'], 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'mais' => ['produto' => (int)$dp['id'], 'qtd' => 1], 'ck' => 'produto'] : ['servico' => SERV_PROD_PAC, 'min' => 0, 'valor' => $dvv, 'itens' => 'no pacote', 'ck' => 'produto']; }
         $linhas[] = $lv; if ($dvL) $linhas[] = $dvL; }
     }
+    /* 3.89 (o dono: "configurar a quantidade de horas, sobre o que se trata esse evento, valor. Esse pacote não pode ser alterado pelas
+       meninas, só na opção de desconto ... é só pacote, não tem produto incluso"): o evento sai da tabela do gestor; a tela manda o tipo, as
+       horas, sobre o que é e o valor que mostrou, e o servidor confere. Sem alterar valor e sem divisão (o desconto da venda vale) */
+    foreach ((array)($in['eventos'] ?? []) as $evIn) { if (!is_array($evIn)) continue;
+      $evT = ($evIn['t'] ?? '') === 'prop' ? 'prop' : 'ext'; $evH = (int)($evIn['h'] ?? 0); $evD = mb_strtoupper(trim((string)($evIn['d'] ?? ''))); $evV = round((float)($evIn['v'] ?? 0), 2); $evX = null;
+      foreach ((array)($r['eventos'] ?? []) as $evY) if (is_array($evY) && ((($evY['t'] ?? '') === 'prop' ? 'prop' : 'ext') === $evT) && (int)($evY['h'] ?? 0) === $evH && mb_strtoupper((string)($evY['desc'] ?? '')) === $evD && abs((float)($evY['v'] ?? 0) - $evV) < 0.005) { $evX = $evY; break; }
+      if (!$evX) falha('O evento mudou na tabela. Feche e abra o atendimento de novo.');
+      $evOnde = (string)($evX['onde'] ?? 'ambas'); $evU = unidadeDoPedido();
+      if ($evOnde !== 'ambas' && $evU) { $qn = $db->prepare('SELECT nome FROM unidades WHERE id = ?'); $qn->execute([$evU]); $nu = $qn->fetchColumn(); if ($nu !== false && uniLocal((string)$nu) !== $evOnde) falha('Este evento não é vendido nesta unidade.'); }
+      $linhas[] = ['servico' => $evT === 'prop' ? SERV_EV_PROP : SERV_EV_EXT, 'min' => $evH * 60, 'valor' => (float)$evX['v'], 'itens' => (string)$evX['desc'], 'ck' => 'evento']; }
     // produtos: a tela manda o produto, a quantidade e o valor que mostrou. Se o valor mudou no meio do atendimento, avisa em vez de cobrar outro
     foreach ((array)($in['produtos'] ?? []) as $l) {
       if (!is_array($l)) continue; $q = min(99, (int)($l['q'] ?? 0)); if ($q < 1) continue;
@@ -1554,6 +1564,13 @@ switch ($acao) {
         $ps[chavePacote($x)] = $x; }
       ksort($ps); $r['pacotes'] = array_values($ps);   // pacotes são opcionais: a lista pode ficar vazia
     }
+    if (isset($in['eventos']) && is_array($in['eventos'])) {   /* 3.89: os eventos (externo azul, proprietário roxo): só o gestor */
+      if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor muda os eventos.', 403);
+      $es = []; foreach ($in['eventos'] as $e) { if (!is_array($e)) continue; $t = ($e['t'] ?? '') === 'prop' ? 'prop' : 'ext'; $h = (int)($e['h'] ?? 0); $v = round((float)($e['v'] ?? 0), 2);
+        $d = mb_substr(maiusculo((string)($e['desc'] ?? '')), 0, 60); $on = (string)($e['onde'] ?? 'ambas'); $on = $on === 'ambas' || $on === '' ? 'ambas' : lojaLocalOk($on);
+        if ($h <= 0 || $h > 500 || $v < 0 || $v > 1000000 || $d === '' || count($es) >= 40) continue; $es[] = ['t' => $t, 'h' => $h, 'v' => $v, 'desc' => $d, 'onde' => $on]; }
+      if (json_encode($r['eventos'] ?? []) !== json_encode($es)) registrar('alt', null, 'Eventos', 'A tabela de eventos mudou: ' . count($es) . (count($es) === 1 ? ' evento' : ' eventos') . ' · por ' . primeiroNome((string)$u['nome']));
+      $r['eventos'] = $es; }
     if (isset($in['servicos']) && is_array($in['servicos'])) { // os serviços e produtos da loja: valor único ou a cada tantos minutos
       $ss = []; $ids = []; $eraVolta = []; $eraTempo = []; foreach ((array)$r['servicos'] as $x) { $eraVolta[(string)($x['id'] ?? '')] = !empty($x['volta']); $eraTempo[(string)($x['id'] ?? '')] = !empty($x['porTempo']); }
       $eraFora = []; foreach ((array)$r['servicos'] as $x) $eraFora[(string)($x['id'] ?? '')] = array_values(array_map('intval', (array)($x['fora'] ?? []))); $uniOk = array_flip(array_map('intval', $db->query('SELECT id FROM unidades')->fetchAll(PDO::FETCH_COLUMN)));   /* 1.99 */

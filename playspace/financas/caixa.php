@@ -132,7 +132,7 @@ function cxCriancas(string $d): array {
    por tipo (com as formas e quantas vendas) e venda a venda; o devolvido no dia e as entradas canceladas */
 /* 5.4: os pedaços de cada tipo (o pacote: as horas e o produto que veio com ele; a recreação avulsa: sem PCD e PCD) */
 const CX_SUB = ['pacotes' => ['horas' => 'Horas do pacote', 'prod' => 'Produto dentro do pacote'], 'recreacao' => ['normal' => 'Sem PCD', 'pcd' => 'PCD']];
-const CX_GRUPOS = ['recreacao' => 'Recreação avulsa', 'pacotes' => 'Pacotes de horas', 'festa' => 'Festas', 'produtos' => 'Casa Tom (produtos)', 'carrinhos' => 'Carrinhos', 'outros' => 'Outros'];
+const CX_GRUPOS = ['recreacao' => 'Recreação avulsa', 'pacotes' => 'Pacotes de horas', 'festa' => 'Festas', 'produtos' => 'Casa Tom (produtos)', 'carrinhos' => 'Carrinhos', 'outros' => 'Outros', 'ev_ext' => 'Eventos externos (à parte da Play)', 'ev_prop' => 'Eventos proprietários (à parte da Play)'];   /* 3.89 */
 function cxDestrinchar(array $in): array {
   $d = cxDiaOk($in['dia'] ?? ''); $u = (int)($in['u'] ?? 0); $d0 = $d . ' 00:00:00'; $d1 = date('Y-m-d', strtotime($d . ' 12:00:00 +1 day')) . ' 00:00:00'; $db = db(); $G = []; $L = [];
   /* 5.4 (o dono: "dentro do pacote, visualizar o que foi pacote e o que foi produto dentro do pacote ... quantos PCD ... recreação avulsa, PCD,
