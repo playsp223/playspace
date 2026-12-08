@@ -823,6 +823,13 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzz. Zerar as contas a pagar em qualquer acesso das Finanças (3.85)
+
+Pedido do dono: "no sistema da Renata, ela não tá com opção de ... zerar", "tem que aparecer no perfil dela".
+
+- O botão **Zerar** de Contas a pagar (3.64) era só da conta principal. Agora aparece para **qualquer acesso das Finanças**, como o da Renata.
+- Continua igual: pede a **senha de quem está zerando**, guarda uma cópia do banco antes, deixa **Desfazer** por 15 segundos e registra quem zerou e quando.
+
 ## 6zzzzzzz. Excluir conta a pagar pela lixeira da linha (3.84)
 
 Pedido do dono: "no sistema da Renata, ela não tá com opção de excluir".

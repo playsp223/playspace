@@ -204,7 +204,7 @@ function apDesfazerLote(r) {
     a.remove(); };
 }
 /* 3.64 (o dono: "o botão zerar, para mim zerar tudo"): zerar as contas a pagar, para lançar tudo de novo. Só a conta principal, com a senha */
-function apBtnZerar() { return EU && EU.principal ? '<button class="btn btn-ghost ap-zerar" data-gpx="zerar" title="Tirar as contas a pagar do sistema, para lançar tudo de novo">Zerar</button>' : ''; }
+function apBtnZerar() { return EU ? '<button class="btn btn-ghost ap-zerar" data-gpx="zerar" title="Tirar as contas a pagar do sistema, para lançar tudo de novo">Zerar</button>' : ''; }
 async function apFolhaZerar() {
   let P; try { P = await api('ap_zerar_previa'); } catch (e) { aviso(e.message); return; }
   const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`, T = P.todas, A = P.abertas, u = P.ultima;
