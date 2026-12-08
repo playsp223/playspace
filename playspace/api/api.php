@@ -723,6 +723,14 @@ switch ($acao) {
     exigir(['gestor']); session_write_close(); require_once __DIR__ . '/../financas/festas.php';
     responder(fsListar(['mes' => (string)($in['mes'] ?? date('Y-m')), 'u' => $in['u'] ?? 'todas']));
   }
+  case 'festa_lead': { /* 3.91: o gestor acerta de onde veio o cliente da festa */
+    $u = exigir(['gestor']); $f = festaComConta((int)($in['id'] ?? 0)); if (!$f) falha('A festa não está mais marcada.', 404);
+    $lead = leadDaFesta($in['lead'] ?? ''); $antes = (string)($f['lead'] ?? '');
+    if ($lead !== $antes) { $nomeF = (string)(crianca((int)$f['crianca_id'])['nome'] ?? '');
+      $db->prepare('UPDATE festas SET lead = ?, mudou_em = ? WHERE id = ?')->execute([$lead, agora(), (int)$f['id']]);
+      registrar('festa', (int)$f['crianca_id'], $nomeF, 'Festa de ' . $nomeF . ': de onde veio ' . ($antes !== '' ? $antes . ' → ' : '') . ($lead !== '' ? $lead : 'não informado') . ' · por ' . porQuem($u)); $f = festaComConta((int)$f['id']); }
+    responder(['festa' => festaPublica($f)]);
+  }
   case 'festa_relatorio': { // 1.29: quem veio na festa, com o responsável e os telefones (para mandar ao responsável do aniversariante)
     exigir(); $f = festaComConta((int)($in['id'] ?? 0)); if (!$f) falha('A festa não está mais marcada.', 404);
     responder(['festa' => festaPublica($f), 'criancas' => festaRelatorioLinhas($f, festaRelatorio($f)), 'vendas' => festaVendas($f)]);   // 1.38: e a venda da festa em partes

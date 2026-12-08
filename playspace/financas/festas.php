@@ -76,7 +76,7 @@ function fsListar(array $in): array {
     $pago = round(array_sum($P[$id] ?? []), 2);
     $formas = []; foreach ((array)($P[$id] ?? []) as $fm => $val) $formas[] = ['f' => $fm, 'nome' => FORMAS_PAGAMENTO[$fm] ?? $fm, 'v' => $val];
     $man = []; foreach (FS_CAMPOS_RS as $k) $man[$k] = $m && $m[$k] !== null ? round((float)$m[$k], 2) : null;
-    $linha = ['id' => $id, 'data' => (string)$f['data'], 'hora' => (string)$f['hora'], 'tema' => (string)$f['tema'], 'dia' => (string)$f['dia'], 'u' => (int)($f['unidade_id'] ?? 0),
+    $linha = ['id' => $id, 'data' => (string)$f['data'], 'hora' => (string)$f['hora'], 'tema' => (string)$f['tema'], 'dia' => (string)$f['dia'], 'u' => (int)($f['unidade_id'] ?? 0), 'lead' => (string)($f['lead'] ?? ''),   /* 3.91: de onde veio o cliente */
       'aniv' => (string)($f['aniv'] ?? ''), 'venda' => $principal ? substr((string)$principal['quando'], 0, 10) : '', 'vendaHora' => $principal ? substr((string)$principal['quando'], 11, 5) : '',
       'vendedora' => $principal ? ($nomes[(int)$principal['por']] ?? 'Sem nome') : '', 'cancelada' => !$vs && !$daPlan,
       'contratadas' => $contrat, 'extra' => $extra, 'vieram' => $E[$id]['c'] ?? 0, 'bruto' => $bruto, 'pago' => $pago, 'formas' => $formas,

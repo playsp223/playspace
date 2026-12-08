@@ -7,6 +7,10 @@
 const FS = { mes: '', u: 'todas', busca: '', d: null, n: 0 };
 const FS_MAO = [['buffet', 'Buffet'], ['salgados', 'Salgados'], ['papelaria', 'Papelaria'], ['adiant', 'Adiantamento'], ['retornado', 'Retornado']];
 const FS_SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/* 3.91: de onde veio o cliente da festa (o que a equipe marcou ao vender a festa) */
+const FS_LEADS = { 'TRÁFEGO PAGO': 'Tráfego pago', INSTAGRAM: 'Instagram', GOOGLE: 'Google', 'INDICAÇÃO': 'Indicação', 'CLIENTE ANTIGO': 'Cliente antigo', 'PASSOU NA LOJA': 'Passou na loja', OUTRO: 'Outro' };
+const fsLeadBase = s => String(s || '').split(':')[0].trim();
+const fsLeadTxt = s => { const t = String(s || '').trim(); if (!t) return ''; const b = fsLeadBase(t), r = t.slice(b.length).replace(/^\s*:\s*/, ''); return (FS_LEADS[b] || b) + (r ? ': ' + r : ''); };
 try { const g = JSON.parse(localStorage.getItem('psfin-festas') || 'null'); if (g && /^\d{4}-\d{2}$/.test(g.mes || '')) FS.mes = g.mes; if (g && g.u) FS.u = g.u; } catch (e) { /* sem o guardado */ }
 if (!FS.mes) { const h = new Date(); FS.mes = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; }
 const fsGuarda = () => { try { localStorage.setItem('psfin-festas', JSON.stringify({ mes: FS.mes, u: FS.u })); } catch (e) { /* sem espaço */ } };
@@ -16,7 +20,7 @@ const fsNorm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 function fsLinhas() {
   const D = FS.d; if (!D) return [];
   const b = fsNorm(FS.busca).trim();
-  return D.festas.filter(f => (FS.u === 'todas' || +f.u === +FS.u) && (!b || fsNorm(f.aniv + ' ' + f.tema + ' ' + f.vendedora).includes(b)));
+  return D.festas.filter(f => (FS.u === 'todas' || +f.u === +FS.u) && (!b || fsNorm(f.aniv + ' ' + f.tema + ' ' + f.vendedora + ' ' + fsLeadTxt(f.lead)).includes(b)));
 }
 /* a conta da linha com o que está digitado (mesmo antes de salvar) */
 function fsConta(f) {
@@ -72,7 +76,7 @@ function fsCorpo() {
       <td class="fs-fixa"><div class="fs-nome"><b>${esc(f.aniv || (f.imp ? 'Festa da planilha' : 'Festa'))}</b>${f.imp ? ' <span class="selo fs-plan" title="Trazida da planilha de festas">planilha</span>' : ''}</div>
         <small class="fs-dia">${FS_SEM[x.getDay()]} ${dataBR(f.data).slice(0, 5)}${f.hora ? ' · ' + esc(f.hora) : ''}${f.cancelada ? ' <span class="selo ruim">venda cancelada</span>' : f.falta ? ' <span class="selo aviso">falta lançar</span>' : ''}</small>
         <small>${varias ? `<i class="uni-dot" style="background:${corUni(f.u)}"></i>${esc(nomeUni(f.u))}` : ''}${f.tema ? `${varias ? ' · ' : ''}<em>${esc(f.tema)}</em>` : ''}</small></td>
-      <td class="fs-venda">${f.venda ? `<small>vendida ${dataBR(f.venda).slice(0, 5)} por <b>${esc(f.vendedora)}</b></small>` : '<small>—</small>'}
+      <td class="fs-venda">${f.venda ? `<small>vendida ${dataBR(f.venda).slice(0, 5)} por <b>${esc(f.vendedora)}</b></small>` : '<small>—</small>'}${f.lead ? `<small class="fs-lead">veio de <b>${esc(fsLeadTxt(f.lead))}</b></small>` : ''}
         <small>${kids ? `${int(kids)} ${kids === 1 ? 'criança' : 'crianças'}${f.extra ? ` (${int(f.contratadas)} + ${int(f.extra)})` : ''} · vieram ${int(f.vieram)}` : f.imp ? `da planilha${f.bibidi ? ' · Bibidi: ' + esc(f.bibidi) : ''}` : 'sem crianças'}</small><div class="fs-pags">${pag}</div></td>
       <td class="v fs-bruto"><b>${brl(f.bruto)}</b>${f.bruto - f.pago > 0.004 ? `<small class="fs-aberto">a receber ${brl(f.bruto - f.pago)}</small>` : ''}${f.liquido != null ? `<small title="O que entrou depois das taxas (na planilha: o valor líquido mais o adicional líquido)">líquido ${brl(f.liquido)}</small>` : ''}${fsUpsMini(f)}</td>
       <td class="fs-m">${mao(f, 'buffet')}<small class="fs-porc" data-fsporc>${kids && +f.buffet > 0 ? brl(f.buffet / kids) + '/criança' : ''}</small></td>
@@ -86,7 +90,17 @@ function fsCorpo() {
         <tr><th class="fs-fixa">Festa</th><th>Venda</th><th class="v">Valor bruto</th>${FS_MAO.map(([, n], k) => `<th class="v fs-m-th${k === FS_MAO.length - 1 ? ' fs-m-fim' : ''}">${n}</th>`).join('')}<th class="v fs-lucro-th">Lucro real</th></tr></thead>
       <tbody>${L.length ? L.map(linha).join('') : '<tr><td colspan="9"><div class="vazio">Nenhuma festa com essa busca.</div></td></tr>'}</tbody>
       <tfoot id="fs-tot">${fsTotal(L)}</tfoot></table></div>
-      <p class="fs-expl"><b>Lucro real</b> = valor bruto − buffet − salgados − papelaria − gasto do adiantamento (adiantamento − retornado). Na festa da planilha, o lucro sai do recebido (o líquido), como na planilha. Enter desce para a festa de baixo; o valor fica salvo ao sair do campo.</p></section>${fsUpgrades()}${fsExtras()}`;
+      <p class="fs-expl"><b>Lucro real</b> = valor bruto − buffet − salgados − papelaria − gasto do adiantamento (adiantamento − retornado). Na festa da planilha, o lucro sai do recebido (o líquido), como na planilha. Enter desce para a festa de baixo; o valor fica salvo ao sair do campo.</p></section>${fsLeads(L)}${fsUpgrades()}${fsExtras()}`;
+}
+/* 3.91: de onde vieram as festas do mês (quantas, a parte de cada uma e o valor bruto) */
+function fsLeads(L) {
+  if (!L.length) return ''; const G = {};
+  L.forEach(f => { const k = f.lead ? fsLeadBase(f.lead) : f.imp ? '_plan' : '_nao'; const g = G[k] || (G[k] = { n: 0, v: 0 }); g.n++; g.v += +f.bruto || 0; });
+  const nome = k => k === '_plan' ? 'Da planilha (sem a origem)' : k === '_nao' ? 'Não informado' : FS_LEADS[k] || k;
+  const R = Object.entries(G).sort((a, b) => b[1].n - a[1].n || b[1].v - a[1].v), top = R[0][1].n;
+  return `<section class="cartao fs-leads" id="fs-leads"><h3>De onde vieram as festas</h3><p class="sub" style="margin:0 0 8px">O que a equipe marcou ao vender cada festa: tráfego pago, cliente antigo, indicação e as outras opções.</p>
+    <div class="rolar"><table class="tab fs-ld-tab"><thead><tr><th>De onde veio</th><th class="v">Festas</th><th class="v">%</th><th class="v">Valor bruto</th></tr></thead>
+    <tbody>${R.map(([k, g]) => `<tr class="${k.startsWith('_') ? 'fs-ld-sem' : ''}"><td><b>${esc(nome(k))}</b><span class="fs-ld-bar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(g.n * 100 / top))}%"></i></span></td><td class="v">${int(g.n)}</td><td class="v">${Math.round(g.n * 100 / L.length)}%</td><td class="v">${brl(Math.round(g.v * 100) / 100)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function fsTotal(L) {
   const s = k => Math.round(L.reduce((t, f) => t + (k === 'gasto' || k === 'lucro' ? fsConta(f)[k] : +f[k] || 0), 0) * 100) / 100, kids = L.reduce((t, f) => t + f.contratadas + f.extra, 0);
@@ -153,12 +167,12 @@ function fsExcel() {
   const L = fsLinhas(); if (!L.length) { aviso('Nenhuma festa para exportar.'); return; }
   const pag = f => f.formas.map(p => p.nome + (p.f === 'credito' && (f.parcSis || f.parcelas) ? ' ' + (f.parcSis || f.parcelas) + 'x' : '') + ' ' + brl(p.v)).join(' + ');
   const linhas = L.map(f => { const c = fsConta(f); return [f.data, f.aniv || (f.imp ? 'Festa da planilha' : ''), f.tema, nomeUni(f.u), f.venda || '', f.vendedora, f.contratadas + f.extra, f.vieram, f.bruto, pag(f),
-    f.buffet, f.salgados, f.papelaria, f.adiant, f.retornado, c.gasto, c.lucro, f.upgrades || 0, fsUps(f).map(x => x.em ? dataBR(x.em) : 'sem data').join(' + ')]; });   /* 3.37: o upgrade e a data */
+    f.buffet, f.salgados, f.papelaria, f.adiant, f.retornado, c.gasto, c.lucro, f.upgrades || 0, fsUps(f).map(x => x.em ? dataBR(x.em) : 'sem data').join(' + '), fsLeadTxt(f.lead)]; });   /* 3.91: de onde veio */   /* 3.37: o upgrade e a data */
   const soma = i => Math.round(linhas.reduce((t, l) => t + (+l[i] || 0), 0) * 100) / 100;
   gBaixa(gXlsx([{ nome: 'Festas', cols: [['Data da festa', 13, 'data'], ['Aniversariante', 26, 'txt'], ['Tema', 20, 'txt'], ['Unidade', 16, 'txt'], ['Data da venda', 13, 'data'], ['Vendido por', 18, 'txt'],
     ['Crianças', 10, 'int'], ['Vieram', 9, 'int'], ['Valor bruto', 14, 'brl'], ['Pagamento', 34, 'txt'], ['Buffet', 12, 'brl'], ['Salgados', 12, 'brl'], ['Papelaria', 12, 'brl'], ['Adiantamento', 14, 'brl'],
-    ['Retornado', 12, 'brl'], ['Gasto do adiant.', 15, 'brl'], ['Lucro real', 14, 'brl'], ['Upgrade', 12, 'brl'], ['Data do upgrade', 16, 'txt']], linhas,
-    total: ['Total', '', '', '', '', '', soma(6), soma(7), soma(8), '', soma(10), soma(11), soma(12), soma(13), soma(14), soma(15), soma(16), soma(17), ''] }]), `play-space-festas-${FS.mes}.xlsx`);
+    ['Retornado', 12, 'brl'], ['Gasto do adiant.', 15, 'brl'], ['Lucro real', 14, 'brl'], ['Upgrade', 12, 'brl'], ['Data do upgrade', 16, 'txt'], ['De onde veio', 20, 'txt']], linhas,
+    total: ['Total', '', '', '', '', '', soma(6), soma(7), soma(8), '', soma(10), soma(11), soma(12), soma(13), soma(14), soma(15), soma(16), soma(17), '', ''] }]), `play-space-festas-${FS.mes}.xlsx`);
   aviso('Planilha baixada ✓');
 }
 

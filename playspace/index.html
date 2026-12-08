@@ -994,6 +994,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pn-sel button[aria-selected="true"] { background: var(--tinta); color: var(--creme); box-shadow: 0 6px 18px rgba(59, 50, 40, .22); } .pn-sel button:active { transform: scale(.97); }
 .pn-aprov-ir { display: none; justify-content: center; min-height: 52px; height: auto; font-size: 15px; }
 .pn-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pn-kpis.vch-k { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 700px) { .pn-kpis.vch-k { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* 3.91 */
 .pn-k { background: var(--card); border: 1px solid var(--borda); border-radius: 20px; padding: 14px 16px 13px; display: flex; flex-direction: column; gap: 3px; min-width: 0; container-type: inline-size; }
 .pn-k small { font-size: 12.5px; font-weight: 800; color: var(--tinta-2); } .pn-k b { font: 800 30px/1.15 var(--display); font-size: min(30px, 16cqi); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* (o número encolhe com o cartão: R$ 12.345,90 cabe no celular) */
 .pn-k b.longo { font-size: min(30px, 13.5cqi); } .pn-k span { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); line-height: 1.3; } .pn-k span.pas { color: var(--erro); } .pn-k.heroi b { font-size: 42px; line-height: 1.05; color: var(--coral); }
@@ -1417,6 +1418,12 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .cx-bts { flex: 0 1 auto; max-width: 100%; margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .pg-modo.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pg-modo.tres button { font-size: 13.5px; padding: 6px; gap: 7px; }
 #fe-extra-c.so .serv { border-color: var(--coral); }
+.fe-lead-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }   /* 3.91: de onde veio o cliente da festa */
+.fe-lead-g button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 54px; padding: 8px 12px; border: 2px solid var(--borda); border-radius: 16px; background: var(--card); text-align: left; color: var(--tinta); }
+.fe-lead-g button b { font-family: var(--display); font-weight: 800; font-size: 14.5px; } .fe-lead-g button small { font-size: 12px; font-weight: 700; color: var(--tinta-2); }
+.fe-lead-g button[aria-checked="true"] { border-color: var(--coral); background: color-mix(in srgb, var(--coral) 12%, var(--card)); } .fe-lead-g button[aria-checked="true"] b { color: var(--coral); }
+.fe-lead.falta > label { color: var(--coral); } .fe-lead[hidden], #fe-lead-outro[hidden] { display: none; } #fe-lead-outro { margin-top: 8px; }
+@media (max-width: 480px) { .fe-lead-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fe-det { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 18px; background: var(--creme-2); border: 1px solid var(--borda); } .fe-det[hidden] { display: none; }
 .fe-data-l { display: flex; gap: 8px; align-items: center; } .fe-data-l .nasc-l { flex: 1; min-width: 0; } .fe-cal-bt { flex: none; height: 46px; }
 .fe-tema-l { grid-template-columns: minmax(0, 1fr) 118px; } .fe-tema-l #fe-hora-c[hidden] { display: none; } .fe-tema-l:has(#fe-hora-c[hidden]) { grid-template-columns: 1fr; }
@@ -1461,6 +1468,9 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 @media (max-width: 980px) { .ft-grade { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .ft-cal .fc-d, .fc-d { min-height: 50px; } .fc-t, .ft-cal .fc-t { font-size: 8.5px; padding: 1px 2px; -webkit-line-clamp: 1; white-space: nowrap; } .pg-modo.tres button { font-size: 12.5px; } .pg-modo.tres button i { display: none; } .fe-data-l { flex-wrap: wrap; } .fe-cal-bt { width: 100%; } }
 .fv { display: flex; flex-direction: column; gap: 12px; }
+.fv-lead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--borda); background: var(--card); }   /* 3.91 */
+.fv-lead > span, .fv-lead > label { font-size: 12.5px; font-weight: 800; color: var(--tinta-2); } .fv-lead > b { font-family: var(--display); font-size: 15px; } .fv-lead > b.sem { color: var(--apagado); }
+.fv-lead select { flex: 1; min-width: 180px; max-width: 320px; height: 42px; }
 .fv-topo { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--u, var(--coral)) 14%, var(--card)); border-left: 6px solid var(--u, var(--coral)); }
 .fv-topo .ico { color: var(--u, var(--coral)); flex: none; display: flex; } .fv-topo small { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--tinta-2); } .fv-topo > .txt > b { display: block; font-family: var(--display); font-size: 21px; font-weight: 800; line-height: 1.2; } .fv-topo .txt span { font-size: 13.5px; color: var(--tinta-2); }
 .fv-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .fv-nums > div { padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--borda); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1962,6 +1972,14 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .fms-tot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } .fms-tot > div { background: var(--branco, #fff); border: 1px solid var(--borda); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .fms-tot .fms-luc { background: #EEF7EF; border-color: #CFE6D2; } .fms-tot .fms-luc b { color: var(--ok); } .fms-tot .fms-luc b.neg { color: var(--erro); } .fms-aviso { color: #B8402A; }
 @media (max-width: 620px) { .fms-tot { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 3.91: de onde vieram as festas */
+.fms-leads { margin-top: 12px; padding: 14px 16px; } .fms-leads h3 { margin: 0 0 8px; font: 800 16px/1.2 var(--display); }
+.fms-ld-li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto 100px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--borda); } .fms-ld-li:first-child { border-top: 0; }
+.fms-ld-n { font-weight: 800; font-size: 14px; overflow-wrap: anywhere; } .fms-ld-b { height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--coral) 14%, transparent); overflow: hidden; } .fms-ld-b i { display: block; height: 100%; border-radius: 99px; background: var(--coral); }
+.fms-ld-li b { font-size: 14px; white-space: nowrap; } .fms-ld-li b small { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--tinta-2); } .fms-ld-v { text-align: right; font-weight: 700; font-size: 13.5px; color: var(--tinta-2); }
+.fms-it .txt small.fms-veio { color: var(--tinta-2); } .fms-it .txt small.fms-veio b { font-size: 12px; color: var(--coral); }
+.fms-ld-li.sem .fms-ld-n { color: var(--tinta-2); } .fms-ld-li.sem .fms-ld-b i { background: var(--apagado); }
+@media (max-width: 620px) { .fms-ld-li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .fms-ld-b { grid-column: 1 / -1; grid-row: 2; } .fms-ld-v { display: none; } }
 .fms-tot small { color: var(--tinta-2); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fms-tot > div > small:first-child { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; } .fms-tot b { font-size: 19px; white-space: nowrap; } .fms-tot b.neg { color: var(--erro); }
 /* 3.50: a lista em colunas: data · festa · vendido · custos · lucro (com o nome das colunas no alto); no celular, os valores em 2 linhas */
 .fms-tab { --fms-col: 52px minmax(0, 1fr) 112px 112px 124px; background: var(--branco, #fff); border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; }
@@ -2761,7 +2779,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.90';
+const VERSAO = '3.91';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4728,6 +4746,14 @@ function tirarCortPrevia(vid, M) {   /* (prévia) o mesmo que o servidor faz */
 const FESTA_FABRICA = { n: [10, 15, 20, 25, 30], semana: [2549, 2999, 3449, 3899, 4349], fds: [2849, 3299, 3749, 4199, 4649], extra: 190, extraMax: 60, horas: 3, parcelas: 4 };
 const FESTA_DIA = { semana: ['Festa de semana', 'festa de semana', 'FESTA DE SEMANA'], fds: ['Festa de final de semana', 'festa de final de semana', 'FESTA DE FINAL DE SEMANA'] };   // [na tela e no comprovante, no detalhe da venda, o nome da venda]
 const FESTA_HORA_FDS = 'das 10h30 às 13h30';
+/* 3.91 (o dono: "na festa eu preciso que você coloque o seguinte: de onde veio esse lead? Tipo, quando eu estiver finalizando, eu colocar de
+   onde veio, tráfego pago, cliente antigo, dessas opções"): de onde veio o cliente da festa nova. Obrigatório para vender a festa nova; no
+   "Outro", a equipe escreve qual (opcional). O gestor acerta depois, na folha da festa */
+const FESTA_LEADS = [['TRÁFEGO PAGO', 'Tráfego pago', 'anúncio pago'], ['INSTAGRAM', 'Instagram', 'sem anúncio'], ['GOOGLE', 'Google', 'pesquisa ou mapa'], ['INDICAÇÃO', 'Indicação', 'amigo ou família'], ['CLIENTE ANTIGO', 'Cliente antigo', 'já veio na Play'], ['PASSOU NA LOJA', 'Passou na loja', 'viu no shopping'], ['OUTRO', 'Outro', 'escreva qual']];
+const leadBase = s => String(s || '').split(':')[0].trim();
+const leadTxt = s => { const t = String(s || '').trim(); if (!t) return ''; const b = leadBase(t), x = FESTA_LEADS.find(l => l[0] === b), r = t.slice(b.length).replace(/^\s*:\s*/, ''); return (x ? x[1] : b) + (r ? ': ' + r : ''); };
+const leadEnvio = f => !f || !f.lead ? '' : f.lead === 'OUTRO' && MAI(f.leadOutro || '').trim() ? 'OUTRO: ' + MAI(f.leadOutro).trim().slice(0, 40) : f.lead;
+const festaSemLead = f => !!f && f.modo === 'nova' && !f.lead && linhasDaFesta(f).some(l => l.festa === 'pacote');
 const FESTA_INCLUI = [['Duração', '3 horas. O espaço não fecha para a festa.'], ['Horários', 'Festa de semana: durante todo o dia, dentro do horário da loja. Festa de final de semana (e de feriado, emenda e férias): das 10h30 às 13h30.'],
   ['Adultos', 'Pai e mãe como cortesia, mais 4 adultos para os registros na hora do parabéns.'], ['Atividades', 'Camarim de penteados, gincanas divertidas, piquenique, show de mágicas e teatro de fantoches.'],
   ['Alimentação', 'Bolo, 3 opções de doces, 3 opções de salgados, 2 opções de bebida, água, pipoca, cachorro-quente, balas e pirulitos.'], ['Papelaria', 'Topo de bolo. Festa tematizada: consulte a disponibilidade.'],
@@ -4774,14 +4800,14 @@ function linhasDaFesta(f) { const L = []; if (!f) return L; const T = festaCfg()
   return L; }
 // o que vai para o servidor: o que foi escolhido e os valores que a tela mostrou (o servidor confere com a tabela dele)
 const festaEnvio = f => { const L = linhasDaFesta(f), p = L.find(l => l.festa === 'pacote'), u = L.find(l => l.festa === 'upgrade'), e = L.find(l => l.festa === 'extra'), fid = !p ? festaDoUpgrade(f) : 0;
-  return { ...(p ? { dia: f.dia, n: f.n, v: p.v, uni: f.uni || null, tema: MAI(f.tema), hora: f.dia === 'semana' ? f.hora || '' : '', aniv: f.aniv || 0 } : {}), ...(u ? { up: { dia: f.udia, de: f.de, para: f.para, v: u.vTab != null ? u.vTab : u.v } } : {}), ...(e ? { extra: f.extra, ve: festaCfg().extra } : {}), data: fid ? '' : f.data || '', festa: fid }; };   // 1.29: o upgrade e o adicional dizem a festa marcada (o dia é o dela)
+  return { ...(p ? { dia: f.dia, n: f.n, v: p.v, uni: f.uni || null, tema: MAI(f.tema), hora: f.dia === 'semana' ? f.hora || '' : '', aniv: f.aniv || 0, lead: leadEnvio(f) } : {}), ...(u ? { up: { dia: f.udia, de: f.de, para: f.para, v: u.vTab != null ? u.vTab : u.v } } : {}), ...(e ? { extra: f.extra, ve: festaCfg().extra } : {}), data: fid ? '' : f.data || '', festa: fid }; };   // 1.29: o upgrade e o adicional dizem a festa marcada (o dia é o dela)
 const festaFalta = f => f.modo === 'adicional' ? 'Quantas crianças a mais?' : f.modo === 'upgrade' ? (upgradeTravado(f) ? 'No dia da festa, só adicional' : !f.de ? 'Toque na festa que o cliente já tem' : 'Toque na festa nova') : 'Toque no valor da festa';   // o que o botão de baixo pede enquanto nada foi escolhido
 // a folha da Festa de um cliente: a escolha "Festa nova | Upgrade de festa", a tabela de valores em botões, o adicional de festa, a data
 // (opcional) e o que a festa inclui. sel: o que já estava escolhido, quando só o cliente foi trocado
 function folhaFesta(id, sel) {
   const c = crianca(id); if (!c) return; guardarEtapa(false); VOLTA_SAIDA = 0;
   const fm = festaMarcada(c);   // 1.29: a festa marcada deste cliente (o upgrade e o adicional vão para ela)
-  CARRINHO = { id: c.id, q: {}, pac: [], pr: {}, vq: 0, festa: { modo: 'nova', dia: '', n: 0, udia: '', de: 0, para: 0, extra: 0, data: '', uni: minhaUni() || (unidades()[0] || {}).id || 0, tema: '', hora: '', aniv: c.id, festaId: fm ? fm.id : 0, gData: '', gUpv: 0, ...(sel || {}) } }; ETAPA_FEITA = true; PAG = null; DESC = null; ALT = null; ALTP = null; CALF = null; FEO = { aberta: false, busca: '' }; FEG = { senha: '', ok: false, nome: '' };   // a festa não vai para "Falta finalizar": fechou sem vender, não guarda nada
+  CARRINHO = { id: c.id, q: {}, pac: [], pr: {}, vq: 0, festa: { modo: 'nova', dia: '', n: 0, udia: '', de: 0, para: 0, extra: 0, data: '', uni: minhaUni() || (unidades()[0] || {}).id || 0, tema: '', hora: '', aniv: c.id, festaId: fm ? fm.id : 0, gData: '', gUpv: 0, lead: '', leadOutro: '', ...(sel || {}) } }; ETAPA_FEITA = true; PAG = null; DESC = null; ALT = null; ALTP = null; CALF = null; FEO = { aberta: false, busca: '' }; FEG = { senha: '', ok: false, nome: '' };   // a festa não vai para "Falta finalizar": fechou sem vender, não guarda nada
   CARRINHO.visto = MODO === 'servidor' ? ULT_REG : 0;
   const T = festaCfg(), f = CARRINHO.festa;
   if (!familia(c).some(x => x.id === +f.aniv)) f.aniv = c.id; if (f.festaId && !festasDaFamilia(c).some(x => x.id === +f.festaId)) f.festaId = fm ? fm.id : 0;   // (1.29: só do cliente desta folha)
@@ -4803,6 +4829,9 @@ function folhaFesta(id, sel) {
     <div class="servicos" id="fe-extra-c"><div class="serv" id="fe-extra"><div class="txt"><b>Adicional de festa</b><span>${brl(T.extra)} por criança a mais do que o pacote</span></div>
       <div class="qtd"><button type="button" class="tap" data-act="festa-menos" aria-label="Tirar uma criança do adicional de festa">−</button><b class="num" id="fe-extra-q">0</b><button type="button" class="tap" data-act="festa-mais" aria-label="Pôr uma criança no adicional de festa">+</button></div><b class="valor num" id="fe-extra-v"></b></div></div>
     <div class="fe-det" id="fe-det">${htmlDetFesta(c, f)}</div>
+    <div class="campo fe-lead" id="fe-lead-c"><label id="fe-lead-rot">De onde veio esse cliente? <span class="leve">· obrigatório na festa nova</span></label>
+      <div class="fe-lead-g" role="radiogroup" aria-labelledby="fe-lead-rot">${FESTA_LEADS.map(([v, t, s]) => `<button type="button" class="tap" role="radio" aria-checked="${f.lead === v}" data-act="festa-lead" data-v="${v}"><b>${t}</b><small>${s}</small></button>`).join('')}</div>
+      <input id="fe-lead-outro" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Qual? Ex.: ESCOLA, EVENTO (opcional)" aria-label="De onde veio o cliente: qual?" value="${esc(f.leadOutro || '')}"${f.lead === 'OUTRO' ? '' : ' hidden'}></div>
     <details class="outro" id="fe-inclui"><summary>O que a festa inclui</summary><dl class="fe-inc">${FESTA_INCLUI.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>
     <div class="pe-f"><div class="total"><span>Total a pagar</span><b class="num" id="v-total">R$ 0</b></div><button class="bt forte largo tap" id="v-ok" data-act="atender-ok" data-id="${c.id}" disabled>${ic(IC.check)} ${festaFalta(f)}</button></div>
     </div><div id="v-pag" hidden></div>`);
@@ -4839,8 +4868,10 @@ function atualizarFesta() {
       + (up ? (!f.de ? (t && T.n.indexOf(t.n) === T.n.length - 1 ? `A festa deste cliente já é a de ${t.n} crianças, a maior da tabela: para mais crianças, use o adicional de festa.` : '') : j > i ? `Upgrade de ${f.de} para ${f.para} crianças, ${FESTA_DIA[f.udia][1]}: cobra só a diferença, ${brl(centavos(T[f.udia][j] - T[f.udia][i]))}.` : `Já tem a ${FESTA_DIA[f.udia][1]} para ${f.de} crianças. Agora toque na festa nova.`)
         : dx === 'fds' ? `A festa de final de semana (e de férias, emenda e feriado) é ${FESTA_HORA_FDS}.` : dx === 'semana' ? 'A festa de semana pode ser em qualquer horário, dentro do horário da loja.' : ''); }
   atualizarDetFesta();   // 1.29: a data, a unidade, o aniversariante, o tema, a festa marcada e o calendário
-  const L = linhasDoCarrinho(), total = L.reduce((a, l) => a + l.v, 0), tt = $('#v-total'), ok = $('#v-ok');
-  if (tt) tt.textContent = brl(total); if (ok) { ok.disabled = !L.length; ok.innerHTML = L.length ? `Pagamento · ${brl(total)} ${ic(IC.vai, 18, 2.6)}` : `${ic(IC.check)} ${festaFalta(f)}`; }
+  const lc = $('#fe-lead-c'); if (lc) { lc.hidden = f.modo !== 'nova'; $$('#fe-lead-c [data-v]').forEach(b => b.setAttribute('aria-checked', b.dataset.v === f.lead)); const lo = $('#fe-lead-outro'); if (lo) lo.hidden = f.lead !== 'OUTRO'; }   /* 3.91 */
+  const L = linhasDoCarrinho(), total = L.reduce((a, l) => a + l.v, 0), tt = $('#v-total'), ok = $('#v-ok'), semLead = festaSemLead(f);
+  if (lc) lc.classList.toggle('falta', semLead);
+  if (tt) tt.textContent = brl(total); if (ok) { ok.disabled = !L.length || semLead; ok.innerHTML = semLead ? `${ic(IC.check)} Escolha de onde veio o cliente` : L.length ? `Pagamento · ${brl(total)} ${ic(IC.vai, 18, 2.6)}` : `${ic(IC.check)} ${festaFalta(f)}`; }
 }
 /* ---------- 1.29: a festa marcada ---------- */
 // Pedido da dona: "data da festa tem que ter a opção de marcar, e abre um calendário na lateral, mostrando as festas que eu já tenho nas duas
@@ -4958,6 +4989,7 @@ document.addEventListener('input', e => { const t = e.target, f = CARRINHO && CA
   if (t.id === 'fe-outra-b') { FEO.busca = t.value; const l = $('#fe-outra-l'); if (l) l.innerHTML = feOutrasLista(f.modo); }
   else if (t.id === 'fe-g-upv') { const v = numero(t.value); f.gUpv = v > 0 ? centavos(v) : 0; atualizarFesta(); }
   else if (t.id === 'fe-g-data') f.gData = t.value;
+  else if (t.id === 'fe-lead-outro') f.leadOutro = t.value;   /* 3.91 */
   else if (t.id === 'fe-g-senha' && !FEG.ok) FEG.senha = ''; });
 document.addEventListener('change', e => { const t = e.target, f = CARRINHO && CARRINHO.festa; if (t && f && t.id === 'fe-g-data') { f.gData = FEG.ok ? t.value : ''; feFatPinta(); } });
 /* 3.08 (o dono: "um campo, data do faturamento da festa, e no upgrade também ... A opção do dia já está marcada, mas uma opção alterar dia do
@@ -5043,7 +5075,7 @@ function refazerCalFesta() { if (LADO && LADO.cal) desenharCalLado(); const c = 
 function gravarFestaPrevia(L, novas, f) {
   if (!S.festasP) S.festasP = []; let nova = 0;
   L.forEach((l, i) => { const v = novas[i]; if (!v || !l.festa) return;
-    if (l.festa === 'pacote') { const x = { id: novoId(), crianca: f.aniv || CARRINHO.id, uni: +f.uni || null, data: f.data, hora: f.dia === 'fds' ? '10:30' : (f.hora || '').replace('h', ':'), tema: MAI(f.tema), dia: f.dia, criada: new Date() }; S.festasP.push(x); nova = x.id; v.festa = x.id; v.festa_n = f.n; }
+    if (l.festa === 'pacote') { const x = { id: novoId(), crianca: f.aniv || CARRINHO.id, uni: +f.uni || null, data: f.data, hora: f.dia === 'fds' ? '10:30' : (f.hora || '').replace('h', ':'), tema: MAI(f.tema), dia: f.dia, lead: leadEnvio(f), criada: new Date() }; S.festasP.push(x); nova = x.id; v.festa = x.id; v.festa_n = f.n; }
     else if (l.festa === 'upgrade') { const fid = festaDoUpgrade(f); if (fid) { v.festa = fid; v.festa_n = f.para; } }
     else if (l.festa === 'extra') { const fid = nova || festaDoUpgrade(f); if (fid) { v.festa = fid; v.qtd = f.extra; } } });
 }
@@ -5483,6 +5515,7 @@ function desenharFestaVer() {
   const iguais = festasDoDia(f.data).filter(x => x.id !== f.id && normTema(x.tema) && normTema(x.tema) === normTema(f.tema)), nAniv = L ? L.filter(x => x.papel === 'aniversariante').length : 0;
   const pode = !(+f.conv || +f.aniv), dois = unidades().length > 1;
   a.innerHTML = `<div class="fv-topo" style="--u:${corUni(f.uni)}"><span class="ico">${ic(IC.festa, 24)}</span><div class="txt"><small>${esc(festaDataTxt(f))}${dois && f.uni ? ' · ' + esc(nomeUni(f.uni)) : ''}</small><b>${f.tema ? esc(f.tema) : 'Sem tema'}</b><span>Aniversariante: <b>${aniversTxt(f)}</b> · ${esc(f.resp)}${fonesDe(f) ? ' · ' + esc(fonesDe(f)) : ''}</span></div></div>
+    ${htmlLeadFesta(f)}
     ${iguais.length ? `<div class="marca canc">${ic(IC.sino, 18)}<span><b>Mesmo tema no mesmo dia:</b> ${iguais.map(x => esc(nomeUni(x.uni) || 'outra unidade') + ' (festa de ' + esc(x.nome) + ')').join(', ')}. Compre o material para as duas.</span></div>` : ''}
     <div class="fv-nums"><div><small>Combinado</small><b class="num">${cap || '—'}</b><span>${cap ? `${f.n} da festa${f.extra ? ' + ' + f.extra + ' do adicional' : ''}` : 'festa da planilha: sem o número'}</span></div><div class="${am ? 'amais' : ''}"><small>Convidados que vieram</small><b class="num">${f.conv}</b><span>${f.aniv ? (f.aniv === 1 ? 'e o aniversariante' : 'e ' + f.aniv + ' aniversariantes') : f.data > hj ? 'a festa ainda não chegou' : 'o aniversariante não entrou'}</span></div><div><small>No espaço agora</small><b class="num">${f.dentro}</b><span>${f.dentro === 1 ? 'criança' : 'crianças'}</span></div></div>
     ${am ? `<div class="fv-amais">${ic(IC.sino, 18)}<span><b>${am} ${am === 1 ? 'criança' : 'crianças'} a mais do que o combinado.</b> Cobre o adicional de festa de ${esc(f.resp || 'responsável')}: ${am} × ${brl(T.extra)} = <b>${brl(am * T.extra)}</b>.</span><button type="button" class="bt forte tap" data-act="festa-adicional" data-id="${f.id}">Cobrar o adicional</button></div>` : ''}
@@ -5503,6 +5536,15 @@ function desenharFestaVer() {
       <div class="campo"><label for="fv-canc-m">Motivo</label><input id="fv-canc-m" maxlength="120" autocomplete="off" placeholder="Por que a festa foi cancelada"></div>
       <button type="button" class="bt canc-bt largo tap" data-act="fv-cancelar" data-id="${f.id}">${ic(IC.x)} Cancelar a festa</button></div></details>` : ''}`;
 }
+/* 3.91: de onde veio o cliente da festa. O gestor troca aqui (a lista das opções); a equipe só vê */
+function htmlLeadFesta(f) { const t = leadTxt(f.lead);
+  if (!gestor()) return `<div class="fv-lead"><span>De onde veio o cliente</span><b class="${t ? '' : 'sem'}">${t ? esc(t) : 'Não informado'}</b></div>`;
+  const O = [['', 'Não informado'], ...FESTA_LEADS.map(([v, n]) => [v, n])]; if (f.lead && !O.some(o => o[0] === f.lead)) O.push([f.lead, t]);
+  return `<div class="fv-lead"><label for="fv-lead">De onde veio o cliente</label><select id="fv-lead">${O.map(([v, n]) => `<option value="${esc(v)}"${(f.lead || '') === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`; }
+async function festaLeadMudar(v) { const f = FV && festaPorId(FV.id); if (!f || !gestor()) return;
+  if (MODO === 'servidor') { try { await api('festa_lead', { id: f.id, lead: v }); await carregar(); FMS.k = ''; } catch (e) { toast(e.message); desenharFestaVer(); return; } }
+  else { const p = (S.festasP || []).find(x => x.id === f.id); if (!p) return; const antes = p.lead || ''; p.lead = v; if (antes !== v) registrar('festa', f.nome, `Festa de ${f.nome}: de onde veio ${antes ? leadTxt(antes) + ' → ' : ''}${leadTxt(v) || 'não informado'} · por ${EU.nome}`); FMS.k = ''; }
+  desenhar(true); desenharFestaVer(); deuCerto('De onde veio: ' + (leadTxt(v) || 'não informado')); }
 async function salvarFestaVer() { const f = FV && festaPorId(FV.id); if (!f) return; if (!gestor()) { toast('Só o gestor muda a festa marcada.'); return; }   /* 1.76 */ const ti = $('#fv-tema'), ho = $('#fv-hora'), dt = $('#fv-data'), ub = $('#fv-uni [aria-pressed="true"]');
   const novo = { tema: ti ? MAI(ti.value) : f.tema, hora: ho ? ho.value.trim() : f.hora, uni: ub ? +ub.dataset.v : f.uni }; let data = f.data;
   if (dt && dt.value.trim() !== nascBR(f.data)) { const x = festaDataDoCampo(dt.value); if (x.erro || !x.iso) { toast(x.erro || 'Escreva o dia da festa'); dt.focus(); return; } data = x.iso; }
@@ -6322,6 +6364,7 @@ function pedPapel(onde, id, L) { const o = [];
 // do atendimento para o pagamento: o que foi escolhido, o total e as formas. Voltar não perde nada do que estava escolhido
 function abrirPagamento(id) {
   altPreparar(id); altpVenda(id); const c = crianca(id), L = divLinhas(altLinhas(linhasDoCarrinho(), id)), a = $('#v-pag'), e = $('#v-escolha'); if (!c || !a || !e) return; const festa = !!(CARRINHO && CARRINHO.festa); if (!L.length) { toast(festa ? festaFalta(CARRINHO.festa) : 'Escolha o serviço'); return; } if (!festa && divFalta(L)) return;   /* 3.31 */
+  if (festa && festaSemLead(CARRINHO.festa)) { toast('Escolha de onde veio o cliente.'); const g = $('#fe-lead-c'); if (g) g.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }   /* 3.91 */
   if (festa) { const i = $('#fe-data'), x = i ? festaDataDoCampo(i.value) : { iso: '' }; if (x.erro) { toast(x.erro); i.focus(); return; }   // 1.12: a data da festa, se foi escrita, precisa valer
     const fe = CARRINHO.festa; if (fe.modo === 'nova' && fe.n && !x.iso) { toast('Escolha a data da festa no calendário'); abrirCalFesta(); return; }   // 1.29: a festa nova sempre tem o dia (é o que o calendário das unidades mostra)
     if (fe.modo === 'nova' && fe.n && fe.dia === 'semana' && fe.hora && !/^([01]?\d|2[0-3])[:h][0-5]\d$/.test(fe.hora)) { toast('Escreva o horário da festa assim: 15:00'); const h = $('#fe-hora'); if (h) h.focus(); return; } }
@@ -9607,7 +9650,7 @@ async function fmsCarregar() { const k = fmsMes(); FMS.busca = true; FMS.erro = 
   try { const R = MODO !== 'servidor' ? fmsDemo() : await api('festas_mes', { mes: k }); if (fmsMes() === k) { FMS.R = R; FMS.k = k; } }
   catch (e) { FMS.erro = e.message || 'Não deu para buscar as festas.'; FMS.k = k; FMS.R = null; }
   FMS.busca = false; const a = $('#fms-corpo'); if (a) a.innerHTML = fmsCorpo(); }
-function fmsDemo() { const m = fmsMes(); return { mes: m, festas: festasVivas().filter(f => f && f.data && f.data.startsWith(m)).map(f => ({ id: f.id, data: f.data, hora: f.hora, tema: f.tema, u: f.uni || 0, aniv: f.nome, vendedora: '', bruto: 0, lucro: 0, falta: true })), extras: [] }; }   /* (a prévia: sem as contas) */
+function fmsDemo() { const m = fmsMes(); return { mes: m, festas: festasVivas().filter(f => f && f.data && f.data.startsWith(m)).map(f => ({ id: f.id, data: f.data, hora: f.hora, tema: f.tema, u: f.uni || 0, aniv: f.nome, vendedora: '', lead: f.lead || '', bruto: 0, lucro: 0, falta: true })), extras: [] }; }   /* (a prévia: sem as contas) */
 function telaFestasMes() { if (!gestor()) return ''; setTimeout(() => { if (FMS.k !== fmsMes() && !FMS.busca) fmsCarregar(); }, 0);
   const U = unidades().filter(u => !ehCasaTom(u.id)), [a, m] = fmsMes().split('-').map(Number);
   const selU = U.length > 1 ? `<div class="seg" role="group" aria-label="Unidade">${[[0, 'Todas'], ...U.map(x => [x.id, x.nome])].map(([id, n]) => `<button type="button" class="tap" data-act="fms-uni" data-v="${id}" aria-pressed="${FMS.u === id}">${esc(n)}</button>`).join('')}</div>` : '';
@@ -9629,7 +9672,7 @@ function fmsCorpo() {
   const linha = f => { const tit = f.aniv || (FMS.u ? 'Festa' : nomeUni(f.u) || 'Festa'), sub = [f.aniv && !FMS.u && unidades().length > 1 ? esc(nomeUni(f.u)) : '', f.vendedora ? 'vendida por ' + esc(f.vendedora) : '', f.tema ? esc(f.tema) : '', f.hora ? esc(f.hora) : ''].filter(Boolean).join(' · ');
     return `<button type="button" class="fms-it tap" ${festaPorId(f.id) ? `data-act="festa-ver" data-id="${f.id}"` : 'disabled'}>
       <span class="fms-d"><b>${+f.data.slice(8)}</b><small>${SEMANA[new Date(f.data + 'T12:00').getDay()].slice(0, 3)}</small></span>
-      <span class="txt"><b>${esc(tit)}${f.imp ? ' <em class="fms-pl">planilha</em>' : ''}</b>${sub ? `<small>${sub}</small>` : ''}${(f.ups || []).length ? `<small class="fms-up">${f.ups.map(x => (x.tipo === 'Adicional' ? 'adicional ' : 'upgrade ') + brl2(x.v) + (x.em ? ' em ' + x.em.slice(8, 10) + '/' + x.em.slice(5, 7) : ' · sem data')).join(' · ')}</small>` : ''}</span>
+      <span class="txt"><b>${esc(tit)}${f.imp ? ' <em class="fms-pl">planilha</em>' : ''}</b>${sub ? `<small>${sub}</small>` : ''}${f.lead ? `<small class="fms-veio">veio de <b>${esc(leadTxt(f.lead))}</b></small>` : ''}${(f.ups || []).length ? `<small class="fms-up">${f.ups.map(x => (x.tipo === 'Adicional' ? 'adicional ' : 'upgrade ') + brl2(x.v) + (x.em ? ' em ' + x.em.slice(8, 10) + '/' + x.em.slice(5, 7) : ' · sem data')).join(' · ')}</small>` : ''}</span>
       <span class="fms-c fms-cv"><small class="fms-r">Vendido</small><b class="num">${brl2(f.bruto)}</b></span>
       <span class="fms-c fms-cc"><small class="fms-r">Custos</small>${f.falta ? '<i class="fms-falta">falta lançar</i>' : `<b class="num">${brl2(+f.custos || 0)}</b>`}</span>
       <span class="fms-c fms-cl"><small class="fms-r">Lucro</small>${f.falta ? '<i class="fms-falta">–</i>' : `<b class="num ${f.lucro < -0.004 ? 'neg' : 'ok'}">${brl2(f.lucro)}</b><small class="fms-m">${pct(f.lucro, f.bruto)}</small>`}</span></button>`; };
@@ -9639,8 +9682,14 @@ function fmsCorpo() {
       <div><small>Custos</small><b class="num">${brl2(custos)}</b><small>${comC.length === L.length ? 'de todas as festas' : 'de ' + comC.length + (comC.length === 1 ? ' festa' : ' festas')}</small></div>
       <div class="fms-luc"><small>Lucro real</small><b class="num${lucro < -0.004 ? ' neg' : ''}">${brl2(lucro)}</b><small>${margem != null ? 'margem de ' + margem + '%' : ''}</small></div></div>
     <div class="fms-tab"><div class="fms-cab" aria-hidden="true"><span>Data</span><span>Festa</span><span>Vendido</span><span>Custos</span><span>Lucro</span></div>
-    <div class="fms-lista">${L.map(linha).join('')}</div></div>`;
+    <div class="fms-lista">${L.map(linha).join('')}</div></div>${fmsLeads(L)}`;
 }
+/* 3.91: de onde vieram as festas do mês (quantas, a parte de cada uma e o vendido) */
+function fmsLeads(L) { if (!L.length) return ''; const G = {};
+  L.forEach(f => { const k = f.lead ? leadBase(f.lead) : f.imp ? '_plan' : '_nao', g = G[k] || (G[k] = { n: 0, v: 0 }); g.n++; g.v += +f.bruto || 0; });
+  const nome = k => k === '_plan' ? 'Da planilha (sem a origem)' : k === '_nao' ? 'Não informado' : leadTxt(k);
+  const R = Object.entries(G).sort((a, b) => b[1].n - a[1].n || b[1].v - a[1].v), top = R[0][1].n;
+  return `<div class="card fms-leads"><h3>De onde vieram as festas</h3><div class="fms-ld">${R.map(([k, g]) => `<div class="fms-ld-li${k.startsWith('_') ? ' sem' : ''}"><span class="fms-ld-n">${esc(nome(k))}</span><span class="fms-ld-b" aria-hidden="true"><i style="width:${Math.max(4, Math.round(g.n * 100 / top))}%"></i></span><b class="num">${g.n} ${g.n === 1 ? 'festa' : 'festas'}<small>${Math.round(g.n * 100 / L.length)}%</small></b><span class="fms-ld-v num">${brl2(g.v)}</span></div>`).join('')}</div></div>`; }
 /* ---------- 3.38 (o dono: "Esse importar planilha pode ficar no configurações" · "ele tem que criar a planilha no formato que eu te mandei"):
    a planilha das festas pelos Ajustes (e pela aba Festas do mês), só o gestor. Lê todas as abas do Excel no formato da "Planilha detalhada de
    festas": as abas de festa de cada unidade (a unidade sai do nome da aba: "Anália Festa", "Morumbi Festa"; o cabeçalho é achado pelos nomes
@@ -9897,19 +9946,19 @@ const vchAchar = id => { const [a, b] = perFaixa(VCH_PER); return (vchLista(a, b
 function telaVouchers() {
   if (!gestor()) return '';
   const [a, b] = perFaixa(VCH_PER), rot = perRot(VCH_PER, a, b), T = vchLista(a, b);
-  const cab = faixa('Vouchers', 'Só o gestor vê · quem colocou o voucher, para qual cliente e quando') + `<section class="vch">${perBarra(VCH_PER, 'vo')}`;
+  const cab = faixa('Vouchers', 'Só o gestor vê · quem usou o voucher, quem colocou e quando') + `<section class="vch">${perBarra(VCH_PER, 'vo')}`;
   if (!T) return cab + `<div class="card pn-espera">${VCH.erro ? `<p>${esc(VCH.erro)}</p><button type="button" class="bt tap" data-act="vou-de-novo">Tentar de novo</button>` : `<p><span class="pn-gira" aria-hidden="true"></span> Trazendo os vouchers ${esc(rot)}…</p>`}</div></section>`;
   const us = [...new Set(T.map(v => uniNoPainel(v.uni)))].filter(Boolean), u = us.includes(VCH.uni) ? VCH.uni : 0, L = u ? T.filter(v => uniNoPainel(v.uni) === u) : T;
   const seg = us.length > 1 ? `<div class="per-seg vch-uni" role="group" aria-label="Unidade">${[0, ...us].map(k => `<button type="button" class="tap" data-act="vou-uni" data-id="${k}" aria-pressed="${k === u}">${esc(k ? nomeUni(k) : 'Todas')}</button>`).join('')}</div>` : '';
   const nObs = L.filter(v => v.obs).length, valor = centavos(L.reduce((t, v) => t + (+v.cheio || 0), 0));
-  const tiles = `<div class="pn-kpis vch-k">${[['Vouchers', L.length, rot], ['Valor não cobrado', brl(valor), 'o preço do tempo grátis'], ['Com observação', nObs, L.length - nObs ? `${L.length - nObs} sem observação` : L.length ? 'todos com observação' : '—']].map(([t, v, s]) => `<div class="pn-k"><small>${t}</small><b class="num">${v}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
+  const tiles = `<div class="pn-kpis vch-k">${[['Vouchers', L.length, rot], ['Valor não cobrado', brl(valor), 'o preço do tempo grátis'], ['Clientes que usaram', new Set(L.map(v => v.crianca)).size, 'crianças diferentes'], ['Com observação', nObs, L.length - nObs ? `${L.length - nObs} sem observação` : L.length ? 'todos com observação' : '—']].map(([t, v, s]) => `<div class="pn-k"><small>${t}</small><b class="num">${v}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
   const li = v => { const q = v.quando, un = uniNoPainel(v.uni) && nomeUni(uniNoPainel(v.uni)); return `<div class="vch-li">
       <time><b>${ddmm(isoDia(q))}</b><small>${hora(q)}</small></time>
       <button type="button" class="vch-cli tap" data-act="historico" data-id="${v.crianca}" title="Abrir o histórico do cliente"><b>${esc(v.resp || v.nome || 'CLIENTE')}</b><span>${esc(v.nome)}${un ? ' · ' + esc(un) : ''}</span></button>
-      <span class="vch-quem" data-rot="Quem colocou"><b>${esc(v.quem || v.login || '—')}</b>${!v.quem && v.login ? '<small>pelo login</small>' : ''}</span>
+      <span class="vch-quem" data-rot="Quem colocou"><b>${esc(v.quem || v.login || '—')}</b>${v.quem && v.quemDe === 'entrada' ? '<small>abriu a entrada</small>' : !v.quem && v.login ? '<small>pelo login</small>' : ''}</span>
       <span class="vch-obs${v.obs ? '' : ' vazia'}" data-rot="Observação">${v.obs ? esc(v.obs) : 'sem observação'}</span>
       <button type="button" class="vch-lapis tap" data-act="vou-obs" data-id="${v.id}" aria-label="Escrever a observação do voucher de ${esc(v.resp || v.nome)}" title="Escrever a observação">${ic(IC.lapis, 17)}</button></div>`; };
-  const lista = L.length ? `<div class="vch-cab" aria-hidden="true"><span>Quando</span><span>Cliente</span><span>Quem colocou</span><span>Observação</span><span></span></div>${L.slice(0, 600).map(li).join('')}${L.length > 600 ? `<p class="pn-nada">E mais ${L.length - 600}. Escolha menos dias para ver todos.</p>` : ''}` : `<p class="pn-nada">Nenhum voucher ${esc(rot)}.</p>`;
+  const lista = L.length ? `<div class="vch-cab" aria-hidden="true"><span>Quando</span><span>Quem usou</span><span>Quem colocou</span><span>Observação</span><span></span></div>${L.slice(0, 600).map(li).join('')}${L.length > 600 ? `<p class="pn-nada">E mais ${L.length - 600}. Escolha menos dias para ver todos.</p>` : ''}` : `<p class="pn-nada">Nenhum voucher ${esc(rot)}.</p>`;
   return cab + seg + tiles + `<div class="card vch-lista">${lista}</div></section>`;
 }
 function folhaVoucherObs(id) { if (!gestor()) return; const v = vchAchar(id); if (!v) { toast('Esse voucher não está mais na lista.'); return; }
@@ -13890,6 +13939,7 @@ const ACOES = {
   'fe-fat-alt': () => feFatAbrir(), 'fe-fat-ok': el => feFatOk(el),   /* 3.08 */
   'vf-ver': () => folhaVendasFuturas(), 'vfv-ver': el => { VFV.ver = el.dataset.v || 'abertas'; vfvPinta(); }, 'vfv-lugar': el => { VFV.lugar = el.dataset.v || ''; vfvPinta(); },   /* 3.09 */
   'vfv-cliente': el => { fecharFolha(); abrirHistorico(+el.dataset.id); },
+  'festa-lead': el => { const f = CARRINHO && CARRINHO.festa; if (!f) return; f.lead = el.dataset.v; atualizarFesta(); if (f.lead === 'OUTRO') { const i = $('#fe-lead-outro'); if (i) setTimeout(() => i.focus(), 30); } },   /* 3.91 */
   'festa-modo': el => { const f = CARRINHO && CARRINHO.festa; if (!f) return; f.modo = ['upgrade', 'adicional'].includes(el.dataset.v) ? el.dataset.v : 'nova'; if (f.modo === 'adicional' && !f.extra) f.extra = 1; festaPorTem(); atualizarFesta(); },   /* 1.13: festa nova ou upgrade de festa */
   'festa-valor': el => { const f = CARRINHO && CARRINHO.festa; if (!f) return; const dia = el.dataset.dia, n = +el.dataset.n;   /* festa nova: um toque no valor escolhe as crianças e o tipo (outro toque tira). Upgrade: o primeiro toque é a festa que o cliente já tem; o segundo, a nova */
     if (f.modo !== 'upgrade') { if (f.dia === dia && f.n === n) { f.dia = ''; f.n = 0; } else { f.dia = dia; f.n = n; } }
@@ -14037,6 +14087,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target; if (t.id === 'pc-parc') { contaPacote(); return; }
   if (t.id === 'pn-de' || t.id === 'pn-ate') { if (t.value) { PN_PER[t.id === 'pn-de' ? 'de' : 'ate'] = t.value; desenhar(true); } return; }   /* 3.90 */
+  if (t.id === 'fv-lead') { festaLeadMudar(t.value); return; }   /* 3.91 */
   if (t.id === 'vo-de' || t.id === 'vo-ate') { if (t.value) { VCH_PER[t.id === 'vo-de' ? 'de' : 'ate'] = t.value; desenhar(true); } return; }
   if (t.id === 'cx-data') { if (t.value) cxVerDia(t.value); return; }   /* 2.26: o caixa de outro dia */
   if ((t.id === 'ha-de' || t.id === 'ha-ate') && HA && t.value) { HA[t.id === 'ha-de' ? 'de' : 'ate'] = t.value; if (HA.ate < HA.de) [HA.de, HA.ate] = [HA.ate, HA.de]; HA.per = ''; $$('[data-act="ha-per"]').forEach(b => b.setAttribute('aria-pressed', 'false')); haCarregar(); return; }   /* 2.29 */

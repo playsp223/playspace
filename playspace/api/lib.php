@@ -583,6 +583,10 @@ function db(): PDO {
     try { $pdo->exec("ALTER TABLE vendas ADD COLUMN voucher_obs TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 66');
   }
+  if ($v < 67) { /* 3.91: de onde veio o cliente da festa (o lead) */
+    try { $pdo->exec("ALTER TABLE festas ADD COLUMN lead TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 67');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2010,10 +2014,20 @@ function usarVoucher(array $c, array $u, string $quem = '', string $obs = ''): a
 /* 3.90: os vouchers da faixa de dias (a aba Vouchers do gestor): quando, o cliente, a unidade, quem colocou (a atendente escolhida; sem ela,
    o login) e a observação */
 function vouchersDoPeriodo(string $de, string $ate): array {
+  /* 3.91 (o dono: "os vouchers que foram utilizados esse mês ... e quem utilizou"): o voucher sem a atendente marcada (os de antes da 3.90)
+     fica com quem abriu a entrada: a vendedora da venda do voucher, a da visita em que o voucher entrou (a entrada até 2 min depois do voucher
+     e a saída até 2 min antes) ou, com a criança ainda no espaço, quem abriu a entrada dela agora */
   [$d0, $d1] = faixaDeDatas($de, $ate);
-  $q = db()->prepare("SELECT v.id, v.quando, v.crianca_id, v.unidade_id, v.voucher_por, v.voucher_obs, v.cheio, c.nome, c.resp, us.nome login FROM vendas v LEFT JOIN criancas c ON c.id = v.crianca_id LEFT JOIN usuarios us ON us.id = v.por WHERE v.voucher != '' AND v.quando >= ? AND v.quando < ? ORDER BY v.quando DESC, v.id DESC LIMIT 2000"); $q->execute([$d0, $d1]);
-  return array_map(fn($l) => ['id' => (int)$l['id'], 'quando' => (string)$l['quando'], 'crianca' => (int)$l['crianca_id'], 'nome' => (string)($l['nome'] ?? ''), 'resp' => (string)($l['resp'] ?? ''), 'uni' => $l['unidade_id'] === null ? null : (int)$l['unidade_id'],
-    'quem' => (string)$l['voucher_por'], 'login' => (string)($l['login'] ?? ''), 'obs' => (string)$l['voucher_obs'], 'cheio' => round((float)$l['cheio'], 2)], $q->fetchAll());
+  $q = db()->prepare("SELECT v.id, v.quando, v.crianca_id, v.unidade_id, v.voucher_por, v.voucher_obs, v.cheio, v.vendedora, c.nome, c.resp, c.entrou c_entrou, c.vend_abriu, us.nome login,
+      (SELECT vi.vendedora FROM visitas vi WHERE vi.crianca_id = v.crianca_id AND vi.vendedora != '' AND vi.entrou <= datetime(v.quando, '+2 minutes') AND vi.saiu >= datetime(v.quando, '-2 minutes') ORDER BY vi.entrou DESC LIMIT 1) ent
+    FROM vendas v LEFT JOIN criancas c ON c.id = v.crianca_id LEFT JOIN usuarios us ON us.id = v.por WHERE v.voucher != '' AND v.quando >= ? AND v.quando < ? ORDER BY v.quando DESC, v.id DESC LIMIT 2000"); $q->execute([$d0, $d1]);
+  return array_map(function ($l) {
+    $dentro = (string)($l['c_entrou'] ?? '') !== '' && (string)$l['c_entrou'] <= date('Y-m-d H:i:s', strtotime((string)$l['quando']) + 120) ? (string)($l['vend_abriu'] ?? '') : '';
+    $quem = (string)$l['voucher_por']; $de = $quem !== '' ? 'voucher' : '';
+    if ($quem === '') foreach ([(string)($l['vendedora'] ?? ''), (string)($l['ent'] ?? ''), $dentro] as $x) if (trim($x) !== '') { $quem = trim($x); $de = 'entrada'; break; }
+    return ['id' => (int)$l['id'], 'quando' => (string)$l['quando'], 'crianca' => (int)$l['crianca_id'], 'nome' => (string)($l['nome'] ?? ''), 'resp' => (string)($l['resp'] ?? ''), 'uni' => $l['unidade_id'] === null ? null : (int)$l['unidade_id'],
+      'quem' => $quem, 'quemDe' => $de, 'login' => (string)($l['login'] ?? ''), 'obs' => (string)$l['voucher_obs'], 'cheio' => round((float)$l['cheio'], 2)];
+  }, $q->fetchAll());
 }
 /* 1.70: "no comprovante do cliente só sai o pacote: o produto é como um brinde que vem dentro do pacote". O tipo de cada venda no papel
    (o cupom da saída e o cupom fiscal), o nome dela sem o produto que vem com o pacote, e o produto vendido com um pacote dentro da linha dele */
@@ -3374,7 +3388,7 @@ function festaPublica(array $f): array {
   $c = crianca((int)$f['crianca_id']) ?: []; $nasc = (string)($c['nascimento'] ?? ''); $n = (int)$f['n']; $x = (int)$f['extra']; $pl = festaDaPlanilha($f);
   return ['id' => (int)$f['id'], 'crianca' => (int)$f['crianca_id'], 'imp' => $pl, 'nome' => (string)($c['nome'] ?? ($pl ? 'CLIENTE DA PLANILHA' : '')),   /* 3.37 */ 'idade' => $nasc !== '' ? idadeDeNascimento($nasc, $f['data']) : (int)($c['idade'] ?? 0), 'nasc' => $nasc !== '',
     'resp' => (string)($c['resp'] ?? ''), 'tel' => (string)($c['tel'] ?? ''), 'tel2' => (string)($c['tel2'] ?? ''), 'uni' => $f['unidade_id'] === null ? null : (int)$f['unidade_id'],
-    'data' => (string)$f['data'], 'hora' => (string)$f['hora'], 'tema' => (string)$f['tema'], 'dia' => (string)$f['dia'], 'n' => $n, 'extra' => $x, 'conv' => (int)$f['conv'], 'aniv' => (int)$f['aniv'], 'dentro' => (int)$f['dentro'], 'criada' => (string)$f['criado_em']];
+    'data' => (string)$f['data'], 'hora' => (string)$f['hora'], 'tema' => (string)$f['tema'], 'dia' => (string)$f['dia'], 'n' => $n, 'extra' => $x, 'conv' => (int)$f['conv'], 'aniv' => (int)$f['aniv'], 'dentro' => (int)$f['dentro'], 'criada' => (string)$f['criado_em'], 'lead' => (string)($f['lead'] ?? '')];   /* 3.91 */
 }
 // 1.38: a venda da festa em partes (a festa, o upgrade, o adicional): cada parte com o dia em que foi vendida, quem vendeu e o que foi
 // pago (em que dia e em que forma). A festa é uma venda só para quem olha; cada pagamento continua no caixa do dia em que entrou
@@ -3410,20 +3424,29 @@ function festaDaFamilia(array $c, int $id = 0): ?array {
   foreach ([$prox, $pas] as $G) { foreach ($G as $f) if ((int)$f['crianca_id'] === (int)$c['id']) return $f; if ($G) return $G[0]; }
   return null;
 }
+/* 3.91 (o dono: "de onde veio esse lead? ... tráfego pago, cliente antigo, dessas opções"): de onde veio o cliente da festa. Uma das
+   opções da tela; no "Outro", o que a equipe escreveu depois dos dois pontos ("OUTRO: ESCOLA"). Vazio = não informado */
+const FESTA_LEADS = ['TRÁFEGO PAGO', 'INSTAGRAM', 'GOOGLE', 'INDICAÇÃO', 'CLIENTE ANTIGO', 'PASSOU NA LOJA', 'OUTRO'];
+function leadDaFesta($s): string {
+  $t = trim(maiusculo(is_string($s) ? $s : '')); if ($t === '') return '';
+  $p = explode(':', $t, 2); $base = trim($p[0]); if (!in_array($base, FESTA_LEADS, true)) falha('Escolha de onde veio o cliente.');
+  $mais = $base === 'OUTRO' && isset($p[1]) ? trim(mb_substr(preg_replace('/\s+/u', ' ', $p[1]), 0, 40)) : '';
+  return $mais !== '' ? $base . ': ' . $mais : $base;
+}
 // o que a tela mandou para a festa nova: a unidade, o tema, o horário e o aniversariante (uma das crianças do cliente)
 function festaNovaDoPedido(array $fe, array $c, string $dia, string $data): array {
   $uni = isset($fe['uni']) && $fe['uni'] !== '' && $fe['uni'] !== null ? (int)$fe['uni'] : unidadeDoPedido();
   if ($uni !== null) { $ok = false; foreach (unidades() as $u) if ($u['id'] === $uni && $u['ativo']) $ok = true; if (!$ok) falha('Escolha a unidade da festa.'); }
   $aniv = (int)($fe['aniv'] ?? 0) ?: (int)$c['id']; $fam = array_merge([(int)$c['id']], array_map(fn($x) => (int)$x['id'], irmaosDe($c)));
   if (!in_array($aniv, $fam, true)) falha('O aniversariante precisa ser uma das crianças deste cliente.');
-  return ['uni' => $uni, 'tema' => mb_substr(maiusculo((string)($fe['tema'] ?? '')), 0, 60), 'hora' => horaDaFesta($fe['hora'] ?? '', $dia), 'aniv' => $aniv, 'dia' => $dia, 'data' => $data];
+  return ['uni' => $uni, 'tema' => mb_substr(maiusculo((string)($fe['tema'] ?? '')), 0, 60), 'hora' => horaDaFesta($fe['hora'] ?? '', $dia), 'aniv' => $aniv, 'dia' => $dia, 'data' => $data, 'lead' => leadDaFesta($fe['lead'] ?? '')];
 }
 // depois das vendas: a festa nova nasce, e cada venda fica ligada à festa dela. Devolve o número da festa (0 = nenhuma)
 function gravarFesta(array $linhas, array $vendas, array $u): int {
   $db = db(); $nova = 0; $ultima = 0;
   foreach ($linhas as $i => $l) { $a = $l['festa_acao'] ?? null; $v = (int)($vendas[$i] ?? 0); if (!$a || !$v) continue;
     if ($a['tipo'] === 'nova') {
-      $db->prepare('INSERT INTO festas (crianca_id, unidade_id, data, hora, tema, dia, criado_em, por, mudou_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$a['aniv'], $a['uni'], $a['data'], $a['hora'], $a['tema'], $a['dia'], agora(), (int)$u['id'], agora()]);
+      $db->prepare('INSERT INTO festas (crianca_id, unidade_id, data, hora, tema, dia, criado_em, por, mudou_em, lead) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$a['aniv'], $a['uni'], $a['data'], $a['hora'], $a['tema'], $a['dia'], agora(), (int)$u['id'], agora(), (string)($a['lead'] ?? '')]);   /* 3.91: e de onde veio o cliente */
       $nova = $ultima = (int)$db->lastInsertId(); $db->prepare('UPDATE vendas SET festa_id = ?, festa_n = ? WHERE id = ?')->execute([$nova, (int)$a['n'], $v]);
     } elseif ($a['tipo'] === 'up') { $ultima = (int)$a['festa']; $db->prepare('UPDATE vendas SET festa_id = ?, festa_n = ? WHERE id = ?')->execute([$ultima, (int)$a['n'], $v]); $db->prepare('UPDATE festas SET mudou_em = ? WHERE id = ?')->execute([agora(), $ultima]); }
     elseif ($a['tipo'] === 'extra') { $fid = (int)($a['festa'] ?? 0) ?: $nova; if ($fid) { $ultima = $fid; $db->prepare('UPDATE vendas SET festa_id = ?, qtd = ? WHERE id = ?')->execute([$fid, (int)$a['q'], $v]); $db->prepare('UPDATE festas SET mudou_em = ? WHERE id = ?')->execute([agora(), $fid]); } }
