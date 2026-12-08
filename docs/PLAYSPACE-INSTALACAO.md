@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzz. Divisão do pacote: a atendente pode pôr uma soma maior que o preço do pacote (3.88)
+
+Pedido do dono: "é R$500 o valor do pacote. Eu quero a opção de colocar R$400 para o produto e R$200 para o pacote. Ou, sei lá, R$400 para o pacote e R$200 para o produto. Dando um valor superior ao que eu tenho lançado no sistema. Não tem problema, o operador tem essa liberdade."
+
+- **O que travava:** desde a 3.78 a soma podia passar do preço, mas só escrevendo por cima. No jeito normal de digitar, a atendente escrevia o produto R$ 400 e o pacote se completava sozinho com R$ 100; ao apagar esse R$ 100 para escrever R$ 200, o produto também se apagava, e ao escrever R$ 200 o produto voltava a se completar com R$ 300 (a soma voltava a R$ 500).
+- **Agora:** apagar um campo não apaga o outro que foi digitado. Produto R$ 400 + pacote R$ 200 = **R$ 600** (ou pacote R$ 400 + produto R$ 200), sem pedir nada ao gestor. A conta mostra "R$ 100,00 a mais que o pacote" e o total e o pagamento já vêm com R$ 600.
+- **Continua:** a soma nunca fica abaixo do preço do pacote (aviso em vermelho e não segue); o produto pode ser R$ 0 (só as horas); se a atendente apagar o valor que ela mesma digitou e o outro só tinha se completado, os dois ficam vazios (3.69).
+- **Os avisos:** antes de digitar, a caixa diz "a soma pode passar de R$ 500,00"; com um dos campos vazio, diz qual falta ("Digite o valor do pacote" ou "do produto") e não segue para o pagamento.
+- **Na venda:** o pacote entra com o valor dele (ex.: R$ 200) e o produto como "PRODUTO DO PACOTE" (ex.: R$ 400), como na 3.32/3.78.
+
+**Conferido** (servidor de teste, login de atendente, pacote de R$ 500): 19 conferências no computador e 19 no celular (393 px, com toques): produto 400 e depois pacote 200; pacote 400 e depois produto 200; apagar o próprio campo (os dois vazios); abaixo do preço (erro); produto 0; campo vazio não segue; e a venda inteira no Pix: no servidor ficaram o pacote R$ 200 e o produto do pacote R$ 400, e os pagamentos somam R$ 600. A mesma conferência na 3.87 mostra o defeito (a venda ia como R$ 200 + R$ 300).
+
 ## 6zzzzzzzzzz. Insta: a Agenda (a mesma do CRM da Sophi) na barra (3.87)
 
 Pedido do dono: "Queria que copiasse a agenda do crm da Sophia e colocasse nesse barra insta".

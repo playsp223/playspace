@@ -2700,7 +2700,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.87';
+const VERSAO = '3.88';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5522,7 +5522,9 @@ const divK = (d, tot) => d && d.vk != null ? d.vk : centavos(tot - ((d && d.vp) 
 const divSoma = (d, tot) => centavos(divK(d, tot) + ((d && d.vp) || 0));
 const divVale = (d, tot) => !!d && d.vp >= 0 && divK(d, tot) > 0.004 && divSoma(d, tot) >= tot - 0.004;
 function divConta(i, tot) { const d = ((CARRINHO || {}).div || {})[i];
-  if (!d) return ['falta', 'Digite o valor do produto, mesmo que seja R$ 0'];   /* 3.69 (o dono: "obrigatoriamente elas coloquem um valor, mesmo que seja 0"): sem digitar, não segue (era 3.34: não trava) */
+  if (!d) return ['falta', `Digite o valor do produto, mesmo que seja R$ 0 · a soma pode passar de ${brl2(tot)}`];   /* 3.69 (o dono: "obrigatoriamente elas coloquem um valor, mesmo que seja 0"): sem digitar, não segue (era 3.34: não trava); 3.88: diz que a soma pode passar */
+  if (!Number.isFinite(d.vp)) return ['falta', 'Digite o valor do produto, mesmo que seja R$ 0'];   /* 3.88: apagou o produto (o pacote digitado ficou) */
+  if (d.vk != null && !Number.isFinite(d.vk)) return ['falta', 'Digite o valor do pacote (as horas)'];   /* 3.88: apagou o pacote (o produto digitado ficou) */
   if (!divVale(d, tot)) return ['erro', `Pacote + produto não pode ficar abaixo de ${brl2(tot)} (pode ser mais), com o pacote maior que R$ 0.`];
   const k = divK(d, tot), sm = divSoma(d, tot), mais = sm > tot + 0.004 ? ` · ${brl2(centavos(sm - tot))} a mais que o pacote` : '';
   return ['ok', `${ic(IC.check, 13, 2.6)} ${d.vp > 0 ? `Pacote ${brl2(k)} + produto ${brl2(d.vp)} = ${brl2(sm)}` : mais ? `Só as horas: pacote ${brl2(k)}` : `Só as horas: pacote ${brl2(tot)}`}${mais}`]; }
@@ -5548,13 +5550,18 @@ function divLinhas(L) { const k = CARRINHO; if (!k || !k.div || k.festa) return 
   return out; }
 function divFalta(L) { const k = CARRINHO; if (!k || k.festa) return false;
   for (const l of L) { if (l.pac == null || divJaFeita(l) || (!(l.v > 0.004) && !l.div)) continue; const d = (k.div || {})[l.pac]; if (d && divVale(d, l.div ? l.div.t : l.v)) continue;   /* 3.69: sem digitar, não segue (era 3.34: sem mexer = sem produto) */
-    toast(!d ? 'Digite a divisão do pacote: o valor do produto (mesmo que seja 0) e o do pacote' : 'Confira a divisão do pacote: pacote + produto não pode ficar abaixo do preço do pacote');
+    toast(!d ? 'Digite a divisão do pacote: o valor do produto (mesmo que seja 0) e o do pacote' : !Number.isFinite(d.vp) || (d.vk != null && !Number.isFinite(d.vk)) ? 'Digite os dois valores da divisão do pacote: o do pacote e o do produto' : 'Confira a divisão do pacote: pacote + produto não pode ficar abaixo do preço do pacote');   /* 3.88 */
     const b = $('#dv-' + l.pac); if (b) { b.classList.add('falta'); setTimeout(() => b.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); } return true; }
   return false; }
 document.addEventListener('input', e => { const t = e.target, m = t && t.id ? /^dv-(pac|pro)-(\d+)$/.exec(t.id) : null; if (!m || !CARRINHO) return; const i = +m[2];
   { const f = reaisDigitando(t.value); if (f !== t.value) t.value = f; }   /* 3.81: só dinheiro */
   CARRINHO.div = CARRINHO.div || {}; const tot = divTot(i), v = reaisNum(t.value), outro = $(m[1] === 'pac' ? '#dv-pro-' + i : '#dv-pac-' + i);
-  if (String(t.value).trim() === '') { delete CARRINHO.div[i]; if (outro) outro.value = ''; }   /* 3.69: apagou: os dois ficam vazios (e falta digitar) */
+  if (String(t.value).trim() === '') { const d0 = CARRINHO.div[i] || {}, ehPac = m[1] === 'pac';
+    /* 3.88 (o dono: "é R$500 o valor do pacote. Eu quero a opção de colocar R$400 para o produto e R$200 para o pacote ... o operador tem essa
+       liberdade"): apagar um campo não apaga o outro que foi digitado. Ela escreve o produto R$ 400 (o pacote se completa com R$ 100), apaga
+       o R$ 100 e escreve R$ 200: o produto continua R$ 400 e a soma fica R$ 600 (antes o produto se apagava junto e voltava a se completar) */
+    if (ehPac ? d0.mp && Number.isFinite(d0.vp) : d0.mk && Number.isFinite(d0.vk)) CARRINHO.div[i] = ehPac ? { ...d0, vk: NaN, mk: false } : { ...d0, vp: NaN, mp: false };
+    else { delete CARRINHO.div[i]; if (outro) outro.value = ''; } }   /* 3.69: o outro só tinha se completado sozinho: os dois ficam vazios (e falta digitar) */
   else if (v >= 0) { const d0 = CARRINHO.div[i] || {}, d = { vp: d0.vp, vk: d0.vk != null ? d0.vk : (Number.isFinite(d0.vp) ? centavos(tot - d0.vp) : undefined), mp: !!d0.mp, mk: !!d0.mk }, cv = centavos(v);
     if (m[1] === 'pac') { d.vk = cv; d.mk = true; if (!d.mp || !Number.isFinite(d.vp)) { d.vp = centavos(Math.max(0, tot - cv)); if (outro) outro.value = reaisCampo(d.vp); } }
     else { d.vp = cv; d.mp = true; if (!d.mk || !Number.isFinite(d.vk)) { d.vk = centavos(Math.max(0, tot - cv)); if (outro) outro.value = reaisCampo(d.vk); } }
