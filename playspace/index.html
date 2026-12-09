@@ -1969,6 +1969,13 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 1.09: Ajustes → Cupom impresso: a impressão direta */
 .imp-passos { margin: 6px 0 2px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--tinta-2); } .imp-passos b { color: var(--tinta); }   /* 3.70: trocar a impressora */
 .imp-ok { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-weight: 700; font-size: 13.5px; } .imp-ok svg { flex: none; }
+/* 4.01: Baixar o aplicativo (o Play Space e as Finanças no Windows) */
+.app-l { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 14px; }
+.app-c { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border: 1px solid var(--borda-2); border-radius: 18px; background: var(--card); }
+.app-c img { width: 56px; height: 56px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px rgba(59, 59, 59, .14); }
+.app-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; } .app-t b { font-size: 16px; color: var(--tinta); } .app-t > span { font-size: 13px; line-height: 1.4; color: var(--tinta-2); }
+.app-t .acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; } .app-t .acoes .bt { max-width: 100%; }
+.app-aviso { padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px dashed var(--borda-2); }
 /* 0.93: o cupom fiscal de cada pagamento */
 .cupons-ch b { background: var(--mostarda); color: #3B3B3B; } .cupons-ch.alerta b { background: var(--erro); color: #fff; }
 .cp-dados { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; font-size: 13.5px; color: var(--tinta-2); } .cp-dados b { color: var(--tinta); }
@@ -2840,7 +2847,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.00';
+const VERSAO = '4.01';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7015,6 +7022,41 @@ function baixarAtalhoImp() {
   if (MODO !== 'servidor') { toast('O instalador é baixado no site da loja: lá este botão entrega o arquivo já com o endereço do sistema.'); return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([textoAtalhoImp()], { type: 'application/octet-stream' })); a.download = ATALHO_IMP;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+/* 4.01 (o dono: "dentro do sistema PlaySpace eu tenho que ter a opção de baixar Sistema Finanças e o sistema PlaySpace ... baixar o
+   aplicativo no Windows"): a folha "Baixar o aplicativo" (pela Conta, no computador, e por Ajustes) com os dois ícones. O do Play Space é o
+   instalador de sempre (com a impressão direta). O das Finanças (só para o gestor) é do mesmo jeito, sem a impressão direta: cria o ícone
+   "Play Space Finanças" (a logo do gráfico) e abre as Finanças numa janela só delas, com um perfil só delas. O ç do nome vem do [char]231,
+   para o .bat ficar só com letras simples (e sem aspas duplas nem %, como o do Play Space) */
+const ATALHO_FIN = 'Instalar Play Space Financas.bat';   /* o nome do arquivo sem o ç: com ele, no teste, o Chrome baixou como "download" */
+const PS_ATALHO_FIN = "try { $q = [char]34; $n = 'Play Space Finan' + [char]231 + 'as'; $w = New-Object -ComObject WScript.Shell; $a = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($n + '.lnk'))); $a.TargetPath = $env:NAV; "
+  + "$a.Arguments = '--start-maximized --user-data-dir=' + $q + $env:PERFIL + $q + ' --no-first-run --no-default-browser-check --app=' + $q + $env:URL + $q; "
+  + "if ((Test-Path -LiteralPath $env:ICO) -and ((Get-Item -LiteralPath $env:ICO).Length -gt 2000)) { $a.IconLocation = $env:ICO + ',0' }; $a.Description = $n; $a.Save() } catch { }";
+const NAV_BAT = ['set "NAV=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"', 'if not exist "%NAV%" set "NAV=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"', 'if not exist "%NAV%" set "NAV=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+  'if not exist "%NAV%" set "NAV=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"', 'if not exist "%NAV%" set "NAV=%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe"'];
+const textoAtalhoFin = () => { const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return ['@echo off', 'rem Play Space Financas: cria o icone Play Space Financas na area de trabalho e abre as Financas numa janela so delas.', 'rem Dali em diante, abra as Financas sempre pelo icone.',
+    `set "URL=${noBat(base)}financas/"`, `set "ICOURL=${noBat(base)}img/financas.ico"`, 'set "PASTA=%LOCALAPPDATA%\\PlaySpace"', 'set "PERFIL=%PASTA%\\Financas"', 'set "ICO=%PASTA%\\financas.ico"', ...NAV_BAT,
+    'if not exist "%NAV%" goto semnav', 'if not exist "%PASTA%" mkdir "%PASTA%"', 'echo Preparando as Financas neste computador. So um instante...', 'if not exist "%ICO%" curl.exe -s -f -L --connect-timeout 5 -m 20 -o "%ICO%.baixando" "%ICOURL%" >nul 2>&1 && move /y "%ICO%.baixando" "%ICO%" >nul 2>&1',
+    `powershell -NoProfile -Command "${PS_ATALHO_FIN}" >nul 2>&1`, 'start "" "%NAV%" --start-maximized --user-data-dir="%PERFIL%" --no-first-run --no-default-browser-check --app="%URL%"', 'exit /b 0', ':semnav', 'echo Nao achei o Chrome nem o Edge neste computador.', 'pause', ''].join('\r\n'); };
+function baixarAtalhoFin() {
+  if (MODO !== 'servidor') { toast('O instalador das Finanças é baixado no site da loja: lá ele já vem com o endereço do sistema.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([textoAtalhoFin()], { type: 'application/octet-stream' })); a.download = ATALHO_FIN;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast('Baixado. Abra o arquivo: o ícone Play Space Finanças aparece na área de trabalho.');
+}
+function folhaApp() {
+  const cartao = (img, nome, txt, botoes) => `<div class="app-c"><img src="${img}" alt="" width="56" height="56" onerror="this.style.visibility='hidden'"><div class="app-t"><b>${nome}</b><span>${txt}</span><div class="acoes">${botoes}</div></div></div>`;
+  abrirFolha('Baixar o aplicativo', `<p class="explica">Coloque o ícone na <b>área de trabalho</b> do computador (Windows). Pelo ícone, o sistema abre numa janela só dele, com cara de programa.</p>
+    ${ehComputador() ? '' : '<p class="explica app-aviso">Este aparelho não é um computador. Abra esta tela no computador com Windows para baixar.</p>'}
+    <div class="app-l" id="app-l">${cartao('img/icone-192.png', 'Play Space', 'Recepção, atendimento, caixa e cupom. Pelo ícone, o cupom sai direto na impressora padrão, sem a janela de escolher.',
+      `<button type="button" class="bt forte tap" data-act="app-ps" id="app-ps">${ic(IC.baixa)} Baixar o Play Space (Windows)</button>${noMac() ? `<button type="button" class="bt tap" data-act="papel-mac">${ic(IC.copia, 16, 2.4)} Copiar o comando (Mac)</button>` : ''}`)}
+    ${gestor() ? cartao('img/financas-192.png', 'Play Space Finanças', 'O financeiro: relatórios, contas a pagar, caixa e festas. Entra com o login das Finanças.',
+      `<button type="button" class="bt forte tap" data-act="app-fin" id="app-fin">${ic(IC.baixa)} Baixar as Finanças (Windows)</button>`) : ''}</div>
+    <ol class="imp-passos"><li>Toque em <b>Baixar</b>. Se o navegador perguntar, escolha <b>Manter</b>.</li>
+      <li>Abra o arquivo baixado (dois cliques). Se o Windows avisar, toque em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
+      <li>Pronto: o ícone aparece na área de trabalho e o sistema abre. Daí em diante, abra sempre pelo ícone.</li></ol>
+    <p class="explica">Precisa do Google Chrome ou do Microsoft Edge no computador (o Windows já vem com o Edge).</p>`);
 }
 /* 2.09: o tamanho do cupom (o gestor escolhe em Ajustes → Cupom impresso; vale para todos os aparelhos) */
 const TAMS_PAPEL = [['normal', 'Normal'], ['compacto', 'Compacto'], ['economico', 'Econômico']];
@@ -13537,6 +13579,7 @@ function pintarMaquinas(L) { const l = $('#mq-lista'); if (!l) return; const A =
    minimizado, mostra só o título e uma linha do que tem dentro. Em cima, "Minimizar tudo" e "Abrir tudo". Começa tudo minimizado e cada
    aparelho lembra o que deixou aberto. Os quadros não esticam mais até a altura do vizinho (era o espaço livre à toa). */
 const AJ_GRUPOS = [
+  ['app', 'Aplicativo', [['Aplicativo no computador', 'baixar o ícone do Play Space e das Finanças (Windows)']]],   /* 4.01 */
   ['loja', 'A loja e a equipe', [['Unidades', 'as unidades e qual é este aparelho'], ['Computadores da loja', 'entrar pela unidade, sem senha'], ['Equipe', 'quem usa o sistema e o papel de cada um'], ['Aparência', 'tela inicial, tema, bonequinhos e comemorações']]],
   ['horas', 'Horas, serviços e pacotes', [['Regra das horas', 'tolerância, cancelamento e horas do pacote'], ['Serviços e preços', 'recreação, carrinhos e o preço de cada um'], ['Pacotes de horas', 'a tabela de pacotes à venda'], ['Eventos', 'externos (azul) e proprietários (roxo) · só o gestor'], ['Produtos do pacote', 'os produtos que vão com o pacote']]],
   ['metas', 'Metas e relatórios', [['Metas', 'a meta do dia e do mês de cada unidade'], ['Relatório do dia por e-mail', 'quem recebe o resumo do dia']]],
@@ -13590,6 +13633,9 @@ function telaAjustes0() {
     ${gestor() ? `<div class="card insta-aj"><div class="sec-cab"><h2 style="font-size:18px"><span class="insta-ic">${ic(IC.zap, 18)}</span> Insta: Instagram e WhatsApp</h2></div>
       <p class="explica">As conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver, com aviso no celular quando um cliente começa a conversar. A equipe continua respondendo no celular, como sempre.</p>
       <a class="bt forte largo tap" href="insta/" target="_blank" rel="noopener">Abrir o Insta</a></div>` : ''}
+    <div class="card" id="aj-app"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.baixa, 20)} Aplicativo no computador</h2></div>
+      <p class="explica">O ícone do <b>Play Space</b>${gestor() ? ' e o das <b>Finanças</b>' : ''} na área de trabalho do Windows: o sistema abre numa janela só dele, com cara de programa.</p>
+      <button type="button" class="bt forte largo tap" data-act="app-baixar">${ic(IC.baixa, 18)} Baixar o aplicativo</button></div>
     ${gestor() && MODO === 'servidor' ? `<div class="card" id="aj-festas"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.chapeu, 18)} Festas: a planilha</h2></div>
       <p class="explica">Traga as festas da planilha do Excel, no formato da <b>"Planilha detalhada de festas"</b> (uma aba de festas para cada unidade e, se tiver, as abas "Extra"). Elas entram no calendário, na aba <b>Festas do mês</b> e nas Finanças → Festas, com os custos, o lucro e os upgrades. O caixa não muda, e importar de novo não duplica.</p>
       <button type="button" class="bt forte largo tap" data-act="fsp-abrir">${ic(IC.subir, 18)} Importar planilha das festas</button></div>` : ''}
@@ -13814,7 +13860,8 @@ const ACOES = {
   'cpf-escolher': el => { const i = $('#f-cpf'); if (!i) return; i.value = cpfFmt(el.dataset.cpf); i.dispatchEvent(new Event('input', { bubbles: true })); const n = $('#f-nome'); if (n && !n.value) n.focus(); },   /* escolheu o cliente pelo começo do CPF: o cadastro traz o resto */
   'papel-imprimir': () => { if (!PAPEL) return; imprimirPapel(PAPEL.vias); fecharFolha(); },
   'papel-reimprimir': el => folhaReimprimir(+el.dataset.id), 'papel-guardado': el => abrirPapelGuardado(+el.dataset.id), 'papel-imprimir-cliente': () => { if (!PAPEL || !PAPEL.vias[1]) return; imprimirPapel([PAPEL.vias[1]]); fecharFolha(); },   /* 1.14: reimprimir o cupom */
-  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(el && el.id === 'tk-imp-ir' ? 'imp' : !!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'imp-troca-win': () => baixarAjusteImp('impressora'), 'imp-troca-teste': () => imprimirPapel(papelTeste().slice(0, 1)),   /* 3.70 */ 'imp-troca-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac('impressora'), 'Comando do Mac', el); }, 'papel-atalho': () => baixarAtalhoImp(), 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'ver-foguetes': () => foguetes(10, null), 'ver-pacotao': () => pacotao(30, null),   /* 3.47 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
+  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(el && el.id === 'tk-imp-ir' ? 'imp' : !!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'imp-troca-win': () => baixarAjusteImp('impressora'), 'imp-troca-teste': () => imprimirPapel(papelTeste().slice(0, 1)),   /* 3.70 */ 'imp-troca-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac('impressora'), 'Comando do Mac', el); }, 'papel-atalho': () => baixarAtalhoImp(), 'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
+  'app-ps': () => { baixarAtalhoImp(); if (MODO === 'servidor') toast('Baixado. Abra o arquivo: o ícone Play Space aparece na área de trabalho.'); }, 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'ver-foguetes': () => foguetes(10, null), 'ver-pacotao': () => pacotao(30, null),   /* 3.47 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
   'papel-ajuste-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac(), 'Comando do Mac', el); },
   'papel-modelo': el => { const v = el.dataset.v; if (!MODELOS_PAPEL.some(x => x[0] === v) || v === temaPapel()) return; if (MODO === 'servidor' && !gestor()) { toast('Só o gestor muda o modelo do cupom'); return; }   /* 3.42 */
     const antes = S.cfg.cupomTema, nome = MODELOS_PAPEL.find(x => x[0] === v)[1], marca = () => { $$('#tk-mod [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === temaPapel()))); const t = $('#tk-mod-txt'); if (t) t.textContent = TXT_MODELO[temaPapel()]; amostraTam(); };
@@ -14154,7 +14201,7 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}${htmlBio()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}${htmlBio()}<div class="acoes">${ehComputador() ? `<button class="bt tap" data-act="app-baixar" id="conta-app">${ic(IC.baixa)} Baixar o aplicativo</button>` : ''}${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
   'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); },
   'bio-entrar': el => bioEntrar(el), 'bio-ligar': async el => { if (await bioLigar(el)) fecharFolha(); }, 'bio-chave': el => el.getAttribute('aria-checked') === 'true' ? bioDesligar(el) : bioLigar(el),   /* 3.98 */
   'bio-nao': () => { guardar(BIO_NAO_K, [...new Set([...(lido(BIO_NAO_K, []) || []), EU.login])]); fecharFolha(); toast(`Se mudar de ideia: toque no seu selo, embaixo do menu, e ligue "Entrar com ${bioNome()}".`); },

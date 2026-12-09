@@ -823,6 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzz. Baixar o aplicativo: o ícone do Play Space e o das Finanças no Windows (4.01)
+
+Dentro do Play Space agora tem o **Baixar o aplicativo**, com os dois ícones para a área de trabalho do Windows.
+
+- **Onde fica:**
+  - Na **Conta** (o selo com as iniciais, embaixo do menu), só no computador.
+  - Em **Ajustes**, no primeiro grupo, **Aplicativo** → **Aplicativo no computador**.
+- **Play Space:** é o instalador de sempre. Cria o ícone Play Space com a logo do castelo e abre o sistema numa janela só dele. Por ele, o cupom sai direto na impressora padrão.
+- **Play Space Finanças:** só o gestor vê.
+  - Cria o ícone **Play Space Finanças**, com a logo do gráfico, e abre as Finanças numa janela só delas.
+  - Não liga a impressão direta e usa um perfil do navegador só das Finanças.
+  - Entra com o login das Finanças.
+- **Como instalar:** toque em Baixar e abra o arquivo baixado. Se o Windows avisar, toque em "Mais informações" e "Executar assim mesmo". Precisa do Chrome ou do Edge.
+- No celular, a folha avisa para abrir no computador.
+- **Arquivo novo:** `img/financas.ico`, a logo das Finanças para o ícone do Windows.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzz. Finanças: a logo do castelo nos PDFs (4.00)
 
 Os PDFs das Finanças agora mostram a mesma logo do aplicativo (o castelo no quadrado coral), no lugar da logo antiga de blocos coloridos.

@@ -1,5 +1,5 @@
 {
-  "versao": "4.00",
+  "versao": "4.01",
   "arquivos": [
     "api/.htaccess",
     "api/api.php",
@@ -55,6 +55,7 @@
     "img/financas-192.png",
     "img/financas-512.png",
     "img/financas-maskable-512.png",
+    "img/financas.ico",
     "img/icone-180.png",
     "img/icone-192.png",
     "img/icone-512.png",
