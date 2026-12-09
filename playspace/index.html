@@ -1383,6 +1383,13 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pg-h3 dd { margin: 0; font-family: var(--display); font-weight: 800; font-size: 15px; color: var(--tinta); white-space: nowrap; }
 .pg-h3 > .tem dt, .pg-h3 > .tem dd { color: var(--ok); font-weight: 800; } .pg-mais { font-style: normal; margin: 0 5px; color: var(--tinta-2); }
 .pg-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* 4.11: o pacote zerado na saída */
+.pac-zerado { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 9px 12px; border-radius: 12px; background: var(--aviso-bg); color: var(--tinta); font-size: 13.5px; line-height: 1.4; }
+.pac-zerado svg { flex: none; margin-top: 1px; color: var(--aviso); } .pac-zerado b { color: var(--aviso); }
+.pac-zerado.pisca { animation: pac-pisca .9s ease-in-out 2; }
+@keyframes pac-pisca { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--aviso) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .pac-zerado.pisca { animation: none; } }
+.pg-modo button.pac-zero { opacity: .7; } .pg-modo2 button.pac-zero { white-space: nowrap; } .pg-modo2 button.pac-zero small { display: inline; margin-left: 2px; font-size: 10.5px; font-weight: 800; color: var(--aviso); }
 .pg-modo button { min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 9px; padding: 6px 10px; border: 2px solid var(--borda); border-radius: 16px; background: var(--card); font-family: var(--display); font-weight: 800; font-size: 14.5px; color: var(--tinta-2); }
 .pg-modo button i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--borda-2); }
 .pg-modo button[aria-checked="true"] i { border-color: currentColor; background: radial-gradient(circle, currentColor 0 42%, transparent 46%); }
@@ -2890,7 +2897,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.10';
+const VERSAO = '4.11';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7828,8 +7835,10 @@ let AV = new Set(), AV_VOLTA = null, FAMSIM = new Set();   /* 2.10: FAMSIM = que
 // o tempo já comprado para a visita em curso que não é de pacote (a recreação por período, o voucher, a cobrança por atraso já paga): não é cobrado de novo
 const tvisDe = c => MODO === 'servidor' ? +c.tvis || 0 : S.compras.filter(v => v.crianca === c.id && !v.imp && minDe(v) > 0 && +v.quando >= corteVisita(c) && !ehPacoteVenda(v) && (!v.auto || (S.pagamentos || []).some(p => p.venda === v.id))).reduce((t, v) => t + minDe(v), 0);
 /* 2.17 (o dono: "no final eu tenho que ter a opção de cobrar ou no avulso ou no pacote"): sem horas, o par aparece do mesmo jeito, com
-   "Pagar avulso" marcado; "Descontar do pacote" abre a venda do pacote (sem = a criança da venda) */
-const segSemHoras = sem => `<div class="pg-modo" id="s-av" role="radiogroup" aria-label="De onde sai o tempo desta visita"><button type="button" class="tap" role="radio" aria-checked="false" data-act="saida-sem-horas" data-id="${sem}" title="Sem horas no pacote: escolha um pacote para vender nesta conta"><i aria-hidden="true"></i>Descontar do pacote</button><button type="button" class="tap" role="radio" aria-checked="true"><i aria-hidden="true"></i>Pagar avulso</button></div><p class="explica sem-horas">Sem horas no pacote. <b>Descontar do pacote</b> abre a venda do pacote: ele entra nesta conta e o tempo sai dele.</p>`;
+   "Pagar avulso" marcado. 4.11 (o dono: "quando aparecer pacote de horas zerado, eu não quero que redirecione direto para o pacote para
+   comprar ... coloque pacote de horas desse cliente zerado"): o "Descontar do pacote" não abre mais a venda do pacote. Ele avisa que o
+   pacote está zerado e a visita fica em "Pagar avulso". Para vender um pacote, o "Adicionar serviços" continua na conta */
+const segSemHoras = sem => `<div class="pg-modo" id="s-av" role="radiogroup" aria-label="De onde sai o tempo desta visita"><button type="button" class="tap pac-zero" role="radio" aria-checked="false" aria-describedby="pac-zerado" data-act="saida-zerado" data-id="${sem}" title="Pacote de horas desse cliente zerado"><i aria-hidden="true"></i>Descontar do pacote</button><button type="button" class="tap" role="radio" aria-checked="true"><i aria-hidden="true"></i>Pagar avulso</button></div><p class="pac-zerado" id="pac-zerado">${ic(IC.horas, 16)}<span><b>Pacote de horas desse cliente zerado.</b> Não tem horas para descontar: a visita é paga no avulso.</span></p>`;
 const segAvulso = (pode, on, sem = 0) => !pode ? (sem ? segSemHoras(sem) : '') : `<div class="pg-modo" id="s-av" role="radiogroup" aria-label="De onde sai o tempo desta visita"><button type="button" class="tap" role="radio" aria-checked="${!on}" data-act="saida-avulso" data-v="0"><i aria-hidden="true"></i>Descontar do pacote</button><button type="button" class="tap" role="radio" aria-checked="${!!on}" data-act="saida-avulso" data-v="1"><i aria-hidden="true"></i>Pagar avulso</button></div>`;
 // 1.15: as linhas de uma criança na conta da saída. Quem está na recreação avulsa e não usa horas próprias tem uma linha só, já com o
 // valor ("RECREAÇÃO avulsa · 1h30 · ficou 1h12 · R$ 240"). Quem usa horas tem a linha da visita ("usa 2h") e, se elas não bastaram, a
@@ -8035,7 +8044,7 @@ const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servic
    (as dela e, faltando, as dos irmãos); sem marcar: paga avulso. "Marcar todas" marca todas de uma vez */
 /* 2.14 (o dono: "uma opção do lado do nome da criança ... cobrar no avulso"): "Pacote | Avulso" ao lado do nome, na lista da conta */
 const htmlModo = x => { const on = famMarcada(x);
-  if (!(x.k.pac > 0 || x.k.fam)) return `<span class="pg-modo2" role="group" aria-label="Como ${esc(x.c.nome)} paga"><button type="button" class="tap" data-act="saida-sem-horas" data-id="${x.c.id}" aria-pressed="false" title="Sem horas no pacote: toque para vender um pacote nesta conta">Pacote</button><button type="button" class="tap" aria-pressed="true">Avulso</button></span>`;   /* 2.17: sem horas, "Pacote" abre a venda do pacote */
+  if (!(x.k.pac > 0 || x.k.fam)) return `<span class="pg-modo2" role="group" aria-label="Como ${esc(x.c.nome)} paga"><button type="button" class="tap pac-zero" data-act="saida-zerado" data-id="${x.c.id}" aria-pressed="false" title="Pacote de horas zerado">Pacote <small>zerado</small></button><button type="button" class="tap" aria-pressed="true">Avulso</button></span>`;   /* 2.17; 4.11: sem horas, o "Pacote" mostra que está zerado (não abre a venda) */
   return `<span class="pg-modo2" role="group" aria-label="Como ${esc(x.c.nome)} paga"><button type="button" class="tap" data-act="saida-modo" data-id="${x.c.id}" data-v="p" aria-pressed="${on}">Pacote</button><button type="button" class="tap" data-act="saida-modo" data-id="${x.c.id}" data-v="a" aria-pressed="${!on}">Avulso</button></span>`; };
 const famMarcada = x => x.k.pac > 0 ? !x.k.av : !!x.k.usaFam;
 function famMarcar(id, on) { if (on) AV.delete(id); else AV.add(id); if (on === horasCpf()) FAMSIM.delete(id); else FAMSIM.add(id); }
@@ -8765,11 +8774,11 @@ document.addEventListener('mouseover', e => {
 let TOAST_ACAO = null;
 // 1.08: a faixa de baixo é só para o que precisa de atenção: um erro, o que falta para continuar, uma recusa, uma informação pedida.
 // O que deu certo não passa mais por aqui: passa por deuCerto(), logo abaixo.
-function toast(txt, desfazer, rotulo) { // com rotulo, o botão faz uma ação (ex.: "Chamar no WhatsApp") em vez de desfazer
+function toast(txt, desfazer, rotulo, ms) { // com rotulo, o botão faz uma ação (ex.: "Chamar no WhatsApp") em vez de desfazer; ms: quanto tempo fica (4.11)
   if (desfazer && !rotulo && !mostraDesfazer()) desfazer = null;   // 1.26: o Desfazer é só do gestor (o aviso continua, sem o botão)
   const t = $('#toast'), d = $('#dito'); DESFAZ = rotulo ? null : (desfazer || null); TOAST_ACAO = rotulo ? desfazer : null; t.classList.remove('so-bt', 'aviso-papel'); if (d) d.textContent = '';
   t.innerHTML = `<span>${esc(txt)}</span>${rotulo ? `<button type="button" data-act="toast-acao">${esc(rotulo)}</button>` : (desfazer ? '<button type="button" data-act="desfazer">Desfazer</button>' : '')}`;
-  t.classList.add('ve'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ve'), rotulo ? 10000 : desfazer ? 6000 : 2400);
+  t.classList.add('ve'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('ve'), ms || (rotulo ? 10000 : desfazer ? 6000 : 2400));
 }
 // 1.08: o que deu certo ("salvo", "X saiu · 1h debitados") não é mais anunciado na faixa de baixo: a tela já mostra o resultado.
 // Se a ação tem como desfazer, aparece só o botão Desfazer, por alguns segundos, sem texto. O texto vai para o leitor de tela (#dito)
@@ -8999,14 +9008,14 @@ const prefPlano = c => !c || !c.entrou || c.festa || !c.plano_pref ? '' : MODO =
 const planoRotulo = c => c.festa ? 'festa' : prefPlano(c) || (planoDe(c) === 'pacote' ? 'pacote' : 'avulso');
 /* 3.68 (o dono: "tudo que for tipo trocado, você mude no financeiro, né? Mude tipo tudo e coloque tipo no histórico alteração"; e "Mudar a
    cobrança também"): a troca do gestor vale na saída. AVULSA: a saída abre em "Pagar avulso" (paga a recreação avulsa; as horas do pacote
-   ficam guardadas). PACOTE: abre em "Descontar do pacote" (as horas da criança ou, pelo CPF, as do responsável; sem horas, o "Descontar do
-   pacote" vende um pacote na hora). A atendente ainda pode tocar no outro lado, e a folha avisa. O que é pago entra no caixa e nas Finanças
+   ficam guardadas). PACOTE: abre em "Descontar do pacote" (as horas da criança ou, pelo CPF, as do responsável; sem horas, desde a 4.11 o
+   "Descontar do pacote" avisa que o pacote está zerado). A atendente ainda pode tocar no outro lado, e a folha avisa. O que é pago entra no caixa e nas Finanças
    como as outras vendas; a troca fica no registro como "Alteração". A PCD continua sempre na avulsa (2.93) */
 const plSaida = c => !c || c.festa || ehPcd(c) ? '' : prefPlano(c);
 function plSaidaMarca(c) { const v = plSaida(c); if (v) famMarcar(c.id, v === 'pacote'); }
 const plNotaSaida = L => L.filter(x => x && x.c && x.k && plSaida(x.c)).map(x => { const v = plSaida(x.c), k = x.k, tem = k.pac > 0 || !!k.fam, usa = k.pac > 0 ? !k.av : !!k.usaFam, nm = L.length > 1 ? ' ' + esc(x.c.nome) : '';
   const t = v === 'avulso' ? (usa ? 'aqui está em "Descontar do pacote": usa as horas do pacote' : 'paga a recreação avulsa; as horas do pacote ficam guardadas')
-    : !tem ? (k.n > 0 ? 'sem horas no pacote: toque em "Descontar do pacote" para vender um pacote nesta conta' : 'usa as horas do pacote') : usa ? 'usa as horas do pacote' : 'aqui está em "Pagar avulso": paga a recreação avulsa';
+    : !tem ? (k.n > 0 ? 'pacote de horas desse cliente zerado: não tem horas para descontar, a visita é paga no avulso' : 'usa as horas do pacote') : usa ? 'usa as horas do pacote' : 'aqui está em "Pagar avulso": paga a recreação avulsa';
   return `<p class="explica pl-nota" data-pl="${x.c.id}">${ic(IC.cadeado, 15)} <span><b>O gestor trocou${nm} para ${rotPlano(v)}:</b> ${t}.</span></p>`; }).join('');
 const ehAltPlano = t => /^(Alteração: gestor |Gestor (trocou a recreação|trocou na festa|tirou da festa|passou para a festa|passou da festa))/.test(t || '');
 /* 2.90 (o dono: "peça a senha para trocar o pacote ... peça a senha do gestor, de qualquer gestor"): o botão é de todos; a folha pede
@@ -9034,7 +9043,7 @@ function plExplica() { const c = crianca(PLX.id); if (!c || !PLX.v || plMesmo())
   if (PLX.v === 'convidado') return c.festa && c.festa === PLX.f ? `Continua na ${fa ? plFesta(fa) : 'festa'}, agora como <b>CONVIDADO</b>.` : `<b>Passa para a ${f ? plFesta(f) : 'festa'}.</b> O tempo desta visita não é cobrado e não gasta horas.`;
   if (c.festa) return `<b>Sai da ${fa ? plFesta(fa) : 'festa'}.</b> A visita vira recreação desde as ${hora(c.entrou)} (quando entrou) e é cobrada na saída, como as outras.`;
   return PLX.v === 'avulso' ? '<b>Muda a cobrança:</b> na saída, paga a recreação avulsa e as horas do pacote ficam guardadas. Fica no registro como alteração.'   /* 3.68 */
-    : '<b>Muda a cobrança:</b> na saída, usa as horas do pacote (sem horas, dá para vender um pacote na saída). Fica no registro como alteração.'; }
+    : '<b>Muda a cobrança:</b> na saída, usa as horas do pacote (com o pacote zerado, a visita é paga no avulso). Fica no registro como alteração.'; }
 function folhaPlano(id) {
   const c = crianca(id); if (!c || !c.entrou) return;
   const ag = plAgora(c), FH = plFestas(c), fa = c.festa ? festaPorId(c.festa) : null;
@@ -14172,7 +14181,9 @@ const ACOES = {
   'saida-avulso': el => { const on = el.dataset.v === '1';   /* 1.11: descontar do pacote, ou pagar avulso */
     if (SAI && $('#sg-ok')) { SAI.av = on; AV = on ? new Set(SAI.ids) : new Set(); FAMSIM = horasCpf() ? (on ? new Set(SAI.ids) : new Set()) : (on ? new Set() : new Set(contaGrupo().L.filter(x => !(x.k.pac > 0)).map(x => x.c.id))); atualizarGrupo(); return; }   /* 2.10: e as horas da família (de quem entrou na avulsa) */
     const b = $('#s-ok'); if (!b) return; AV = on ? new Set([+b.dataset.id]) : new Set(); FAMSIM = horasCpf() ? (on ? new Set([+b.dataset.id]) : new Set()) : (on || contaSaida(crianca(+b.dataset.id), undefined, {}).pac > 0 ? new Set() : new Set([+b.dataset.id])); atualizarSaida(); },
-  'saida-sem-horas': el => { SEMH = +el.dataset.id || 0; ACOES['saida-pacote'](el); },   /* 2.17: sem horas no pacote: a venda do pacote abre aqui mesmo */
+  'saida-zerado': el => { const c = crianca(+el.dataset.id), z = $('#pac-zerado');   /* 4.11: sem horas no pacote: avisa (antes, abria a venda do pacote) */
+    toast(`Pacote de horas ${c ? 'de ' + c.nome + ' ' : 'desse cliente '}zerado: não tem horas para descontar. A visita é paga no avulso.`, null, null, 6000);
+    if (z) { z.classList.remove('pisca'); void z.offsetWidth; z.classList.add('pisca'); } },
   'saida-modo': el => { if (!SAI || !$('#sg-ok')) return; famMarcar(+el.dataset.id, el.dataset.v === 'p'); SAI.av = false; atualizarGrupo(); },   /* 2.14: Pacote | Avulso ao lado do nome */
   'saida-marca': el => { if (!SAI || !$('#sg-ok')) return; const id = +el.dataset.id, x = contaGrupo().L.find(y => y.c.id === id); if (!x) return; famMarcar(id, !famMarcada(x)); SAI.av = false; atualizarGrupo(); },   /* 2.13: o check de cada criança */
   'saida-quem': el => saiQuem(+el.dataset.id), 'saida-quem-todas': () => saiQuemTodas(),   /* 3.58 */

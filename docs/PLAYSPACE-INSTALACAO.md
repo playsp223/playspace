@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O pacote de horas zerado na saída avisa, não abre a venda (4.11)
+
+Pedido do dono: "quando aparecer pacote de horas zerado, eu não quero que redirecione direto para o pacote para comprar. Eu quero que você coloque pacote de horas desse cliente zerado ... quando for colocar descontado [e] o pacote não tiver horas, tem que dar essa informação".
+
+- **Antes (2.17):** na saída de quem não tem horas, tocar em **"Descontar do pacote"** (ou em **"Pacote"**, ao lado do nome, na conta em conjunto) abria direto a venda de um pacote.
+- **Agora:** a saída mostra a faixa amarela **"Pacote de horas desse cliente zerado. Não tem horas para descontar: a visita é paga no avulso."**
+  - Tocar em "Descontar do pacote" não abre mais a venda: aparece o aviso **"Pacote de horas de NOME zerado: não tem horas para descontar. A visita é paga no avulso."** (fica 6 segundos) e a faixa pisca. "Pagar avulso" continua marcado.
+  - Na conta em conjunto, o botão ao lado do nome mostra **"Pacote zerado"**; o toque dá o mesmo aviso, com o nome da criança.
+- **Vender um pacote na saída continua possível,** mas só quando a atendente escolhe: **"Adicionar serviços · pacote ou produto"**, na conta.
+- A nota da troca de cobrança do gestor (PACOTE) para quem não tem horas também diz que o pacote está zerado.
+- No servidor: só a tela (`index.html`). Não muda o banco.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A fada da tela de entrar do app da Duda (4.10)
 
 Pedido do dono (com a foto da tela de entrar): "tá ruim, melhore na Aivana".
