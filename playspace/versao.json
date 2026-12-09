@@ -1,6 +1,12 @@
 {
-  "versao": "4.02",
+  "versao": "4.03",
   "arquivos": [
+    "Duda/icone-180.png",
+    "Duda/icone-192.png",
+    "Duda/icone-512.png",
+    "Duda/icone-maskable-512.png",
+    "Duda/index.html",
+    "Duda/manifest.json",
     "api/.htaccess",
     "api/api.php",
     "api/conversas-lib.php",
@@ -32,6 +38,7 @@
     "financas/comprovantes.php",
     "financas/contas.js",
     "financas/datas.js",
+    "financas/duda.php",
     "financas/festas.js",
     "financas/festas.php",
     "financas/freelas.js",

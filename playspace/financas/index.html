@@ -84,6 +84,8 @@ button { cursor: pointer; }
 .aba:hover { background: var(--soft); }
 .aba.ativa { background: var(--card); color: var(--ink); box-shadow: var(--sombra); border: 1px solid var(--line); }
 .aba svg { width: 20px; height: 20px; flex: none; }
+/* Play Space 4.03: o Relatório Duda em vermelho (abre o app da dona) */
+.aba[data-aba="duda"], .tb-menu [data-aba="duda"] { color: #C62828; font-weight: 800; }
 .aba .cont { margin-left: auto; font-size: 12px; background: var(--bad-bg); color: var(--bad); border-radius: 999px; padding: 1px 8px; }
 .quem { margin-top: auto; padding: 12px 10px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
 .quem b { color: var(--ink); display: block; }
@@ -771,6 +773,7 @@ svg.fx-cresce > circle { transform-box: fill-box; transform-origin: center; anim
   .lateral .aba { position: relative; z-index: 1; flex: none; width: var(--tam); height: var(--tam); padding: 0; gap: 0; justify-content: center; border: 0; border-radius: 50%; background: none; box-shadow: none; color: rgba(255, 251, 244, .62); transition: color .25s ease, background-color .2s ease; }
   .lateral .aba svg { width: 21px; height: 21px; }
   .lateral .aba:hover { color: #FFFBF4; background: rgba(255, 251, 244, .09); }
+  .lateral .aba[data-aba="duda"] { color: #FF8A80; }   /* 4.03: o Relatório Duda em vermelho, no trilho escuro */
   .lateral .aba.ativa, .lateral .aba.ativa:hover { color: var(--ink); background: none; border: 0; box-shadow: none; }
   .lateral .aba:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .lateral .aba .cont { position: absolute; top: 2px; right: 0; margin: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--brand); color: #fff; font: 800 10px/18px var(--texto); text-align: center; box-shadow: 0 0 0 2px #2B2724; }
@@ -825,22 +828,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.02"></script>
-<script src="gestao2.js?v=4.02"></script>
-<script src="planilhas.js?v=4.02"></script>
-<script src="caixa.js?v=4.02"></script>
-<script src="festas.js?v=4.02"></script>
-<script src="freelas.js?v=4.02"></script>
-<script src="adiant.js?v=4.02"></script>
-<script src="comissoes.js?v=4.02"></script>
-<script src="clientes.js?v=4.02"></script>
-<script src="comprovantes.js?v=4.02"></script>
-<script src="contas.js?v=4.02"></script>
-<script src="animacoes.js?v=4.02"></script>
-<script src="menu.js?v=4.02"></script>
-<script src="meta.js?v=4.02"></script>
-<script src="vivo.js?v=4.02"></script>
-<script src="datas.js?v=4.02"></script>
+<script src="gestao.js?v=4.03"></script>
+<script src="gestao2.js?v=4.03"></script>
+<script src="planilhas.js?v=4.03"></script>
+<script src="caixa.js?v=4.03"></script>
+<script src="festas.js?v=4.03"></script>
+<script src="freelas.js?v=4.03"></script>
+<script src="adiant.js?v=4.03"></script>
+<script src="comissoes.js?v=4.03"></script>
+<script src="clientes.js?v=4.03"></script>
+<script src="comprovantes.js?v=4.03"></script>
+<script src="contas.js?v=4.03"></script>
+<script src="animacoes.js?v=4.03"></script>
+<script src="menu.js?v=4.03"></script>
+<script src="meta.js?v=4.03"></script>
+<script src="vivo.js?v=4.03"></script>
+<script src="datas.js?v=4.03"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -858,6 +861,7 @@ const quandoBR = q => { const s = String(q); return `${s.slice(8, 10)}/${s.slice
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const loginSugerido = nome => String(nome || '').trim().split(/\s+/)[0].normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9._-]/g, '');   /* (a sugestão é o primeiro nome; o login pode ter espaço desde a 2.02: "julia alves") */
 const IC = {
+  coroa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/><path d="M5 19h14"/></svg>',   /* Play Space 4.03: o Relatório Duda */
   adiant: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4M16 3.5v5M13.5 6l2.5-2.5L18.5 6"/></svg>',   /* 4.3: o adiantamento */
   pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5v11M7.5 11 12 15.5 16.5 11"/><path d="M5 14.5v3.3A2.2 2.2 0 0 0 7.2 20h9.6a2.2 2.2 0 0 0 2.2-2.2v-3.3"/></svg>',
   geral: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13h4v8H3zM10 9h4v12h-4zM17 4h4v17h-4z"/></svg>',
@@ -882,7 +886,7 @@ const IC = {
 };
 /* 2.1: o menu em dois grupos: a loja (os números do caixa do Play Space) e o financeiro (o que o financeiro lança e controla) */
 const ABAS = [['caixa', 'Controle de caixa', IC.caixa, 'caixa'], ['festas', 'Festas', IC.festas, 'caixa'], ['freelas', 'Freelancers', IC.freelas, 'caixa'], ['adiant', 'Adiantamento', IC.adiant, 'caixa'], ['comis', 'Comissões', IC.comis, 'caixa'], ['geral', 'Visão geral', IC.geral, 'loja'], ['vendas', 'Vendas e pacotes', IC.vendas, 'loja'], ['canc', 'Cancelamentos', IC.canc, 'loja'], ['desc', 'Descontos', IC.desc, 'loja'], ['notas', 'Notas fiscais', IC.nota, 'loja'], ['emitir', 'Emitir nota', IC.emitir, 'loja'],
-  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['custos', 'Custos por empresa', IC.custos, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'],
+  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['custos', 'Custos por empresa', IC.custos, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'], ['duda', 'Relatório Duda', IC.coroa, 'fin'],
   ['conta', 'Conta', IC.conta, 'conta']];
 const GRUPOS_MENU = { loja: 'Loja · caixa do sistema', fin: 'Financeiro' };
 const ABAS_GESTAO = ['fin', 'lanc', 'pagar', 'forn', 'plan', 'relat', 'custos'];
@@ -995,7 +999,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.02';
+const PS_PAGINA = '4.03';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
@@ -1032,7 +1036,8 @@ async function iniciar() {
     </div><div class="quem" data-dica="${esc(EU.nome)} · login ${esc(EU.login)}"><span class="rail-av" aria-hidden="true">${esc(String(EU.nome || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase())}</span><b>${esc(EU.nome)}</b>login: ${esc(EU.login)}</div></nav>
     <main class="principal" id="tela"></main></div>
     <nav class="tabbar" aria-label="Menu">${tbHtml()}</nav>`;   /* 4.4: o + no meio e o Menu com todas as telas */
-  $$('[data-aba]').forEach(b => b.onclick = () => { ABA = b.dataset.aba; desenhar(); window.scrollTo(0, 0); });
+  $$('[data-aba]').forEach(b => b.onclick = () => { if (b.dataset.aba === 'duda') { window.open('../Duda/', '_blank', 'noopener'); return; }   /* 4.03: o Relatório Duda é o app da dona (a pasta Duda) */
+    ABA = b.dataset.aba; desenhar(); window.scrollTo(0, 0); });
   tbLigar();   /* 4.4 */
   desenhar(); carregar();
 }

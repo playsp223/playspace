@@ -823,6 +823,36 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzz. O Relatório Duda: o app da dona, com os PDFs do relatório (4.03)
+
+Um app só para a dona ver os números do negócio, no endereço **playspace2.com.br/Duda** (com o **D maiúsculo**). Usa o mesmo banco e os mesmos lançamentos das Finanças.
+
+- **Entrar:** a tela tem uma princesa com uma varinha. Use um login das **Finanças** (não o login do Play Space).
+  - Para criar o acesso da dona: quem tem a conta principal das Finanças entra em **Conta → Quem vê as Finanças → + Criar acesso**.
+  - O navegador oferece guardar a senha.
+- **O que aparece:**
+  - Escolha o **ano** e o **mês** (ou o ano todo).
+  - A frase do alto diz se a Play Space deu **lucro ou prejuízo** no período.
+  - **Lucro ou prejuízo**, **Faturamento**, **Despesas** e **Folga** (quanto o faturamento pode cair antes de dar prejuízo).
+  - O **gráfico** de lucro e prejuízo mês a mês: verde é lucro, vermelho é prejuízo. Tocar numa barra mostra o mês.
+  - **Cada unidade**, com o risco (Baixo, Médio, Alto ou Pouco movimento) e **O que mais vendeu**.
+- **Os dois PDFs** (do ano todo ou só do mês escolhido):
+  - **PDF do relatório:** as 4 páginas do relatório (resultado e risco, mês a mês, o risco de cada unidade e os números).
+  - **PDF destrinchado:** o relatório e mais o gráfico grande de lucro e prejuízo, o que foi vendido, **cada produto vendido** no sistema da loja, para onde foi o dinheiro (os centros de custo) e cada unidade mês a mês.
+- **As regras do relatório:**
+  - As **festas** saem da Play e vão para **Eventos Proprietário**.
+  - O **Escritório** é dividido meio a meio entre a Play Morumbi e a Play Anália Franco.
+  - O **investimento** fica de fora (aparece à parte).
+  - **Custo fixo** é o grupo Custo Fixo; o resto é variável.
+- **Nas Finanças:** no menu tem o **Relatório Duda** em vermelho, com uma coroa. Ele abre o app da dona numa aba nova.
+- **No celular:** dá para pôr o app na tela de início (o ícone vermelho com a coroa).
+- **Atualização:** o app vem junto com o Play Space. O **Atualizar** pelo GitHub já traz a pasta `Duda`, e o app se renova sozinho quando sai uma versão nova.
+- No servidor: a pasta `Duda/` (só a página) e o arquivo `financas/duda.php`; as ações `duda_dados` e `duda_pdf` na `financas/api.php`. Não muda o banco.
+- **Conserto no caixa das Finanças:** da 3.93 à 4.02, anexar o PDF da Rede gravava **zero** no dinheiro e no link de pagamento lançados à mão, e a conferência mostrava dinheiro, link e a receber como se fossem da Rede.
+  - Agora a conferência com a Rede volta a ter só crédito, débito e Pix.
+  - Na primeira vez que o caixa abre, o valor lançado à mão volta sozinho (o último que não veio do PDF). Cada volta fica no histórico como **Conserto automático (4.03)**.
+  - No servidor: o nome da lista das Finanças virou `CXF_FORMAS` (o Play Space tem a sua `CX_FORMAS`).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico: o bilhete dourado com código único (4.02)
 
 Um cupom de presente para o cliente: um bilhete dourado com o castelo, o tempo de brincadeira grátis e um código único. Vale **uma entrada só**.

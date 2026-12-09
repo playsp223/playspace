@@ -10,7 +10,7 @@
      (fin_caixa_hist): nada se perde.
    - A conta é ao centavo: bateu (positivo) ou não bateu (negativo, com a diferença).
    ===================================================================== */
-const CX_FORMAS = ['credito' => 'Crédito', 'debito' => 'Débito', 'pix' => 'Pix'];   /* as que passam pela Rede; o dinheiro aparece à parte */
+const CXF_FORMAS = ['credito' => 'Crédito', 'debito' => 'Débito', 'pix' => 'Pix'];   /* as que passam pela Rede; o dinheiro aparece à parte */
 const CX_DIAS_HIST = 14;
 
 function cxPreparar(): void {
@@ -31,6 +31,24 @@ function cxPreparar(): void {
   $db->exec("CREATE TABLE IF NOT EXISTS fin_caixa_ajustes (id INTEGER PRIMARY KEY, dia TEXT NOT NULL, unidade_id INTEGER NOT NULL, forma TEXT NOT NULL, valor REAL NOT NULL,
     obs TEXT NOT NULL DEFAULT '', por TEXT NOT NULL DEFAULT '', em TEXT NOT NULL DEFAULT '', removido_por TEXT NOT NULL DEFAULT '', removido_em TEXT)");
   $db->exec('CREATE INDEX IF NOT EXISTS fin_caixa_aj_dia ON fin_caixa_ajustes (dia, unidade_id)');
+  cxConsertaPdf403($db);
+}
+/* 4.03: da 3.93 à 4.02 o nome CX_FORMAS das Finanças era o do Play Space (com dinheiro, link e a receber), e o PDF da Rede
+   gravava zero no dinheiro e no link lançados à mão. Aqui o valor lançado à mão volta (o último que não veio do PDF); sem ele, a linha sai. */
+function cxConsertaPdf403(PDO $db): void {
+  $L = $db->query("SELECT dia, unidade_id, forma, valor FROM fin_caixa WHERE origem = 'pdf' AND forma NOT IN ('credito', 'debito', 'pix')")->fetchAll();
+  if (!$L) return;
+  $em = agora();
+  foreach ($L as $r) {
+    $h = $db->prepare("SELECT depois, por, em FROM fin_caixa_hist WHERE dia = ? AND unidade_id = ? AND forma = ? AND por NOT LIKE '%(PDF da Rede)' ORDER BY id DESC LIMIT 1");
+    $h->execute([$r['dia'], $r['unidade_id'], $r['forma']]); $h = $h->fetch();
+    $volta = $h && $h['depois'] !== null ? round((float)$h['depois'], 2) : null;
+    if ($volta === null) $db->prepare('DELETE FROM fin_caixa WHERE dia = ? AND unidade_id = ? AND forma = ?')->execute([$r['dia'], $r['unidade_id'], $r['forma']]);
+    else $db->prepare("UPDATE fin_caixa SET valor = ?, por = ?, em = ?, taxa = NULL, liquido = NULL, qtde = NULL, origem = 'manual', relatorio_id = NULL WHERE dia = ? AND unidade_id = ? AND forma = ?")
+      ->execute([$volta, (string)$h['por'], (string)$h['em'], $r['dia'], $r['unidade_id'], $r['forma']]);
+    $db->prepare('INSERT INTO fin_caixa_hist (dia, unidade_id, forma, antes, depois, por, em) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      ->execute([$r['dia'], $r['unidade_id'], $r['forma'], round((float)$r['valor'], 2), $volta, 'Conserto automático (4.03)', $em]);
+  }
 }
 function cxHoje(): string { return date('Y-m-d', agoraTs()); }
 function cxDiaOk($d): string {
@@ -70,7 +88,7 @@ function cxAjustes(string $de, string $ate): array {
   $q = db()->prepare('SELECT * FROM fin_caixa_ajustes WHERE dia >= ? AND dia <= ? AND removido_em IS NULL ORDER BY id'); $q->execute([$de, $ate]);
   foreach ($q->fetchAll() as $l) { $d = (string)$l['dia']; $u = (int)$l['unidade_id']; $f = (string)$l['forma']; $v = round((float)$l['valor'], 2);
     $A[$d][$u]['soma'][$f] = round(($A[$d][$u]['soma'][$f] ?? 0) + $v, 2);
-    $A[$d][$u]['lista'][] = ['id' => (int)$l['id'], 'f' => $f, 'nome' => CX_FORMAS[$f] ?? $f, 'v' => $v, 'obs' => (string)$l['obs'], 'por' => (string)$l['por'], 'em' => (string)$l['em']]; }
+    $A[$d][$u]['lista'][] = ['id' => (int)$l['id'], 'f' => $f, 'nome' => CXF_FORMAS[$f] ?? $f, 'v' => $v, 'obs' => (string)$l['obs'], 'por' => (string)$l['por'], 'em' => (string)$l['em']]; }
   return $A;
 }
 /* bateu? ok (bateu) · dif (não bateu) · falta (passou no caixa e a Rede não foi lançada) · '' (nada no caixa e nada lançado) */
@@ -82,7 +100,7 @@ function cxSituacao(float $sis, ?float $rede): string {
 function cxUnidade(array $S, array $R, string $d, int $u, array $A = []): array {
   $formas = []; $ts = 0.0; $tr = 0.0; $temR = false; $pior = '';
   $ordem = ['' => 0, 'ok' => 1, 'falta' => 2, 'dif' => 3];
-  foreach (CX_FORMAS as $f => $nome) {
+  foreach (CXF_FORMAS as $f => $nome) {
     /* 2.4: o conserto entra na conta do sistema (o que o sistema diz + o conserto) e é isso que é comparado com a Rede */
     $sis0 = round((float)($S[$d][$u][$f] ?? 0), 2); $aj = round((float)($A[$d][$u]['soma'][$f] ?? 0), 2); $sis = round($sis0 + $aj, 2);
     $r = $R[$d][$u][$f] ?? null; $rv = $r ? (float)$r['v'] : null;
@@ -100,7 +118,7 @@ function cxUnidade(array $S, array $R, string $d, int $u, array $A = []): array 
      conferido com o link do sistema, como o dinheiro (só entra na situação do dia depois de lançado) */
   $lk = round((float)($S[$d][$u]['link'] ?? 0), 2); $rl = $R[$d][$u]['link'] ?? null; $rlv = $rl ? (float)$rl['v'] : null; $sitL = $rlv === null ? '' : cxSituacao($lk, $rlv); if ($rlv !== null && $ordem[$sitL] > $ordem[$pior]) $pior = $sitL;
   $lkC = ['sis' => $lk, 'recebido' => $rlv, 'dif' => $rlv === null ? null : round($rlv - $lk, 2), 'sit' => $sitL, 'por' => $rl['por'] ?? '', 'em' => $rl['em'] ?? ''];
-  $outras = 0.0; foreach ((array)($S[$d][$u] ?? []) as $f => $v) if (!isset(CX_FORMAS[$f]) && $f !== 'dinheiro') $outras = round($outras + $v, 2);
+  $outras = 0.0; foreach ((array)($S[$d][$u] ?? []) as $f => $v) if (!isset(CXF_FORMAS[$f]) && $f !== 'dinheiro') $outras = round($outras + $v, 2);
   return ['u' => $u, 'formas' => $formas, 'sis' => $ts, 'rede' => $temR ? $tr : null, 'dinheiro' => $din, 'din' => $dinC, 'lk' => $lkC, 'outras' => $outras, 'link' => round((float)($S[$d][$u]['link'] ?? 0), 2),   /* 2.51: o link de pagamento (fora da Rede, como o dinheiro; está nas outras) */
     'total' => round($ts + $din + $outras, 2), 'sit' => $pior, 'ajustes' => $A[$d][$u]['lista'] ?? []];
 }
@@ -241,7 +259,7 @@ function cxValor($v): ?float {
 function cxSalvar(array $in, array $eu): array {
   cxPreparar(); $db = db();
   $d = cxDiaOk($in['dia'] ?? ''); $u = (int)($in['u'] ?? -1); $f = (string)($in['forma'] ?? '');
-  if (!isset(CX_FORMAS[$f]) && $f !== 'dinheiro' && $f !== 'link') falha('Escolha crédito, débito, Pix, dinheiro ou link de pagamento.');   /* 5.3: o dinheiro contado na gaveta. 3.59: o recebido no link de pagamento */
+  if (!isset(CXF_FORMAS[$f]) && $f !== 'dinheiro' && $f !== 'link') falha('Escolha crédito, débito, Pix, dinheiro ou link de pagamento.');   /* 5.3: o dinheiro contado na gaveta. 3.59: o recebido no link de pagamento */
   if ($u < 0) falha('Escolha a unidade.');
   if ($u > 0) { $q = $db->prepare('SELECT 1 FROM unidades WHERE id = ?'); $q->execute([$u]); if (!$q->fetchColumn()) falha('Unidade não encontrada.', 404); }
   $v = cxValor($in['valor'] ?? null);
@@ -314,7 +332,7 @@ function cxLiquidoDia(string $A, array $unis, array $S, array $R, array $AJ): ar
         else { $b = round((float)($S[$v][$u][$f] ?? 0) + (float)($AJ[$v][$u]['soma'][$f] ?? 0), 2); $tx = null; $lq = $b; $fonte = 'sistema'; }
         if (abs($b) < 0.005) continue;
         if ($fonte !== 'rede') $estimado = true;
-        $itens[] = ['f' => $f, 'nome' => CX_FORMAS[$f], 'venda' => $v, 'bruto' => round($b, 2), 'taxa' => $tx === null ? null : round($tx, 2), 'liquido' => round($lq, 2), 'fonte' => $fonte];
+        $itens[] = ['f' => $f, 'nome' => CXF_FORMAS[$f], 'venda' => $v, 'bruto' => round($b, 2), 'taxa' => $tx === null ? null : round($tx, 2), 'liquido' => round($lq, 2), 'fonte' => $fonte];
         $tot['bruto'] = round($tot['bruto'] + $b, 2); $tot['taxa'] = round($tot['taxa'] + (float)$tx, 2); $tot['liquido'] = round($tot['liquido'] + $lq, 2);
       }
     }
@@ -367,7 +385,7 @@ function cxPdf(array $in, array $eu): array {
   /* preenche cada dia, cada forma: o bruto vai para "Na Rede", com a taxa, o líquido e a quantidade */
   $preenchidos = [];
   foreach ($dias as $d => $x) {
-    foreach (CX_FORMAS as $f => $nm) {
+    foreach (CXF_FORMAS as $f => $nm) {
       $m = $x['modalidades'][$f] ?? ['bruto' => 0.0, 'taxa' => 0.0, 'liquido' => 0.0, 'qtde' => 0];
       $q = $db->prepare('SELECT valor FROM fin_caixa WHERE dia = ? AND unidade_id = ? AND forma = ?'); $q->execute([$d, $u, $f]); $a = $q->fetchColumn();
       $db->prepare("INSERT OR REPLACE INTO fin_caixa (dia, unidade_id, forma, valor, por, em, taxa, liquido, qtde, origem, relatorio_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pdf', ?)")
@@ -396,7 +414,7 @@ function cxPdfVer(array $in): void {
 function cxAjuste(array $in, array $eu): array {
   cxPreparar(); $db = db();
   $d = cxDiaOk($in['dia'] ?? ''); $u = (int)($in['u'] ?? -1); $f = (string)($in['forma'] ?? '');
-  if (!isset(CX_FORMAS[$f])) falha('Escolha crédito, débito ou Pix.');
+  if (!isset(CXF_FORMAS[$f])) falha('Escolha crédito, débito ou Pix.');
   if ($u < 0) falha('Escolha a unidade.');
   if ($u > 0) { $q = $db->prepare('SELECT 1 FROM unidades WHERE id = ?'); $q->execute([$u]); if (!$q->fetchColumn()) falha('Unidade não encontrada.', 404); }
   $t = trim(str_replace(['R$', ' ', "\u{00a0}", '−'], ['', '', '', '-'], (string)($in['valor'] ?? '')));

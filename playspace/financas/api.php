@@ -21,6 +21,7 @@ require __DIR__ . '/comissoes.php';   /* 2.8: as comissões das vendedoras */
 require __DIR__ . '/clientes.php';   /* 3.0: o relatório por cliente */
 require __DIR__ . '/comprovantes.php';   /* 3.0: o comprovante das despesas */
 require __DIR__ . '/adiant.php';   /* 4.3: o adiantamento por unidade */
+require __DIR__ . '/duda.php';   /* Play Space 4.03: o Relatório Duda (o app da dona, a pasta Duda) */
 set_exception_handler(function (Throwable $e) { registrarErro('[financas] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 const FIN_VERSAO = '5.5';
 
@@ -235,6 +236,9 @@ if ($acao === 'fl_importar') responder(flImportar($in, $eu));
 if ($acao === 'fl_importar_fim') responder(flImportarFim($in));
 if ($acao === 'fl_rel') responder(flRel($in));
 if ($acao === 'fl_pdf') flPdfSaida($in);
+/* Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda): os números da tela, o PDF do relatório e o destrinchado */
+if ($acao === 'duda_dados') responder(dudaDados($in));
+if ($acao === 'duda_pdf') dudaPdfSaida($in);
 /* ---------- 2.2: o controle de caixa: o que passou no caixa no dia (crédito, débito, Pix) e o valor da Rede, conferidos ---------- */
 if ($acao === 'cx_dia') responder(cxDia($in));
 if ($acao === 'cx_destrinchar') responder(cxDestrinchar($in));   /* 5.3 */

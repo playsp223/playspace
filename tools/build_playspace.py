@@ -34,6 +34,11 @@ assert fs2.count("const PS_PAGINA = '" + versao + "';") == 1, 'PS_PAGINA nas Fin
 fs2 = re.sub(r'(<script src="[A-Za-z0-9_-]+\.js)\?v=[0-9.]+(">)', lambda m: m.group(1) + '?v=' + versao + m.group(2), fs2)
 assert len(re.findall(r'<script src="[A-Za-z0-9_-]+\.js\?v=' + re.escape(versao) + '">', fs2)) >= 10, 'os scripts das Finanças com a versão'
 if fs2 != fs_: open(fp, 'w', encoding='utf-8').write(fs2)
+# 4.03: o Relatório Duda (a pasta Duda, o app da dona) também sabe de que versão é (a página velha se renova sozinha)
+fp = R + 'playspace/Duda/index.html'; fd_ = open(fp, encoding='utf-8').read()
+fd2 = re.sub(r"const PS_PAGINA = '[0-9.]+';", "const PS_PAGINA = '" + versao + "';", fd_)
+assert fd2.count("const PS_PAGINA = '" + versao + "';") == 1, 'PS_PAGINA no Relatório Duda'
+if fd2 != fd_: open(fp, 'w', encoding='utf-8').write(fd2)
 json.dump({
     'name': 'Play Space Horas', 'short_name': 'Play Space', 'description': 'Controle de horas, WhatsApp, agenda e esteira da Play Space',
     'lang': 'pt-BR', 'start_url': './', 'scope': './', 'display': 'standalone', 'background_color': '#FAF3E9', 'theme_color': '#DBE8DA',

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Relatório Duda · Play Space</title>
+<meta name="description" content="O relatório da dona: o resultado e o risco de cada unidade da Play Space, mês a mês.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#B3202E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Relatório Duda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* =====================================================================
+   Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda), o app da dona.
+   Entra com o login das Finanças (a mesma sessão); os números vêm da API das Finanças (duda_dados, duda_pdf).
+   Chega e se atualiza pelo GitHub junto com o Play Space (o Atualizar copia a pasta Duda).
+   ===================================================================== */
+:root {
+  --red: #B3202E; --red-2: #D7374A; --red-3: #8E1522; --red-bg: #FBE3E5; --rosa: #F6C3C8;
+  --ink: #3B3B3B; --ink-2: #6B655E; --ink-3: #A39B91; --bg: #FAF3E9; --card: #FFFBF4; --soft: #F4EDE2; --line: rgba(59, 59, 59, .12);
+  --ok: #3F8F5E; --ok-bg: #DDEFE3; --bad: #B8402A; --bad-bg: #F9D9D0; --warn: #A86A0A; --warn-bg: #FBECC8; --ouro: #F0BB5F;
+  --sombra: 0 1px 2px rgba(40, 25, 15, .06), 0 8px 24px rgba(60, 35, 20, .08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 Nunito, system-ui, -apple-system, Segoe UI, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
+.pos { color: var(--ok); } .neg { color: var(--bad); }
+
+/* ---------- entrar: a princesa com a varinha ---------- */
+.entrar { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(120% 70% at 50% 0%, #D7374A 0%, #B3202E 46%, #7E1320 100%); position: relative; overflow: hidden; }
+.entrar::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px), radial-gradient(circle at 82% 12%, rgba(255, 255, 255, .45) 0 1.2px, transparent 2px),
+  radial-gradient(circle at 70% 64%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px), radial-gradient(circle at 22% 78%, rgba(255, 255, 255, .4) 0 1.2px, transparent 2px), radial-gradient(circle at 92% 86%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px); pointer-events: none; }
+.entrar-caixa { position: relative; width: 100%; max-width: 380px; text-align: center; }
+.princesa { display: block; width: 230px; max-width: 70vw; height: auto; margin: 0 auto -18px; position: relative; z-index: 1; filter: drop-shadow(0 10px 18px rgba(60, 0, 10, .35)); }
+.entrar-cartao { background: var(--card); border-radius: 26px; padding: 34px 22px 22px; box-shadow: 0 20px 50px rgba(60, 0, 10, .35); text-align: left; }
+.entrar-cartao h1 { text-align: center; font-size: 26px; font-weight: 800; color: var(--red); letter-spacing: -.01em; }
+.entrar-cartao .sub { text-align: center; color: var(--ink-2); margin: 4px 0 18px; font-size: 14px; }
+.campo { display: block; margin: 0 0 12px; }
+.campo span { display: block; font-weight: 800; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 5px 2px; }
+.inp { width: 100%; height: 48px; border: 1.5px solid #E7DCCF; border-radius: 14px; background: #fff; padding: 0 14px; font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.inp:focus { border-color: var(--red-2); box-shadow: 0 0 0 4px rgba(215, 55, 74, .16); }
+.senha-box { position: relative; } .senha-box .inp { padding-right: 52px; }
+.olho { position: absolute; right: 6px; top: 6px; width: 40px; height: 36px; border: 0; background: none; color: var(--ink-3); border-radius: 10px; display: grid; place-items: center; }
+.olho svg { width: 20px; height: 20px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 20px; border: 0; border-radius: 16px; font-weight: 800; font-size: 16px; }
+.btn-red { background: var(--red); color: #fff; box-shadow: 0 6px 16px rgba(179, 32, 46, .3); } .btn-red:active { transform: translateY(1px); }
+.btn-red[disabled] { opacity: .7; cursor: default; }
+.btn-claro { background: var(--card); color: var(--red); border: 1.5px solid var(--rosa); }
+.btn-cheio { width: 100%; margin-top: 4px; }
+.erro { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 0 0 12px; }
+.entrar-nota { text-align: center; color: var(--ink-3); font-size: 12.5px; margin: 14px 0 0; }
+.entrar-pe { color: rgba(255, 255, 255, .78); font-size: 12.5px; margin-top: 16px; }
+@keyframes brilho { 0%, 100% { opacity: .25; transform: scale(.6); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes varinha { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+.princesa .bri { transform-box: fill-box; transform-origin: center; animation: brilho 2.2s ease-in-out infinite; }
+.princesa .bri.b2 { animation-delay: .5s; } .princesa .bri.b3 { animation-delay: 1s; } .princesa .bri.b4 { animation-delay: 1.5s; }
+.princesa .braco { transform-origin: 157px 186px; animation: varinha 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .princesa .bri, .princesa .braco { animation: none; } }
+
+/* ---------- a tela da Duda ---------- */
+.topo { position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; box-shadow: 0 2px 12px rgba(80, 10, 20, .25); }
+.topo-in { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.topo-coroa { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
+.topo-coroa svg { width: 30px; height: 30px; }
+.topo h1 { font-size: 18px; font-weight: 800; line-height: 1.15; } .topo small { display: block; font-size: 12.5px; opacity: .85; font-weight: 600; }
+.topo-sair { margin-left: auto; height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .45); background: none; color: #fff; font-weight: 800; font-size: 14px; }
+.corpo { max-width: 1060px; margin: 0 auto; padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
+.periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 14px; }
+.periodo select { height: 40px; border-radius: 12px; border: 1.5px solid #E7DCCF; background: #fff; padding: 0 10px; font-weight: 800; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; max-width: 100%; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #E7DCCF; background: var(--card); font-weight: 800; font-size: 14px; color: var(--ink-2); }
+.chip.on { background: var(--red); border-color: var(--red); color: #fff; }
+.ola { font-family: Poppins, sans-serif; font-size: 21px; font-weight: 800; margin: 4px 0 2px; }
+.ola-sub { color: var(--ink-2); margin: 0 0 12px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 13px 14px; box-shadow: var(--sombra); min-width: 0; }
+.kpi small { display: block; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.kpi b { display: block; font: 800 21px/1.25 Poppins, sans-serif; margin: 3px 0 1px; overflow-wrap: anywhere; }
+.kpi span { color: var(--ink-2); font-size: 13px; }
+.kpi.destaque { border: 0; color: #fff; background: linear-gradient(135deg, #3F8F5E, #2F7A4E); } .kpi.destaque.ruim { background: linear-gradient(135deg, #C44A33, #A33521); }
+.kpi.destaque small, .kpi.destaque span { color: rgba(255, 255, 255, .85); }
+.placar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.selo { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 11px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.selo.ok { background: var(--ok-bg); color: var(--ok); } .selo.ruim { background: var(--bad-bg); color: var(--bad); } .selo.alerta { background: var(--warn-bg); color: var(--warn); } .selo.neutro { background: var(--soft); color: var(--ink-2); }
+.cartao { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--sombra); margin-bottom: 14px; }
+.cartao h2 { font-size: 16.5px; font-weight: 800; } .cartao .exp { color: var(--ink-2); font-size: 13.5px; margin: 3px 0 10px; }
+.grafico svg { display: block; width: 100%; height: auto; }
+.grafico .barra { cursor: pointer; } .grafico .apagada { opacity: .35; }
+.dica { margin-top: 8px; background: var(--soft); border-radius: 12px; padding: 9px 12px; font-size: 14px; }
+.dois { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+.uni { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+.uni:first-of-type { border-top: 0; }
+.uni b { font-weight: 800; } .uni .res { font: 800 15.5px/1.3 Poppins, sans-serif; text-align: right; white-space: nowrap; }
+.uni .det { color: var(--ink-2); font-size: 13px; } .uni .rk { text-align: right; }
+.trilha { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin-top: 5px; display: flex; }
+.trilha i { display: block; height: 100%; }
+.item { padding: 9px 0; border-top: 1px solid var(--line); } .item:first-of-type { border-top: 0; }
+.item-l { display: flex; justify-content: space-between; gap: 10px; } .item-l b { font-weight: 800; min-width: 0; overflow-wrap: anywhere; } .item-l span { font-weight: 800; white-space: nowrap; }
+.item small { color: var(--ink-2); font-size: 12.5px; }
+.item .barrinha { height: 6px; border-radius: 99px; background: var(--red-bg); margin-top: 5px; overflow: hidden; } .item .barrinha i { display: block; height: 100%; background: var(--red-2); border-radius: 99px; }
+.pdfs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pdf { display: flex; gap: 12px; align-items: flex-start; text-align: left; border-radius: 20px; padding: 16px; border: 0; background: var(--red); color: #fff; box-shadow: 0 8px 20px rgba(179, 32, 46, .25); }
+.pdf.claro { background: var(--card); color: var(--ink); border: 1.5px solid var(--rosa); box-shadow: var(--sombra); }
+.pdf svg { width: 34px; height: 34px; flex: none; } .pdf b { display: block; font: 800 16.5px/1.25 Poppins, sans-serif; } .pdf span { display: block; font-size: 13.5px; opacity: .9; margin-top: 3px; }
+.pdf[disabled] { opacity: .65; cursor: default; }
+.vazio { text-align: center; color: var(--ink-2); padding: 30px 10px; }
+.pe { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
+.aviso { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; z-index: 20; max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.carregando { display: grid; place-items: center; min-height: 40vh; color: var(--ink-2); font-weight: 700; }
+@media (max-width: 860px) { .dois { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: 1fr 1fr; gap: 8px; } .kpi { padding: 11px 12px; border-radius: 16px; } .kpi b { font-size: 17px; }
+  .pdfs { grid-template-columns: 1fr; } .ola { font-size: 19px; } .topo h1 { font-size: 16.5px; }
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="carregando">Carregando…</div></div>
+<script>
+'use strict';
+const PS_PAGINA = '4.03';
+const API = '../financas/api.php';
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const RISCO = { baixo: ['Risco baixo', 'ok'], medio: ['Risco médio', 'alerta'], alto: ['Risco alto', 'ruim'], pouco: ['Pouco movimento', 'neutro'] };
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = (v, d = 2) => Math.abs(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const brl = v => (v < -0.004 ? '– ' : '') + 'R$ ' + num(v);
+const pct = v => v == null ? '—' : (v < 0 ? '–' : '') + num(v * 100, 1) + '%';
+const mil = v => (v < -0.004 ? '–' : v > 0.004 ? '+' : '') + num(Math.abs(v) / 1000, 1);
+const cls = v => v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '';
+let EU = null, D = null, ANO = new Date().getFullYear(), MES = 0, ocupado = false;
+
+async function api(acao, dados) {
+  let r;
+  try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify(Object.assign({ acao }, dados || {})) }); }
+  catch (e) { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
+  let j = {}; try { j = await r.json(); } catch (e) { /* resposta vazia */ }
+  if (r.status === 401 && acao !== 'entrar') { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); throw new Error('Entre de novo.'); }
+  if (!r.ok || j.ok === false) throw new Error(j.erro || 'Não deu certo (erro ' + r.status + ').');
+  return j;
+}
+function aviso(t) { let a = $('.aviso'); if (!a) { a = document.createElement('div'); a.className = 'aviso'; a.setAttribute('role', 'status'); document.body.appendChild(a); } a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3600); }
+
+/* ---------- a princesa (desenho próprio): a coroa, o vestido vermelho e a varinha com a estrela ---------- */
+function princesa() {
+  return `<svg class="princesa" viewBox="0 0 260 300" role="img" aria-label="Uma princesa segurando uma varinha mágica">
+  <defs><linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E0465A"/><stop offset="1" stop-color="#B3202E"/></linearGradient>
+    <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F0B43C"/></linearGradient></defs>
+  <ellipse cx="122" cy="292" rx="86" ry="7" fill="#5E0E18" opacity=".25"/>
+  <path d="M74 120c-8 40-14 86-6 128 30 10 78 10 108 0 8-42 2-88-6-128z" fill="#6B3B2A"/>
+  <path d="M82 214h80c18 30 32 52 40 74-56 14-144 14-200 0 8-22 22-44 40-74z" fill="url(#vest)"/>
+  <path d="M96 222c-10 22-18 42-22 62M122 222v68M148 222c10 22 18 42 22 62" stroke="#FFFFFF" stroke-opacity=".28" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M93 176c18-8 40-8 58 0l9 42H84z" fill="#C42B3C"/>
+  <path d="M108 176l14 16 14-16" fill="none" stroke="#FBE3E5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="82" y="210" width="80" height="9" rx="4.5" fill="url(#ouro)"/>
+  <circle cx="122" cy="214.5" r="5.5" fill="#E0465A" stroke="#FFE08A" stroke-width="2"/>
+  <circle cx="90" cy="182" r="13" fill="#E0465A"/>
+  <path d="M84 190c-6 14-10 28-12 40" stroke="#F6CDB0" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <circle cx="72" cy="234" r="7.5" fill="#F6CDB0"/>
+  <rect x="113" y="150" width="18" height="24" rx="8" fill="#EDBE9F"/>
+  <circle cx="122" cy="118" r="42" fill="#F6CDB0"/>
+  <path d="M80 122c-2-30 18-50 42-50s44 20 42 50c-8-14-20-26-42-28-22 2-34 14-42 28z" fill="#6B3B2A"/>
+  <path d="M120 78c-10 10-22 16-38 18 8-14 22-22 38-18z" fill="#7E4835"/>
+  <ellipse cx="107" cy="121" rx="4.2" ry="5.4" fill="#3B2A24"/><ellipse cx="137" cy="121" rx="4.2" ry="5.4" fill="#3B2A24"/>
+  <circle cx="108.6" cy="119" r="1.5" fill="#fff"/><circle cx="138.6" cy="119" r="1.5" fill="#fff"/>
+  <path d="M101 111.5q6-4 11 0M132 111.5q6-4 11 0" stroke="#6B3B2A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle cx="98" cy="134" r="7" fill="#F39AA3" opacity=".6"/><circle cx="146" cy="134" r="7" fill="#F39AA3" opacity=".6"/>
+  <path d="M112 137q10 10 20 0" stroke="#B5473E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M96 84l6-28 12 16 8-22 8 22 12-16 6 28z" fill="url(#ouro)" stroke="#E2A23A" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="122" cy="72" r="4" fill="#E0465A"/><circle cx="106" cy="76" r="3" fill="#4FA3C7"/><circle cx="138" cy="76" r="3" fill="#4FA3C7"/>
+  <circle cx="102" cy="56" r="2.6" fill="#FFE08A"/><circle cx="122" cy="50" r="2.8" fill="#FFE08A"/><circle cx="142" cy="56" r="2.6" fill="#FFE08A"/>
+  <g class="braco">
+    <path d="M155 186c10-8 20-22 28-38" stroke="#F6CDB0" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <circle cx="154" cy="182" r="13" fill="#E0465A"/>
+    <path d="M186 146l26-74" stroke="#8A5A3B" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="186" cy="144" r="8" fill="#F6CDB0"/>
+    <path d="M214 44l6.2 12.6 13.8 2-10 9.8 2.4 13.8-12.4-6.6-12.4 6.6 2.4-13.8-10-9.8 13.8-2z" fill="url(#ouro)" stroke="#E2A23A" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <path class="bri" d="M244 30l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z" fill="#FFF4C9"/>
+  <path class="bri b2" d="M190 24l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8z" fill="#FFFFFF"/>
+  <path class="bri b3" d="M246 84l1.8 4.8 4.8 1.8-4.8 1.8-1.8 4.8-1.8-4.8-4.8-1.8 4.8-1.8z" fill="#FFE08A"/>
+  <path class="bri b4" d="M222 104l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#FFFFFF"/>
+</svg>`;
+}
+const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const COROA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11l5.5 5L16 7l5.5 9L27 11l-2.4 13H7.4z" fill="#FFE08A" stroke="#F0B43C" stroke-width="1.6" stroke-linejoin="round"/><rect x="7.4" y="24" width="17.2" height="3.4" rx="1.7" fill="#FFE08A"/><circle cx="16" cy="18" r="2" fill="#E0465A"/></svg>';
+const PDF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 11h5M11 8.5v5"/></svg>';
+
+function telaEntrar(msg) {
+  document.title = 'Relatório Duda · Play Space';
+  $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${princesa()}
+    <form class="entrar-cartao" id="f-entrar" novalidate autocomplete="on">
+      <h1>Relatório Duda</h1><p class="sub">Os números da Play Space, só para a dona</p>
+      ${msg ? `<div class="erro" role="alert">${esc(msg)}</div>` : '<div class="erro" role="alert" hidden></div>'}
+      <label class="campo"><span>Login</span><input class="inp" id="e-login" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="campo"><span>Senha</span><div class="senha-box"><input class="inp" id="e-senha" name="password" type="password" autocomplete="current-password" required><button type="button" class="olho" id="e-olho" aria-label="Mostrar a senha">${OLHO}</button></div></label>
+      <button class="btn btn-red btn-cheio" type="submit" id="e-ir">Entrar</button>
+      <p class="entrar-nota">Use o mesmo login das Finanças.</p>
+    </form><div class="entrar-pe">Play Space · ${esc(PS_PAGINA)}</div></div></div>`;
+  const f = $('#f-entrar'), er = $('.erro', f);
+  $('#e-olho').onclick = () => { const s = $('#e-senha'); const ver = s.type === 'password'; s.type = ver ? 'text' : 'password'; $('#e-olho').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); };
+  f.onsubmit = async e => { e.preventDefault(); const l = $('#e-login').value.trim(), s = $('#e-senha').value, b = $('#e-ir');
+    if (!l || !s) { er.textContent = 'Digite o login e a senha.'; er.hidden = false; return; }
+    b.disabled = true; b.textContent = 'Entrando…';
+    try { const r = await api('entrar', { login: l, senha: s }); EU = r.usuario; guardaSenha(l, s); await abrir(); }
+    catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false; b.textContent = 'Entrar'; $('#e-senha').select(); } };
+  setTimeout(() => { const i = $('#e-login'); if (i && !msg) i.focus({ preventScroll: true }); }, 60);
+}
+/* o celular oferece guardar a senha (como no Play Space) */
+function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: l, password: s, name: EU ? EU.nome : l })).catch(() => {}); } catch (e) { /* sem guardar */ } }
+
+async function abrir() {
+  document.title = 'Relatório Duda · Play Space';
+  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa">${COROA}</span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
+  $('#sair').onclick = async () => { try { await api('sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
+  await carregar();
+}
+async function carregar() {
+  const c = $('#corpo'); if (!c) return;
+  try { D = await api('duda_dados', { ano: ANO, mes: MES }); }
+  catch (e) { if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
+  if (!D.meses.length && D.anos.length && !D.anos.includes(ANO)) { ANO = D.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
+  desenhar();
+}
+
+function grafico(M, meses, foco) {
+  const W = 640, H = 250, pt = 30, pb = 34, ph = H - pt - pb, n = Math.max(1, meses.length), cw = W / n, bw = Math.min(34, cw * 0.58);
+  const vs = meses.map(m => M[m] && M[m].tem ? M[m].res : 0).concat([0]), topo = Math.max(...vs), fundo = Math.min(...vs), amp = Math.max(1, topo - fundo);
+  const Y = v => pt + ph * (topo - v) / amp, z = Y(0);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro ou prejuízo de cada mês"><line x1="0" x2="${W}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}" stroke="#A39B91" stroke-width="1.2"/>`;
+  meses.forEach((m, i) => { const c = M[m], cx = cw * i + cw / 2, x0 = cx - bw / 2, apag = foco && foco !== m ? ' apagada' : '';
+    s += `<text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="15" font-weight="${foco === m ? 800 : 600}" fill="${foco === m ? '#3B3B3B' : '#A39B91'}">${AB[m - 1]}</text>`;
+    if (!c || !c.tem) { s += `<text x="${cx.toFixed(1)}" y="${(z - 5).toFixed(1)}" text-anchor="middle" font-size="13" fill="#A39B91">–</text>`; return; }
+    const v = c.res, h = Math.max(2, Math.abs(Y(v) - z)), r = Math.min(5, bw / 2, h), cor = v > 0.004 ? '#3F8F5E' : v < -0.004 ? '#B8402A' : '#A39B91';
+    const d = v >= 0 ? `M${x0},${z} V${z - h + r} Q${x0},${z - h} ${x0 + r},${z - h} H${x0 + bw - r} Q${x0 + bw},${z - h} ${x0 + bw},${z - h + r} V${z} Z`
+                     : `M${x0},${z} V${z + h - r} Q${x0},${z + h} ${x0 + r},${z + h} H${x0 + bw - r} Q${x0 + bw},${z + h} ${x0 + bw},${z + h - r} V${z} Z`;
+    s += `<g class="barra${apag}" data-m="${m}" tabindex="0" role="button" aria-label="${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}"><rect x="${(cx - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H - pb}" fill="transparent"/><path d="${d}" fill="${cor}"/>
+      <text x="${cx.toFixed(1)}" y="${(v >= 0 ? z - h - 7 : z + h + 17).toFixed(1)}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#3B3B3B">${mil(v)}</text></g>`; });
+  return s + '</svg>';
+}
+function dicaMes(m) {
+  const c = D.TM[m]; if (!c) return '';
+  return `<b>${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)}:</b> ${c.res >= 0 ? `<b class="pos">lucro de ${brl(c.res)}</b>` : `<b class="neg">prejuízo de ${brl(-c.res)}</b>`} · faturou ${brl(c.fat)} e gastou ${brl(c.desp)}${c.margem != null ? ` · margem ${pct(c.margem)}` : ''}`;
+}
+
+function desenhar() {
+  const c = $('#corpo'); if (!c || !D) return; const T = D.T, nomeP = MES ? MESES[MES - 1] : D.periodo;
+  const anos = (D.anos && D.anos.length ? D.anos : [ANO]).slice().sort((a, b) => b - a); if (!anos.includes(ANO)) anos.unshift(ANO);
+  const comDados = D.comDados || [];
+  const chips = `<button class="chip${MES ? '' : ' on'}" data-mes="0">${D.ano === new Date().getFullYear() ? 'Este ano' : 'Ano todo'}</button>` + comDados.map(m => `<button class="chip${MES === m ? ' on' : ''}" data-mes="${m}">${AB[m - 1]}</button>`).join('');
+  if (!D.meses.length || !D.U.length) {
+    c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
+      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>Os números vêm das Finanças: a planilha do financeiro importada em Lançamentos.</div>`;
+    ligar(); return; }
+  const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
+  const lucro = T.res >= 0, maxFat = Math.max(1, ...D.U.map(x => Math.max(x.A.fat, x.A.desp)));
+  const unidades = D.U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco];
+    return `<div class="uni"><div><b>${esc(x.u)}</b><div class="det">faturou ${brl(A.fat)} · gastou ${brl(A.desp)}</div></div><div class="res ${cls(A.res)}">${A.res > 0.004 ? '▲ ' : A.res < -0.004 ? '▼ ' : ''}${brl(A.res)}</div>
+      <div class="det">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde · ${A.vermelhos} no vermelho${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</div><div class="rk"><span class="selo ${rc}">${rt}</span></div>
+      <div class="trilha" aria-hidden="true"><i style="width:${(Math.min(A.fat, A.desp) / maxFat * 100).toFixed(1)}%;background:#C9BFB3"></i><i style="width:${(Math.abs(A.fat - A.desp) / maxFat * 100).toFixed(1)}%;background:${A.res >= 0 ? '#3F8F5E' : '#B8402A'}"></i></div></div>`; }).join('');
+  const tops = D.itens.slice(0, 8), maxIt = Math.max(1, ...tops.map(x => x.v));
+  const itens = tops.map(x => `<div class="item"><div class="item-l"><b>${esc(x.item)}</b><span>${brl(x.v)}</span></div><small>${esc(x.u)}${x.qv ? ` · ${x.qv.toLocaleString('pt-BR')} vendidos` : ''}</small><div class="barrinha"><i style="width:${(x.v / maxIt * 100).toFixed(1)}%"></i></div></div>`).join('');
+  const foco = MES || D.meses[D.meses.length - 1];
+  c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips" role="group" aria-label="O mês">${chips}</div></div>
+    <p class="ola">${lucro ? 'A Play Space deu lucro' : 'A Play Space deu prejuízo'} ${MES ? 'em ' + esc(nomeP) : 'de ' + esc(nomeP)}</p>
+    <p class="ola-sub">${ANO} · o faturamento menos as despesas de todas as unidades (sem o investimento)</p>
+    <div class="kpis">
+      <div class="kpi destaque${lucro ? '' : ' ruim'}"><small>${lucro ? 'Lucro' : 'Prejuízo'}</small><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></div>
+      <div class="kpi"><small>Faturamento</small><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></div>
+      <div class="kpi"><small>Despesas</small><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></div>
+      <div class="kpi"><small>Folga antes do vermelho</small><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></div>
+    </div>
+    <div class="placar"><span class="selo ok">▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</span><span class="selo ruim">▼ ${nr} no vermelho</span>${T.inv > 0.004 ? `<span class="selo neutro">Investimento à parte: ${brl(T.inv)}</span>` : ''}</div>
+    <section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro; vermelho, prejuízo. O número é o resultado do mês em mil reais. Toque num mês para ver.</p>${grafico(D.TM, D.meses, MES)}<div class="dica" id="dica">${dicaMes(foco)}</div></section>
+    <div class="dois">
+      <section class="cartao"><h2>Cada unidade</h2><p class="exp">O resultado ${MES ? 'do mês' : 'do período'} e o risco (a folga antes do vermelho e os meses no vermelho).</p>${unidades}</section>
+      <section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Os itens do faturamento ${MES ? 'do mês' : 'do período'} (o PDF destrinchado traz todos, e cada produto da loja).</p>${itens || '<div class="vazio">Nada vendido no período.</div>'}</section>
+    </div>
+    <section class="cartao"><h2>Baixar em PDF</h2><p class="exp">${MES ? `De ${esc(nomeP)} de ${ANO}` : `De ${esc(nomeP)} de ${ANO}`}. Escolha outro mês lá em cima para o PDF daquele mês.</p>
+      <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
+        <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
+    <p class="pe">Os números vêm das Finanças (a planilha do financeiro e os lançamentos) · Play Space ${esc(PS_PAGINA)}</p>`;
+  ligar();
+  $$('.barra', c).forEach(g => { const mostra = () => { $('#dica').innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('click', mostra); g.addEventListener('mouseenter', mostra); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostra(); } }); });
+  $$('[data-pdf]', c).forEach(b => b.onclick = () => baixarPdf(b));
+}
+function ligar() {
+  const a = $('#ano'); if (a) a.onchange = () => { ANO = +a.value; MES = 0; mostrarCarregando(); carregar(); };
+  $$('[data-mes]').forEach(b => b.onclick = () => { const m = +b.dataset.mes; if (m === MES) return; MES = m; mostrarCarregando(); carregar(); });
+}
+function mostrarCarregando() { const c = $('#corpo'); if (c) $$('.kpis, .grafico, .dois, .pdfs', c).forEach(x => { x.style.opacity = '.45'; }); }
+
+async function baixarPdf(b) {
+  if (ocupado) return; ocupado = true; const tipo = b.dataset.pdf, txt = $('b', b).textContent; $('b', b).textContent = 'Gerando o PDF…'; b.disabled = true;
+  try {
+    let r; try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify({ acao: 'duda_pdf', ano: ANO, mes: MES, tipo }) }); }
+    catch (e) { throw new Error('Sem conexão com o servidor. Tente de novo.'); }
+    if (r.status === 401) { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); return; }
+    const ct = r.headers.get('Content-Type') || '';
+    if (!r.ok || ct.indexOf('pdf') < 0) { let j = {}; try { j = await r.json(); } catch (e) { /* sem texto */ } throw new Error(j.erro || 'Não deu para gerar o PDF.'); }
+    const blob = await r.blob(), cd = r.headers.get('Content-Disposition') || '', nome = (/filename="([^"]+)"/.exec(cd) || [])[1] || `relatorio-duda-${tipo}-${ANO}.pdf`;
+    const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000); aviso('PDF baixado ✓');
+  } catch (e) { aviso(e.message); }
+  finally { ocupado = false; if (b.isConnected) { $('b', b).textContent = txt; b.disabled = false; } }
+}
+
+/* a página velha (guardada no navegador) se renova sozinha quando o Play Space novo chega (o Atualizar do GitHub) */
+function maisNova(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
+(async function inicio() {
+  let r;
+  try { r = await api('estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${princesa()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; return; }
+  if (r.ps && maisNova(r.ps, PS_PAGINA)) { let ja = ''; try { ja = sessionStorage.getItem('duda-renovou') || ''; } catch (e) { /* sem guardar */ }
+    if (ja !== r.ps) { try { sessionStorage.setItem('duda-renovou', r.ps); } catch (e) { /* sem guardar */ } location.replace(location.pathname + '?v=' + encodeURIComponent(r.ps)); return; } }
+  if (!r.temConta) { telaEntrar('O acesso das Finanças ainda não foi criado. Crie primeiro em /financas e volte aqui.'); return; }
+  if (r.usuario) { EU = r.usuario; await abrir(); } else telaEntrar('');
+})();
+</script>
+</body>
+</html>
