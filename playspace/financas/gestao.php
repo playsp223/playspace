@@ -343,12 +343,11 @@ function flPdf(array $in): string {
   $p = new PdfSimples(); $M = 40; $W = PdfSimples::W - 2 * $M; $y = 0;
   $CORAL = 'E25B3F'; $TINTA = '3B3B3B'; $MUDO = '7A736B'; $GRADE = 'ECE2D5'; $FUNDO = 'FFF8EE';
   $AZUL = '2A78D6'; $LARANJA = 'EB6834'; $VERDE = '1BAF7A'; $CINZA = 'A39B91';
-  $logo = @file_get_contents(__DIR__ . '/../img/logo-pdf.jpg') ?: '';
   $titulo = 'Relatório financeiro'; $sub = $mes ? ucfirst(FL_MESES[$mes - 1]) . ' de ' . $R['ano'] : 'Ano de ' . $R['ano'] . ' · mês a mês';
-  $cab = function () use ($p, $M, $W, $titulo, $sub, $CORAL, $TINTA, $MUDO, $R, $logo, &$y) {
+  $cab = function () use ($p, $M, $W, $titulo, $sub, $CORAL, $TINTA, $MUDO, $R, &$y) {
     $p->ret(0, 0, PdfSimples::W, 6, $CORAL);
-    if ($logo !== '') $p->imagem($logo, $M, 18, 62, 50);
-    $x = $logo !== '' ? $M + 74 : $M;
+    $p->castelo($M, 18, 50);   /* 4.00: a logo é o castelo do ícone do aplicativo */
+    $x = $M + 62;
     $p->texto($x, 32, 'PLAY SPACE · FINANÇAS', 8.5, true, $CORAL); $p->texto($M + $W, 32, 'Gerado em ' . finDataBR(substr((string)$R['gerado'], 0, 10)) . ' às ' . substr((string)$R['gerado'], 11, 5), 8.5, false, $MUDO, 'D');
     $p->texto($x, 56, $titulo, 21, true, $TINTA); $p->texto($x, 72, $sub, 10.5, false, $MUDO); $y = 88;
   };

@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzz. Finanças: a logo do castelo nos PDFs (4.00)
+
+Os PDFs das Finanças agora mostram a mesma logo do aplicativo (o castelo no quadrado coral), no lugar da logo antiga de blocos coloridos.
+
+- Vale para todos os PDFs das Finanças: Relatório financeiro, Festas, Festas do ano, Relatório do caixa, Vendas por cliente, Comissões, Freelancers e o Resumo.
+- O castelo é desenhado direto no PDF (formas, não foto), então fica nítido em qualquer tamanho e na impressão.
+- Aparece na capa de cada PDF e, pequeno, no topo das páginas seguintes.
+- Nada muda nos números nem no jeito de gerar os PDFs.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzz. Finanças: o resultado de cada local, mês a mês, no verde ou no vermelho (3.99)
 
 Pedido do dono: "um gráfico mês a mês do que a gente teve por unidade de saldo positivo com as despesas e de saldo negativo com as despesas ... o vermelho, tá no vermelho, ... o verde ficou no verde".

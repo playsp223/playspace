@@ -301,6 +301,29 @@ final class PdfSimples {
     $c1x = $x0 + 2 / 3 * ($x1 - $x0); $c1y = $y0 + 2 / 3 * ($y1 - $y0); $c2x = $x2 + 2 / 3 * ($x1 - $x2); $c2y = $y2 + 2 / 3 * ($y1 - $y2);
     $this->s .= 'q 1 J ' . self::cor($cor) . ' RG ' . self::n($esp) . ' w ' . self::n($x0) . ' ' . self::n(self::H - $y0) . ' m ' . self::n($c1x) . ' ' . self::n(self::H - $c1y) . ' ' . self::n($c2x) . ' ' . self::n(self::H - $c2y) . ' ' . self::n($x2) . ' ' . self::n(self::H - $y2) . " c S Q\n";
   }
+  /* 4.00: o polígono cheio (os telhados do castelo) */
+  function poligono(array $pts, $cor) {
+    if (count($pts) < 3) return; $o = '';
+    foreach ($pts as $i => [$x, $y]) $o .= self::n($x) . ' ' . self::n(self::H - $y) . ($i ? ' l ' : ' m ');
+    $this->s .= self::cor($cor) . ' rg ' . $o . "h f\n";
+  }
+  /* 4.00 (o dono: "faça uma logo bonitinha, igual a que tem no sistema, na cara do aplicativo"): a logo do PDF é o ícone do aplicativo,
+     o castelo no quadrado coral de cantos redondos, desenhado aqui (fica nítido em qualquer tamanho e sem fundo branco em volta).
+     As medidas são as do icone-512.png (de 0 a 512), em escala. */
+  function castelo($x, $y, $tam) {
+    $k = $tam / 512; $P = fn($a, $b) => [$x + $a * $k, $y + $b * $k];
+    $this->ret($x, $y, $tam, $tam, 'E25B3F', 112 * $k);
+    $this->poligono([$P(92.5, 245), $P(148, 134), $P(203.5, 245)], 'F5BEA9');
+    $this->poligono([$P(307.5, 245), $P(363, 134), $P(418.5, 245)], 'F0BB5F');
+    $this->ret($x + 251 * $k, $y + 52 * $k, 9 * $k, 60 * $k, '3B3B3B', 4.5 * $k);
+    $this->poligono([$P(260, 57), $P(304, 74), $P(260, 91)], 'F0BB5F');
+    $this->poligono([$P(180, 226), $P(256, 104), $P(332, 226)], 'FAF3E9');
+    $this->ret($x + 103 * $k, $y + 225 * $k, 306 * $k, 193 * $k, 'FAF3E9', 12 * $k);
+    $this->circulo($x + 158.5 * $k, $y + 291.5 * $k, 24.5 * $k, 'F0BB5F');
+    $this->circulo($x + 352.5 * $k, $y + 291.5 * $k, 24.5 * $k, 'E25B3F');
+    $this->circulo($x + 256 * $k, $y + 354 * $k, 46 * $k, '3B3B3B');
+    $this->ret($x + 210 * $k, $y + 354 * $k, 92 * $k, 64 * $k, '3B3B3B');
+  }
   function linha($x1, $y1, $x2, $y2, $cor = 'E8DFD3', $esp = 0.7) { $this->s .= self::cor($cor) . ' RG ' . self::n($esp) . ' w ' . self::n($x1) . ' ' . self::n(self::H - $y1) . ' m ' . self::n($x2) . ' ' . self::n(self::H - $y2) . " l S\n"; }
   // o rodapé de cada página (precisa saber quantas páginas são): chamado no fim, para cada uma
   function rodape(callable $f) { $this->pagina(); foreach ($this->pags as $i => $s) { $this->s = ''; $f($this, $i + 1, count($this->pags)); $this->pags[$i] = $s . $this->s; } $this->s = ''; }

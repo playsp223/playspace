@@ -14,10 +14,9 @@ final class PdfBonito {
   const MENTA = 'DBE8DA'; const VERM = 'C2412A'; const VERM2 = 'F9D9D0'; const PIX = '4FA37E'; const CINZA = '8C8279';
   const FORMAS = ['credito' => ['Crédito', 'E25B3F'], 'debito' => ['Débito', 'F0BB5F'], 'pix' => ['Pix', '4FA37E'], 'dinheiro' => ['Dinheiro', '8C8279']];
   public $p; public $y = 0; public $M = 36; public $W;
-  private $tit; private $sub; private $logo; private $rod;
+  private $tit; private $sub; private $rod;
   function __construct(string $titulo, string $sub, string $rodape = '') {
     $this->p = new PdfSimples(); $this->W = PdfSimples::W - 2 * $this->M; $this->tit = $titulo; $this->sub = $sub; $this->rod = $rodape !== '' ? $rodape : $titulo;
-    $this->logo = @file_get_contents(__DIR__ . '/../img/logo-pdf.jpg') ?: '';
   }
   static function brl($v) { return finBrl($v); }
   static function pct($a, $b, int $casas = 1) { return $b > 0.004 ? number_format($a / $b * 100, $casas, ',', '.') . '%' : '–'; }
@@ -55,8 +54,8 @@ final class PdfBonito {
   function valor(float $x, float $y, string $t, float $tam, float $max, string $cor, string $al = 'E') { $p = $this->p; while ($tam > 8 && $p->larg($t, $tam, true) > $max) $tam -= 0.5; $p->texto($x, $y, $t, $tam, true, $cor, $al); }
   function capaBlocos(string $fala = '') {
     $p = $this->p; $M = $this->M; $W = $this->W; $this->fundoPg = self::CREME; $p->ret(0, 0, PdfSimples::W, PdfSimples::H, self::CREME);
-    if ($this->logo !== '') $p->imagem($this->logo, $M, 30, 62, 50.2);
-    $x = $M + ($this->logo !== '' ? 78 : 0); $ux = $M + $W - 33; $uy = 60; $lim = $M + $W;
+    $p->castelo($M, 30, 52);   /* 4.00: a logo é o castelo do ícone do aplicativo */
+    $x = $M + 66; $ux = $M + $W - 33; $uy = 60; $lim = $M + $W;
     $this->urso($ux, $uy, 0.74);
     if ($fala !== '') {   /* o balão do ursinho, à esquerda dele */
       $tam = 8.2; $L = array_slice($p->quebra($fala, 136, $tam, true), 0, 3); $w = 0; foreach ($L as $l) $w = max($w, $p->larg($l, $tam, true)); $w += 24; $h = 13 + count($L) * 11;
@@ -84,8 +83,8 @@ final class PdfBonito {
     $p = $this->p; $M = $this->M; $W = $this->W; $H = 150;
     $p->ret(0, 0, PdfSimples::W, $H, self::CREME); $p->ret(0, 0, PdfSimples::W, 5, self::CORAL);
     foreach ([[300, 24, 3.2, self::PESSEGO], [338, 128, 2.4, self::MOSTARDA], [412, 18, 2.2, 'B9D3B7'], [262, 134, 2.8, 'B9D3B7'], [452, 132, 2.2, self::PESSEGO], [370, 40, 1.8, self::MOSTARDA]] as [$cx, $cy, $r, $c]) $p->circulo($cx, $cy, $r, $c);   /* confetes */
-    if ($this->logo !== '') $p->imagem($this->logo, $M, 26, 80, 64.8);
-    $x = $M + ($this->logo !== '' ? 96 : 0);
+    $p->castelo($M, 26, 64);
+    $x = $M + 80;
     $p->texto($x, 40, 'PLAY SPACE · FINANÇAS', 8.5, true, self::CORAL);
     $tam = 23; while ($tam > 15 && $p->larg($this->tit, $tam, true) > 300) $tam -= 0.5;
     $p->texto($x, 68, $this->tit, $tam, true, self::TINTA);
@@ -98,8 +97,8 @@ final class PdfBonito {
   function cabPeq() {
     $p = $this->p; $M = $this->M; $W = $this->W;
     $p->ret(0, 0, PdfSimples::W, 58, self::CREME); $p->ret(0, 0, PdfSimples::W, 4, self::CORAL);
-    if ($this->logo !== '') $p->imagem($this->logo, $M, 16, 37, 30);
-    $x = $M + ($this->logo !== '' ? 46 : 0); $p->texto($x, 28, 'PLAY SPACE · FINANÇAS', 7.5, true, self::CORAL); $p->texto($x, 42, $this->tit . ' · ' . $this->sub, 10, true, self::TINTA);
+    $p->castelo($M, 15, 30);
+    $x = $M + 40; $p->texto($x, 28, 'PLAY SPACE · FINANÇAS', 7.5, true, self::CORAL); $p->texto($x, 42, $this->tit . ' · ' . $this->sub, 10, true, self::TINTA);
     $this->urso($M + $W - 16, 34, 0.24, false);
     $this->y = 74;
   }
