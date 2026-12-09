@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzz. Chave "Login expira em 2 minutos sem atividade" no cadastro do gestor (3.96)
+
+Pedido do dono: "no perfil [de uma gestora] ... uma ativação igual a caixinha do iPhone ... Login expira em 2 minutos sem atividade. Porque o dela, ela trabalha home office, então não faz tanto sentido igual para nós que trabalha na loja."
+
+- **Onde:** Ajustes → Equipe → tocar na pessoa → "Editar pessoa". Logo abaixo de "Aparece em Quem está vendendo" aparece a chave (igual à do iPhone) **Login expira em 2 minutos sem atividade**.
+- **Ligada (de fábrica):** como na 3.92, no computador o gestor sai sozinho com 2 minutos sem uso.
+- **Desligada:** o login desse gestor fica aberto, mesmo parado (para quem trabalha em casa). Ao abrir o sistema de novo, também não pede a senha por causa do tempo parado.
+- **Só para o gestor:** no cadastro do supervisor e do operador a chave não aparece (eles não saem sozinhos). Se a pessoa deixa de ser gestor, a chave volta para ligada.
+- **Só o gestor muda** (a Equipe é do gestor). Na lista da Equipe, o gestor com a chave desligada mostra "· login não expira". A mudança fica no histórico ("Login de ...: não expira mais com 2 minutos sem uso · por ...").
+- **No servidor:** coluna `usuarios.sem_expirar` (versão do banco 70); `usuario_salvar` recebe `expira: 'sim' | 'nao'`; `dados` devolve `sem_expirar` no `eu` e na `equipe`.
+
+**Conferido** (servidor de teste, gestora de teste "Bruna Teste"): a chave aparece ligada, um toque desliga, salvar grava; a lista mostra "login não expira"; no cadastro da operadora a chave não aparece e aparece ao trocar o papel para gestor; com as duas paradas 2 min e 10 s, a gestora com a chave ligada saiu sozinha e a com a chave desligada continuou logada. No computador e no celular (390 px), sem rolagem para o lado e sem erro na página.
+
 ## 6zzzzzzzzzzzzzzzzzz. O gestor escolhe a unidade de cada venda (3.95)
 
 Pedido do dono: "quando o gestor for fazer um lançamento, ele tem que escolher para qual unidade ele está lançando. Se é para Anália, Morumbi, se ele estiver na Play"; "Esse campo precisa aparecer só para o gestor, porque o operador já fica fixo numa unidade"; "eu tenho que ter essa opção para ir para o centro de custo correto, porque o gestor fica em todos".

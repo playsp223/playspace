@@ -602,6 +602,10 @@ function db(): PDO {
     $pdo->exec('CREATE INDEX IF NOT EXISTS caixa_fechado_dia ON caixa_fechado (dia, unidade_id)');
     $pdo->exec('PRAGMA user_version = 69');
   }
+  if ($v < 70) { /* 3.96: o gestor cujo login não expira com 2 minutos sem uso (quem trabalha em casa). 0 = expira (como sempre) */
+    try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN sem_expirar INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 70');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -891,7 +895,7 @@ function anotacoesLista(): array {
 }
 function eu(): ?array {
   $id = (int)($_SESSION['uid'] ?? 0); if (!$id) return null;
-  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([$id]);   // 2.02: e a unidade dela
+  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([$id]);   // 2.02: e a unidade dela
   $u = $q->fetch() ?: null;
   if ($u && (int)$u['sessao'] !== (int)($_SESSION['sv'] ?? 0)) { $GLOBALS['PS_SENHA_TROCADA'] = true; return null; }   /* 2.60: a senha foi trocada depois que esta sessão entrou */
   if ($u) unset($u['sessao']);
