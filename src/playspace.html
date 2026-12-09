@@ -2666,6 +2666,7 @@ const p2 = n => String(n).padStart(2, '0');
 const hm = min => { min = Math.round(min); return Math.floor(min / 60) + 'h' + (min % 60 ? p2(min % 60) : ''); };
 const hora = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
 const isoDia = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const horaLoja = d => isoDia(d) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());   /* 3.94: "2026-12-09 15:04:05", no relógio da tela (o do servidor) */
 // os nomes (da criança e do responsável) aparecem sempre em MAIÚSCULAS, mesmo escritos em minúsculas; na mensagem para o responsável vão como se escreve
 const MAI = t => String(t == null ? '' : t).replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR');
 const MAIT = t => String(t == null ? '' : t).trim().toLocaleUpperCase('pt-BR');   // texto livre (observação, motivo): mantém as quebras de linha
@@ -2797,7 +2798,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.93';
+const VERSAO = '3.94';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3074,7 +3075,7 @@ function offGuardarDados(d) { if (MODO !== 'servidor') return; clearTimeout(OFF_
 const filaGuardar = () => IDB.por('fila', { fila: OFF.fila, prob: OFF.prob });
 async function offLerFila() { const f = await IDB.ler('fila'); if (f) { OFF.fila = Array.isArray(f.fila) ? f.fila : []; OFF.prob = Array.isArray(f.prob) ? f.prob : []; } }
 function offRegistrarSW() { try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { }); } catch (e) { } }
-function offLigar() { if (OFF.on || MODO !== 'servidor') return; OFF.on = true; OFF.desde = new Date(); offFaixa(); }
+function offLigar() { if (OFF.on || MODO !== 'servidor') return; OFF.on = true; OFF.desde = new Date(Date.now() + DESVIO); offFaixa(); }
 // a faixa de cima: sem internet (com o que está guardado para enviar), enviando, ou o que o servidor não aceitou
 function offFaixa() {
   let f = $('#off'); const n = OFF.fila.length, p = OFF.prob.length;
@@ -3090,6 +3091,7 @@ async function apiOff(acao, dados, loc) {
   const uid = uidNovo();
   if (!OFF.on && !OFF.fila.length) { try { return await api(acao, { ...dados, offline: { uid } }); } catch (e) { if (!e.rede) throw e; offLigar(); } }
   const it = { uid, acao, dados: JSON.parse(JSON.stringify(dados)), loc: loc || {}, em: Math.floor((Date.now() + DESVIO) / 1000), por: EU && EU.id || 0 };
+  it.emt = horaLoja(new Date(it.em * 1000));   /* 3.94 (regressão C4): a hora da loja, como a tela mostra (o "em" em segundos depende do fuso do computador) */
   if (acao === 'crianca_salvar' && !dados.id) it.tmp = -(Date.now() % 1000000000);   // o cadastro novo tem um número provisório até chegar ao servidor
   const r = offEfeito(it); OFF.fila.push(it); filaGuardar(); offFaixa(); if (!OFF.on) offEnviar();
   return { ok: true, offline: true, ...r };
@@ -3120,7 +3122,7 @@ async function offEnviar() {
   OFF.enviando = true; offFaixa(); let n = 0;
   try {
     while (OFF.fila.length && !OFF.on) { const it = OFF.fila[0];
-      try { const r = await api(it.acao, { ...it.dados, offline: { uid: it.uid, em: it.em } }); n++; OFF.fila.shift(); if (it.tmp && r && r.id) offTrocarId(it.tmp, +r.id); }
+      try { const r = await api(it.acao, { ...it.dados, offline: { uid: it.uid, em: it.em, ...(it.emt ? { emt: it.emt } : {}) } }); n++; OFF.fila.shift(); if (it.tmp && r && r.id) offTrocarId(it.tmp, +r.id); }
       catch (e) { if (e.rede || e.status === 401) break; OFF.fila.shift(); OFF.prob.push({ ...it, erro: e.message, quando: Date.now() }); if (it.tmp) for (const x of OFF.fila) if (x.dados && (x.dados.id === it.tmp || x.dados.crianca === it.tmp)) x.dep = it.uid; }
       await filaGuardar(); offFaixa(); }
   } finally { OFF.enviando = false; }
@@ -3185,7 +3187,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.pend = {}; for (const p of d.pendentes || []) S.pend[p.id] = dataDe(p.em);
     S.nfEmitir = d.nf_emitir || 0; pedidosChegaram(d.pedidos || []); avisosChegaram(d.avisos || []);   // 1.23: os pedidos de autorização desta tela   // cadastro feito hoje e ainda sem atendimento (para "Falta finalizar")
     nomesEmMaiusculas();
-    EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja };   /* 2.10: loja = o computador do balcão */
+    EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja, pin: !!d.eu.pin };   /* 2.10: loja = o computador do balcão */
     if (uniFixa() && +lido('ps-unidade', 0) !== uniFixa()) guardar('ps-unidade', uniFixa());   /* 3.92: só a unidade dela */   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
     ABAS = abasDoPapel();
     if (!ABAS.some(a => a[0] === S.tela) && S.tela !== 'festas' && !(S.tela === 'comissoes' && gestor()) && !(modoCT() && TELAS_CT.includes(S.tela))) S.tela = 'horas';   /* 2.53: os Ajustes de comissão (gestor) */   /* 2.38: a tela da Casa Tom (Vendidos do dia, Produtos) fica */   // (1.29: a tela Festas é de todos)
@@ -4428,6 +4430,16 @@ let SAP_VOLTA = 0;     // 3.79: a criança da recreação cuja pergunta foi cobe
 // 3.79: a pergunta obrigatória está na tela (fechar pelo X, pelo fundo, pelo Esc ou arrastando não vale: só escolhendo o número)
 function sapTravada() { const fp = $('#folha .folha-fundo.sap-trava:not(.saindo)'); if (!fp) return false; const el = $('#sap-ent', fp), c = el && crianca(+el.dataset.id);
   if (!c || !c.entrou || c.sapateira) return false; toast('Escolha a sapateira para continuar: na recreação ela é obrigatória'); return true; }
+/* 3.94 (a regressão I1: "a sapateira obrigatória sumia ao recarregar a página"): de tempos em tempos, sem nenhuma folha aberta, a criança da
+   recreação desta unidade que está no espaço sem sapateira faz a pergunta voltar (depois de recarregar, noutro computador, ou se o app fechou) */
+const semSapateira = () => { const u = minhaUni(); if (!u) return null;
+  return (S.criancas || []).filter(c => c.entrou && !c.sapateira && !c.festa && !c.outra_uni && +c.uni === +u && +c.id > 0).sort((a, b) => dataDe(a.entrou) - dataDe(b.entrou))[0] || null; };
+setInterval(() => { try { if (!EU || document.hidden || $('#folha .folha-fundo') || CARREGANDO) return; const c = semSapateira(); if (c) pedirSapateira(c.id, null); } catch (e) { } }, 4000);
+/* 3.94 (regressão I4): o PIN de autorização, na Conta de quem libera (gestor e supervisor) */
+const htmlPin = () => MODO !== 'servidor' || !supervisorOuMais() ? '' : `<div class="campo"><label for="pin-novo">PIN de autorização ${EU.pin ? '· <b>ligado</b>' : '· desligado'}</label>
+  <span class="explica">O que você digita no computador do balcão para liberar (desconto, lixeira, PCD, cortesia). ${EU.pin ? 'Hoje só o PIN libera: a senha do login não libera mais.' : 'Sem PIN, quem vê você digitar a senha do login consegue entrar como você.'} De 4 a 8 números, diferente da senha.</span>
+  <input id="pin-novo" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Novo PIN"><input id="pin-senha" type="password" autocomplete="current-password" placeholder="Senha do seu login, para confirmar" style="margin-top:6px">
+  <div class="acoes"><button type="button" class="bt tap" data-act="pin-ok">${EU.pin ? 'Trocar o PIN' : 'Salvar o PIN'}</button>${EU.pin ? '<button type="button" class="bt claro tap" data-act="pin-ok" data-v="tirar">Tirar o PIN</button>' : ''}</div></div>`;
 function pedirSapateira(id, depois) { // depois(quieto): o que vem em seguida (o cupom). quieto = outra folha tomou o lugar da pergunta: o cupom só fica guardado
   const c = crianca(id);
   if (!c || !c.entrou || c.sapateira) { if (depois && c && c.entrou) depois(false); return; }   // quem já está com uma (a visita foi reaberta) não é perguntado de novo
@@ -9262,12 +9274,15 @@ const chipFechada = () => { const f = lojaFechada(); return f ? `<span class="ch
 const somaCx = S0 => centavos(FORMAS_CX().reduce((t, [f]) => t + (+(S0 || {})[f] || 0), 0));
 const nomeFormaCx = f => (FORMAS_CX().find(x => x[0] === f) || [f, f])[1];
 function htmlBaterCx(u, K) { if (!(u > 0)) return '';
-  const L = cxFechadosDe().filter(x => +x.uni === +u), f = lojaFechadaEm(u, L), pend = L.filter(x => x.estado === 'pendente'), hj = CX_ATIVO ? 'nesse dia' : 'hoje';
-  const ult = pend[pend.length - 1], tent = pend.length ? `<small class="bc-tent">${ic(IC.dica, 14)} ${pend.length === 1 ? '1 tentativa' : pend.length + ' tentativas'} de bater o caixa que não ${pend.length === 1 ? 'bateu' : 'bateram'} ${hj} · a última às ${hhDe(ult.em)}, por ${esc(ult.por)}: ${esc(Object.keys(ult.sistema || {}).filter(k => Math.abs((+ult.sistema[k] || 0) - (+(ult.notinha || {})[k] || 0)) >= 0.01).map(nomeFormaCx).join(', '))}</small>` : '';
-  if (f) { const agoraCx = somaCx(K.soma), era = somaCx(f.sistema);
-    return `<div class="bc-fechado">${ic(IC.cadeado, 20)}<div class="txt"><b>Loja fechada às ${hhDe(f.em)}</b><span>Caixa batido por ${esc(f.por)}: tudo bateu (${brl2(era)}). ${gestor() ? 'Você é o gestor: ainda pode lançar.' : `Só o gestor faz lançamento ${hj}.`}</span>${Math.abs(agoraCx - era) >= 0.01 ? `<span class="bc-mudou">Depois do fechamento o caixa mudou: era ${brl2(era)}, agora ${brl2(agoraCx)}.</span>` : ''}</div>${gestor() && !CX_ATIVO ? `<button type="button" class="bt claro tap" data-act="cx-reabrir" data-id="${f.id}">Reabrir a loja</button>` : ''}</div>${tent}`; }
+  const L = cxFechadosDe().filter(x => +x.uni === +u), f = lojaFechadaEm(u, L), pend = L.filter(x => x.estado === 'pendente' && !x.liberada), hj = CX_ATIVO ? 'nesse dia' : 'hoje';
+  /* 3.94 (C3): a atendente vê só as formas que não bateram (sem os valores); com CX_TENT tentativas, o gestor confere e libera mais */
+  const ruinsDe = x => Array.isArray(x.ruins) ? x.ruins : Object.keys(x.sistema || {}).filter(k => Math.abs((+x.sistema[k] || 0) - (+(x.notinha || {})[k] || 0)) >= 0.01);
+  const ult = pend[pend.length - 1], tent = pend.length ? `<small class="bc-tent">${ic(IC.dica, 14)} ${pend.length === 1 ? '1 tentativa' : pend.length + ' tentativas'} de bater o caixa que não ${pend.length === 1 ? 'bateu' : 'bateram'} ${hj} · a última às ${hhDe(ult.em)}, por ${esc(ult.por)}: ${esc(ruinsDe(ult).map(nomeFormaCx).join(', '))}${!gestor() && pend.length >= CX_TENT ? ' · <b>chame o gestor para liberar novas tentativas</b>' : ''}</small>${gestor() && !CX_ATIVO && !f ? `<button type="button" class="bt claro tap" data-act="cx-liberar" data-u="${u}">Conferi: liberar novas tentativas</button>` : ''}` : '';
+  if (f) { const agoraCx = somaCx(K.soma), era = somaCx(f.sistema), vale = gestor() && f.sistema && Object.keys(f.sistema).length;
+    return `<div class="bc-fechado">${ic(IC.cadeado, 20)}<div class="txt"><b>Loja fechada às ${hhDe(f.em)}</b><span>Caixa batido por ${esc(f.por)}: tudo bateu${vale ? ` (${brl2(era)})` : ''}. ${gestor() ? 'Você é o gestor: ainda pode lançar.' : `Só o gestor faz lançamento ${hj}.`}</span>${vale && Math.abs(agoraCx - era) >= 0.01 ? `<span class="bc-mudou">Depois do fechamento o caixa mudou: era ${brl2(era)}, agora ${brl2(agoraCx)}.</span>` : ''}</div>${gestor() && !CX_ATIVO ? `<button type="button" class="bt claro tap" data-act="cx-reabrir" data-id="${f.id}">Reabrir a loja</button>` : ''}</div>${tent}`; }
   if (CX_ATIVO) return tent;
   return `<button type="button" class="bt bc-bt largo tap" data-act="cx-bater" data-u="${u}" title="Escrever o que está na notinha e fechar a loja">${ic(IC.caixa, 18)} Bater caixa</button>${tent}`; }
+const CX_TENT = 3;   /* 3.94: as tentativas que não batem, por dia, antes de chamar o gestor (o mesmo CX_TENTATIVAS do servidor) */
 let BC = null;   /* a folha do Bater caixa: { u, vals } (o que foi escrito fica, se fechar e abrir de novo) */
 const dentroDe = u => (S.criancas || []).filter(c => c.entrou && +c.uni === +u);
 function folhaBaterCx(u) { u = +u; if (!(u > 0)) return; if (lojaFechadaEm(u)) { toast('O caixa já foi batido hoje: a loja está fechada'); return; }
@@ -9278,9 +9293,10 @@ function folhaBaterCx(u) { u = +u; if (!(u > 0)) return; if (lojaFechadaEm(u)) {
     <div class="bc-formas">${FORMAS_CX().map(([f, n]) => `<div class="bc-f" data-f="${f}"><label for="bc-${f}">${n}</label><input id="bc-${f}" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" value="${esc(BC.vals[f] || '')}"></div>`).join('')}</div>
     <div id="bc-pend" hidden></div>
     <button type="button" class="bt bc-bt largo tap" id="bc-ok" data-act="cx-bater-ok" data-u="${u}">${ic(IC.check)} Finalizar e fechar a loja</button></div>`); }
-function pendBc(P) { const el = $('#bc-pend'); if (!el) return; $$('.bc-f').forEach(b => b.classList.toggle('ruim', P.some(x => x.f === b.dataset.f)));
-  el.hidden = false; el.innerHTML = `<div class="marca bc-alerta">${ic(IC.dica, 18)}<span><b>Pendência: o caixa não bateu.</b> A loja não fecha. Confira a notinha e o sistema (em Ajustar caixa, se uma forma foi lançada errado) e toque em Finalizar de novo. O gestor vê esta tentativa.</span></div>
-    <div class="grupo bc-pl">${P.map(x => { const d = centavos(x.notinha - x.sistema); return `<div class="it"><div class="txt"><b>${nomeFormaCx(x.f)}</b><span>notinha ${brl2(x.notinha)} · sistema ${brl2(x.sistema)}</span></div><b class="num bc-dif">${d > 0 ? 'sobra ' : 'falta '}${brl2(Math.abs(d))}</b></div>`; }).join('')}</div>`;
+function pendBc(P, resta) { const el = $('#bc-pend'); if (!el) return; $$('.bc-f').forEach(b => b.classList.toggle('ruim', P.some(x => x.f === b.dataset.f)));
+  const comValor = P.some(x => x.sistema != null), rt = resta == null ? '' : resta > 0 ? ` ${resta === 1 ? 'Resta 1 tentativa' : 'Restam ' + resta + ' tentativas'} hoje; depois, só com o gestor.` : ' Não há mais tentativas hoje: chame o gestor para conferir com você.';
+  el.hidden = false; el.innerHTML = `<div class="marca bc-alerta">${ic(IC.dica, 18)}<span><b>Pendência: o caixa não bateu.</b> A loja não fecha. Conte de novo, confira a notinha (e, em Ajustar caixa, se uma forma foi lançada errado) e toque em Finalizar de novo. O gestor vê esta tentativa.${rt}</span></div>
+    <div class="grupo bc-pl">${P.map(x => { if (!comValor) return `<div class="it"><div class="txt"><b>${nomeFormaCx(x.f)}</b><span>não bateu com o sistema</span></div></div>`; const d = centavos(x.notinha - x.sistema); return `<div class="it"><div class="txt"><b>${nomeFormaCx(x.f)}</b><span>notinha ${brl2(x.notinha)} · sistema ${brl2(x.sistema)}</span></div><b class="num bc-dif">${d > 0 ? 'sobra ' : 'falta '}${brl2(Math.abs(d))}</b></div>`; }).join('')}</div>`;
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function baterCx(el) { const u = +el.dataset.u; if (!(u > 0) || !BC) return; const N = {}, ruim = [];
   for (const [f, n] of FORMAS_CX()) { const t = val('bc-' + f); BC.vals[f] = t; const v = t === '' ? 0 : numero(t); if (!(v >= 0) || !isFinite(v)) ruim.push(n); else N[f] = centavos(v); }
@@ -9294,8 +9310,14 @@ async function baterCx(el) { const u = +el.dataset.u; if (!(u > 0) || !BC) retur
       registrar('obs', nomeUni(u), pend.length ? `Bater caixa: não bateu (${pend.map(x => nomeFormaCx(x.f) + ': notinha ' + brl2(x.notinha) + ', sistema ' + brl2(x.sistema)).join('; ')}) · ${EU.nome}` : `Caixa batido: tudo bateu e a loja fechou · ${EU.nome}`); r = { fechou: !pend.length, pend }; }
     if (Array.isArray(r.fechados)) S.cxFechado = r.fechados;
     if (r.criancas && r.criancas.length) { toast(`Ainda tem criança no espaço: ${juntar(r.criancas)}. Dê a saída de todas antes de fechar.`); el.disabled = false; return; }
-    if (!r.fechou) { pendBc(r.pend || []); el.disabled = false; return; }
+    if (r.carrinhos && r.carrinhos.length) { toast(`Ainda tem carrinho fora da loja: ${juntar(r.carrinhos)}. Registre a devolução antes de fechar.`); el.disabled = false; return; }   /* 3.94 */
+    if (!r.fechou) { pendBc(r.pend || [], r.resta); if (MODO === 'servidor') desenhar(true); el.disabled = false; return; }
     if (MODO === 'servidor') await carregar(); BC = null; fecharFolha(); desenhar(true); deuCerto(`Caixa batido: tudo bateu. A loja está fechada hoje${gestor() ? '' : ' e só o gestor faz lançamento'}.`); }
+  catch (e) { toast(e.message); el.disabled = false; } }
+async function liberarCx(el) { if (!gestor()) return; const u = +el.dataset.u; el.disabled = true;   /* 3.94 */
+  try { if (MODO === 'servidor') { const r = await api('cx_liberar', { uni: u }); if (Array.isArray(r.fechados)) S.cxFechado = r.fechados; }
+    else (S.cxFechado || []).forEach(x => { if (+x.uni === u && x.estado === 'pendente' && !x.liberada) x.liberada = true; });
+    desenhar(true); deuCerto('Novas tentativas liberadas: a atendente pode bater o caixa de novo'); }
   catch (e) { toast(e.message); el.disabled = false; } }
 async function reabrirCx(el) { if (!gestor()) return; const id = +el.dataset.id; el.disabled = true;
   try { if (MODO === 'servidor') { const r = await api('caixa_reabrir', { id }); if (Array.isArray(r.fechados)) S.cxFechado = r.fechados; await carregar(); }
@@ -10221,7 +10243,7 @@ const listaRegistros = regs => `<div class="reg">${regs.length ? regs.map((r, i,
 function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem é, se está pago, o tempo e os botões
   const c = crianca(id); if (!c) return; const [et, cls] = estado(c);
   abrirFolha(`<button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="resp" title="Corrigir o nome do responsável">${esc(c.resp || c.nome)}${c.resp && relSabe(c) ? ', ' + esc(c.rel) : ''}${recTexto(c)}${lapis()}</button>`, `
-    <div class="linha">${avatarComUrso(c, 'g')}<div class="txt"><b style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="nome" title="Corrigir o nome da criança">${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}${lapis()}</button></b>${c.pcd ? `<span style="white-space:normal"><em class="selo-pcd">Criança PCD</em> ${pcdDesc()}% de desconto na recreação avulsa</span>` : ''}<span style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="tel" title="Corrigir o telefone">${esc(fones(c)) || 'sem telefone'}${lapis()}</button>${c.cpf ? ' · ' + esc(docTxt(c)) : ''}${copiaDoc(c)}</span><span class="cad-n" title="O número deste cadastro: a busca acha por ele">Cadastro nº ${c.id}</span></div><span class="pill ${cls}">${et}</span></div>
+    <div class="linha">${avatarComUrso(c, 'g')}<div class="txt"><b style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="nome" title="Corrigir o nome da criança">${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}${lapis()}</button></b>${c.pcd ? `<span style="white-space:normal"><em class="selo-pcd">Criança PCD</em> ${pcdDesc()}% de desconto na recreação avulsa</span>` : ''}<span style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="tel" title="Corrigir o telefone">${esc(fones(c)) || 'sem telefone'}${lapis()}</button>${c.cpf ? ' · ' + esc(docTxt(c)) : ''}${copiaDoc(c)}</span><span class="cad-n" title="O número deste cadastro: a busca acha por ele">${+c.id > 0 ? 'Cadastro nº ' + c.id : 'Cadastro provisório · sem internet'}</span></div><span class="pill ${cls}">${et}</span></div>
     ${recFicha(c)}
     ${(L => L.length && !naOutra(c) ? `<div class="marca vou-f">${ic(IC.voucher, 18)}<span><b>Voucher do responsável:</b> ${esc(vouRespTxt(L))} · usa na entrada, um por criança</span>${gestor() ? `<button type="button" class="link tap" data-act="vou-resp" data-id="${c.id}">Ver</button>` : ''}</div>` : '')(vouRespDe(c))}
     <div data-ficha-pago="${c.id}" data-k="${chavePago(c)}">${naOutra(c) ? '' : pagoFicha(c)}</div>
@@ -12977,7 +12999,7 @@ function desenharLado() {
     <div class="sec"><div class="sec-cab"><h2 style="font-size:16px">${varias ? 'Crianças' : 'Criança'}</h2>${varias ? `<span class="pill p-neutro">${fam.length}</span>` : ''}<button class="link tap" data-act="outra-crianca" data-id="${base.id}" title="Cadastrar outra criança deste responsável, sem escrever os dados dele de novo">${ic(IC.mais, 14, 2.8)} Outra criança</button></div>
       ${comPac && horasCpf() ? `<div class="h-saldo h-cpf" title="As horas do CPF: todas as crianças do responsável usam"><span>comprou<b class="num">${hm(comprado)}</b></span><span>consumiu<b class="num">${hm(usado)}</b></span><span class="tem">saldo do CPF<b class="num">${hm(tem)}</b></span></div>` : ''}   <!-- 3.24: só o saldo do CPF -->
       ${fam.map(c => { const [et, cls] = estado(c), u = ultima(c); return `<div class="h-cr"><div class="h-cr-l">
-        <button class="quem tap" data-act="ficha" data-id="${c.id}" aria-label="Abrir a ficha de ${esc(c.nome)}">${avatar(c)}<span class="txt"><b>${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}</b><span>${naOutra(c) ? 'Em outra unidade agora' : c.entrou ? 'No espaço desde ' + hora(c.entrou) : u ? 'Veio por último em ' + diaCurto(new Date(u)) : 'Ainda não veio brincar'}${c.sapateira ? ' · sapateira ' + c.sapateira : ''}</span><span class="cad-n">Cadastro nº ${c.id}</span></span><span class="pill ${c.entrou && !naOutra(c) ? 'p-ok' : cls}">${c.entrou && !naOutra(c) ? 'No espaço' : et}</span></button>${crLixoBt(c, fam)}</div>
+        <button class="quem tap" data-act="ficha" data-id="${c.id}" aria-label="Abrir a ficha de ${esc(c.nome)}">${avatar(c)}<span class="txt"><b>${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}</b><span>${naOutra(c) ? 'Em outra unidade agora' : c.entrou ? 'No espaço desde ' + hora(c.entrou) : u ? 'Veio por último em ' + diaCurto(new Date(u)) : 'Ainda não veio brincar'}${c.sapateira ? ' · sapateira ' + c.sapateira : ''}</span><span class="cad-n">${+c.id > 0 ? 'Cadastro nº ' + c.id : 'Cadastro provisório · sem internet'}</span></span><span class="pill ${c.entrou && !naOutra(c) ? 'p-ok' : cls}">${c.entrou && !naOutra(c) ? 'No espaço' : et}</span></button>${crLixoBt(c, fam)}</div>
         ${pacDe(c) && !horasCpf() ? `<div class="h-saldo"><span>comprou<b class="num">${hm(c.pacote * 60)}</b></span><span>consumiu<b class="num">${hm(usadoAgora(c))}</b></span><span class="tem">saldo<b class="num">${hm(saldoAgora(c))}</b></span></div>` : ''}
         ${c.obs ? `<p class="h-obs"><button type="button" class="obs-bt on mini tap" data-act="obs-ver" data-id="${c.id}" aria-label="Ver a observação de ${esc(c.nome)}">OBS</button><span>Tem observação. Toque no OBS para ver.</span></p>` : ''}
         <div class="acoes"><button class="bt forte tap" data-act="vender" data-id="${c.id}">${ic(IC.mais, 16)} ${emAberto(c) ? 'Continuar o atendimento' : 'Vender'}</button>${COM_WHATS ? `<button class="bt tap" data-act="renovar" data-id="${c.id}">${ic(IC.zap, 16)} ${semHoras(c) ? 'Mandar mensagem' : 'Chamar para renovar'}</button>` : ''}</div>
@@ -13766,7 +13788,7 @@ const ACOES = {
     if (x.id === base.id) { if (!CARRINHO || CARRINHO.id !== base.id) return; CARRINHO.vq = CARRINHO.vq ? 0 : 1; }
     else { if (VOU_ENT.has(x.id)) VOU_ENT.delete(x.id); else { VOU_ENT.add(x.id); ENT_SEL.ids.add(x.id); } }
     const sl = $('#v-ent-sel'); if (sl) sl.outerHTML = htmlEntSel(base); { const b = $('#v-entrar-saldo'); if (b) { const h = b.hidden; b.outerHTML = btEntrar(base); const b2 = $('#v-entrar-saldo'); if (b2) b2.hidden = h; } } atualizarCarrinho(); },
-  'cx-bater': el => folhaBaterCx(+el.dataset.u), 'cx-bater-ok': el => baterCx(el), 'cx-reabrir': el => reabrirCx(el),   /* 3.93 */
+  'cx-bater': el => folhaBaterCx(+el.dataset.u), 'cx-bater-ok': el => baterCx(el), 'cx-reabrir': el => reabrirCx(el), 'cx-liberar': el => liberarCx(el),   /* 3.93 */
   'vou-resp': el => folhaVouResp(+el.dataset.id), 'vou-resp-dar': el => vouRespDar(el), 'vou-resp-tirar': el => vouRespTirar(el),   /* 3.92: o voucher do responsável (só o gestor) */
   'vou-resp-min': el => { if (!VR) return; VR.min = +el.dataset.m; vrAtualiza(); }, 'vou-resp-q': el => { if (!VR) return; VR.qtd = Math.max(1, Math.min(20, VR.qtd + +el.dataset.d)); vrAtualiza(); },
   'saida-voucher': async el => { // na saída, o responsável mostrou o voucher: ele cobre um período da cobrança por atraso
@@ -13989,7 +14011,7 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
   'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
   conversa: el => { const c = convDe(el.dataset.id); if (!c.lidas && MODO === 'servidor') api('mensagens_lidas', { crianca: c.crianca }).catch(() => {}); c.lidas = true; S.zapAberta = c.id; S.zapModo = 'papo'; desenhar(); $('.papo').animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' }); },
   'zap-lista': () => { S.zapModo = 'lista'; desenhar(); },
@@ -14213,6 +14235,7 @@ const ACOES = {
   'criar-gestor': async () => { try { await api('criar_gestor', { nome: val('g-nome'), login: val('g-login'), senha: ($('#g-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); } catch (e) { ursoReage('nao'); toast(e.message); } },
   sair: async () => { if (MODO === 'servidor') { if (OFF.fila.length) { toast(`Ainda ${OFF.fila.length === 1 ? 'há 1 registro feito' : 'há ' + OFF.fila.length + ' registros feitos'} sem internet esperando para ir ao servidor. Espere a internet voltar para sair.`); return; } clearInterval(SYNC_T); IDB.tirar('dados'); try { await api('sair'); } catch (e) {}   /* 1.40 */ ETAPA_FEITA = true; RASC_CAD = []; salvarEtapas(); /* ao sair, os cadastros pela metade (dados do responsável) não ficam no aparelho */ fecharFolha(); telaEntrar(); return; } toast('Na prévia não há login'); },
   'trocar-senha': () => abrirFolha('Trocar a minha senha', `<div class="campo"><label for="s-atual">Senha atual</label><input id="s-atual" type="password" autocomplete="current-password"></div><div class="campo"><label for="s-nova">Senha nova (pelo menos 6)</label><input id="s-nova" type="password" autocomplete="new-password"></div><button class="bt forte largo tap" data-act="trocar-senha-ok">${ic(IC.check)} Trocar</button>`),
+  'pin-ok': async el => { const tirar = el.dataset.v === 'tirar'; try { const r = await api('pin_salvar', { senha: ($('#pin-senha') || { value: '' }).value, pin: tirar ? '' : val('pin-novo') }); if (S.eu) S.eu.pin = !!r.pin; EU.pin = !!r.pin; fecharFolha(); deuCerto(r.pin ? 'PIN de autorização salvo: no balcão, só o PIN libera (a senha do login não libera mais)' : 'PIN tirado: no balcão volta a valer a senha do login'); } catch (e) { toast(e.message); } },   /* 3.94 */
   'trocar-senha-ok': async () => { try { await api('trocar_senha', { atual: ($('#s-atual') || { value: '' }).value, nova: ($('#s-nova') || { value: '' }).value }); fecharFolha(); deuCerto('Senha trocada'); } catch (e) { toast(e.message); } },
   whats: () => folhaWhats(), nada: () => {},
   'whats-salvar': async () => { try { const r = await api('whats_salvar', { url: val('w-url'), instancia: val('w-inst'), chave: ($('#w-chave') || { value: '' }).value.trim() }); deuCerto('Salvo'); fecharFolha(); setTimeout(() => folhaWhats(r.config), 250); } catch (e) { toast(e.message); } },

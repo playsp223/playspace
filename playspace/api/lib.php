@@ -22,6 +22,7 @@ const FORMAS_PAGAMENTO = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' =>
 
 function falha(string $msg, int $st = 400): void { http_response_code($st); header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => false, 'erro' => $msg], JSON_UNESCAPED_UNICODE); exit; }
 function responder(array $d = []): void {
+  if (!empty($GLOBALS['PS_OFF_DEPOIS'])) { $x = $GLOBALS['PS_OFF_DEPOIS']; unset($GLOBALS['PS_OFF_DEPOIS']); try { registrar('obs', null, '', $x['t'], null, $x['u']); } catch (Throwable $e) { } }   /* 3.94 (I3) */
   if (!empty($GLOBALS['PS_DBON'])) { try { if (mudancas() > (int)($GLOBALS['PS_MARCADO'] ?? 0)) bancoMudou(); } catch (Throwable $e) { } }   /* 2.66: gravou: a marca do banco muda antes de a resposta sair (a tela que pede logo em seguida já recebe o novo) */
   header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
   $j = (string)json_encode(['ok' => true] + $d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -1000,11 +1001,14 @@ function autorizadorPelaSenha(string $tipo, string $senha, array $u): array {
   $db->prepare('DELETE FROM tentativas WHERE quando < ?')->execute([time() - 900]);
   $q = $db->prepare('SELECT COUNT(*) FROM tentativas WHERE login = ? AND quando > ?'); $q->execute([$chave, time() - 900]);
   if ((int)$q->fetchColumn() >= 8) falha('Muitas tentativas de senha. Espere 15 minutos, ou peça para ' . quemDecide($tipo) . ' liberar na tela dele.', 429);
+  /* 3.94 (regressão I4: "a senha que libera no balcão era a senha do login do gestor"): quem tem o PIN de autorização (Conta → PIN) libera
+     só com o PIN; a senha do login dele deixa de liberar. Sem PIN, vale a senha do login, como antes */
   if ($senha !== '') foreach ($db->query("SELECT id, nome, login, papel, senha FROM usuarios WHERE ativo = 1 ORDER BY papel = 'gestor' DESC, id")->fetchAll() as $g) {
-    if (podeDecidir($g, $tipo) && password_verify($senha, (string)$g['senha'])) { unset($g['senha']); return $g; }
+    $pin = cfg('pin_' . (int)$g['id'], null);
+    if (podeDecidir($g, $tipo) && password_verify($senha, is_string($pin) && $pin !== '' ? $pin : (string)$g['senha'])) { unset($g['senha']); return $g; }
   }
   $db->prepare("INSERT INTO tentativas (login, ip, quando) VALUES (?, '', ?)")->execute([$chave, time()]); usleep(400000);
-  falha('A senha não confere com a ' . (quemDecide($tipo) === 'o gestor' ? 'do gestor' : 'do gestor nem com a do supervisor') . '.', 403);
+  falha('A senha (ou o PIN) não confere com a ' . (quemDecide($tipo) === 'o gestor' ? 'do gestor' : 'do gestor nem com a do supervisor') . '.', 403);
 }
 function pedidoCriar(array $u, array $in): array {
   $db = db(); $tipo = (string)($in['tipo'] ?? ''); if (!in_array($tipo, PEDIDO_TIPOS, true)) falha('Pedido desconhecido.');
@@ -2174,6 +2178,7 @@ function trocarPagamento(array $in, array $u): array {
   else { $c0 = crianca((int)($in['crianca'] ?? 0)); if (!$c0) falha('Cliente não encontrado.', 404); $f0 = array_merge([(int)$c0['id']], array_map(fn($x) => (int)$x['id'], irmaosDe($c0)));
     $q = $db->prepare('SELECT * FROM pagamentos WHERE crianca_id IN (' . implode(',', $f0) . ') AND forma = ? ORDER BY id DESC LIMIT 1'); $q->execute([$de]); }
   $p = $q->fetch(); $q->closeCursor(); if (!$p) falha('Não achei esse pagamento em ' . FORMAS_PAGAMENTO[$de] . '.', 404);
+  pagamentoMexivel($p, $u);   /* 3.94 (regressão C1, C2): só a unidade do pagamento, e quem não é o gestor só no dia, com o caixa aberto */
   $c = crianca((int)$p['crianca_id']); $fam = $c ? array_merge([(int)$c['id']], array_map(fn($x) => (int)$x['id'], irmaosDe($c))) : [(int)$p['crianca_id']];
   $gestor = ($u['papel'] ?? '') === 'gestor';
   /* 3.10: o Ajustar caixa (origem 'caixa') é a quebra de caixa: só salva com o nome de quem está ajustando (vai para o Financeiro) */
@@ -2203,7 +2208,7 @@ function trocarPagamento(array $in, array $u): array {
     $reg = registrar('alt', (int)$p['crianca_id'], $nomeC, 'Troca de pagamento: ' . FORMAS_PAGAMENTO[$de] . ' ' . dinheiro($valor) . ' → ' . $txtPara . ' (pago às ' . substr((string)$p['quando'], 11, 5) . ') · por ' . maiusculo(primeiroNome((string)$u['nome'])) . ($origem === 'caixa' ? ' · ajuste de caixa feito por ' . $atend : ''));
     $lp = array_map(fn($f, $v) => ['f' => $f, 'v' => round($v / 100, 2)], array_keys($pc), $pc);
     $db->prepare('INSERT INTO trocas_pag (quando, crianca_id, nome, resp, de, para, valor, pago_em, por, por_nome, papel, unidade_id, partes, atendente, origem) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      ->execute([agora(), (int)$p['crianca_id'], $nomeC, (string)($c['resp'] ?? ''), $de, $para, $valor, (string)$p['quando'], (int)$u['id'], (string)$u['nome'], (string)$u['papel'], uniDaAlteracao($c, ($p['unidade_id'] ?? null) !== null ? (int)$p['unidade_id'] : null), count($pc) > 1 ? json_encode($lp) : '', $atend, $origem]);
+      ->execute([agora(), (int)$p['crianca_id'], $nomeC, (string)($c['resp'] ?? ''), $de, $para, $valor, (string)$p['quando'], (int)$u['id'], (string)$u['nome'], (string)$u['papel'], (($p['unidade_id'] ?? null) !== null ? (int)$p['unidade_id'] : uniDaAlteracao($c, null)), count($pc) > 1 ? json_encode($lp) : '', $atend, $origem]);
     $tid = (int)$db->lastInsertId(); $db->commit();
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
   if (!$gestor) { require_once __DIR__ . '/push-lib.php'; pushDepois(function () use ($tid) { pushTroca($tid); }); }
@@ -2212,10 +2217,20 @@ function trocarPagamento(array $in, array $u): array {
 /* 2.39 (o dono: "às vezes as meninas podem colocar só uma vez e foi mais de uma ... entrar na venda que elas fizeram e alterar a quantidade
    de vezes"): ajustar as vezes no crédito de um pagamento já feito. Até parcLivre() (4x) qualquer um; de 5x a 12x, o gestor (ou a senha
    dele, digitada ali). Vale para o pagamento inteiro (as vendas da família pagas no crédito na mesma hora): é o que as Finanças contam */
+/* 3.94 (a regressão: "a operadora de uma unidade trocava o pagamento de outra, e o caixa de um dia já batido"): o pagamento só se mexe na
+   unidade dele. Quem não é o gestor: só o pagamento de hoje e com o caixa da unidade dele ainda aberto (o batido, só o gestor) */
+function pagamentoMexivel(array $p, array $u): void {
+  if (!uniVe(unisQueVe($u), $p['unidade_id'] ?? null)) falha('Este pagamento é de outra unidade: só lá dá para mexer nele.', 403);
+  if (($u['papel'] ?? '') === 'gestor') return;
+  $dia = substr((string)$p['quando'], 0, 10);
+  if ($dia !== date('Y-m-d')) falha('Este pagamento é de ' . date('d/m', strtotime($dia . ' 12:00:00')) . ': o pagamento de outro dia só o gestor muda.', 403);
+  if (($p['unidade_id'] ?? null) !== null && ($f = lojaFechada((int)$p['unidade_id'], $dia))) falha('O caixa desta unidade já foi batido às ' . substr((string)$f['fechado_em'], 11, 5) . ': agora só o gestor muda os pagamentos de hoje.', 423);
+}
 function ajustarVezes(array $in, array $u): array {
   $db = db(); $n = (int)($in['parcelas'] ?? 0); if ($n < 1 || $n > 12) falha('Escolha de 1x a 12x.');
   $q = $db->prepare("SELECT * FROM pagamentos WHERE venda_id = ? AND forma = 'credito' ORDER BY id DESC LIMIT 1"); $q->execute([(int)($in['venda'] ?? 0)]); $p = $q->fetch(); $q->closeCursor();
   if (!$p) falha('Esta compra não foi no crédito.', 404);
+  pagamentoMexivel($p, $u);   /* 3.94 (regressão S4) */
   $lib = null; if ($n > parcLivre() && ($u['papel'] ?? '') !== 'gestor') { if (!array_key_exists('senha', $in)) falha('De ' . (parcLivre() + 1) . 'x a 12x, só com a senha do gestor.', 403); $lib = autorizadorPelaSenha('parcelas', (string)$in['senha'], $u); }
   $c = crianca((int)$p['crianca_id']); $fam = $c ? array_merge([(int)$c['id']], array_map(fn($x) => (int)$x['id'], irmaosDe($c))) : [(int)$p['crianca_id']]; $mf = implode(',', array_map('intval', $fam));
   $q = $db->prepare("SELECT venda_id, valor FROM pagamentos WHERE crianca_id IN ($mf) AND quando = ? AND forma = 'credito'"); $q->execute([(string)$p['quando']]); $L = $q->fetchAll();
@@ -2611,7 +2626,7 @@ function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer fai
    finalizar ... quando eu clicar em finalizar, eu já encerro tudo do dia ... é para fechar a loja"; "só o gestor pode fazer lançamento caso
    necessário"): o caixa de cada forma (o mesmo dos Finalizados do dia, com o devolvido já tirado) e a loja fechada no dia, na unidade */
 const CX_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link', 'areceber' => 'A receber'];
-const CX_BLOQ = ['entrada', 'festa_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
+const CX_BLOQ = ['entrada', 'festa_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'venda_vezes', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
 function cxSomaFormas(int $u, ?string $dia = null): array {
   $s = array_fill_keys(array_keys(CX_FORMAS), 0.0);
   foreach (caixaDoDia($u, $dia)['unidades'] as $x) {
@@ -2621,11 +2636,20 @@ function cxSomaFormas(int $u, ?string $dia = null): array {
 }
 function caixaFechadoPublico(array $l): array {
   return ['id' => (int)$l['id'], 'dia' => (string)$l['dia'], 'uni' => (int)$l['unidade_id'], 'em' => (string)$l['fechado_em'], 'por' => (string)$l['fechado_por'], 'estado' => (string)$l['estado'],
-    'notinha' => json_decode((string)$l['notinha'], true) ?: [], 'sistema' => json_decode((string)$l['sistema'], true) ?: [], 'reaberto_em' => $l['reaberto_em'] ?: null, 'reaberto_por' => (string)$l['reaberto_por']];
+    'notinha' => json_decode((string)$l['notinha'], true) ?: [], 'sistema' => json_decode((string)$l['sistema'], true) ?: [], 'reaberto_em' => $l['reaberto_em'] ?: null, 'reaberto_por' => (string)$l['reaberto_por'],
+    'ruins' => cxRuins($l)];   /* 3.94: as formas que não bateram (o que a atendente vê, sem os valores) */
 }
+function cxRuins(array $l): array { $n = json_decode((string)$l['notinha'], true) ?: []; $s = json_decode((string)$l['sistema'], true) ?: []; $o = [];
+  foreach (CX_FORMAS as $f => $x) if (abs((float)($s[$f] ?? 0) - (float)($n[$f] ?? 0)) >= 0.01) $o[] = $f; return $o; }
+/* 3.94 (a regressão C3: "o Bater caixa mostrava o valor do sistema: era só digitar de novo"): quem não é o gestor não recebe os valores do
+   sistema nem da notinha das tentativas (só as formas que não bateram), e tem CX_TENTATIVAS tentativas que não batem por dia; depois, o gestor
+   confere e libera mais (cx_liberar) */
+const CX_TENTATIVAS = 3;
+function cxTentativas(int $u, ?string $dia = null): int { $q = db()->prepare("SELECT COUNT(*) FROM caixa_fechado WHERE dia = ? AND unidade_id = ? AND estado = 'pendente' AND reaberto_em IS NULL"); $q->execute([$dia ?: date('Y-m-d'), $u]); return (int)$q->fetchColumn(); }
 function caixasFechados(?string $dia = null, int $so = 0): array {   /* os fechamentos e as tentativas do dia ($so > 0: só a unidade; -2: nada) */
   if ($so < -1) return []; $q = db()->prepare('SELECT * FROM caixa_fechado WHERE dia = ?' . ($so > 0 ? ' AND unidade_id = ' . (int)$so : '') . ' ORDER BY id'); $q->execute([$dia ?: date('Y-m-d')]);
-  return array_map('caixaFechadoPublico', $q->fetchAll());
+  $g = (eu()['papel'] ?? '') === 'gestor';
+  return array_map(function ($l) use ($g) { $x = caixaFechadoPublico($l); if (!$g) { $x['notinha'] = []; $x['sistema'] = []; } $x['liberada'] = $x['estado'] === 'pendente' && $x['reaberto_em'] !== null; return $x; }, $q->fetchAll());
 }
 function lojaFechada(int $u, ?string $dia = null): ?array {
   $q = db()->prepare("SELECT * FROM caixa_fechado WHERE dia = ? AND unidade_id = ? AND estado = 'fechado' AND reaberto_em IS NULL ORDER BY id DESC LIMIT 1"); $q->execute([$dia ?: date('Y-m-d'), $u]);
@@ -2636,6 +2660,9 @@ function lojaFechadaBarra(string $acao): void {
   if (!in_array($acao, CX_BLOQ, true)) return; $eu = eu(); if (!$eu || $eu['papel'] === 'gestor') return;
   $u = (int)(unidadeDoPedido() ?? 0); if ($u <= 0) return; $f = lojaFechada($u); if (!$f) return;
   if (!empty($GLOBALS['PS_OFF']['em']) && strtotime((string)$GLOBALS['PS_OFF']['em']) < strtotime((string)$f['fechado_em'])) return;
+  /* 3.94 (regressão I3): o que foi feito mesmo sem internet (a hora foi conferida) depois do fechamento, noutro computador que não sabia do
+     fechamento, entra assim mesmo (o dinheiro foi recebido) e fica uma linha para o gestor conferir o caixa */
+  if (!empty($GLOBALS['PS_OFF']['em'])) { $GLOBALS['PS_OFF_DEPOIS'] = ['u' => $u, 't' => 'Chegou depois do caixa batido (às ' . substr((string)$f['fechado_em'], 11, 5) . ') um registro feito sem internet às ' . substr((string)$GLOBALS['PS_OFF']['em'], 11, 5) . ' (' . $acao . '): confira o caixa · ' . maiusculo(primeiroNome((string)$eu['nome']))]; return; }   /* a linha só fica se der certo (ver responder) */
   falha('A loja já fechou hoje: o caixa foi batido às ' . substr((string)$f['fechado_em'], 11, 5) . ' por ' . $f['fechado_por'] . '. Só o gestor faz lançamento.', 423);
 }
 function caixaDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: $so = só esta unidade (quem não é o gestor vê só a dele). 2.26: $dia = outro dia */

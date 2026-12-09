@@ -52,6 +52,9 @@ if (is_array($in['offline'] ?? null)) {
   $q = $db->prepare('SELECT resposta FROM offline_envios WHERE uid = ?'); $q->execute([$uid]); $ja = $q->fetchColumn(); $q->closeCursor();
   if ($ja !== false) { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); echo $ja; exit; }   // já tinha chegado: a mesma resposta
   $em = null;
+  /* 3.94 (regressão C4): a tela 3.94 manda também a hora da loja (emt, "Y-m-d H:i:s", no relógio que ela mostra). Ela vale mais que o "em"
+     em segundos, que depende do fuso do computador (um computador com o fuso errado mandava a entrada horas antes) */
+  if (isset($off['emt']) && is_string($off['emt']) && preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $off['emt']) && ($te = strtotime($off['emt'])) !== false) $off['em'] = $te;
   if (isset($off['em'])) { $ts = (int)$off['em'];
     if ($ts > time() + 300) falha('A hora deste envio está no futuro: confira o relógio do computador.', 409);
     if ($ts < time() - OFFLINE_DIAS * 86400) falha('Este envio é de mais de ' . OFFLINE_DIAS . ' dias atrás: não entra sozinho. Confira com o gestor.', 409);
@@ -152,7 +155,7 @@ function dados(array $eu): array {
   $q->execute([date('Y-m-d') . ' 00:00:00']); $fora = pendFora();   // quem a equipe tirou da lista hoje ("não vai fazer agora") não volta
   $pend = array_values(array_filter(array_map(fn($p) => ['id' => (int)$p['id'], 'em' => $p['criado_em']], $q->fetchAll()), fn($p) => !isset($fora[$p['id']])));
   return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
-    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu, 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */ 'caixa_fechado' => caixasFechados(null, $eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 3.93 */
+    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu + ['pin' => cfg('pin_' . (int)$eu['id'], null) !== null],   /* 3.94: tem PIN de autorização */ 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */ 'caixa_fechado' => caixasFechados(null, $eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 3.93 */
     'idface' => (function (array $x) use ($eu) { if ($eu['papel'] !== 'gestor') unset($x['chave'], $x['push_url'], $x['url_ponte']); return $x; })(idfaceEstado()),   /* 1.49: a chave da ponte só para o gestor */ 'whats' => whatsResumo(), 'agora' => agora(), 'exemplo' => ($ex = cfg('exemplo', null)) && is_array($ex) ? count($ex['criancas'] ?? []) : 0,
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
@@ -262,21 +265,32 @@ switch ($acao) {
     $us = exigir(); $u = $us['papel'] === 'gestor' ? (int)($in['uni'] ?? 0) : (int)(unidadeDoPedido() ?? 0);
     $qa = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $qa->execute([$u]); if ($u <= 0 || !$qa->fetchColumn()) falha('Escolha a unidade do caixa.');
     if (lojaFechada($u)) falha('O caixa desta unidade já foi batido hoje: a loja está fechada.', 409);
+    if ($us['papel'] !== 'gestor' && cxTentativas($u) >= CX_TENTATIVAS) falha('Já foram ' . CX_TENTATIVAS . ' tentativas de bater o caixa que não bateram. Chame o gestor: ele confere com você e libera mais tentativas.', 423);   /* 3.94 */
     $nt = []; foreach (CX_FORMAS as $f => $nome) { $t = $in['notinha'][$f] ?? 0; if ($t === '' || $t === null) $t = 0;
       if (!is_numeric($t) || (float)$t < 0 || (float)$t > 9999999) falha('Confira o valor de ' . $nome . '.'); $nt[$f] = round((float)$t, 2); }
     $qd = db()->prepare('SELECT nome FROM criancas WHERE ativo = 1 AND entrou IS NOT NULL AND unidade_id = ? ORDER BY nome'); $qd->execute([$u]); $dentro = $qd->fetchAll(PDO::FETCH_COLUMN);
     if ($dentro) responder(['fechou' => false, 'criancas' => $dentro, 'pend' => []]);
+    /* 3.94 (regressão I2): com carrinho fora da loja também não fecha (a devolução e o tempo a mais ficariam travados depois do fechamento) */
+    $car = []; foreach (alugueis() as $a) if ((int)($a['uni'] ?? 0) === $u) { $k = crianca((int)$a['crianca']); $car[] = mb_strtoupper((string)$a['n']) . ($k ? ' (' . $k['nome'] . ')' : ''); }
+    if ($car) responder(['fechou' => false, 'criancas' => [], 'carrinhos' => $car, 'pend' => []]);
     $sis = cxSomaFormas($u); $pend = []; foreach (CX_FORMAS as $f => $nome) if (abs($sis[$f] - $nt[$f]) >= 0.01) $pend[] = ['f' => $f, 'notinha' => $nt[$f], 'sistema' => $sis[$f]];
     $quem = maiusculo(primeiroNome((string)$us['nome']));
     db()->prepare('INSERT INTO caixa_fechado (dia, unidade_id, fechado_em, fechado_por, por_id, estado, notinha, sistema) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([date('Y-m-d'), $u, date('Y-m-d H:i:s'), $quem, (int)($us['id'] ?? 0), $pend ? 'pendente' : 'fechado', json_encode($nt), json_encode($sis)]);
     registrar('obs', null, '', $pend ? 'Bater caixa: não bateu (' . implode('; ', array_map(fn($x) => CX_FORMAS[$x['f']] . ': notinha ' . dinheiro($x['notinha']) . ', sistema ' . dinheiro($x['sistema']), $pend)) . ') · ' . $quem : 'Caixa batido: tudo bateu e a loja fechou · ' . $quem, null, $u);
-    responder(['fechou' => !$pend, 'pend' => $pend, 'fechados' => caixasFechados(null, $us['papel'] === 'gestor' ? 0 : $u)]);
+    if ($us['papel'] !== 'gestor') $pend = array_map(fn($x) => ['f' => $x['f']], $pend);   /* 3.94 (C3): sem o valor do sistema para a atendente */
+    responder(['fechou' => !$pend, 'pend' => $pend, 'resta' => $pend ? max(0, CX_TENTATIVAS - cxTentativas($u)) : null, 'fechados' => caixasFechados(null, $us['papel'] === 'gestor' ? 0 : $u)]);
   }
   case 'caixa_reabrir': { /* 3.93: o gestor reabre a loja no dia (a atendente volta a lançar). Nada é apagado */
     $us = exigir(['gestor']); $id = (int)($in['id'] ?? 0); $q = db()->prepare("SELECT * FROM caixa_fechado WHERE id = ? AND estado = 'fechado' AND reaberto_em IS NULL"); $q->execute([$id]); $l = $q->fetch();
     if (!$l) falha('Essa loja já foi reaberta (ou o caixa não foi batido).', 409); $quem = maiusculo(primeiroNome((string)$us['nome']));
     db()->prepare('UPDATE caixa_fechado SET reaberto_em = ?, reaberto_por = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $quem, $id]);
     registrar('obs', null, '', 'Loja reaberta pelo gestor (o caixa tinha sido batido às ' . substr((string)$l['fechado_em'], 11, 5) . ' por ' . $l['fechado_por'] . ') · ' . $quem, null, (int)$l['unidade_id']);
+    responder(['fechados' => caixasFechados(null, 0)]);
+  }
+  case 'cx_liberar': { /* 3.94: o gestor conferiu as tentativas que não bateram e libera mais (nada é apagado; ficam marcadas como liberadas) */
+    $us = exigir(['gestor']); $u = (int)($in['uni'] ?? 0); $quem = maiusculo(primeiroNome((string)$us['nome']));
+    $q = db()->prepare("UPDATE caixa_fechado SET reaberto_em = ?, reaberto_por = ? WHERE dia = ? AND unidade_id = ? AND estado = 'pendente' AND reaberto_em IS NULL"); $q->execute([date('Y-m-d H:i:s'), $quem, date('Y-m-d'), $u]);
+    if ($q->rowCount()) registrar('obs', null, '', 'Bater caixa: o gestor conferiu ' . ($q->rowCount() === 1 ? '1 tentativa que não bateu' : $q->rowCount() . ' tentativas que não bateram') . ' e liberou novas tentativas · ' . $quem, null, $u);
     responder(['fechados' => caixasFechados(null, 0)]);
   }
   case 'painel_periodo': { /* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): o painel do gestor em outros dias */
@@ -408,6 +422,17 @@ switch ($acao) {
     responder(['anotacoes' => anotacoesLista()]);
   }
   case 'sair': { $_SESSION = []; session_destroy(); responder(); }
+  case 'pin_salvar': { /* 3.94 (regressão I4): o PIN de autorização de quem libera (gestor e supervisor), separado da senha do login. Pede a senha
+       do login para confirmar; PIN vazio tira o PIN (volta a valer a senha do login) */
+    $u = exigir(['gestor', 'supervisor']); if (!senhaConfere($u, (string)($in['senha'] ?? ''))) falha('A senha do seu login não confere.', 403);
+    $pin = trim((string)($in['pin'] ?? ''));
+    if ($pin === '') { apagarCfg('pin_' . (int)$u['id']); responder(['pin' => false]); }
+    if (!preg_match('/^\d{4,8}$/', $pin)) falha('O PIN tem de 4 a 8 números.');
+    if (senhaConfere($u, $pin)) falha('O PIN não pode ser igual à senha do login.');
+    gravarCfg('pin_' . (int)$u['id'], password_hash($pin, PASSWORD_DEFAULT));
+    registrar('cad', null, 'EQUIPE', 'PIN de autorização ' . 'definido · ' . primeiroNome((string)$u['nome']));
+    responder(['pin' => true]);
+  }
   case 'trocar_senha': {
     $u = exigir(); $atual = (string)($in['atual'] ?? ''); $nova = (string)($in['nova'] ?? '');
     $q = $db->prepare('SELECT senha FROM usuarios WHERE id = ?'); $q->execute([$u['id']]);
@@ -788,7 +813,8 @@ switch ($acao) {
     responder(['festa' => festaPublica($f)]);
   }
   case 'festa_relatorio': { // 1.29: quem veio na festa, com o responsável e os telefones (para mandar ao responsável do aniversariante)
-    exigir(); $f = festaComConta((int)($in['id'] ?? 0)); if (!$f) falha('A festa não está mais marcada.', 404);
+    $u = exigir(); $f = festaComConta((int)($in['id'] ?? 0)); if (!$f) falha('A festa não está mais marcada.', 404);
+    if (!uniVe(unisQueVe($u), $f['unidade_id'] ?? null)) falha('Esta festa é de outra unidade.', 403);   /* 3.94 (regressão I5): os nomes e telefones dos convidados, só na unidade da festa */
     responder(['festa' => festaPublica($f), 'criancas' => festaRelatorioLinhas($f, festaRelatorio($f)), 'vendas' => festaVendas($f)]);   // 1.38: e a venda da festa em partes
   }
   case 'saida': {
@@ -1750,7 +1776,7 @@ switch ($acao) {
   case 'unidade_salvar': { // nova (sem id) ou com outro nome. O nome fica em maiúsculas e não pode repetir entre as ativas
     $u = exigir(); podeAjustar($u); $id = (int)($in['id'] ?? 0); $nome = mb_substr(maiusculo($val('nome')), 0, 40);
     if ($nome === '') falha('Escreva o nome da unidade.');
-    foreach (unidades() as $x) if ($x['ativo'] && $x['id'] !== $id && mb_strtolower($x['nome'], 'UTF-8') === mb_strtolower($nome, 'UTF-8')) falha('Já existe uma unidade com esse nome.', 409);
+    foreach (unidades() as $x) if ($x['ativo'] && $x['id'] !== $id && uniNorm($x['nome']) === uniNorm($nome)) falha('Já existe uma unidade com esse nome (' . $x['nome'] . ').', 409);   /* 3.94 (regressão S2): "ANALIA" = "ANÁLIA" */
     if ($id) {
       $q = $db->prepare('SELECT * FROM unidades WHERE id = ?'); $q->execute([$id]); $antes = $q->fetch(); if (!$antes) falha('Unidade não encontrada.', 404);
       $db->prepare('UPDATE unidades SET nome = ?, ativo = 1, mudou_em = ? WHERE id = ?')->execute([$nome, agora(), $id]);
@@ -1815,7 +1841,8 @@ switch ($acao) {
   }
   case 'idface_nova_chave': { $u = exigir(); podeAjustar($u); require_once __DIR__ . '/idface-lib.php'; gravarCfg('ponte_chave', bin2hex(random_bytes(20))); responder(['idface' => idfaceEstado()]); }
   case 'crianca_liberar': { // a chavinha: liberada, a criança bate o rosto e as horas correm; bloqueada, o iDFace recusa
-    exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c) falha('Criança não encontrada.', 404);
+    $u = exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c) falha('Criança não encontrada.', 404);
+    if (!empty($c['entrou']) && !uniVe(unisQueVe($u), $c['unidade_id'] ?? null)) falha($c['nome'] . ' está em outra unidade: só lá dá para bloquear ou liberar.', 403);   /* 3.94 (regressão S3) */
     $lib = empty($in['liberado']) ? 0 : 1; bloquearAcesso($c, (bool)$lib);
     responder(['liberado' => (bool)$lib]);
   }
