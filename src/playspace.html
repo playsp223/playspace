@@ -1955,6 +1955,48 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .imp-passos { margin: 6px 0 2px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.45; color: var(--tinta-2); } .imp-passos b { color: var(--tinta); }   /* 3.70: trocar a impressora */
 .imp-ok { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-weight: 700; font-size: 13.5px; } .imp-ok svg { flex: none; }
 /* 4.01: Baixar o aplicativo (o Play Space e as Finanças no Windows) */
+/* 4.02: o cupom mágico */
+.fx2-ac .chip.cmag-bt, .chip.cmag-bt { background: linear-gradient(135deg, #f7d77c, #e9b440 55%, #f9e3a1); color: #4a2a05; border: 1.5px solid #c8902a; } .chip.cmag-bt svg { stroke: currentColor; }
+.chip.cmag-bt:hover { filter: brightness(1.05); }
+.trilho .ab.cmag-ab { color: #b07a18; } .trilho .ab.cmag-ab svg { stroke: currentColor; }
+.mi.mi-cmag span { color: #a06a16; font-weight: 800; }
+.bt.cmag-conta { background: linear-gradient(135deg, #f7d77c, #e9b440 55%, #f9e3a1); color: #4a2a05; border-color: #c8902a; } .bt.cmag-conta svg { stroke: currentColor; }
+.cmag .campo { margin: 14px 0 0; } .cmag .explica { margin-top: 0; }
+.cmag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmag-chip { min-width: 64px; height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--borda-2); background: var(--card); color: var(--tinta); font: 800 15px/1 var(--texto); cursor: pointer; }
+.cmag-chip[aria-pressed="true"] { background: linear-gradient(135deg, #f3cd62, #d99d2b); border-color: #c8902a; color: #3a1d02; }
+.cmag-criar { margin-top: 18px; }
+.cmag-res { margin-top: 16px; scroll-margin-top: 12px; } .cmag-res:empty { display: none; }
+.cmag-bilhete { border-radius: 16px; overflow: hidden; background: #120726; } .cmag-bilhete img { display: block; width: 100%; height: auto; }
+.cmag-esp { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 1; color: #f3d27a; font-weight: 800; }
+.cmag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .cmag-acoes .bt { flex: 1 1 160px; justify-content: center; }
+.cmag-acoes .cmag-zap { background: #25D366; border-color: #25D366; color: #fff; } .cmag-acoes .cmag-zap svg { stroke: #fff; }
+.cmag-canc { display: block; margin: 10px auto 0; color: var(--erro); }
+.cmag-aviso { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; font-weight: 700; font-size: 13.5px; background: var(--card); border: 1px solid var(--borda); }
+.cmag-aviso.usado, .cmag-aviso.cancelado, .cmag-aviso.vencido { color: var(--tinta-2); }
+.cmag-h { margin: 22px 0 8px; font-size: 16px; }
+.cmag-lista { display: flex; flex-direction: column; gap: 8px; }
+.cmag-it { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 14px; background: var(--card); }
+.cmag-it-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; background: none; border: 0; padding: 0; color: var(--tinta); font: inherit; cursor: pointer; }
+.cmag-it-c b { font-size: 14px; overflow-wrap: anywhere; } .cmag-it-c span { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.cmag-it-c .cmag-tent { color: var(--erro); font-weight: 800; display: inline-flex; align-items: center; gap: 4px; } .cmag-tent svg { stroke: currentColor; }
+.cmag-st { flex: none; max-width: 42%; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; background: var(--borda); color: var(--tinta-2); }
+.cmag-st.valendo { background: #f6dd8f; color: #4a2a05; }
+.cmag-ent { margin-top: 10px; }
+.cmag-ent .cmag-abre { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #a06a16; } .cmag-ent .cmag-abre svg { stroke: currentColor; }
+.cmag-ent .cmag-campo { display: none; } .cmag-ent.aberto .cmag-campo { display: block; } .cmag-ent.aberto .cmag-abre { display: none; }
+.cmag-campo label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 13.5px; }
+.cmag-linha { display: flex; gap: 8px; } .cmag-linha input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
+.cmag-ok, .cmag-erro { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 12px; border-radius: 14px; }
+.cmag-ok { background: linear-gradient(135deg, #fff3c9, #f6dc8c); border: 1.5px solid #d6a23a; color: #3a1d02; }
+.cmag-ok b, .cmag-erro b { display: inline-flex; align-items: center; gap: 6px; } .cmag-ok svg, .cmag-erro svg { stroke: currentColor; }
+.cmag-ok span { font-size: 13.5px; }
+.cmag-erro { background: #fde8e6; border: 1.5px solid var(--erro); color: #8a1c12; }
+.cmag-erro.leve { display: block; background: none; border: 0; padding: 0; color: var(--erro); font-weight: 700; font-size: 13.5px; }
+.cmag-alerta { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: #fde8e6; border: 2px solid var(--erro); color: #8a1c12; }
+.cmag-alerta .ico svg { stroke: currentColor; } .cmag-alerta .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; } .cmag-alerta .txt span { font-size: 13px; overflow-wrap: anywhere; }
+.cmag-alerta .bt { flex: none; }
+@media (max-width: 560px) { .cmag-alerta { flex-wrap: wrap; } .cmag-alerta .bt { width: 100%; justify-content: center; } }
 .app-l { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 14px; }
 .app-c { display: flex; align-items: flex-start; gap: 14px; padding: 14px; border: 1px solid var(--borda-2); border-radius: 18px; background: var(--card); }
 .app-c img { width: 56px; height: 56px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px rgba(59, 59, 59, .14); }
@@ -2806,6 +2848,7 @@ const IC = {
   sapato: '<path d="M2 18V10l4 1 3-2.5 5 5 5 1c1.8.3 3 1.3 3 3V18z"/><path d="M10.6 10.1l-1.6 1.6M12.6 12.1l-1.6 1.6"/>',
   historico: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/>',
   coracao: '<path d="M12 20.5C5.5 15.8 3 12 3.8 8.6 4.7 5 9 4 12 7.6 15 4 19.3 5 20.2 8.6 21 12 18.5 15.8 12 20.5Z"/>',   /* 3.26 */
+  magia: '<path d="M4 20L14 10"/><path d="M17 3v6M14 6h6"/><path d="M8 4v3M6.5 5.5h3"/><path d="M19 13v3M17.5 14.5h3"/>',   /* 4.02: o cupom mágico */
   presente: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-3 0-5-1.5-5-3.5S9.5 3 12 9c2.5-6 5-5.5 5-3.5S15 9 12 9z"/>',
   sacola: '<path d="M5 8h14l1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>',
   elo: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
@@ -2830,7 +2873,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.01';
+const VERSAO = '4.02';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3217,9 +3260,9 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.copia = d.copia || null;   /* 1.51: a cópia de segurança da semana (só o gestor recebe) */
     S.cancelamentos = (d.cancelamentos || []).map(x => ({ ...x, entrou: dataDe(x.entrou), quando: dataDe(x.quando), visto_em: x.visto_em ? dataDe(x.visto_em) : null }));
     S.pend = {}; for (const p of d.pendentes || []) S.pend[p.id] = dataDe(p.em);
-    S.nfEmitir = d.nf_emitir || 0; pedidosChegaram(d.pedidos || []); avisosChegaram(d.avisos || []);   // 1.23: os pedidos de autorização desta tela   // cadastro feito hoje e ainda sem atendimento (para "Falta finalizar")
+    S.nfEmitir = d.nf_emitir || 0; pedidosChegaram(d.pedidos || []); avisosChegaram(d.avisos || []); S.cmagAlertas = d.cupom_alertas || [];   /* 4.02 */   // 1.23: os pedidos de autorização desta tela   // cadastro feito hoje e ainda sem atendimento (para "Falta finalizar")
     nomesEmMaiusculas();
-    EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja, pin: !!d.eu.pin, semExpirar: !!+d.eu.sem_expirar };   /* 3.96 */   /* 2.10: loja = o computador do balcão */
+    EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja, pin: !!d.eu.pin, semExpirar: !!+d.eu.sem_expirar, cupom: !!+d.eu.cupom };   /* 4.02: cria o cupom mágico */   /* 3.96 */   /* 2.10: loja = o computador do balcão */
     if (uniFixa() && +lido('ps-unidade', 0) !== uniFixa()) guardar('ps-unidade', uniFixa());   /* 3.92: só a unidade dela */   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
     ABAS = abasDoPapel();
     if (!ABAS.some(a => a[0] === S.tela) && S.tela !== 'festas' && !(S.tela === 'comissoes' && gestor()) && !(modoCT() && TELAS_CT.includes(S.tela))) S.tela = 'horas';   /* 2.53: os Ajustes de comissão (gestor) */   /* 2.38: a tela da Casa Tom (Vendidos do dia, Produtos) fica */   // (1.29: a tela Festas é de todos)
@@ -3954,7 +3997,7 @@ async function fazerCopia(el) {
 let ABRINDO = false;
 async function abrirRapido() {
   const g = await IDB.ler('dados'); if (!g || !g.d || !g.d.eu || !Array.isArray(g.d.criancas) || Date.now() - (+g.em || 0) > 7 * 86400000) return false;
-  if (g.d.eu.papel === 'gestor' && !+g.d.eu.sem_expirar && ehComputador() && !ociosoTeste() && Date.now() - ociosoGuardado() >= OCIOSO_MS) return false;   /* 3.71. 3.96: menos o login que não expira */
+  if (g.d.eu.papel === 'gestor' && !+g.d.eu.sem_expirar && !+g.d.eu.cupom && ehComputador() && !ociosoTeste() && Date.now() - ociosoGuardado() >= OCIOSO_MS) return false;   /* 3.71. 3.96: menos o login que não expira */
   try {
     MODO = 'servidor'; ABRINDO = true; document.body.classList.add('abrindo'); lerEtapas(); aplicarDados({ ...g.d, pedidos: [], avisos: [] });
     PED_SINAL = ''; AV_SINAL = null; AV_JA = null; ULTIMA_CARGA = '';   // a carga de agora conta como a primeira (os avisos e os pedidos chegam com ela)
@@ -4179,7 +4222,7 @@ const ehComputador = () => { try { return matchMedia('(pointer: fine)').matches 
 const OCIOSO_CHAVE = 'ps-ocioso-ult';
 let OCIOSO_GRAVOU = 0, OCIOSO_ENTRANDO = false;
 const ociosoTeste = () => !!lido('ps-sem-sair-sozinho', 0) && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
-const ociosoDoPerfil = () => MODO === 'servidor' && !!(EU && EU.id) && gestor() && !EU.semExpirar && ehComputador() && !ociosoTeste();   /* 3.96: o gestor com o login que não expira (Equipe) fica logado */
+const ociosoDoPerfil = () => MODO === 'servidor' && !!(EU && EU.id) && gestor() && !EU.semExpirar && !EU.cupom && ehComputador() && !ociosoTeste();   /* 4.02: quem cria o cupom mágico também fica logado */   /* 3.96: o gestor com o login que não expira (Equipe) fica logado */
 const ociosoLigado = () => ociosoDoPerfil() && !JANELA_PARADA && !OCIOSO_SAINDO && !OCIOSO_ENTRANDO && !document.body.classList.contains('so') && !document.querySelector('#l-login, #g-login, #janela-uma');
 function ociosoGuardar(t) { OCIOSO_GRAVOU = t; try { localStorage.setItem(OCIOSO_CHAVE, String(t)); } catch (e) { } }
 const ociosoGuardado = () => { let t = 0; try { t = +localStorage.getItem(OCIOSO_CHAVE) || 0; } catch (e) { } return t > 0 && t <= Date.now() ? t : Date.now(); };
@@ -7011,6 +7054,203 @@ function baixarAtalhoImp() {
    instalador de sempre (com a impressão direta). O das Finanças (só para o gestor) é do mesmo jeito, sem a impressão direta: cria o ícone
    "Play Space Finanças" (a logo do gráfico) e abre as Finanças numa janela só delas, com um perfil só delas. O ç do nome vem do [char]231,
    para o .bat ficar só com letras simples (e sem aspas duplas nem %, como o do Play Space) */
+/* 4.02 (o dono: "um botão apenas para o usuário da Duda ... Eu quero um cupom mágico que eu possa enviar para o cliente, uma opção de
+   exportar o PDF, uma opção de colocar direto para o WhatsApp e que seja ... aquele cupom dourado ... Algo mágico. Você vai gerar um
+   código único, onde as meninas do atendimento ... colocar código de voucher, embaixo do voucher. Colocou o código, ele vai bater ... E se
+   for usado mais de uma vez, não pode liberar a entrada, e você tem que nos avisar"): o cupom mágico. Quem tem a chave "Cria o cupom
+   mágico" (Equipe) vê o botão dourado na tela inicial. O cupom é um bilhete dourado desenhado aqui (o castelo, os brilhos, o código no
+   canhoto), salvo em PDF ou mandado no WhatsApp (no celular, a imagem vai junto; no computador, a imagem fica copiada para colar com Ctrl+V).
+   Na recepção, "Tem um cupom mágico?" fica embaixo do voucher: o código confere e a criança entra com o tempo dele, grátis. O cupom já
+   usado não deixa entrar e vira o alerta (na tela inicial de quem cria e do gestor, no celular e no histórico) */
+const CMAG_ON = 'Ligado: vê o botão Cupom mágico e fica logado', CMAG_OFF = 'Desligado';
+let CMAG = { min: 60, dias: 90, L: null, ult: null, png: null };
+const cmagPode = () => !!(EU && EU.cupom) || (MODO !== 'servidor' && gestor());   /* (na prévia, o gestor vê para conhecer) */
+const cmagTempo = m => m === 30 ? '30 minutos' : m % 60 ? Math.floor(m / 60) + (m >= 120 ? ' horas' : ' hora') + ' e meia' : m / 60 + (m === 60 ? ' hora' : ' horas');
+const cmagData = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const cmagQuando = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' às ' + s.slice(11, 16) : '';
+const cmagAgora = (t = new Date()) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}`;
+const cmagNorm = s => { let t = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length === 10 && t.startsWith('PS')) t = t.slice(2); return t.length === 8 ? 'PS-' + t.slice(0, 4) + '-' + t.slice(4) : ''; };
+const cmagEstado = x => x.cancelado_em ? 'cancelado' : x.usado_em ? 'usado' : x.vale_ate && x.vale_ate < cmagAgora().slice(0, 10) ? 'vencido' : 'valendo';
+const cmagChip = () => cmagPode() ? `<button type="button" class="chip tap cmag-bt" data-act="cmag" title="Criar um cupom mágico (o bilhete dourado) para mandar ao cliente">${ic(IC.magia, 16)} <span>Cupom mágico</span></button>` : '';
+function cmagSenha(l, s) { if (!EU || !EU.cupom || !l || !s || !window.PasswordCredential || !navigator.credentials) return; try { navigator.credentials.store(new PasswordCredential({ id: l, password: s, name: EU.nomeCompleto || l })).catch(() => { }); } catch (e) { } }
+/* a prévia guarda os cupons no aparelho */
+const cmagPrevia = () => { if (!Array.isArray(S.cmag)) S.cmag = []; return S.cmag; };
+async function cmagApi(acao, d) {
+  if (MODO === 'servidor') return api(acao, d);
+  const L = cmagPrevia(), pub = x => ({ ...x, estado: cmagEstado(x) });
+  if (acao === 'cmag_lista') return { cupons: L.map(pub), alertas: S.cmagAlertas || [] };
+  if (acao === 'cmag_criar') { const LT = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let k = ''; do { let s = ''; for (let i = 0; i < 8; i++) s += LT[Math.floor(Math.random() * LT.length)]; k = 'PS-' + s.slice(0, 4) + '-' + s.slice(4); } while (L.some(x => x.codigo === k));
+    const ate = d.dias ? cmagAgora(new Date(Date.now() + d.dias * 86400000)).slice(0, 10) : '';
+    const x = { id: novoId(), codigo: k, min: d.min, para: MAI(d.para || '').trim().slice(0, 60), tel: soDig(d.tel || ''), msg: String(d.msg || '').trim().slice(0, 140), vale_ate: ate, criado_em: cmagAgora(), criado_por: EU.nome, usado_em: '', usado_nome: '', usado_por: '', usado_uni: '', tentativas: 0, cancelado_em: '' };
+    if (!x.para) throw new Error('Escreva para quem é o cupom.'); L.unshift(x); return { cupom: pub(x) }; }
+  if (acao === 'cmag_cancelar') { const x = L.find(k => k.id === d.id); if (!x) throw new Error('Cupom não encontrado.'); if (x.usado_em) throw new Error('Este cupom já foi usado: não dá para cancelar.'); x.cancelado_em = cmagAgora(); return { cupom: pub(x) }; }
+  if (acao === 'cmag_alerta_visto') { S.cmagAlertas = (S.cmagAlertas || []).filter(a => !(d.ids || []).includes(a.id)); return { alertas: S.cmagAlertas }; }
+  const k = cmagNorm(d.codigo); if (!k) throw new Error('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
+  const x = L.find(y => y.codigo === k); if (!x) throw new Error('Este código não existe. Confira as letras e os números.');
+  const c = crianca(d.crianca || d.id), e = cmagEstado(x);
+  if (e === 'usado') { x.tentativas++; (S.cmagAlertas = S.cmagAlertas || []).unshift({ id: novoId(), quando: cmagAgora(), por: EU.nome, crianca: c ? c.id : null, nome: c ? c.nome : '', uni: '', codigo: x.codigo, usado_em: x.usado_em, usado_nome: x.usado_nome });
+    registrar('obs', c ? c.nome : '', `ALERTA: tentaram usar de novo o cupom mágico ${x.codigo} (já usado em ${cmagQuando(x.usado_em)}${x.usado_nome ? ', por ' + x.usado_nome : ''}). A entrada não foi liberada · por ${EU.nome}`);
+    const er = new Error(`Este cupom mágico (${x.codigo}) já foi usado em ${cmagQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + x.usado_nome : ''}. Não libere a entrada. O gestor já foi avisado.`); er.usado = true; throw er; }
+  if (e === 'cancelado') throw new Error(`Este cupom mágico (${x.codigo}) foi cancelado. Não libere a entrada.`);
+  if (e === 'vencido') throw new Error(`Este cupom mágico (${x.codigo}) venceu em ${cmagData(x.vale_ate)}.`);
+  if (acao === 'cmag_conferir') return { cupom: pub(x) };
+  if (!c || c.entrou) throw new Error(c ? c.nome + ' já está no espaço. O cupom é usado na entrada.' : 'Criança não encontrada.');
+  const st = servicoTempo(); if (!st) throw new Error('Não há serviço de tempo de recreação para usar o cupom.');
+  const m = x.min, compra = { id: novoId(), crianca: c.id, h: m / 60, m, v: 0, servico: st.n, itens: 'cupom mágico ' + x.codigo + ' · ' + dur(m), quando: new Date(), por: EU.nome, voucher: 'cupom', pcd: false, cheio: centavos(m / periodo() * st.v), vquem: d.vendedora || '' };
+  S.compras.unshift(compra); c.pacote += m / 60; c.liberado = true; registrar('venda', c.nome, `${st.n} · ${dur(m)} · ${compra.itens} · ${brl(0)}`); compra.reg = S.registros[0];
+  x.usado_em = cmagAgora(); x.usado_nome = c.nome; x.usado_por = EU.nome; x.usado_venda = compra.id;
+  entrada(c, 'mão', d.vendedora || '', false); return { cupom: { min: m, codigo: x.codigo }, previa: true };
+}
+/* ---- a folha de quem cria ---- */
+function folhaCmag() {
+  CMAG.ult = null; CMAG.png = null;
+  abrirFolha('Cupom mágico', `<div class="cmag" id="cmag">
+    <p class="explica">Um bilhete dourado de presente para o cliente. Escolha o tempo, escreva para quem é e toque em <b>Criar o cupom mágico</b>. O código é único e vale <b>uma entrada só</b>: na recepção, as meninas digitam o código embaixo do voucher.</p>
+    <div class="campo"><label for="cmag-para">Para quem é (o nome da criança)</label><input id="cmag-para" maxlength="60" autocomplete="off" placeholder="ex.: Alice"></div>
+    <div class="campo"><label for="cmag-tel">WhatsApp do cliente <span class="leve">· opcional</span></label><input id="cmag-tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(11) 99999-9999"></div>
+    <div class="campo"><label>Tempo de brincadeira grátis</label><div class="cmag-chips" id="cmag-min">${[30, 60, 90, 120, 180, 240].map(m => `<button type="button" class="cmag-chip tap" data-act="cmag-min" data-m="${m}" aria-pressed="${m === CMAG.min}">${dur(m)}</button>`).join('')}</div></div>
+    <div class="campo"><label>Vale por</label><div class="cmag-chips" id="cmag-dias">${[[30, '1 mês'], [90, '3 meses'], [180, '6 meses'], [0, 'Sem prazo']].map(([d, n]) => `<button type="button" class="cmag-chip tap" data-act="cmag-dias" data-d="${d}" aria-pressed="${d === CMAG.dias}">${n}</button>`).join('')}</div></div>
+    <div class="campo"><label for="cmag-msg">Recado no cupom <span class="leve">· opcional</span></label><input id="cmag-msg" class="sem-mai" maxlength="140" autocomplete="off" placeholder="ex.: Feliz aniversário! Com carinho, equipe Play Space"></div>
+    <button type="button" class="bt forte largo tap cmag-criar" data-act="cmag-criar">${ic(IC.magia)} Criar o cupom mágico</button>
+    <div id="cmag-res" class="cmag-res"></div>
+    <h3 class="cmag-h">Cupons criados</h3><div id="cmag-lista" class="cmag-lista"><p class="explica">Carregando…</p></div></div>`);
+  cmagCarregar();
+}
+async function cmagCarregar() { try { const r = await cmagApi('cmag_lista', {}); CMAG.L = r.cupons || []; if (r.alertas) S.cmagAlertas = r.alertas; } catch (e) { CMAG.L = CMAG.L || []; const l = $('#cmag-lista'); if (l) l.innerHTML = `<p class="explica">${esc(e.message)}</p>`; return; } cmagListaPinta(); }
+function cmagListaPinta() { const l = $('#cmag-lista'); if (!l) return; const L = CMAG.L || [];
+  l.innerHTML = L.length ? L.map(x => { const e = x.estado || cmagEstado(x), rot = e === 'usado' ? 'Usado ' + cmagQuando(x.usado_em) + (x.usado_nome ? ' · ' + esc(x.usado_nome) : '') : e === 'vencido' ? 'Venceu' : e === 'cancelado' ? 'Cancelado' : 'Valendo';
+    return `<div class="cmag-it"><button type="button" class="cmag-it-c tap" data-act="cmag-ver" data-id="${x.id}"><b>${esc(x.para)} · ${dur(x.min)}</b><span>${esc(x.codigo)} · criado em ${cmagQuando(x.criado_em)} por ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span>${x.tentativas ? `<span class="cmag-tent">${ic(IC.sino, 13)} tentaram usar de novo ${x.tentativas === 1 ? '1 vez' : x.tentativas + ' vezes'}</span>` : ''}</button><span class="cmag-st ${e}">${rot}</span></div>`; }).join('')
+    : '<p class="explica">Nenhum cupom criado ainda.</p>'; }
+async function cmagCriar(el) {
+  const para = MAI(val('cmag-para') || '').trim(); if (!para) { toast('Escreva para quem é o cupom'); const i = $('#cmag-para'); if (i) i.focus(); return; }
+  el.disabled = true;
+  try { const r = await cmagApi('cmag_criar', { para, tel: val('cmag-tel') || '', msg: (($('#cmag-msg') || { value: '' }).value || '').replace(/\s+/g, ' ').trim(), min: CMAG.min, dias: CMAG.dias });   /* o recado como foi escrito (sem as maiúsculas do sistema) */ CMAG.L = [r.cupom, ...(CMAG.L || []).filter(x => x.id !== r.cupom.id)]; cmagListaPinta();
+    for (const id of ['cmag-para', 'cmag-tel', 'cmag-msg']) { const i = $('#' + id); if (i) i.value = ''; }
+    await cmagMostrar(r.cupom, true); deuCerto('Cupom mágico criado · ' + r.cupom.codigo); }
+  catch (e) { toast(e.message); }
+  el.disabled = false;
+}
+async function cmagMostrar(x, rola) {
+  const d = $('#cmag-res'); if (!d) return; CMAG.ult = x; CMAG.png = null; const e = x.estado || cmagEstado(x);
+  d.innerHTML = `<div class="cmag-bilhete cmag-esp"><span>Desenhando o cupom…</span></div>`;
+  let url = ''; try { const cv = await cmagComposto(x); url = cv.toDataURL('image/png'); CMAG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch (er) { }
+  if (CMAG.ult !== x) return;
+  d.innerHTML = `${url ? `<div class="cmag-bilhete"><img src="${url}" alt="Cupom mágico de ${esc(x.para)}: ${esc(cmagTempo(x.min))} de brincadeira grátis, código ${esc(x.codigo)}"></div>` : ''}
+    ${e !== 'valendo' ? `<p class="cmag-aviso ${e}">${e === 'usado' ? `Este cupom já foi usado em ${cmagQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + esc(x.usado_nome) : ''}.` : e === 'vencido' ? 'Este cupom venceu.' : 'Este cupom foi cancelado: não vale mais.'}</p>` : ''}
+    <div class="cmag-acoes"><button type="button" class="bt tap cmag-zap" data-act="cmag-zap">${ic(IC.zap, 18)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="cmag-pdf">${ic(IC.baixar, 18)} Baixar o PDF</button><button type="button" class="bt tap" data-act="cmag-img">${ic(IC.baixar, 18)} Baixar a imagem</button><button type="button" class="bt tap" data-act="cmag-copiar">${ic(IC.cupom, 18)} Copiar o código</button></div>
+    ${e === 'valendo' ? `<button type="button" class="link tap cmag-canc" data-act="cmag-cancelar" data-id="${x.id}">Cancelar este cupom</button>` : ''}`;
+  if (rola) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+const cmagArq = (x, ext) => ('Cupom magico Play Space ' + x.para.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim() + ' ' + x.codigo).replace(/\s+/g, ' ') + '.' + ext;
+const cmagTexto = x => `✨ Cupom Mágico Play Space ✨\n${MAI(x.para)} ganhou ${cmagTempo(x.min)} de brincadeira grátis!\nCódigo: ${x.codigo}\n${x.vale_ate ? 'Válido até ' + cmagData(x.vale_ate) : 'Sem prazo de validade'}. É só mostrar este código na recepção. Vale uma entrada.${x.msg ? '\n' + x.msg : ''}`;
+function cmagBaixar(b, nome) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
+async function cmagPng() { const x = CMAG.ult; if (!x) return null; if (!CMAG.png) { const cv = await cmagComposto(x); CMAG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } return CMAG.png; }
+async function cmagZap() { const x = CMAG.ult; if (!x) return; const b = await cmagPng(); if (!b) { toast('Não deu para desenhar o cupom'); return; } const f = new File([b], cmagArq(x, 'png'), { type: 'image/png' }), txt = cmagTexto(x);
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  let copiou = false; try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); copiou = true; } } catch (e) { }
+  if (!copiou) cmagBaixar(b, f.name);
+  const num = nfZapNumero({ tel: x.tel || '' }); window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  toast(copiou ? 'O WhatsApp abriu com a mensagem. A imagem do cupom está copiada: na conversa, aperte Ctrl+V para colar e envie.' : 'O WhatsApp abriu com a mensagem. A imagem do cupom foi baixada: anexe na conversa (clipe → Fotos).'); }
+async function cmagImagem() { const x = CMAG.ult; if (!x) return; const b = await cmagPng(); if (b) cmagBaixar(b, cmagArq(x, 'png')); }
+async function cmagPdf(el) { const x = CMAG.ult; if (!x) return; el.disabled = true;
+  try { const jsPDF = await nfJsPdf(), cv = await cmagComposto(x), doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [100, 200] }); doc.setProperties({ title: 'Cupom Mágico Play Space ' + x.codigo });
+    doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 200, 100); const b = doc.output('blob'), f = new File([b], cmagArq(x, 'pdf'), { type: 'application/pdf' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Cupom mágico' }); el.disabled = false; return; } catch (e) { if (e && e.name === 'AbortError') { el.disabled = false; return; } } }
+    cmagBaixar(b, f.name); toast('PDF do cupom baixado'); }
+  catch (e) { toast(e.message || 'Não deu para gerar o PDF'); }
+  el.disabled = false; }
+async function cmagCancelar(el) { const x = CMAG.ult; if (!x || !confirm('Cancelar o cupom ' + x.codigo + '? Ele deixa de valer na recepção.')) return; el.disabled = true;
+  try { const r = await cmagApi('cmag_cancelar', { id: x.id }); CMAG.L = (CMAG.L || []).map(k => k.id === r.cupom.id ? r.cupom : k); cmagListaPinta(); await cmagMostrar(r.cupom); toast('Cupom cancelado'); } catch (e) { toast(e.message); el.disabled = false; } }
+/* ---- o desenho: o bilhete dourado (1600 × 720) sobre o céu da noite com estrelas (1760 × 880) ---- */
+function cmagCastelo(g, cx, base, s, cor, luz) {
+  g.save(); g.translate(cx, base); g.scale(s, s); g.fillStyle = cor;
+  g.fillRect(-100, -70, 200, 70); for (let i = -100; i < 100; i += 25) g.fillRect(i, -82, 14, 12);
+  g.fillRect(-112, -122, 46, 122); g.fillRect(66, -122, 46, 122);
+  for (const x of [-89, 89]) { g.beginPath(); g.moveTo(x - 31, -122); g.lineTo(x, -178); g.lineTo(x + 31, -122); g.closePath(); g.fill(); g.fillRect(x - 1.5, -200, 3, 24); g.beginPath(); g.moveTo(x + 1.5, -200); g.lineTo(x + 22, -193); g.lineTo(x + 1.5, -186); g.closePath(); g.fill(); }
+  g.fillRect(-34, -152, 68, 152); g.beginPath(); g.moveTo(-45, -152); g.lineTo(0, -226); g.lineTo(45, -152); g.closePath(); g.fill();
+  g.fillRect(-1.5, -256, 3, 32); g.beginPath(); g.moveTo(1.5, -256); g.lineTo(30, -247); g.lineTo(1.5, -238); g.closePath(); g.fill();
+  g.fillStyle = luz; g.beginPath(); g.moveTo(-19, 0); g.lineTo(-19, -34); g.arc(0, -34, 19, Math.PI, 0); g.lineTo(19, 0); g.closePath(); g.fill();
+  for (const [x, y] of [[-89, -96], [89, -96], [0, -112]]) { g.beginPath(); g.moveTo(x - 7, y + 12); g.lineTo(x - 7, y); g.arc(x, y, 7, Math.PI, 0); g.lineTo(x + 7, y + 12); g.closePath(); g.fill(); }
+  g.restore();
+}
+function cmagBilhete(x) {
+  const W = 1600, H = 720, SX = 1150, R = 42, N = 38, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), cx = SX / 2, sx = (SX + W) / 2;
+  const TINTA = '#4a2a05', TINTA2 = '#6b3f08';
+  const forma = () => { g.beginPath(); g.moveTo(R, 0); g.lineTo(SX - N, 0); g.arc(SX, 0, N, Math.PI, 0, true); g.lineTo(W - R, 0); g.quadraticCurveTo(W, 0, W, R); g.lineTo(W, H - R); g.quadraticCurveTo(W, H, W - R, H); g.lineTo(SX + N, H); g.arc(SX, H, N, 0, Math.PI, true); g.lineTo(R, H); g.quadraticCurveTo(0, H, 0, H - R); g.lineTo(0, R); g.quadraticCurveTo(0, 0, R, 0); g.closePath(); };
+  const caber = (t, f, max, px) => { let k = px; do { g.font = f.replace('#', k); if (g.measureText(t).width <= max) break; k -= 2; } while (k > 12); return k; };
+  const espacado = (t, x, y, ls) => { const L = [...t], w = L.reduce((s, ch) => s + g.measureText(ch).width, 0) + ls * (L.length - 1); let p = x - w / 2; g.textAlign = 'left'; for (const ch of L) { g.fillText(ch, p, y); p += g.measureText(ch).width + ls; } g.textAlign = 'center'; };
+  const brilho = (x, y, r, cor) => { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fillStyle = cor; g.fill(); };
+  const quadro = (x0, y0, x1, y1) => { const r = 22; g.beginPath(); g.moveTo(x0 + r, y0); g.arcTo(x1, y0, x1, y1, r); g.arcTo(x1, y1, x0, y1, r); g.arcTo(x0, y1, x0, y0, r); g.arcTo(x0, y0, x1, y0, r); g.closePath(); };
+  g.save(); forma(); g.clip();
+  const lg = g.createLinearGradient(0, 0, W, H); [[0, '#a06a16'], [0.16, '#e8b746'], [0.34, '#fff1bd'], [0.5, '#f0c457'], [0.68, '#c98f25'], [0.84, '#f8dd8c'], [1, '#a86e16']].forEach(([o, c]) => lg.addColorStop(o, c)); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  g.save(); g.translate(cx, 300); for (let i = 0; i < 40; i++) { g.rotate(Math.PI / 20); if (i % 2) continue; g.beginPath(); g.moveTo(0, 0); g.lineTo(1300, -70); g.lineTo(1300, 70); g.closePath(); g.fillStyle = 'rgba(255,250,228,.13)'; g.fill(); } g.restore();
+  for (const [x0, w, a] of [[260, 110, 0.2], [420, 36, 0.16], [980, 150, 0.12], [1420, 70, 0.18]]) { g.beginPath(); g.moveTo(x0, 0); g.lineTo(x0 + w, 0); g.lineTo(x0 + w - 380, H); g.lineTo(x0 - 380, H); g.closePath(); g.fillStyle = `rgba(255,255,255,${a})`; g.fill(); }
+  g.strokeStyle = 'rgba(74,42,5,.85)'; g.lineWidth = 5; quadro(30, 30, SX - 30, H - 30); g.stroke(); quadro(SX + 30, 30, W - 30, H - 30); g.stroke();
+  g.lineWidth = 1.6; quadro(42, 42, SX - 42, H - 42); g.stroke(); quadro(SX + 42, 42, W - 42, H - 42); g.stroke();
+  for (const [x, y] of [[30, 30], [SX - 30, 30], [30, H - 30], [SX - 30, H - 30]]) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = TINTA; g.fillRect(-9, -9, 18, 18); g.restore(); }
+  g.setLineDash([16, 13]); g.lineWidth = 4; g.strokeStyle = 'rgba(74,42,5,.55)'; g.beginPath(); g.moveTo(SX, N + 14); g.lineTo(SX, H - N - 14); g.stroke(); g.setLineDash([]);
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = TINTA2; g.font = '800 34px Poppins, Arial, sans-serif'; espacado('PLAY SPACE', cx, 118, 14);
+  brilho(cx - 196, 106, 14, TINTA2); brilho(cx + 196, 106, 14, TINTA2);
+  const tit = 'Cupom Mágico', ft = caber(tit, '400 #px "Alfa Slab One", Georgia, serif', 980, 128);
+  g.fillStyle = 'rgba(255,248,214,.9)'; g.fillText(tit, cx, 254 + 5);
+  const tg = g.createLinearGradient(0, 254 - ft * 0.78, 0, 254); tg.addColorStop(0, '#7c4808'); tg.addColorStop(1, '#3a1d02'); g.fillStyle = tg; g.fillText(tit, cx, 254);
+  g.strokeStyle = TINTA2; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 300, 300); g.lineTo(cx - 30, 300); g.moveTo(cx + 30, 300); g.lineTo(cx + 300, 300); g.stroke(); brilho(cx, 300, 16, TINTA2);
+  g.fillStyle = TINTA; const l1 = 'Vale ' + cmagTempo(x.min) + ' de brincadeira grátis'; caber(l1, '700 #px "Zilla Slab", Georgia, serif', 1000, 58); g.fillText(l1, cx, 382);
+  const nm = 'Para: ' + MAI(x.para); caber(nm, '800 #px Nunito, Arial, sans-serif', 960, 46); g.fillStyle = TINTA2; g.fillText(nm, cx, 458);
+  if (x.msg) { g.font = 'italic 700 31px Nunito, Arial, sans-serif'; g.fillStyle = TINTA2; const P = String(x.msg).split(/\s+/), L = []; let t = ''; for (const p of P) { const n = t ? t + ' ' + p : p; if (g.measureText(n).width > 940 && t) { L.push(t); t = p; } else t = n; } if (t) L.push(t);
+    L.slice(0, 2).forEach((s, i) => g.fillText(i === 1 && L.length > 2 ? s + '…' : s, cx, 522 + i * 40)); }
+  g.font = '800 26px Nunito, Arial, sans-serif'; g.fillStyle = TINTA; g.fillText((x.vale_ate ? 'Válido até ' + cmagData(x.vale_ate) : 'Sem prazo de validade') + ' · vale uma entrada · mostre o código na recepção', cx, 650);
+  for (const [bx, by, br] of [[96, 116, 22], [1056, 120, 20], [190, 300, 13], [960, 300, 13], [96, 586, 12], [1060, 586, 18], [1240, 112, 15], [1520, 150, 20], [1236, 610, 13], [1530, 600, 11]]) brilho(bx, by, br, '#fffbe9');
+  cmagCastelo(g, sx, 296, 0.9, TINTA, '#ffe7a0');
+  g.fillStyle = TINTA2; g.font = '800 24px Poppins, Arial, sans-serif'; espacado('SEU CÓDIGO', sx, 352, 7);
+  g.fillStyle = '#fff8e2'; g.strokeStyle = TINTA; g.lineWidth = 4; quadro(sx - 186, 374, sx + 186, 470); g.fill(); g.stroke();
+  g.fillStyle = TINTA; caber(x.codigo, '800 #px Poppins, Arial, sans-serif', 340, 46); g.textBaseline = 'middle'; g.fillText(x.codigo, sx, 424); g.textBaseline = 'alphabetic';
+  g.fillStyle = TINTA2; g.font = '800 26px Poppins, Arial, sans-serif'; espacado('USO ÚNICO', sx, 532, 9);
+  g.font = '700 22px Nunito, Arial, sans-serif'; g.fillText('de ' + primeiro(x.criado_por || ''), sx, 576);
+  g.restore(); g.save(); forma(); g.strokeStyle = 'rgba(90,52,6,.9)'; g.lineWidth = 6; g.stroke(); g.restore();
+  return cv;
+}
+async function cmagComposto(x) {
+  try { await Promise.all(['400 100px "Alfa Slab One"', '700 50px "Zilla Slab"', '800 40px Poppins', '800 40px Nunito', 'italic 700 30px Nunito', '700 22px Nunito'].map(f => document.fonts.load(f))); } catch (e) { }
+  const b = cmagBilhete(x), W = 1760, H = 880, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const rg = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H / 2, W * 0.7); rg.addColorStop(0, '#3a1d6e'); rg.addColorStop(0.55, '#1f0f42'); rg.addColorStop(1, '#0c0620'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  let s = 0; for (const ch of x.codigo) s = (s * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+  for (let i = 0; i < 150; i++) { const px = rnd() * W, py = rnd() * H, r = rnd() * 2.2 + 0.4; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fillStyle = `rgba(255,${230 + Math.floor(rnd() * 25)},${170 + Math.floor(rnd() * 80)},${0.35 + rnd() * 0.6})`; g.fill(); }
+  g.save(); g.shadowColor = 'rgba(255,196,70,.6)'; g.shadowBlur = 70; g.drawImage(b, 80, 80); g.restore(); g.drawImage(b, 80, 80);
+  return cv;
+}
+/* ---- a recepção: o código embaixo do voucher ---- */
+let CMAG_ENT = null;   /* { c: a criança, x: o cupom conferido (válido) } */
+function cmagEntHtml(c) { if (!c || c.entrou || !servicoTempo()) return ''; if (!CMAG_ENT || CMAG_ENT.c !== c.id) CMAG_ENT = { c: c.id, x: null };
+  return `<div class="cmag-ent" id="v-cmag"><button type="button" class="link tap cmag-abre" data-act="cmag-ent-abre">${ic(IC.magia, 16)} Tem um cupom mágico? Digite o código</button>
+    <div class="cmag-campo"><label for="v-cmag-in">Código do cupom mágico</label><div class="cmag-linha"><input id="v-cmag-in" placeholder="PS-XXXX-XXXX" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="bt tap" data-act="cmag-conferir" data-id="${c.id}">Conferir</button></div><div id="v-cmag-res" aria-live="polite"></div></div></div>`; }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'v-cmag-in') { e.preventDefault(); const b = document.querySelector('#v-cmag [data-act="cmag-conferir"]'); if (b) b.click(); } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'v-cmag-in' && CMAG_ENT && CMAG_ENT.x) { CMAG_ENT.x = null; const r = $('#v-cmag-res'); if (r) r.innerHTML = ''; } });
+async function cmagConferir(el) { const c = crianca(+el.dataset.id), r = $('#v-cmag-res'), k = cmagNorm(val('v-cmag-in')); if (!c || !r) return;
+  if (!k) { r.innerHTML = `<p class="cmag-erro leve">Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).</p>`; return; }
+  const i = $('#v-cmag-in'); if (i) i.value = k; el.disabled = true;
+  try { const d = await cmagApi('cmag_conferir', { codigo: k, crianca: c.id }), x = d.cupom; CMAG_ENT = { c: c.id, x };
+    r.innerHTML = `<div class="cmag-ok"><b>${ic(IC.check, 16, 3)} Cupom mágico válido</b><span>${esc(cmagTempo(x.min))} de brincadeira grátis · para ${esc(x.para)} · de ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span><button type="button" class="bt forte largo tap" data-act="cmag-usar" data-id="${c.id}">${ic(IC.entrar)} Dar entrada com o cupom · ${dur(x.min)} grátis</button></div>`; }
+  catch (e) { CMAG_ENT = { c: c.id, x: null }; const usado = e.usado || /já foi usado/.test(e.message || '');
+    r.innerHTML = usado ? `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>` : `<p class="cmag-erro leve">${esc(e.message)}</p>`;
+    }
+  el.disabled = false; }
+function cmagUsarBt(el) { const c = crianca(+el.dataset.id); if (!c || !CMAG_ENT || CMAG_ENT.c !== c.id || !CMAG_ENT.x) return; const k = CMAG_ENT.x.codigo;
+  comQuemAbre(c, v => cmagUsar(c, k, v)); }
+async function cmagUsar(c, k, vend) {
+  try { const r = await cmagApi('cmag_usar', { id: c.id, codigo: k, vendedora: vend || '' }); CMAG_ENT = null; fecharFolha();
+    if (r.previa) { desenhar(); return; }
+    await carregar(); desenhar(); const x = crianca(c.id), min = r.cupom ? r.cupom.min : 0;
+    if (r.so_tempo) { deuCerto(`Cupom mágico usado: ${dur(min)} grátis no saldo de ${c.nome}. Ela entra pelo reconhecimento facial.`); return; }
+    deuCerto(`${c.nome} entrou · cupom mágico de ${dur(min)}${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}`, marcaAtd(async () => { largarSapEntrada(c.id); try { await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); if (r.cupom) await api('desfazer_venda', { vendas: [r.cupom.venda], registros: [r.cupom.registro] }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`));
+    if (x && x.entrou) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); }
+  catch (e) { toast(e.message); const r = $('#v-cmag-res'); if (r && /já foi usado/.test(e.message || '')) r.innerHTML = `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>`; }
+}
+/* ---- o alerta: na tela inicial do gestor e de quem cria os cupons ---- */
+const cmagAlertasMeus = () => gestor() || cmagPode() ? (S.cmagAlertas || []) : [];
+function bannerCmag() { const L = cmagAlertasMeus(); if (!L.length) return '';
+  return `<div class="cmag-alerta" role="alert"><span class="ico">${ic(IC.sino, 20)}</span><div class="txt"><b>${L.length === 1 ? 'Cupom mágico usado de novo' : L.length + ' alertas do cupom mágico'}</b>${L.slice(0, 3).map(a => `<span>${cmagQuando(a.quando)} · ${esc(primeiro(a.por))}${a.uni ? ' (' + esc(a.uni) + ')' : ''} tentou usar o cupom ${esc(a.codigo)}${a.nome ? ' na entrada de ' + esc(a.nome) : ''}. Ele já tinha sido usado em ${cmagQuando(a.usado_em)}${a.usado_nome ? ', por ' + esc(a.usado_nome) : ''}. A entrada não foi liberada.</span>`).join('')}</div><button type="button" class="bt tap" data-act="cmag-visto">${ic(IC.check, 16)} Visto</button></div>`; }
+async function cmagVisto(el) { const ids = cmagAlertasMeus().map(a => a.id); el.disabled = true; try { const r = await cmagApi('cmag_alerta_visto', { ids }); S.cmagAlertas = r.alertas || []; desenhar(); } catch (e) { toast(e.message); el.disabled = false; } }
 const ATALHO_FIN = 'Instalar Play Space Financas.bat';   /* o nome do arquivo sem o ç: com ele, no teste, o Chrome baixou como "download" */
 const PS_ATALHO_FIN = "try { $q = [char]34; $n = 'Play Space Finan' + [char]231 + 'as'; $w = New-Object -ComObject WScript.Shell; $a = $w.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) ($n + '.lnk'))); $a.TargetPath = $env:NAV; "
   + "$a.Arguments = '--start-maximized --user-data-dir=' + $q + $env:PERFIL + $q + ' --no-first-run --no-default-browser-check --app=' + $q + $env:URL + $q; "
@@ -7973,7 +8213,7 @@ function menuHtml(nPn, badge) {
       + `<button type="button" class="fab tap" data-act="nova" aria-label="Cadastrar criança" title="Cadastrar criança"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`
       + (tem('banco') ? item(`data-ir="banco"${cur('banco')} title="Todos os clientes e as horas guardadas de cada um"`, 'Banco de horas', badge('banco')) : '') + (tem('zap') ? item(`data-ir="zap"${cur('zap')}`, 'WhatsApp', badge('zap'), naoLidas() ? 'alerta' : '') : ''), '', S.tela === 'banco' || S.tela === 'zap')
     + grupo('comandas', IC.horas, 'Comandas abertas', chipsEspaco(), '', S.tela === 'horas')
-    + grupo('vender', MN_IC.vender, 'Vender', item('data-act="pacotes" title="Vender um pacote de horas: escolha o pacote e depois o cliente"', 'Vender horas') + item('data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba"', 'Festa'))
+    + grupo('vender', MN_IC.vender, 'Vender', item('data-act="pacotes" title="Vender um pacote de horas: escolha o pacote e depois o cliente"', 'Vender horas') + item('data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba"', 'Festa') + (cmagPode() ? item('data-act="cmag" title="Criar o cupom mágico (o bilhete dourado) para mandar ao cliente"', 'Cupom mágico', '', 'mi-cmag') : ''))   /* 4.02 */
     + solto('festas', IC.festa, 'Festas')   /* 1.29: o calendário das festas das unidades */
     + (tem('festasmes') ? solto('festasmes', IC.chapeu, 'Festas do mês') : '')   /* 3.37: só o gestor */
     + (tem('agenda') ? solto('agenda', IC.agenda, 'Agenda') : '') + (tem('vouchers') ? solto('vouchers', IC.voucher, 'Vouchers') : '') + (tem('ajustes') ? solto('ajustes', IC.ajustes, 'Ajustes') : '');
@@ -8420,6 +8660,7 @@ function trilhoHtml(badge, alerta) {
   let h = `<button type="button" class="logo" aria-expanded="false" aria-label="Abrir o menu" title="Abrir o menu">${modoCT() ? LOGO_CT : LOGO}</button>`, n = 0;
   for (const g of modoCT() ? ['Loja', 'Gestão', 'Recepção', 'Festas'] : ['Gestão', 'Recepção', 'Festas']) { const L = A.filter(a => GRUPO_ABA(a[0]) === g); if (L.length) h += sep(g, !n++) + L.map(bt).join(''); }
   if (!modoCT()) h += sep('') + `<button type="button" class="fab tap" data-act="nova" aria-label="Cadastrar criança" title="Cadastrar criança"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="ab-n" aria-hidden="true">Cadastrar</span></button>`;
+  if (!modoCT() && cmagPode()) h += `<button type="button" class="ab tap cmag-ab" data-act="cmag" aria-label="Cupom mágico" title="Cupom mágico: criar o bilhete dourado para o cliente">${ic(IC.magia)}<span class="ab-n" aria-hidden="true">Cupom mágico</span></button>`;   /* 4.02 */
   const aj = A.filter(a => GRUPO_ABA(a[0]) === 'Conta');
   return h + sep(aj.length ? 'Ajustes e conta' : 'Conta') + aj.map(bt).join('') + `<button class="av-eu tap" data-act="conta" title="${esc(EU.nomeCompleto || EU.nome)}">${esc((EU.nome || 'EU').slice(0, 2).toUpperCase())}</button>`;
 }
@@ -10173,7 +10414,7 @@ function telaPainel() {
   const hj = r.hoje, rot = r.rot, pc = hj ? 'hoje' : perCurto(PN_PER, B.a, B.b), tit = (t, tHoje) => hj ? tHoje : `${t} · ${pc}`;
   const aprov = `<div class="card pn-aprov-c${nP ? ' tem' : ''}"><div class="sec-cab"><h2>Para aprovar <span class="pill p-erro" id="pn-n">${nP || ''}</span></h2><span class="pn-links"><button type="button" class="link tap" data-ir="aprovar">Abrir Aprovações</button><button type="button" class="link tap" data-act="autorizacoes">Autorizações</button><button type="button" class="link tap" data-act="hist-aut">Histórico</button><button type="button" class="link tap" data-ir="comissoes">Comissões</button><button type="button" class="link tap" data-act="cancelamentos">Cancelamentos</button></span></div><div class="pn-aprov" id="pn-aprov">${htmlAprovar()}</div><button type="button" class="bt forte tap pn-aprov-ir" data-ir="aprovar">${ic(IC.aprovar, 18)} Abrir Aprovações <span id="pn-n2">${nP ? '(' + nP + ')' : ''}</span></button></div>`;
   const cab = faixa('Painel', `${h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}, ${primeiro(EU.nome)} · ${dataTxt()}`, chipAvisos());
-  if (!hj && !B.ok) return cab + `
+  if (!hj && !B.ok) return bannerCmag() + cab + `
   <section class="painel" data-uni="${id}">
     ${aprov}
     ${perBarra(PN_PER, 'pn')}
@@ -10217,7 +10458,7 @@ function telaPainel() {
     if (nd <= 31) for (; d <= fim; d.setDate(d.getDate() + 1)) { const k = isoDia(d), v = r.dias[k] || 0; L2.push({ n: SEMANA[d.getDay()].slice(0, 3) + ' ' + ddmm(k), v, txt: brl(v), dica: `${brl(v)}|${SEMANA[d.getDay()]}, ${ddmm(k)}` }); }
     else { const M = new Map(); for (; d <= fim; d.setDate(d.getDate() + 1)) { const k = isoDia(d), m = k.slice(0, 7); M.set(m, centavos((M.get(m) || 0) + (r.dias[k] || 0))); } for (const [m, v] of M) L2.push({ n: MESES[+m.slice(5) - 1] + ' ' + m.slice(0, 4), v, txt: brl(v), dica: `${brl(v)}|${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}` }); }
     diasCard = `<div class="card pn-g larga"><div class="pn-g-cab"><h3>Faturado por ${nd <= 31 ? 'dia' : 'mês'}</h3><small>vendido: <b class="num">${brl(r.faturado)}</b>${onde ? ' · ' + esc(onde) : ''}</small></div>${grLinhas(L2, '--gr-2')}</div>`; }
-  return cab + `
+  return bannerCmag() + cab + `
   <section class="painel" data-uni="${id}">
     ${aprov}
     ${perBarra(PN_PER, 'pn')}
@@ -10354,7 +10595,7 @@ function telaAprovar() {
 // No alto: os avisos (quando há), os pacotes e produtos. No pé: os atalhos para o Banco de horas e para o movimento do dia.
 function telaHoras() {
   const dentro = S.criancas.filter(c => c.entrou && veUni(c.uni)), n = dentro.length, passou = dentro.filter(c => situacaoTempo(c) === 'passou').length, fora = alugNaLista().length;   // fora: carrinhos e fusquinhas que saíram e ainda não voltaram
-  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>`, botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + htmlPend() + bannerFestas() + bannerFiados() + `
+  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>` + cmagChip(), botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + bannerCmag() + htmlPend() + bannerFestas() + bannerFiados() + `
   <section class="espaco">
     <div class="esp-cab${inicioLista() ? ' lst' : ''}">
       <div class="campo"><input id="esp-busca" value="${esc(S.espBusca || '')}" placeholder="Buscar responsável, criança, telefone, CPF ou nº do cadastro" autocomplete="off" aria-label="Buscar responsável, criança, telefone ou CPF"></div>
@@ -10767,7 +11008,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
     ${obsAlerta(c)}
     ${comSaldoFicha(c) ? `<div class="h-saldo f-saldo" data-ficha-saldo="${c.id}" data-k="${pacMin(c)}|${usadoAgora(c)}" aria-label="Horas do cliente">${saldoFicha(c)}</div>` : ''}
     ${semIdface() && !c.entrou ? htmlEntSel(c) + btEntrar(c) : ''}</div><div class="at-itens">${blocoFestaEntrada(c)}
-    ${nota}${notaPre}${VOLTA_SAIDA ? `<p class="retoma" id="v-volta">${ic(IC.sair, 16)}<span><b>Adicionar à saída de ${esc(c.nome)}.</b> Escolha o que o cliente leva: entra no pagamento da saída, que abre de novo em seguida.</span></p>` : ''}<div class="campo">${!servicoTempo() ? '<label>Qual serviço?</label>' : !semIdface() ? '<label>Tempo de recreação <span class="leve">· avulso, de ' + porExt(periodo()) + ' em ' + porExt(periodo()) + '</span></label>' : ''}<div class="servicos" id="v-servicos">${linhasServico('tempo')}</div><div class="vch-obs-c" id="v-vou-obs" hidden><label for="v-vou-obs-in">Observação do voucher <span class="leve">· opcional</span></label><input id="v-vou-obs-in" value="${esc((CARRINHO && CARRINHO.vobs) || '')}" maxlength="120" autocomplete="off" autocapitalize="characters" placeholder="EX.: CUPOM DO SHOPPING Nº 1234"></div></div>
+    ${nota}${notaPre}${VOLTA_SAIDA ? `<p class="retoma" id="v-volta">${ic(IC.sair, 16)}<span><b>Adicionar à saída de ${esc(c.nome)}.</b> Escolha o que o cliente leva: entra no pagamento da saída, que abre de novo em seguida.</span></p>` : ''}<div class="campo">${!servicoTempo() ? '<label>Qual serviço?</label>' : !semIdface() ? '<label>Tempo de recreação <span class="leve">· avulso, de ' + porExt(periodo()) + ' em ' + porExt(periodo()) + '</span></label>' : ''}<div class="servicos" id="v-servicos">${linhasServico('tempo')}</div>${cmagEntHtml(c)}<div class="vch-obs-c" id="v-vou-obs" hidden><label for="v-vou-obs-in">Observação do voucher <span class="leve">· opcional</span></label><input id="v-vou-obs-in" value="${esc((CARRINHO && CARRINHO.vobs) || '')}" maxlength="120" autocomplete="off" autocapitalize="characters" placeholder="EX.: CUPOM DO SHOPPING Nº 1234"></div></div>
     ${pacotesNoAtendimento()}<div id="v-div">${htmlDivPac()}</div>${eventosNoAtendimento()}
     ${outrosServicos().length ? `<div class="campo"><label>Outros serviços</label><div class="servicos" id="v-servicos2">${linhasServico('outros')}</div></div>` : ''}
     ${produtosNoAtendimento()}
@@ -13768,6 +14009,7 @@ function folhaEquipe(u) {
     ${unidades().length > 1 ? `<div class="campo"><label for="e-uni">Unidade</label><select id="e-uni"><option value="0">Qualquer uma (escolhe no aparelho)</option>${unidades().map(x => `<option value="${x.id}" ${u && +u.uni === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><span class="explica">Com a unidade escolhida, a pessoa só usa essa unidade: não troca no aparelho. O gestor troca sempre e vê todas.</span></div>` : ''}
     <div class="campo"><label>Aparece em "Quem está vendendo"</label><div class="seg" id="e-vende">${[['sim', 'Sim'], ['nao', 'Não']].map(([v, n]) => `<button type="button" class="tap" data-seg="${v}" aria-pressed="${(u ? (u.vende !== false && !(u.vende == null && u.papel === 'gestor')) : true) === (v === 'sim')}">${n}</button>`).join('')}</div><span class="explica">Quem não vende (o dono, o financeiro) fica fora da lista de quem está vendendo. De fábrica, o gestor fica fora.</span></div>   <!-- 2.22 -->
     ${(on => `<div class="campo e-exp" id="e-exp"${(u ? u.papel : 'atendente') === 'gestor' ? '' : ' hidden'}><div class="exp-l"><div class="txt"><b>Login expira em 2 minutos sem atividade</b><span id="e-exp-txt">${on ? 'Ligado: no computador, sai sozinho com 2 minutos sem uso' : 'Desligado: o login fica aberto (para quem trabalha em casa)'}</span></div><button type="button" class="chave tap${on ? ' on' : ''}" id="e-exp-bt" role="switch" aria-checked="${on}" data-act="e-exp" aria-label="Login expira em 2 minutos sem atividade"><i></i></button></div><span class="explica">Só vale para o gestor. Desligue para quem trabalha em casa (home office); na loja, deixe ligado.</span></div>`)(!(u && u.sem_expirar))}
+    ${(on => `<div class="campo e-exp" id="e-cmag"><div class="exp-l"><div class="txt"><b>Cria o cupom mágico</b><span id="e-cmag-txt">${on ? CMAG_ON : CMAG_OFF}</span></div><button type="button" class="chave tap${on ? ' on' : ''}" id="e-cmag-bt" role="switch" aria-checked="${on}" data-act="e-cmag" aria-label="Cria o cupom mágico"><i></i></button></div><span class="explica">Ligado, a pessoa vê o botão <b>Cupom mágico</b> na tela inicial: cria o cupom dourado com código único, manda no WhatsApp ou em PDF e recebe o alerta se alguém tentar usar um cupom de novo. O login dela não sai sozinho e o navegador pode guardar a senha.</span></div>`)(!!(u && u.cupom))}   <!-- 4.02 -->
     ${u && MODO === 'servidor' ? `<div class="campo" id="e-bio"><label>Entrar com biometria (Face ID, digital, biometria do PC)</label><div id="e-bio-l"><span class="explica">${u.bio ? 'Carregando os aparelhos…' : ''}</span></div></div>` : ''}
     <div class="campo"><label for="e-senha">${u ? 'Redefinir a senha (só se precisar; em branco, fica a mesma)' : 'Senha'}</label><input id="e-senha" type="password" placeholder="${u ? '' : 'A senha com que ela vai entrar'}" autocomplete="new-password"></div>
     <p class="explica"><b>Gestor</b> vê tudo e mexe nos ajustes, na equipe e nas integrações. <b>Supervisor</b> faz tudo da loja, vê os ajustes (sem alterar) e confere os cancelamentos. <b>Operador</b> faz o dia a dia da recepção: cadastro, entrada, venda, saída, devolução${COM_WHATS ? ', WhatsApp' : ''} e agenda. Ele não entra em Ajustes, não muda preço nem cadastro, não dá desconto e <b>não desfaz o que tem valor</b>: a venda registrada só sai pelo cancelamento de ${quemEstorna()}, com o motivo. <b>O botão Desfazer é só do gestor</b>: o supervisor e o operador não têm.</p>
@@ -13843,7 +14085,19 @@ const ACOES = {
   'cpf-escolher': el => { const i = $('#f-cpf'); if (!i) return; i.value = cpfFmt(el.dataset.cpf); i.dispatchEvent(new Event('input', { bubbles: true })); const n = $('#f-nome'); if (n && !n.value) n.focus(); },   /* escolheu o cliente pelo começo do CPF: o cadastro traz o resto */
   'papel-imprimir': () => { if (!PAPEL) return; imprimirPapel(PAPEL.vias); fecharFolha(); },
   'papel-reimprimir': el => folhaReimprimir(+el.dataset.id), 'papel-guardado': el => abrirPapelGuardado(+el.dataset.id), 'papel-imprimir-cliente': () => { if (!PAPEL || !PAPEL.vias[1]) return; imprimirPapel([PAPEL.vias[1]]); fecharFolha(); },   /* 1.14: reimprimir o cupom */
-  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(el && el.id === 'tk-imp-ir' ? 'imp' : !!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'imp-troca-win': () => baixarAjusteImp('impressora'), 'imp-troca-teste': () => imprimirPapel(papelTeste().slice(0, 1)),   /* 3.70 */ 'imp-troca-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac('impressora'), 'Comando do Mac', el); }, 'papel-atalho': () => baixarAtalhoImp(), 'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
+  'papel-ficha': el => folhaPapel({ tipo: 'entrada', id: +el.dataset.id }),   /* 2.57: toda a equipe reimprime */ 'papel-ajustes': el => folhaPapelAjustes(el && el.id === 'tk-imp-ir' ? 'imp' : !!el && (el.id === 'tk-direta-ir' || el.id === 'tk-icone-ir')), 'imp-troca-win': () => baixarAjusteImp('impressora'), 'imp-troca-teste': () => imprimirPapel(papelTeste().slice(0, 1)),   /* 3.70 */ 'imp-troca-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac('impressora'), 'Comando do Mac', el); }, 'papel-atalho': () => baixarAtalhoImp(), cmag: () => folhaCmag(),   /* 4.02: o cupom mágico */
+  'cmag-min': el => { CMAG.min = +el.dataset.m; $$('#cmag-min .cmag-chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === CMAG.min))); },
+  'cmag-dias': el => { CMAG.dias = +el.dataset.d; $$('#cmag-dias .cmag-chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === CMAG.dias))); },
+  'cmag-criar': el => cmagCriar(el),
+  'cmag-ver': el => { const x = (CMAG.L || []).find(k => k.id === +el.dataset.id); if (x) cmagMostrar(x, true); },
+  'cmag-zap': () => cmagZap(), 'cmag-pdf': el => cmagPdf(el), 'cmag-img': () => cmagImagem(),
+  'cmag-copiar': el => { if (CMAG.ult) copiarTexto(CMAG.ult.codigo, 'Código', el); },
+  'cmag-cancelar': el => cmagCancelar(el),
+  'cmag-visto': el => cmagVisto(el),
+  'cmag-ent-abre': () => { const b = $('#v-cmag'); if (!b) return; b.classList.add('aberto'); const i = $('#v-cmag-in'); if (i) i.focus(); },
+  'cmag-conferir': el => cmagConferir(el),
+  'cmag-usar': el => cmagUsarBt(el),
+  'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
   'app-ps': () => { baixarAtalhoImp(); if (MODO === 'servidor') toast('Baixado. Abra o arquivo: o ícone Play Space aparece na área de trabalho.'); }, 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'ver-foguetes': () => foguetes(10, null), 'ver-pacotao': () => pacotao(30, null),   /* 3.47 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
   'papel-ajuste-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac(), 'Comando do Mac', el); },
   'papel-modelo': el => { const v = el.dataset.v; if (!MODELOS_PAPEL.some(x => x[0] === v) || v === temaPapel()) return; if (MODO === 'servidor' && !gestor()) { toast('Só o gestor muda o modelo do cupom'); return; }   /* 3.42 */
@@ -14184,7 +14438,7 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}${htmlBio()}<div class="acoes">${ehComputador() ? `<button class="bt tap" data-act="app-baixar" id="conta-app">${ic(IC.baixa)} Baixar o aplicativo</button>` : ''}${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}${htmlBio()}<div class="acoes">${cmagPode() ? `<button class="bt tap cmag-conta" data-act="cmag" id="conta-cmag">${ic(IC.magia)} Cupom mágico</button>` : ''}${ehComputador() ? `<button class="bt tap" data-act="app-baixar" id="conta-app">${ic(IC.baixa)} Baixar o aplicativo</button>` : ''}${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
   'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); },
   'bio-entrar': el => bioEntrar(el), 'bio-ligar': async el => { if (await bioLigar(el)) fecharFolha(); }, 'bio-chave': el => el.getAttribute('aria-checked') === 'true' ? bioDesligar(el) : bioLigar(el),   /* 3.98 */
   'bio-nao': () => { guardar(BIO_NAO_K, [...new Set([...(lido(BIO_NAO_K, []) || []), EU.login])]); fecharFolha(); toast(`Se mudar de ideia: toque no seu selo, embaixo do menu, e ligue "Entrar com ${bioNome()}".`); },
@@ -14371,9 +14625,10 @@ const ACOES = {
     try { await tirar(true); } catch (e) { toast(e.message); return; }
     VOLTA_PAC = false; deuCerto(`${p.n} saiu da lista de produtos`, async () => { try { await tirar(false); } catch (e) { toast(e.message); } desenhar(); }); fecharFolha(); desenhar(); if (volta) setTimeout(() => folhaPacotes(volta), 300);
   },
+  'e-cmag': el => { const on = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', String(on)); el.classList.toggle('on', on); const t = $('#e-cmag-txt'); if (t) t.textContent = on ? CMAG_ON : CMAG_OFF; },   /* 4.02 */
   'e-exp': el => { const on = el.getAttribute('aria-checked') !== 'true'; el.setAttribute('aria-checked', String(on)); el.classList.toggle('on', on); const t = $('#e-exp-txt'); if (t) t.textContent = on ? 'Ligado: no computador, sai sozinho com 2 minutos sem uso' : 'Desligado: o login fica aberto (para quem trabalha em casa)'; },   /* 3.96 */
   'equipe-novo': () => folhaEquipe(null), 'equipe-editar': el => folhaEquipe(S.equipe.find(u => u.id === +el.dataset.id)),
-  'equipe-salvar': el => { const nome = val('e-nome'); if (!nome) { toast('Falta o nome'); return; } const d = { nome, login: val('e-login') || nome.split(' ')[0].toLowerCase(), papel: val('e-papel'), senha: ($('#e-senha') || { value: '' }).value, ...($('#e-uni') ? { unidade: +$('#e-uni').value || 0 } : {}), ...($('#e-vende [aria-pressed="true"]') ? { vende: $('#e-vende [aria-pressed="true"]').dataset.seg } : {}), ...($('#e-exp-bt') && val('e-papel') === 'gestor' ? { expira: $('#e-exp-bt').getAttribute('aria-checked') === 'true' ? 'sim' : 'nao' } : {}) };   /* 2.22 */   /* 3.96: o login que expira */   /* 2.02: a unidade da pessoa */ if (MODO === 'servidor') { api('usuario_salvar', { id: el.dataset.id ? +el.dataset.id : 0, ...d }).then(async () => { await carregar(); deuCerto('Equipe atualizada'); fecharFolha(); desenhar(); }).catch(e => toast(e.message)); return; } delete d.senha; if ('expira' in d) { d.sem_expirar = d.expira === 'nao'; delete d.expira; } if ('unidade' in d) { d.uni = d.unidade; delete d.unidade; } if (el.dataset.id) Object.assign(S.equipe.find(u => u.id === +el.dataset.id), d); else S.equipe.push({ id: novoId(), ...d }); deuCerto('Equipe atualizada'); fecharFolha(); desenhar(); },
+  'equipe-salvar': el => { const nome = val('e-nome'); if (!nome) { toast('Falta o nome'); return; } const d = { nome, login: val('e-login') || nome.split(' ')[0].toLowerCase(), papel: val('e-papel'), senha: ($('#e-senha') || { value: '' }).value, ...($('#e-uni') ? { unidade: +$('#e-uni').value || 0 } : {}), ...($('#e-vende [aria-pressed="true"]') ? { vende: $('#e-vende [aria-pressed="true"]').dataset.seg } : {}), ...($('#e-exp-bt') && val('e-papel') === 'gestor' ? { expira: $('#e-exp-bt').getAttribute('aria-checked') === 'true' ? 'sim' : 'nao' } : {}), ...($('#e-cmag-bt') ? { cupom: $('#e-cmag-bt').getAttribute('aria-checked') === 'true' ? 'sim' : 'nao' } : {}) };   /* 4.02: cria o cupom mágico */   /* 2.22 */   /* 3.96: o login que expira */   /* 2.02: a unidade da pessoa */ if (MODO === 'servidor') { api('usuario_salvar', { id: el.dataset.id ? +el.dataset.id : 0, ...d }).then(async () => { await carregar(); deuCerto('Equipe atualizada'); fecharFolha(); desenhar(); }).catch(e => toast(e.message)); return; } delete d.senha; if ('cupom' in d) d.cupom = d.cupom === 'sim'; if ('expira' in d) { d.sem_expirar = d.expira === 'nao'; delete d.expira; } if ('unidade' in d) { d.uni = d.unidade; delete d.unidade; } if (el.dataset.id) Object.assign(S.equipe.find(u => u.id === +el.dataset.id), d); else S.equipe.push({ id: novoId(), ...d }); deuCerto('Equipe atualizada'); fecharFolha(); desenhar(); },
   'equipe-apagar': el => { if (MODO === 'servidor') { api('usuario_apagar', { id: +el.dataset.id }).then(async () => { await carregar(); deuCerto('Removida da equipe'); fecharFolha(); desenhar(); }).catch(e => toast(e.message)); return; } S.equipe = S.equipe.filter(u => u.id !== +el.dataset.id); deuCerto('Removida da equipe'); fecharFolha(); desenhar(); },
   'entrar-loja': el => { const m = maqLer(); if (!m) { telaEntrar(); return; } if (m.s === false) { ACOES['entrar-loja-ok'](el); return; } LJ_UNI = +el.dataset.u; telaEntrarLoja(m); },   /* 2.21: sem a senha, um toque entra */   /* 2.11: a unidade tocada pede a senha dela */
   'entrar-loja-ok': async el => { const m = maqLer(); if (!m) { telaEntrar(); return; } const s = ($('#lj-senha') || { value: '' }).value; if (!s && m.s !== false) { toast('Escreva a senha da unidade'); const i = $('#lj-senha'); if (i) i.focus(); return; } el.disabled = true;   /* 2.10: o computador da loja */
@@ -14408,7 +14663,7 @@ const ACOES = {
   'maq-liberar': async el => { el.disabled = true; try { const r = await api('maquina_liberar', { nome: val('mq-nome'), local: MQ_LOCAL }); maqGuardar({ c: r.chave, u: r.unidades || [], n: r.nome || '' }); deuCerto('Computador liberado: ao sair, a tela de entrar mostra as unidades'); folhaMaquinas(); } catch (e) { el.disabled = false; toast(e.message); } },
   'maq-esquecer': async () => { const m = maqLer(); maqGuardar(null); if (m) { try { await api('maquina_tirar', { chave: m.c }); } catch (e) { } } deuCerto('Este computador volta a pedir usuário e senha'); folhaMaquinas(); },
   'maq-tirar': async el => { try { const r = await api('maquina_tirar', { id: +el.dataset.id }); pintarMaquinas(r.maquinas || []); deuCerto('Acesso tirado: esse computador volta a pedir usuário e senha'); } catch (e) { toast(e.message); } },
-  entrar: async () => { try { await api('entrar', { login: val('l-login'), senha: ($('#l-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); bioOferecer(); }   /* 3.98: o convite da biometria */   /* 1.91: o login escorrega e some (era 0,7 s parado) */ catch (e) { ursoReage('nao'); toast(e.message); } },
+  entrar: async () => { const lgN = val('l-login'), lgS = ($('#l-senha') || { value: '' }).value; try { await api('entrar', { login: lgN, senha: lgS }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); bioOferecer(); cmagSenha(lgN, lgS); }   /* 4.02: quem cria o cupom mágico pode guardar a senha */   /* 3.98: o convite da biometria */   /* 1.91: o login escorrega e some (era 0,7 s parado) */ catch (e) { ursoReage('nao'); toast(e.message); } },
   'criar-gestor': async () => { try { await api('criar_gestor', { nome: val('g-nome'), login: val('g-login'), senha: ($('#g-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); } catch (e) { ursoReage('nao'); toast(e.message); } },
   sair: async () => { if (MODO === 'servidor') { if (OFF.fila.length) { toast(`Ainda ${OFF.fila.length === 1 ? 'há 1 registro feito' : 'há ' + OFF.fila.length + ' registros feitos'} sem internet esperando para ir ao servidor. Espere a internet voltar para sair.`); return; } clearInterval(SYNC_T); IDB.tirar('dados'); try { await api('sair'); } catch (e) {}   /* 1.40 */ ETAPA_FEITA = true; RASC_CAD = []; salvarEtapas(); /* ao sair, os cadastros pela metade (dados do responsável) não ficam no aparelho */ fecharFolha(); telaEntrar(); return; } toast('Na prévia não há login'); },
   'trocar-senha': () => abrirFolha('Trocar a minha senha', `<div class="campo"><label for="s-atual">Senha atual</label><input id="s-atual" type="password" autocomplete="current-password"></div><div class="campo"><label for="s-nova">Senha nova (pelo menos 6)</label><input id="s-nova" type="password" autocomplete="new-password"></div><button class="bt forte largo tap" data-act="trocar-senha-ok">${ic(IC.check)} Trocar</button>`),

@@ -823,6 +823,33 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico: o bilhete dourado com código único (4.02)
+
+Um cupom de presente para o cliente: um bilhete dourado com o castelo, o tempo de brincadeira grátis e um código único. Vale **uma entrada só**.
+
+- **Quem cria:** só quem tem a chave **Cria o cupom mágico** ligada.
+  - O gestor liga em **Ajustes → Equipe**: toque na pessoa e ligue a chave.
+  - Quem tem a chave não sai sozinho do sistema (nem gestor no computador) e o navegador oferece guardar a senha.
+- **Onde fica o botão:** o **Cupom mágico** dourado aparece
+  - no menu do lado (o ícone da varinha) e no menu aberto, em **Vender**;
+  - na tela inicial, ao lado de Festa;
+  - na **Conta** (no celular).
+- **Criar:** escreva para quem é, o WhatsApp do cliente (opcional), o tempo (de 30 minutos a 4 horas), a validade (1 mês, 3 meses, 6 meses ou sem prazo) e um recado (opcional). Toque em **Criar o cupom mágico**.
+  - O código é assim: **PS-7KQ4-X9TP**. Não usa letras que confundem (O, I, L, 0, 1).
+- **Mandar ao cliente:**
+  - **Enviar no WhatsApp:** no celular, a imagem do cupom vai junto. No computador, a conversa abre com a mensagem e a imagem fica copiada: na conversa, aperte **Ctrl+V** e envie.
+  - **Baixar o PDF** e **Baixar a imagem**, e **Copiar o código**.
+  - A lista **Cupons criados** mostra cada cupom: Valendo, Usado (quando e qual criança), Venceu ou Cancelado. Tocar num cupom mostra o bilhete de novo. Dá para cancelar um cupom que ainda não foi usado.
+- **Na recepção:** no atendimento da criança, embaixo do voucher, toque em **Tem um cupom mágico? Digite o código**.
+  - Digite o código (com ou sem traço, maiúsculo ou minúsculo) e toque em **Conferir**.
+  - Válido: aparece o cupom e o botão **Dar entrada com o cupom**. A criança entra com o tempo do cupom, grátis (como o voucher).
+  - Com o reconhecimento facial ligado, a atendente põe o tempo no saldo e a criança entra pelo rosto.
+- **Usado de novo:** aparece em vermelho **Não libere a entrada**, com quando e em quem o cupom já foi usado. O sistema não deixa entrar.
+  - O gestor e quem cria os cupons recebem o **alerta**: no alto da tela inicial e do Painel (com o botão **Visto**), no celular (com os avisos ligados) e no histórico da criança.
+  - Dois aparelhos com o mesmo código ao mesmo tempo: só um entra.
+- **Desfazer:** se a entrada com o cupom for desfeita (ou a venda do cupom cancelada), o cupom volta a valer.
+- No servidor: tabelas `cupons_magicos` e `cupom_alertas` e a coluna `usuarios.cupom` (banco versão 72); ações `cmag_criar`, `cmag_lista`, `cmag_cancelar`, `cmag_conferir`, `cmag_usar` e `cmag_alerta_visto`. A venda do cupom fica com `voucher = 'cupom'` e aparece na aba Vouchers.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzz. Baixar o aplicativo: o ícone do Play Space e o das Finanças no Windows (4.01)
 
 Dentro do Play Space agora tem o **Baixar o aplicativo**, com os dois ícones para a área de trabalho do Windows.

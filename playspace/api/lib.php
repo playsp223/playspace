@@ -612,6 +612,19 @@ function db(): PDO {
     $pdo->exec('CREATE INDEX IF NOT EXISTS bio_chaves_u ON bio_chaves (usuario_id, ativo)');
     $pdo->exec('PRAGMA user_version = 71');
   }
+  if ($v < 72) { /* 4.02: o cupom mágico. usuarios.cupom = a pessoa cria cupons (a chave na Equipe). Um cupom por linha, com o código
+       único; usado: usado_em e a venda (o tempo grátis). Cancelado: cancelado_em (nada é apagado). A venda do cupom desfeita ou apagada
+       solta o cupom de novo (o gatilho). cupom_alertas: cada vez que alguém tentou usar de novo um cupom já usado (o gestor vê e marca visto) */
+    try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN cupom INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
+    $pdo->exec("CREATE TABLE IF NOT EXISTS cupons_magicos (id INTEGER PRIMARY KEY, codigo TEXT NOT NULL UNIQUE, minutos INTEGER NOT NULL, para TEXT NOT NULL DEFAULT '', tel TEXT NOT NULL DEFAULT '', msg TEXT NOT NULL DEFAULT '',
+      vale_ate TEXT, criado_em TEXT NOT NULL, criado_por TEXT NOT NULL DEFAULT '', criado_id INTEGER, usado_em TEXT, usado_venda INTEGER, usado_crianca INTEGER, usado_nome TEXT NOT NULL DEFAULT '', usado_por TEXT NOT NULL DEFAULT '',
+      usado_uni INTEGER, tentativas INTEGER NOT NULL DEFAULT 0, cancelado_em TEXT, cancelado_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS cupom_alertas (id INTEGER PRIMARY KEY, cupom_id INTEGER NOT NULL, quando TEXT NOT NULL, por TEXT NOT NULL DEFAULT '', por_id INTEGER, crianca_id INTEGER, crianca_nome TEXT NOT NULL DEFAULT '',
+      unidade_id INTEGER, visto_em TEXT, visto_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS cupom_alertas_v ON cupom_alertas (visto_em, quando)');
+    $pdo->exec("CREATE TRIGGER IF NOT EXISTS vendas_solta_cupom AFTER DELETE ON vendas WHEN OLD.voucher = 'cupom' BEGIN UPDATE cupons_magicos SET usado_em = NULL, usado_venda = NULL, usado_crianca = NULL, usado_nome = '', usado_por = '', usado_uni = NULL WHERE usado_venda = OLD.id; END");
+    $pdo->exec('PRAGMA user_version = 72');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -965,7 +978,7 @@ function anotacoesLista(): array {
 }
 function eu(): ?array {
   $id = (int)($_SESSION['uid'] ?? 0); if (!$id) return null;
-  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([$id]);   // 2.02: e a unidade dela
+  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar, cupom FROM usuarios WHERE id = ? AND ativo = 1');   /* 4.02: e se cria o cupom mágico */ $q->execute([$id]);   // 2.02: e a unidade dela
   $u = $q->fetch() ?: null;
   if ($u && (int)$u['sessao'] !== (int)($_SESSION['sv'] ?? 0)) { $GLOBALS['PS_SENHA_TROCADA'] = true; return null; }   /* 2.60: a senha foi trocada depois que esta sessão entrou */
   if ($u) unset($u['sessao']);
@@ -2124,6 +2137,91 @@ function vouRespAbertos(): array { return array_map('vouRespPublico', db()->quer
 const PARADA_SEG = 120;
 /* 3.90: os vouchers da faixa de dias (a aba Vouchers do gestor): quando, o cliente, a unidade, quem colocou (a atendente escolhida; sem ela,
    o login) e a observação */
+/* 4.02 (o dono: "um botão apenas para o usuário da Duda ... um cupom mágico que eu possa enviar para o cliente, uma opção de exportar o PDF,
+   uma opção de colocar direto para o WhatsApp ... Você vai gerar um código único, onde as meninas do atendimento ... colocar código de
+   voucher, embaixo do voucher. Colocou o código, ele vai bater ... E se for usado mais de uma vez, não pode liberar a entrada, e você tem
+   que nos avisar"): o cupom mágico. Quem tem a chave "Cria o cupom mágico" (Equipe) cria; o código é único (PS-XXXX-XXXX, sem as letras
+   que confundem: O, I, L, 0, 1) e vale uma entrada só, com o tempo escolhido, grátis. Na recepção, o código vai embaixo do voucher.
+   Já usado: não entra, e o gestor e quem cria os cupons recebem o alerta (na tela inicial, no celular e no histórico da criança) */
+const CUPOM_MIN = [30, 60, 90, 120, 180, 240];
+const CUPOM_LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+function cupomNorm($s): string {
+  $s = strtoupper((string)preg_replace('/[^A-Za-z0-9]/', '', is_string($s) ? $s : ''));
+  if (strlen($s) === 10 && strncmp($s, 'PS', 2) === 0) $s = substr($s, 2);
+  return strlen($s) === 8 ? 'PS-' . substr($s, 0, 4) . '-' . substr($s, 4) : '';
+}
+function cupomNovoCodigo(): string {
+  $q = db()->prepare('SELECT 1 FROM cupons_magicos WHERE codigo = ?'); $n = strlen(CUPOM_LETRAS);
+  for ($t = 0; $t < 30; $t++) { $s = ''; for ($i = 0; $i < 8; $i++) $s .= CUPOM_LETRAS[random_int(0, $n - 1)]; $k = 'PS-' . substr($s, 0, 4) . '-' . substr($s, 4); $q->execute([$k]); if (!$q->fetchColumn()) return $k; }
+  falha('Não consegui gerar o código agora. Tente de novo.');
+  return '';
+}
+function podeCupom(array $u): bool { return (int)($u['cupom'] ?? 0) === 1; }
+function cupomEstado(array $x): string {
+  if ((string)($x['cancelado_em'] ?? '') !== '') return 'cancelado';
+  if ((string)($x['usado_em'] ?? '') !== '') return 'usado';
+  if ((string)($x['vale_ate'] ?? '') !== '' && (string)$x['vale_ate'] < date('Y-m-d', agoraTs())) return 'vencido';
+  return 'valendo';
+}
+function cupomAchar(string $k): ?array { if ($k === '') return null; $q = db()->prepare('SELECT * FROM cupons_magicos WHERE codigo = ?'); $q->execute([$k]); return $q->fetch() ?: null; }
+function cupomUniNome($id): string { if ($id === null || $id === '') return ''; foreach (unidades() as $x) if ((int)$x['id'] === (int)$id) return (string)$x['nome']; return ''; }
+function cmagPublico(array $x, bool $tudo = true): array {
+  $o = ['id' => (int)$x['id'], 'codigo' => (string)$x['codigo'], 'min' => (int)$x['minutos'], 'para' => (string)$x['para'], 'msg' => (string)$x['msg'], 'vale_ate' => (string)($x['vale_ate'] ?? ''),
+    'criado_em' => (string)$x['criado_em'], 'criado_por' => (string)$x['criado_por'], 'estado' => cupomEstado($x), 'usado_em' => (string)($x['usado_em'] ?? ''), 'usado_nome' => (string)$x['usado_nome'],
+    'usado_por' => (string)$x['usado_por'], 'usado_uni' => cupomUniNome($x['usado_uni'] ?? null), 'tentativas' => (int)$x['tentativas'], 'cancelado_em' => (string)($x['cancelado_em'] ?? '')];
+  if ($tudo) $o['tel'] = (string)$x['tel'];   /* o telefone do cliente só para quem cria os cupons */
+  return $o;
+}
+function cupomQuando(string $q): string { return $q === '' ? '' : substr($q, 8, 2) . '/' . substr($q, 5, 2) . ' às ' . substr($q, 11, 5); }
+function cupomUsadoTxt(array $x): string {
+  $uni = cupomUniNome($x['usado_uni'] ?? null);
+  return 'Este cupom mágico (' . $x['codigo'] . ') já foi usado em ' . cupomQuando((string)$x['usado_em']) . ((string)$x['usado_nome'] !== '' ? ', na entrada de ' . $x['usado_nome'] : '') . ($uni !== '' ? ' (' . $uni . ')' : '') . '. Não libere a entrada. O gestor já foi avisado.';
+}
+/* a tentativa de usar de novo: conta no cupom, fica no histórico da criança e vira o alerta (a mesma pessoa com o mesmo cupom em 10 min é um alerta só) */
+function cupomAlerta(array $cup, array $u, ?array $c): void {
+  $db = db(); $db->prepare('UPDATE cupons_magicos SET tentativas = tentativas + 1 WHERE id = ?')->execute([(int)$cup['id']]);
+  $q = $db->prepare('SELECT id FROM cupom_alertas WHERE cupom_id = ? AND por_id = ? AND COALESCE(crianca_id, 0) = CAST(? AS INTEGER) AND visto_em IS NULL AND quando >= ? LIMIT 1');   /* o CAST: o PDO manda o número como texto, e o COALESCE não converte */
+  $q->execute([(int)$cup['id'], (int)$u['id'], $c ? (int)$c['id'] : 0, date('Y-m-d H:i:s', agoraTs() - 600)]); if ($q->fetchColumn()) return;
+  $uni = unidadeDoPedido();
+  $db->prepare('INSERT INTO cupom_alertas (cupom_id, quando, por, por_id, crianca_id, crianca_nome, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([(int)$cup['id'], agora(), (string)$u['nome'], (int)$u['id'], $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : '', $uni]);
+  $aid = (int)$db->lastInsertId();
+  $txt = 'ALERTA: tentaram usar de novo o cupom mágico ' . $cup['codigo'] . ' (já usado em ' . cupomQuando((string)$cup['usado_em']) . ((string)$cup['usado_nome'] !== '' ? ', por ' . $cup['usado_nome'] : '') . '). A entrada não foi liberada · por ' . maiusculo(primeiroNome((string)$u['nome']));
+  try { registrar('obs', $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : '', $txt); } catch (Throwable $e) { }
+  try { require_once __DIR__ . '/push-lib.php'; $autor = (int)$u['id']; $corpo = mb_substr(primeiroNome((string)$u['nome']) . (cupomUniNome($uni) !== '' ? ' · ' . cupomUniNome($uni) : '') . ': tentou usar de novo o cupom ' . $cup['codigo'] . ($c ? ' na entrada de ' . $c['nome'] : '') . '. Ele já foi usado em ' . cupomQuando((string)$cup['usado_em']) . '. A entrada não foi liberada.', 0, 220);
+    pushDepois(function () use ($aid, $autor, $corpo) { pushCupom($aid, $autor, $corpo); }); } catch (Throwable $e) { }
+}
+function cupomAlertas(array $u): array {
+  if (($u['papel'] ?? '') !== 'gestor' && !podeCupom($u)) return [];
+  $q = db()->prepare('SELECT a.*, k.codigo, k.usado_em k_usado, k.usado_nome k_nome FROM cupom_alertas a JOIN cupons_magicos k ON k.id = a.cupom_id WHERE a.visto_em IS NULL AND a.quando >= ? ORDER BY a.id DESC LIMIT 30');
+  $q->execute([date('Y-m-d H:i:s', agoraTs() - 7 * 86400)]);
+  return array_map(fn($a) => ['id' => (int)$a['id'], 'quando' => (string)$a['quando'], 'por' => (string)$a['por'], 'crianca' => $a['crianca_id'] === null ? null : (int)$a['crianca_id'], 'nome' => (string)$a['crianca_nome'],
+    'uni' => cupomUniNome($a['unidade_id'] ?? null), 'codigo' => (string)$a['codigo'], 'usado_em' => (string)($a['k_usado'] ?? ''), 'usado_nome' => (string)$a['k_nome']], $q->fetchAll());
+}
+/* o uso: tudo dentro de uma trava (BEGIN IMMEDIATE), para dois aparelhos não usarem o mesmo cupom ao mesmo tempo */
+function usarCupom(array $c, array $u, $codigo, string $quem = ''): array {
+  $st = servicoTempo(); if (!$st) falha('Não há serviço de tempo de recreação para usar o cupom.');
+  $k = cupomNorm($codigo); if ($k === '') falha('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
+  $db = db(); $db->exec('BEGIN IMMEDIATE'); $alerta = null; $erro = '';
+  try {
+    $cup = cupomAchar($k); $c = crianca((int)$c['id']); $e = $cup ? cupomEstado($cup) : '';
+    if (!$cup) $erro = 'Este código não existe. Confira as letras e os números.';
+    elseif ($e === 'usado') { $alerta = $cup; $erro = cupomUsadoTxt($cup); }
+    elseif ($e === 'cancelado') $erro = 'Este cupom mágico (' . $k . ') foi cancelado. Não libere a entrada.';
+    elseif ($e === 'vencido') $erro = 'Este cupom mágico (' . $k . ') venceu em ' . date('d/m/Y', strtotime((string)$cup['vale_ate'])) . '.';
+    elseif (!$c || !$c['ativo']) $erro = 'Criança não encontrada.';
+    elseif ($c['entrou']) $erro = $c['nome'] . ' já está no espaço. O cupom é usado na entrada.';
+    if ($erro !== '') { $db->exec('ROLLBACK'); if ($alerta) cupomAlerta($alerta, $u, $c ?: null); falha($erro, $alerta ? 409 : 400); }
+    $min = (int)$cup['minutos']; $p = periodo();
+    $x = fazerVenda($c, $min, 0.0, (int)$u['id'], 'cupom mágico ' . $k . ' · ' . dur($min), (string)$st['n'], false, '', ['voucher' => 'cupom', 'cheio' => round($min / $p * (float)$st['v'], 2)]);
+    $up = $db->prepare('UPDATE cupons_magicos SET usado_em = ?, usado_venda = ?, usado_crianca = ?, usado_nome = ?, usado_por = ?, usado_uni = ? WHERE id = ? AND usado_em IS NULL AND cancelado_em IS NULL');
+    $up->execute([agora(), (int)$x['venda'], (int)$c['id'], (string)$c['nome'], (string)$u['nome'], unidadeDoPedido(), (int)$cup['id']]);
+    if ($up->rowCount() !== 1) throw new RuntimeException('o cupom mudou no meio');
+    $obs = mb_substr('CUPOM MÁGICO ' . $k . ' · ' . dur($min) . ' · DE ' . maiusculo((string)$cup['criado_por']) . ((string)$cup['para'] !== '' ? ' · PARA ' . maiusculo((string)$cup['para']) : ''), 0, 240);
+    $db->prepare('UPDATE vendas SET voucher_por = ?, voucher_obs = ? WHERE id = ?')->execute([$quem !== '' ? $quem : maiusculo(primeiroNome((string)$u['nome'])), $obs, (int)$x['venda']]);
+    $db->exec('COMMIT');
+  } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } if ($e->getMessage() === 'o cupom mudou no meio') { $cup = cupomAchar($k); if ($cup && cupomEstado($cup) === 'usado') { cupomAlerta($cup, $u, $c); falha(cupomUsadoTxt($cup), 409); } falha('O cupom não pôde ser usado agora. Tente de novo.'); } throw $e; }
+  return ['venda' => (int)$x['venda'], 'registro' => (int)$x['registro'], 'min' => $min, 'codigo' => $k];
+}
 function vouchersDoPeriodo(string $de, string $ate): array {
   /* 3.91 (o dono: "os vouchers que foram utilizados esse mês ... e quem utilizou"): o voucher sem a atendente marcada (os de antes da 3.90)
      fica com quem abriu a entrada: a vendedora da venda do voucher, a da visita em que o voucher entrou (a entrada até 2 min depois do voucher

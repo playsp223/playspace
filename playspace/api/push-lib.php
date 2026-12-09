@@ -111,6 +111,12 @@ function pushExclusao(array $a, int $autor): array {
   if (!$L) return ['ok' => 0, 'erro' => 0, 'saiu' => 0];
   return pushMandar($L, fn($i) => ['t' => 'Saldo excluído', 'b' => mb_substr(preg_replace('/^Saldo excluído · /u', '', (string)$a['texto']), 0, 220), 'tag' => 'excl-' . (int)$a['id'], 'url' => './']);
 }
+/* 4.02: o cupom mágico usado de novo: no celular de cada gestor e de quem cria os cupons (menos quem tentou) */
+function pushCupom(int $aid, int $autor, string $corpo): array {
+  $L = array_values(array_filter(db()->query('SELECT i.*, u.papel, u.cupom FROM push_inscricoes i JOIN usuarios u ON u.id = i.usuario_id AND u.ativo = 1 ORDER BY i.id')->fetchAll(), fn($i) => ((string)$i['papel'] === 'gestor' || (int)$i['cupom'] === 1) && (int)$i['usuario_id'] !== $autor));
+  if (!$L) return ['ok' => 0, 'erro' => 0, 'saiu' => 0];
+  return pushMandar($L, fn($i) => ['t' => 'Cupom mágico usado de novo ⚠️', 'b' => $corpo, 'tag' => 'cupom-' . $aid, 'url' => './']);
+}
 /* 1.81: a meta do dia batida, no celular de cada gestor */
 function pushMeta(array $b): array {   /* 1.81; 1.87: a meta do dia ou a do mês de uma unidade, para cada gestor */
   $L = array_values(array_filter(db()->query('SELECT i.*, u.papel FROM push_inscricoes i JOIN usuarios u ON u.id = i.usuario_id AND u.ativo = 1 ORDER BY i.id')->fetchAll(), fn($i) => (string)$i['papel'] === 'gestor'));

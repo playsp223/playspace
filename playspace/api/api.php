@@ -140,7 +140,7 @@ function dados(array $eu): array {
   }
   $compromissos = array_map(fn($x) => ['id' => (int)$x['id'], 'dia' => $x['dia'], 'hora' => $x['hora'], 'titulo' => $x['titulo'], 'tipo' => $x['tipo'], 'sub' => $x['sub'], 'obs' => $x['obs'], 'feito' => !empty($x['feito']), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id']], $db->query('SELECT * FROM compromissos WHERE 1' . soUniSql($vis, 'unidade_id') . ' ORDER BY dia, hora')->fetchAll());
   $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?)' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */ $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
-  $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u), 'sem_expirar' => (int)($u['sem_expirar'] ?? 0) === 1, 'bio' => (int)($u['bio'] ?? 0)], $db->query('SELECT id, nome, login, papel, unidade_id, vende, sem_expirar, (SELECT COUNT(*) FROM bio_chaves b WHERE b.usuario_id = usuarios.id AND b.ativo = 1) AS bio FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
+  $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u), 'sem_expirar' => (int)($u['sem_expirar'] ?? 0) === 1, 'cupom' => (int)($u['cupom'] ?? 0) === 1, 'bio' => (int)($u['bio'] ?? 0)], $db->query('SELECT id, nome, login, papel, unidade_id, vende, sem_expirar, cupom, (SELECT COUNT(*) FROM bio_chaves b WHERE b.usuario_id = usuarios.id AND b.ativo = 1) AS bio FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
   $q = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE auto = 1 AND quando >= ? AND itens NOT LIKE 'avulsa%'" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $ah = $q->fetch(); $atrasoHoje = ['n' => (int)$ah['n'], 'valor' => (float)$ah['v']];   // 1.15: o tempo além do pacote nas últimas 24 h (a recreação avulsa é venda comum, acertada na saída)
   $q = $db->prepare("SELECT COALESCE(SUM(voucher != ''), 0) nv, COALESCE(SUM(CASE WHEN voucher != '' THEN cheio ELSE 0 END), 0) vv, COALESCE(SUM(pcd = 1), 0) np, COALESCE(SUM(CASE WHEN pcd = 1 THEN cheio - valor - desc_valor ELSE 0 END), 0) vp, COALESCE(SUM(desc_valor), 0) vd FROM vendas WHERE quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $dh = $q->fetch();
   $q = $db->prepare("SELECT COUNT(*) FROM registros WHERE tipo = 'desc' AND quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $nd = $q->fetchColumn();   // 1.04: quantos descontos o gestor deu nas últimas 24 h
@@ -160,7 +160,7 @@ function dados(array $eu): array {
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
     'copia' => $eu['papel'] === 'gestor' ? copiaInfo() : null,   // 1.51: a cópia de segurança da semana
-    'meta' => metaDaTela(metaDoDia($eu), $vis), 'avisos' => avisosDaGestora($eu), 'painel' => $eu['papel'] === 'gestor' ? painelDoDia() : null, 'caixa' => caixaDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)), 'finalizados' => finalizadosDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 2.15: só a unidade de quem não é o gestor */   // 1.25: o que a gestora ainda não viu, o dia de cada unidade, e os finalizados do dia
+    'meta' => metaDaTela(metaDoDia($eu), $vis), 'avisos' => avisosDaGestora($eu), 'cupom_alertas' => cupomAlertas($eu),   /* 4.02 */ 'painel' => $eu['papel'] === 'gestor' ? painelDoDia() : null, 'caixa' => caixaDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)), 'finalizados' => finalizadosDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 2.15: só a unidade de quem não é o gestor */   // 1.25: o que a gestora ainda não viu, o dia de cada unidade, e os finalizados do dia
     'pedidos' => pedidosDaTela($eu), 'nf_emitir' => $eu['papel'] === 'atendente' ? 0 : (int)$db->query("SELECT COUNT(*) FROM pedidos WHERE tipo = 'nf' AND status = 'liberado'" . soUniSql($vis, 'unidade_id'))->fetchColumn()];   // 1.23: os pedidos de autorização desta tela, e quantas notas autorizadas esperam o número   // 0.98: só o gestor recebe (é ele quem limpa e quem desfaz)
 }
 // quem a equipe tirou de "Falta finalizar" hoje: [id da criança => dia]. O que é de outro dia não conta mais
@@ -787,6 +787,52 @@ switch ($acao) {
     $r = fazerEntrada($c, 'mão', null, null, $vend);   /* 1.68: quem abriu o pedido */
     if ($ve) $r['voucher'] = ['venda' => $ve['venda'], 'registro' => $ve['registro'], 'n' => $ve['n'], 'min' => $ve['minutos'], 'resp' => $ve['resp']];
     responder($r);
+  }
+  /* ---------- 4.02: o cupom mágico ---------- */
+  case 'cmag_criar': {
+    $u = exigir(); if (!podeCupom($u)) falha('Só quem tem a chave do cupom mágico (Equipe) cria cupons.', 403);
+    $min = (int)($in['min'] ?? 0); if (!in_array($min, CUPOM_MIN, true)) falha('Escolha o tempo do cupom.');
+    $para = mb_substr(maiusculo((string)($in['para'] ?? '')), 0, 60); if ($para === '') falha('Escreva para quem é o cupom.');
+    $tel = substr((string)preg_replace('/\D/', '', (string)($in['tel'] ?? '')), 0, 13);
+    $msg = mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)($in['msg'] ?? ''))), 0, 140);
+    $dias = (int)($in['dias'] ?? 90); if (!in_array($dias, [30, 90, 180, 0], true)) $dias = 90;
+    $ate = $dias ? date('Y-m-d', agoraTs() + $dias * 86400) : null; $k = cupomNovoCodigo();
+    $db->prepare('INSERT INTO cupons_magicos (codigo, minutos, para, tel, msg, vale_ate, criado_em, criado_por, criado_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$k, $min, $para, $tel, $msg, $ate, agora(), primeiroNome((string)$u['nome']), (int)$u['id']]);
+    responder(['cupom' => cmagPublico(cupomAchar($k))]);
+  }
+  case 'cmag_lista': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico vê a lista.', 403);
+    responder(['cupons' => array_map('cmagPublico', $db->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll()), 'alertas' => cupomAlertas($u)]);
+  }
+  case 'cmag_cancelar': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico cancela.', 403);
+    $q = $db->prepare('SELECT * FROM cupons_magicos WHERE id = ?'); $q->execute([(int)($in['id'] ?? 0)]); $x = $q->fetch(); if (!$x) falha('Cupom não encontrado.', 404);
+    if (cupomEstado($x) === 'usado') falha('Este cupom já foi usado: não dá para cancelar.');
+    $db->prepare('UPDATE cupons_magicos SET cancelado_em = ?, cancelado_por = ? WHERE id = ? AND cancelado_em IS NULL AND usado_em IS NULL')->execute([agora(), primeiroNome((string)$u['nome']), (int)$x['id']]);
+    responder(['cupom' => cmagPublico(cupomAchar((string)$x['codigo']))]);
+  }
+  case 'cmag_conferir': {   /* a recepção confere o código antes de usar (não gasta o cupom); o já usado vira o alerta */
+    $u = exigir(); $k = cupomNorm($in['codigo'] ?? ''); if ($k === '') falha('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
+    $x = cupomAchar($k); if (!$x) falha('Este código não existe. Confira as letras e os números.', 404);
+    $c = (int)($in['crianca'] ?? 0) ? crianca((int)$in['crianca']) : null;
+    $e = cupomEstado($x); if ($e === 'usado') { cupomAlerta($x, $u, $c ?: null); falha(cupomUsadoTxt($x), 409); }
+    if ($e === 'cancelado') falha('Este cupom mágico (' . $k . ') foi cancelado. Não libere a entrada.');
+    if ($e === 'vencido') falha('Este cupom mágico (' . $k . ') venceu em ' . date('d/m/Y', strtotime((string)$x['vale_ate'])) . '.');
+    responder(['cupom' => cmagPublico($x, podeCupom($u) || $u['papel'] === 'gestor')]);
+  }
+  case 'cmag_usar': {   /* a entrada com o cupom: o tempo dele, grátis (como o voucher). Com o iDFace ligado, a atendente só põe o tempo: a criança entra pelo rosto */
+    $us = exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
+    if (($c['lote'] ?? '') === 'balcao') falha('O cliente da loja da Casa Tom não entra no espaço.');
+    $vend = vendedoraDoPedido($in['vendedora'] ?? '');
+    $ve = usarCupom($c, $us, $in['codigo'] ?? '', $vend); $c = crianca((int)$c['id']);
+    $r = modoManual() || in_array($us['papel'], ['gestor', 'supervisor'], true) ? fazerEntrada($c, 'mão', null, null, $vend) : ['so_tempo' => true];
+    $r['cupom'] = $ve; responder($r);
+  }
+  case 'cmag_alerta_visto': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só o gestor marca o alerta.', 403);
+    $ids = array_slice(array_values(array_filter(array_map('intval', (array)($in['ids'] ?? [])))), 0, 60);
+    if ($ids) $db->prepare('UPDATE cupom_alertas SET visto_em = ?, visto_por = ? WHERE visto_em IS NULL AND id IN (' . implode(',', $ids) . ')')->execute([agora(), primeiroNome((string)$u['nome'])]);
+    responder(['alertas' => cupomAlertas($u)]);
   }
   case 'saida_trava': { /* 3.92: o pagamento da saída abriu: o tempo destas crianças para aqui (até PARADA_SEG), só neste aparelho */
     exigir(); $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array)($in['ids'] ?? []))))), 0, 12); $t = time();
@@ -1875,6 +1921,8 @@ switch ($acao) {
        atividade. Porque o dela, ela trabalha home office"): só o gestor muda (Equipe é do gestor). Quem deixa de ser gestor volta a expirar */
     $qe = $db->prepare('SELECT sem_expirar FROM usuarios WHERE id = ?'); $qe->execute([$id]); $se0 = (int)$qe->fetchColumn();
     $se = $papel === 'gestor' && array_key_exists('expira', $in) ? ($in['expira'] === 'nao' ? 1 : 0) : ($papel === 'gestor' ? $se0 : 0);
+    if (array_key_exists('cupom', $in)) { $qc = $db->prepare('SELECT cupom FROM usuarios WHERE id = ?'); $qc->execute([$id]); $cu0 = (int)$qc->fetchColumn(); $cu = $in['cupom'] === 'sim' ? 1 : 0;   /* 4.02: cria o cupom mágico */
+      if ($cu !== $cu0) { $db->prepare('UPDATE usuarios SET cupom = ? WHERE id = ?')->execute([$cu, $id]); registrar('obs', null, '', $nome . ($cu ? ' agora cria o cupom mágico' : ' não cria mais o cupom mágico') . ' · por ' . maiusculo(primeiroNome((string)$u['nome'])), null, null); } }
     if ($se !== $se0) { $db->prepare('UPDATE usuarios SET sem_expirar = ? WHERE id = ?')->execute([$se, $id]);
       registrar('obs', null, '', 'Login de ' . $nome . ': ' . ($se ? 'não expira mais com 2 minutos sem uso' : 'volta a expirar com 2 minutos sem uso') . ' · por ' . maiusculo(primeiroNome((string)$u['nome'])), null, null); }
     responder(['id' => $id]);
