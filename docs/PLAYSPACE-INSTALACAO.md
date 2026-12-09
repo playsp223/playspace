@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A fada da tela de entrar do app da Duda (4.10)
+
+Pedido do dono (com a foto da tela de entrar): "tá ruim, melhore na Aivana".
+
+- **Antes:** a princesa desenhada à mão em SVG (coroa, vestido vermelho e varinha).
+- **Agora:** uma fada feita na AivanaLabs, no mesmo estilo do ícone do app (as asas rosa e a varinha dourada com a estrela): da cintura para cima, atrás do cartão de entrar, com um brilho claro atrás e flutuando devagar (parada para quem pede menos movimento no celular).
+- Foram feitas 3 opções (a fada inteira voando, a fada bonequinha e a fada da cintura para cima); ficou a da cintura para cima. O fundo foi recortado na própria AivanaLabs.
+- O arquivo: `Duda/fada.webp` (560 de largura, uns 85 KB). Desenho próprio, sem parecer personagem de filme ou marca.
+- No servidor: só a pasta `Duda/`. Não muda o banco.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O endereço /duda com letra minúscula (4.09)
 
 Pedido do dono: "o /duda não está no ar".
