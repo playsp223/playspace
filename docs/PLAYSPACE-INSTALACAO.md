@@ -823,6 +823,23 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda com os números dele: a planilha só lá e o resto sozinho, todo dia (4.05)
+
+Pedido do dono: a planilha do financeiro (o histórico do custo e do lucro) **não entra nas Finanças**. Ela fica **só no app da Duda**, e o app se atualiza sozinho, todo dia.
+
+- **Anexar a planilha:** no app da Duda (playspace2.com.br/Duda), toque em **Anexar a planilha** e escolha o arquivo do financeiro (.xlsx).
+  - O app lê a planilha no próprio aparelho, com o mesmo leitor das Finanças (as abas "Faturamento (Receita)" e "Despesas").
+  - Antes de gravar, mostra o período, quantas linhas e o total do faturamento e das despesas. Toque em **Anexar**.
+  - A planilha nova troca a anterior (**Trocar a planilha**). A anterior não se apaga: fica marcada como tirada.
+- **Depois do último dia da planilha**, os números vêm sozinhos do sistema:
+  - o **faturamento** das lojas (Play e Casa Tom de cada unidade) vem das **vendas do sistema**: recreação, pacote, produto, festa e carrinho. A festa vai para Eventos Proprietário, como no relatório. Os eventos vendidos no sistema entram em Evento Externo e Eventos Proprietário;
+  - o **custo** vem das **contas das Finanças** (as despesas e as contas a pagar, pagas ou não);
+  - o faturamento de fora das lojas (bolo, convites...) vem dos lançamentos das Finanças. O faturamento do Play e da Casa Tom lançado nas Finanças não conta (ele já vem das vendas).
+- **Com o app aberto**, os números se renovam a cada 3 minutos e quando o app volta para a tela. Embaixo aparece **Atualizado às ...**
+- O cartão **De onde vêm os números** mostra a planilha (o período, quantas linhas, quem anexou e quando) e a partir de que dia o app segue sozinho. Os PDFs dizem o mesmo na página "Os números".
+- Sem planilha anexada, os números vêm todos do sistema.
+- No servidor: a tabela `duda_lanc` (criada sozinha) e a chave `duda_base` em `config`; as ações `duda_importar` e `duda_importar_fim`. A página das Finanças aberta com `?leitor=1` só carrega o leitor da planilha, sem abrir a tela.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzz. Gerar as contas do mês (4.04)
 
 Nas Finanças, em **Contas a pagar**, o botão **Gerar as contas do mês** lança de uma vez as contas que se repetem todo mês (aluguel, luz, internet, contador...).

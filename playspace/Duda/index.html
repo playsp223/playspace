@@ -117,6 +117,24 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .pdf[disabled] { opacity: .65; cursor: default; }
 .vazio { text-align: center; color: var(--ink-2); padding: 30px 10px; }
 .pe { text-align: center; color: var(--ink-3); font-size: 12.5px; margin-top: 18px; }
+/* 4.05: a planilha do financeiro (só no app da Duda) e a janela de anexar */
+.plan { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.plan-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--red-bg); color: var(--red); display: grid; place-items: center; grid-row: span 2; }
+.plan-ic svg { width: 24px; height: 24px; }
+.plan b { font-size: 15px; } .plan small { color: var(--ink-2); font-size: 13px; font-weight: 600; }
+.plan-vivo { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--ok-bg); color: #24573A; font-size: 13.5px; font-weight: 600; }
+.plan-vivo i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); flex: none; margin-top: 5px; box-shadow: 0 0 0 4px rgba(63, 143, 94, .18); }
+.plan-acoes { margin-top: 12px; } .plan-acoes .btn { height: 44px; font-size: 15px; }
+.janela-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(40, 20, 15, .45); display: grid; place-items: center; padding: 16px; }
+.janela { background: var(--card); border-radius: 22px; padding: 20px; width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 30px 80px rgba(0, 0, 0, .25); }
+.janela h3 { font-family: Poppins, sans-serif; font-size: 19px; color: var(--red-3); margin-bottom: 8px; }
+.janela p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 10px; } .janela p b { color: var(--ink); }
+.janela-n { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.janela-n div { background: var(--soft); border-radius: 14px; padding: 10px 12px; } .janela-n small { display: block; color: var(--ink-2); font-size: 12.5px; font-weight: 700; } .janela-n b { font-size: 20px; }
+.janela-acoes { display: flex; gap: 8px; margin-top: 14px; } .janela-acoes .btn { flex: 1; height: 46px; font-size: 15px; }
+.barra-env { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: 12px 0 4px; } .barra-env i { display: block; height: 100%; width: 0; background: var(--red); transition: width .2s; }
+.vazio .btn { margin-top: 14px; height: 46px; font-size: 15px; }
+[data-anexar] svg { width: 20px; height: 20px; flex: none; } [data-anexar] { white-space: nowrap; }
 .aviso { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; z-index: 20; max-width: calc(100vw - 32px); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .carregando { display: grid; place-items: center; min-height: 40vh; color: var(--ink-2); font-weight: 700; }
 @media (max-width: 860px) { .dois { grid-template-columns: 1fr; } }
@@ -130,7 +148,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.04';
+const PS_PAGINA = '4.05';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -231,10 +249,10 @@ async function abrir() {
   $('#sair').onclick = async () => { try { await api('sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
   await carregar();
 }
-async function carregar() {
-  const c = $('#corpo'); if (!c) return;
-  try { D = await api('duda_dados', { ano: ANO, mes: MES }); }
-  catch (e) { if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
+async function carregar(quieto) {
+  const c = $('#corpo'); if (!c) return; renovadoEm = Date.now();
+  try { const d = await api('duda_dados', { ano: ANO, mes: MES }); if (quieto && (lendo || document.querySelector('.janela-fundo'))) return; D = d; }
+  catch (e) { if (quieto) return; if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
   if (!D.meses.length && D.anos.length && !D.anos.includes(ANO)) { ANO = D.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
   desenhar();
 }
@@ -266,7 +284,7 @@ function desenhar() {
   const chips = `<button class="chip${MES ? '' : ' on'}" data-mes="0">${D.ano === new Date().getFullYear() ? 'Este ano' : 'Ano todo'}</button>` + comDados.map(m => `<button class="chip${MES === m ? ' on' : ''}" data-mes="${m}">${AB[m - 1]}</button>`).join('');
   if (!D.meses.length || !D.U.length) {
     c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
-      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>Os números vêm das Finanças: a planilha do financeiro importada em Lançamentos.</div>`;
+      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}`;
     ligar(); return; }
   const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
   const lucro = T.res >= 0, maxFat = Math.max(1, ...D.U.map(x => Math.max(x.A.fat, x.A.desp)));
@@ -295,16 +313,90 @@ function desenhar() {
     <section class="cartao"><h2>Baixar em PDF</h2><p class="exp">${MES ? `De ${esc(nomeP)} de ${ANO}` : `De ${esc(nomeP)} de ${ANO}`}. Escolha outro mês lá em cima para o PDF daquele mês.</p>
       <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
         <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
-    <p class="pe">Os números vêm das Finanças (a planilha do financeiro e os lançamentos) · Play Space ${esc(PS_PAGINA)}</p>`;
+    ${cartaoPlan()}
+    <p class="pe">Atualizado às ${esc(String(D.gerado || '').slice(11, 16))} · Play Space ${esc(PS_PAGINA)}</p>`;
   ligar();
   $$('.barra', c).forEach(g => { const mostra = () => { $('#dica').innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('click', mostra); g.addEventListener('mouseenter', mostra); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostra(); } }); });
   $$('[data-pdf]', c).forEach(b => b.onclick = () => baixarPdf(b));
 }
 function ligar() {
+  $$('[data-anexar]').forEach(b => b.onclick = escolherPlanilha);
   const a = $('#ano'); if (a) a.onchange = () => { ANO = +a.value; MES = 0; mostrarCarregando(); carregar(); };
   $$('[data-mes]').forEach(b => b.onclick = () => { const m = +b.dataset.mes; if (m === MES) return; MES = m; mostrarCarregando(); carregar(); });
 }
 function mostrarCarregando() { const c = $('#corpo'); if (c) $$('.kpis, .grafico, .dois, .pdfs', c).forEach(x => { x.style.opacity = '.45'; }); }
+
+/* ---------- 4.05: a planilha do financeiro, só no app da Duda ----------
+   O dono: "não quero que importe esse histórico para o financeiro; importa para a Duda e que ele receba atualizações diárias".
+   A planilha é lida aqui no aparelho (com o mesmo leitor das Finanças, numa página escondida) e vai para o app da Duda; não entra nas
+   Finanças. Depois do último dia dela, os números vêm sozinhos do sistema (as vendas de cada unidade e as contas das Finanças). */
+const PLAN_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+const dBR = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '';
+function cartaoPlan() {
+  const B = D && D.base;
+  const linha = B ? `<b>Planilha do financeiro</b><small>de ${dBR(B.de)} a ${dBR(B.fim)} · ${B.n.toLocaleString('pt-BR')} linhas${B.por ? ` · anexada por ${esc(B.por)}${B.em ? ' em ' + dBR(B.em) : ''}` : ''}</small>`
+    : '<b>Sem planilha anexada</b><small>os números vêm todos do sistema</small>';
+  const vivo = B ? `Depois de ${dBR(B.fim)}, os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.`
+    : 'Os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.';
+  return `<section class="cartao" id="cartao-plan"><h2>De onde vêm os números</h2><p class="exp">A planilha fica só aqui, no app da Duda (não entra nas Finanças).</p>
+    <div class="plan"><span class="plan-ic">${PLAN_IC}</span>${linha}</div>
+    <div class="plan-vivo"><i aria-hidden="true"></i><span>${vivo}</span></div>
+    <div class="plan-acoes"><button class="btn btn-claro" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
+}
+function escolherPlanilha() {
+  if (lendo) return;
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'; i.hidden = true;
+  i.onchange = () => { const arq = i.files && i.files[0]; i.remove(); if (arq) lerPlanilhaDuda(arq); };
+  document.body.appendChild(i); i.click();
+}
+/* o leitor das Finanças, numa página escondida (só as funções: a página abre com ?leitor=1 e não liga a tela) */
+function leitor() {
+  return new Promise((ok, erro) => {
+    const f = document.createElement('iframe'); f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.title = 'leitor';
+    f.src = '../financas/?leitor=1&v=' + encodeURIComponent(PS_PAGINA);
+    let n = 0; const t = setInterval(() => { n++; let w = null; try { w = f.contentWindow; } catch (e) { w = null; }
+      if (w && typeof w.lerPlanilha === 'function') { clearInterval(t); ok({ w, f }); }
+      else if (n > 200) { clearInterval(t); f.remove(); erro(new Error('Não deu para abrir o leitor da planilha. Tente de novo.')); } }, 100);
+    document.body.appendChild(f);
+  });
+}
+let lendo = false;
+function janela(html) { const f = document.createElement('div'); f.className = 'janela-fundo'; f.innerHTML = `<div class="janela" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(f); return f; }
+async function lerPlanilhaDuda(arq) {
+  lendo = true; aviso('Lendo a planilha…'); let x = null, L;
+  try { x = await leitor(); L = await x.w.lerPlanilha(arq); }
+  catch (e) { lendo = false; aviso(e && e.message ? e.message : 'Não deu para ler a planilha.'); return; }
+  finally { if (x) x.f.remove(); }
+  const R = (L.O && L.O.receita) || [], Dp = (L.O && L.O.despesa) || [];
+  if (!R.length && !Dp.length) { lendo = false; aviso('Não achei o faturamento nem as despesas nesta planilha (as abas "Faturamento (Receita)" e "Despesas").'); return; }
+  const ds = R.concat(Dp).map(l => l.data).filter(Boolean).sort(), de = ds[0], fim = ds[ds.length - 1];
+  const soma = Lx => Lx.reduce((t, l) => t + (+l.valor || 0), 0);
+  const j = janela(`<h3>Anexar a planilha</h3><p><b>${esc(arq.name)}</b>, de <b>${dBR(de)}</b> a <b>${dBR(fim)}</b>.</p>
+    <div class="janela-n"><div><small>Faturamento</small><b>${R.length.toLocaleString('pt-BR')}</b><small>${brl(soma(R))}</small></div><div><small>Despesas</small><b>${Dp.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Dp))}</small></div></div>
+    <p>Ela fica <b>só no app da Duda</b> (não entra nas Finanças)${D && D.base ? ' e troca a planilha anterior' : ''}. Depois de ${dBR(fim)}, os números vêm sozinhos do sistema, todo dia.</p>
+    <div class="barra-env" hidden><i></i></div><p class="env-txt" hidden></p>
+    <div class="janela-acoes"><button class="btn btn-claro" data-nao>Cancelar</button><button class="btn btn-red" data-sim>Anexar</button></div>`);
+  const fecha = () => { j.remove(); lendo = false; };
+  $('[data-nao]', j).onclick = fecha;
+  $('[data-sim]', j).onclick = async () => {
+    $$('button', j).forEach(b => { b.disabled = true; }); const bar = $('.barra-env', j), txt = $('.env-txt', j); bar.hidden = false; txt.hidden = false;
+    const lote = 'dl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const so = l => ({ data: l.data, descricao: l.descricao || '', filial: l.filial || '', segmento: l.segmento || '', grupo: l.grupo || '', centro: l.centro || '', valor: l.valor, qtd_criancas: l.qtd_criancas || 0, qtd_vendas: l.qtd_vendas || 0 });
+    const partes = []; for (const [tipo, Lx] of [['receita', R], ['despesa', Dp]]) for (let i = 0; i < Lx.length; i += 500) partes.push([tipo, Lx.slice(i, i + 500).map(so)]);
+    let feitas = 0, erros = 0;
+    try {
+      for (const [tipo, linhas] of partes) { const r = await api('duda_importar', { lote, tipo, linhas }); erros += r.erros || 0; feitas++;
+        $('i', bar).style.width = (feitas / partes.length * 100).toFixed(0) + '%'; txt.textContent = `Enviando… ${Math.round(feitas / partes.length * 100)}%`; }
+      await api('duda_importar_fim', { lote, arquivo: arq.name });
+      fecha(); aviso(erros ? `Planilha anexada ✓ (${erros} ${erros === 1 ? 'linha ficou' : 'linhas ficaram'} de fora: sem data, valor ou local)` : 'Planilha anexada ✓');
+      ANO = +fim.slice(0, 4); MES = 0; mostrarCarregando(); carregar();
+    } catch (e) { txt.textContent = e.message || 'Não deu para anexar. Tente de novo.'; $$('button', j).forEach(b => { b.disabled = false; }); $('[data-sim]', j).textContent = 'Tentar de novo'; }
+  };
+}
+/* todo dia, sozinho: com o app aberto, os números se renovam a cada 3 minutos e quando o app volta a aparecer */
+let renovadoEm = 0;
+function renovar() { if (!EU || !D || lendo || ocupado || document.hidden || document.querySelector('.janela-fundo')) return; if (Date.now() - renovadoEm < 60000) return; carregar(true); }
+setInterval(renovar, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) renovar(); });
 
 async function baixarPdf(b) {
   if (ocupado) return; ocupado = true; const tipo = b.dataset.pdf, txt = $('b', b).textContent; $('b', b).textContent = 'Gerando o PDF…'; b.disabled = true;

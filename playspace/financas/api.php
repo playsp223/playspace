@@ -240,6 +240,8 @@ if ($acao === 'fl_pdf') flPdfSaida($in);
 /* Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda): os números da tela, o PDF do relatório e o destrinchado */
 if ($acao === 'duda_dados') responder(dudaDados($in));
 if ($acao === 'duda_pdf') dudaPdfSaida($in);
+if ($acao === 'duda_importar') responder(dudaImportar($in, $eu));   /* 4.05: a planilha só no app da Duda */
+if ($acao === 'duda_importar_fim') responder(dudaImportarFim($in, $eu));
 /* ---------- 2.2: o controle de caixa: o que passou no caixa no dia (crédito, débito, Pix) e o valor da Rede, conferidos ---------- */
 if ($acao === 'cx_dia') responder(cxDia($in));
 if ($acao === 'cx_destrinchar') responder(cxDestrinchar($in));   /* 5.3 */

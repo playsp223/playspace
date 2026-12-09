@@ -10,6 +10,11 @@
    - O PDF destrinchado: o mesmo, mais o lucro ou prejuízo de toda a Play Space mês a mês, cada item vendido (da planilha), cada produto
      vendido no sistema da loja (as vendas do Play Space), para onde foi o dinheiro e cada unidade mês a mês.
    O app (a pasta Duda) entra com o login das Finanças e pede estes números à API das Finanças (duda_dados e duda_pdf).
+   4.05 (o dono: "não quero que importe esse histórico para o financeiro; importa para a Duda e que ele receba atualizações diárias,
+   igual o sistema financeiro"): a planilha do financeiro fica só no app da Duda (a tabela duda_lanc, não entra nas Finanças). Depois
+   do último dia da planilha, os números vêm sozinhos, todo dia: o faturamento das lojas (Play e Casa Tom) e dos eventos vem das vendas
+   do sistema (cada unidade, cada tipo: recreação, pacote, produto, festa, carrinho); o custo vem das contas das Finanças (as despesas e
+   as contas a pagar); o faturamento de fora das lojas (bolo, convites...) vem dos lançamentos das Finanças.
    ===================================================================== */
 
 const DUDA_ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Evento Externo', 'Eventos Proprietário', 'Bolo', 'Play Lab'];
@@ -44,11 +49,91 @@ function dudaPeriodo(array $meses, int $mes): string {
   $a = FL_MESES[$meses[0] - 1]; $b = FL_MESES[end($meses) - 1];
   return $a === $b ? $a : "$a a $b";
 }
+/* ---------- 4.05: a base da Duda (a planilha do financeiro, só aqui) e o que vem do sistema depois dela ---------- */
+const DUDA_ITEM = ['recreacao' => 'Recreação', 'pacotes' => 'Pacote', 'produtos' => 'Prod', 'festa' => 'Festa', 'carrinhos' => 'Carrinho de bb', 'outros' => 'Outros'];
+const DUDA_LOJA_SEG = ['Play', 'Casa Tom', 'Festas'];   /* o faturamento destes segmentos vem das vendas do sistema (não dos lançamentos) */
+function dudaPreparar(): void {
+  static $ok = false; if ($ok) return; $ok = true; flPreparar(); $db = db();
+  $db->exec("CREATE TABLE IF NOT EXISTS duda_lanc (id INTEGER PRIMARY KEY, lote TEXT NOT NULL, tipo TEXT NOT NULL, data TEXT NOT NULL, descricao TEXT NOT NULL DEFAULT '',
+    filial TEXT NOT NULL DEFAULT '', segmento TEXT NOT NULL DEFAULT '', grupo TEXT NOT NULL DEFAULT '', centro TEXT NOT NULL DEFAULT '', valor REAL NOT NULL DEFAULT 0,
+    qtd_criancas INTEGER NOT NULL DEFAULT 0, qtd_vendas INTEGER NOT NULL DEFAULT 0, criado_por TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL DEFAULT '',
+    removido_por TEXT NOT NULL DEFAULT '', removido_em TEXT)");
+  $db->exec('CREATE INDEX IF NOT EXISTS duda_lanc_ld ON duda_lanc (lote, data)');
+}
+/* a planilha que vale (o lote, o primeiro e o último dia, quantas linhas, o arquivo, quem anexou e quando); [] = sem planilha */
+function dudaBase(): array { $b = cfg('duda_base'); return is_array($b) && !empty($b['lote']) && !empty($b['fim']) ? $b : []; }
+/* a unidade do sistema: a filial e o segmento ("Casa Tom Anália" = Anália Franco, Casa Tom; "Morumbi" = Morumbi, Play) */
+function dudaUniLoja(string $nome): array {
+  $n = flChave($nome); $seg = str_contains($n, 'casa tom') ? 'Casa Tom' : 'Play';
+  return [str_contains($n, 'morumbi') ? 'Morumbi' : (str_contains($n, 'analia') ? 'Anália Franco' : flTxt($nome)), $seg];
+}
+/* as linhas do ano (no formato do flRel): a planilha até o último dia dela; depois, as vendas do sistema e as contas das Finanças */
+function dudaRel(int $ano): array {
+  dudaPreparar(); $db = db(); $B = dudaBase(); $de = "$ano-01-01"; $ate = "$ano-12-31"; $G = [];
+  $fim = $B ? (string)$B['fim'] : '';
+  $sel = "SELECT tipo, CAST(substr(data, 6, 2) AS INTEGER) m, filial, segmento, CASE WHEN tipo = 'receita' THEN descricao ELSE '' END d, grupo, centro,
+      ROUND(SUM(valor), 2) v, COUNT(*) n, SUM(qtd_vendas) qv, SUM(qtd_criancas) qc FROM %s WHERE removido_em IS NULL AND tipo IN ('receita', 'despesa') AND data >= ? AND data <= ?%s
+      GROUP BY tipo, m, filial, segmento, d, grupo, centro";
+  $poe = function (array $l) use (&$G) { $G[] = [(string)$l['tipo'], (int)$l['m'], (string)$l['filial'], (string)$l['segmento'], (string)$l['d'], (string)$l['grupo'], (string)$l['centro'], '',
+    round((float)$l['v'], 2), (int)$l['n'], (int)$l['qv'], (int)$l['qc']]; };
+  if ($B && $de <= $fim) { $q = $db->prepare(sprintf($sel, 'duda_lanc', ' AND lote = ?')); $q->execute([$de, min($ate, $fim), (string)$B['lote']]); foreach ($q->fetchAll() as $l) $poe($l); }
+  $vivo = $B ? date('Y-m-d', strtotime($fim . ' 12:00:00 +1 day')) : $de; $vde = max($de, $vivo);
+  if ($vde <= $ate) {
+    /* as contas das Finanças (o custo) e o faturamento de fora das lojas */
+    $q = $db->prepare(sprintf($sel, 'fin_lanc', '')); $q->execute([$vde, $ate]);
+    foreach ($q->fetchAll() as $l) if ((string)$l['tipo'] === 'despesa' || !in_array((string)$l['segmento'], DUDA_LOJA_SEG, true)) $poe($l);
+    /* as vendas do sistema: cada unidade, cada tipo (o evento à parte) */
+    $nomes = []; foreach ($db->query('SELECT id, nome FROM unidades ORDER BY id')->fetchAll() as $u) $nomes[(int)$u['id']] = (string)$u['nome'];
+    $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, CAST(substr(quando, 6, 2) AS INTEGER) mes, servico s, (COALESCE(produto_id, 0) > 0) pr, alug a, minutos mi, auto au, voucher vo,
+        COUNT(*) n, SUM(valor > 0.004 AND auto = 0) nr, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico != ?
+        GROUP BY u, mes, s, pr, a, (minutos > 0), auto, (voucher != ''), (CASE WHEN minutos > 0 THEN minutos ELSE 0 END)");
+    $q->execute([$vde . ' 00:00:00', ($ano + 1) . '-01-01 00:00:00', SERV_IMPORTADO]); $S = [];
+    foreach ($q->fetchAll() as $l) { $v = round((float)$l['v'], 2); if (abs($v) < 0.005) continue;
+      $g = grupoDoCaixa(['s' => (string)$l['s'], 'pr' => (int)$l['pr'], 'a' => (string)$l['a'], 'm' => (int)$l['mi'], 'au' => (int)$l['au'], 'vo' => (string)$l['vo']]);
+      if ($g === 'ev_ext') { $f = $sg = 'Evento Externo'; $d = 'Evento'; }
+      elseif ($g === 'ev_prop') { $f = $sg = 'Eventos Proprietário'; $d = 'Evento'; }
+      else { $u = (int)$l['u']; [$f, $sg] = dudaUniLoja($nomes[$u] ?? ($nomes ? reset($nomes) : '')); $d = DUDA_ITEM[$g] ?? 'Outros'; }
+      $k = (int)$l['mes'] . '|' . $f . '|' . $sg . '|' . $d; if (!isset($S[$k])) $S[$k] = ['tipo' => 'receita', 'm' => (int)$l['mes'], 'filial' => $f, 'segmento' => $sg, 'd' => $d, 'grupo' => '', 'centro' => '', 'v' => 0.0, 'n' => 0, 'qv' => 0, 'qc' => 0];
+      $S[$k]['v'] += $v; $S[$k]['n'] += (int)$l['n']; $S[$k]['qv'] += (int)$l['nr']; }
+    foreach ($S as $l) $poe($l);
+  }
+  /* os anos: os da planilha e os do sistema depois dela */
+  $A = [];
+  if ($B) { $q = $db->prepare("SELECT DISTINCT CAST(substr(data, 1, 4) AS INTEGER) a FROM duda_lanc WHERE lote = ? AND removido_em IS NULL"); $q->execute([(string)$B['lote']]); foreach ($q->fetchAll() as $r) $A[(int)$r['a']] = 1; }
+  $q = $db->prepare("SELECT DISTINCT CAST(substr(data, 1, 4) AS INTEGER) a FROM fin_lanc WHERE removido_em IS NULL AND tipo IN ('receita', 'despesa') AND data >= ?"); $q->execute([$B ? $vivo : '0000']); foreach ($q->fetchAll() as $r) $A[(int)$r['a']] = 1;
+  $q = $db->prepare("SELECT DISTINCT CAST(substr(quando, 1, 4) AS INTEGER) a FROM vendas WHERE quando >= ? AND servico != ?"); $q->execute([$B ? $vivo . ' 00:00:00' : '0000', SERV_IMPORTADO]); foreach ($q->fetchAll() as $r) $A[(int)$r['a']] = 1;
+  $anos = array_keys($A); rsort($anos);
+  return ['ano' => $ano, 'g' => $G, 'anos' => $anos ?: [(int)date('Y')], 'base' => $B ? ['de' => (string)$B['de'], 'fim' => $fim, 'n' => (int)$B['n'], 'arquivo' => (string)($B['arquivo'] ?? ''),
+    'por' => (string)($B['por'] ?? ''), 'em' => (string)($B['em'] ?? '')] : null, 'vivo' => $B ? $vivo : ''];
+}
+/* anexar a planilha (em partes de até 1.000 linhas; o fim troca a planilha anterior por esta) */
+function dudaImportar(array $in, array $eu): array {
+  dudaPreparar(); $db = db(); $lote = (string)($in['lote'] ?? ''); if (!preg_match('/^dl-[a-z0-9]{4,40}$/', $lote)) falha('Lote inválido.');
+  $tipo = (string)($in['tipo'] ?? ''); if ($tipo !== 'receita' && $tipo !== 'despesa') falha('Tipo inválido.');
+  $linhas = (array)($in['linhas'] ?? []); if (count($linhas) > 1000) falha('Mande em partes de até 1.000 linhas.');
+  $L = flListas(); $ok = 0; $erros = 0; $quem = (string)$eu['nome']; $em = agora();
+  $ins = $db->prepare('INSERT INTO duda_lanc (lote, tipo, data, descricao, filial, segmento, grupo, centro, valor, qtd_criancas, qtd_vendas, criado_por, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  $db->beginTransaction();
+  try { foreach ($linhas as $x) { $r = flLinha(is_array($x) ? $x : [], $tipo, $L); if (isset($r['erro'])) { $erros++; continue; }
+      $ins->execute([$lote, $tipo, $r['data'], $r['descricao'], $r['filial'], $r['segmento'], $r['grupo'], $r['centro'], $r['valor'], $r['qtd_criancas'], $r['qtd_vendas'], $quem, $em]); $ok++; }
+    $db->commit(); } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  return ['ok' => $ok, 'erros' => $erros];
+}
+function dudaImportarFim(array $in, array $eu): array {
+  dudaPreparar(); $db = db(); $lote = (string)($in['lote'] ?? ''); if (!preg_match('/^dl-[a-z0-9]{4,40}$/', $lote)) falha('Lote inválido.');
+  $q = $db->prepare("SELECT MIN(data) de, MAX(data) fim, COUNT(*) n, SUM(tipo = 'receita') nr, SUM(tipo = 'despesa') nd FROM duda_lanc WHERE lote = ? AND removido_em IS NULL"); $q->execute([$lote]); $r = $q->fetch();
+  if (!$r || !(int)$r['n']) falha('Nada chegou desta planilha. Tente de novo.');
+  $db->prepare('UPDATE duda_lanc SET removido_por = ?, removido_em = ? WHERE lote != ? AND removido_em IS NULL')->execute([(string)$eu['nome'] . ' (planilha nova)', agora(), $lote]);
+  $B = ['lote' => $lote, 'de' => (string)$r['de'], 'fim' => (string)$r['fim'], 'n' => (int)$r['n'], 'nr' => (int)$r['nr'], 'nd' => (int)$r['nd'],
+    'arquivo' => mb_substr(flTxt($in['arquivo'] ?? ''), 0, 120), 'por' => (string)$eu['nome'], 'em' => agora()];
+  $db->prepare("INSERT OR REPLACE INTO config (chave, valor) VALUES ('duda_base', ?)")->execute([json_encode($B, JSON_UNESCAPED_UNICODE)]);
+  return ['base' => $B];
+}
 /* o modelo: ano (e o mês: 0 = o ano todo; com o mês, os números grandes são do mês e os gráficos vão de janeiro até ele) */
 function dudaModelo(array $in): array {
   $ano = (int)($in['ano'] ?? date('Y')); if ($ano < 2000 || $ano > 2100) falha('Escolha o ano.');
   $mes = (int)($in['mes'] ?? 0); if ($mes < 0 || $mes > 12) $mes = 0;
-  $R = flRel(['ano' => $ano]);
+  $R = dudaRel($ano);   /* 4.05: a planilha da Duda e, depois dela, o sistema */
   $V = []; $inv = array_fill(1, 12, 0.0); $esc = []; $FE = ['receita' => 0.0, 'despesa' => 0.0]; $IT = []; $DS = []; $temMes = [];
   $soma = function (string $u, int $m, string $k, float $v) use (&$V) { if (!isset($V[$u][$m])) $V[$u][$m] = ['fat' => 0.0, 'fixo' => 0.0, 'var' => 0.0]; $V[$u][$m][$k] += $v; };
   foreach ($R['g'] as [$t, $m, $f, $s, $d, $g, $c, $fo, $v, $n, $qv, $qc]) {
@@ -96,9 +181,15 @@ function dudaModelo(array $in): array {
   $escF = 0.0; $escM = []; foreach ($foco as $m) if (!empty($esc[$m])) { $escF += $esc[$m]; $escM[] = $m; }
   return ['ano' => $ano, 'mes' => $mes, 'meses' => $meses, 'foco' => $foco, 'periodo' => dudaPeriodo($meses, $mes), 'U' => $U, 'T' => $T, 'TM' => $TM,
     'itens' => $IT, 'despesas' => $DS, 'festas' => ['receita' => round($FE['receita'], 2), 'despesa' => round($FE['despesa'], 2)], 'escritorio' => ['v' => round($escF, 2), 'meses' => $escM],
-    'anos' => $R['anos'], 'comDados' => array_keys($temMes), 'gerado' => agora()];
+    'anos' => $R['anos'], 'comDados' => array_keys($temMes), 'gerado' => agora(), 'base' => $R['base'], 'vivo' => $R['vivo']];
 }
 /* a tela do app: o modelo (sem a lista inteira das despesas; os itens, os 40 primeiros) */
+/* de onde vêm os números (a frase do PDF e do app) */
+function dudaFonte(array $X): string {
+  $B = $X['base'] ?? null; $br = fn($d) => date('d/m/Y', strtotime($d . ' 12:00:00'));
+  if (!$B) return 'Os números vêm sozinhos do sistema: o faturamento das vendas de cada unidade e o custo das contas das Finanças.';
+  return 'Até ' . $br($B['fim']) . ', os números são da planilha do financeiro (anexada no app da Duda). Depois, vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.';
+}
 function dudaDados(array $in): array {
   $X = dudaModelo($in); $X['nItens'] = count($X['itens']); $X['itens'] = array_slice($X['itens'], 0, 40); unset($X['despesas']);
   return $X;
@@ -292,7 +383,7 @@ function dudaPdf(array $in): array {
   /* ---------- 1: o resultado e o risco de cada unidade ---------- */
   $D->nova();
   $D->h1('Resultado e risco de cada unidade');
-  $D->lead([['Da planilha do financeiro: o faturamento menos as despesas de cada unidade' . ($mes ? ' em ' . FL_MESES[$mes - 1] . ' (os meses no vermelho contam de janeiro até ' . FL_MESES[$mes - 1] . ')' : ', mês a mês') . '. '], ['Verde', true, DudaPdf::OK], [': ganhou mais do que gastou. '], ['Vermelho', true, DudaPdf::BAD], [': gastou mais do que ganhou.']]);
+  $D->lead([['O faturamento menos as despesas de cada unidade' . ($mes ? ' em ' . FL_MESES[$mes - 1] . ' (os meses no vermelho contam de janeiro até ' . FL_MESES[$mes - 1] . ')' : ', mês a mês') . '. '], ['Verde', true, DudaPdf::OK], [': ganhou mais do que gastou. '], ['Vermelho', true, DudaPdf::BAD], [': gastou mais do que ganhou.']]);
   $D->kpis([['Faturamento', DudaPdf::brl($T['fat']), $noPer], ['Despesas', DudaPdf::brl($T['desp']), 'custo fixo ' . DudaPdf::curto($T['fixo']) . ' · variável ' . DudaPdf::curto($T['var'])],
     ['Resultado', DudaPdf::brl($T['res']), 'margem ' . DudaPdf::pct($T['margem']), DudaPdf::corDe($T['res'])], ['Folga antes do vermelho', DudaPdf::pct($T['folga']), 'de toda a Play Space']]);
   $D->y += 1; $D->rico($M, $D->y + 9, $W, [[$mes ? 'No mês: ' : 'No ano: ', false, DudaPdf::INK], ['tri' => 1, 'cor' => DudaPdf::OK], [' ' . $nv . ' ' . ($nv === 1 ? 'unidade' : 'unidades') . ' no verde', true, DudaPdf::OK], [' · ', false, DudaPdf::INK], ['tri' => -1, 'cor' => DudaPdf::BAD], [' ' . $nr . ' no vermelho', true, DudaPdf::BAD]], 9); $D->y += 18;
@@ -392,7 +483,7 @@ function dudaPdf(array $in): array {
   }
   $esc = $X['escritorio']; $escTxt = $esc['v'] > 0.004 ? ' (' . DudaPdf::brl($esc['v']) . ', em ' . implode(' e ', array_map(fn($m) => FL_MESES[$m - 1], $esc['meses'])) . ')' : '';
   $D->caixa('Como foi feito', [
-    [['Os números são os lançamentos das Finanças (a planilha do financeiro importada em Lançamentos): o faturamento e as despesas ' . $noPer . ' de ' . $ano . '. Os meses sem lançamentos ficam de fora.']],
+    [[dudaFonte($X) . ' O faturamento e as despesas ' . $noPer . ' de ' . $ano . '; os meses sem números ficam de fora.']],
     [['Festas', true], [': saíram do Play e entram em '], ['Eventos Proprietário', true], ['. O faturamento é o item "Festa" do Play (' . DudaPdf::brl($X['festas']['receita']) . '); os custos são o segmento Festas e o centro de custo "Festa" do Play (' . DudaPdf::brl($X['festas']['despesa']) . '). O aluguel e os salários ficam no Play.']],
     [['Unidade', true], [': Play e Casa Tom de cada lugar; o Escritório' . $escTxt . ' entra dividido meio a meio entre Play Morumbi e Play Anália Franco. Evento Externo, Eventos Proprietário (com as festas), Bolo e Play Lab ficam separados.']],
     [['O '], ['investimento', true], [' (' . DudaPdf::brl($T['inv']) . ') fica fora das despesas. As contas a pagar que ainda vão vencer também ficam fora: aqui é só o que já aconteceu.']],
@@ -401,7 +492,7 @@ function dudaPdf(array $in): array {
   /* ---------- (destrinchado) cada item vendido, cada produto da loja, para onde foi o dinheiro, cada unidade mês a mês ---------- */
   if ($dest) {
     $D->nova(); $D->h1('O que foi vendido', 15);
-    $D->lead([['Cada item do faturamento (da planilha do financeiro), em cada unidade, ' . $noPer . '. A % é a parte do faturamento da unidade.']]);
+    $D->lead([['Cada item do faturamento (da planilha do financeiro e das vendas do sistema), em cada unidade, ' . $noPer . '. A % é a parte do faturamento da unidade.']]);
     $porU = []; foreach ($X['itens'] as $it) $porU[$it['u']][] = $it;
     $ordem = array_column($U, 'u'); foreach (array_keys($porU) as $u) if (!in_array($u, $ordem, true)) $ordem[] = $u;
     foreach ($ordem as $u) { if (empty($porU[$u])) continue; $tu = array_sum(array_column($porU[$u], 'v')); $temQ = array_sum(array_column($porU[$u], 'qv')) > 0;
