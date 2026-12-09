@@ -990,6 +990,9 @@ switch ($acao) {
   case 'atender': { // a venda do atendimento: um ou mais serviços de uma vez. O valor sai da tabela de Ajustes, não do que a tela mandar
     $u = exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
     if (!empty($in['entrar']) && empty($c['entrou'])) $GLOBALS['PS_ENTRA_AQUI'] = true;   /* 2.62: a entrada é dada neste aparelho: a visita e o que é vendido com ela são desta unidade */
+    /* 3.95 (o dono: "quando o gestor for fazer um lançamento, ele tem que escolher para qual unidade ele está lançando"): a unidade que o
+       gestor escolheu na venda vale para tudo dela (a venda, a linha do dia, o caixa e a entrada junto) */
+    if (gestorAqui() && ($ul = (int)($in['uni_l'] ?? 0)) > 0) { $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$ul]); if (!$q->fetchColumn()) falha('Essa unidade não existe mais. Escolha outra.'); $GLOBALS['_unidade'] = $ul; $GLOBALS['PS_ENTRA_AQUI'] = true; }
     $r = regra(); $porId = []; foreach ($r['servicos'] as $s) $porId[(string)$s['id']] = $s;
     $linhas = [];
     foreach ((array)($in['linhas'] ?? []) as $l) {

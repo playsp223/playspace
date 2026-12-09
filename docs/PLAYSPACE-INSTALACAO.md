@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzz. O gestor escolhe a unidade de cada venda (3.95)
+
+Pedido do dono: "quando o gestor for fazer um lançamento, ele tem que escolher para qual unidade ele está lançando. Se é para Anália, Morumbi, se ele estiver na Play"; "Esse campo precisa aparecer só para o gestor, porque o operador já fica fixo numa unidade"; "eu tenho que ter essa opção para ir para o centro de custo correto, porque o gestor fica em todos".
+
+- **Na venda do gestor**, no atendimento e no Pagamento, aparece "Para qual unidade é este lançamento?" com as unidades do Play (Anália, Morumbi) ou, com o aparelho na Casa Tom, as da Casa Tom. Nada vem marcado: sem escolher, a venda não é registrada. A escolha vale só para essa venda; na próxima, escolhe de novo.
+- **A atendente e a supervisora** não veem o campo: continuam presas na unidade delas.
+- **A festa** continua com a "Unidade da festa" dela.
+- **No servidor:** a ação `atender` recebe `uni_l`; com o gestor, essa unidade vale para tudo da venda (a venda, a linha do dia, o pagamento e a entrada junto), no lugar da regra da 2.62 (a unidade do cliente). Unidade apagada é recusada.
+
+**Conferido** (servidor de teste, gestor com o aparelho na Anália): a venda com Morumbi escolhido ficou no Morumbi; com Anália escolhida, na Anália (antes ia para a unidade da última compra do cliente); unidade inexistente recusada.
+
 ## 6zzzzzzzzzzzzzzzzz. As 13 falhas da regressão corrigidas: caixa, Bater caixa, sem internet, sapateira e PIN de autorização (3.94)
 
 Pedido do dono (depois do PDF da regressão de 09/12): "pode ajustar tudo isso pro sistema, eu não quero nenhuma dessas falhas".
