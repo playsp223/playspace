@@ -22,6 +22,7 @@ require __DIR__ . '/clientes.php';   /* 3.0: o relatório por cliente */
 require __DIR__ . '/comprovantes.php';   /* 3.0: o comprovante das despesas */
 require __DIR__ . '/adiant.php';   /* 4.3: o adiantamento por unidade */
 require __DIR__ . '/duda.php';   /* Play Space 4.03: o Relatório Duda (o app da dona, a pasta Duda) */
+require __DIR__ . '/contasmes.php';   /* Play Space 4.04: gerar as contas do mês (nas Contas a pagar) */
 set_exception_handler(function (Throwable $e) { registrarErro('[financas] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 const FIN_VERSAO = '5.5';
 
@@ -305,6 +306,9 @@ if ($acao === 'ap_zerar') {
   responder(apZerar($in, $eu));
 }
 if ($acao === 'ap_zerar_desfazer') responder(apZerarDesfazer($in, $eu));
+if ($acao === 'ap_mes_previa') responder(cmPrevia($in));
+if ($acao === 'ap_mes_gerar') responder(cmGerar($in, $eu));
+if ($acao === 'ap_mes_desfazer') responder(cmDesfazer($in, $eu));
 if ($acao === 'fl_painel') responder(flPainel($in));
 if ($acao === 'pl_listar') responder(plListar());
 if ($acao === 'pl_criar') responder(plCriar($in, $eu));

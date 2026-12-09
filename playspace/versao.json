@@ -1,5 +1,5 @@
 {
-  "versao": "4.03",
+  "versao": "4.04",
   "arquivos": [
     "Duda/icone-180.png",
     "Duda/icone-192.png",
@@ -37,6 +37,7 @@
     "financas/comprovantes.js",
     "financas/comprovantes.php",
     "financas/contas.js",
+    "financas/contasmes.php",
     "financas/datas.js",
     "financas/duda.php",
     "financas/festas.js",

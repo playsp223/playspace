@@ -334,3 +334,61 @@ function custosExcel() {
     { nome: 'Empresa e segmento', cols: [['Empresa', 24, 'txt'], ['Segmento', 18, 'txt'], ['Custo', 16, 'brl'], ['% da empresa', 13, 'pct']], linhas: C.emp.flatMap(x => x.seg.map(y => [x.nome, y.nome, y.v, x.v > 0 ? y.v / x.v : null])) },
     { nome: 'Centros de custo', cols: [['Empresa', 24, 'txt'], ['Segmento', 18, 'txt'], ['Centro de custo', 24, 'txt'], ['Custo', 16, 'brl']], linhas: cen }]), `custos-por-empresa-${nome}.xlsx`);
 }
+
+/* ---------- 4.04: "Gerar as contas do mês" (o dono: "faz o botão que gera as contas do mês") ----------
+   As contas que se repetem todo mês (as do mês passado) entram no mês escolhido como a pagar, no mesmo dia e com o valor do mês passado.
+   A prévia mostra cada uma (dá para tirar e para mudar o valor do boleto) e as que já estão no mês (não se repetem). Depois, o Desfazer. */
+const cmMaisMes = (ym, k) => { const n = +ym.slice(0, 4) * 12 + (+ym.slice(5, 7) - 1) + k; return `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, '0')}`; };
+function apBtnMes() { return '<button class="btn btn-ghost ap-mes-bt" data-gpx="mes" title="Lançar as contas que se repetem todo mês (aluguel, luz, internet...) no mês escolhido">🗓️ Gerar as contas do mês</button>'; }
+async function apFolhaMes(mes) {
+  const hoje = gHoje().slice(0, 7); mes = mes || hoje;
+  let P; try { P = await api('ap_mes_previa', { mes }); } catch (e) { aviso(e.message); return; }
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`, nomeM = ym => GMESES[+ym.slice(5, 7) - 1];
+  const novas = P.linhas.filter(x => !x.ja), ja = P.linhas.filter(x => x.ja);
+  const meses = [cmMaisMes(hoje, -1), hoje, cmMaisMes(hoje, 1), cmMaisMes(hoje, 2)];
+  if (!meses.includes(mes)) meses.push(mes);
+  const chips = `<div class="chips cm-meses" role="group" aria-label="O mês das contas">${meses.map(m => `<button type="button" class="chip ${m === mes ? 'on' : ''}" data-cmm="${m}">${esc(gMesNome(m))}</button>`).join('')}</div>`;
+  const det = x => [x.forn, gLocal(x.filial, x.segmento), x.centro || x.grupo, x.forma ? GFPAG[x.forma] || '' : ''].filter(Boolean).map(esc).join(' · ');
+  const item = x => `<li class="cm-i"><label class="cm-ck"><input type="checkbox" data-k="${esc(x.k)}" checked aria-label="Lançar ${esc(x.desc)}"></label>
+      <div class="cm-tx"><b>${esc(x.desc)}</b><small>vence ${dataBR(x.venc).slice(0, 5)} · ${det(x)}</small></div>
+      <input class="inp cm-v" data-v="${esc(x.k)}" inputmode="decimal" value="${gValor(x.valor)}" aria-label="Valor de ${esc(x.desc)}"></li>`;
+  const vazio = !P.linhas.length;
+  const corpo = `<p class="sub" style="margin:0 0 10px">As contas que se repetem todo mês entram como <b>a pagar</b> em <b>${esc(nomeM(mes))}</b>, no mesmo dia de ${esc(nomeM(P.de))} e com o valor de ${esc(nomeM(P.de))}. Confira o valor de cada boleto.</p>
+    ${chips}
+    ${vazio ? `<div class="vazio cm-vazio">Nenhuma conta para repetir em ${esc(nomeM(mes))}.<br><small>Entram aqui as contas de ${esc(nomeM(P.de))} que também vieram no mês anterior (como o aluguel e a luz), ou que já entraram como "Conta do mês".</small></div>` : `
+    <div class="grade g-mini-kpi ap-imp-k">${kpi('Para lançar', int(novas.length), novas.length ? brl(P.v) : 'nada novo')}${kpi('Já estão', int(ja.length), ja.length ? `em ${esc(nomeM(mes))} · não se repetem` : 'nenhuma')}</div>
+    ${novas.length ? `<div class="cm-cab"><label class="cm-todas"><input type="checkbox" id="cm-todas" checked> Marcar todas</label><span class="sub">Valor</span></div><ul class="cm-l">${novas.map(item).join('')}</ul>` : `<p class="sub" style="margin:12px 0 0">Todas as contas de ${esc(nomeM(mes))} já estão lançadas ✓</p>`}
+    ${ja.length ? `<h4 class="ap-imp-t">Já estão em ${esc(nomeM(mes))}</h4><ul class="ap-imp-l">${ja.slice(0, 80).map(x => `<li><b>${esc(x.desc)}</b><small>${brl(x.valor)}</small><span>${det(x)}</span></li>`).join('')}</ul>` : ''}`}
+    <p class="sub" style="margin:10px 0 0">Ficam de fora as parcelas, o investimento e o que não é de todo mês (festa, Uber, acerto, reembolso, férias). Uma conta que não apareceu: lance em <b>+ Conta a pagar</b>.</p>`;
+  const sem = vazio || !novas.length;
+  const f = gFolha('Gerar as contas do mês', corpo, { ok: sem ? 'Fechar' : 'Lançar as contas', fazer: async f => { if (sem) return;
+    const ks = [], valores = {};
+    $$('input[data-k]', f).forEach(c => { if (!c.checked) return; ks.push(c.dataset.k); const v = gNumBR($(`input[data-v="${c.dataset.k}"]`, f).value);
+      if (v == null || v <= 0) throw new Error('Escreva o valor de todas as contas marcadas (ou desmarque a conta).'); valores[c.dataset.k] = v; });
+    if (!ks.length) throw new Error('Marque pelo menos uma conta.');
+    const r = await api('ap_mes_gerar', { mes, ks, valores }); apDesfazerMes(r); gDepois(); } });
+  f.classList.add('cm-folha');
+  $$('[data-cmm]', f).forEach(b => b.onclick = () => { if (b.dataset.cmm === mes) return; $('[data-fechar]', f).click(); apFolhaMes(b.dataset.cmm); });
+  if (sem) return;
+  const bt = $('button[type=submit]', f), todas = $('#cm-todas', f);
+  const conta = () => { let q = 0, v = 0; $$('input[data-k]', f).forEach(c => { if (!c.checked) return; q++; v += gNumBR($(`input[data-v="${c.dataset.k}"]`, f).value) || 0; });
+    bt.textContent = q ? `Lançar ${n(q, 'conta', 'contas')} · ${brl(v)}` : 'Marque uma conta'; bt.disabled = !q;
+    const cs = $$('input[data-k]', f); todas.checked = cs.every(c => c.checked); todas.indeterminate = !todas.checked && cs.some(c => c.checked);
+    $$('.cm-i', f).forEach(li => li.classList.toggle('fora', !$('input[data-k]', li).checked)); };
+  todas.onchange = () => { $$('input[data-k]', f).forEach(c => { c.checked = todas.checked; }); conta(); };
+  $$('input[data-k]', f).forEach(c => { c.onchange = conta; });
+  $$('input[data-v]', f).forEach(i => { i.oninput = conta; i.onblur = () => { const v = gNumBR(i.value); if (v != null && v > 0) i.value = gValor(v); conta(); }; });
+  conta(); setTimeout(() => bt.focus(), 60);
+}
+/* depois de gerar: a barra com o Desfazer (15 segundos) */
+function apDesfazerMes(r) {
+  const n = (x, um, varios) => `${int(x)} ${x === 1 ? um : varios}`;
+  $$('.ap-desf').forEach(e => e.remove());
+  const a = document.createElement('div'); a.className = 'ap-desf'; a.setAttribute('role', 'status');
+  a.innerHTML = `<span>${n(r.n, 'conta lançada', 'contas lançadas')} em ${esc(GMESES[+r.mes.slice(5, 7) - 1])} ✓ ${brl(r.v)}</span><button type="button" class="btn">Desfazer</button>`;
+  document.body.appendChild(a); const t = setTimeout(() => a.remove(), 15000), b = $('button', a);
+  b.onclick = async () => { clearTimeout(t); b.disabled = true;
+    try { const d = await api('ap_mes_desfazer', { lote: r.lote }); aviso(d.n ? `Desfeito ✓ ${n(d.n, 'conta saiu', 'contas saíram')}` : 'Nada para desfazer (as contas já mudaram)'); gDepois(); }
+    catch (e) { aviso(e.message); }
+    a.remove(); };
+}

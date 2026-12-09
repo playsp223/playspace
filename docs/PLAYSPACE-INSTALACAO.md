@@ -823,6 +823,24 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzz. Gerar as contas do mês (4.04)
+
+Nas Finanças, em **Contas a pagar**, o botão **Gerar as contas do mês** lança de uma vez as contas que se repetem todo mês (aluguel, luz, internet, contador...).
+
+- **Escolha o mês:** o mês passado, este mês ou os dois próximos.
+- **Quais contas entram:** as contas do mês anterior que
+  - também vieram no mês antes dele (grupo **Custo Fixo**), ou
+  - vieram uma vez em cada um dos três meses antes (grupo **Custo variável**), ou
+  - já entraram como **Conta do mês** (por este botão ou pelo Excel das contas a pagar).
+- **Como entram:** **a pagar**, no mesmo dia do mês anterior, com o mesmo fornecedor, empresa, segmento, centro de custo e forma de pagamento.
+  - O valor é o do mês anterior. Na prévia dá para mudar o valor de cada boleto e desmarcar o que não vai ter.
+  - O mês na descrição avança sozinho: "Aluguel 11/2026" vira "Aluguel 12/2026", "novembro" vira "dezembro".
+  - A conta dividida entre as empresas continua dividida.
+- **Ficam de fora:** as parcelas (2/6...), o investimento e o que não é de todo mês (festa, Uber, acerto, reembolso, rescisão, férias, 13º).
+- **Não repete:** a conta que já está no mês escolhido (a mesma descrição, a mesma empresa e o mesmo segmento) aparece em **Já estão** e não entra de novo.
+- **Desfazer:** logo depois de lançar, a barra embaixo tem o **Desfazer** (15 segundos). Ele tira só as contas que ainda estão a pagar e que ninguém mudou.
+- No servidor: o arquivo `financas/contasmes.php`; as ações `ap_mes_previa`, `ap_mes_gerar` e `ap_mes_desfazer`. As contas geradas ficam com a origem `contas_mes` e um lote. Não muda o banco.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzz. O Relatório Duda: o app da dona, com os PDFs do relatório (4.03)
 
 Um app só para a dona ver os números do negócio, no endereço **playspace2.com.br/Duda** (com o **D maiúsculo**). Usa o mesmo banco e os mesmos lançamentos das Finanças.

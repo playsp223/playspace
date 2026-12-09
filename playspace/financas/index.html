@@ -588,6 +588,23 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .ap-imp-l li small { color: var(--ink-3); font-weight: 600; text-align: right; }
 .ap-imp-l li span { grid-column: 1 / -1; color: var(--ink-2); }
 .ap-imp-l li.sub { background: transparent; }
+/* 4.04: Gerar as contas do mês (a prévia: cada conta com o valor para conferir) */
+.ap-mes-bt { border-color: var(--brand); color: var(--brand); }
+.cm-folha .g-folha { max-width: 680px; }
+.cm-meses { margin: 0 0 12px; flex-wrap: wrap; }
+.cm-cab { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 6px; padding: 0 12px 0 10px; }
+.cm-todas { display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.cm-todas input, .cm-ck input { accent-color: var(--brand); width: 18px; height: 18px; margin: 0; }
+.cm-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 46vh; overflow: auto; }
+.cm-i { display: grid; grid-template-columns: auto minmax(0, 1fr) 118px; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--soft); }
+.cm-i.fora { opacity: .5; }
+.cm-ck { display: flex; cursor: pointer; padding: 4px; }
+.cm-tx { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.cm-tx b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-tx small { color: var(--ink-3); font-weight: 600; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-v { text-align: right; padding: 7px 9px; min-height: 0; font-variant-numeric: tabular-nums; }
+.cm-vazio { padding: 18px 8px; } .cm-vazio small { color: var(--ink-3); font-weight: 600; }
+@media (max-width: 640px) { .cm-i { grid-template-columns: auto minmax(0, 1fr) 100px; gap: 8px; } .cm-tx small { white-space: normal; } .cm-l { max-height: none; overflow: visible; } }
 .ap-per-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
 .ap-dia { width: auto; border: 1px solid var(--line); background: var(--card); height: 36px; margin: 0; padding: 0 12px; border-radius: 999px; font-weight: 600; font-size: 14px; }
 .ap-per-txt { font-size: 12.5px; }
@@ -828,22 +845,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.03"></script>
-<script src="gestao2.js?v=4.03"></script>
-<script src="planilhas.js?v=4.03"></script>
-<script src="caixa.js?v=4.03"></script>
-<script src="festas.js?v=4.03"></script>
-<script src="freelas.js?v=4.03"></script>
-<script src="adiant.js?v=4.03"></script>
-<script src="comissoes.js?v=4.03"></script>
-<script src="clientes.js?v=4.03"></script>
-<script src="comprovantes.js?v=4.03"></script>
-<script src="contas.js?v=4.03"></script>
-<script src="animacoes.js?v=4.03"></script>
-<script src="menu.js?v=4.03"></script>
-<script src="meta.js?v=4.03"></script>
-<script src="vivo.js?v=4.03"></script>
-<script src="datas.js?v=4.03"></script>
+<script src="gestao.js?v=4.04"></script>
+<script src="gestao2.js?v=4.04"></script>
+<script src="planilhas.js?v=4.04"></script>
+<script src="caixa.js?v=4.04"></script>
+<script src="festas.js?v=4.04"></script>
+<script src="freelas.js?v=4.04"></script>
+<script src="adiant.js?v=4.04"></script>
+<script src="comissoes.js?v=4.04"></script>
+<script src="clientes.js?v=4.04"></script>
+<script src="comprovantes.js?v=4.04"></script>
+<script src="contas.js?v=4.04"></script>
+<script src="animacoes.js?v=4.04"></script>
+<script src="menu.js?v=4.04"></script>
+<script src="meta.js?v=4.04"></script>
+<script src="vivo.js?v=4.04"></script>
+<script src="datas.js?v=4.04"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -999,7 +1016,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.03';
+const PS_PAGINA = '4.04';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
