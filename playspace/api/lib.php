@@ -693,7 +693,7 @@ function unidadeDoPedido(): ?int {
     /* 1.91 (auditoria): a atendente fica na unidade em que entrou e na Casa Tom do mesmo lugar (a tela já não deixava trocar; o servidor
        também não deixa mais): outra unidade no cabeçalho vale como a de quando entrou */
     $u0 = (int)($_SESSION['uni0'] ?? 0); $eu = $u0 > 0 && $GLOBALS['_unidade'] !== null && $GLOBALS['_unidade'] !== $u0 ? eu() : null;
-    if ($eu && $eu['papel'] !== 'gestor') {   /* 2.37: no lugar separado, só a unidade em que entrou. 3.35: a supervisora também (só o gestor troca). 3.92: também com o Play e a Casa Tom juntos */
+    if ($eu && $eu['papel'] !== 'gestor' && !uniPar($u0, (int)$GLOBALS['_unidade'])) {   /* 2.37: no lugar separado, só a unidade em que entrou. 3.35: a supervisora também (só o gestor troca). 4.12: com o Play e a Casa Tom juntos (Morumbi), troca entre os dois de novo (a 3.92 tinha travado) */
       $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$u0]); $GLOBALS['_unidade'] = $q->fetchColumn() ? $u0 : null; }
     /* 3.35: quem não é o gestor e mandou o pedido sem a unidade fica na unidade em que entrou (sem nenhuma, não vê nada); quem entrou num
        aparelho ainda sem unidade fica presa na primeira que escolher */
@@ -701,7 +701,7 @@ function unidadeDoPedido(): ?int {
     /* 2.02: a pessoa com a unidade escolhida pelo gestor (Ajustes → Equipe) fica nela, venha o pedido de que aparelho vier; só o gestor troca */
     $eu2 = eu(); $fixa = $eu2 && $eu2['papel'] !== 'gestor' ? (int)($eu2['unidade_id'] ?? 0) : 0;
     /* 2.35 (o dono: "Morumbi só visualiza Casatom Morumbi e Morumbi"): e a Casa Tom do mesmo lugar */
-    if ($fixa > 0 && $GLOBALS['_unidade'] !== $fixa) {   /* 3.92: só a unidade dela (a Casa Tom tem o login da Casa Tom) */ $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$fixa]); if ($q->fetchColumn()) $GLOBALS['_unidade'] = $fixa; }
+    if ($fixa > 0 && !($GLOBALS['_unidade'] !== null && $GLOBALS['_unidade'] !== $fixa && uniPar($fixa, (int)$GLOBALS['_unidade']))) {   /* 3.92: só a unidade dela. 4.12: ou a Casa Tom (ou o Play) do mesmo lugar, quando é junto */ $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$fixa]); if ($q->fetchColumn()) $GLOBALS['_unidade'] = $fixa; }
   }
   return $GLOBALS['_unidade'];
 }

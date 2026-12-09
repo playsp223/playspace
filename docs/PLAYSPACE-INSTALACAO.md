@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão vermelho "Trocar para CASA TOM MORUMBI" volta (4.12)
+
+Pedido do dono: "o Play Morumbi pode ver o Casa Tom Morumbi ... o Play Anália não pode ver o Tom Anália. Então tem que voltar o botão. E coloca um botãozinho vermelhinho, mais chamativo: Trocar para Tom Morumbi".
+
+- **Antes (3.92):** a atendente e a supervisora ficavam presas na unidade em que entraram, também onde o Play e a Casa Tom são juntos. O botão "Ir para a Casa Tom" sumia para elas, e o servidor também não deixava trocar.
+- **Agora:** onde o Play e a Casa Tom são **juntos** (Ajustes → Computadores da loja; de fábrica, o Morumbi), todos veem o botão **vermelho cheio**:
+  - na tela do espaço do Play: **"Trocar para CASA TOM MORUMBI"**;
+  - nas telas da Casa Tom: **"Trocar para PLAY MORUMBI"**.
+  - Um toque troca o aparelho entre os dois; recarregando a página, continua onde estava. No celular, o texto quebra em duas linhas para caber.
+- **Onde é separado** (de fábrica, a Anália), nada muda: não tem o botão, e a tela e o servidor seguram a pessoa na unidade dela.
+- Ninguém além do gestor vai para outro lugar (o Morumbi não vai para a Anália).
+- No servidor: `api/lib.php` (unidadeDoPedido aceita a unidade do par, quando é junto) e a tela. Não muda o banco.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O pacote de horas zerado na saída avisa, não abre a venda (4.11)
 
 Pedido do dono: "quando aparecer pacote de horas zerado, eu não quero que redirecione direto para o pacote para comprar. Eu quero que você coloque pacote de horas desse cliente zerado ... quando for colocar descontado [e] o pacote não tiver horas, tem que dar essa informação".

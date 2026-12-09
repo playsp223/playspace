@@ -2251,6 +2251,10 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 2.10: a tela de entrar do computador da loja: um botão por unidade (a Casa Tom em vermelho) */
 .lj-unis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 4px; }
 .lj-lugar { display: flex; flex-direction: column; gap: 8px; } .ct-par.par-ct { margin-left: 8px; border-color: #C8202A; color: #C8202A; cursor: pointer; }
+/* 4.12: o "Trocar para ..." vermelho e chamativo (o Play e a Casa Tom do mesmo lugar) */
+.ct-par.troca-par { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: 0; background: #C8202A; color: #fff; font: 800 13.5px var(--display); letter-spacing: .01em; box-shadow: 0 4px 14px rgba(200, 32, 42, .35); white-space: nowrap; }
+.ct-par.troca-par:hover { background: #A81A23; } .ct-par.troca-par:active { transform: translateY(1px); } .ct-par.troca-par svg { flex: none; }
+@media (max-width: 560px) { .ct-par.troca-par { margin-left: 0; max-width: 100%; white-space: normal; text-align: left; line-height: 1.2; padding: 8px 12px; font-size: 12.5px; } }
 .lj-uni { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 96px; padding: 12px 10px; border: 0; border-radius: 18px; background: var(--coral); color: #fff; font: 800 15px/1.2 var(--display); text-align: center; cursor: pointer; }
 .lj-uni.ct { background: #C8202A; } .lj-uni svg { width: 22px; height: 22px; } .lj-uni:disabled { opacity: .55; cursor: wait; }
 .lj-senha { display: block; margin: 10px auto 0; } .bt.lj-gestor { margin-top: 10px; } .bt.lj-ct { background: #C8202A; border-color: #C8202A; }
@@ -2897,7 +2901,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.11';
+const VERSAO = '4.12';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3287,7 +3291,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.nfEmitir = d.nf_emitir || 0; pedidosChegaram(d.pedidos || []); avisosChegaram(d.avisos || []); S.cmagAlertas = d.cupom_alertas || [];   /* 4.02 */   // 1.23: os pedidos de autorização desta tela   // cadastro feito hoje e ainda sem atendimento (para "Falta finalizar")
     nomesEmMaiusculas();
     EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja, pin: !!d.eu.pin, semExpirar: !!+d.eu.sem_expirar, cupom: !!+d.eu.cupom, duda: !!+d.eu.duda };   /* 4.02: cria o cupom mágico */   /* 3.96 */   /* 2.10: loja = o computador do balcão */
-    if (uniFixa() && +lido('ps-unidade', 0) !== uniFixa()) guardar('ps-unidade', uniFixa());   /* 3.92: só a unidade dela */   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
+    if (uniFixa() && !noPar(+lido('ps-unidade', 0), uniFixa())) guardar('ps-unidade', uniFixa());   /* 3.92: só a unidade dela. 4.12: ou a Casa Tom do mesmo lugar, quando é junto (Morumbi) */   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
     ABAS = abasDoPapel();
     if (!ABAS.some(a => a[0] === S.tela) && S.tela !== 'festas' && !(S.tela === 'comissoes' && gestor()) && !(modoCT() && TELAS_CT.includes(S.tela))) S.tela = 'horas';   /* 2.53: os Ajustes de comissão (gestor) */   /* 2.38: a tela da Casa Tom (Vendidos do dia, Produtos) fica */   // (1.29: a tela Festas é de todos)
     S.meta = d.meta || null;   /* 1.80: a meta do dia */
@@ -8312,7 +8316,7 @@ function ctVenda() { const I = ctItens(), n = I.reduce((a, x) => a + x.q, 0), t 
     ${n ? `<button type="button" class="ct-ir tap" data-act="ct-ir"><span>Venda · ${n} ${n === 1 ? 'item' : 'itens'}</span><span>${brl(t)} ›</span></button>` : ''}
     <button type="button" class="bt forte largo tap ct-receber" data-act="ct-receber" ${n && CT.vend ? '' : 'disabled'}>${!n ? 'Escolha os produtos' : !CT.vend ? 'Escolha quem está vendendo' : 'Receber ' + brl(t)}</button></div>`; }
 const ctCabeca = titulo => { const u = minhaUni(), par = parDaUni(u);
-  return `<header class="ct-topo"><div><small>CASA TOM · ${esc(localNome(u))}</small><h1>${titulo}<i></i></h1></div>${par && parJunto(u) && podeIrPara(par.id) ? `<button type="button" class="ct-par tap" data-act="ct-par" data-u="${par.id}">↔ Ir para a Play Space</button>` : ''}${botaoUnidade()}</header>`; };
+  return `<header class="ct-topo"><div><small>CASA TOM · ${esc(localNome(u))}</small><h1>${titulo}<i></i></h1></div>${par && parJunto(u) && podeIrPara(par.id) ? botaoTrocaPar(par.id, 'Este aparelho volta para a Play Space do mesmo lugar') : ''}${botaoUnidade()}</header>`; };
 /* 2.10: Casa Tom → "Adicionar produto" (o botão vermelho): a equipe cadastra o produto que não está na lista e ele já vai para a venda */
 function folhaCTAdd() {
   abrirFolha('Adicionar produto', `<p class="explica">O produto entra no cadastro da <b>Casa Tom</b> e já vai para a venda. Fica anotado quem cadastrou.</p>
@@ -8853,7 +8857,7 @@ const veUni = id => MODO !== 'servidor' || !EU || EU.papel === 'gestor' ? true :
 /* 3.35: a criança que está agora no espaço de outra unidade (quem não é o gestor vê "Em outra unidade", sem a saída nem a conta) */
 const naOutra = c => !!c && !!c.entrou && MODO === 'servidor' && !!EU && EU.papel !== 'gestor' && !veUni(c.uni);
 const fixaDe = eu => (eu && eu.papel !== 'gestor' && +eu.unidade_id) || 0;   /* (na carga dos dados, antes de o EU ser montado) */
-const minhaUni = () => { if (uniFixa()) return uniFixa();   /* 3.92 */ const u = unidadeDe(+lido('ps-unidade', 0) || 0); return u && u.ativo !== false ? u.id : (MODO !== 'servidor' && unidades().length ? unidades()[0].id : 0); };
+const minhaUni = () => { if (uniFixa()) { const f = uniFixa(), s = unidadeDe(+lido('ps-unidade', 0) || 0); return s && s.ativo !== false && s.id !== f && mesmoPar(s.id, f) ? s.id : f; }   /* 3.92; 4.12: o Play e a Casa Tom do mesmo lugar, quando é junto */ const u = unidadeDe(+lido('ps-unidade', 0) || 0); return u && u.ativo !== false ? u.id : (MODO !== 'servidor' && unidades().length ? unidades()[0].id : 0); };
 // quem troca a unidade do aparelho: gestor e supervisor. Com o aparelho ainda sem unidade, quem estiver nele escolhe (senão as entradas ficariam sem unidade)
 /* 3.92 (o dono: a atendente fica na unidade em que entrou; só o gestor troca): sem a unidade no aparelho, quem está nele escolhe uma vez (senão as entradas ficariam sem unidade) */
 const podeTrocarUni = () => MODO !== 'servidor' || gestor() || (!uniFixa() && !minhaUni());
@@ -8867,11 +8871,16 @@ const localUni = id => uniNorm(nomeUni(id)).replace(/CASA\s*TO[MN]\b/, '').trim(
 const mesmoLocal = (a, b) => !!a && !!b && localUni(a) !== '' && localUni(a) === localUni(b);
 const casaTomDe = id => ehCasaTom(id) ? null : unidades().find(u => u.id !== id && ehCasaTom(u.id) && mesmoLocal(u.id, id)) || null;
 const casaTomDesde = u => { const c = String((u && u.criado) || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(c)) return '2000-01-01'; const d = new Date(c + 'T12:00:00'); d.setDate(d.getDate() + 1); return isoDia(d); };
-const podeIrPara = id => MODO !== 'servidor' || gestor() || (uniFixa() ? +id === uniFixa() : !minhaUni() || +id === minhaUni());   /* 3.92 */
+const podeIrPara = id => MODO !== 'servidor' || gestor() || (uniFixa() ? noPar(id, uniFixa()) : !minhaUni() || noPar(id, minhaUni()));   /* 3.92; 4.12: o par do mesmo lugar (junto) volta */
 const faltaCasaTom = () => unidades().filter(u => !ehCasaTom(u.id) && localUni(u.id) && !casaTomDe(u.id));
 const naUnidade = id => S.criancas.filter(c => c.entrou && c.uni === id).length;
-/* 2.36 (o dono: "poder trocar lá por dentro ... Morumbi Casa Tom e Anália Casa Tom"): na Play, um toque vai para a Casa Tom do mesmo lugar */
-const botaoParCT = () => { if (modoCT() || !parJunto(minhaUni())) return ''; const p = casaTomDe(minhaUni()); return p && p.ativo !== false && podeTrocarUni() && podeIrPara(p.id) ? `<button type="button" class="ct-par par-ct tap" data-act="ct-par" data-u="${p.id}">↔ Ir para a Casa Tom</button>` : ''; };
+/* 2.36 (o dono: "poder trocar lá por dentro ... Morumbi Casa Tom e Anália Casa Tom"): na Play, um toque vai para a Casa Tom do mesmo lugar.
+   4.12 (o dono: "o Play Morumbi pode ver o Casa Tom Morumbi ... o Play Anália não pode ver o Tom Anália. Então tem que voltar o botão. E
+   coloca um botãozinho vermelhinho, mais chamativo: Trocar para Tom Morumbi"): desde a 3.92 o botão sumia para a atendente; agora volta para
+   todos onde o Play e a Casa Tom são juntos (Ajustes → Computadores da loja; de fábrica, a Anália é separada e não tem o botão) */
+const nomePar = id => { const n = nomeUni(id); return ehCasaTom(id) || /^PLAY\b/.test(uniNorm(n)) ? n : 'PLAY ' + n; };   /* o Play do lugar: "PLAY MORUMBI" */
+const botaoTrocaPar = (id, tit) => `<button type="button" class="ct-par par-ct troca-par tap" data-act="ct-par" data-u="${id}" title="${esc(tit)}">${ic(IC.renova, 15, 2.6)}<span>Trocar para ${esc(nomePar(id))}</span></button>`;
+const botaoParCT = () => { if (modoCT() || !parJunto(minhaUni())) return ''; const p = casaTomDe(minhaUni()); return p && p.ativo !== false && podeIrPara(p.id) ? botaoTrocaPar(p.id, 'Este aparelho passa para a Casa Tom do mesmo lugar') : ''; };
 function botaoUnidade() {
   if (!unidades().length) return ''; const n = nomeUni(minhaUni());
   if (n && !podeTrocarUni()) return `<span class="uni-bt so" id="uni-so" title="Unidade deste aparelho · só o gestor troca">${ic(IC.pino, 14, 2.4)}<span>${esc(n)}</span></span>`;   /* 3.92 */
@@ -8885,7 +8894,7 @@ function folhaUnidade() {
     ${!pode && MODO === 'servidor' && !gestor() ? `<p class="explica" id="uni-fixa">Você está em <b>${esc(nomeUni(eu))}</b>. Só o gestor troca a unidade.</p>` : uniFixa() ? `<p class="explica" id="uni-fixa">A sua unidade é <b>${esc(nomeUni(uniFixa()))}</b>${(p => p && parJunto(uniFixa()) ? ` (e a <b>${esc(p.nome)}</b>)` : '')(parDaUni(uniFixa()))}: quem escolhe é o gestor, em Ajustes → Equipe. Só o gestor troca para outra unidade.</p>` : pode ? '' : '<p class="explica">Só o gestor troca a unidade deste aparelho.</p>'}
     ${MODO !== 'servidor' || gestor() ? `<button type="button" class="link tap pg-add" data-act="unidades-ir">${ic(IC.mais, 14, 2.8)} Cadastrar ou mudar as unidades <small>· em Ajustes</small></button>` : ''}`);
 }
-function escolherUnidade(id) { const u = unidadeDe(id); if (!u || u.ativo === false || !podeTrocarUni() || !podeIrPara(u.id)) return; const era = minhaUni(); guardar('ps-unidade', u.id); fecharFolha(); desenhar(); if (era !== u.id) deuCerto(`Este aparelho agora está em ${u.nome}`); }
+function escolherUnidade(id) { const u = unidadeDe(id); if (!u || u.ativo === false || !podeIrPara(u.id) || (!podeTrocarUni() && !noPar(u.id, minhaUni()))) return;   /* 4.12: o par do mesmo lugar */ const era = minhaUni(); guardar('ps-unidade', u.id); fecharFolha(); desenhar(); if (era !== u.id) deuCerto(`Este aparelho agora está em ${u.nome}`); }
 // Ajustes → Unidades: nova, com outro nome, ou removida (só o gestor)
 function folhaUnidadeEditar(id) {
   if (MODO === 'servidor' && !gestor()) { toast('Só o gestor cadastra as unidades'); return; }
