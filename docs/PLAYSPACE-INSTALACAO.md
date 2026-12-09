@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O endereço /duda com letra minúscula (4.09)
+
+Pedido do dono: "o /duda não está no ar".
+
+- **A causa:** o servidor diferencia maiúscula de minúscula. O app da Duda mora em `Duda/` (D maiúsculo). Quem digitava `/duda` (tudo minúsculo, o normal no celular) caía na página "não encontrada". O `/Duda/` sempre esteve no ar.
+- **O conserto:** a pasta nova `duda/` (minúscula) tem só uma página que leva na hora para `Duda/`. Assim `/duda`, `/duda/`, `/Duda` e `/Duda/` abrem o app.
+- **Atenção:** no repositório existem as duas pastas, `Duda/` e `duda/`. Isso funciona no servidor (Linux) e aqui. Num computador Windows ou Mac, que não diferencia, um clone do repositório juntaria as duas; ninguém clona lá (o servidor baixa o pacote do GitHub pelo `atualizar.php`).
+- **O servidor só muda quando alguém atualiza:** o gestor toca no número da versão no rodapé e em "Atualizar agora". Antes disso, o servidor segue na versão antiga (o app da Duda ainda pede o login das Finanças, até a 4.07).
+- No servidor: só a pasta `duda/`. Não muda o banco.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda só para o gestor com a chave, e o cartão para instalar (4.08)
 
 Pedido do dono: "só o gestor pode ter acesso a esse aplicativo ... são os 2 usuários liberados para ter acesso a esse PlaySpace /Duda", e o app da Duda na opção de baixar o aplicativo.

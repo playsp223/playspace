@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- 4.09 (o dono: "o /duda não está no ar"): o servidor diferencia maiúscula de minúscula. O app da Duda mora em Duda/ (D maiúsculo);
+     quem digita /duda (tudo minúsculo, o normal no celular) caía na página "não encontrada". Esta página só leva para o endereço certo. -->
+<meta http-equiv="refresh" content="0; url=../Duda/">
+<title>App da Duda</title>
+<script>
+/* o caminho certo, com ou sem a barra no fim: /duda, /duda/ e /duda/index.html vão todos para /Duda/ */
+var p = location.pathname.replace(/\/?(index\.html)?$/i, '/').replace(/duda\/$/i, 'Duda/');
+location.replace(p + location.search + location.hash);
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fdf8f0;color:#3a2f2a;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:16px}a{color:#c8553d;font-weight:700}</style>
+</head>
+<body>
+<p>Abrindo o app da Duda…<br><a href="../Duda/">Toque aqui se não abrir</a></p>
+</body>
+</html>

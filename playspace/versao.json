@@ -1,5 +1,5 @@
 {
-  "versao": "4.08",
+  "versao": "4.09",
   "arquivos": [
     "Duda/icone-180.png",
     "Duda/icone-192.png",
@@ -24,6 +24,7 @@
     "api/whats-lib.php",
     "api/whats-webhook.php",
     "atualizar.php",
+    "duda/index.html",
     "financas/adiant.js",
     "financas/adiant.php",
     "financas/animacoes.js",
