@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzz. O menu do lado (fechado) reorganizado em grupos (3.97)
+
+Pedido do dono: "por mais que o menu esteja fechado, reorganize ele, tá espalhado, as coisas têm que estar bem divididas, tem espaço faltando".
+
+- **Em grupos, com um traço entre eles:** Gestão (Painel, Aprovar, Comissões) · Recepção (Espaço, Banco, Agenda) · Festas (Festas do mês, Vouchers) · o **+** sozinho · embaixo, **Ajustes** e o selo da conta. Cada pessoa vê só os grupos do papel dela (a operadora: Espaço, Banco, Agenda, o + e a conta). Na Casa Tom, a Loja (Vender, Vendidos do dia, Sinais, Produtos) vem primeiro.
+- **Cabe inteiro:** no notebook de 768 px o selo da conta ficava cortado; agora os itens são um pouco menores nessas telas e tudo aparece sem rolar (conferido também em 600 e 560 px de altura).
+- **Sem o buraco no meio:** o vidro do menu fica do tamanho do que tem, em vez de ir até o pé da tela com um vão grande antes do +.
+- **Aberto (tocando na logo):** o traço vira o nome do grupo (GESTÃO, RECEPÇÃO, FESTAS, AJUSTES E CONTA); os itens ficam na mesma altura de fechado.
+- **No celular**, a barra de baixo segue a mesma ordem.
+
+**Conferido** (servidor de teste): gestor, operadora e Casa Tom em 1366×768, 1920×1080, 1024×768, 1280×600 e 900×560: o selo da conta inteiro, sem rolar (acima de 600 px), o quadrado escuro em cima do item aberto depois de fechar o menu, tocar num item abre a tela; no celular, sem rolagem para o lado e sem erro.
+
 ## 6zzzzzzzzzzzzzzzzzzz. Chave "Login expira em 2 minutos sem atividade" no cadastro do gestor (3.96)
 
 Pedido do dono: "no perfil [de uma gestora] ... uma ativação igual a caixinha do iPhone ... Login expira em 2 minutos sem atividade. Porque o dela, ela trabalha home office, então não faz tanto sentido igual para nós que trabalha na loja."

@@ -110,7 +110,7 @@ body.ct .trilho .logo svg { width: 64px; height: 64px; } body.ct .trilho .logo {
 .ct-vh { font-weight: 700; color: var(--tinta-2); } .ct-vtx { display: flex; flex-direction: column; min-width: 0; } .ct-vtx b { font-weight: 700; overflow-wrap: anywhere; } .ct-vtx small { color: var(--tinta-2); font-size: 12px; }
 .ct-vre { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #C8202A; white-space: nowrap; } .mq-loc { margin-right: 6px; }
 .ct-venda .ct-dsc { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: -4px 18px 12px; font-weight: 700; }
-body.ct .fx-trilho { background: #8E1218; } body.ct .trilho .fab { display: none; }
+body.ct .fx-trilho { background: #8E1218; } body.ct .trilho .fab { display: none; } body.ct .trilho .rail-sep { background: rgba(255, 255, 255, .28); } body.rail-ab.ct .trilho .rail-sep[data-g] { color: #F6D5D2; }
 .ct-ir { display: none; }
 .ct-plista { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; }
 .ct-prow { display: grid; grid-template-columns: minmax(0, 1fr) 150px 160px 110px 90px; gap: 10px; align-items: center; padding: 10px 14px; border: 0; border-top: 1px solid var(--borda); background: none; text-align: left; color: var(--tinta); font: 500 13px var(--texto); cursor: pointer; }
@@ -270,6 +270,13 @@ body.quieto .mp-esp i { animation: none; }
   .trilho nav > * { flex: none; }                                              /* nada achata quando a tela é baixa */
   .trilho nav { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; } .trilho nav::-webkit-scrollbar { display: none; }
   .trilho .espaco { flex: 1 1 0; min-height: 4px; }
+  /* 3.97: o vidro do tamanho do que tem; os itens um pouco menores e o traço entre os grupos (tudo cabe em 768 px) */
+  .trilho nav { height: auto; max-height: 100%; gap: 4px; padding: 16px 0 14px; }
+  .trilho .logo { margin-bottom: 4px; }
+  .trilho .ab { width: 50px; height: 50px; border-radius: 16px; } .trilho .ab b { top: 3px; right: 3px; }
+  .trilho .rail-sep { display: block; flex: none; width: 34px; height: 1px; margin: 5px 0; border-radius: 1px; background: var(--borda-2); }
+  .trilho .rail-sep.prim { display: none; }
+  .trilho .av-eu { margin-top: 2px; }
   .trilho .av-eu { width: 44px; height: 44px; -webkit-mask: var(--selo) no-repeat center / 100% 100%; mask: var(--selo) no-repeat center / 100% 100%; background: var(--mostarda); color: #3B3B3B; font-weight: 800; display: flex; align-items: center; justify-content: center; font-family: var(--display); }
   .conteudo { padding-left: 32px; padding-right: 32px; padding-block: 26px 60px; }
   .barra { display: none !important; }
@@ -304,7 +311,7 @@ body.quieto .mp-esp i { animation: none; }
 .fab-ancora { display: contents; }
 @media (min-width: 820px) {
   .fab-ancora { display: none !important; }                                   /* no computador o + mora no trilho, em cima do selo da conta */
-  .trilho .fab { position: relative; inset: auto; width: 56px; height: 56px; border-radius: 18px; margin-bottom: 14px; box-shadow: 0 10px 22px rgba(226, 91, 63, .28); flex: none; }
+  .trilho .fab { position: relative; inset: auto; width: 50px; height: 50px; border-radius: 16px; margin-bottom: 0; box-shadow: 0 8px 18px rgba(226, 91, 63, .26); flex: none; }   /* 3.97: do tamanho dos outros, sozinho entre dois traços */
 }
 .fab-ancora[hidden] { display: none; }
 /* ---------- 1.28: o menu lateral aberto (formato 1) ---------- */
@@ -830,6 +837,10 @@ body.so .conteudo { padding-left: 16px; padding-right: 16px; }
 .dica .x:hover { background: var(--menta); color: var(--tinta); }
 body.quieto .dica { animation: none !important; }
 @media (max-width: 620px) { .dicas-lista { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .dicas-lista::-webkit-scrollbar { display: none; } .dica { flex: 0 0 86%; scroll-snap-align: start; } }
+/* 3.97: notebook (até 800 px de altura): os itens do trilho um pouco menores, para caber inteiro */
+@media (min-width: 820px) and (max-height: 800px) { .trilho .ab, .trilho .fab { width: 46px; height: 46px; border-radius: 15px; } .trilho .logo { width: 42px; height: 42px; } }
+/* 3.97: telas muito baixas (Windows com zoom grande): o trilho ainda mais junto, para o selo da conta não sumir */
+@media (min-width: 820px) and (max-height: 620px) { body .trilho nav { gap: 2px; padding: 8px 0 6px; } body .trilho .ab, body .trilho .fab { width: 40px; height: 40px; border-radius: 12px; } body .trilho .ab svg { width: 18px; height: 18px; } body .trilho .logo { width: 30px; height: 30px; } body .trilho .rail-sep { margin: 3px 0; } body .trilho .av-eu { width: 34px; height: 34px; font-size: 12px; } }
 /* ---------- telas baixas de computador (768p, ou Windows com zoom): tudo mais junto, para o principal caber sem rolar ---------- */
 @media (min-width: 820px) and (max-height: 740px) {
   .trilho { padding: 10px 0 10px max(12px, env(safe-area-inset-left, 0px)); }
@@ -837,7 +848,8 @@ body.quieto .dica { animation: none !important; }
   .trilho .logo { width: 36px; height: 36px; margin-bottom: 2px; }
   .trilho .ab { width: 46px; height: 46px; border-radius: 15px; } .trilho .ab svg { width: 20px; height: 20px; }
   .trilho .ab b { top: 3px; right: 3px; min-width: 16px; height: 16px; font-size: 10px; }
-  .trilho .fab { width: 46px; height: 46px; border-radius: 15px; margin-bottom: 8px; } .trilho .fab > svg { width: 22px; height: 22px; }
+  .trilho .fab { width: 44px; height: 44px; border-radius: 14px; margin-bottom: 0; } .trilho .fab > svg { width: 22px; height: 22px; }
+  .trilho nav { gap: 3px; } .trilho .ab { width: 44px; height: 44px; border-radius: 14px; } .trilho .rail-sep { width: 28px; margin: 4px 0; }   /* 3.97 */
   .trilho .av-eu { width: 38px; height: 38px; font-size: 13px; }
   .conteudo { padding-left: 20px; padding-right: 20px; padding-block: 12px 40px; }
   .miolo { gap: 12px; }
@@ -2437,7 +2449,10 @@ svg.fx-cresce .gr-b { transform-box: fill-box; transform-origin: 50% 100%; anima
   body.rail-ab .trilho { width: var(--trilho-w, auto); z-index: 45; }
   body.rail-ab .trilho nav { width: 252px; align-items: stretch; padding-left: 14px; padding-right: 14px; box-shadow: 0 30px 80px rgba(60, 40, 20, .26); backdrop-filter: blur(26px) saturate(1.5); animation: rail-abre .34s cubic-bezier(.32, .72, 0, 1) both; }
   body.rail-ab .trilho .logo { align-self: flex-start; margin-left: 4px; }
-  body.rail-ab .trilho .ab { width: auto; height: 50px; justify-content: flex-start; gap: 14px; padding: 0 16px; }
+  body.rail-ab .trilho .ab { width: auto; justify-content: flex-start; gap: 14px; padding: 0 16px; }   /* 3.97: a mesma altura de fechado (nada pula) */
+  body.rail-ab .trilho .rail-sep[data-g], body.rail-ab .trilho .rail-sep.prim { display: block; width: auto; height: 13px; margin: 0 0 0 16px; background: none; color: var(--tinta-2); font: 800 10.5px/13px var(--texto); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; }
+  body.rail-ab .trilho .rail-sep[data-g]::before { content: attr(data-g); } body.rail-ab .trilho .rail-sep[data-g]:not(.prim) { margin-top: 4px; }
+  body.rail-ab .trilho .rail-sep:not([data-g]) { width: auto; margin: 5px 16px; }   /* 3.97: aberto, o traço vira o nome do grupo */
   body.rail-ab .trilho .ab b { position: static; margin-left: auto; }
   body.rail-ab .trilho .ab-n { display: block; flex: 1; min-width: 0; font: 700 15px/1 var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; animation: rail-nome .32s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(70ms + var(--rk, 0) * 26ms); }
   body.rail-ab .trilho .fab { width: auto; justify-content: flex-start; gap: 12px; padding: 0 16px; }
@@ -2818,7 +2833,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.96';
+const VERSAO = '3.97';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -2981,7 +2996,7 @@ const PAPEIS = { gestor: 'Gestor', supervisor: 'Supervisor', atendente: 'Operado
 // a aba, os botões "Chamar no WhatsApp", os avisos de renovar e os cartões dos Ajustes voltam
 const COM_WHATS = false;
 document.documentElement.dataset.whats = COM_WHATS ? 'sim' : 'nao';
-const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['comissoes', 'Comissões', 'comissoes'], ['aprovar', 'Aprovar', 'aprovar'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['festasmes', 'Festas do mês', 'chapeu'], ['agenda', 'Agenda', 'agenda'], ['vouchers', 'Vouchers', 'voucher'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */
+const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['aprovar', 'Aprovar', 'aprovar'], ['comissoes', 'Comissões', 'comissoes'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['agenda', 'Agenda', 'agenda'], ['festasmes', 'Festas do mês', 'chapeu'], ['vouchers', 'Vouchers', 'voucher'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */   /* 3.97: na ordem dos grupos do trilho */
 const abasDoPapel = () => TODAS_ABAS.filter(a => (a[0] !== 'ajustes' || supervisorOuMais()) && (a[0] !== 'painel' || gestor()) && (a[0] !== 'comissoes' || gestor()) && (a[0] !== 'festasmes' || gestor()) && (a[0] !== 'vouchers' || gestor()) &&   /* 3.90 */   /* 2.67 */ (a[0] !== 'aprovar' || supervisorOuMais()));   // 1.33: a supervisora também tem as Aprovações   // 1.25: o painel é só do gestor; 1.27: as Aprovações também
 let ABAS = TODAS_ABAS;
 /* ---------- o servidor: api/api.php. Sem ele (a prévia), tudo roda em modo demonstração com os dados de exemplo ---------- */
@@ -8296,12 +8311,26 @@ async function ctReceber() { const I = ctItens(); if (!I.length || !CT.vend) ret
   const b = S.balcao; if (!b) { toast('O cliente da loja da Casa Tom ainda não chegou neste aparelho. Atualize a página e tente de novo.'); return; }
   folhaVender(b.id); if (!CARRINHO || CARRINHO.id !== b.id) return;
   CARRINHO.q = {}; CARRINHO.pac = []; CARRINHO.vq = 0; CARRINHO.pr = Object.fromEntries(I.map(x => [x.p.id, x.q])); CARRINHO.vend = CT.vend; CARRINHO.luni = 0; atualizarCarrinho(); abrirPagamento(b.id); }   /* 3.95: a unidade a cada venda */
+/* 3.97 (o dono: "por mais que o menu esteja fechado, reorganize ele, tá espalhado, as coisas têm que estar bem divididas, tem espaço
+   faltando"): o trilho em grupos (Gestão, Recepção, Festas; na Casa Tom, a Loja primeiro), com um traço entre um grupo e outro; o + sozinho
+   depois deles; embaixo, os Ajustes e a conta. O vidro fica do tamanho do que tem (sem o buraco no meio da tela grande) e tudo cabe no
+   notebook de 768 px (antes o selo da conta ficava cortado). Com o menu aberto (a logo), o traço vira o nome do grupo */
+const GRUPO_ABA = k => ['painel', 'aprovar', 'comissoes'].includes(k) ? 'Gestão' : TELAS_CT.includes(k) ? 'Loja' : ['festasmes', 'vouchers'].includes(k) ? 'Festas' : k === 'ajustes' ? 'Conta' : 'Recepção';
+function trilhoHtml(badge, alerta) {
+  const A = abasAgora(), sep = (g, prim) => `<span class="rail-sep${prim ? ' prim' : ''}"${g ? ` data-g="${g}"` : ''} aria-hidden="true"></span>`;
+  const bt = ([k, t, i]) => `<button class="ab tap ${alerta(k)}" data-ir="${k}" ${S.tela === k ? 'aria-current="page"' : ''} aria-label="${t}" title="${t}${naoLidas() && k === 'zap' ? ' · ' + naoLidas() + ' sem resposta' : ''}">${ic(IC[i])}<span class="ab-n" aria-hidden="true">${t}</span>${badge(k)}</button>`;
+  let h = `<button type="button" class="logo" aria-expanded="false" aria-label="Abrir o menu" title="Abrir o menu">${modoCT() ? LOGO_CT : LOGO}</button>`, n = 0;
+  for (const g of modoCT() ? ['Loja', 'Gestão', 'Recepção', 'Festas'] : ['Gestão', 'Recepção', 'Festas']) { const L = A.filter(a => GRUPO_ABA(a[0]) === g); if (L.length) h += sep(g, !n++) + L.map(bt).join(''); }
+  if (!modoCT()) h += sep('') + `<button type="button" class="fab tap" data-act="nova" aria-label="Cadastrar criança" title="Cadastrar criança"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="ab-n" aria-hidden="true">Cadastrar</span></button>`;
+  const aj = A.filter(a => GRUPO_ABA(a[0]) === 'Conta');
+  return h + sep(aj.length ? 'Ajustes e conta' : 'Conta') + aj.map(bt).join('') + `<button class="av-eu tap" data-act="conta" title="${esc(EU.nomeCompleto || EU.nome)}">${esc((EU.nome || 'EU').slice(0, 2).toUpperCase())}</button>`;
+}
 function nav() {
   const nPn = gestor() ? pedidosParaMim().length + avisosParaMim().length + festasParaCobrar().length : 0;   // 1.25: o que espera a resposta da gestora
   const badge = k => k === 'ctsinais' && ctSinaisN() ? `<b>${ctSinaisN()}</b>` : k === 'aprovar' && nPn ? `<b>${nPn}</b>` : k === 'zap' && naoLidas() ? `<b>${naoLidas()}</b>` : (k === 'banco' && COM_WHATS && paraRenovar().length ? `<b>${paraRenovar().length}</b>` : '');
   const alerta = k => (k === 'zap' && naoLidas()) || (k === 'aprovar' && nPn) ? 'alerta' : '';   // mensagem sem resposta: a bolinha do WhatsApp fica vermelha
   const mn = menuAberto() && !modoCT(); document.body.classList.toggle('mn', mn);   /* 2.00: na Casa Tom, o trilho dela (o menu aberto é o da Play Space) */   // 1.28: no computador largo, o menu aberto no lugar do trilho de ícones
-  const ladoHtml = mn ? menuHtml(nPn, badge) : `<button type="button" class="logo" aria-expanded="false" aria-label="Abrir o menu" title="Abrir o menu">${modoCT() ? LOGO_CT : LOGO}</button>` + abasAgora().map(([k, t, i]) => `<button class="ab tap ${alerta(k)}" data-ir="${k}" ${S.tela === k ? 'aria-current="page"' : ''} aria-label="${t}" title="${t}${naoLidas() && k === 'zap' ? ' · ' + naoLidas() + ' sem resposta' : ''}">${ic(IC[i])}<span class="ab-n" aria-hidden="true">${t}</span>${badge(k)}</button>`).join('') + `<span class="espaco"></span><button type="button" class="fab tap" data-act="nova" aria-label="Cadastrar criança" title="Cadastrar criança"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="ab-n" aria-hidden="true">Cadastrar</span></button><button class="av-eu tap" data-act="conta" title="${esc(EU.nomeCompleto || EU.nome)}">${esc((EU.nome || 'EU').slice(0, 2).toUpperCase())}</button>`;
+  const ladoHtml = mn ? menuHtml(nPn, badge) : trilhoHtml(badge, alerta);
   const lado = $('#nav-lado');
   if (ladoHtml !== NAV_CACHE || (!lado.firstChild && !document.body.classList.contains('so'))) {   // só mexe no trilho quando algo nele mudou (ou quando ele foi esvaziado na tela de entrada); o foco do teclado e a rolagem do menu ficam onde estavam
     const ae = document.activeElement, q = ae && lado.contains(ae) ? ['act', 'ir', 's', 'f', 'g'].map(a => ae.dataset[a] === undefined ? '' : `[data-${a}="${CSS.escape(ae.dataset[a])}"]`).join('') : '', rola = lado.scrollTop;
@@ -8325,6 +8354,7 @@ function railMarca(ab) { const l = document.querySelector('.trilho .logo'); if (
 function railFecha() {
   clearTimeout(RAIL_T); const f = document.getElementById('rail-fundo'); if (f) f.remove();
   if (!railAberto()) return; document.body.classList.remove('rail-ab', 'rail-pronto'); const t = document.querySelector('.trilho'); if (t) t.style.removeProperty('--trilho-w'); railMarca(false);
+  if (NAV_CACHE && !mnLigado()) { NAV_CACHE = ''; nav(); }   /* 3.97: o trilho de novo, para o quadrado escuro voltar para cima do item aberto (aberto, os itens ficam em outra altura) */
 }
 function railAbre() {
   if (railAberto() || mnLigado() || innerWidth < 820) return; const t = document.querySelector('.trilho'); if (!t || !t.offsetWidth) return;
