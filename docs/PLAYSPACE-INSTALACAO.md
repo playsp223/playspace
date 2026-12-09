@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzz. Entrar com Face ID, a digital ou a biometria do computador (3.98)
+
+Pedido do dono: "Eu quero a opção de logar com o Face ID ou com a biometria no sistema e pelo computador com a biometria do PC".
+
+- **Como liga:** cada pessoa liga **no próprio aparelho**. Depois de entrar com a senha aparece, uma vez, o convite "Entrar com Face ID?" (Ligar / Agora não). A qualquer hora: tocar no selo com as iniciais (embaixo do menu) → chave **Entrar com Face ID neste aparelho**. O nome muda com o aparelho: Face ID (iPhone e iPad), Touch ID (Mac), a digital (Android), a biometria do PC (Windows Hello: digital, rosto ou PIN do Windows).
+- **Como entra:** na tela de entrar aparece **Entrar com Face ID** com o nome da pessoa (um botão para cada pessoa ligada naquele aparelho, até 4). O aparelho confere o rosto/dedo/PIN e o sistema entra, sem digitar a senha. Login e senha continuam valendo sempre.
+- **Segurança:** a biometria nunca sai do aparelho. O aparelho cria uma chave que só é usada depois do rosto, do dedo ou do PIN; o servidor guarda só a chave pública e confere a assinatura de cada entrada, com um desafio novo (vale uma vez, por até 3 minutos), o endereço do site e a marca de que o aparelho conferiu a pessoa. Resposta copiada, mexida ou de outro site é recusada; 20 recusas em 15 minutos travam a biometria daquele aparelho por 15 minutos. Só funciona no endereço com o cadeado (https).
+- **O computador da loja** (o que entra pela unidade) não liga a biometria e não mostra o convite. Ligue só no **seu** aparelho: quem souber o PIN do aparelho também entra.
+- **O gestor** vê em Ajustes → Equipe → Editar pessoa os aparelhos de cada um ("Computador · ligada em ... · última entrada ...") e **desliga** um aparelho perdido ou trocado. A lista da equipe mostra "biometria ligada". Quem é removido da equipe não entra mais, nem com a biometria. Ligar e desligar ficam no histórico.
+- **No servidor:** tabela `bio_chaves` (versão do banco 71; desligar = `ativo = 0`, com quem desligou); ações `bio_desafio`, `bio_cadastrar`, `bio_entrar`, `bio_lista`, `bio_tirar`. Chaves ES256 (iPhone, Android, Mac) e RS256 (Windows Hello). Entrar com a biometria abre a sessão igual ao entrar com a senha (a operadora continua presa na unidade dela).
+- Na prévia (sem servidor) não aparece. As Finanças têm o login delas e ficam como estão.
+
+**Conferido** (servidor de teste, com o autenticador virtual do Chromium no papel do Face ID / Windows Hello): convite depois da senha, ligar, sair e entrar só com a biometria; assinatura mexida, resposta repetida e chave inexistente recusadas; "Agora não" não volta; ligar pela conta; dois botões no mesmo aparelho (gestora e operadora), cada um entra na pessoa certa; a operadora não vê a biometria dos outros; a gestora desliga o aparelho da operadora em Equipe e o botão guardado em outro aparelho deixa de entrar (e some sozinho); chave RS256 (a do Windows Hello) ligada e conferida; desligar pela conta; no iPhone, "Entrar com Face ID", sem rolagem para o lado e sem erro na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzz. O menu do lado (fechado) reorganizado em grupos (3.97)
 
 Pedido do dono: "por mais que o menu esteja fechado, reorganize ele, tá espalhado, as coisas têm que estar bem divididas, tem espaço faltando".

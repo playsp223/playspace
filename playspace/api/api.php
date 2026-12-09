@@ -140,7 +140,7 @@ function dados(array $eu): array {
   }
   $compromissos = array_map(fn($x) => ['id' => (int)$x['id'], 'dia' => $x['dia'], 'hora' => $x['hora'], 'titulo' => $x['titulo'], 'tipo' => $x['tipo'], 'sub' => $x['sub'], 'obs' => $x['obs'], 'feito' => !empty($x['feito']), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id']], $db->query('SELECT * FROM compromissos WHERE 1' . soUniSql($vis, 'unidade_id') . ' ORDER BY dia, hora')->fetchAll());
   $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?)' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */ $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
-  $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u), 'sem_expirar' => (int)($u['sem_expirar'] ?? 0) === 1], $db->query('SELECT id, nome, login, papel, unidade_id, vende, sem_expirar FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
+  $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u), 'sem_expirar' => (int)($u['sem_expirar'] ?? 0) === 1, 'bio' => (int)($u['bio'] ?? 0)], $db->query('SELECT id, nome, login, papel, unidade_id, vende, sem_expirar, (SELECT COUNT(*) FROM bio_chaves b WHERE b.usuario_id = usuarios.id AND b.ativo = 1) AS bio FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
   $q = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE auto = 1 AND quando >= ? AND itens NOT LIKE 'avulsa%'" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $ah = $q->fetch(); $atrasoHoje = ['n' => (int)$ah['n'], 'valor' => (float)$ah['v']];   // 1.15: o tempo além do pacote nas últimas 24 h (a recreação avulsa é venda comum, acertada na saída)
   $q = $db->prepare("SELECT COALESCE(SUM(voucher != ''), 0) nv, COALESCE(SUM(CASE WHEN voucher != '' THEN cheio ELSE 0 END), 0) vv, COALESCE(SUM(pcd = 1), 0) np, COALESCE(SUM(CASE WHEN pcd = 1 THEN cheio - valor - desc_valor ELSE 0 END), 0) vp, COALESCE(SUM(desc_valor), 0) vd FROM vendas WHERE quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $dh = $q->fetch();
   $q = $db->prepare("SELECT COUNT(*) FROM registros WHERE tipo = 'desc' AND quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $nd = $q->fetchColumn();   // 1.04: quantos descontos o gestor deu nas últimas 24 h
@@ -349,6 +349,52 @@ switch ($acao) {
     if (!$u || !password_verify($senha, $u['senha'])) { $db->prepare('INSERT INTO tentativas (login, ip, quando) VALUES (?, ?, ?)')->execute([$login, $ip, time()]); usleep(400000); falha('Login ou senha errados.', 401); }
     session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; sessaoMarca((int)$u['id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   // 1.91: a unidade em que entrou
     responder(['usuario' => eu()]);
+  }
+  case 'bio_desafio': { /* 3.98: o desafio novo da biometria (para entrar, sem login; para ligar, com o login de quem liga) */
+    $c = random_bytes(32); $r = ['desafio' => b64u($c)];
+    if (!empty($in['cadastro'])) { $u = exigir(); if (!empty($u['loja'])) falha('O computador da loja entra pela unidade: a biometria é de cada pessoa.', 403);
+      $r += ['uid' => bioUid($u), 'nome' => (string)$u['login'], 'exibe' => (string)$u['nome']]; }
+    $_SESSION['bio_ch'] = ['c' => b64u($c), 't' => time()]; responder($r);
+  }
+  case 'bio_cadastrar': { /* 3.98: liga a biometria deste aparelho para quem está logado */
+    $u = exigir(); if (!empty($u['loja'])) falha('O computador da loja entra pela unidade: a biometria é de cada pessoa.', 403);
+    bioCliente((string)($in['cliente'] ?? ''), 'webauthn.create');
+    $p = 0; $at = cborLer(b64uDec((string)($in['atest'] ?? '')), $p); if (!is_array($at) || !is_string($at['authData'] ?? null)) falha('Resposta da biometria inválida.');
+    $ad = bioDados($at['authData'], true); [$pem, $alg] = bioPem($ad['cose']); $cred = b64u($ad['cred']);
+    $ap = mb_substr(preg_replace('/[^\p{L}\p{N} .\-]/u', '', trim((string)($in['aparelho'] ?? ''))), 0, 30); if ($ap === '') $ap = 'Aparelho';
+    $q = $db->prepare('SELECT id FROM bio_chaves WHERE cred = ?'); $q->execute([$cred]); $ja = (int)$q->fetchColumn();
+    if ($ja) $db->prepare('UPDATE bio_chaves SET usuario_id = ?, chave = ?, alg = ?, contador = ?, aparelho = ?, criado_em = ?, usado_em = NULL, ativo = 1, tirado_em = NULL, tirado_por = \'\' WHERE id = ?')->execute([(int)$u['id'], $pem, $alg, $ad['cont'], $ap, agora(), $ja]);
+    else $db->prepare('INSERT INTO bio_chaves (usuario_id, cred, chave, alg, contador, aparelho, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([(int)$u['id'], $cred, $pem, $alg, $ad['cont'], $ap, agora()]);
+    registrar('obs', null, '', 'Entrar com biometria ligado: ' . primeiroNome((string)$u['nome']) . ' · ' . $ap, null, null);
+    responder(['cred' => $cred, 'bio' => bioLista((int)$u['id'])]);
+  }
+  case 'bio_entrar': { /* 3.98: entra com a biometria (a assinatura do aparelho conferida com a chave pública guardada) */
+    $db->prepare('DELETE FROM tentativas WHERE quando < ?')->execute([time() - 900]);
+    $q = $db->prepare("SELECT COUNT(*) FROM tentativas WHERE ip = ? AND login = '__bio' AND quando > ?"); $q->execute([$ip, time() - 900]);
+    if ((int)$q->fetchColumn() >= 20) falha('Muitas tentativas. Espere 15 minutos ou entre com a senha.', 429);
+    $erro = function (string $m) use ($db, $ip) { $db->prepare("INSERT INTO tentativas (login, ip, quando) VALUES ('__bio', ?, ?)")->execute([$ip, time()]); falha($m, 401); };
+    $cdj = bioCliente((string)($in['cliente'] ?? ''), 'webauthn.get');
+    $q = $db->prepare('SELECT b.*, u.ativo AS u_ativo, u.loja AS u_loja FROM bio_chaves b JOIN usuarios u ON u.id = b.usuario_id WHERE b.cred = ? AND b.ativo = 1'); $q->execute([(string)($in['id'] ?? '')]); $k = $q->fetch();
+    if (!$k || (int)$k['u_ativo'] !== 1 || (int)$k['u_loja'] === 1) $erro('Esta biometria não está mais ligada. Entre com a senha.');
+    $adB = b64uDec((string)($in['dados'] ?? '')); $ad = bioDados($adB, false);
+    if (openssl_verify($adB . hash('sha256', $cdj, true), b64uDec((string)($in['assina'] ?? '')), (string)$k['chave'], OPENSSL_ALGO_SHA256) !== 1) $erro('A biometria não conferiu. Entre com a senha.');
+    if (($ad['cont'] > 0 || (int)$k['contador'] > 0) && $ad['cont'] <= (int)$k['contador']) $erro('A chave deste aparelho parece copiada. Entre com a senha e ligue a biometria de novo.');
+    $db->prepare('UPDATE bio_chaves SET contador = ?, usado_em = ? WHERE id = ?')->execute([$ad['cont'], agora(), (int)$k['id']]);
+    session_regenerate_id(true); $_SESSION['uid'] = (int)$k['usuario_id']; sessaoMarca((int)$k['usuario_id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   /* como no entrar com a senha */
+    responder(['usuario' => eu()]);
+  }
+  case 'bio_lista': { /* 3.98: os aparelhos com a biometria ligada (os seus; o gestor vê os de qualquer um) */
+    $u = exigir(); $id = (int)($in['usuario'] ?? 0) ?: (int)$u['id']; if ($id !== (int)$u['id'] && $u['papel'] !== 'gestor') falha('Só o gestor vê a biometria dos outros.', 403);
+    responder(['bio' => bioLista($id)]);
+  }
+  case 'bio_tirar': { /* 3.98: desliga a biometria de um aparelho (a pessoa, a dela; o gestor, a de qualquer um). Fica guardado quem desligou */
+    $u = exigir(); $q = $db->prepare('SELECT * FROM bio_chaves WHERE ' . (!empty($in['cred']) ? 'cred = ?' : 'id = ?') . ' AND ativo = 1'); $q->execute([!empty($in['cred']) ? (string)$in['cred'] : (int)($in['id'] ?? 0)]); $k = $q->fetch();
+    if (!$k) responder(['bio' => bioLista((int)$u['id'])]);
+    if ((int)$k['usuario_id'] !== (int)$u['id'] && $u['papel'] !== 'gestor') falha('Só o gestor desliga a biometria dos outros.', 403);
+    $db->prepare('UPDATE bio_chaves SET ativo = 0, tirado_em = ?, tirado_por = ? WHERE id = ?')->execute([agora(), primeiroNome((string)$u['nome']), (int)$k['id']]);
+    $q = $db->prepare('SELECT nome FROM usuarios WHERE id = ?'); $q->execute([(int)$k['usuario_id']]);
+    registrar('obs', null, '', 'Entrar com biometria desligado: ' . primeiroNome((string)$q->fetchColumn()) . ' · ' . $k['aparelho'] . ' · por ' . primeiroNome((string)$u['nome']), null, null);
+    responder(['bio' => bioLista((int)$k['usuario_id'])]);
   }
   case 'loja_unidades': { /* 2.10: a tela de entrar do computador da loja (só com a chave dele) */
     $m = maquinaDaChave((string)($in['chave'] ?? '')); if (!$m) falha('Este computador não está mais liberado. Entre com usuário e senha, ou peça ao gestor para liberar de novo.', 403);

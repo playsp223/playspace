@@ -2258,6 +2258,13 @@ body.quieto .a-card, body.quieto .conv, body.quieto .oficina, body.quieto .tiles
 /* 3.96: a chave "Login expira em 2 minutos sem atividade" no cadastro do gestor */
 .e-exp .exp-l { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 14px; background: var(--card); }
 .e-exp .exp-l .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .e-exp .exp-l .txt b { font-size: 14px; } .e-exp .exp-l .txt span { font-size: 12.5px; color: var(--tinta-2); }
+/* 3.98: entrar com a biometria */
+.bio-ent { display: flex; flex-direction: column; gap: 8px; margin: 2px 0 4px; }
+.bt.bio-bt { background: var(--tinta); color: var(--creme); border-color: var(--tinta); justify-content: center; flex-wrap: wrap; row-gap: 0; min-height: 52px; }
+.bt.bio-bt small { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 600; opacity: .78; letter-spacing: .02em; }
+.bio-ou { display: flex; align-items: center; gap: 10px; margin: 6px 0 0; color: var(--tinta-2); font-size: 12.5px; font-weight: 600; }
+.bio-ou::before, .bio-ou::after { content: ''; flex: 1; height: 1px; background: var(--borda-2); }
+.bio-conv { display: flex; justify-content: center; color: var(--tinta); margin: 2px 0 6px; }
 .chave { width: 50px; height: 30px; border-radius: 999px; background: var(--borda-2); position: relative; flex: none; transition: background .3s; cursor: pointer; }
 .chave i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .32s var(--spring); }
 .chave.on { background: var(--ok); } .chave.on i { transform: translateX(20px); }
@@ -2816,7 +2823,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.97';
+const VERSAO = '3.98';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3060,7 +3067,7 @@ async function api(acao, dados = {}) {
   catch (e) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(MODO === 'servidor' && EU && EU.id ? 'Sem internet: isto precisa da internet. O resto do Play Space continua funcionando.' : 'Sem ligação com o servidor'); err.rede = true; if (MODO === 'servidor' && EU && EU.id) offLigar(); throw err; }
   finally { clearTimeout(prazo); }
   let j = null; try { j = await r.json(); } catch (e) { const err = new Error('O servidor não respondeu em JSON'); err.rede = true; throw err; }
-  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (j.dup) err.dup = j.dup;   /* 3.52 */ if (r.status === 401 && acao !== 'entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
+  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (j.dup) err.dup = j.dup;   /* 3.52 */ if (r.status === 401 && acao !== 'entrar' && acao !== 'bio_entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
   return j;
 }
 const dataDe = t => t instanceof Date ? t : new Date(String(t).replace(' ', 'T'));
@@ -3318,12 +3325,78 @@ function telaEntrarLoja(m) {
 }
 let LJ_LUGAR = '';   /* 2.36: o lugar tocado na tela de entrar (esperando a confirmação) */
 const lugarDe = n => uniNorm(n).replace(/CASA\s*TO[MN]\b/, '').trim().split(/\s+/)[0] || '';
+/* ---------- 3.98: entrar com Face ID, a digital ou a biometria do computador ----------
+   O dono: "Eu quero a opção de logar com o Face ID ou com a biometria no sistema e pelo computador com a biometria do PC". Cada pessoa liga
+   no próprio aparelho (no selo da conta, ou no convite depois de entrar com a senha); o aparelho guarda uma chave que só é usada depois do
+   rosto, do dedo ou do PIN dele, e o servidor confere a assinatura. Na tela de entrar aparece "Entrar com Face ID" (um botão por pessoa
+   ligada neste aparelho); a senha continua valendo sempre. Este aparelho guarda só o login e o número da chave (ps-bio) */
+const BIO_K = 'ps-bio', BIO_NAO_K = 'ps-bio-nao';
+const bioPode = () => MODO === 'servidor' && !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) && window.isSecureContext !== false;
+const bioLocais = () => { const v = lido(BIO_K, []); return Array.isArray(v) ? v.filter(x => x && typeof x.c === 'string' && typeof x.l === 'string') : []; };
+const bioMeu = () => EU && EU.login ? bioLocais().find(x => x.l === EU.login) || null : null;
+function bioSistema() { const ua = navigator.userAgent || '', pl = String((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '');
+  return /iPhone|iPod/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Mac/.test(pl) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(pl) ? 'Mac' : /Win/.test(pl) ? 'Windows' : 'Computador'; }
+const bioNome = () => ({ iPhone: 'Face ID', iPad: 'Face ID', Mac: 'Touch ID', Android: 'a digital', Windows: 'a biometria do PC' })[bioSistema()] || 'a biometria';
+const bioIcone = () => /^(iPhone|iPad)$/.test(bioSistema()) ? IC.faceid : IC.digital;
+const bioB64 = buf => { const b = new Uint8Array(buf); let t = ''; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const bioBytes = t => { t = String(t); const x = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)), b = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) b[i] = x.charCodeAt(i); return b; };
+const bioErro = (e, oque) => e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'Cancelado (ou o aparelho não conferiu). Tente de novo ou entre com a senha.' : e && e.name === 'InvalidStateError' ? 'Este aparelho já tem a biometria ligada para você.' : e && e.name === 'SecurityError' ? 'A biometria só funciona no endereço com o cadeado (https).' : (e && e.message) || `Não deu para ${oque} com a biometria.`;
+async function bioTemNoAparelho() { try { return !!(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } }
+function bioBotoes() {
+  if (!bioPode()) return ''; const L = bioLocais().slice(-4); if (!L.length) return '';
+  return `<div class="bio-ent">${L.map(x => `<button type="button" class="bt largo tap bio-bt" data-act="bio-entrar" data-l="${esc(x.l)}">${ic(bioIcone(), 22)} Entrar com ${bioNome()}<small>${esc(x.n || x.l)}</small></button>`).join('')}<p class="bio-ou">ou com login e senha</p></div>`;
+}
+async function bioEntrar(el) {
+  const L = bioLocais().filter(x => !el || !el.dataset.l || x.l === el.dataset.l); if (!L.length || !bioPode()) return;
+  const bts = [...document.querySelectorAll('[data-act="bio-entrar"]')]; bts.forEach(b => { b.disabled = true; }); let id = '';
+  try {
+    const d = await api('bio_desafio');
+    const a = await navigator.credentials.get({ publicKey: { challenge: bioBytes(d.desafio), allowCredentials: L.map(x => ({ type: 'public-key', id: bioBytes(x.c) })), userVerification: 'required', timeout: 90000 } });
+    id = bioB64(a.rawId);
+    await api('bio_entrar', { id, cliente: bioB64(a.response.clientDataJSON), dados: bioB64(a.response.authenticatorData), assina: bioB64(a.response.signature) });
+    ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia();
+  } catch (e) {
+    bts.forEach(b => { b.disabled = false; }); ursoReage('nao'); toast(bioErro(e, 'entrar'));
+    if (e && e.status === 401 && /não está mais ligada/.test(e.message || '') && id) { guardar(BIO_K, bioLocais().filter(x => x.c !== id)); setTimeout(() => { if (document.body.classList.contains('so') && $('#l-login')) telaEntrar(); }, 1600); }
+  }
+}
+async function bioLigar(el) {
+  if (!bioPode() || !EU || !EU.id || EU.loja) return false;
+  if (!(await bioTemNoAparelho())) { toast(`Este aparelho não tem ${bioNome()} pronto. Ligue nos ajustes do aparelho (rosto, digital ou PIN) e tente de novo.`); return false; }
+  if (el) el.disabled = true;
+  try {
+    const d = await api('bio_desafio', { cadastro: 1 });
+    const cr = await navigator.credentials.create({ publicKey: { challenge: bioBytes(d.desafio), rp: { name: 'Play Space' }, user: { id: bioBytes(d.uid), name: d.nome, displayName: d.exibe }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred', requireResidentKey: false }, attestation: 'none', timeout: 90000 } });
+    const r = await api('bio_cadastrar', { cliente: bioB64(cr.response.clientDataJSON), atest: bioB64(cr.response.attestationObject), aparelho: bioSistema() });
+    guardar(BIO_K, [...bioLocais().filter(x => x.l !== EU.login), { l: EU.login, n: EU.nome, c: r.cred }]); guardar(BIO_NAO_K, (lido(BIO_NAO_K, []) || []).filter(x => x !== EU.login));
+    deuCerto(`Pronto: da próxima vez, entre com ${bioNome()}`); return true;
+  } catch (e) { toast(bioErro(e, 'ligar')); return false; }
+  finally { if (el) el.disabled = false; bioMostra(); }
+}
+async function bioDesligar(el) {
+  const m = bioMeu(); if (el) el.disabled = true;
+  try { if (m) await api('bio_tirar', { cred: m.c }); } catch (e) { toast(e.message); if (el) el.disabled = false; return; }
+  guardar(BIO_K, bioLocais().filter(x => x.l !== EU.login)); deuCerto('Biometria desligada neste aparelho'); if (el) el.disabled = false; bioMostra();
+}
+/* o convite, uma vez por pessoa neste aparelho, depois de entrar com a senha (não no computador da loja) */
+async function bioOferecer() {
+  if (!bioPode() || !EU || !EU.id || EU.loja || maqLer() || bioMeu() || (lido(BIO_NAO_K, []) || []).includes(EU.login) || !(await bioTemNoAparelho())) return;
+  setTimeout(() => { if (document.body.classList.contains('so') || $('#folha .folha-fundo') || !EU || !EU.id || bioMeu()) return;
+    abrirFolha(`Entrar com ${bioNome()}?`, `<div class="bio-conv">${ic(bioIcone(), 44)}</div><p class="explica">Da próxima vez é só tocar em <b>Entrar com ${bioNome()}</b> na tela de entrar: o aparelho confere ${/^(iPhone|iPad)$/.test(bioSistema()) ? 'o seu rosto' : 'a sua digital ou o seu rosto'} (ou o PIN dele) e você entra, sem digitar a senha. A biometria fica só no aparelho: o sistema nunca recebe.</p>
+      <p class="explica">Ligue só no <b>seu</b> aparelho: quem souber o PIN dele também entra como você. Dá para desligar quando quiser, tocando no seu selo, embaixo do menu.</p>
+      <div class="pe-f"><button type="button" class="bt forte largo tap" data-act="bio-ligar">${ic(bioIcone(), 20)} Ligar ${bioNome()}</button><button type="button" class="bt claro largo tap" data-act="bio-nao" style="margin-top:8px">Agora não</button></div>`); }, 1300);
+}
+const htmlBio = () => MODO !== 'servidor' || !EU || !EU.id || EU.loja || !bioPode() ? '' : (on => `<div class="campo e-exp" id="bio-conta"><div class="exp-l"><div class="txt"><b>Entrar com ${bioNome()} neste aparelho</b><span id="bio-txt">${on ? `Ligado: na tela de entrar, toque em "Entrar com ${bioNome()}"` : 'Desligado: entra com login e senha'}</span></div><button type="button" class="chave tap${on ? ' on' : ''}" id="bio-bt" role="switch" aria-checked="${on}" data-act="bio-chave" aria-label="Entrar com ${bioNome()} neste aparelho"><i></i></button></div><span class="explica">O rosto, a digital ou o PIN ficam só no aparelho: o sistema nunca recebe a biometria. Ligue só no seu aparelho.</span></div>`)(!!bioMeu());
+function bioMostra() { const b = $('#bio-conta'); if (b) b.outerHTML = htmlBio(); }
+function bioEquipe(uid, L) { const d = $('#e-bio-l'); if (!d) return;
+  d.innerHTML = L.length ? `<div class="grupo">${L.map(x => `<div class="it"><div class="txt"><b>${esc(x.aparelho)}</b><span>ligada em ${esc(String(x.criado).slice(0, 10))}${x.usado ? ' · última entrada ' + esc(x.usado) : ' · ainda não entrou com ela'}</span></div><button type="button" class="link tap" data-act="bio-tirar" data-id="${x.id}" data-u="${uid}" data-c="${esc(x.cred)}" style="color:var(--erro)">Desligar</button></div>`).join('')}</div><span class="explica">Desligue se a pessoa perdeu ou trocou o aparelho. Ela continua entrando com a senha.</span>`
+    : '<span class="explica">Desligada. A pessoa liga no aparelho dela: toca no selo com as iniciais (embaixo do menu) e liga "Entrar com Face ID" (no computador, "Entrar com a biometria do PC").</span>'; }
 function telaEntrar() {
   if (LADO) fecharLado();
   ULTIMA_CARGA = ''; ULT_SIG = '';   /* 2.60: quem entrar recebe a lista inteira */
   S.pedidos = []; PED_SINAL = ''; S.avisos = []; AV_SINAL = null; AV_JA = null; for (const k of [...AUT_VISTOS]) if (String(k).startsWith('av')) AUT_VISTOS.delete(k); setTimeout(desenharPedidos, 0);   // 1.23: na tela de entrar não há cartão de pedidos (1.25: nem avisos; quem entrar depois começa do zero)
   { const m = MODO === 'servidor' && !ENTRAR_SENHA ? maqLer() : null; ENTRAR_SENHA = false; if (m) { telaEntrarLoja(m); return; } }   /* 2.10: o computador da loja: as unidades */
-  telaSo(`<h1 style="font-size:24px;font-weight:800">Play Space</h1><p class="explica">${maqLer() ? '<b>Login gestor</b>: entre com o seu login e senha.' : 'Entre com o seu login da equipe.'}</p>
+  telaSo(`<h1 style="font-size:24px;font-weight:800">Play Space</h1><p class="explica">${maqLer() ? '<b>Login gestor</b>: entre com o seu login e senha.' : 'Entre com o seu login da equipe.'}</p>${bioBotoes()}
     <div class="campo"><label for="l-login">Login</label><input id="l-login" autocapitalize="none" autocomplete="username" spellcheck="false" style="text-transform:lowercase"></div>
     <div class="campo"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password"></div>
     <button class="bt forte largo tap" data-act="entrar">${ic(IC.check)} Entrar</button>${maqLer() ? '<button type="button" class="link tap lj-senha" data-act="entrar-unidades">Voltar às unidades</button>' : ''}
@@ -9836,6 +9909,8 @@ function cmaPinta() { const a = $('#cma-corpo'); if (a) a.innerHTML = cmaCorpo()
 /* ---------- 3.37 (o dono: "pode colocar uma aba lá embaixo só para o gestor ver. As festas do mês, todas as festas. Que aí você coloca um
    chapéuzinho"): as festas do mês, das duas unidades (as vendidas aqui e as que vieram da planilha de festas), com o valor e o lucro (a mesma
    conta das Finanças → Festas). Tocar na festa abre a folha dela ---------- */
+Object.assign(IC, { faceid: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1.5M15 9v1.5M12.5 9v4h-1"/><path d="M9.3 15.6a4 4 0 0 0 5.4 0"/>',   /* 3.98 */
+  digital: '<path d="M6.3 18.2A10 10 0 0 0 8 12a4 4 0 0 1 8 0c0 1.2-.1 2.4-.3 3.5"/><path d="M12 12c0 3.3-.8 6.3-2.4 8.7"/><path d="M15.2 18.4c-.3.9-.7 1.8-1.2 2.6"/><path d="M3.6 15a14 14 0 0 0 .4-3 8 8 0 0 1 13.3-6"/><path d="M19.7 9.2A8 8 0 0 1 20 12a19 19 0 0 1-.4 3.8"/>' });
 Object.assign(IC, { chapeu: '<path d="M12 4.4 5.6 19.4h12.8Z"/><circle cx="12" cy="3" r="1.5"/><path d="M9.2 11.3l5.3 2.2M7.7 15.1l8.3 2.9"/><path d="M4.3 20h15.4"/>' });
 let FMS = { mes: '', u: 0, R: null, k: '', erro: '', busca: false };
 const fmsMes = () => FMS.mes || isoDia(agora).slice(0, 7);
@@ -13556,7 +13631,7 @@ function telaAjustes0() {
         <button class="grupo tap" data-act="idface" style="width:100%"><div class="it"><div class="txt"><b>${esc(cfg.idface.nome)} · ${esc(cfg.idface.ip)}</b><span>Toque para configurar, baixar o conector ou simular um rosto</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button>
       </div>
       ${supervisorOuMais() ? `<div class="card"><div class="sec-cab"><h2 style="font-size:18px">Equipe</h2>${gestor() ? `<button class="link tap" data-act="equipe-novo">Nova pessoa</button>` : ''}</div>
-        <div class="grupo">${S.equipe.map(u => `<button class="it tap" data-act="${gestor() ? 'equipe-editar' : 'nada'}" data-id="${u.id}"><span class="av" style="background:${CORES[u.id % CORES.length]};width:38px;height:38px;font-size:13px">${esc(u.nome.split(' ').map(n => n[0]).slice(0, 2).join(''))}</span><div class="txt"><b>${esc(u.nome)}</b><span>${PAPEIS[u.papel] || esc(u.papel)} · entra como ${esc(u.login)}${u.uni && unidadeDe(u.uni) && u.papel !== 'gestor' ? ' · só ' + esc(nomeUni(u.uni)) : ''}${u.papel === 'gestor' && u.sem_expirar ? ' · login não expira' : ''}</span></div>${gestor() ? `<span class="vai">${ic(IC.vai, 18)}</span>` : ''}</button>`).join('')}</div>
+        <div class="grupo">${S.equipe.map(u => `<button class="it tap" data-act="${gestor() ? 'equipe-editar' : 'nada'}" data-id="${u.id}"><span class="av" style="background:${CORES[u.id % CORES.length]};width:38px;height:38px;font-size:13px">${esc(u.nome.split(' ').map(n => n[0]).slice(0, 2).join(''))}</span><div class="txt"><b>${esc(u.nome)}</b><span>${PAPEIS[u.papel] || esc(u.papel)} · entra como ${esc(u.login)}${u.uni && unidadeDe(u.uni) && u.papel !== 'gestor' ? ' · só ' + esc(nomeUni(u.uni)) : ''}${u.papel === 'gestor' && u.sem_expirar ? ' · login não expira' : ''}${u.bio ? ' · biometria ligada' : ''}</span></div>${gestor() ? `<span class="vai">${ic(IC.vai, 18)}</span>` : ''}</button>`).join('')}</div>
         <p class="explica">Gestor vê tudo, mexe nos ajustes e é quem cancela uma venda. Supervisor faz tudo da loja, vê os ajustes e confere os cancelamentos. Operador faz o dia a dia da recepção (cadastro, entrada, venda, saída${COM_WHATS ? ', WhatsApp' : ''} e agenda) e não desfaz o que tem valor. O botão Desfazer é só do gestor: o supervisor e o operador não têm.</p>
       </div>` : ''}
       ${COM_WHATS ? `<div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.zap, 20)} WhatsApp da loja</h2><span class="pill ${(S.whats || {}).conectado ? 'p-ok' : 'p-erro'}">${(S.whats || {}).conectado ? 'Conectado' : 'Desconectado'}</span></div>
@@ -13647,10 +13722,12 @@ function folhaEquipe(u) {
     ${unidades().length > 1 ? `<div class="campo"><label for="e-uni">Unidade</label><select id="e-uni"><option value="0">Qualquer uma (escolhe no aparelho)</option>${unidades().map(x => `<option value="${x.id}" ${u && +u.uni === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select><span class="explica">Com a unidade escolhida, a pessoa só usa essa unidade: não troca no aparelho. O gestor troca sempre e vê todas.</span></div>` : ''}
     <div class="campo"><label>Aparece em "Quem está vendendo"</label><div class="seg" id="e-vende">${[['sim', 'Sim'], ['nao', 'Não']].map(([v, n]) => `<button type="button" class="tap" data-seg="${v}" aria-pressed="${(u ? (u.vende !== false && !(u.vende == null && u.papel === 'gestor')) : true) === (v === 'sim')}">${n}</button>`).join('')}</div><span class="explica">Quem não vende (o dono, o financeiro) fica fora da lista de quem está vendendo. De fábrica, o gestor fica fora.</span></div>   <!-- 2.22 -->
     ${(on => `<div class="campo e-exp" id="e-exp"${(u ? u.papel : 'atendente') === 'gestor' ? '' : ' hidden'}><div class="exp-l"><div class="txt"><b>Login expira em 2 minutos sem atividade</b><span id="e-exp-txt">${on ? 'Ligado: no computador, sai sozinho com 2 minutos sem uso' : 'Desligado: o login fica aberto (para quem trabalha em casa)'}</span></div><button type="button" class="chave tap${on ? ' on' : ''}" id="e-exp-bt" role="switch" aria-checked="${on}" data-act="e-exp" aria-label="Login expira em 2 minutos sem atividade"><i></i></button></div><span class="explica">Só vale para o gestor. Desligue para quem trabalha em casa (home office); na loja, deixe ligado.</span></div>`)(!(u && u.sem_expirar))}
+    ${u && MODO === 'servidor' ? `<div class="campo" id="e-bio"><label>Entrar com biometria (Face ID, digital, biometria do PC)</label><div id="e-bio-l"><span class="explica">${u.bio ? 'Carregando os aparelhos…' : ''}</span></div></div>` : ''}
     <div class="campo"><label for="e-senha">${u ? 'Redefinir a senha (só se precisar; em branco, fica a mesma)' : 'Senha'}</label><input id="e-senha" type="password" placeholder="${u ? '' : 'A senha com que ela vai entrar'}" autocomplete="new-password"></div>
     <p class="explica"><b>Gestor</b> vê tudo e mexe nos ajustes, na equipe e nas integrações. <b>Supervisor</b> faz tudo da loja, vê os ajustes (sem alterar) e confere os cancelamentos. <b>Operador</b> faz o dia a dia da recepção: cadastro, entrada, venda, saída, devolução${COM_WHATS ? ', WhatsApp' : ''} e agenda. Ele não entra em Ajustes, não muda preço nem cadastro, não dá desconto e <b>não desfaz o que tem valor</b>: a venda registrada só sai pelo cancelamento de ${quemEstorna()}, com o motivo. <b>O botão Desfazer é só do gestor</b>: o supervisor e o operador não têm.</p>
     <div class="acoes"><button class="bt forte tap" data-act="equipe-salvar" data-id="${u ? u.id : ''}" style="flex:1;justify-content:center">${ic(IC.check)} Salvar</button>${u ? `<button class="bt claro tap" data-act="equipe-apagar" data-id="${u.id}" style="color:var(--erro)">Remover</button>` : ''}</div>`);
   { const sp = $('#e-papel'), r = $('#e-exp'); if (sp && r) sp.addEventListener('change', () => { r.hidden = sp.value !== 'gestor'; }); }   /* 3.96: a chave só aparece no papel gestor */
+  if (u && MODO === 'servidor') { if (!u.bio) bioEquipe(u.id, []); else api('bio_lista', { usuario: u.id }).then(r => bioEquipe(u.id, r.bio || [])).catch(() => { const d = $('#e-bio-l'); if (d) d.innerHTML = '<span class="explica">Não deu para ver os aparelhos agora.</span>'; }); }   /* 3.98 */
 }
 
 /* ---------- desenhar e reagir ---------- */
@@ -14060,8 +14137,11 @@ const ACOES = {
   'teste-previa': () => { if (S.testePrevia) tirarTestePrevia(); else colocarTestePrevia(); S.tela = 'horas'; S.espFiltro = 'todas'; S.espBusca = ''; desenhar(); window.scrollTo({ top: 0 }); deuCerto(S.testePrevia ? 'Teste no ar: 10 crianças no espaço, em horários diferentes. Para tirar, "Tirar o teste", lá embaixo.' : 'Teste tirado.'); },
   'idface-chave': () => { api('idface_nova_chave').then(async () => { await carregar(); fecharFolha(); desenhar(); setTimeout(folhaIdface, 250); toast('Chave nova. Rode o conector de novo no aparelho.'); }).catch(e => toast(e.message)); },
   simular: el => { const c = crianca(el.dataset.id); if (MODO === 'servidor') { api('idface_simular', { id: c.id }).then(async r => { await carregar(); fecharFolha(); desenhar(); deuCerto(`${c.nome}: ${r.resultado} registrada como se fosse o iDFace`); }).catch(e => toast(e.message)); return; } if (c.entrou) saida(c); else entrada(c); fecharFolha(); desenhar(); },
-  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
-  'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
+  conta: () => abrirFolha(esc(EU.nomeCompleto || EU.nome), `<div class="marca">${ic(IC.check, 18)}<span><b>${PAPEIS[EU.papel] || EU.papel}</b> · login ${esc(EU.login)}${MODO === 'demo' && !PS_LOJA ? ' · prévia sem servidor' : ''}</span></div>${MODO === 'demo' && !PS_LOJA ? `<div class="campo"><label>Na prévia, ver a tela como</label><div class="seg">${Object.entries(PAPEIS).map(([k, n]) => `<button type="button" data-act="ver-como" data-v="${k}" aria-pressed="${EU.papel === k}">${n}</button>`).join('')}</div><span class="explica">Só o gestor tem o botão Desfazer. O operador cancela a entrada só dentro do prazo; gestor e supervisor conferem os cancelamentos.</span></div>` : ''}${htmlSom()}${htmlPin()}${htmlBio()}<div class="acoes">${supervisorOuMais() ? `<button class="bt tap" data-act="ir-ajustes">${ic(IC.ajustes)} Ajustes</button>` : ''}<button class="bt claro tap" data-act="sair">Sair da conta</button></div>`),
+  'ir-ajustes': () => { fecharFolha(); trocarTela('ajustes'); },
+  'bio-entrar': el => bioEntrar(el), 'bio-ligar': async el => { if (await bioLigar(el)) fecharFolha(); }, 'bio-chave': el => el.getAttribute('aria-checked') === 'true' ? bioDesligar(el) : bioLigar(el),   /* 3.98 */
+  'bio-nao': () => { guardar(BIO_NAO_K, [...new Set([...(lido(BIO_NAO_K, []) || []), EU.login])]); fecharFolha(); toast(`Se mudar de ideia: toque no seu selo, embaixo do menu, e ligue "Entrar com ${bioNome()}".`); },
+  'bio-tirar': el => { el.disabled = true; api('bio_tirar', { id: +el.dataset.id }).then(r => { const u = S.equipe.find(x => x.id === +el.dataset.u); if (u) u.bio = (r.bio || []).length; guardar(BIO_K, bioLocais().filter(x => x.c !== el.dataset.c)); bioEquipe(+el.dataset.u, r.bio || []); deuCerto('Biometria desligada nesse aparelho'); }).catch(e => { el.disabled = false; toast(e.message); }); }, 'aj-abre': el => ajAbre(el.dataset.k), 'aj-todos': el => ajTodos(el.dataset.v === '1'),   /* 3.51 */ fechar: () => fecharFolha(),
   conversa: el => { const c = convDe(el.dataset.id); if (!c.lidas && MODO === 'servidor') api('mensagens_lidas', { crianca: c.crianca }).catch(() => {}); c.lidas = true; S.zapAberta = c.id; S.zapModo = 'papo'; desenhar(); $('.papo').animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: 'cubic-bezier(.32,.72,0,1)' }); },
   'zap-lista': () => { S.zapModo = 'lista'; desenhar(); },
   'zap-escolher': () => {
@@ -14281,7 +14361,7 @@ const ACOES = {
   'maq-liberar': async el => { el.disabled = true; try { const r = await api('maquina_liberar', { nome: val('mq-nome'), local: MQ_LOCAL }); maqGuardar({ c: r.chave, u: r.unidades || [], n: r.nome || '' }); deuCerto('Computador liberado: ao sair, a tela de entrar mostra as unidades'); folhaMaquinas(); } catch (e) { el.disabled = false; toast(e.message); } },
   'maq-esquecer': async () => { const m = maqLer(); maqGuardar(null); if (m) { try { await api('maquina_tirar', { chave: m.c }); } catch (e) { } } deuCerto('Este computador volta a pedir usuário e senha'); folhaMaquinas(); },
   'maq-tirar': async el => { try { const r = await api('maquina_tirar', { id: +el.dataset.id }); pintarMaquinas(r.maquinas || []); deuCerto('Acesso tirado: esse computador volta a pedir usuário e senha'); } catch (e) { toast(e.message); } },
-  entrar: async () => { try { await api('entrar', { login: val('l-login'), senha: ($('#l-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); }   /* 1.91: o login escorrega e some (era 0,7 s parado) */ catch (e) { ursoReage('nao'); toast(e.message); } },
+  entrar: async () => { try { await api('entrar', { login: val('l-login'), senha: ($('#l-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); bioOferecer(); }   /* 3.98: o convite da biometria */   /* 1.91: o login escorrega e some (era 0,7 s parado) */ catch (e) { ursoReage('nao'); toast(e.message); } },
   'criar-gestor': async () => { try { await api('criar_gestor', { nome: val('g-nome'), login: val('g-login'), senha: ($('#g-senha') || { value: '' }).value }); ursoReage('feliz'); await espera(260); await espera(sairDoLogin()); await depoisDeEntrar(true); ligarSincronia(); } catch (e) { ursoReage('nao'); toast(e.message); } },
   sair: async () => { if (MODO === 'servidor') { if (OFF.fila.length) { toast(`Ainda ${OFF.fila.length === 1 ? 'há 1 registro feito' : 'há ' + OFF.fila.length + ' registros feitos'} sem internet esperando para ir ao servidor. Espere a internet voltar para sair.`); return; } clearInterval(SYNC_T); IDB.tirar('dados'); try { await api('sair'); } catch (e) {}   /* 1.40 */ ETAPA_FEITA = true; RASC_CAD = []; salvarEtapas(); /* ao sair, os cadastros pela metade (dados do responsável) não ficam no aparelho */ fecharFolha(); telaEntrar(); return; } toast('Na prévia não há login'); },
   'trocar-senha': () => abrirFolha('Trocar a minha senha', `<div class="campo"><label for="s-atual">Senha atual</label><input id="s-atual" type="password" autocomplete="current-password"></div><div class="campo"><label for="s-nova">Senha nova (pelo menos 6)</label><input id="s-nova" type="password" autocomplete="new-password"></div><button class="bt forte largo tap" data-act="trocar-senha-ok">${ic(IC.check)} Trocar</button>`),

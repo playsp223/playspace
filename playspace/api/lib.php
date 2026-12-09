@@ -606,6 +606,12 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN sem_expirar INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 70');
   }
+  if ($v < 71) { /* 3.98: as chaves de acesso dos aparelhos (entrar com Face ID / a digital / a biometria do computador). Só a chave pública:
+       a biometria nunca sai do aparelho. Desligada: ativo = 0 (fica guardada, com quem desligou) */
+    $pdo->exec("CREATE TABLE IF NOT EXISTS bio_chaves (id INTEGER PRIMARY KEY, usuario_id INTEGER NOT NULL, cred TEXT NOT NULL UNIQUE, chave TEXT NOT NULL, alg INTEGER NOT NULL DEFAULT -7, contador INTEGER NOT NULL DEFAULT 0, aparelho TEXT NOT NULL DEFAULT '', criado_em TEXT NOT NULL, usado_em TEXT, ativo INTEGER NOT NULL DEFAULT 1, tirado_em TEXT, tirado_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS bio_chaves_u ON bio_chaves (usuario_id, ativo)');
+    $pdo->exec('PRAGMA user_version = 71');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -854,6 +860,70 @@ function minutosDaVisita(array $c, int $fim): float {
 function hm(int $min): string { $min = max(0, $min); return intdiv($min, 60) . 'h' . ($min % 60 ? str_pad((string)($min % 60), 2, '0', STR_PAD_LEFT) : ''); }
 function restante(array $c): int { return max(0, (int)$c['pacote_min'] - (int)$c['usado_min']); }
 function minDentro(array $c): float { return $c['entrou'] ? (agoraTs() - strtotime((string)$c['entrou'])) / 60 : 0; }
+/* ---------- 3.98: entrar com Face ID, a digital ou a biometria do computador (WebAuthn, a "chave de acesso" do aparelho) ----------
+   O dono: "Eu quero a opção de logar com o Face ID ou com a biometria no sistema e pelo computador com a biometria do PC". O aparelho cria
+   uma chave secreta que só é usada depois do rosto, do dedo ou do PIN do próprio aparelho; o servidor guarda só a chave pública e confere a
+   assinatura de cada entrada (com o desafio novo que ele mesmo deu, o endereço do site e a marca de que o aparelho conferiu a pessoa) */
+const BIO_DESAFIO_S = 180;
+function b64u(string $b): string { return rtrim(strtr(base64_encode($b), '+/', '-_'), '='); }
+function b64uDec(string $s): string { $r = base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true); if ($r === false || $s === '') falha('Resposta da biometria inválida.'); return $r; }
+function cborLer(string $b, int &$p) {   /* o pedaço de CBOR que a resposta do aparelho usa (números, textos, listas e mapas) */
+  if ($p >= strlen($b)) throw new RuntimeException('Resposta da biometria incompleta.');
+  $ib = ord($b[$p++]); $mt = $ib >> 5; $ai = $ib & 31; $tam = [24 => 1, 25 => 2, 26 => 4, 27 => 8];
+  if ($ai < 24) $n = $ai; elseif (isset($tam[$ai])) { $s = substr($b, $p, $tam[$ai]); if (strlen($s) !== $tam[$ai]) throw new RuntimeException('Resposta da biometria incompleta.'); $p += $tam[$ai]; $n = 0; foreach (str_split($s) as $c) $n = $n * 256 + ord($c); }
+  else throw new RuntimeException('Resposta da biometria em formato desconhecido.');
+  if (($mt === 2 || $mt === 3 || $mt === 4 || $mt === 5) && $n > strlen($b)) throw new RuntimeException('Resposta da biometria inválida.');
+  switch ($mt) {
+    case 0: return $n;
+    case 1: return -1 - $n;
+    case 2: case 3: $s = substr($b, $p, $n); if (strlen($s) !== $n) throw new RuntimeException('Resposta da biometria incompleta.'); $p += $n; return $s;
+    case 4: $a = []; for ($i = 0; $i < $n; $i++) $a[] = cborLer($b, $p); return $a;
+    case 5: $m = []; for ($i = 0; $i < $n; $i++) { $k = cborLer($b, $p); $m[is_scalar($k) ? $k : json_encode($k)] = cborLer($b, $p); } return $m;
+    case 6: return cborLer($b, $p);
+    default: return $ai === 21 ? true : ($ai === 20 ? false : null);
+  }
+}
+function bioRp(): string { return (string)preg_replace('/:\d+$/', '', strtolower(trim((string)($_SERVER['HTTP_HOST'] ?? '')))); }
+function bioDados(string $ad, bool $comChave): array {   /* os dados do aparelho: o endereço (hash), as marcas, o contador e, no cadastro, a chave */
+  if (strlen($ad) < 37) falha('Resposta da biometria incompleta.');
+  if (!hash_equals(hash('sha256', bioRp(), true), substr($ad, 0, 32))) falha('A biometria veio de outro endereço.', 403);
+  $r = ['fl' => ord($ad[32]), 'cont' => (int)unpack('N', substr($ad, 33, 4))[1]];
+  if (($r['fl'] & 0x05) !== 0x05) falha('O aparelho não conferiu o rosto, a digital ou o PIN. Tente de novo.', 401);
+  if ($comChave) {
+    if (!($r['fl'] & 0x40) || strlen($ad) < 55) falha('A biometria não mandou a chave do aparelho.');
+    $n = (int)unpack('n', substr($ad, 53, 2))[1]; if ($n < 16 || $n > 1023 || strlen($ad) < 55 + $n) falha('Resposta da biometria inválida.');
+    $r['cred'] = substr($ad, 55, $n); $p = 55 + $n; $r['cose'] = cborLer($ad, $p);
+  }
+  return $r;
+}
+function derTlv(int $t, string $v): string { $n = strlen($v); $l = $n < 128 ? chr($n) : (function ($n) { $s = ltrim(pack('N', $n), "\0"); return chr(0x80 | strlen($s)) . $s; })($n); return chr($t) . $l . $v; }
+function bioPem($k): array {   /* a chave pública do aparelho (COSE) em PEM: ES256 (iPhone, Android, Mac) ou RS256 (Windows Hello) */
+  if (!is_array($k)) falha('Resposta da biometria inválida.');
+  $kty = $k[1] ?? null;
+  if ($kty === 2 && ($k[-1] ?? 0) === 1 && is_string($k[-2] ?? null) && is_string($k[-3] ?? null) && strlen($k[-2]) === 32 && strlen($k[-3]) === 32) {
+    $der = hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . "\x04" . $k[-2] . $k[-3]; $alg = -7;
+  } elseif ($kty === 3 && is_string($k[-1] ?? null) && is_string($k[-2] ?? null) && strlen($k[-1]) >= 128) {
+    $int = fn(string $x) => derTlv(0x02, (ord($x[0]) & 0x80) ? "\0" . $x : $x);
+    $der = derTlv(0x30, derTlv(0x30, hex2bin('06092a864886f70d010101') . "\x05\x00") . derTlv(0x03, "\0" . derTlv(0x30, $int($k[-1]) . $int($k[-2])))); $alg = -257;
+  } else falha('Este aparelho usa um tipo de chave que o sistema não conhece. Entre com a senha.');
+  $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END PUBLIC KEY-----\n";
+  if (!openssl_pkey_get_public($pem)) falha('A chave do aparelho veio com defeito. Tente de novo.');
+  return [$pem, $alg];
+}
+function bioCliente(string $cdjB64, string $tipo): string {   /* confere o que o navegador assinou: o tipo, o desafio (uma vez só, até 3 min) e o endereço */
+  $cdj = b64uDec($cdjB64); $c = json_decode($cdj, true); $d = $_SESSION['bio_ch'] ?? null; unset($_SESSION['bio_ch']);
+  if (!is_array($c) || ($c['type'] ?? '') !== $tipo) falha('Resposta da biometria inválida.');
+  if (!is_array($d) || time() - (int)($d['t'] ?? 0) > BIO_DESAFIO_S || !hash_equals((string)($d['c'] ?? ''), (string)($c['challenge'] ?? ''))) falha('A biometria demorou ou já foi usada. Tente de novo.', 401);
+  $o = parse_url((string)($c['origin'] ?? '')); $h = strtolower((string)($o['host'] ?? ''));
+  if ($h === '' || $h !== bioRp() || (($o['scheme'] ?? '') !== 'https' && $h !== 'localhost')) falha('A biometria veio de outro endereço.', 403);
+  return $cdj;
+}
+function bioLista(int $uid): array {
+  $d = fn($t) => $t ? substr((string)$t, 8, 2) . '/' . substr((string)$t, 5, 2) . '/' . substr((string)$t, 0, 4) . ' ' . substr((string)$t, 11, 5) : '';
+  $q = db()->prepare('SELECT id, cred, aparelho, criado_em, usado_em FROM bio_chaves WHERE usuario_id = ? AND ativo = 1 ORDER BY id'); $q->execute([$uid]);
+  return array_map(fn($x) => ['id' => (int)$x['id'], 'cred' => (string)$x['cred'], 'aparelho' => (string)$x['aparelho'], 'criado' => $d($x['criado_em']), 'usado' => $d($x['usado_em'])], $q->fetchAll());
+}
+function bioUid(array $u): string { return b64u(substr(hash('sha256', 'playspace-bio|' . (int)$u['id'], true), 0, 16)); }
 function primeiroNome(string $n): string { $p = preg_split('/\s+/', trim($n)); return $p[0] ?? $n; }
 
 /* ---------- sessão e quem está usando ---------- */
