@@ -340,6 +340,18 @@ function gContas(R, mes) {
   return { M, T, loc: Object.values(loc).filter(x => x.bruto || x.liquido || x.desp).map(x => ({ ...x, res: x.bruto - x.desp })).sort((a, b) => b.bruto - a.bruto || b.desp - a.desp),
     sub: Object.values(sub).sort((a, b) => b.v - a.v), dl, cen: ord(cen), formas: ord(formas), rede: ord(rede), S };
 }
+/* 3.99: o resultado de cada local, mês a mês (receita bruta menos despesas; o investimento fica fora), para o gráfico verde e vermelho.
+   O mesmo local da tabela "Cada local" (a unidade com o segmento, ou o próprio segmento). A mesma conta está no PDF (flUnid). */
+function gUnid(R) {
+  const U = {};
+  for (const [t, m, f, s, d, g, c, fo, v] of R.g) { if (m < 1 || m > 12 || (t !== 'receita' && t !== 'despesa')) continue;
+    if (t === 'despesa' && (g === 'Investimento' || s === 'Investimento' || f === 'Investimento')) continue;
+    const lk = gLocal(f, s), u = U[lk] = U[lk] || { local: lk, bruto: 0, desp: 0, M: Array.from({ length: 13 }, () => ({ bruto: 0, desp: 0 })) };
+    if (t === 'receita') { u.bruto += v; u.M[m].bruto += v; } else { u.desp += v; u.M[m].desp += v; } }
+  const r2 = v => Math.round(v * 100) / 100;
+  return Object.values(U).filter(u => u.bruto > 0.004 || u.desp > 0.004).map(u => { u.M.forEach(x => { x.res = r2(x.bruto - x.desp); x.tem = x.bruto > 0.004 || x.desp > 0.004; }); u.res = r2(u.bruto - u.desp); return u; })
+    .sort((a, b) => b.bruto - a.bruto || b.desp - a.desp);
+}
 async function carregarRel() {
   const n = ++GS.n; try { const r = await api('fl_rel', { ano: GS.relAno }); if (n !== GS.n) return; GS.rel = r; } catch (e) { aviso(e.message); return; }
   if (ABA === 'relat') gestaoDesenhar('relat');
@@ -364,6 +376,7 @@ function telaRel() {
         <tfoot>${(() => { const A = C.M.reduce((a, x) => { if (x) for (const kk of ['bruto', 'liquido', 'desp', 'inv']) a[kk] += x[kk]; return a; }, { bruto: 0, liquido: 0, desp: 0, inv: 0 }); return `<tr><td>Ano</td><td class="v">${brl(A.bruto)}</td><td class="v">${brl(A.liquido)}</td><td class="v">${brl(A.desp)}</td><td class="v">${brl(A.inv)}</td><td class="v">${brl(A.bruto - A.desp)}</td><td class="v">${gPct(A.bruto - A.desp, A.bruto)}</td></tr>`; })()}</tfoot></table></div></div>
     <div class="cartao"><h2>Cada local</h2><p class="expl">O local é a unidade com o segmento (Play, Casa Tom) ou o próprio segmento (eventos, bolos…).</p>
       <div class="rolar"><table><thead><tr><th>Local</th><th class="v">Receita bruta</th><th class="v">Líquida</th><th class="v">Despesas</th><th class="v">Resultado</th><th class="v">Margem</th></tr></thead><tbody>${C.loc.map(x => `<tr><td>${esc(x.local)}<div class="barra"><i style="width:${Math.max(0.5, x.bruto / Math.max(1, C.loc[0].bruto) * 100)}%;background:${GCOR.bruto}"></i></div></td><td class="v">${brl(x.bruto)}</td><td class="v">${brl(x.liquido)}</td><td class="v">${brl(x.desp)}</td><td class="v${x.res < 0 ? ' g-neg' : ''}">${brl(x.res)}</td><td class="v">${gPct(x.res, x.bruto)}</td></tr>`).join('')}</tbody></table></div></div>
+    ${cartaoUni(R, mes)}
     <div class="dois"><div class="cartao"><h2>O que mais vendeu</h2><p class="expl">Os sub itens da receita, do maior para o menor.</p>${C.sub.length ? barras(C.sub.slice(0, 14).map(x => [`${x.item} · ${x.seg}`, x.v]), 'var(--brand)', tSub) : '<div class="vazio">Nenhuma receita.</div>'}
         ${C.sub.length > 14 ? `<details style="margin-top:8px"><summary class="sub" style="cursor:pointer">Ver todos (${C.sub.length})</summary><div class="rolar"><table><thead><tr><th>Segmento</th><th>Sub item</th><th class="v">Vendas</th><th class="v">Crianças</th><th class="v">Valor</th></tr></thead><tbody>${C.sub.map(x => `<tr><td>${esc(x.seg)}</td><td>${esc(x.item)}</td><td class="v">${int(x.qv)}</td><td class="v">${int(x.qc)}</td><td class="v">${brl(x.v)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}</div>
       <div class="cartao"><h2>Centros de custo</h2><p class="expl">As despesas (com o investimento) por centro de custo.</p>${C.cen.length ? barras(C.cen.slice(0, 14), GCOR.desp, C.cen.reduce((t, x) => t + x[1], 0)) : '<div class="vazio">Nenhuma despesa.</div>'}</div></div>
@@ -371,12 +384,27 @@ function telaRel() {
     ${mes ? `<div class="cartao"><h2>Semana a semana</h2><p class="expl">Do dia 1 ao 7, do 8 ao 15 e do 16 ao fim do mês (como a aba da planilha).</p><div class="rolar"><table><thead><tr><th>Semana</th><th class="v">Receita bruta</th><th class="v">Líquida</th><th class="v">Investimento</th><th class="v">Despesas</th><th class="v">Resultado bruto</th><th class="v">Resultado líquido</th></tr></thead><tbody>${[1, 2, 3].map(s => { const x = C.S[s]; return `<tr><td>${['', 'Dia 1 ao 7', 'Dia 8 ao 15', 'Dia 16 ao fim'][s]}</td><td class="v">${brl(x.bruto)}</td><td class="v">${brl(x.liquido)}</td><td class="v">${brl(x.inv)}</td><td class="v">${brl(x.desp)}</td><td class="v">${brl(x.bruto - x.desp)}</td><td class="v">${brl(x.liquido - x.desp)}</td></tr>`; }).join('')}</tbody></table></div></div>` : ''}
     ${C.formas.length || C.rede.length ? `<div class="cartao"><h2>Recebimentos</h2><p class="expl">O que entrou, por forma de pagamento; e o que a Rede (maquininha) pagou, à parte.</p>${barras(C.formas.map(([f, v]) => [GFORMAS[f] || f, v]), GCOR.liquido, C.formas.reduce((t, x) => t + x[1], 0))}${C.rede.length ? `<p class="sub" style="margin:12px 0 6px">Rede (à parte, não soma no líquido)</p>${barras(C.rede, GCOR.inv)}` : ''}</div>` : ''}`;
 }
+/* 3.99: "Resultado de cada local, mês a mês": um gráfico pequeno para cada local, todos na mesma escala. A barra sobe verde quando o mês
+   ficou no positivo (ganhou mais do que gastou) e desce vermelha quando ficou no negativo. Embaixo, a tabela com os números. */
+function cartaoUni(R, mes) {
+  const U = gUnid(R); if (!U.length) return '';
+  const nv = U.filter(u => (mes ? u.M[mes].res : u.res) > 0.004).length, nr = U.filter(u => (mes ? u.M[mes].res : u.res) < -0.004).length, cl = v => v > 0.004 ? 'g-pos' : v < -0.004 ? 'g-neg' : '';
+  const tot = Array.from({ length: 13 }, (_, m) => U.reduce((t, u) => t + (m ? u.M[m].res : 0), 0)), tAno = U.reduce((t, u) => t + u.res, 0);
+  const quando = mes ? 'Em ' + GMESES[mes - 1] : 'No ano de ' + GS.relAno, pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  return `<div class="cartao" id="c-uni"><div class="cab-cartao"><div><h2>Resultado de cada local, mês a mês</h2><p class="expl">Cada unidade (Play Morumbi, Casa Tom Anália Franco…) e cada segmento: a receita bruta menos as despesas do mês (o investimento fica fora). Toque num mês para ver os números.</p></div></div>
+      <div class="legenda"><span><i style="background:var(--ok)"></i>No verde: ganhou mais do que gastou</span><span><i style="background:var(--bad)"></i>No vermelho: gastou mais do que ganhou</span></div>
+      <p class="g-uni-res">${quando}: <b class="g-pos">▲ ${pl(nv, 'local no verde', 'locais no verde')}</b>${nr ? ` · <b class="g-neg">▼ ${pl(nr, 'local no vermelho', 'locais no vermelho')}</b>` : ''}</p>
+      <div class="g-uni" id="g-uni"></div>
+      <details class="g-uni-tab"><summary class="sub">Ver os números de cada mês</summary><div class="rolar"><table><thead><tr><th>Local</th>${GMESES.map(m => `<th class="v">${m.slice(0, 3)}</th>`).join('')}<th class="v">Ano</th></tr></thead>
+        <tbody>${U.map(u => `<tr><td>${esc(u.local)}</td>${u.M.slice(1).map((x, i) => `<td class="v ${x.tem ? cl(x.res) : ''}${mes === i + 1 ? ' g-mdest' : ''}">${x.tem ? brl(x.res) : '–'}</td>`).join('')}<td class="v ${cl(u.res)}"><b>${brl(u.res)}</b></td></tr>`).join('')}</tbody>
+        <tfoot><tr><td>Todos os locais</td>${tot.slice(1).map((v, i) => `<td class="v ${cl(v)}${mes === i + 1 ? ' g-mdest' : ''}">${brl(v)}</td>`).join('')}<td class="v ${cl(tAno)}">${brl(tAno)}</td></tr></tfoot></table></div></details></div>`;
+}
 function ligarRel() {
   const a = $('#g-ano'); if (a) a.onchange = () => { GS.relAno = +a.value; GS.rel = null; gGuarda(); gestaoDesenhar('relat'); };
   $$('[data-grm]').forEach(b => b.onclick = () => { GS.relMes = +b.dataset.grm; gGuarda(); gestaoDesenhar('relat'); });
   $$('[data-gr]').forEach(b => b.onclick = () => b.dataset.gr === 'pdf' ? baixarPdfRel(b) : exportarExcel(GS.relAno));
   $$('[data-ir]').forEach(b => b.onclick = () => { ABA = b.dataset.ir; desenhar(); });
-  if (GS.rel && GS.rel.ano === GS.relAno && GS.rel.g.length) desenharGrafRel();
+  if (GS.rel && GS.rel.ano === GS.relAno && GS.rel.g.length) { desenharGrafRel(); desenharGrafUni(); }
 }
 // o gráfico do ano: as barras (receita bruta e despesas) e a linha do resultado, com a dica ao tocar no mês
 function desenharGrafRel() {
@@ -402,6 +430,35 @@ function desenharGrafRel() {
     dica.hidden = false; const meia = dica.offsetWidth / 2; dica.style.left = Math.min(Math.max((pl + cw * i + cw / 2) * k2, meia), r.width - meia) + 'px'; dica.style.top = Math.max(y(Math.max(x.bruto, x.desp, x.res)) * k2, 40) + 'px'; };
   $$('.alvo', svg).forEach(a => { a.addEventListener('mouseenter', () => mostra(+a.dataset.i)); a.addEventListener('click', () => mostra(+a.dataset.i)); });
   box.addEventListener('mouseleave', () => { dica.hidden = true; $$('g[data-g]', svg).forEach(e => e.classList.remove('on')); });
+}
+/* 3.99: os gráficos pequenos de cada local (a mesma escala para todos: dá para comparar um com o outro) */
+function desenharGrafUni() {
+  const box = $('#g-uni'); if (!box) return; const U = gUnid(GS.rel), mes = GS.relMes, OK = '#3F8F5E', RUIM = '#B8402A';
+  if (!U.length) { box.innerHTML = ''; return; }
+  const vals = U.flatMap(u => u.M.slice(1).filter(x => x.tem).map(x => x.res)), topo = Math.max(0, ...vals), fundo = Math.min(0, ...vals), amp = Math.max(1, topo - fundo);
+  const nomeMes = i => GMESES[i].replace(/^./, c => c.toUpperCase());
+  box.innerHTML = U.map((u, k) => { const v = mes ? u.M[mes].res : u.res, tem = mes ? u.M[mes].tem : true;
+    return `<div class="g-uni-c ${!tem ? 'nada' : v < -0.004 ? 'neg' : 'pos'}"><div class="g-uni-cab"><b title="${esc(u.local)}">${esc(u.local)}</b><span class="g-uni-tot">${!tem ? 'nada lançado' : (v < -0.004 ? '▼ ' : '▲ ') + brl(v)}<small>${mes ? ' em ' + GMESES[mes - 1].slice(0, 3) : ' no ano'}</small></span></div>${mes ? `<div class="g-uni-ano">No ano: <b class="${u.res < -0.004 ? 'g-neg' : 'g-pos'}">${brl(u.res)}</b></div>` : ''}<div class="g-uni-g" data-u="${k}"></div></div>`; }).join('');
+  $$('.g-uni-g', box).forEach(el => { const u = U[+el.dataset.u], W = Math.max(240, el.clientWidth || 320), H = 138, pl = 54, pr = 4, pt = 10, pb = 22, ph = H - pt - pb, cw = (W - pl - pr) / 12, bw = Math.max(5, Math.min(22, cw * 0.62));
+    const y = v => pt + ph * (topo - v) / amp, z = y(0);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Resultado de ${esc(u.local)} mês a mês"${cw < 24 ? ' class="g-uni-apert"' : ''}>`;
+    if (topo > 0.004 && z - y(topo) > 12) s += `<line class="grade-l" x1="${pl}" x2="${W - pr}" y1="${y(topo)}" y2="${y(topo)}"/><text class="eixo" x="${pl - 6}" y="${y(topo) + 4}" text-anchor="end">${brlCurto(topo)}</text>`;
+    if (fundo < -0.004 && y(fundo) - z > 12) s += `<line class="grade-l" x1="${pl}" x2="${W - pr}" y1="${y(fundo)}" y2="${y(fundo)}"/><text class="eixo" x="${pl - 6}" y="${y(fundo) + 4}" text-anchor="end">${brlCurto(fundo)}</text>`;
+    u.M.slice(1).forEach((x, i) => { if (mes === i + 1) s += `<rect x="${pl + cw * i + 1}" y="${pt - 6}" width="${cw - 2}" height="${ph + 12}" rx="6" fill="var(--brand-bg)" opacity=".5"/>`; });
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${z}" y2="${z}" style="stroke:var(--ink-3);stroke-width:1"/><text class="eixo" x="${pl - 6}" y="${z + 4}" text-anchor="end">R$ 0</text>`;
+    u.M.slice(1).forEach((x, i) => { const x0 = pl + cw * i + (cw - bw) / 2;
+      s += `<rect class="alvo" data-i="${i}" x="${pl + cw * i}" y="0" width="${cw}" height="${H - pb + 4}"/><g data-g="${i}" style="pointer-events:none">`;
+      if (x.tem) { const v = x.res, h = Math.max(2, Math.abs(y(v) - z)), r = Math.min(4, bw / 2, h), cor = v < -0.004 ? RUIM : v > 0.004 ? OK : 'var(--ink-3)';
+        s += v >= 0 ? `<path d="M${x0},${z} V${z - h + r} Q${x0},${z - h} ${x0 + r},${z - h} H${x0 + bw - r} Q${x0 + bw},${z - h} ${x0 + bw},${z - h + r} V${z} Z" fill="${cor}"/>`
+          : `<path d="M${x0},${z} V${z + h - r} Q${x0},${z + h} ${x0 + r},${z + h} H${x0 + bw - r} Q${x0 + bw},${z + h} ${x0 + bw},${z + h - r} V${z} Z" fill="${cor}" style="transform-origin:50% 0"/>`; }   /* (a vermelha cresce da linha do zero para baixo) */
+      s += `</g><text class="eixo" x="${pl + cw * i + cw / 2}" y="${H - 6}" text-anchor="middle"${mes === i + 1 ? ' style="font-weight:800;fill:var(--ink)"' : ''}>${cw < 17 ? GMESES[i].slice(0, 1).toUpperCase() : GMESES[i].slice(0, 3)}</text>`; });
+    el.innerHTML = s + '</svg><div class="dica-g" hidden></div>';
+    const svg = $('svg', el), dica = $('.dica-g', el);
+    const mostra = i => { const x = u.M[i + 1], r = svg.getBoundingClientRect(), k2 = r.width / W; $$('g[data-g]', svg).forEach(e => e.classList.toggle('on', e.dataset.g === String(i)));
+      dica.innerHTML = `<b>${nomeMes(i)} · ${esc(u.local)}</b>` + (x.tem ? `<div>Receita bruta: ${brl(x.bruto)}</div><div>Despesas: ${brl(x.desp)}</div><div style="margin-top:4px;font-weight:700"><i style="background:${x.res < -0.004 ? RUIM : OK}"></i>${x.res < -0.004 ? 'No vermelho' : 'No verde'}: ${brl(x.res)}</div>` : '<div>Nada lançado neste mês.</div>');
+      dica.hidden = false; const meia = dica.offsetWidth / 2; dica.style.left = Math.min(Math.max((pl + cw * i + cw / 2) * k2, meia), r.width - meia) + 'px'; dica.style.top = Math.max((x.tem ? Math.min(y(Math.max(x.res, 0)), z) : z) * k2, 8) + 'px'; };
+    $$('.alvo', svg).forEach(a => { a.addEventListener('mouseenter', () => mostra(+a.dataset.i)); a.addEventListener('click', () => mostra(+a.dataset.i)); });
+    el.addEventListener('mouseleave', () => { dica.hidden = true; $$('g[data-g]', svg).forEach(e => e.classList.remove('on')); }); });
 }
 async function baixarPdfRel(b) {
   if (b) b.disabled = true;
@@ -430,10 +487,12 @@ function gXlsx(abas) { /* abas: [{ nome, cols: [[título, largura, tipo('txt'|'d
   const xe = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
   const letra = c => { let s = ''; c++; while (c) { const r = (c - 1) % 26; s = String.fromCharCode(65 + r) + s; c = Math.floor((c - 1) / 26); } return s; };
   const serial = d => (Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 86400000;
-  const EST = { txt: 0, data: 1, brl: 2, int: 4, pct: 5, num: 0 }, NEG = { txt: 6, data: 1, brl: 7, int: 8, pct: 9, num: 6 };
+  const EST = { txt: 0, data: 1, brl: 2, int: 4, pct: 5, num: 0, res: 2 }, NEG = { txt: 6, data: 1, brl: 7, int: 8, pct: 9, num: 6, res: 7 };
+  /* 3.99: res = o resultado: a letra verde no positivo e vermelha no negativo (a cor na própria letra: abre igual no Excel e no LibreOffice) */
+  const estRes = (v, neg) => v > 0.004 ? (neg ? 11 : 10) : v < -0.004 ? (neg ? 13 : 12) : (neg ? 7 : 2);
   const cel = (v, tipo, ref, neg) => { if (v == null || v === '') return '';
     if (tipo === 'data' && /^\d{4}-\d{2}-\d{2}$/.test(v)) return `<c r="${ref}" s="1"><v>${serial(v)}</v></c>`;
-    if (tipo !== 'txt' && typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${neg ? NEG[tipo] : EST[tipo]}"><v>${tipo === 'num' ? v : Math.round(v * 100) / 100}</v></c>`;
+    if (tipo !== 'txt' && typeof v === 'number' && isFinite(v)) return `<c r="${ref}" s="${tipo === 'res' ? estRes(v, neg) : neg ? NEG[tipo] : EST[tipo]}"><v>${tipo === 'num' ? v : Math.round(v * 100) / 100}</v></c>`;
     return `<c r="${ref}" t="inlineStr"${neg ? ' s="6"' : ''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`; };
   const folha = a => { const n = a.linhas.length; let x = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>`;
     a.cols.forEach((c, i) => { x += `<col min="${i + 1}" max="${i + 1}" width="${c[1]}" customWidth="1"/>`; }); x += '</cols><sheetData><row r="1">';
@@ -445,19 +504,21 @@ function gXlsx(abas) { /* abas: [{ nome, cols: [[título, largura, tipo('txt'|'d
     { nome: '_rels/.rels', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
     { nome: 'xl/workbook.xml', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${abas.map((a, i) => `<sheet name="${xe(a.nome.slice(0, 31))}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>` },
     { nome: 'xl/_rels/workbook.xml.rels', texto: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((a, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${abas.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
-    { nome: 'xl/styles.xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;R$&quot; #,##0.00;[Red]-&quot;R$&quot; #,##0.00"/><numFmt numFmtId="165" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF9D9D0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }];
+    { nome: 'xl/styles.xml', texto: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="&quot;R$&quot; #,##0.00;[Red]-&quot;R$&quot; #,##0.00"/><numFmt numFmtId="165" formatCode="0.0%"/><numFmt numFmtId="166" formatCode="&quot;R$&quot; #,##0.00;-&quot;R$&quot; #,##0.00"/></numFmts><fonts count="6"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FF2F7A4B"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FF2F7A4B"/><name val="Arial"/></font><font><sz val="10"/><color rgb="FFB8402A"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFB8402A"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF9D9D0"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="14"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="3" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="166" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="166" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="166" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/><xf numFmtId="166" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' }];
   abas.forEach((a, i) => arqs.push({ nome: `xl/worksheets/sheet${i + 1}.xml`, texto: folha(a) }));
   return gZip(arqs);
 }
 async function exportarExcel(ano) {
   aviso('Montando a planilha…');
-  try { const [E, R] = await Promise.all([api('fl_exportar', { de: `${ano}-01-01`, ate: `${ano}-12-31` }), api('fl_rel', { ano })]), C = gContas(R, 0), L = E.lanc;
+  try { const [E, R] = await Promise.all([api('fl_exportar', { de: `${ano}-01-01`, ate: `${ano}-12-31` }), api('fl_rel', { ano })]), C = gContas(R, 0), L = E.lanc, U = gUnid(R);
     const A = C.M.reduce((a, x) => { if (x) for (const k of ['bruto', 'liquido', 'desp', 'inv', 'rede']) a[k] += x[k]; return a; }, { bruto: 0, liquido: 0, desp: 0, inv: 0, rede: 0 });
     const abas = [
       { nome: 'Resumo mês a mês', cols: [['Mês', 14, 'txt'], ['Receita bruta', 16, 'brl'], ['Receita líquida', 16, 'brl'], ['Despesas', 16, 'brl'], ['Investimento', 15, 'brl'], ['Resultado', 16, 'brl'], ['Resultado líquido', 17, 'brl'], ['Margem', 10, 'pct'], ['Rede (à parte)', 15, 'brl']],
         linhas: C.M.slice(1).map((x, i) => [GMESES[i].replace(/^./, c => c.toUpperCase()), x.bruto, x.liquido, x.desp, x.inv, x.res, x.resl, x.bruto > 0.004 ? x.res / x.bruto : null, x.rede]),
         total: [`Ano ${ano}`, A.bruto, A.liquido, A.desp, A.inv, A.bruto - A.desp, A.liquido - A.desp, A.bruto > 0.004 ? (A.bruto - A.desp) / A.bruto : null, A.rede] },
       { nome: 'Cada local', cols: [['Local', 26, 'txt'], ['Receita bruta', 16, 'brl'], ['Receita líquida', 16, 'brl'], ['Despesas', 16, 'brl'], ['Resultado', 16, 'brl']], linhas: C.loc.map(x => [x.local, x.bruto, x.liquido, x.desp, x.res]) },
+      { nome: 'Resultado de cada local', cols: [['Local (receita bruta − despesas)', 30, 'txt'], ...GMESES.map(m => [m.slice(0, 3).replace(/^./, c => c.toUpperCase()), 14, 'res']), ['Ano', 16, 'res']],   /* 3.99: verde no positivo, vermelho no negativo */
+        linhas: U.map(u => [u.local, ...u.M.slice(1).map(x => x.tem ? x.res : null), u.res]), total: ['Todos os locais', ...GMESES.map((_, i) => U.reduce((t, u) => t + u.M[i + 1].res, 0)), U.reduce((t, u) => t + u.res, 0)] },
       { nome: 'Receitas', cols: [['Data', 12, 'data'], ['Qtde de crianças', 10, 'int'], ['Qtde de vendas', 10, 'int'], ['Sub item', 26, 'txt'], ['Filial', 18, 'txt'], ['Segmento', 18, 'txt'], ['Valor bruto', 15, 'brl'], ['Observações', 30, 'txt'], ['Lançado por', 18, 'txt']],
         linhas: L.receita.map(l => [l.data, l.qtd_criancas, l.qtd_vendas, l.descricao, l.filial, l.segmento, l.valor, l.obs, l.origem === 'planilha' ? 'planilha' : l.criado_por]), total: ['Total', L.receita.reduce((t, l) => t + l.qtd_criancas, 0), L.receita.reduce((t, l) => t + l.qtd_vendas, 0), '', '', '', L.receita.reduce((t, l) => t + l.valor, 0), '', ''] },
       { nome: 'Despesas', cols: [['Data', 12, 'data'], ['Descrição', 34, 'txt'], ['Filial', 18, 'txt'], ['Grupo de despesa', 16, 'txt'], ['Segmento', 18, 'txt'], ['Valor', 15, 'brl'], ['Obs', 26, 'txt'], ['Centro de custo', 20, 'txt'], ['Fornecedor', 24, 'txt'], ['Situação', 11, 'txt'], ['Vencimento', 12, 'data'], ['Pago em', 12, 'data'], ['Forma', 16, 'txt'], ['Lançado por', 18, 'txt']],
@@ -468,7 +529,7 @@ async function exportarExcel(ano) {
     gBaixa(gXlsx(abas), `play-space-financeiro-${ano}.xlsx`); aviso('Planilha baixada ✓'); }
   catch (e) { aviso(e.message); }
 }
-window.addEventListener('resize', () => { if (typeof ABA === 'undefined') return; if (ABA === 'relat' && GS.rel) desenharGrafRel(); if (ABA === 'fin' && GS.painel) gGrafDias(); });
+window.addEventListener('resize', () => { if (typeof ABA === 'undefined') return; if (ABA === 'relat' && GS.rel) { desenharGrafRel(); desenharGrafUni(); } if (ABA === 'fin' && GS.painel) gGrafDias(); });
 
 /* ---------- 4.9: "Importar dados do sistema anterior" na tela inicial (o dono: "coloque importar dados do sistema anterior ... a opção
    para anexar o Excel ... na tela inicial ... ele lê todos os dados e já destrincha e já preenche tudo") ----------

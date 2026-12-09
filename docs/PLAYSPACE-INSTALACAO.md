@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzz. Finanças: o resultado de cada local, mês a mês, no verde ou no vermelho (3.99)
+
+Pedido do dono: "um gráfico mês a mês do que a gente teve por unidade de saldo positivo com as despesas e de saldo negativo com as despesas ... o vermelho, tá no vermelho, ... o verde ficou no verde".
+
+- **Onde:** Finanças → **Relatório financeiro**, logo depois de "Cada local": o cartão **Resultado de cada local, mês a mês**. Usa os lançamentos das Finanças (o que foi importado da planilha do financeiro e o lançado no sistema), do ano escolhido.
+- **A conta:** para cada local (o mesmo da tabela "Cada local": Play Morumbi, Play Anália Franco, Casa Tom Morumbi, Casa Tom Anália Franco e cada segmento, como Eventos, Bolo, Escritório), em cada mês: **receita bruta − despesas** (custo fixo + custo variável). O **investimento fica fora**, como no resto do relatório. A soma de todos os locais é o "Resultado" do ano.
+- **O desenho:** um gráfico pequeno para cada local, todos na **mesma escala** (dá para comparar). A barra **sobe verde** no mês que ficou no positivo e **desce vermelha** no mês que ficou no negativo. No alto de cada um, o total do ano com ▲ verde ou ▼ vermelho, e a borda de cima na mesma cor. Acima, quantos locais fecharam no verde e no vermelho. Tocar (ou passar o mouse) num mês mostra a receita, as despesas e o resultado. Com um mês escolhido nos filtros, cada local mostra aquele mês (e o ano embaixo) e o mês fica em destaque.
+- **Os números:** "Ver os números de cada mês" abre a tabela (local × mês, com o ano e a linha "Todos os locais"), verde no positivo e vermelho no negativo.
+- **PDF** (Exportar PDF): a mesma parte, uma linha por local, com o valor de cada mês em cima (verde) ou embaixo (vermelho) da barra. **Excel** (Exportar Excel): a aba nova **Resultado de cada local**, com a letra verde no positivo e vermelha no negativo.
+- Também: passar o mouse num gráfico do relatório não faz mais as barras "crescerem" de novo (o destaque do mês refazia a animação).
+
+**Conferido** (servidor de teste, números inventados de 2026 com 7 locais): a soma dos locais bate com o resultado do ano; o investimento fica fora; local só com despesa fica todo vermelho; a dica de cada mês; a tabela com as cores; o mês escolhido; no computador (2 gráficos por linha) e no celular (1 por linha), sem rolar para o lado e sem erro no console; o PDF (ano e mês) e o Excel (aberto no LibreOffice, com as cores).
+
 ## 6zzzzzzzzzzzzzzzzzzzzz. Entrar com Face ID, a digital ou a biometria do computador (3.98)
 
 Pedido do dono: "Eu quero a opção de logar com o Face ID ou com a biometria no sistema e pelo computador com a biometria do PC".

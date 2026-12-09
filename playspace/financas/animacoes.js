@@ -51,7 +51,7 @@
   function graficos(tela, aba, entrada) {
     tela.querySelectorAll('svg').forEach((svg, n) => {
       const gs = svg.querySelectorAll('g[data-g]'); if (!gs.length) return;
-      const chave = aba + '|' + (svg.getAttribute('aria-label') || n), sig = gs.length + '|' + svg.innerHTML.length;
+      const chave = aba + '|' + (svg.getAttribute('aria-label') || n), sig = gs.length + '|' + svg.innerHTML.replace(/ class="(on)?"/g, '').length;   /* 3.99: o destaque do mês tocado (g.on) não refaz a animação */
       if (!entrada && GRAF.get(chave) === sig) return; GRAF.set(chave, sig);
       if (svg.classList.contains('fx-cresce')) return;
       const passo = Math.max(8, Math.min(40, 520 / gs.length));

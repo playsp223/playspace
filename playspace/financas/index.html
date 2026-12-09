@@ -166,6 +166,23 @@ table.g-lanc td:nth-child(2) { max-width: 260px; } table.g-lanc td small { font-
 .g-bv { white-space: nowrap; font-weight: 700; } .g-bv small { color: var(--ink-3); font-weight: 600; margin-left: 4px; }
 tr.g-dest td { background: rgba(226, 91, 63, .07); font-weight: 700; } td.g-neg { color: var(--bad); }
 #g-graf svg { height: 260px; }
+/* 3.99: o resultado de cada local, mês a mês (verde no positivo, vermelho no negativo) */
+td.g-pos, b.g-pos { color: var(--ok); } b.g-neg { color: var(--bad); } td.g-mdest { background: rgba(226, 91, 63, .07); }
+.g-uni-res { margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
+.g-uni { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 12px; }
+.g-uni-c { border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 4px; min-width: 0; border-top: 4px solid var(--ok); }
+.g-uni-c.neg { border-top-color: var(--bad); } .g-uni-c.nada { border-top-color: var(--line); }
+.g-uni-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
+.g-uni-cab b { font-size: 15px; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-uni-tot { flex: none; font-weight: 800; font-size: 13.5px; border-radius: 999px; padding: 4px 10px; background: var(--ok-bg); color: var(--ok); white-space: nowrap; }
+.g-uni-tot small { font-weight: 600; font-size: 12px; }
+.g-uni-c.neg .g-uni-tot { background: var(--bad-bg); color: var(--bad); } .g-uni-c.nada .g-uni-tot { background: var(--soft); color: var(--ink-3); }
+.g-uni-ano { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.g-uni-g { position: relative; margin-top: 6px; }
+.g-uni-g svg { display: block; width: 100%; height: 138px; overflow: visible; }
+.g-uni-g .eixo { font-size: 10.5px; fill: var(--ink-3); } .g-uni-g svg.g-uni-apert text.eixo[text-anchor="middle"] { font-size: 9px; } .g-uni-g .grade-l { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.g-uni-g .alvo { fill: transparent; cursor: pointer; } .g-uni-g .alvo:hover + g path, .g-uni-g g.on path { opacity: .8; }
+.g-uni-tab { margin-top: 14px; } .g-uni-tab summary { cursor: pointer; } .g-uni-tab table { font-size: 13px; } .g-uni-tab td, .g-uni-tab th { white-space: nowrap; }
 /* 2.1: o menu em grupos, a despesa (paga ou a pagar), o painel, os fornecedores e as planilhas */
 .lateral { overflow-y: auto; } .aba { height: 42px; flex: none; }
 .grupo-menu { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 14px 14px 4px; flex: none; }
@@ -808,22 +825,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=3.98"></script>
-<script src="gestao2.js?v=3.98"></script>
-<script src="planilhas.js?v=3.98"></script>
-<script src="caixa.js?v=3.98"></script>
-<script src="festas.js?v=3.98"></script>
-<script src="freelas.js?v=3.98"></script>
-<script src="adiant.js?v=3.98"></script>
-<script src="comissoes.js?v=3.98"></script>
-<script src="clientes.js?v=3.98"></script>
-<script src="comprovantes.js?v=3.98"></script>
-<script src="contas.js?v=3.98"></script>
-<script src="animacoes.js?v=3.98"></script>
-<script src="menu.js?v=3.98"></script>
-<script src="meta.js?v=3.98"></script>
-<script src="vivo.js?v=3.98"></script>
-<script src="datas.js?v=3.98"></script>
+<script src="gestao.js?v=3.99"></script>
+<script src="gestao2.js?v=3.99"></script>
+<script src="planilhas.js?v=3.99"></script>
+<script src="caixa.js?v=3.99"></script>
+<script src="festas.js?v=3.99"></script>
+<script src="freelas.js?v=3.99"></script>
+<script src="adiant.js?v=3.99"></script>
+<script src="comissoes.js?v=3.99"></script>
+<script src="clientes.js?v=3.99"></script>
+<script src="comprovantes.js?v=3.99"></script>
+<script src="contas.js?v=3.99"></script>
+<script src="animacoes.js?v=3.99"></script>
+<script src="menu.js?v=3.99"></script>
+<script src="meta.js?v=3.99"></script>
+<script src="vivo.js?v=3.99"></script>
+<script src="datas.js?v=3.99"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -978,7 +995,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '3.98';
+const PS_PAGINA = '3.99';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

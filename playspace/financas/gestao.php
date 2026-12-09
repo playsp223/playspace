@@ -319,6 +319,23 @@ function flContas(array $R, int $mes = 0): array {
   return ['M' => $M, 'T' => $T, 'loc' => array_values($loc), 'sub' => array_values($sub), 'dl' => $dl, 'cen' => $cen, 'formas' => $formas, 'rede' => $rede, 'sem' => $S];
 }
 
+/* 3.99: o resultado de cada local, mês a mês (receita bruta menos despesas; o investimento fica fora): o gráfico verde e vermelho.
+   O mesmo local da tabela "Cada local". A mesma conta está na tela (gUnid, em gestao.js). */
+function flUnid(array $R): array {
+  $U = [];
+  foreach ($R['g'] as [$t, $m, $f, $s, $d, $g, $c, $fo, $v]) {
+    if ($m < 1 || $m > 12 || ($t !== 'receita' && $t !== 'despesa')) continue;
+    if ($t === 'despesa' && ($g === FL_INVEST || $s === FL_INVEST || $f === FL_INVEST)) continue;
+    $lk = flLocal($f, $s);
+    if (!isset($U[$lk])) { $U[$lk] = ['local' => $lk, 'bruto' => 0.0, 'desp' => 0.0, 'M' => []]; for ($i = 1; $i <= 12; $i++) $U[$lk]['M'][$i] = ['bruto' => 0.0, 'desp' => 0.0]; }
+    $k = $t === 'receita' ? 'bruto' : 'desp'; $U[$lk][$k] += $v; $U[$lk]['M'][$m][$k] += $v;
+  }
+  foreach ($U as &$u) { foreach ($u['M'] as &$x) { $x['res'] = round($x['bruto'] - $x['desp'], 2); $x['tem'] = $x['bruto'] > 0.004 || $x['desp'] > 0.004; } unset($x); $u['res'] = round($u['bruto'] - $u['desp'], 2); } unset($u);
+  $U = array_values(array_filter($U, fn($u) => $u['bruto'] > 0.004 || $u['desp'] > 0.004));
+  usort($U, fn($a, $b) => $b['bruto'] <=> $a['bruto'] ?: $b['desp'] <=> $a['desp']);
+  return $U;
+}
+
 /* ---------- o PDF do relatório: a logo, os números grandes, os gráficos e as tabelas ---------- */
 const FL_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function flPdf(array $in): string {
@@ -397,6 +414,43 @@ function flPdf(array $in): string {
     $y += 4; $L = []; $tt = ['bruto' => 0, 'liquido' => 0, 'desp' => 0];
     foreach ($LOC as $x) { $L[] = [$x['local'], finBrl($x['bruto']), finBrl($x['liquido']), finBrl($x['desp']), finBrl($x['res']), $pc($x['res'], $x['bruto']), '_neg' => [4 => $x['res'] < 0]]; foreach ($tt as $k => $_) $tt[$k] += $x[$k]; }
     $tabela([['Local', 150, 'E'], ['Receita bruta', 82, 'D'], ['Líquida', 78, 'D'], ['Despesas', 78, 'D'], ['Resultado', 82, 'D'], ['Margem', $W - 470, 'D']], $L, ['Total', finBrl($tt['bruto']), finBrl($tt['liquido']), finBrl($tt['desp']), finBrl($tt['bruto'] - $tt['desp']), $pc($tt['bruto'] - $tt['desp'], $tt['bruto'])]);
+  }
+  /* 3.99: o resultado de cada local, mês a mês: uma linha para cada local, a barra verde sobe (no positivo) e a vermelha desce (no negativo),
+     com o valor em cima ou embaixo da barra. Todos na mesma escala. Os meses no alto (de novo em cada página). */
+  $U = flUnid($R);
+  if ($U) {
+    $OK = '3F8F5E'; $RUIM = 'B8402A';
+    $secao('Resultado de cada local, mês a mês', 'Receita bruta menos despesas de cada local (o investimento fica fora). Verde: ficou no positivo. Vermelho: ficou no negativo.', 90 + 70 * min(3, count($U)));
+    $vals = [0.0]; foreach ($U as $u) foreach ($u['M'] as $x) if ($x['tem']) $vals[] = $x['res'];
+    $topo = max($vals); $fundo = min($vals); $amp = max(1.0, $topo - $fundo);
+    $rw = 126; $gx = $M + $rw; $gw = $W - $rw; $cwm = $gw / 12; $bwm = min(15, $cwm * 0.55); $padT = 10; $rh = 40; $padB = 10; $alt = $padT + $rh + $padB + 6;
+    $curto = function ($v) { $a = abs($v); $s = $v < -0.004 ? '-' : ($v > 0.004 ? '+' : '');
+      if ($a >= 1e6) return $s . number_format($a / 1e6, 1, ',', '.') . ' mi';
+      if ($a >= 1e3) return $s . number_format($a / 1e3, $a >= 1e5 ? 0 : 1, ',', '.') . ' mil';
+      return $s . number_format($a, 0, ',', '.'); };
+    $meses = function () use ($p, $gx, $cwm, $mes, $M, $W, $TINTA, $MUDO, $GRADE, &$y) {
+      for ($m = 1; $m <= 12; $m++) $p->texto($gx + $cwm * ($m - 1) + $cwm / 2, $y + 9, mb_strtoupper(mb_substr(FL_MESES[$m - 1], 0, 3)), 7, true, $mes === $m ? $TINTA : $MUDO, 'C');
+      $p->texto($M, $y + 9, 'LOCAL · NO ANO', 7, true, $MUDO); $y += 13; $p->linha($M, $y, $M + $W, $y, $GRADE, 0.8); $y += 2; };
+    $cabe($alt + 15); $meses();
+    foreach ($U as $u) {
+      if ($y + $alt > PdfSimples::H - 46) { $cabe(999); $meses(); }
+      $cor = $u['res'] < -0.004 ? $RUIM : $OK;
+      $p->ret($M, $y + 8, 3, 38, $cor);
+      $p->texto($M + 9, $y + 18, $p->corta($u['local'], $rw - 16, 9, true), 9, true, $TINTA);
+      $p->texto($M + 9, $y + 31, finBrl($u['res']), 8.6, true, $cor);
+      $p->texto($M + 9, $y + 42, $u['res'] < -0.004 ? 'no vermelho no ano' : 'no verde no ano', 7.2, false, $MUDO);
+      $Y = fn($v) => $y + $padT + $rh * ($topo - $v) / $amp; $z = $Y(0);
+      if ($mes) $p->ret($gx + $cwm * ($mes - 1) + 1, $y + 2, $cwm - 2, $alt - 6, 'FBEFE3', 3);
+      $p->linha($gx, $z, $gx + $gw, $z, 'B8AFA4', 0.7);
+      foreach ($u['M'] as $m => $x) {
+        if (!$x['tem']) continue;
+        $cx = $gx + $cwm * ($m - 1) + $cwm / 2; $v = $x['res']; $h = max(1.2, abs($Y($v) - $z)); $c = $v < -0.004 ? $RUIM : ($v > 0.004 ? $OK : 'B8AFA4');
+        $p->ret($cx - $bwm / 2, $v < 0 ? $z : $z - $h, $bwm, $h, $c, 1.5);
+        $p->texto($cx, $v < 0 ? $z + $h + 7 : $z - $h - 2.5, $curto($v), 6.2, $mes === $m, $TINTA, 'C');
+      }
+      $y += $alt; $p->linha($M, $y - 3, $M + $W, $y - 3, 'F3ECE2', 0.5);
+    }
+    $y += 4;
   }
   // o que mais vendeu: os sub itens
   if ($C['sub']) {
