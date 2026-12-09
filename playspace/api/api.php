@@ -152,7 +152,7 @@ function dados(array $eu): array {
   $q->execute([date('Y-m-d') . ' 00:00:00']); $fora = pendFora();   // quem a equipe tirou da lista hoje ("não vai fazer agora") não volta
   $pend = array_values(array_filter(array_map(fn($p) => ['id' => (int)$p['id'], 'em' => $p['criado_em']], $q->fetchAll()), fn($p) => !isset($fora[$p['id']])));
   return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
-    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu, 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */
+    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu, 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */ 'caixa_fechado' => caixasFechados(null, $eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 3.93 */
     'idface' => (function (array $x) use ($eu) { if ($eu['papel'] !== 'gestor') unset($x['chave'], $x['push_url'], $x['url_ponte']); return $x; })(idfaceEstado()),   /* 1.49: a chave da ponte só para o gestor */ 'whats' => whatsResumo(), 'agora' => agora(), 'exemplo' => ($ex = cfg('exemplo', null)) && is_array($ex) ? count($ex['criancas'] ?? []) : 0,
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
@@ -205,6 +205,7 @@ function conferirCadastro(array $d, array $atual = []): void {
   }
 }
 
+lojaFechadaBarra($acao);   /* 3.93: a loja fechada (o caixa batido): só o gestor lança */
 switch ($acao) {
   /* ---------- entrar e sair ---------- */
   case 'estado': {
@@ -254,7 +255,29 @@ switch ($acao) {
   case 'caixa_dia': { /* 2.26: o caixa e os finalizados de outro dia (Finalizados do dia → Ontem / outra data); quem não é o gestor vê só a unidade dele */
     $u = exigir(); $dia = (string)($in['dia'] ?? ''); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $dia) || !checkdate((int)substr($dia, 5, 2), (int)substr($dia, 8, 2), (int)substr($dia, 0, 4))) falha('Escolha uma data.');
     if ($dia > date('Y-m-d')) falha('Esse dia ainda não chegou.'); session_write_close(); $so = $u['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2);
-    responder(['dia' => $dia, 'caixa' => caixaDoDia($so, $dia), 'finalizados' => finalizadosDoDia($so, $dia)]);
+    responder(['dia' => $dia, 'caixa' => caixaDoDia($so, $dia), 'finalizados' => finalizadosDoDia($so, $dia), 'fechados' => caixasFechados($dia, $so)]);   /* 3.93 */
+  }
+  case 'caixa_bater': { /* 3.93: o Bater caixa. Com criança no espaço não fecha. Cada forma da notinha tem de bater com o sistema; não bateu,
+       fica a pendência (a tentativa, para o gestor ver) e a loja não fecha. Bateu: a loja fecha hoje na unidade (só o gestor lança) */
+    $us = exigir(); $u = $us['papel'] === 'gestor' ? (int)($in['uni'] ?? 0) : (int)(unidadeDoPedido() ?? 0);
+    $qa = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $qa->execute([$u]); if ($u <= 0 || !$qa->fetchColumn()) falha('Escolha a unidade do caixa.');
+    if (lojaFechada($u)) falha('O caixa desta unidade já foi batido hoje: a loja está fechada.', 409);
+    $nt = []; foreach (CX_FORMAS as $f => $nome) { $t = $in['notinha'][$f] ?? 0; if ($t === '' || $t === null) $t = 0;
+      if (!is_numeric($t) || (float)$t < 0 || (float)$t > 9999999) falha('Confira o valor de ' . $nome . '.'); $nt[$f] = round((float)$t, 2); }
+    $qd = db()->prepare('SELECT nome FROM criancas WHERE ativo = 1 AND entrou IS NOT NULL AND unidade_id = ? ORDER BY nome'); $qd->execute([$u]); $dentro = $qd->fetchAll(PDO::FETCH_COLUMN);
+    if ($dentro) responder(['fechou' => false, 'criancas' => $dentro, 'pend' => []]);
+    $sis = cxSomaFormas($u); $pend = []; foreach (CX_FORMAS as $f => $nome) if (abs($sis[$f] - $nt[$f]) >= 0.01) $pend[] = ['f' => $f, 'notinha' => $nt[$f], 'sistema' => $sis[$f]];
+    $quem = maiusculo(primeiroNome((string)$us['nome']));
+    db()->prepare('INSERT INTO caixa_fechado (dia, unidade_id, fechado_em, fechado_por, por_id, estado, notinha, sistema) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([date('Y-m-d'), $u, date('Y-m-d H:i:s'), $quem, (int)($us['id'] ?? 0), $pend ? 'pendente' : 'fechado', json_encode($nt), json_encode($sis)]);
+    registrar('obs', null, '', $pend ? 'Bater caixa: não bateu (' . implode('; ', array_map(fn($x) => CX_FORMAS[$x['f']] . ': notinha ' . dinheiro($x['notinha']) . ', sistema ' . dinheiro($x['sistema']), $pend)) . ') · ' . $quem : 'Caixa batido: tudo bateu e a loja fechou · ' . $quem, null, $u);
+    responder(['fechou' => !$pend, 'pend' => $pend, 'fechados' => caixasFechados(null, $us['papel'] === 'gestor' ? 0 : $u)]);
+  }
+  case 'caixa_reabrir': { /* 3.93: o gestor reabre a loja no dia (a atendente volta a lançar). Nada é apagado */
+    $us = exigir(['gestor']); $id = (int)($in['id'] ?? 0); $q = db()->prepare("SELECT * FROM caixa_fechado WHERE id = ? AND estado = 'fechado' AND reaberto_em IS NULL"); $q->execute([$id]); $l = $q->fetch();
+    if (!$l) falha('Essa loja já foi reaberta (ou o caixa não foi batido).', 409); $quem = maiusculo(primeiroNome((string)$us['nome']));
+    db()->prepare('UPDATE caixa_fechado SET reaberto_em = ?, reaberto_por = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $quem, $id]);
+    registrar('obs', null, '', 'Loja reaberta pelo gestor (o caixa tinha sido batido às ' . substr((string)$l['fechado_em'], 11, 5) . ' por ' . $l['fechado_por'] . ') · ' . $quem, null, (int)$l['unidade_id']);
+    responder(['fechados' => caixasFechados(null, 0)]);
   }
   case 'painel_periodo': { /* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): o painel do gestor em outros dias */
     exigir(['gestor']); [$de, $ate] = periodoDoPedido($in); session_write_close();

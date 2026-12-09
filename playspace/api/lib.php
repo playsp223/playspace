@@ -595,6 +595,12 @@ function db(): PDO {
     $pdo->exec("CREATE TRIGGER IF NOT EXISTS vendas_solta_vou_resp AFTER DELETE ON vendas WHEN OLD.voucher = 'resp' BEGIN UPDATE vouchers_resp SET usado_em = NULL, usado_venda = NULL, usado_crianca = NULL WHERE usado_venda = OLD.id; END");
     $pdo->exec('PRAGMA user_version = 68');
   }
+  if ($v < 69) { /* 3.93: o Bater caixa de cada dia e unidade. estado 'fechado' (bateu: a loja fechou) ou 'pendente' (a tentativa que não
+       bateu). notinha = o que a atendente escreveu; sistema = o caixa do sistema na hora. Reaberto pelo gestor: reaberto_em (nada é apagado) */
+    $pdo->exec("CREATE TABLE IF NOT EXISTS caixa_fechado (id INTEGER PRIMARY KEY, dia TEXT NOT NULL, unidade_id INTEGER NOT NULL, fechado_em TEXT NOT NULL, fechado_por TEXT NOT NULL DEFAULT '', por_id INTEGER, estado TEXT NOT NULL DEFAULT 'fechado', notinha TEXT NOT NULL DEFAULT '{}', sistema TEXT NOT NULL DEFAULT '{}', reaberto_em TEXT, reaberto_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS caixa_fechado_dia ON caixa_fechado (dia, unidade_id)');
+    $pdo->exec('PRAGMA user_version = 69');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2599,6 +2605,38 @@ function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer fai
     $o[$u]['total'] = round($o[$u]['total'] + $v, 2); $o[$u]['formas'][$l['forma']] = round(($o[$u]['formas'][$l['forma']] ?? 0) + $v, 2); $o[$u]['grupos'][$l['grupo']] = round(($o[$u]['grupos'][$l['grupo']] ?? 0) + $v, 2); $o[$u]['vendas'][(int)$l['venda_id']] = 1; $o[$u]['n'] = count($o[$u]['vendas']);   // n: quantas vendas devolvidas
     if ((string)$l['item'] !== '') $o[$u]['itens'][$l['item']] = round(($o[$u]['itens'][$l['item']] ?? 0) + $v, 2); }
   foreach ($o as &$x) unset($x['vendas']); unset($x); return $o;
+}
+/* 3.93 (o dono: "no finalizados do dia, eu preciso de um botão em vermelho, bater caixa ... um campo embaixo para elas colocarem o valor
+   que foi de fato ali faturado, que elas têm aqui em notinha ... dá uma pendência caso os valores não estejam batendo e elas não conseguirem
+   finalizar ... quando eu clicar em finalizar, eu já encerro tudo do dia ... é para fechar a loja"; "só o gestor pode fazer lançamento caso
+   necessário"): o caixa de cada forma (o mesmo dos Finalizados do dia, com o devolvido já tirado) e a loja fechada no dia, na unidade */
+const CX_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link', 'areceber' => 'A receber'];
+const CX_BLOQ = ['entrada', 'festa_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
+function cxSomaFormas(int $u, ?string $dia = null): array {
+  $s = array_fill_keys(array_keys(CX_FORMAS), 0.0);
+  foreach (caixaDoDia($u, $dia)['unidades'] as $x) {
+    foreach ($x['grupos'] ?? [] as $g) foreach ($g['formas'] ?? [] as $f => $v) if (isset($s[$f])) $s[$f] = round($s[$f] + (float)$v, 2);
+    foreach ($x['devolvido']['formas'] ?? [] as $f => $v) if (isset($s[$f])) $s[$f] = round($s[$f] - (float)$v, 2); }
+  return $s;
+}
+function caixaFechadoPublico(array $l): array {
+  return ['id' => (int)$l['id'], 'dia' => (string)$l['dia'], 'uni' => (int)$l['unidade_id'], 'em' => (string)$l['fechado_em'], 'por' => (string)$l['fechado_por'], 'estado' => (string)$l['estado'],
+    'notinha' => json_decode((string)$l['notinha'], true) ?: [], 'sistema' => json_decode((string)$l['sistema'], true) ?: [], 'reaberto_em' => $l['reaberto_em'] ?: null, 'reaberto_por' => (string)$l['reaberto_por']];
+}
+function caixasFechados(?string $dia = null, int $so = 0): array {   /* os fechamentos e as tentativas do dia ($so > 0: só a unidade; -2: nada) */
+  if ($so < -1) return []; $q = db()->prepare('SELECT * FROM caixa_fechado WHERE dia = ?' . ($so > 0 ? ' AND unidade_id = ' . (int)$so : '') . ' ORDER BY id'); $q->execute([$dia ?: date('Y-m-d')]);
+  return array_map('caixaFechadoPublico', $q->fetchAll());
+}
+function lojaFechada(int $u, ?string $dia = null): ?array {
+  $q = db()->prepare("SELECT * FROM caixa_fechado WHERE dia = ? AND unidade_id = ? AND estado = 'fechado' AND reaberto_em IS NULL ORDER BY id DESC LIMIT 1"); $q->execute([$dia ?: date('Y-m-d'), $u]);
+  $l = $q->fetch(); return $l ?: null;
+}
+/* com a loja fechada, quem não é o gestor não lança nada no dia, na unidade (o que foi feito sem internet antes do fechamento ainda entra) */
+function lojaFechadaBarra(string $acao): void {
+  if (!in_array($acao, CX_BLOQ, true)) return; $eu = eu(); if (!$eu || $eu['papel'] === 'gestor') return;
+  $u = (int)(unidadeDoPedido() ?? 0); if ($u <= 0) return; $f = lojaFechada($u); if (!$f) return;
+  if (!empty($GLOBALS['PS_OFF']['em']) && strtotime((string)$GLOBALS['PS_OFF']['em']) < strtotime((string)$f['fechado_em'])) return;
+  falha('A loja já fechou hoje: o caixa foi batido às ' . substr((string)$f['fechado_em'], 11, 5) . ' por ' . $f['fechado_por'] . '. Só o gestor faz lançamento.', 423);
 }
 function caixaDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: $so = só esta unidade (quem não é o gestor vê só a dele). 2.26: $dia = outro dia */
   [$d0, $d1] = diaDoCaixa($dia); $ehHoje = $d0 === date('Y-m-d') . ' 00:00:00';
