@@ -102,8 +102,8 @@ function dados(array $eu): array {
   // uv: a última linha de venda de cada criança (entre as 2000 linhas mais novas do dia a dia). A tela usa para saber que um atendimento que ficou em aberto num aparelho já foi registrado em outro
   $uv = []; foreach ($db->query("SELECT crianca_id, MAX(id) m FROM registros WHERE id > (SELECT COALESCE(MAX(id), 0) - 2000 FROM registros) AND tipo = 'venda' AND crianca_id IS NOT NULL AND texto NOT LIKE 'FESTA %' AND texto NOT LIKE 'FESTA:%' AND texto NOT LIKE 'UPGRADE DE FESTA%' AND texto NOT LIKE 'ADICIONAL DE FESTA%' GROUP BY crianca_id")->fetchAll() as $l) $uv[(int)$l['crianca_id']] = (int)$l['m'];   // 1.12: a venda da festa não derruba o atendimento comum que estava guardado
   // vouch: a criança tem um voucher de hoje sem saída depois dele (o da visita em curso, ou um guardado): a tela mostra e não oferece outro
-  $vou = []; $qv = $db->prepare("SELECT v.crianca_id FROM vendas v WHERE v.quando >= ? AND v.voucher != '' AND v.quando > COALESCE((SELECT MAX(x.saiu) FROM visitas x WHERE x.crianca_id = v.crianca_id), '')"); $qv->execute([date('Y-m-d') . ' 00:00:00']);
-  foreach ($qv->fetchAll() as $l) $vou[(int)$l['crianca_id']] = true;
+  $vou = []; $qv = $db->prepare("SELECT v.crianca_id, v.minutos FROM vendas v WHERE v.quando >= ? AND v.voucher != '' AND v.quando > COALESCE((SELECT MAX(x.saiu) FROM visitas x WHERE x.crianca_id = v.crianca_id), '')"); $qv->execute([date('Y-m-d') . ' 00:00:00']);
+  foreach ($qv->fetchAll() as $l) $vou[(int)$l['crianca_id']] = ($vou[(int)$l['crianca_id']] ?? 0) + max(1, (int)$l['minutos']);   /* 3.92: os minutos */
   $planos = planosDoEspaco();   // de onde sai o tempo de quem está no espaço: 'pacote' ou 'avulso'
   // 1.01: quem já recebeu horas de uma importação (não recebe de novo: a tela mostra isso antes de importar)
   $imph = array_flip(array_map('intval', $db->query("SELECT crianca_id FROM vendas WHERE servico = '" . SERV_IMPORTADO . "'")->fetchAll(PDO::FETCH_COLUMN)));
@@ -116,7 +116,7 @@ function dados(array $eu): array {
   foreach ($qk->fetchAll() as $l) { $dk = json_decode((string)$l['dados'], true); $k = (int)$l['crianca_id']; $cort[$k]['esp'] = ($cort[$k]['esp'] ?? 0) + (int)(is_array($dk) ? ($dk['min'] ?? 0) : 0); }
   $qk = $db->prepare('SELECT crianca_id, minutos FROM vendas WHERE servico = ? AND quando >= ?'); $qk->execute([SERV_CORTESIA, $hj0]);
   foreach ($qk->fetchAll() as $l) { $k = (int)$l['crianca_id']; $cort[$k]['min'] = ($cort[$k]['min'] ?? 0) + (int)$l['minutos']; }
-  foreach ($criancas as &$c) { if (isset($cort[$c['id']])) $c['cort'] = ['min' => (int)($cort[$c['id']]['min'] ?? 0), 'esp' => (int)($cort[$c['id']]['esp'] ?? 0)]; if (isset($papeis[$c['id']])) $c['festa_papel'] = $papeis[$c['id']]; if ($c['entrou']) { $c['plano'] = $planos[$c['id']] ?? 'avulso'; $c['tvis'] = $tvis[$c['id']] ?? 0; } $c['visitas'] = $porCrianca[$c['id']] ?? []; $c['venda'] = $ultimas[$c['id']] ?? null; $c['atraso'] = $atrasos[$c['id']] ?? null; $c['uv'] = $uv[$c['id']] ?? 0; $c['vouch'] = isset($vou[$c['id']]); if (isset($imph[$c['id']])) $c['imph'] = true; if (isset($pendi[$c['id']])) { $c['pendi'] = $pendi[$c['id']]; $c['pend'] = round(array_sum(array_column($pendi[$c['id']], 'v')), 2); } if (ehExemplo($c['id'])) $c['teste'] = true; }   // teste: criança dos dados de exemplo (o botão do rodapé)
+  foreach ($criancas as &$c) { if (isset($cort[$c['id']])) $c['cort'] = ['min' => (int)($cort[$c['id']]['min'] ?? 0), 'esp' => (int)($cort[$c['id']]['esp'] ?? 0)]; if (isset($papeis[$c['id']])) $c['festa_papel'] = $papeis[$c['id']]; if ($c['entrou']) { $c['plano'] = $planos[$c['id']] ?? 'avulso'; $c['tvis'] = $tvis[$c['id']] ?? 0; } $c['visitas'] = $porCrianca[$c['id']] ?? []; $c['venda'] = $ultimas[$c['id']] ?? null; $c['atraso'] = $atrasos[$c['id']] ?? null; $c['uv'] = $uv[$c['id']] ?? 0; $c['vouch'] = $vou[$c['id']] ?? false; if (isset($imph[$c['id']])) $c['imph'] = true; if (isset($pendi[$c['id']])) { $c['pendi'] = $pendi[$c['id']]; $c['pend'] = round(array_sum(array_column($pendi[$c['id']], 'v')), 2); } if (ehExemplo($c['id'])) $c['teste'] = true; }   // teste: criança dos dados de exemplo (o botão do rodapé)
   unset($c);
   return $criancas; });
   /* 3.35: o cliente é de todos, mas o movimento é da unidade: as visitas da outra unidade não vão; a última compra de lá vai só com as horas;
@@ -152,7 +152,7 @@ function dados(array $eu): array {
   $q->execute([date('Y-m-d') . ' 00:00:00']); $fora = pendFora();   // quem a equipe tirou da lista hoje ("não vai fazer agora") não volta
   $pend = array_values(array_filter(array_map(fn($p) => ['id' => (int)$p['id'], 'em' => $p['criado_em']], $q->fetchAll()), fn($p) => !isset($fora[$p['id']])));
   return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
-    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu, 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(),
+    'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu, 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */
     'idface' => (function (array $x) use ($eu) { if ($eu['papel'] !== 'gestor') unset($x['chave'], $x['push_url'], $x['url_ponte']); return $x; })(idfaceEstado()),   /* 1.49: a chave da ponte só para o gestor */ 'whats' => whatsResumo(), 'agora' => agora(), 'exemplo' => ($ex = cfg('exemplo', null)) && is_array($ex) ? count($ex['criancas'] ?? []) : 0,
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
@@ -268,6 +268,26 @@ switch ($acao) {
     exigir(['gestor']); $id = (int)($in['id'] ?? 0); $q = $db->prepare("SELECT id FROM vendas WHERE id = ? AND voucher != ''"); $q->execute([$id]);
     if (!$q->fetch()) falha('Esse voucher não existe mais.', 404);
     $obs = obsVoucher($in['obs'] ?? ''); $db->prepare('UPDATE vendas SET voucher_obs = ? WHERE id = ?')->execute([$obs, $id]); responder(['ok' => true, 'id' => $id, 'obs' => $obs]);
+  }
+  case 'voucher_resp_dar': { /* 3.92: o gestor dá vouchers ao responsável (o tempo de cada um e quantos) */
+    $u = exigir(['gestor']); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Cliente não encontrado.', 404);
+    if (!servicoTempo()) falha('Não há serviço de tempo de recreação para o voucher.');
+    $min = (int)($in['min'] ?? 0); if (!in_array($min, VOU_RESP_MIN, true)) falha('Escolha o tempo do voucher.');
+    $qtd = (int)($in['qtd'] ?? 1); if ($qtd < 1 || $qtd > VOU_RESP_MAX) falha('Escolha de 1 a ' . VOU_RESP_MAX . ' vouchers.');
+    $obs = obsVoucher($in['obs'] ?? ''); $por = primeiroNome((string)$u['nome']); $em = agora();
+    $ins = $db->prepare('INSERT INTO vouchers_resp (crianca_id, minutos, obs, dado_em, dado_por) VALUES (?, ?, ?, ?, ?)');
+    $db->beginTransaction(); try { for ($i = 0; $i < $qtd; $i++) $ins->execute([(int)$c['id'], $min, $obs, $em, $por]); $db->commit(); } catch (Throwable $e) { $db->rollBack(); throw $e; }
+    $quem = (string)$c['resp'] !== '' ? (string)$c['resp'] : (string)$c['nome'];
+    registrar('obs', (int)$c['id'], $c['nome'], 'Voucher do responsável: ' . ($qtd === 1 ? '1 voucher' : $qtd . ' vouchers') . ' de ' . dur($min) . ' para ' . $quem . ' (usa na entrada)' . ($obs !== '' ? ' · ' . $obs : '') . ' · por ' . $por);
+    responder(['vou_resp' => array_map('vouRespPublico', vouRespDaFamilia($c))]);
+  }
+  case 'voucher_resp_tirar': { /* 3.92: o gestor tira um voucher do responsável que ainda não foi usado (fica guardado como tirado) */
+    $u = exigir(['gestor']); $q = $db->prepare('SELECT * FROM vouchers_resp WHERE id = ?'); $q->execute([(int)($in['id'] ?? 0)]); $v = $q->fetch();
+    if (!$v || $v['tirado_em'] !== null) falha('Esse voucher não está mais com o responsável.', 404);
+    if ($v['usado_em'] !== null) falha('Esse voucher já foi usado.', 409);
+    $por = primeiroNome((string)$u['nome']); $db->prepare('UPDATE vouchers_resp SET tirado_em = ?, tirado_por = ? WHERE id = ? AND usado_em IS NULL')->execute([agora(), $por, (int)$v['id']]);
+    $c = crianca((int)$v['crianca_id']); if ($c) registrar('obs', (int)$c['id'], $c['nome'], 'Voucher do responsável de ' . dur((int)$v['minutos']) . ' tirado · por ' . $por);
+    responder(['vou_resp' => $c ? array_map('vouRespPublico', vouRespDaFamilia($c)) : []]);
   }
   case 'criar_gestor': { // só quando ainda não existe ninguém
     if ((int)$db->query('SELECT COUNT(*) FROM usuarios')->fetchColumn() > 0) falha('O primeiro gestor já foi criado. Entre com o login dele.', 409);
@@ -661,11 +681,24 @@ switch ($acao) {
   }
   case 'entrada': { // à mão. Sem o iDFace é o jeito normal: toda a equipe. Com o iDFace, só gestor e supervisor, para corrigir
     // 1.15: não exige mais um período comprado. Quem tem horas usa as horas; quem não tem entra na recreação avulsa e acerta na saída
-    $manual = modoManual(); if ($manual) exigir(); else exigir(['gestor', 'supervisor']);
+    $manual = modoManual(); $us = $manual ? exigir() : exigir(['gestor', 'supervisor']);
     $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
     if (($c['lote'] ?? '') === 'balcao') falha('O cliente da loja da Casa Tom não entra no espaço.');   /* 2.00 */
     if ($c['entrou']) falha($c['nome'] . ' já está no espaço.');
-    responder(fazerEntrada($c, 'mão', null, null, vendedoraDoPedido($in['vendedora'] ?? '')));   /* 1.68: quem abriu o pedido */
+    $vend = vendedoraDoPedido($in['vendedora'] ?? ''); $ve = null;
+    /* 3.92 (o dono: "na entrada, eu tenho que colocar a opção de voucher por criança ... se eu estou colocando para entrar 2 crianças, eu
+       tenho que ter essa opção"): a criança entra com o voucher (o do responsável, se ele tem; senão o do shopping), um por criança */
+    if (!empty($in['voucher'])) { if (!servicoTempo()) falha('Não há serviço de tempo de recreação para usar o voucher.'); if (voucherAberto($c)) falha(voucherJaTem($c));
+      $ve = usarVoucher($c, $us, $vend, obsVoucher($in['voucher_obs'] ?? '')); $c = crianca((int)$c['id']); }
+    $r = fazerEntrada($c, 'mão', null, null, $vend);   /* 1.68: quem abriu o pedido */
+    if ($ve) $r['voucher'] = ['venda' => $ve['venda'], 'registro' => $ve['registro'], 'n' => $ve['n'], 'min' => $ve['minutos'], 'resp' => $ve['resp']];
+    responder($r);
+  }
+  case 'saida_trava': { /* 3.92: o pagamento da saída abriu: o tempo destas crianças para aqui (até PARADA_SEG), só neste aparelho */
+    exigir(); $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', (array)($in['ids'] ?? []))))), 0, 12); $t = time();
+    $L = is_array($_SESSION['parada'] ?? null) ? $_SESSION['parada'] : []; foreach ($L as $k => $x) if ($t - (int)$x > PARADA_SEG + 60) unset($L[$k]);
+    $ok = []; foreach ($ids as $id) { $c = crianca($id); if ($c && $c['entrou']) { $L[$id] = $t; $ok[] = $id; } }
+    $_SESSION['parada'] = $L; responder(['em' => date('Y-m-d H:i:s', $t), 'seg' => PARADA_SEG, 'ids' => $ok]);
   }
   case 'festa_entrada': { // 1.29: a criança entra na festa de hoje, como aniversariante ou convidado: sem cobrar e sem gastar horas
     $u = exigir();   // (toda a equipe, também com o iDFace ligado: o aparelho não sabe que a criança veio para a festa)
@@ -742,6 +775,9 @@ switch ($acao) {
     if (!empty($GLOBALS['PS_OFF']['em'])) { $te = strtotime((string)$c['entrou']); $to = strtotime((string)$GLOBALS['PS_OFF']['em']);   // 1.45 (auditoria): a saída feita sem internet de antes da entrada de agora não entra (sem deixar cobrança para trás)
       if ($to < $te - 60) falha('Esta saída, feita sem internet às ' . substr((string)$GLOBALS['PS_OFF']['em'], 11, 5) . ', é de antes da entrada de agora (' . substr((string)$c['entrou'], 11, 5) . '): não entra sozinha. Confira com o gestor.', 409);
       if ($to < $te) $GLOBALS['PS_AGORA'] = $te; }   // (o relógio do computador um pouco atrás: vale a hora da entrada)
+    /* 3.92: o tempo parado no pagamento da saída (saida_trava): dentro do prazo, a saída inteira é feita na hora em que o pagamento abriu */
+    $parada = 0; if (!empty($in['parada']) && empty($GLOBALS['PS_OFF']['em']) && trim((string)($in['quando'] ?? '')) === '') { $tp = (int)($_SESSION['parada'][(int)$c['id']] ?? 0);
+      if ($tp > 0 && time() - $tp <= PARADA_SEG + 20 && $tp >= strtotime((string)$c['entrou'])) { $GLOBALS['PS_AGORA'] = $tp; $parada = $tp; } }
     if (!empty($c['festa_id'])) unset($in['avulso']);   // 1.29: a visita da festa não gasta horas: não há o que pagar avulso
     // gestor e supervisor podem dizer a hora em que a criança saiu de verdade (saída esquecida), com o motivo
     $hh = trim((string)($in['quando'] ?? '')); $corrige = null;
@@ -772,7 +808,7 @@ switch ($acao) {
     $pendentes = pendentesDaVisita($c);   // 1.02: o que ficou para pagar na saída (visto antes de dar a saída: depois dela a visita já fechou)
     $ud = eu(); $desc = lerDesconto($in['desconto'] ?? null, $ud ?: [], $c);   // 1.04: o desconto do gestor (conferido antes de dar a saída)
     $pgS = lerPagamento($in['pagamento'] ?? null); $parcS = $pgS ? lerParcelas($in, $pgS, $us, $c) : PARC_NADA;   // 1.89: em quantas vezes no crédito (conferido antes de dar a saída)
-    $r = fazerSaida($c, 'mão', null, $av !== null); $r['pend'] = round(array_sum(array_map(fn($v) => (float)$v['falta'], $pendentes)), 2); if ($av) $r['avulso'] = $av; if ($famH) $r['familia'] = $famH;
+    $r = fazerSaida($c, 'mão', null, $av !== null); if ($parada) { $_SESSION['parada_vis'][(int)$r['visita']] = 1; unset($_SESSION['parada'][(int)$c['id']]); $r['parada'] = date('H:i', $parada); }   /* 3.92 */ $r['pend'] = round(array_sum(array_map(fn($v) => (float)$v['falta'], $pendentes)), 2); if ($av) $r['avulso'] = $av; if ($famH) $r['familia'] = $famH;
     if ($corrige !== null) { $k = corrigirSaida((int)$r['visita'], $corrige, $u, $motivo); $r['corrigida'] = $k; $r['debitado'] = $k['debitado']; $r['atraso'] = atrasoDaVisita((int)$c['id'], (string)$c['entrou'], date('Y-m-d H:i:s', time() + 5)); }
     // 0.90: a forma em que as cobranças por atraso desta visita foram recebidas. Vale só para as que ainda não estavam pagas, até o valor de cada uma
     $q = $db->prepare('SELECT id, valor FROM vendas WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND NOT EXISTS (SELECT 1 FROM pagamentos p WHERE p.venda_id = vendas.id) ORDER BY id'); $q->execute([(int)$c['id'], (string)$c['entrou']]); $autos = $q->fetchAll();   // as cobranças por atraso desta visita que ainda não foram pagas
@@ -866,7 +902,7 @@ switch ($acao) {
   case 'desfazer_saida': {
     $us = modoManual() ? exigir() : exigir(['gestor', 'supervisor']); exigirDesfazer($us); $c = crianca((int)($in['id'] ?? 0)); if (!$c) falha('Nada para desfazer.');
     $q = $db->prepare('SELECT * FROM visitas WHERE id = ? AND crianca_id = ?'); $q->execute([(int)($in['visita'] ?? 0), $c['id']]); $v = $q->fetch(); if (!$v) falha('Nada para desfazer.');
-    if (time() - strtotime((string)$v['saiu']) > 120) falha('O tempo de desfazer esta saída já passou.');
+    if (time() - strtotime((string)$v['saiu']) > 120 + (!empty($_SESSION['parada_vis'][(int)$v['id']]) ? PARADA_SEG + 20 : 0)) falha('O tempo de desfazer esta saída já passou.');   /* 3.92: a saída feita com o tempo parado */
     $estorna = podeEstornar($us);
     if (!$estorna) { // 1.21: a saída que recebeu pagamento não é desfeita por quem não estorna (o pagamento sairia junto, sem rastro)
       $recebeu = false;

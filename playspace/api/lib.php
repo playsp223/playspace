@@ -587,6 +587,14 @@ function db(): PDO {
     try { $pdo->exec("ALTER TABLE festas ADD COLUMN lead TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 67');
   }
+  if ($v < 68) { /* 3.92: o voucher do responsável (o gestor dá, com o tempo; fica no responsável e é usado na entrada de uma criança).
+       Um voucher por linha. Usado: usado_em e a venda do voucher. Tirado pelo gestor: tirado_em (nada é apagado). A venda do voucher
+       desfeita ou apagada (o Desfazer da entrada, o cancelamento) solta o voucher de novo (o gatilho) */
+    $pdo->exec("CREATE TABLE IF NOT EXISTS vouchers_resp (id INTEGER PRIMARY KEY, crianca_id INTEGER NOT NULL, minutos INTEGER NOT NULL, obs TEXT NOT NULL DEFAULT '', dado_em TEXT NOT NULL, dado_por TEXT NOT NULL DEFAULT '', usado_em TEXT, usado_venda INTEGER, usado_crianca INTEGER, tirado_em TEXT, tirado_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS vouchers_resp_cri ON vouchers_resp (crianca_id)');
+    $pdo->exec("CREATE TRIGGER IF NOT EXISTS vendas_solta_vou_resp AFTER DELETE ON vendas WHEN OLD.voucher = 'resp' BEGIN UPDATE vouchers_resp SET usado_em = NULL, usado_venda = NULL, usado_crianca = NULL WHERE usado_venda = OLD.id; END");
+    $pdo->exec('PRAGMA user_version = 68');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -651,7 +659,7 @@ function unidadeDoPedido(): ?int {
     /* 1.91 (auditoria): a atendente fica na unidade em que entrou e na Casa Tom do mesmo lugar (a tela já não deixava trocar; o servidor
        também não deixa mais): outra unidade no cabeçalho vale como a de quando entrou */
     $u0 = (int)($_SESSION['uni0'] ?? 0); $eu = $u0 > 0 && $GLOBALS['_unidade'] !== null && $GLOBALS['_unidade'] !== $u0 ? eu() : null;
-    if ($eu && $eu['papel'] !== 'gestor' && !uniPar($u0, (int)$GLOBALS['_unidade'])) {   /* 2.37: no lugar separado, só a unidade em que entrou. 3.35: a supervisora também (só o gestor troca) */
+    if ($eu && $eu['papel'] !== 'gestor') {   /* 2.37: no lugar separado, só a unidade em que entrou. 3.35: a supervisora também (só o gestor troca). 3.92: também com o Play e a Casa Tom juntos */
       $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$u0]); $GLOBALS['_unidade'] = $q->fetchColumn() ? $u0 : null; }
     /* 3.35: quem não é o gestor e mandou o pedido sem a unidade fica na unidade em que entrou (sem nenhuma, não vê nada); quem entrou num
        aparelho ainda sem unidade fica presa na primeira que escolher */
@@ -659,7 +667,7 @@ function unidadeDoPedido(): ?int {
     /* 2.02: a pessoa com a unidade escolhida pelo gestor (Ajustes → Equipe) fica nela, venha o pedido de que aparelho vier; só o gestor troca */
     $eu2 = eu(); $fixa = $eu2 && $eu2['papel'] !== 'gestor' ? (int)($eu2['unidade_id'] ?? 0) : 0;
     /* 2.35 (o dono: "Morumbi só visualiza Casatom Morumbi e Morumbi"): e a Casa Tom do mesmo lugar */
-    if ($fixa > 0 && !($GLOBALS['_unidade'] !== null && $GLOBALS['_unidade'] !== $fixa && uniPar($fixa, (int)$GLOBALS['_unidade']))) { $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$fixa]); if ($q->fetchColumn()) $GLOBALS['_unidade'] = $fixa; }
+    if ($fixa > 0 && $GLOBALS['_unidade'] !== $fixa) {   /* 3.92: só a unidade dela (a Casa Tom tem o login da Casa Tom) */ $q = db()->prepare('SELECT id FROM unidades WHERE id = ? AND ativo = 1'); $q->execute([$fixa]); if ($q->fetchColumn()) $GLOBALS['_unidade'] = $fixa; }
   }
   return $GLOBALS['_unidade'];
 }
@@ -1993,13 +2001,16 @@ function voucherJaTem(array $c): string { return $c['nome'] . ($c['entrou'] ? ' 
 function usarVoucher(array $c, array $u, string $quem = '', string $obs = ''): array {   /* 3.90: quem colocou e a observação */
   $st = servicoTempo(); if (!$st) falha('Não há serviço de tempo de recreação para usar o voucher.');
   if (voucherAberto($c)) falha(voucherJaTem($c));
-  $db = db(); $p = periodo(); $cobriu = null;
+  $db = db(); $p = periodo(); $cobriu = null; $vr = null; $min = $p;   /* 3.92: vr = o voucher do responsável usado (na entrada), com o tempo dele */
   $q = $db->prepare("SELECT COUNT(*) FROM vendas WHERE crianca_id = ? AND voucher != '' AND quando >= ?"); $q->execute([$c['id'], date('Y-m-d') . ' 00:00:00']); $n = (int)$q->fetchColumn() + 1;
   $db->exec('BEGIN IMMEDIATE');   // junto com a cobrança por atraso: uma coisa de cada vez
   try {
     $c = crianca((int)$c['id']); $auto = null;
     if ($c['entrou']) { $qa = $db->prepare('SELECT * FROM vendas WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND NOT EXISTS (SELECT 1 FROM pagamentos p WHERE p.venda_id = vendas.id) ORDER BY id DESC LIMIT 1'); $qa->execute([$c['id'], $c['entrou']]); $auto = $qa->fetch() ?: null; }
-    $x = fazerVenda($c, $p, 0.0, (int)$u['id'], 'voucher' . ($n > 1 ? ' (' . $n . 'º de hoje)' : '') . ($auto ? ' · cobriu ' . dur((int)$auto['minutos']) . ' de recreação (' . dinheiro((float)$auto['valor']) . ')' : ''), (string)$st['n'], false, '', ['voucher' => 'sim', 'cheio' => (float)$st['v']]);
+    if (!$c['entrou']) { $vr = vouRespDaFamilia($c)[0] ?? null; if ($vr) $min = max($p, (int)$vr['minutos']); }   /* 3.92: na entrada, o voucher do responsável vem primeiro */
+    $x = fazerVenda($c, $min, 0.0, (int)$u['id'], ($vr ? 'voucher do responsável · ' . dur($min) : 'voucher') . ($n > 1 ? ' (' . $n . 'º de hoje)' : '') . ($auto ? ' · cobriu ' . dur((int)$auto['minutos']) . ' de recreação (' . dinheiro((float)$auto['valor']) . ')' : ''), (string)$st['n'], false, '', ['voucher' => $vr ? 'resp' : 'sim', 'cheio' => round($min / $p * (float)$st['v'], 2)]);
+    if ($vr) { $obs = mb_substr(trim('DO RESPONSÁVEL · ' . dur($min) . ' · DADO POR ' . $vr['dado_por'] . ' EM ' . substr((string)$vr['dado_em'], 8, 2) . '/' . substr((string)$vr['dado_em'], 5, 2) . ((string)$vr['obs'] !== '' ? ' · ' . $vr['obs'] : '') . ($obs !== '' ? ' · ' . $obs : '')), 0, 240);
+      $db->prepare('UPDATE vouchers_resp SET usado_em = ?, usado_venda = ?, usado_crianca = ? WHERE id = ? AND usado_em IS NULL')->execute([agora(), (int)$x['venda'], (int)$c['id'], (int)$vr['id']]); }
     $db->prepare('UPDATE vendas SET voucher_por = ?, voucher_obs = ? WHERE id = ?')->execute([$quem, $obs, (int)$x['venda']]);   /* 3.90 */
     if ($auto) {   // primeiro entra o período do voucher, depois sai a cobrança: o saldo nunca fica faltando no meio
       $db->prepare('UPDATE criancas SET pacote_min = MAX(0, pacote_min - ?) WHERE id = ?')->execute([(int)$auto['minutos'], $c['id']]);
@@ -2009,8 +2020,24 @@ function usarVoucher(array $c, array $u, string $quem = '', string $obs = ''): a
     }
     $db->exec('COMMIT');
   } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } throw $e; }
-  return ['venda' => $x['venda'], 'registro' => $x['registro'], 'minutos' => $auto ? 0 : $p, 'cobriu' => $cobriu, 'n' => $n];
+  return ['venda' => $x['venda'], 'registro' => $x['registro'], 'minutos' => $auto ? 0 : $min, 'cobriu' => $cobriu, 'n' => $n, 'resp' => $vr ? $min : 0];
 }
+/* 3.92 (o dono: "o gestor, só o gestor, ao lado de recado, eu quero uma opção voucher, onde eu consiga colocar e selecionar o tempo de
+   voucher que eu estou concedendo para esse pai ... o voucher ele vai ficar no pai"): o voucher do responsável. É da família (o mesmo
+   responsável: o mesmo documento, como as horas do CPF) e é usado na entrada, um por criança: entrando 2 crianças com voucher, saem 2 */
+const VOU_RESP_MIN = [30, 60, 90, 120, 180, 240];   /* os tempos que o gestor escolhe */
+const VOU_RESP_MAX = 20;   /* quantos de uma vez */
+function vouRespIds(array $c): array { return array_values(array_unique(array_merge([(int)$c['id']], array_map(fn($x) => (int)$x['id'], irmaosDe($c))))); }
+function vouRespDaFamilia(array $c): array {
+  $ids = vouRespIds($c); $m = implode(',', array_fill(0, count($ids), '?'));
+  $q = db()->prepare("SELECT * FROM vouchers_resp WHERE crianca_id IN ($m) AND usado_em IS NULL AND tirado_em IS NULL ORDER BY id"); $q->execute($ids); return $q->fetchAll();
+}
+function vouRespPublico(array $v): array { return ['id' => (int)$v['id'], 'crianca' => (int)$v['crianca_id'], 'min' => (int)$v['minutos'], 'obs' => (string)$v['obs'], 'em' => (string)$v['dado_em'], 'por' => (string)$v['dado_por']]; }
+function vouRespAbertos(): array { return array_map('vouRespPublico', db()->query('SELECT * FROM vouchers_resp WHERE usado_em IS NULL AND tirado_em IS NULL ORDER BY id LIMIT 3000')->fetchAll()); }
+/* 3.92 (o dono: "se eu abrir a tela de pagamento de saída, ele trava o tempo ... e se eu não finalizar, ele tem que voltar ao tempo ao que
+   estava"): o pagamento da saída aberto para o tempo por até PARADA_SEG. A hora fica na sessão deste aparelho (saida_trava); a saída
+   dada nesse prazo é feita naquela hora. Fechou sem dar a saída: nada muda, o tempo nunca parou de contar */
+const PARADA_SEG = 120;
 /* 3.90: os vouchers da faixa de dias (a aba Vouchers do gestor): quando, o cliente, a unidade, quem colocou (a atendente escolhida; sem ela,
    o login) e a observação */
 function vouchersDoPeriodo(string $de, string $ate): array {

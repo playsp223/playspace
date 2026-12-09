@@ -422,6 +422,7 @@ body.so .rodape-global { display: none; }
 @media (max-width: 380px) { .fx2-ac .chip { font-size: 12px; height: 62px; } .fx2 .relogio b { font-size: 20px; } }
 .uni-bt { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; height: 30px; padding: 0 13px 0 10px; border-radius: 999px; border: 1.5px solid var(--coral); background: transparent; color: var(--coral); font: 800 12px/1 var(--texto); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .uni-bt > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .uni-bt > svg { flex: none; }
+.uni-bt.so { cursor: default; }   /* 3.92 */
 .uni-bt.falta { border-color: var(--mostarda); background: var(--aviso-bg); color: var(--aviso); animation: pulsa-uni 2.2s ease-in-out infinite; }
 @keyframes pulsa-uni { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 187, 95, .55); } 60% { box-shadow: 0 0 0 9px rgba(240, 187, 95, 0); } }
 :root[data-anim="leve"] .uni-bt.falta { animation: none; }
@@ -2115,6 +2116,23 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .pcd-ent:hover { border-color: #1e88ff; color: #1e88ff; }
 .pcd-ent[aria-pressed="true"] { background: #1e88ff; border-color: #1e88ff; color: #fff; box-shadow: 0 0 0 3px rgba(30,136,255,.25), 0 0 14px rgba(30,136,255,.75); }
 .pcd-ent:disabled { opacity: .6; cursor: wait; }
+/* 3.92: o voucher de cada criança na entrada (ao lado do PCD) e o voucher do responsável */
+.vou-ent { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; margin-left: 6px; border-radius: 999px; border: 2px dashed var(--borda-2); background: var(--card); color: var(--tinta-2); font: 800 12px/1 var(--texto); letter-spacing: .05em; cursor: pointer; vertical-align: middle; transition: background .2s, border-color .2s, color .2s; }
+.vou-ent:hover { border-color: var(--coral); color: var(--coral); }
+.vou-ent[aria-pressed="true"] { border-style: solid; background: var(--coral); border-color: var(--coral); color: #fff; }
+.bt.vou-bt { border-color: var(--coral); color: var(--coral); }
+.vr .vr-tem { border: 1px solid var(--borda); border-radius: 14px; padding: 10px 12px; margin: 6px 0 14px; background: var(--card); }
+.vr .vr-t { margin: 0 0 6px; font-weight: 800; font-size: 13px; }
+.vr .vr-it { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--borda); } .vr .vr-it:first-of-type { border-top: 0; }
+.vr .vr-it b { min-width: 44px; } .vr .vr-it span { flex: 1; min-width: 0; font-size: 13px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.vr .vr-min { display: flex; flex-wrap: wrap; gap: 8px; }
+.vr .vr-chip { min-width: 64px; height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--borda-2); background: var(--card); color: var(--tinta); font: 800 15px/1 var(--texto); cursor: pointer; }
+.vr .vr-chip[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); color: #fff; }
+.vr .vr-qtd { display: inline-flex; align-items: center; gap: 14px; } .vr .vr-qtd button { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--borda-2); background: var(--card); color: var(--tinta); font: 800 20px/1 var(--texto); cursor: pointer; } .vr .vr-qtd b { font-size: 20px; min-width: 24px; text-align: center; }
+.vr .campo { margin: 16px 0 0; } .vr .campo > label { display: block; margin-bottom: 8px; } .vr .explica { margin-top: 0; } .vr .vr-nada { margin: 10px 0 0; }
+.vr #vr-ok { margin-top: 18px; }
+/* 3.92: o tempo parado no pagamento da saída */
+.marca.parada { border-color: #1e88ff; background: rgba(30,136,255,.08); } .marca.parada svg { color: #1e88ff; } .marca.parada.voltou { border-color: var(--borda); background: none; } .marca.parada.voltou svg { color: var(--tinta-2); }
 #sg-quem { margin: 2px 0 14px; }   /* 3.58: "Quem vai sair?" no alto da conta */
 /* 2.64: o check dos carrinhos (para dar baixa e imprimir o cupom de vários de uma vez) e a barra que aparece embaixo */
 .alug-chk { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--borda-2); background: var(--card); color: transparent; vertical-align: middle; cursor: pointer; transition: background .2s, border-color .2s, transform .3s var(--spring); }
@@ -2762,7 +2780,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '3.91';
+const VERSAO = '3.92';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3137,7 +3155,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.cfg = { ...S.cfg, ...d.regra, idface: { ...S.cfg.idface, ...d.idface } };
     S.equipe = d.equipe || [];
     S.produtos = d.produtos || [];
-    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */
+    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */ S.vouResp = Array.isArray(d.vou_resp) ? d.vou_resp : (S.vouResp || []);   /* 3.92 */
     S.unidades = Array.isArray(d.unidades) ? d.unidades : [];   // 1.06: as unidades (as inativas vêm junto, para o nome das antigas)
     S.alugueis = (d.alugueis || []).map(a => ({ ...a, ini: dataDe(a.ini) }));
     S.cupons = (d.cupons || []).map(k => ({ ...k, quando: dataDe(k.quando), em: k.em ? dataDe(k.em) : null }));   // 0.93: o cupom fiscal de cada pagamento
@@ -3151,7 +3169,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.nfEmitir = d.nf_emitir || 0; pedidosChegaram(d.pedidos || []); avisosChegaram(d.avisos || []);   // 1.23: os pedidos de autorização desta tela   // cadastro feito hoje e ainda sem atendimento (para "Falta finalizar")
     nomesEmMaiusculas();
     EU = { nome: d.eu.nome.split(' ')[0], nomeCompleto: d.eu.nome, papel: d.eu.papel, login: d.eu.login, id: d.eu.id, uni: +d.eu.unidade_id || 0, loja: !!+d.eu.loja };   /* 2.10: loja = o computador do balcão */
-    if (uniFixa() && !noPar(+lido('ps-unidade', 0), uniFixa())) guardar('ps-unidade', uniFixa());   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
+    if (uniFixa() && +lido('ps-unidade', 0) !== uniFixa()) guardar('ps-unidade', uniFixa());   /* 3.92: só a unidade dela */   /* 2.38 (o dono: "ele tá voltando pro Play Space sem eu clicar"): a Casa Tom do mesmo lugar também vale */   /* 2.02: a pessoa com a unidade escolhida pelo gestor */
     ABAS = abasDoPapel();
     if (!ABAS.some(a => a[0] === S.tela) && S.tela !== 'festas' && !(S.tela === 'comissoes' && gestor()) && !(modoCT() && TELAS_CT.includes(S.tela))) S.tela = 'horas';   /* 2.53: os Ajustes de comissão (gestor) */   /* 2.38: a tela da Casa Tom (Vendidos do dia, Produtos) fica */   // (1.29: a tela Festas é de todos)
     S.meta = d.meta || null;   /* 1.80: a meta do dia */
@@ -4031,7 +4049,7 @@ if (JANELA_CANAL) JANELA_CANAL.onmessage = e => { const m = e.data || {}; if (m.
    "Continuar aqui". Não sai com registro feito sem internet esperando para ir ao servidor (sairia sem mandar), nem sem internet (não daria
    para entrar de novo), nem no meio da emissão de uma nota. No celular e no tablet não sai (o gestor recebe os pedidos no celular). Para
    teste e suporte, a opção do aparelho ps-sem-sair-sozinho desliga. Computador que dormiu: ao voltar, se já passou dos 5 minutos, sai. */
-const OCIOSO_MS = 5 * 60000, OCIOSO_AVISO = 30000;
+const OCIOSO_MS = 2 * 60000, OCIOSO_AVISO = 30000;   /* 3.92 (o dono: "o gestor pode ficar 2 minutos sem utilizar o sistema ... pode deslogar automaticamente"): 2 min */
 let OCIOSO_ULT = Date.now(), OCIOSO_SAINDO = false;
 const ehComputador = () => { try { return matchMedia('(pointer: fine)').matches && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent); } catch (e) { return false; } };
 /* 2.07 (o dono: "tira a questão dos 5 minutos do sistema, não precisa, ele tem que ficar logado, aberto na tela do atendente"): desligada */
@@ -4054,7 +4072,7 @@ for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'
 function ociosoAviso(mostra, seg) {
   let o = $('#ocioso'); if (!mostra) { if (o) o.remove(); return; }
   if (!o) { o = document.createElement('div'); o.id = 'ocioso'; o.setAttribute('role', 'status'); o.innerHTML = `<span id="ocioso-t"></span><button type="button" class="bt forte tap" data-act="ocioso-ficar">Continuar aqui</button>`; document.body.appendChild(o); }
-  const t = $('#ocioso-t'); if (t) t.textContent = `Por segurança, o login de gestor sai sozinho em ${seg} s (5 minutos sem uso).`;
+  const t = $('#ocioso-t'); if (t) t.textContent = `Por segurança, o login de gestor sai sozinho em ${seg} s (2 minutos sem uso).`;
 }
 function ociosoConferir() {
   if (!ociosoLigado()) { if ($('#ocioso')) ociosoAviso(false); return; }
@@ -4125,13 +4143,29 @@ const crianca = id => { id = +id; const X = criIdx(), i = X.m.get(id), c = i ===
 /* 1.90: o relógio da tela para junto com a conta (a hora em que a loja fecha, no dia da entrada; nunca mais de 12 h): sem a saída dada, a
    lista não mostra mais 48 h e o saldo de horas não cai além do que é cobrado */
 const minDentro = c => c.entrou ? (Math.min(agora.getTime(), tetoVisita(c)) - c.entrou.getTime()) / 60000 : 0;
-const segDentro = c => c.entrou ? Math.max(0, (Math.min(agora.getTime(), tetoVisita(c)) - c.entrou.getTime()) / 1000) : 0;
+const segDentro = c => c.entrou ? Math.max(0, (Math.min(+(paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime()) / 1000) : 0;   /* 3.92: com o tempo parado */
 const parou = c => !!c && !!c.entrou && !c.festa && MODO === 'servidor' && agora.getTime() > tetoVisita(c) && isoDia(c.entrou) < isoDia(agora);   // ficou sem saída de um dia para o outro
 const parouTxt = c => { const t = new Date(tetoVisita(c)); return `sem saída · contou até ${hora(t)} de ${p2(t.getDate())}/${p2(t.getMonth() + 1)}`; };
 // os minutos que contam para o débito: até a hora em que a loja fecha (no dia da entrada) e nunca mais de 12 h (saída esquecida não vira cobrança a noite toda)
 const tetoVisita = c => { const f = +S.cfg.fecha || 22, d = new Date(c.entrou), max = c.entrou.getTime() + 43200000; if (MODO !== 'servidor' || c.teste) return max;   // na prévia e nas crianças de teste o relógio não para: o teste funciona igual a qualquer hora
   if (f >= 24) d.setHours(23, 59, 59, 0); else d.setHours(f, 0, 0, 0); return d > c.entrou ? Math.min(max, d.getTime()) : max; };
-const minConta = (c, em) => c.entrou ? Math.max(0, (Math.min(+(em || agora), tetoVisita(c)) - c.entrou.getTime()) / 60000) : 0;
+const minConta = (c, em) => c.entrou ? Math.max(0, (Math.min(+(em || paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime()) / 60000) : 0;   /* 3.92: com o tempo parado */
+/* 3.92 (o dono: "quando eu estiver no pagamento da saída, ele para o tempo por 2 minutos ... se eu fechar essa tela e não finalizar esse
+   cliente, o tempo volta com o acréscimo que ficou parado"): ao abrir o pagamento da saída, a conta fica parada na hora em que ele abriu,
+   por até 2 min (o servidor guarda essa hora: saida_trava). A saída dada nesse prazo é feita naquela hora. Fechou sem dar a saída (ou
+   passou dos 2 min): o tempo nunca parou de contar, e a conta volta a ser a de agora */
+const PARADA_MS = 120000;
+let PARADA = null;   /* { ids, em (a hora em que parou), ate } */
+const paradaEm = c => PARADA && c && PARADA.ids.has(c.id) && +agora < PARADA.ate ? PARADA.em : null;
+function pararTempo(ids) { ids = ids.filter(id => { const x = crianca(id); return x && x.entrou && !x.festa; }); if (!ids.length) return;
+  if (PARADA && ids.every(id => PARADA.ids.has(id))) return;   /* a folha foi redesenhada: a trava é a mesma (passou dos 2 min, não trava de novo até fechar e abrir) */
+  const em = new Date(+agora), P = { ids: new Set(ids), em, ate: +em + PARADA_MS }; PARADA = P;
+  if (MODO === 'servidor') api('saida_trava', { ids }).then(r => { if (PARADA !== P) return; const t = dataDe(r.em); if (!(+t > 0)) return; P.em = t; P.ate = +t + (+r.seg || 120) * 1000; P.ids = new Set((r.ids || []).map(Number)); saidaRefaz(); paradaTick(); })
+    .catch(() => { if (PARADA === P) { PARADA = null; saidaRefaz(); paradaTick(); } }); }
+const paradaHtml = () => PARADA ? `<div class="marca parada" data-parada>${ic(IC.horas, 18)}<span></span></div>` : '';
+function paradaTick() { $$('[data-parada]').forEach(el => { const t = $('span', el); if (!t) return; const r = PARADA ? PARADA.ate - +agora : -1;
+  if (r > 0) { el.classList.remove('voltou'); const txt = `Tempo parado às ${hora(PARADA.em)}: ${mss(r / 1000)} para finalizar. Se fechar sem finalizar, o tempo continua contando normalmente.`; if (t.textContent !== txt) t.innerHTML = `<b>Tempo parado às ${hora(PARADA.em)}</b>: ${mss(r / 1000)} para finalizar. Se fechar sem finalizar, o tempo continua contando normalmente.`; }
+  else if (!el.classList.contains('voltou')) { el.classList.add('voltou'); t.innerHTML = '<b>O tempo voltou a contar</b> (passaram os 2 minutos): a conta é a de agora.'; } }); }
 const pacMin = c => c.pmin != null ? c.pmin : Math.round(c.pacote * 60);                 // o tempo comprado ao todo, em minutos
 const saldoMin = c => Math.max(0, pacMin(c) - c.usado);                                   // o que está guardado (sem contar a visita que está correndo)
 const cobertoMin = c => Math.floor(saldoMin(c) / periodo()) * periodo();                  // em períodos inteiros: é o tempo comprado que vale para a visita de agora
@@ -4176,6 +4210,44 @@ const umaCobranca = c => c && c.atraso && c.atraso.n ? c.atraso.valor / c.atraso
 // o aviso depois de registrar um voucher: o que ele cobriu e, se for o caso, que é o segundo do dia
 const atencaoVoucher = (v, nome) => v && v.n > 1 ? `Atenção: é o ${v.n}º voucher de hoje para ${nome}` : '';   // 1.08: é só isto que a faixa de baixo ainda mostra do voucher
 const avisoVoucher = (v, nome) => !v ? '' : (v.cobriu ? `Voucher usado: cobriu ${porExt(periodo())} de recreação (${brl(v.cobriu.valor)} a menos). ` : '') + (v.n > 1 ? `Atenção: é o ${v.n}º voucher de hoje para ${nome}. ` : '');
+/* 3.92 (o dono: "o gestor, só o gestor, ao lado de recado, eu quero uma opção voucher, onde eu consiga colocar e selecionar o tempo de
+   voucher que eu estou concedendo para esse pai ... o voucher ele vai ficar no pai. Então, na entrada, eu posso selecionar 2 crianças para
+   voucher, aí eu marco 2 vouchers"): o voucher do responsável (S.vouResp = os que ainda não foram usados). É da família (o mesmo
+   responsável) e vale na entrada, um por criança. Sem ele, o voucher marcado na entrada é o do shopping (meia hora) */
+const VOU_RESP_MIN = [30, 60, 90, 120, 180, 240];
+const vouRespDe = c => { if (!c) return []; const ids = new Set(familia(c).map(x => x.id)); ids.add(c.id); return (S.vouResp || []).filter(v => ids.has(+v.crianca)); };
+const vouRespTxt = L => { const m = {}; for (const v of L) m[v.min] = (m[v.min] || 0) + 1; return Object.keys(m).map(Number).sort((a, b) => a - b).map(k => `${m[k]} de ${dur(k)}`).join(' + '); };
+const vouMin = c => { if (!c) return periodo(); if (MODO === 'servidor') return typeof c.vouch === 'number' && c.vouch > 0 ? c.vouch : periodo();   /* o tempo do voucher já usado */
+  const v = (S.compras || []).find(x => x.crianca === c.id && x.voucher && doDia(x.quando)); return v && v.m > 0 ? v.m : periodo(); };
+/* as outras crianças marcadas com voucher em "Quem vai entrar?" (a do atendimento usa o voucher do carrinho, CARRINHO.vq) */
+let VOU_ENT = new Set();
+const vouEntOn = (x, base) => x.id === base.id ? !!(CARRINHO && CARRINHO.id === base.id && CARRINHO.vq) : VOU_ENT.has(x.id);
+/* quem usa o voucher do responsável e quem usa o do shopping, na ordem em que entram (a do atendimento primeiro): id → minutos (0 = shopping) */
+function vouDaEntrada(base) { const R = vouRespDe(base).slice(), o = {}, ids = [base.id, ...(ENT_SEL && ENT_SEL.base === base.id ? [...ENT_SEL.ids].filter(i => i !== base.id) : [])];
+  for (const id of ids) { const x = crianca(id); if (!x || x.entrou || temVoucher(x) || !vouEntOn(x, base)) continue; const v = R.shift(); o[id] = v ? v.min : 0; }
+  return o; }
+const vouEntBt = (x, base) => !servicoTempo() || x.entrou || temVoucher(x) ? '' : (on => `<button type="button" class="vou-ent tap" data-act="vou-ent" data-id="${x.id}" aria-pressed="${on}" title="${on ? 'Entra com voucher. Toque para tirar' : 'Entrar com voucher (um por criança)'}">VOUCHER</button>`)(vouEntOn(x, base));
+function vouRespTiraPrevia(c) { const v = vouRespDe(c)[0]; if (v) S.vouResp = (S.vouResp || []).filter(y => y !== v); }   /* (prévia) o voucher do responsável usado */
+let VR = null;   /* a folha do voucher do responsável aberta: { id, min, qtd } */
+function folhaVouResp(id) { const c = crianca(id); if (!c || !gestor()) return; if (!VR || VR.id !== c.id) VR = { id: c.id, min: 60, qtd: 1 }; const L = vouRespDe(c);
+  abrirFolha('Voucher do responsável', `<div class="vr">
+    <p class="explica"><b>${esc(c.resp || c.nome)}</b> · o voucher fica com o responsável e é usado na entrada, <b>um por criança</b>. Só o gestor dá e tira.</p>
+    ${L.length ? `<div class="vr-tem"><p class="vr-t">Com o responsável agora · ${esc(vouRespTxt(L))}</p>${L.map(v => `<div class="vr-it"><b class="num">${dur(v.min)}</b><span>${esc(v.por || '')}${v.em ? ' · ' + diaCurto(dataDe(v.em)) : ''}${v.obs ? ' · ' + esc(v.obs) : ''}</span><button type="button" class="link tap" data-act="vou-resp-tirar" data-v="${v.id}" data-id="${c.id}">Tirar</button></div>`).join('')}</div>` : '<p class="explica vr-nada">Nenhum voucher com o responsável agora.</p>'}
+    <div class="campo"><label>Tempo de cada voucher</label><div class="vr-min">${VOU_RESP_MIN.map(m => `<button type="button" class="vr-chip tap" data-act="vou-resp-min" data-m="${m}" aria-pressed="${VR.min === m}">${dur(m)}</button>`).join('')}</div></div>
+    <div class="campo"><label>Quantos vouchers <span class="leve">· um por criança na entrada</span></label><div class="vr-qtd"><button type="button" class="tap" data-act="vou-resp-q" data-d="-1" aria-label="Menos um">−</button><b class="num" id="vr-q">${VR.qtd}</b><button type="button" class="tap" data-act="vou-resp-q" data-d="1" aria-label="Mais um">+</button></div></div>
+    <div class="campo"><label for="vr-obs">Observação <span class="leve">· opcional</span></label><input id="vr-obs" maxlength="160" autocomplete="off" placeholder="Ex.: ANIVERSÁRIO, PEDIDO DE DESCULPAS"></div>
+    <button type="button" class="bt forte largo tap" id="vr-ok" data-act="vou-resp-dar" data-id="${c.id}">${vrRot()}</button></div>`); }
+const vrRot = () => `${ic(IC.check)} Dar ${VR.qtd} ${VR.qtd === 1 ? 'voucher' : 'vouchers'} de ${dur(VR.min)}`;
+function vrAtualiza() { $$('.vr-chip').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === VR.min))); const q = $('#vr-q'); if (q) q.textContent = VR.qtd; const b = $('#vr-ok'); if (b) b.innerHTML = vrRot(); }
+async function vouRespDar(el) { const c = crianca(+el.dataset.id); if (!c || !VR || !gestor()) return; const obs = MAI(val('vr-obs')).trim().slice(0, 160), q = VR.qtd, m = VR.min; el.disabled = true;
+  try { if (MODO === 'servidor') { await api('voucher_resp_dar', { id: c.id, min: m, qtd: q, obs }); await carregar(); }
+    else { for (let i = 0; i < q; i++) (S.vouResp = S.vouResp || []).push({ id: novoId(), crianca: c.id, min: m, obs, em: new Date().toISOString(), por: EU.nome }); registrar('obs', c.nome, `Voucher do responsável: ${q === 1 ? '1 voucher' : q + ' vouchers'} de ${dur(m)} para ${c.resp || c.nome} (usa na entrada)${obs ? ' · ' + obs : ''} · por ${EU.nome}`); }
+    VR = null; folhaFicha(c.id); desenhar(true); deuCerto(`${q === 1 ? '1 voucher' : q + ' vouchers'} de ${dur(m)} com ${c.resp || c.nome}: usa na entrada`); }
+  catch (e) { toast(e.message); el.disabled = false; } }
+async function vouRespTirar(el) { const c = crianca(+el.dataset.id), vid = +el.dataset.v; if (!c || !gestor()) return; el.disabled = true;
+  try { if (MODO === 'servidor') { await api('voucher_resp_tirar', { id: vid }); await carregar(); } else S.vouResp = (S.vouResp || []).filter(v => +v.id !== vid);
+    folhaVouResp(c.id); toast('Voucher tirado do responsável'); }
+  catch (e) { toast(e.message); el.disabled = false; } }
 // (prévia) o voucher usado com cobrança por atraso a receber cobre a mais nova: ela sai e o período do voucher fica no lugar. Devolve a cobrança coberta (ou null)
 function cobrirPrevia(c) {
   const a = c.entrou ? S.compras.filter(v => v.crianca === c.id && v.auto && v.quando >= c.entrou).sort((x, y) => y.quando - x.quando)[0] : null; if (!a) return null;
@@ -4427,15 +4499,16 @@ function mensagemAuto(c, txt, comFoto) {
   let conv = S.conversas.find(x => x.crianca === c.id); if (!conv) { conv = { id: novoId(), crianca: c.id, lidas: true, msgs: [] }; S.conversas.push(conv); }
   const m = { de: 'nos', txt, h: new Date(), auto: true, por: 'automática', foto: comFoto ? (c.foto || 'idface') : '' }; conv.msgs.push(m); return () => { conv.msgs = conv.msgs.filter(x => x !== m); };
 }
-async function entradaServidor(c, vend = '') {
-  try { const r = await apiOff('entrada', { id: c.id, ...(vend ? { vendedora: vend } : {}) }); await carregar(); desenhar(); const k = crianca(c.id);   // 1.40: sem internet, fica na fila
-    (ENT_LOTE ? (t, f) => ENT_LOTE.L.push({ t, f }) : deuCerto)(`${c.nome} entrou${k && k.entrou ? ' · ' + entrouTxt(k, true) : ''}`, r.offline ? null : marcaAtd(async () => { largarSapEntrada(c.id); try { await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`));   // 1.25: quem não estorna diz o nome (fica registrado)
+async function entradaServidor(c, vend = '', vou = false) {   /* 3.92: vou = entra com o voucher (o do responsável, se ele tem; senão o do shopping): precisa da internet */
+  try { const r = await (vou ? api : apiOff)('entrada', { id: c.id, ...(vend ? { vendedora: vend } : {}), ...(vou ? { voucher: true } : {}) }); if (vou) VOU_ENT.delete(c.id); await carregar(); desenhar(); const k = crianca(c.id);   // 1.40: sem internet, fica na fila
+    const vt = r.voucher ? ` · voucher ${r.voucher.resp ? 'do responsável ' : ''}de ${dur(r.voucher.min || periodo())}` : '';
+    (ENT_LOTE ? (t, f) => ENT_LOTE.L.push({ t, f }) : deuCerto)(`${c.nome} entrou${vt}${k && k.entrou ? ' · ' + entrouTxt(k, true) : ''}`, r.offline ? null : marcaAtd(async () => { largarSapEntrada(c.id); try { await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); if (r.voucher) await api('desfazer_venda', { vendas: [r.voucher.venda], registros: [r.voucher.registro] }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`));   // 1.25: quem não estorna diz o nome (fica registrado)
     if (k && k.entrou && !ENT_LOTE) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); } catch (e) { toast(e.message); }   // 0.94: entrou, o cupom de entrada sai (depois de a folha que estava aberta fechar)
 }
 // corr: { quando: 'HH:MM', motivo } quando a supervisão diz a hora em que a criança saiu de verdade
 async function saidaServidor(c, corr, pag, papel, dsc, av) {
   const k0 = corr ? contaSaida(c, corr.em) : contaSaida(c), loc = { saldo: saldoDepois(c, k0), deb: k0.deb, atraso: k0.n ? { n: k0.n, valor: k0.valor } : null, plano: planoDe(c), pend: k0.pend || 0 };   // 1.40: o que a tela mostra se ficar na fila
-  try { const r = await apiOff('saida', { id: c.id, ...(corr ? { quando: corr.quando, motivo: corr.motivo } : { total: centavos((pag || []).reduce((t, x) => t + x.v, 0)) }), ...(pag && pag.length ? { pagamento: pag, ...parcEnvio(pag, 'saida') } : {}), ...(dsc ? { desconto: dsc } : {}), ...(av && !corr ? { avulso: true } : {}), ...(!av && !corr && k0.usaFam ? { familia: true } : {}) }, loc); await carregar(); fecharFolha(); desenhar();   // 1.15: total = o que a tela mostrou para receber (o servidor confere antes de dar a saída)
+  try { const r = await apiOff('saida', { id: c.id, ...(corr ? { quando: corr.quando, motivo: corr.motivo } : { total: centavos((pag || []).reduce((t, x) => t + x.v, 0)) }), ...(!corr && paradaEm(c) ? { parada: 1 } : {}), ...(pag && pag.length ? { pagamento: pag, ...parcEnvio(pag, 'saida') } : {}), ...(dsc ? { desconto: dsc } : {}), ...(av && !corr ? { avulso: true } : {}), ...(!av && !corr && k0.usaFam ? { familia: true } : {}) }, loc); await carregar(); fecharFolha(); desenhar();   // 1.15: total = o que a tela mostrou para receber (o servidor confere antes de dar a saída)
     const at = r.atraso && r.atraso.n ? +r.atraso.valor || 0 : 0, pd = +r.pend || 0, dz = r.desc ? +r.desc.valor || 0 : 0;   // 1.04: dz = o desconto que o gestor deu nesta saída
     const txt = `${c.nome} saiu${corr ? ' às ' + corr.quando : ''} · ${tempoSaidaTxt(+r.debitado || 0, r.atraso, r.plano)}${pd > 0 ? ' · ' + (r.pago ? 'recebido ' + brl(centavos(pd + at - dz)) + ' (' + r.pago + ')' : brl(centavos(pd + at - dz)) + ' a receber') : at ? ' · ' + brl(centavos(at - dz)) + (r.pago ? ' recebido (' + r.pago + ')' : ' a receber') : ''}${dz > 0 ? ' · desconto de ' + brl(dz) : ''}${r.sapateira ? ' · sapato na sapateira ' + r.sapateira : ''}`;
     if (corr || r.offline || (r.pag_de != null && !podeEstornar())) deuCerto(txt); else deuCerto(txt, async () => { try { await api('desfazer_saida', { id: c.id, visita: r.visita, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, sapateira: r.sapateira || 0, ...(r.pag_de != null ? { pag_de: r.pag_de, pag_registro: r.pag_registro || 0 } : {}), ...(r.desc ? { desc: r.desc } : {}), ...(r.avulso ? { avulso: r.avulso } : {}) }); await carregar(); } catch (e) { toast(e.message); } desenhar(); });
@@ -4457,8 +4530,8 @@ function linhasDoCarrinho(k = CARRINHO, item = val('v-item'), valor = val('v-val
   for (const i of k.pac) { const x = S.cfg.pacotes[i]; if (x) L.push({ pac: i, ph: x.h, ptipo: tipoPac(x), pnome: x.nome || '', servico: servPac(x), min: x.h * 60, v: x.v, itens: itensPac(x) }); }   // pacote de horas não tem o desconto PCD
   for (const i of k.ev || []) { const x = (S.cfg.eventos || [])[i]; if (x) L.push({ ev: i, evt: evTipo(x), eh: x.h, ed: x.desc, servico: EV_SERV[evTipo(x)], min: x.h * 60, v: x.v, itens: x.desc }); }   /* 3.89: o evento (só as horas; sem alterar valor nem divisão) */
   for (const p of S.produtos || []) { const q = (k.pr || {})[p.id] || 0; if (q) L.push({ prod: p.id, q, pv: p.v, servico: p.n, min: 0, v: centavos(q * p.v), itens: q > 1 ? q + ' unidades' : '' }); }   // produto da loja: valor por unidade, sem o desconto PCD
-  if (st && k.vq > 0 && !temVoucher(c)) { const cobre = !!(c && c.entrou && c.atraso && c.atraso.n > 0);   // com cobrança por atraso a receber, o voucher cobre essa cobrança em vez de somar tempo
-    L.push({ vou: true, q: 1, cobre, servico: st.n, min: cobre ? 0 : (st.min || 30), v: 0, itens: 'voucher' + (cobre ? ' · cobriu ' + dur(st.min || 30) + ' de recreação (' + brl(umaCobranca(c)) + ')' : ''), voucher: 'sim', cheio: st.v }); }
+  if (st && k.vq > 0 && !temVoucher(c)) { const cobre = !!(c && c.entrou && c.atraso && c.atraso.n > 0), vr = !cobre && c && !c.entrou ? vouRespDe(c)[0] || null : null;   // com cobrança por atraso a receber, o voucher cobre essa cobrança em vez de somar tempo
+    L.push({ vou: true, q: 1, cobre, vr: !!vr, servico: st.n, min: cobre ? 0 : vr ? vr.min : (st.min || 30), v: 0, itens: (vr ? 'voucher do responsável · ' + dur(vr.min) : 'voucher') + (cobre ? ' · cobriu ' + dur(st.min || 30) + ' de recreação (' + brl(umaCobranca(c)) + ')' : ''), voucher: vr ? 'resp' : 'sim', cheio: vr ? centavos(vr.min / periodo() * st.v) : st.v }); }   /* 3.92: o do responsável */
   for (const l of linhasDaFesta(k.festa)) L.push(l);   // 1.12: a festa (só pela folha da Festa)
   const on = item, ov = numero(valor); if (on) L.push({ outro: true, servico: on, min: 0, v: ov >= 0 ? ov : 0, itens: '' });
   return L;
@@ -6443,7 +6516,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   const eraAtraso = c.atraso ? { ...c.atraso } : null; let coberta = null;   // (prévia) o voucher pode cobrir uma cobrança por atraso: o Desfazer devolve
   const altFeitas = [];   // 1.33 (prévia): a venda com o valor alterado
   for (const l of L.map(x => x.nota ? { ...x, itens: x.itens + x.nota } : x)) { if (l.cobre) coberta = cobrirPrevia(c); const mm = l.cobre ? periodo() : l.min, compra = { id: novoId(), crianca: c.id, h: mm / 60, m: mm, v: l.v, ...(l.div ? { pacDiv: +l.div.v || 0 } : {}), servico: l.servico, itens: l.itens, quando: new Date(), por: EU.nome, voucher: l.voucher || '', pcd: !!l.pcd, cheio: l.cheio, uni: minhaUni() || null, ...(l.vou ? { vobs: MAI((CARRINHO && CARRINHO.vobs) || '').trim(), vquem: (CARRINHO && CARRINHO.vend) || '' } : {}) }; if (l.s) { const x = servicoDe(l.s); if (x && x.volta && !ehTempo(x)) compra.alug = { s: x.id, n: x.n, m: l.aberto ? 0 : x.modo === 'periodo' ? l.q * (x.min || 30) : 0, q: x.modo === 'periodo' ? 1 : l.q }; }   // sai da loja e volta: fica na lista até Devolveu (1.20: em aberto, sem tempo comprado)
-    S.compras.unshift(compra); novas.push(compra); if (l.alt) altFeitas.push([l, compra]);
+    S.compras.unshift(compra); novas.push(compra); if (l.alt) altFeitas.push([l, compra]); if (l.vr) vouRespTiraPrevia(c);   /* 3.92 */
     if (l.min) { c.pacote += l.min / 60; c.liberado = true; c.venda = { h: l.min / 60, m: l.min, v: l.v, servico: l.servico, com: l.itens, quando: new Date() }; }
     registrar('venda', c.nome, l.aberto && servicoDe(l.s) ? linhaAberto(servicoDe(l.s), l.q || 1) : `${nomeLinha(l)} · ${brl(l.v)}`); regs.push(S.registros[0]); compra.reg = S.registros[0];
     if (l.aberto && compra.alug) for (let i = 1; i < (l.q || 1); i++) { const mais = { ...compra, id: novoId(), alug: { ...compra.alug } }; S.compras.unshift(mais); novas.push(mais); }   // 1.22 (prévia): cada fusquinha é uma compra (um pode voltar antes do outro), todos na mesma linha do dia
@@ -6480,9 +6553,11 @@ function cupomDaVenda(id, cupomId, spec, volta, quieto) {
   if (m === 'auto') { imprimirPapel(viasPapel(spec)); abre(); return; }
   folhaPapel(spec); if (PAPEL && (volta || CAD_FILA.length)) PAPEL.depois = abre;
 }
-function entrada(c, origem = 'iDFace', vend = '') {   /* vend (1.68): quem abriu o pedido */
+function entrada(c, origem = 'iDFace', vend = '', vou = false) {   /* vend (1.68): quem abriu o pedido. vou (3.92): entra com o voucher */
   if (!c || c.entrou) return;   // 1.15: quem não tem horas entra na recreação avulsa (não precisa mais comprar um período antes)
-  if (MODO === 'servidor') return entradaServidor(c, vend);
+  if (MODO === 'servidor') return entradaServidor(c, vend, vou);
+  if (vou && servicoTempo() && !temVoucher(c)) { const st = servicoTempo(), vr = vouRespDe(c)[0] || null, m = vr ? vr.min : periodo(), compra = { id: novoId(), crianca: c.id, h: m / 60, m, v: 0, servico: st.n, itens: vr ? 'voucher do responsável · ' + dur(m) : 'voucher', quando: new Date(), por: EU.nome, voucher: vr ? 'resp' : 'sim', pcd: false, cheio: centavos(m / periodo() * st.v), vquem: vend || '' };   /* 3.92 (prévia) */
+    S.compras.unshift(compra); c.pacote += m / 60; c.liberado = true; if (vr) vouRespTiraPrevia(c); VOU_ENT.delete(c.id); registrar('venda', c.nome, `${st.n} · ${dur(m)} · ${compra.itens} · ${brl(0)}`); compra.reg = S.registros[0]; }
   c.vabriu = vend || ''; famEntradaPrevia(c);   /* 2.11: as horas do CPF */
   const eraE = { pacote: c.pacote, atraso: c.atraso, venda: c.venda };
   c.entrou = new Date(); c.uni = minhaUni() || null; c.atraso = null; c.festa = null; c.festaPapel = null; registrar('ent', c.nome, origem === 'iDFace' ? 'Rosto reconhecido na entrada' : (semIdface() ? 'Entrada registrada' : 'Entrada registrada à mão'));
@@ -7276,9 +7351,10 @@ function folhaSaida(id, corrigir = false) {
   const voltouAV = !corrigir && !!AV_VOLTA && AV_VOLTA.base === c.id;   /* 2.93 */
   AV = !corrigir && AV_VOLTA && AV_VOLTA.base === c.id && AV_VOLTA.ids.has(c.id) ? new Set([c.id]) : new Set(); AV_VOLTA = null; FAMSIM = horasCpf() ? new Set(AV) : new Set();
   if (!voltouAV && !corrigir) { if (ehPcd(c)) famMarcar(c.id, false); else plSaidaMarca(c); }   /* 2.93: a PCD abre em "Pagar avulso" (com o desconto), sem as horas da família */   // 1.11: cada saída começa descontando do pacote (a não ser que volte de "Adicionar serviços")
+  if (!corrigir) pararTempo([c.id]);   /* 3.92 */
   SAI = null; FAMJA = c.id; const k = contaSaida(c), p = periodo(); descNovo('saida', c.id); altSaidaNovo([c.id], false); altpSaida(c.id);   // 1.39   // 1.04: cada saída começa sem desconto
   abrirFolha('Pagamento da saída', `<div class="sai-grade"><div class="sai-esq">
-    ${pgDetalhes(c)}${avisoParou([c])}
+    ${pgDetalhes(c)}${avisoParou([c])}${corrigir ? '' : paradaHtml()}
     <div id="s-conta">${htmlContaSaida(c, k)}</div></div><div class="sai-dir">
     <div class="campo" id="s-pag"${receberSaida(k) > 0 ? '' : ' hidden'}><label>Forma de pagamento <span class="leve">· pode dividir em até três formas</span></label>${htmlPag()}</div>
     <div id="s-desc"${brutoSaida(k) > 0 ? '' : ' hidden'}>${htmlDesc()}</div>
@@ -7501,7 +7577,7 @@ const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servic
     ${segAvulso(g.L.some(x => x.k.pac > 0 || x.k.fam), !g.L.some(famMarcada), (g.L.find(x => !x.c.festa && x.k.n > 0) || { c: {} }).c.id || 0)}${htmlFamSel(g)}${plNotaSaida(g.L)}${g.L.filter(x => g.L.length < 2 || x.k.usaFam).map(x => famNota(x.c, x.k, g.L.length > 1, g.L.length < 2)).join('')}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}${ficaDentro.length && minhas > 0 ? `<p class="explica">${esc(juntar(ficaDentro.map(x => x.nome)))} continua no espaço: o tempo ${ficaDentro.length > 1 ? 'delas' : 'dela'} sai dessas horas na saída ${ficaDentro.length > 1 ? 'delas' : 'dela'}.</p>` : ''}
     ${g.L.filter(x => !x.k.n && x.k.desfeitas).map(x => `<div class="marca">${ic(IC.check, 18, 2.6)}<span>O que o cliente comprou cobre a visita${g.L.length > 1 ? ' de ' + esc(x.c.nome) : ''}: <b>${dur(x.k.desfeitas * p)} de recreação a menos na conta</b>.</span></div>`).join('')}
-    ${g.L.map(x => temVoucher(x.c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado${g.L.length > 1 ? ' (' + esc(x.c.nome) + ')' : ''}:</b> ${porExt(p)} desta visita ficou por conta dele.</span></div>`
+    ${g.L.map(x => temVoucher(x.c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado${g.L.length > 1 ? ' (' + esc(x.c.nome) + ')' : ''}:</b> ${porExt(vouMin(x.c))} desta visita ficou por conta dele.</span></div>`
       : x.k.n && !voucherNaEntrada() ? `<button type="button" class="marca tap vou-saida" data-act="saida-voucher" data-id="${x.c.id}">${ic(IC.presente, 18)}<span><b>Tem voucher${g.L.length > 1 ? ' para ' + esc(x.c.nome) : ''}?</b> Usar agora: ${brl(umaCobranca(x.c))} a menos.</span>${ic(IC.vai, 18)}</button>` : '').join('')}`; };
 /* 2.13 (o dono: "eu preciso de uma opção pra mim descontar as horas do pacote desse responsável. Se eu quiser selecionar todas as crianças
    pra descontar a hora, eu seleciono"): na conta em conjunto, um check verde por criança. Marcada: o tempo dela sai das horas do responsável
@@ -7524,9 +7600,10 @@ function folhaSaidaGrupo(G, carros = [], so1 = false) {   // 1.25: carros = o qu
   if (volta && volta.alug) for (const a of carros) if (!volta.alug.includes(String(a.id))) foraA.add(String(a.id));   // o carrinho que saiu em "Adicionar serviços" (o cliente leva) fica fora da conta: não é devolvido agora
   const vav = AV_VOLTA && AV_VOLTA.base === b0 ? AV_VOLTA : null, av = !!(vav && vav.ids.size); AV_VOLTA = null;
   SAI = { ids: G.map(c => c.id), fora, av, alug: carros.map(a => String(a.id)), foraA, base: b0, so1 }; memSai(); AV = vav && vav.fam ? new Set(vav.ids) : av ? new Set(SAI.ids) : new Set(); FAMSIM = vav && vav.fam ? new Set(vav.fam) : horasCpf() ? new Set(AV) : new Set(); FAMJA = 'g'; if (!vav) for (const k of G) { if (ehPcd(k)) famMarcar(k.id, false); else plSaidaMarca(k); }   /* 2.93: a PCD abre em "Avulso" */   /* 2.13: a escolha de cada criança volta igual */ descNovo('saida', b0); altSaidaNovo([b0, ...SAI.ids.filter(i => i !== b0)], true); altpSaida(b0); const g = contaGrupo();   // av (1.11): a conta inteira paga avulso
+  pararTempo(G.map(x => x.id));   /* 3.92 */
   abrirFolha(tituloConta(G.filter(c => !fora.has(c.id)).length, carros.length), `
 <div class="sai-grade"><div class="sai-esq">
-    ${pgDetalhes(G[0] || crianca(b0), false)}${avisoParou(G)}
+    ${pgDetalhes(G[0] || crianca(b0), false)}${avisoParou(G)}${paradaHtml()}
     <div id="sg-conta" data-k="${esc(chaveGrupo(g))}">${htmlContaGrupo(g)}</div>
     ${cortesiasGrupo(G)}</div><div class="sai-dir">
     <div class="campo" id="s-pag"${g.receber > 0 ? '' : ' hidden'}><label>Forma de pagamento <span class="leve">· pode dividir em até três formas</span></label>${htmlPag()}</div>
@@ -7581,7 +7658,7 @@ async function confirmarGrupo(el) {
   el.disabled = true;
   if (MODO === 'servidor' && OFF.on && Q.length) { toast('Sem internet: a devolução do carrinho precisa da internet. Tire o carrinho da conta (ele é cobrado depois), ou espere a internet voltar.'); el.disabled = false; return; }   // 1.40
   if (MODO === 'servidor') { const feitas = [], devs = [];
-    try { for (const x of P) feitas.push({ x, r: await apiOff('saida', { id: x.c.id, total: centavos(x.pag.reduce((t, q) => t + q.v, 0)), ...(x.pag.length ? { pagamento: x.pag, ...parcEnvio(x.pag, 'saida') } : {}), ...(x.dsc ? { desconto: x.dsc } : {}), ...(x.k.av ? { avulso: true } : {}), ...(x.k.usaFam ? { familia: true } : {}) }, { saldo: saldoDepois(x.c, x.k), deb: x.k.deb, atraso: x.k.n ? { n: x.k.n, valor: x.k.valor } : null, plano: planoDe(x.c), pend: x.k.pend || 0 }) });   /* 1.40: sem internet, fica na fila */   // 1.15: total = a parte desta criança (o servidor confere)
+    try { for (const x of P) feitas.push({ x, r: await apiOff('saida', { id: x.c.id, total: centavos(x.pag.reduce((t, q) => t + q.v, 0)), ...(paradaEm(x.c) ? { parada: 1 } : {}), ...(x.pag.length ? { pagamento: x.pag, ...parcEnvio(x.pag, 'saida') } : {}), ...(x.dsc ? { desconto: x.dsc } : {}), ...(x.k.av ? { avulso: true } : {}), ...(x.k.usaFam ? { familia: true } : {}) }, { saldo: saldoDepois(x.c, x.k), deb: x.k.deb, atraso: x.k.n ? { n: x.k.n, valor: x.k.valor } : null, plano: planoDe(x.c), pend: x.k.pend || 0 }) });   /* 1.40: sem internet, fica na fila */   // 1.15: total = a parte desta criança (o servidor confere)
       for (const y of Q) devs.push({ y, r: await api('devolver', { crianca: y.a.crianca, s: y.a.s, pagamento: y.pag.length ? y.pag : null, ...parcEnvio(y.pag, 'saida'), ...(y.x.aberto ? { quantos: y.x.q || y.a.q || 1 } : {}), ...(y.dsc ? { desconto: y.dsc } : {}) }) }); }   // 1.25: depois, cada carrinho com a parte dele
     catch (e) { // parou no meio: o que já foi feito fica (com o cupom), e a tela diz o que faltou
       try { await carregar(); } catch (e2) { }
@@ -7667,7 +7744,7 @@ const htmlContaSaida = (c, k, hh) => { const p = periodo(), minhas = horasPropri
     ${hh ? '' : segAvulso(k.pac > 0 || !!k.fam, k.pac > 0 ? !!k.av : !!(k.fam && !k.usaFam), k.n > 0 && !c.festa ? c.id : 0) + famNota(c, k) + plNotaSaida([{ c, k }])}
     ${antes > 0 || minhas > 0 || depois > 0 ? pgHoras(hm(antes), dur(minhas) + (v > 0 ? '<i class="pg-mais">+</i>' + brl(v) : ''), hm(depois)) : ''}
     ${k.n ? '' : (k.desfeitas ? `<div class="marca">${ic(IC.check, 18, 2.6)}<span>${hh ? 'Com essa hora' : 'O que o cliente comprou cobre a visita'}: <b>${dur(k.desfeitas * p)} de recreação a menos na conta</b>.</span></div>` : '')}
-    ${temVoucher(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado:</b> ${porExt(p)} desta visita ficou por conta dele.</span></div>`
+    ${temVoucher(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>Voucher usado:</b> ${porExt(vouMin(c))} desta visita ficou por conta dele.</span></div>`
       : k.n && !hh && !voucherNaEntrada() ? `<button type="button" class="marca tap vou-saida" data-act="saida-voucher" data-id="${c.id}">${ic(IC.presente, 18)}<span><b>Tem voucher?</b> Usar agora: ${brl(umaCobranca(c))} a menos.</span>${ic(IC.vai, 18)}</button>` : ''}`; };
 function atualizarSaida() { // refaz a conta da folha da saída que está aberta (depois de usar o voucher)
   const bt = $('#s-ok'), alvo = $('#s-conta'); if (!bt || !alvo) return; const c = crianca(bt.dataset.id); if (!c || !c.entrou) return;
@@ -8241,6 +8318,7 @@ function deuCerto(txt, desfazer, ms = 6000) {   // ms: quanto tempo o botão Des
 // o que deu certo mas traz um alerta junto (o 2º voucher do dia): o alerta continua aparecendo na faixa, com o Desfazer quando há
 function deuCertoOu(alerta, txt, desfazer) { if (alerta) toast(alerta, desfazer); else deuCerto(txt, desfazer); }
 function abrirFolha(titulo, html, rotulo) {
+  if (PARADA && !/id="(s|sg)-ok"/.test(html)) PARADA = null;   /* 3.92: saiu do pagamento da saída sem dar a saída: o tempo volta a contar */
   if (SAP_ENT) { const s = SAP_ENT, k = crianca(s.id); SAP_ENT = null; if (k && !k.festa) SAP_VOLTA = s.id; s.depois(true); }   // 3.79: a pergunta volta depois   // 1.16: outra folha tomou o lugar da pergunta da sapateira: o cupom da entrada fica guardado
   guardarEtapa(false);   // a folha que estava aberta e não foi concluída (atendimento, cadastro novo) fica guardada antes de trocar
   const f = $('#folha'); if (LADO && innerWidth < 820) fecharLado();   // no celular a aba do histórico ocupa a tela: sai para a folha aparecer
@@ -8258,6 +8336,7 @@ function abrirFolha(titulo, html, rotulo) {
 }
 function fecharFolha() {
   const fundo = $('#folha .folha-fundo'); if (!fundo || fundo.classList.contains('saindo')) return;
+  PARADA = null;   /* 3.92 */
   if (LADO && LADO.cal) setTimeout(() => { if (LADO && LADO.cal && !$('#folha .folha-fundo:not(.saindo) #fe-det1')) fecharLado(); }, 0);   // 1.29: a venda da festa fechou: o calendário ao lado fecha junto
   const depois = PAPEL && PAPEL.depois && $('#tk-previa', fundo) ? PAPEL.depois : null; if (depois) PAPEL.depois = null;   // 1.00: o cupom da venda feita na saída fechou: a saída abre de novo
   if (depois) setTimeout(depois, 0);
@@ -8298,9 +8377,10 @@ const veUni = id => MODO !== 'servidor' || !EU || EU.papel === 'gestor' ? true :
 /* 3.35: a criança que está agora no espaço de outra unidade (quem não é o gestor vê "Em outra unidade", sem a saída nem a conta) */
 const naOutra = c => !!c && !!c.entrou && MODO === 'servidor' && !!EU && EU.papel !== 'gestor' && !veUni(c.uni);
 const fixaDe = eu => (eu && eu.papel !== 'gestor' && +eu.unidade_id) || 0;   /* (na carga dos dados, antes de o EU ser montado) */
-const minhaUni = () => { if (uniFixa()) { const f = uniFixa(), s = unidadeDe(+lido('ps-unidade', 0) || 0); return s && s.ativo !== false && s.id !== f && mesmoPar(s.id, f) ? s.id : f; } const u = unidadeDe(+lido('ps-unidade', 0) || 0); return u && u.ativo !== false ? u.id : (MODO !== 'servidor' && unidades().length ? unidades()[0].id : 0); };
+const minhaUni = () => { if (uniFixa()) return uniFixa();   /* 3.92 */ const u = unidadeDe(+lido('ps-unidade', 0) || 0); return u && u.ativo !== false ? u.id : (MODO !== 'servidor' && unidades().length ? unidades()[0].id : 0); };
 // quem troca a unidade do aparelho: gestor e supervisor. Com o aparelho ainda sem unidade, quem estiver nele escolhe (senão as entradas ficariam sem unidade)
-const podeTrocarUni = () => uniFixa() ? unidades().some(u => u.id !== uniFixa() && u.ativo !== false && mesmoPar(u.id, uniFixa())) : (MODO !== 'servidor' || gestor() || !minhaUni() || unidades().some(u => u.id !== minhaUni() && mesmoPar(u.id, minhaUni())));   /* 3.35: a supervisora também fica na unidade */   // 1.88: a atendente, entre o Play e a Casa Tom do lugar
+/* 3.92 (o dono: a atendente fica na unidade em que entrou; só o gestor troca): sem a unidade no aparelho, quem está nele escolhe uma vez (senão as entradas ficariam sem unidade) */
+const podeTrocarUni = () => MODO !== 'servidor' || gestor() || (!uniFixa() && !minhaUni());
 /* 1.88: a Casa Tom de cada lugar como unidade (CASA TOM ANÁLIA, CASA TOM MORUMBI). O lugar de uma unidade: o nome sem o "Casa Tom", a
    primeira palavra (ANÁLIA FRANCO e CASA TOM ANÁLIA são da Anália). A atendente troca só entre as unidades do lugar do aparelho (Morumbi e
    Casa Tom Morumbi); o gestor e o supervisor, para qualquer uma. Vale a unidade do aparelho: o que é vendido na Casa Tom é da Casa Tom; no
@@ -8311,13 +8391,14 @@ const localUni = id => uniNorm(nomeUni(id)).replace(/CASA\s*TO[MN]\b/, '').trim(
 const mesmoLocal = (a, b) => !!a && !!b && localUni(a) !== '' && localUni(a) === localUni(b);
 const casaTomDe = id => ehCasaTom(id) ? null : unidades().find(u => u.id !== id && ehCasaTom(u.id) && mesmoLocal(u.id, id)) || null;
 const casaTomDesde = u => { const c = String((u && u.criado) || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(c)) return '2000-01-01'; const d = new Date(c + 'T12:00:00'); d.setDate(d.getDate() + 1); return isoDia(d); };
-const podeIrPara = id => uniFixa() ? noPar(id, uniFixa()) : MODO !== 'servidor' || gestor() || !minhaUni() || id === minhaUni() || mesmoPar(id, minhaUni());
+const podeIrPara = id => MODO !== 'servidor' || gestor() || (uniFixa() ? +id === uniFixa() : !minhaUni() || +id === minhaUni());   /* 3.92 */
 const faltaCasaTom = () => unidades().filter(u => !ehCasaTom(u.id) && localUni(u.id) && !casaTomDe(u.id));
 const naUnidade = id => S.criancas.filter(c => c.entrou && c.uni === id).length;
 /* 2.36 (o dono: "poder trocar lá por dentro ... Morumbi Casa Tom e Anália Casa Tom"): na Play, um toque vai para a Casa Tom do mesmo lugar */
 const botaoParCT = () => { if (modoCT() || !parJunto(minhaUni())) return ''; const p = casaTomDe(minhaUni()); return p && p.ativo !== false && podeTrocarUni() && podeIrPara(p.id) ? `<button type="button" class="ct-par par-ct tap" data-act="ct-par" data-u="${p.id}">↔ Ir para a Casa Tom</button>` : ''; };
 function botaoUnidade() {
   if (!unidades().length) return ''; const n = nomeUni(minhaUni());
+  if (n && !podeTrocarUni()) return `<span class="uni-bt so" id="uni-so" title="Unidade deste aparelho · só o gestor troca">${ic(IC.pino, 14, 2.4)}<span>${esc(n)}</span></span>`;   /* 3.92 */
   return `<button type="button" class="uni-bt tap${n ? '' : ' falta'}" data-act="unidade" title="${n ? 'Unidade deste aparelho' + (podeTrocarUni() ? ' · toque para trocar' : '') : 'Este aparelho ainda não tem unidade: toque para escolher'}" aria-label="${n ? 'Unidade deste aparelho: ' + esc(n) : 'Escolher a unidade deste aparelho'}">${ic(IC.pino, 14, 2.4)}<span>${n ? esc(n) : 'Qual unidade?'}</span></button>`;
 }
 function folhaUnidade() {
@@ -8325,7 +8406,7 @@ function folhaUnidade() {
   abrirFolha('Unidade deste aparelho', `
     <p class="explica">${eu ? `Este aparelho está em <b>${esc(nomeUni(eu))}</b>.` : '<b>Em qual unidade este aparelho está?</b>'} As entradas e as vendas feitas aqui ficam marcadas com a unidade.</p>
     <div class="uni-lista" role="radiogroup" aria-label="Unidade deste aparelho">${L.map(u => { const n = naUnidade(u.id); return `<button type="button" class="uni-op tap" role="radio" aria-checked="${u.id === eu}" data-act="unidade-escolher" data-id="${u.id}"${pode && podeIrPara(u.id) ? '' : ' disabled'}><i aria-hidden="true"></i><span><b>${esc(u.nome)}</b>${n ? `<small>${n} ${n === 1 ? 'criança' : 'crianças'} no espaço agora</small>` : ''}</span></button>`; }).join('')}</div>
-    ${uniFixa() ? `<p class="explica" id="uni-fixa">A sua unidade é <b>${esc(nomeUni(uniFixa()))}</b>${(p => p && parJunto(uniFixa()) ? ` (e a <b>${esc(p.nome)}</b>)` : '')(parDaUni(uniFixa()))}: quem escolhe é o gestor, em Ajustes → Equipe. Só o gestor troca para outra unidade.</p>` : pode ? '' : '<p class="explica">Só o gestor troca a unidade deste aparelho.</p>'}${pode && eu && MODO === 'servidor' && !gestor() ? `<p class="explica">Você troca entre ${L.filter(u => u.id === eu || mesmoPar(u.id, eu)).map(u => '<b>' + esc(u.nome) + '</b>').join(' e ')}. Para outra unidade, só o gestor ou o supervisor.</p>` : ''}
+    ${!pode && MODO === 'servidor' && !gestor() ? `<p class="explica" id="uni-fixa">Você está em <b>${esc(nomeUni(eu))}</b>. Só o gestor troca a unidade.</p>` : uniFixa() ? `<p class="explica" id="uni-fixa">A sua unidade é <b>${esc(nomeUni(uniFixa()))}</b>${(p => p && parJunto(uniFixa()) ? ` (e a <b>${esc(p.nome)}</b>)` : '')(parDaUni(uniFixa()))}: quem escolhe é o gestor, em Ajustes → Equipe. Só o gestor troca para outra unidade.</p>` : pode ? '' : '<p class="explica">Só o gestor troca a unidade deste aparelho.</p>'}
     ${MODO !== 'servidor' || gestor() ? `<button type="button" class="link tap pg-add" data-act="unidades-ir">${ic(IC.mais, 14, 2.8)} Cadastrar ou mudar as unidades <small>· em Ajustes</small></button>` : ''}`);
 }
 function escolherUnidade(id) { const u = unidadeDe(id); if (!u || u.ativo === false || !podeTrocarUni() || !podeIrPara(u.id)) return; const era = minhaUni(); guardar('ps-unidade', u.id); fecharFolha(); desenhar(); if (era !== u.id) deuCerto(`Este aparelho agora está em ${u.nome}`); }
@@ -10070,6 +10151,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
   abrirFolha(`<button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="resp" title="Corrigir o nome do responsável">${esc(c.resp || c.nome)}${c.resp && relSabe(c) ? ', ' + esc(c.rel) : ''}${recTexto(c)}${lapis()}</button>`, `
     <div class="linha">${avatarComUrso(c, 'g')}<div class="txt"><b style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="nome" title="Corrigir o nome da criança">${esc(c.nome)}${idadeTxt(c) ? ', ' + idadeTxt(c) : ''}${lapis()}</button></b>${c.pcd ? `<span style="white-space:normal"><em class="selo-pcd">Criança PCD</em> ${pcdDesc()}% de desconto na recreação avulsa</span>` : ''}<span style="white-space:normal"><button type="button" class="edita tap" data-act="corrigir" data-id="${c.id}" data-campo="tel" title="Corrigir o telefone">${esc(fones(c)) || 'sem telefone'}${lapis()}</button>${c.cpf ? ' · ' + esc(docTxt(c)) : ''}${copiaDoc(c)}</span><span class="cad-n" title="O número deste cadastro: a busca acha por ele">Cadastro nº ${c.id}</span></div><span class="pill ${cls}">${et}</span></div>
     ${recFicha(c)}
+    ${(L => L.length && !naOutra(c) ? `<div class="marca vou-f">${ic(IC.voucher, 18)}<span><b>Voucher do responsável:</b> ${esc(vouRespTxt(L))} · usa na entrada, um por criança</span>${gestor() ? `<button type="button" class="link tap" data-act="vou-resp" data-id="${c.id}">Ver</button>` : ''}</div>` : '')(vouRespDe(c))}
     <div data-ficha-pago="${c.id}" data-k="${chavePago(c)}">${naOutra(c) ? '' : pagoFicha(c)}</div>
     ${c.obs ? obsAlerta(c) : ''}
     ${alugFicha(c)}
@@ -10077,7 +10159,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
     ${podeReabrir(c) ? (d => `<div class="marca reab">${ic(IC.renova, 18)}<span><b>Saiu às ${hora(d)}</b> · dá para reabrir a visita até ${hora(new Date(+d + reabreLim() * 60000))}.</span><button class="bt tap" data-act="reabrir" data-id="${c.id}">Reabrir</button></div>`)(new Date(ultVis(c).dia))
       : podeReabrirGestor(c) ? (d => `<div class="marca reab fora">${ic(IC.renova, 18)}<span><b>Saiu às ${hora(d)}</b> · passou do prazo de reabrir (${reabreLim()} min). Só o gestor reabre, e fica anotado.</span><button class="bt canc-bt tap" data-act="reabrir" data-id="${c.id}">Reabrir · gestor</button></div>`)(new Date(ultVis(c).dia)) : ''}   
     ${semIdface() ? '' : `<div class="marca libera-ficha">${ic(IC.rosto, 18)}<span>${textoAcesso(c)}</span>${chave(c)}</div>`}
-    ${temVoucher(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>${c.entrou ? 'Voucher usado nesta visita' : 'Voucher de hoje guardado'}</b> · ${porExt(periodo())} grátis.</span></div>` : ''}
+    ${temVoucher(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>${c.entrou ? 'Voucher usado nesta visita' : 'Voucher de hoje guardado'}</b> · ${porExt(vouMin(c))} grátis.</span></div>` : ''}
     ${naOutra(c) ? `<div class="marca">${ic(IC.pino, 18)}<span><b>Em outra unidade agora.</b> A saída é dada lá.</span></div>` : blocos(c, false)}
     ${comSaldoFicha(c) ? `<div class="h-saldo f-saldo" data-ficha-saldo="${c.id}" data-ed="1" data-k="${pacMin(c)}|${usadoAgora(c)}">${saldoFicha(c, true)}</div>` : ''}
     <div class="acoes">
@@ -10094,6 +10176,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
       ${rostoPronto() ? `<button class="bt ${c.rosto ? '' : 'forte'} tap" data-act="rosto-cam" data-id="${c.id}">${ic(IC.rosto)} ${c.rosto ? 'Refazer o rosto no iDFace' : 'Cadastrar rosto no iDFace'}</button>` : ''}
       ${semIdface() ? '' : `<label class="bt tap" for="ficha-foto">${ic(IC.camera)} ${c.foto ? 'Trocar a foto' : (rostoPronto() && COM_WHATS ? 'Foto para o WhatsApp' : 'Tirar a foto')}</label><input type="file" id="ficha-foto" data-id="${c.id}" accept="image/*" capture="user" hidden>`}
       ${recadoDe(c) ? '' : `<button type="button" class="bt rec-bt tap" data-act="rec-abre" data-id="${c.id}" data-volta="ficha" title="Um recado que fica em vermelho ao lado do nome do responsável (ex.: 3 HORAS)">${ic(IC_NOTA)} Recado</button>`}
+      ${gestor() ? `<button type="button" class="bt vou-bt tap" data-act="vou-resp" data-id="${c.id}" title="Dar voucher ao responsável: fica com ele e é usado na entrada, um por criança (só o gestor)">${ic(IC.voucher)} Voucher${vouRespDe(c).length ? ' · ' + vouRespDe(c).length : ''}</button>` : ''}
       ${c.obs ? '' : obsCaixa(c)}
     </div>
     ${c.visitas.length ? `<div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Visitas</h2><span class="pill p-neutro">${c.visitas.length}</span></div>
@@ -10263,7 +10346,7 @@ function linhasServico(parte) { // parte: 'tempo', 'outros' ou nada (todos). Sem
       <b class="valor num">${q ? brl(q * un) : ''}${conta && q > 1 ? `<i class="vezes">${q} × ${brl(un)}</i>` : ''}</b></div>`; }).join('')
     // o voucher do shopping: 30 min de recreação grátis, um por visita, sem código. É só marcar; quem já usou nesta visita não ganha outro
     + (!st || parte === 'outros' ? '' : !temVoucher(c) && voucherNaEntrada() && c && c.entrou ? '' : temVoucher(c) ? `<div class="serv voucher usado"><span class="txt"><b>${vouNome()}</b><span>${c.entrou ? 'já usado nesta visita' : 'já tem um de hoje, ainda sem usar'} · é um por visita</span></span><span class="vou-ch on">${ic(IC.check, 16, 3)}</span><b class="valor num"></b></div>`
-      : `<button type="button" class="serv voucher tap ${vq ? 'on' : ''}" data-act="vou-marca" aria-pressed="${!!vq}"><span class="txt"><b>${vouNome()}</b><span>${c && c.entrou && c.atraso && c.atraso.n ? `cobre ${porExt(st.min || 30)} desta visita (${brl(umaCobranca(c))} a menos na saída)` : `${porExt(st.min || 30)} de ${esc(st.n)} grátis · um por visita`}</span></span><span class="vou-ch">${vq ? ic(IC.check, 16, 3) : ''}</span><b class="valor num">${vq ? 'Grátis' : ''}</b></button>`);
+      : `<button type="button" class="serv voucher tap ${vq ? 'on' : ''}" data-act="vou-marca" aria-pressed="${!!vq}"><span class="txt"><b>${c && !c.entrou && vouRespDe(c).length ? 'Voucher do responsável · ' + dur(vouRespDe(c)[0].min) : vouNome()}</b><span>${c && c.entrou && c.atraso && c.atraso.n ? `cobre ${porExt(st.min || 30)} desta visita (${brl(umaCobranca(c))} a menos na saída)` : c && !c.entrou && vouRespDe(c).length ? `dado pelo gestor · ${esc(vouRespTxt(vouRespDe(c)))} com o responsável · um por criança` : `${porExt(st.min || 30)} de ${esc(st.n)} grátis · um por visita`}</span></span><span class="vou-ch">${vq ? ic(IC.check, 16, 3) : ''}</span><b class="valor num">${vq ? 'Grátis' : ''}</b></button>`);
 }
 /* 1.67: quem está vendendo. Pedido do dono: "toda vez que forem vender um pacote, selecionar o nome de quem está vendendo; a cada pacote, limpa,
    para que precisem marcar de novo". Vale para o pacote e para o produto (a comissão das Finanças conta os dois); a festa não pede.
@@ -10324,6 +10407,7 @@ const btEntrarUm = c => (saldoCpf(c) >= periodo() ? `<button type="button" class
    Marcado, vale o mesmo PCD do cadastro: o desconto na recreação avulsa e o selo em toda parte. Fica no histórico, "na entrada" */
 const pcdEntBt = x => !(pcdDesc() > 0) || x.entrou ? '' : `<button type="button" class="pcd-ent tap" data-act="pcd-ent" data-id="${x.id}" aria-pressed="${!!x.pcd}" title="${x.pcd ? `Criança PCD: ${pcdDesc()}% de desconto na recreação avulsa. Toque para desmarcar` : `Marcar como criança PCD (${pcdDesc()}% de desconto na recreação avulsa)`}">PCD</button>`;
 const entChips = c => semIdface() && !c.entrou && familia(c).filter(x => !x.entrou).length >= 2;
+const vouChave = c => JSON.stringify(vouDaEntrada(c)) + '|' + (ENT_SEL ? [...ENT_SEL.ids].join(',') : '');   /* 3.92: o que o "Quem vai entrar?" mostra do voucher */
 async function pcdEntrada(el) {
   const cid = +el.dataset.id, c = crianca(cid); if (!c || c.entrou) return; const pcd = !c.pcd; el.disabled = true;
   try {
@@ -10342,10 +10426,10 @@ function pcdEntRedesenha() {   /* o atendimento aberto acompanha: o botão, o pr
 function htmlEntSel(c) { const F = familia(c).filter(x => !x.entrou); if (F.length < 2 || !F.some(x => x.id === c.id)) { ENT_SEL = null; return ''; }
   /* 2.38 (o dono: "quando eu anexo 2 ou 3 crianças, tem que dar a opção de escolher 3 sapateiras"): as cadastradas juntas já vêm marcadas */
   if (!ENT_SEL || ENT_SEL.base !== c.id) { const ids = new Set([c.id]); if (filaVale() && CAD_FILA.includes(c.id)) for (const i of CAD_FILA) if (F.some(x => x.id === i)) ids.add(i); ENT_SEL = { base: c.id, ids }; }
-  return `<div class="campo ent-sel" id="v-ent-sel"><label>Quem vai entrar? <span class="leve">· toque para marcar (pode ser mais de uma)</span></label><div class="ent-chips">${F.map(x => `<span class="ent-par"><button type="button" class="ent-chip tap" data-act="ent-marca" data-id="${x.id}" aria-pressed="${ENT_SEL.ids.has(x.id)}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.nome)}</b><small>${ehPcd(x) ? pcdAvTxt(x) : saldoCpf(x) >= periodo() ? (saldoMin(x) < saldoCpf(x) - 0.5 ? 'pacote · saldo do CPF ' : 'pacote · saldo ') + hm(saldoCpf(x)) : 'recreação avulsa'}</small></span></button>${pcdEntBt(x)}</span>`).join('')}${F.some(x => !ENT_SEL.ids.has(x.id)) ? `<button type="button" class="link tap fam-todas" data-act="ent-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; }   /* 2.18: Marcar todas */
+  return `<div class="campo ent-sel" id="v-ent-sel" data-vk="${esc(vouChave(c))}"><label>Quem vai entrar? <span class="leve">· toque para marcar (pode ser mais de uma)</span></label><div class="ent-chips">${F.map(x => `<span class="ent-par"><button type="button" class="ent-chip tap" data-act="ent-marca" data-id="${x.id}" aria-pressed="${ENT_SEL.ids.has(x.id)}"><i aria-hidden="true">${ic(IC.check, 14, 3)}</i><span><b>${esc(x.nome)}</b><small>${(vd => vd[x.id] != null ? 'voucher ' + dur(vd[x.id] || periodo()) + (vd[x.id] ? ' do responsável' : ' shopping') + ' · ' : '')(vouDaEntrada(c))}${ehPcd(x) ? pcdAvTxt(x) : saldoCpf(x) >= periodo() ? (saldoMin(x) < saldoCpf(x) - 0.5 ? 'pacote · saldo do CPF ' : 'pacote · saldo ') + hm(saldoCpf(x)) : 'recreação avulsa'}</small></span></button>${pcdEntBt(x)}${vouEntBt(x, c)}</span>`).join('')}${F.some(x => !ENT_SEL.ids.has(x.id)) ? `<button type="button" class="link tap fam-todas" data-act="ent-todas">${ic(IC.check, 14, 3)} Marcar todas</button>` : ''}</div></div>`; }   /* 2.18: Marcar todas */
 const btEntrar = c => { const M = ENT_SEL && ENT_SEL.base === c.id ? [...ENT_SEL.ids].map(crianca).filter(x => x && !x.entrou) : null;
   if (!M || (M.length === 1 && M[0].id === c.id)) return btEntrarUm(c);
-  return M.length ? `<button type="button" class="bt forte largo tap av-entrar" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" title="Entram de uma vez: cada uma com o saldo dela ou na recreação avulsa"><span>${ic(IC.entrar)} Dar entrada · ${M.length === 1 ? esc(M[0].nome) : M.length + ' crianças'}</span><small>${esc(M.map(x => x.nome + (ehPcd(x) ? ' (' + pcdAvTxt(x) + ')' : saldoCpf(x) >= periodo() ? ' (pacote · saldo' + (saldoMin(x) < saldoCpf(x) - 0.5 ? ' do CPF' : ' ' + hm(saldoMin(x))) + ')' : ' (avulsa)')).join(' · '))}</small></button>`
+  return M.length ? `<button type="button" class="bt forte largo tap av-entrar" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" title="Entram de uma vez: cada uma com o saldo dela ou na recreação avulsa"><span>${ic(IC.entrar)} Dar entrada · ${M.length === 1 ? esc(M[0].nome) : M.length + ' crianças'}${(n => n ? ` · ${n} ${n === 1 ? 'voucher' : 'vouchers'}` : '')(M.filter(x => vouEntOn(x, c)).length)}</span><small>${esc(M.map(x => x.nome + (ehPcd(x) ? ' (' + pcdAvTxt(x) + ')' : saldoCpf(x) >= periodo() ? ' (pacote · saldo' + (saldoMin(x) < saldoCpf(x) - 0.5 ? ' do CPF' : ' ' + hm(saldoMin(x))) + ')' : ' (avulsa)')).join(' · '))}</small></button>`
     : `<button type="button" class="bt largo tap" id="v-entrar-saldo" data-act="entrada" data-id="${c.id}" disabled>Toque em quem vai entrar</button>`; };
 /* 2.18 (o dono: "dar entrada de todos irmãos de uma só vez ... selecionar as crianças que estão entrando"): na venda com "Dar entrada agora",
    as outras crianças marcadas em "Quem vai entrar?" entram logo depois da venda (com o saldo do CPF ou na avulsa). Devolve quem entrou e o
@@ -10354,7 +10438,7 @@ function outrasMarcadas(c) { return ENT_SEL && ENT_SEL.base === c.id && $('#v-en
 async function entrarOutras(outras, vend) {
   if (!outras || !outras.length) return { D: [], undo: null, sync: null };
   ENT_LOTE = { L: [] }; let R = [];
-  try { for (const x of outras) { const k = crianca(x.id); if (!k || k.entrou) continue; if (MODO === 'servidor') await entradaServidor(k, vend); else entrada(k, 'mão', vend); } }
+  try { for (const x of outras) { const k = crianca(x.id); if (!k || k.entrou) continue; if (MODO === 'servidor') await entradaServidor(k, vend, VOU_ENT.has(k.id)); else entrada(k, 'mão', vend, VOU_ENT.has(k.id)); } }
   catch (e) { toast(e.message); } finally { R = ENT_LOTE ? ENT_LOTE.L : []; ENT_LOTE = null; }
   const D = outras.map(x => crianca(x.id)).filter(x => x && x.entrou);
   const ok = D.length && R.length && R.every(r => r.f);
@@ -10364,7 +10448,7 @@ const entrouTambem = D => D && D.length ? ` · ${D.length === 1 ? 'entrou també
 function sapateirasJunto(ids, fim) { const seq = i => pedirSapateira(ids[i], q => { if (!q && i + 1 < ids.length) setTimeout(() => seq(i + 1), 380); else fim(q); }); seq(0); }
 async function entrarLote(L, vend) {   // uma mensagem, um Desfazer, a sapateira de cada uma em seguida e um cupom de entrada só
   ENT_LOTE = { L: [] }; fecharFolha(); let R = [];
-  try { for (const x of L) { const k = crianca(x.id); if (!k || k.entrou) continue; if (MODO === 'servidor') await entradaServidor(k, vend); else entrada(k, 'mão', vend); } }
+  try { for (const x of L) { const k = crianca(x.id); if (!k || k.entrou) continue; if (MODO === 'servidor') await entradaServidor(k, vend, VOU_ENT.has(k.id)); else entrada(k, 'mão', vend, VOU_ENT.has(k.id)); } }
   finally { R = ENT_LOTE.L; ENT_LOTE = null; }
   desenhar(); const D = L.map(x => crianca(x.id)).filter(x => x && x.entrou); if (!D.length) return;
   const F = R.length && R.every(r => r.f) ? async () => { for (const r of R.slice().reverse()) await r.f(); } : null;
@@ -10392,6 +10476,7 @@ function atualizarCarrinho() { // redesenha as linhas dos serviços e o total a 
       rs.innerHTML = sel.length ? sel.map(x => `<b class="ev-tx-${evTipo(x)}">${dur(x.h * 60)} · ${brl(x.v)}</b> ${esc(x.desc)}`).join(' + ') : `${ne} ${ne === 1 ? 'evento' : 'eventos'}`; det.classList.toggle('tem', !!sel.length); det.dataset.ev = sel.length && sel.every(x => evTipo(x) === 'ext') ? 'ext' : 'prop'; } }
   const pr = $('#v-produtos .prods'); if (pr) pr.innerHTML = prodsDaLoja().map(botaoProduto).join(''); divRedesenha();   /* 3.31 */
   { const es = $('#v-entrar-saldo'); if (es) es.hidden = !!linhasDoCarrinho().length || !!CARRINHO.soVenda; }
+  { const sl = $('#v-ent-sel'), base = ENT_SEL ? crianca(ENT_SEL.base) : null; if (sl && base && base.id === CARRINHO.id && sl.dataset.vk !== vouChave(base)) { const h = sl.hidden; sl.outerHTML = htmlEntSel(base); const s2 = $('#v-ent-sel'); if (s2) s2.hidden = h; } }   /* 3.92 */
   { const vo = $('#v-vou-obs'); if (vo) { const on = !!(CARRINHO.vq && linhasDoCarrinho().some(l => l.vou)); vo.hidden = !on; if (!on && CARRINHO.vobs) { CARRINHO.vobs = ''; const i = $('#v-vou-obs-in'); if (i) i.value = ''; } } }   /* 3.90: a observação do voucher */   // com algo escolhido, a entrada vai junto com a venda (a caixa "Dar entrada agora")
   const L = linhasDoCarrinho(), total = centavos(L.reduce((t, l) => t + l.v, 0) + divExtra()), min = L.reduce((t, l) => t + l.min, 0), t = $('#v-total'), ok = $('#v-ok');   /* 3.78: + o que passou do pacote */
   if (t) t.textContent = brl(total); if (ok) { ok.disabled = !L.length; ok.innerHTML = !L.length ? `${ic(IC.check)} Escolha o serviço` : total > 0 ? `${VOLTA_SAIDA ? 'Somar na saída' : 'Pagamento'} · ${brl(total)} ${ic(IC.vai, 18, 2.6)}` : L.some(l => l.aberto) ? `${ic(IC.check)} Registrar a saída${qtdAbertos(L) > 1 ? ' de ' + qtdAbertos(L) + ' carrinhos' : ''} · ${ITENS_ABERTO}` : `${ic(IC.check)} Registrar · ${brl(total)}`; }
@@ -10412,6 +10497,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
   const r = rascunhoDe(c.id), fichaBt = `<button type="button" class="link tap" data-act="ficha-ver" data-id="${c.id}">Ver a ficha</button>`;
   const nota = r ? `<p class="retoma" id="v-retoma">${ic(IC.historico, 16)}<span><b>Continuando de onde parou</b>, às ${hora(new Date(r.em))}: o que já estava escolhido voltou.</span><button type="button" class="link tap" data-act="atender-zero">Começar do zero</button>${fichaBt}</p>`
     : !primeira && pendNovo(c) ? `<p class="retoma" id="v-retoma">${ic(IC.historico, 16)}<span><b>Cadastro feito às ${hora(new Date(pendEm(c)))}.</b> Falta escolher o serviço.</span>${fichaBt}</p>` : '';
+  if (!ENT_SEL || ENT_SEL.base !== c.id) VOU_ENT = new Set();   /* 3.92 */
   CARRINHO = r ? carrinhoDe(c, r) : { id: c.id, q: {}, pac: [], pr: {}, vq: 0 }; ETAPA_FEITA = true; PAG = null; DESC = null; ALT = null; ALTP = null;
   if (VOU_CAD.has(c.id)) { VOU_CAD.delete(c.id); if (!c.entrou && !temVoucher(c) && servicoTempo()) CARRINHO.vq = 1; }   /* 2.35: o voucher marcado no cadastro */   // cada atendimento começa sem forma de pagamento escolhida (e sem desconto)
   CARRINHO.visto = MODO === 'servidor' ? ULT_REG : 0;   // a última linha do dia que esta tela conhecia ao abrir: o servidor avisa se a criança ganhou outra venda depois
@@ -13202,7 +13288,7 @@ async function folhaMaquinas() {
     ${m ? `<div class="marca" id="mq-este">${ic(IC.check, 18, 2.6)}<span><b>Este computador está liberado</b>${m.n ? ' (' + esc(m.n) + ')' : ''}${m.l ? ', em ' + esc(nomeLocal(m.l)) : ''}. Ao sair, a tela de entrar mostra ${m.l ? 'as unidades de lá' : 'as unidades'}. O lugar se troca na lista abaixo.</span></div><div class="acoes"><button type="button" class="bt claro tap" data-act="maq-esquecer">Tirar a liberação deste computador</button></div>`
       : `<div class="campo"><label for="mq-nome">Nome deste computador <span class="leve">· para achar na lista</span></label><input id="mq-nome" maxlength="40" autocomplete="off" placeholder="ex.: BALCÃO ANÁLIA"></div>${LOC.length > 1 ? `<div class="campo"><label>Em que lugar fica este computador? <span class="leve">· a tela de entrar mostra só as unidades de lá</span></label><div class="seg" id="mq-local">${LOC.map(x => `<button type="button" class="tap" data-act="mq-local" data-l="${esc(x.k)}" aria-pressed="${MQ_LOCAL === x.k}">${esc(x.n)}</button>`).join('')}</div></div>` : ''}<div class="acoes"><button type="button" class="bt forte tap" id="mq-ok" data-act="maq-liberar">${ic(IC.check)} Liberar este computador</button></div>`}
     ${faltaCasaTom().length ? `<div class="marca" id="mq-ct">${ic(IC.sino, 18)}<span>Falta a unidade <b>${esc(juntar(faltaCasaTom().map(u => 'CASA TOM ' + curtoUni(u.nome).toUpperCase())))}</b>: sem ela, o botão não aparece na tela de entrar.</span><button type="button" class="bt claro tap" data-act="maq-ct">Criar agora</button></div>` : ''}
-    ${LOC.length ? `<p class="vend-t" style="margin-top:14px">Play e Casa Tom em cada lugar</p><div class="grupo" id="mq-junto">${LOC.map(x => { const j = ((S.cfg.ctJunto || {})[x.k] || (x.k === 'ANALIA' ? 'nao' : 'sim')) === 'sim'; return `<div class="it"><div class="txt"><b>${esc(x.n)}</b><span>${j ? 'juntos: troca por dentro ("Ir para a Casa Tom")' : 'separados: cada um no seu computador'}</span></div><div class="seg">${[['sim', 'Juntos'], ['nao', 'Separados']].map(([v, n]) => `<button type="button" class="tap" data-act="ct-junto" data-l="${esc(x.k)}" data-v="${v}" aria-pressed="${(v === 'sim') === j}">${n}</button>`).join('')}</div></div>`; }).join('')}</div>` : ''}
+    ${LOC.length ? `<p class="vend-t" style="margin-top:14px">Play e Casa Tom em cada lugar</p><div class="grupo" id="mq-junto">${LOC.map(x => { const j = ((S.cfg.ctJunto || {})[x.k] || (x.k === 'ANALIA' ? 'nao' : 'sim')) === 'sim'; return `<div class="it"><div class="txt"><b>${esc(x.n)}</b><span>${j ? 'juntos: a atendente vê as crianças e o caixa dos dois' : 'separados: cada um vê só o seu'}</span></div><div class="seg">${[['sim', 'Juntos'], ['nao', 'Separados']].map(([v, n]) => `<button type="button" class="tap" data-act="ct-junto" data-l="${esc(x.k)}" data-v="${v}" aria-pressed="${(v === 'sim') === j}">${n}</button>`).join('')}</div></div>`; }).join('')}</div>` : ''}
     <p class="vend-t" style="margin-top:14px">Senha de cada unidade</p>
     <div class="campo"><label>Pedir a senha da unidade na tela de entrar</label><div class="seg" id="mq-pede">${[['nao', 'Não (provisório)'], ['sim', 'Sim']].map(([v, n]) => `<button type="button" class="tap" data-act="loja-pede-senha" data-v="${v}" aria-pressed="${(S.cfg.senhaUni || 'nao') === v}">${n}</button>`).join('')}</div></div>
     <p class="explica" id="mq-pede-t">${textoPedeSenha(S.cfg.senhaUni || 'nao')}</p>
@@ -13292,8 +13378,8 @@ function telaAjustes0() {
     <div class="sec">
       <div class="card" id="aj-unidades"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.pino, 20)} Unidades</h2>${MODO !== 'servidor' || gestor() ? `<button class="link tap" data-act="uni-nova">Nova unidade</button>` : ''}</div>
         ${unidades().length ? `<div class="grupo">${unidades().map(u => { const n = naUnidade(u.id); return `<button class="it tap" data-act="uni-editar" data-id="${u.id}"><div class="txt"><b>${esc(u.nome)}</b><span>${[u.id === minhaUni() ? 'este aparelho está aqui' : '', n ? n + (n === 1 ? ' criança' : ' crianças') + ' no espaço agora' : ''].filter(Boolean).join(' · ') || 'toque para mudar o nome'}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>` : ''}
-        <button class="grupo tap" data-act="unidade" style="width:100%"><div class="it"><div class="txt"><b>Este aparelho: ${esc(nomeUni(minhaUni()) || 'sem unidade')}</b><span>Toque para ${minhaUni() ? 'trocar' : 'escolher'} a unidade deste aparelho</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button>
-        <p class="explica">As unidades da Play Space. A tela inicial diz em qual unidade o aparelho está, e cada entrada, venda e linha do dia fica marcada com ela. Na lista, a coluna <b>Unidade</b> mostra onde cada criança está. Para cadastrar mais uma, toque em <b>Nova unidade</b>. A <b>Casa Tom</b> de cada lugar também é uma unidade (CASA TOM ANÁLIA, CASA TOM MORUMBI): a atendente troca entre o Play e a Casa Tom do lugar dela, e o que for vendido com o aparelho na Casa Tom é da Casa Tom.</p>${(MODO !== 'servidor' || gestor()) && faltaCasaTom().length ? `<button type="button" class="bt claro tap" data-act="uni-casatom" style="margin-top:10px; max-width: 100%; height: auto; min-height: 40px; padding-top: 8px; padding-bottom: 8px; white-space: normal; text-align: left">${ic(IC.mais, 16, 2.6)} Criar ${faltaCasaTom().map(u => 'CASA TOM ' + esc(curtoUni(u.nome).toUpperCase())).join(' e ')}</button>` : ''}
+        ${podeTrocarUni() ? `<button class="grupo tap" data-act="unidade" style="width:100%"><div class="it"><div class="txt"><b>Este aparelho: ${esc(nomeUni(minhaUni()) || 'sem unidade')}</b><span>Toque para ${minhaUni() ? 'trocar' : 'escolher'} a unidade deste aparelho</span></div><span class="vai">${ic(IC.vai, 18)}</span></div></button>` : `<div class="grupo"><div class="it"><div class="txt"><b>Este aparelho: ${esc(nomeUni(minhaUni()) || 'sem unidade')}</b><span>Só o gestor troca a unidade</span></div></div></div>`}
+        <p class="explica">As unidades da Play Space. A tela inicial diz em qual unidade o aparelho está, e cada entrada, venda e linha do dia fica marcada com ela. Na lista, a coluna <b>Unidade</b> mostra onde cada criança está. Para cadastrar mais uma, toque em <b>Nova unidade</b>. A <b>Casa Tom</b> de cada lugar também é uma unidade (CASA TOM ANÁLIA, CASA TOM MORUMBI): o Play e a Casa Tom são unidades separadas: a atendente fica na unidade em que entrou (para a Casa Tom, o login da Casa Tom) e só o gestor troca. O que for vendido com o aparelho na Casa Tom é da Casa Tom.</p>${(MODO !== 'servidor' || gestor()) && faltaCasaTom().length ? `<button type="button" class="bt claro tap" data-act="uni-casatom" style="margin-top:10px; max-width: 100%; height: auto; min-height: 40px; padding-top: 8px; padding-bottom: 8px; white-space: normal; text-align: left">${ic(IC.mais, 16, 2.6)} Criar ${faltaCasaTom().map(u => 'CASA TOM ' + esc(curtoUni(u.nome).toUpperCase())).join(' e ')}</button>` : ''}
       </div>
       <div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.presente, 20)} Serviços e preços</h2><button class="link tap" data-act="sv-novo">Novo serviço</button></div>
         <div class="grupo">${(cfg.servicos || []).map((x, i) => `<button class="it tap" data-act="sv-editar" data-i="${i}"><div class="txt"><b>${esc(x.n)}</b><span>${precoServ(x)}${x.obs ? ' · ' + esc(x.obs) : ''}${x.banco ? ' · conta o tempo de brincar' : ''}${x.volta ? ' · sai da loja e volta' : ''}${alugAbertoServ(x) ? ' · a conta fecha na devolução' : ''}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>
@@ -13604,6 +13690,12 @@ const ACOES = {
   vender: el => atender(+el.dataset.id),
   'serv-mais': el => { if (!CARRINHO) return; const x = (S.cfg.servicos || []).find(y => y.id === el.dataset.s); if (!x) return; CARRINHO.q[x.id] = Math.min(maxServ(x), (CARRINHO.q[x.id] || 0) + 1); atualizarCarrinho(); },   // 1.22: carrinho de bebê e fusquinha, até 4
   'vou-marca': () => { if (!CARRINHO) return; CARRINHO.vq = CARRINHO.vq ? 0 : 1; atualizarCarrinho(); },
+  'vou-ent': el => { const x = crianca(+el.dataset.id), base = ENT_SEL ? crianca(ENT_SEL.base) : null; if (!x || !base || x.entrou || temVoucher(x)) return;   /* 3.92: o voucher de cada criança na entrada */
+    if (x.id === base.id) { if (!CARRINHO || CARRINHO.id !== base.id) return; CARRINHO.vq = CARRINHO.vq ? 0 : 1; }
+    else { if (VOU_ENT.has(x.id)) VOU_ENT.delete(x.id); else { VOU_ENT.add(x.id); ENT_SEL.ids.add(x.id); } }
+    const sl = $('#v-ent-sel'); if (sl) sl.outerHTML = htmlEntSel(base); { const b = $('#v-entrar-saldo'); if (b) { const h = b.hidden; b.outerHTML = btEntrar(base); const b2 = $('#v-entrar-saldo'); if (b2) b2.hidden = h; } } atualizarCarrinho(); },
+  'vou-resp': el => folhaVouResp(+el.dataset.id), 'vou-resp-dar': el => vouRespDar(el), 'vou-resp-tirar': el => vouRespTirar(el),   /* 3.92: o voucher do responsável (só o gestor) */
+  'vou-resp-min': el => { if (!VR) return; VR.min = +el.dataset.m; vrAtualiza(); }, 'vou-resp-q': el => { if (!VR) return; VR.qtd = Math.max(1, Math.min(20, VR.qtd + +el.dataset.d)); vrAtualiza(); },
   'saida-voucher': async el => { // na saída, o responsável mostrou o voucher: ele cobre um período da cobrança por atraso
     const c = crianca(el.dataset.id); if (!c || !c.entrou || temVoucher(c) || voucherNaEntrada()) return; el.disabled = true;   // (1.35: o voucher só na entrada)
     if (MODO === 'servidor') {
@@ -14038,7 +14130,7 @@ const ACOES = {
   'loja-senha': async el => { const i = document.querySelector(`.mq-s[data-u="${el.dataset.u}"]`), s = i ? i.value : ''; if (s.length < 4) { toast('A senha precisa ter pelo menos 4 caracteres'); if (i) i.focus(); return; } el.disabled = true;
     try { await api('loja_senha', { unidade: +el.dataset.u, senha: s }); i.value = ''; deuCerto('Senha da unidade trocada: ' + nomeUni(+el.dataset.u)); } catch (e) { toast(e.message); } el.disabled = false; },
   'ct-junto': async el => { if (!gestor()) { toast('Só o gestor muda'); return; } const k = el.dataset.l, v = el.dataset.v === 'sim' ? 'sim' : 'nao';   /* 2.37 */
-    try { await api('regra_salvar', { ctJunto: { [k]: v } }); S.cfg.ctJunto = { ...(S.cfg.ctJunto || {}), [k]: v }; deuCerto(v === 'sim' ? 'Play e Casa Tom juntos: troca por dentro' : 'Play e Casa Tom separados'); folhaMaquinas(); desenhar(); } catch (e) { toast(e.message); } },
+    try { await api('regra_salvar', { ctJunto: { [k]: v } }); S.cfg.ctJunto = { ...(S.cfg.ctJunto || {}), [k]: v }; deuCerto(v === 'sim' ? 'Play e Casa Tom juntos: a atendente vê os dois' : 'Play e Casa Tom separados'); folhaMaquinas(); desenhar(); } catch (e) { toast(e.message); } },
   'mq-local': el => { MQ_LOCAL = el.dataset.l || ''; $$('#mq-local [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === MQ_LOCAL)); },   /* 2.35 */
   'maq-local': async el => { try { const r = await api('maquina_local', { id: +el.dataset.id, local: el.dataset.l || '' }); pintarMaquinas(r.maquinas || []); deuCerto('Lugar do computador trocado'); } catch (e) { toast(e.message); } },   /* 2.35 */
   'maq-liberar': async el => { el.disabled = true; try { const r = await api('maquina_liberar', { nome: val('mq-nome'), local: MQ_LOCAL }); maqGuardar({ c: r.chave, u: r.unidades || [], n: r.nome || '' }); deuCerto('Computador liberado: ao sair, a tela de entrar mostra as unidades'); folhaMaquinas(); } catch (e) { el.disabled = false; toast(e.message); } },
@@ -14185,6 +14277,7 @@ setInterval(() => {
   $$('[data-alug-conta]').forEach(el => { const a = (S.alugueis || []).find(x => x.id === el.dataset.alugConta); if (!a) return; const t = alugAteAgora(a); if (el.textContent !== t) el.textContent = t; });   // 1.20: o "até agora R$ …" do fusquinha, na comanda
   if (S.tela === 'horas' || (mnLigado() && !document.body.classList.contains('so'))) { const ns = saiuHaPouco().length; if (ns !== N_SAIRAM) { N_SAIRAM = ns; if (S.tela !== 'horas') nav(); else if (!$('#folha .folha-fundo')) atualizarEspaco(); }   // alguém entrou no prazo de reabrir, ou saiu dele
     $$('[data-saiu]').forEach(el => { const t = haMin(new Date(+el.dataset.saiu)); if (el.textContent !== t) el.textContent = t; }); }
+  paradaTick();   /* 3.92 */
   { const sc = $('#s-conta'), sb = $('#s-ok'), sh = $('#s-hora');   // a folha da saída acompanha o relógio: se a tolerância estourar com ela aberta, o valor a receber muda na hora
     if (sc && sb && !sb.disabled && !(sh && sh.value)) { const c = crianca(sb.dataset.id); if (c && c.entrou) { const k = contaSaida(c), chave = k.n + '|' + k.deb + '|' + Math.floor(k.min) + '|' + k.pac + '|' + (k.av ? k.av.min : 0) + '|' + (k.pend || 0); if (sc.dataset.k !== chave) { sc.dataset.k = chave; sc.innerHTML = htmlContaSaida(c, k); sb.innerHTML = rotuloSaida(k); pagSaida(k); } } } }
   { const gc = $('#sg-conta'), gb = $('#sg-ok'); if (gc && gb && !gb.disabled && SAI) { const g = contaGrupo(); if (!g.L.length && !g.A.length) fecharFolha(); else if (gc.dataset.k !== chaveGrupo(g)) atualizarGrupo(); } }   // 1.07: a conta em conjunto também acompanha o relógio
