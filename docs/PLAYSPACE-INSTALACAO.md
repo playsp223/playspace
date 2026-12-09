@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone novo do app da Duda: as asas de fada e a varinha (4.07)
+
+Pedido do dono: trocar o ícone que fica no telefone (a entrada do app continua igual). Das 4 opções, a escolhida foi **as asas de fada e a varinha** com a estrela, no fundo vermelho.
+
+- Os arquivos são os mesmos de antes, com o desenho novo: icone-512.png, icone-192.png, icone-180.png (iPhone) e icone-maskable-512.png (Android, com margem para o recorte redondo).
+- Os links levam **?v=fada** para o navegador não mostrar o ícone antigo guardado.
+- **Quem já instalou o app:** no iPhone, o ícone só muda tirando o app da tela de início e adicionando de novo (Safari → Compartilhar → Adicionar à Tela de Início). No Android, o Chrome troca sozinho em até alguns dias; para trocar na hora, desinstale e instale de novo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A sapateira com mais de um computador na unidade (4.06)
 
 O vídeo da Anália: "toda hora tá voltando para a tela da sapateira".
