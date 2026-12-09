@@ -625,6 +625,10 @@ function db(): PDO {
     $pdo->exec("CREATE TRIGGER IF NOT EXISTS vendas_solta_cupom AFTER DELETE ON vendas WHEN OLD.voucher = 'cupom' BEGIN UPDATE cupons_magicos SET usado_em = NULL, usado_venda = NULL, usado_crianca = NULL, usado_nome = '', usado_por = '', usado_uni = NULL WHERE usado_venda = OLD.id; END");
     $pdo->exec('PRAGMA user_version = 72');
   }
+  if ($v < 73) { /* 4.08: abre o app da Duda (playspace2.com.br/Duda). usuarios.duda = 1: o gestor com a chave "Abre o app da Duda" na Equipe */
+    try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN duda INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 73');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -978,7 +982,7 @@ function anotacoesLista(): array {
 }
 function eu(): ?array {
   $id = (int)($_SESSION['uid'] ?? 0); if (!$id) return null;
-  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar, cupom FROM usuarios WHERE id = ? AND ativo = 1');   /* 4.02: e se cria o cupom mágico */ $q->execute([$id]);   // 2.02: e a unidade dela
+  $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar, cupom, duda FROM usuarios WHERE id = ? AND ativo = 1');   /* 4.02: e se cria o cupom mágico. 4.08: e se abre o app da Duda */ $q->execute([$id]);   // 2.02: e a unidade dela
   $u = $q->fetch() ?: null;
   if ($u && (int)$u['sessao'] !== (int)($_SESSION['sv'] ?? 0)) { $GLOBALS['PS_SENHA_TROCADA'] = true; return null; }   /* 2.60: a senha foi trocada depois que esta sessão entrou */
   if ($u) unset($u['sessao']);

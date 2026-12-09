@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda só para o gestor com a chave, e o cartão para instalar (4.08)
+
+Pedido do dono: "só o gestor pode ter acesso a esse aplicativo ... são os 2 usuários liberados para ter acesso a esse PlaySpace /Duda", e o app da Duda na opção de baixar o aplicativo.
+
+- **A chave "Abre o app da Duda"** fica na **Equipe** (Ajustes → Equipe → a pessoa), logo abaixo de "Cria o cupom mágico". Ela só aparece para o papel **gestor**.
+  - **Quem já tem a chave dá e tira** a chave dos outros. Quem não tem vê a chave travada.
+  - **A primeira vez** (ninguém tem a chave ainda), qualquer gestor liga. Depois disso, só quem tem a chave muda.
+  - Deixar de ser gestor tira a chave. Cada mudança fica no histórico ("... agora abre o app da Duda · por ...").
+- **O app da Duda entra com o login de gestor do Play Space** que tem a chave (o mesmo login e a mesma senha do sistema).
+  - O login das Finanças **não abre mais** o app da Duda, e o login do app da Duda não abre as Finanças.
+  - A cada pedido o app confere de novo: se a chave foi tirada, a pessoa deixou de ser gestor, saiu da equipe ou trocou a senha, o app pede o login de novo.
+  - O item "Relatório Duda" saiu do menu das Finanças.
+- **Baixar o aplicativo** (Ajustes → Aplicativo no computador → Baixar o aplicativo): para quem tem a chave aparece o cartão **App da Duda (celular)**, com o ícone das asas, o botão **Abrir o app da Duda** e **Copiar o endereço**. No celular: abra o endereço e toque em **Adicionar à Tela de Início** (iPhone: no Safari, Compartilhar; Android: no Chrome, o menu ⋮).
+- **Para deixar pronto:** na Equipe, ligue "Abre o app da Duda" nas duas pessoas liberadas (as duas precisam ser gestor).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone novo do app da Duda: as asas de fada e a varinha (4.07)
 
 Pedido do dono: trocar o ícone que fica no telefone (a entrada do app continua igual). Das 4 opções, a escolhida foi **as asas de fada e a varinha** com a estrela, no fundo vermelho.

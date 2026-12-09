@@ -19,7 +19,8 @@
 <style>
 /* =====================================================================
    Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda), o app da dona.
-   Entra com o login das Finanças (a mesma sessão); os números vêm da API das Finanças (duda_dados, duda_pdf).
+   4.08: entra com o login de gestor do Play Space que tem a chave "Abre o app da Duda" (na Equipe); os números vêm da API das Finanças
+   (duda_dados, duda_pdf). O login das Finanças não abre mais o app da Duda.
    Chega e se atualiza pelo GitHub junto com o Play Space (o Atualizar copia a pasta Duda).
    ===================================================================== */
 :root {
@@ -148,7 +149,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.07';
+const PS_PAGINA = '4.08';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -168,7 +169,7 @@ async function api(acao, dados) {
   try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify(Object.assign({ acao }, dados || {})) }); }
   catch (e) { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
   let j = {}; try { j = await r.json(); } catch (e) { /* resposta vazia */ }
-  if (r.status === 401 && acao !== 'entrar') { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); throw new Error('Entre de novo.'); }
+  if (r.status === 401 && acao !== 'duda_entrar') { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); throw new Error('Entre de novo.'); }
   if (!r.ok || j.ok === false) throw new Error(j.erro || 'Não deu certo (erro ' + r.status + ').');
   return j;
 }
@@ -229,14 +230,14 @@ function telaEntrar(msg) {
       <label class="campo"><span>Login</span><input class="inp" id="e-login" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
       <label class="campo"><span>Senha</span><div class="senha-box"><input class="inp" id="e-senha" name="password" type="password" autocomplete="current-password" required><button type="button" class="olho" id="e-olho" aria-label="Mostrar a senha">${OLHO}</button></div></label>
       <button class="btn btn-red btn-cheio" type="submit" id="e-ir">Entrar</button>
-      <p class="entrar-nota">Use o mesmo login das Finanças.</p>
+      <p class="entrar-nota">Use o seu login de gestor do Play Space.</p>
     </form><div class="entrar-pe">Play Space · ${esc(PS_PAGINA)}</div></div></div>`;
   const f = $('#f-entrar'), er = $('.erro', f);
   $('#e-olho').onclick = () => { const s = $('#e-senha'); const ver = s.type === 'password'; s.type = ver ? 'text' : 'password'; $('#e-olho').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); };
   f.onsubmit = async e => { e.preventDefault(); const l = $('#e-login').value.trim(), s = $('#e-senha').value, b = $('#e-ir');
     if (!l || !s) { er.textContent = 'Digite o login e a senha.'; er.hidden = false; return; }
     b.disabled = true; b.textContent = 'Entrando…';
-    try { const r = await api('entrar', { login: l, senha: s }); EU = r.usuario; guardaSenha(l, s); await abrir(); }
+    try { const r = await api('duda_entrar', { login: l, senha: s }); EU = r.usuario; guardaSenha(l, s); await abrir(); }
     catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false; b.textContent = 'Entrar'; $('#e-senha').select(); } };
   setTimeout(() => { const i = $('#e-login'); if (i && !msg) i.focus({ preventScroll: true }); }, 60);
 }
@@ -246,7 +247,7 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
 async function abrir() {
   document.title = 'Relatório Duda · Play Space';
   $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa">${COROA}</span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
-  $('#sair').onclick = async () => { try { await api('sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
+  $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
   await carregar();
 }
 async function carregar(quieto) {
@@ -417,10 +418,9 @@ async function baixarPdf(b) {
 function maisNova(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 (async function inicio() {
   let r;
-  try { r = await api('estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${princesa()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; return; }
+  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${princesa()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; return; }
   if (r.ps && maisNova(r.ps, PS_PAGINA)) { let ja = ''; try { ja = sessionStorage.getItem('duda-renovou') || ''; } catch (e) { /* sem guardar */ }
     if (ja !== r.ps) { try { sessionStorage.setItem('duda-renovou', r.ps); } catch (e) { /* sem guardar */ } location.replace(location.pathname + '?v=' + encodeURIComponent(r.ps)); return; } }
-  if (!r.temConta) { telaEntrar('O acesso das Finanças ainda não foi criado. Crie primeiro em /financas e volte aqui.'); return; }
   if (r.usuario) { EU = r.usuario; await abrir(); } else telaEntrar('');
 })();
 </script>

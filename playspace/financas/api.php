@@ -134,6 +134,34 @@ if ($acao === 'redefinir') { // esqueceu a senha: o dono prova quem é com o usu
 }
 if ($acao === 'sair') { $_SESSION = []; session_destroy(); responder(); }
 
+/* Play Space 4.08 (o dono: "só o gestor pode ter acesso a esse aplicativo. No caso, a Duda e o José. São os 2 usuários liberados"): o app
+   da Duda entra com o login de gestor do Play Space que tem a chave "Abre o app da Duda" (na Equipe). O login das Finanças não abre mais o
+   app da Duda, e o login da Duda não abre as Finanças. A cada pedido confere de novo: continua gestor, com a chave, ativo e com a mesma senha */
+function dudaEu(): ?array {
+  $id = (int)($_SESSION['duda_uid'] ?? 0); if (!$id) return null;
+  $q = db()->prepare('SELECT id, nome, login, papel, sessao, duda FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([$id]); $u = $q->fetch() ?: null;
+  if (!$u || (string)$u['papel'] !== 'gestor' || (int)$u['duda'] !== 1 || (int)$u['sessao'] !== (int)($_SESSION['duda_sv'] ?? -1)) return null;
+  return ['id' => (int)$u['id'], 'nome' => (string)$u['nome'], 'login' => (string)$u['login']];
+}
+if ($acao === 'duda_estado') { $psv = json_decode((string)@file_get_contents(__DIR__ . '/../versao.json'), true); responder(['usuario' => dudaEu(), 'ps' => is_array($psv) ? (string)($psv['versao'] ?? '') : '']); }
+if ($acao === 'duda_entrar') {
+  finBloqueado($ip);
+  $l = mb_strtolower(trim((string)($in['login'] ?? ''))); if ($l === '') falha('Digite o seu login.');
+  $q = $db->prepare('SELECT * FROM usuarios WHERE login IN (?, ?) AND ativo = 1 ORDER BY (login = ?) DESC LIMIT 1'); $q->execute([$l, loginDe($l), $l]); $u = $q->fetch() ?: null;
+  if (!$u || !password_verify((string)($in['senha'] ?? ''), (string)$u['senha'])) { finErrou($ip); falha('Login ou senha incorretos.', 401); }
+  if ((string)$u['papel'] !== 'gestor' || (int)($u['duda'] ?? 0) !== 1) falha('Este login não abre o app da Duda. Só o gestor com a chave "Abre o app da Duda" (na Equipe do Play Space) entra aqui.', 403);
+  session_regenerate_id(true); $_SESSION['duda_uid'] = (int)$u['id']; $_SESSION['duda_sv'] = (int)$u['sessao'];
+  responder(['usuario' => dudaEu()]);
+}
+if ($acao === 'duda_sair') { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); responder(); }
+if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim'], true)) {
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  if ($acao === 'duda_dados') responder(dudaDados($in));
+  if ($acao === 'duda_pdf') dudaPdfSaida($in);
+  if ($acao === 'duda_importar') responder(dudaImportar($in, $de));   /* 4.05: a planilha só no app da Duda */
+  responder(dudaImportarFim($in, $de));
+}
+
 /* ---------- daqui para baixo, só com login ---------- */
 $eu = finEu();
 if (!$eu) { $_SESSION = []; @session_destroy(); falha('Entre de novo para continuar.', 401); }
@@ -237,11 +265,7 @@ if ($acao === 'fl_importar') responder(flImportar($in, $eu));
 if ($acao === 'fl_importar_fim') responder(flImportarFim($in));
 if ($acao === 'fl_rel') responder(flRel($in));
 if ($acao === 'fl_pdf') flPdfSaida($in);
-/* Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda): os números da tela, o PDF do relatório e o destrinchado */
-if ($acao === 'duda_dados') responder(dudaDados($in));
-if ($acao === 'duda_pdf') dudaPdfSaida($in);
-if ($acao === 'duda_importar') responder(dudaImportar($in, $eu));   /* 4.05: a planilha só no app da Duda */
-if ($acao === 'duda_importar_fim') responder(dudaImportarFim($in, $eu));
+/* Play Space 4.03: o Relatório Duda (playspace2.com.br/Duda). 4.08: as ações dele ficam lá em cima, com o login do gestor com a chave */
 /* ---------- 2.2: o controle de caixa: o que passou no caixa no dia (crédito, débito, Pix) e o valor da Rede, conferidos ---------- */
 if ($acao === 'cx_dia') responder(cxDia($in));
 if ($acao === 'cx_destrinchar') responder(cxDestrinchar($in));   /* 5.3 */
