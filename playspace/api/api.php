@@ -756,9 +756,16 @@ switch ($acao) {
   case 'sapateira': { // escolhe (ou tira, n = 0) a sapateira de uma criança; cada número só pode estar com uma criança de cada vez
     exigir(); $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
     $n = (int)($in['n'] ?? 0); if ($n < 0 || $n > (int)regra()['sapateiras']) falha('Essa sapateira não existe.');
+    /* 4.06 (o vídeo da Anália): a pergunta da entrada abre em todos os computadores da unidade. Se outro computador já escolheu o número,
+       a resposta que chega depois não troca o número certo (o computador fecha a pergunta e mostra qual ficou) */
+    if (!empty($in['entrada']) && $c['sapateira'] !== null && (int)$c['sapateira'] > 0) responder(['sapateira' => (int)$c['sapateira'], 'antes' => (int)$c['sapateira'], 'ja' => true]);
     if ($n && ($dono = donoSapateira($n, (int)$c['id'], uniDaSapateira($c)))) falha('A sapateira ' . $n . ' já está com ' . $dono['nome'] . '. Escolha outra.');
     $db->prepare('UPDATE criancas SET sapateira = ? WHERE id = ?')->execute([$n ?: null, $c['id']]);
     responder(['sapateira' => $n ?: null, 'antes' => $c['sapateira'] === null ? null : (int)$c['sapateira']]);
+  }
+  case 'sap_ver': { /* 4.06: a pergunta da sapateira aberta confere se outro computador já escolheu o número (ou se a criança já saiu) */
+    exigir(); session_write_close(); $c = crianca((int)($in['id'] ?? 0));
+    responder(['sapateira' => $c && $c['sapateira'] !== null ? (int)$c['sapateira'] : null, 'entrou' => $c && $c['ativo'] && $c['entrou'] ? 1 : 0]);
   }
   case 'sapateira_liberar': { // deixa um número livre, esteja com quem estiver (para destravar uma sapateira esquecida)
     exigir(); $n = (int)($in['n'] ?? 0); $dono = $n > 0 ? donoSapateira($n, 0, unidadeDoPedido()) : null;

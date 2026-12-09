@@ -2890,7 +2890,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.05';
+const VERSAO = '4.06';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4612,10 +4612,32 @@ function pedirSapateira(id, depois) { // depois(quieto): o que vem em seguida (o
 async function marcarSapEntrada(id, n) { // o número tocado na pergunta da entrada: guarda e segue para o cupom
   const c = crianca(id), g = $('#folha .sapateiras'); if (!c || !c.entrou) { largarSapEntrada(); return; }
   if (g) g.style.pointerEvents = 'none';   // um toque só: enquanto o servidor responde, a grade não aceita outro número
-  try { if (MODO === 'servidor') { await apiOff('sapateira', { id, n }); await carregar(); } else c.sapateira = n; }
+  let r = null;
+  try { if (MODO === 'servidor') { r = await apiOff('sapateira', { id, n, entrada: 1 }); await carregar(); } else c.sapateira = n; }
   catch (e) { toast(e.message); if (MODO === 'servidor') { try { await carregar(); } catch (x) { } } redesenharSap(); return; }
   fecharFolha(); desenhar(true);
+  if (r && r.ja && r.sapateira !== n) toast(`Outro computador já escolheu a sapateira ${r.sapateira} para ${c.nome}. Ficou a ${r.sapateira}.`);   /* 4.06 */
 }
+/* 4.06 (o vídeo da Anália: "toda hora tá voltando para a tela da sapateira"): a pergunta obrigatória abre em todos os computadores da
+   unidade, e com ela aberta o computador não se atualiza. Agora, de 2 em 2 s, a pergunta aberta confere no servidor: se o número já foi
+   escolhido em outro computador (ou a criança saiu), ela fecha sozinha aqui, sem trocar o número (e o cupom da entrada sai com ele) */
+let SAP_VER_EM = false;
+setInterval(async () => {
+  if (SAP_VER_EM || MODO !== 'servidor' || OFF.on || OFF.fila.length || document.hidden) return;
+  const el = $('#folha .folha-fundo:not(.saindo) #sap-ent'), g = $('#folha .folha-fundo:not(.saindo) .sapateiras'); if (!el || (g && g.style.pointerEvents === 'none')) return;   // (este computador está gravando o número)
+  const id = +el.dataset.id; SAP_VER_EM = true;
+  try {
+    const r = await api('sap_ver', { id });
+    const ainda = $('#folha .folha-fundo:not(.saindo) #sap-ent'), g2 = $('#folha .folha-fundo:not(.saindo) .sapateiras');
+    if (!ainda || +ainda.dataset.id !== id || (g2 && g2.style.pointerEvents === 'none') || (!r.sapateira && r.entrou)) return;
+    try { await carregar(); } catch (e) { }
+    const k = crianca(id); if (k && r.sapateira) k.sapateira = r.sapateira;
+    if (!$('#folha .folha-fundo:not(.saindo) #sap-ent[data-id="' + id + '"]')) return;
+    if (!r.entrou && SAP_ENT && SAP_ENT.id === id) SAP_ENT = null;   // a criança saiu (ou a entrada foi desfeita): o cupom não sai
+    fecharFolha(); desenhar(true);
+    if (r.sapateira) toast(`A sapateira ${r.sapateira} foi escolhida em outro computador`);
+  } catch (e) { } finally { SAP_VER_EM = false; }
+}, 2000);
 // a entrada foi desfeita com a pergunta ainda na tela: a folha fecha e o cupom não sai
 function largarSapEntrada(id) { if (!SAP_ENT || (id && SAP_ENT.id !== +id)) return; SAP_ENT = null; if ($('#folha .folha-fundo:not(.saindo) #sap-ent')) fecharFolha(); }
 // o cupom quando a pergunta da sapateira foi trocada por outra folha: fica guardado para reimprimir (e sai sozinho no aparelho que imprime direto)

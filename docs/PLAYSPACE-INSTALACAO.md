@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A sapateira com mais de um computador na unidade (4.06)
+
+O vídeo da Anália: "toda hora tá voltando para a tela da sapateira".
+
+- **A regra continua (desde a 3.94):** na recreação a sapateira é obrigatória. De 4 em 4 segundos, cada computador da unidade confere se tem criança da recreação no espaço **sem sapateira**. Se tem, a pergunta abre de novo e só fecha com um número (o X, o Esc e clicar fora não fecham). Para parar: toque no número onde está o sapato ("Mostrar todas" para os números acima do 24).
+- **O erro consertado:** a pergunta abre em **todos** os computadores da unidade, e com ela aberta o computador não se atualiza. Quando o número era escolhido num computador, nos outros a pergunta continuava travada; e se alguém tocava num número lá, o sistema **trocava o número certo** pelo novo.
+- **Agora:**
+  - de 2 em 2 segundos, a pergunta aberta confere no servidor. Se o número já foi escolhido em outro computador, ela **fecha sozinha** e avisa "A sapateira N foi escolhida em outro computador". O cupom da entrada (no computador que deu a entrada) sai com o número certo;
+  - se a criança saiu ou a entrada foi desfeita em outro computador, a pergunta também fecha (sem cupom);
+  - a resposta da pergunta que chega **depois** de outro computador já ter escolhido **não troca o número**: o computador fecha a pergunta e avisa qual ficou;
+  - trocar a sapateira de propósito, pela ficha da criança, continua valendo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda com os números dele: a planilha só lá e o resto sozinho, todo dia (4.05)
 
 Pedido do dono: a planilha do financeiro (o histórico do custo e do lucro) **não entra nas Finanças**. Ela fica **só no app da Duda**, e o app se atualiza sozinho, todo dia.
