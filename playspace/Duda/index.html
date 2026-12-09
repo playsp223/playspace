@@ -37,17 +37,18 @@ button { cursor: pointer; }
 h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .pos { color: var(--ok); } .neg { color: var(--bad); }
 
-/* ---------- entrar: a fada com a varinha (4.10) ---------- */
-.entrar { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: radial-gradient(120% 70% at 50% 0%, #D7374A 0%, #B3202E 46%, #7E1320 100%); position: relative; overflow: hidden; }
+/* ---------- entrar: a menina se equilibrando na bola (4.13). Em cima, a tela tem a mesma cor do fundo do vídeo, para ele sumir nela ---------- */
+.entrar { --fundo-menina: #BF2736; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, var(--fundo-menina) 0%, var(--fundo-menina) 46%, #7E1320 100%); position: relative; overflow: hidden; }
 .entrar::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px), radial-gradient(circle at 82% 12%, rgba(255, 255, 255, .45) 0 1.2px, transparent 2px),
   radial-gradient(circle at 70% 64%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px), radial-gradient(circle at 22% 78%, rgba(255, 255, 255, .4) 0 1.2px, transparent 2px), radial-gradient(circle at 92% 86%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px); pointer-events: none; }
 .entrar-caixa { position: relative; width: 100%; max-width: 380px; text-align: center; }
-.fada-box { position: relative; width: 250px; max-width: 70vw; margin: 0 auto -26px; z-index: 1; }
-.fada-box::before { content: ""; position: absolute; left: 50%; top: 46%; width: 128%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 214, .5) 0%, rgba(255, 214, 190, .22) 38%, transparent 68%); pointer-events: none; }
-.fada { display: block; position: relative; width: 100%; height: auto; filter: drop-shadow(0 12px 20px rgba(60, 0, 10, .38)); animation: flutua 4.2s ease-in-out infinite; }
-@media (min-width: 600px) { .fada-box { width: 290px; } }
+.menina-box { position: relative; width: 300px; max-width: 80vw; aspect-ratio: 1; margin: 0 auto -26px; z-index: 1; }
+.menina { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--fundo-menina);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
+@media (min-width: 600px) { .menina-box { width: 330px; } }
+@media (max-height: 700px) { .menina-box { width: 236px; margin-bottom: -20px; } }
 .entrar-cartao { position: relative; z-index: 2; background: var(--card); border-radius: 26px; padding: 34px 22px 22px; box-shadow: 0 20px 50px rgba(60, 0, 10, .35); text-align: left; }
 .entrar-cartao h1 { text-align: center; font-size: 26px; font-weight: 800; color: var(--red); letter-spacing: -.01em; }
 .entrar-cartao .sub { text-align: center; color: var(--ink-2); margin: 4px 0 18px; font-size: 14px; }
@@ -66,8 +67,6 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .erro { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 0 0 12px; }
 .entrar-nota { text-align: center; color: var(--ink-3); font-size: 12.5px; margin: 14px 0 0; }
 .entrar-pe { color: rgba(255, 255, 255, .78); font-size: 12.5px; margin-top: 16px; }
-@keyframes flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@media (prefers-reduced-motion: reduce) { .fada { animation: none; } }
 
 /* ---------- a tela da Duda ---------- */
 .topo { position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; box-shadow: 0 2px 12px rgba(80, 10, 20, .25); }
@@ -149,7 +148,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.12';
+const PS_PAGINA = '4.13';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -175,12 +174,15 @@ async function api(acao, dados) {
 }
 function aviso(t) { let a = $('.aviso'); if (!a) { a = document.createElement('div'); a.className = 'aviso'; a.setAttribute('role', 'status'); document.body.appendChild(a); } a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3600); }
 
-/* ---------- 4.10 (o dono: "tá ruim, melhore na Aivana"): a fada da tela de entrar, feita na AivanaLabs (o mesmo estilo do ícone:
-   as asas rosa e a varinha dourada com a estrela). Antes, a princesa desenhada à mão em SVG ---------- */
-const FADA_H = 527;   /* a altura da imagem (560 de largura), para a tela não pular enquanto ela carrega */
-function fada() {
-  return `<div class="fada-box"><img class="fada" src="fada.webp?v=1" width="560" height="${FADA_H}" alt="Uma fada com a varinha mágica" decoding="async" fetchpriority="high"></div>`;
+/* ---------- 4.13 (o dono: "ela se equilibrando, bem atualizada, uma animação de uns 10s que não pareça loop"): a menina na bola da
+   tela de entrar, feita na AivanaLabs (a imagem e o vídeo). O vídeo é mudo e o fim emenda no começo, por isso não se vê a volta.
+   Quem pediu menos movimento no aparelho vê a foto parada (o pôster); o iPhone em economia de bateria também. Antes (4.10), a fada ---------- */
+const calmo = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function menina() {
+  const anda = !calmo();
+  return `<div class="menina-box"><video class="menina" ${anda ? 'autoplay loop ' : ''}muted playsinline disablepictureinpicture disableremoteplayback preload="${anda ? 'auto' : 'none'}" poster="menina.webp?v=1" width="540" height="540" role="img" aria-label="Uma menina se equilibrando na bola">${anda ? '<source src="menina.mp4?v=1" type="video/mp4">' : ''}</video></div>`;
 }
+function tocaMenina() { const v = $('.menina'); if (!v || calmo()) return; v.muted = true; try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* fica o pôster */ } }
 const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const COROA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11l5.5 5L16 7l5.5 9L27 11l-2.4 13H7.4z" fill="#FFE08A" stroke="#F0B43C" stroke-width="1.6" stroke-linejoin="round"/><rect x="7.4" y="24" width="17.2" height="3.4" rx="1.7" fill="#FFE08A"/><circle cx="16" cy="18" r="2" fill="#E0465A"/></svg>';
 const PDF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
@@ -188,7 +190,7 @@ const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 function telaEntrar(msg) {
   document.title = 'Relatório Duda · Play Space';
-  $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${fada()}
+  $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${menina()}
     <form class="entrar-cartao" id="f-entrar" novalidate autocomplete="on">
       <h1>Relatório Duda</h1><p class="sub">Os números da Play Space, só para a dona</p>
       ${msg ? `<div class="erro" role="alert">${esc(msg)}</div>` : '<div class="erro" role="alert" hidden></div>'}
@@ -197,6 +199,7 @@ function telaEntrar(msg) {
       <button class="btn btn-red btn-cheio" type="submit" id="e-ir">Entrar</button>
       <p class="entrar-nota">Use o seu login de gestor do Play Space.</p>
     </form><div class="entrar-pe">Play Space · ${esc(PS_PAGINA)}</div></div></div>`;
+  tocaMenina();
   const f = $('#f-entrar'), er = $('.erro', f);
   $('#e-olho').onclick = () => { const s = $('#e-senha'); const ver = s.type === 'password'; s.type = ver ? 'text' : 'password'; $('#e-olho').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); };
   f.onsubmit = async e => { e.preventDefault(); const l = $('#e-login').value.trim(), s = $('#e-senha').value, b = $('#e-ir');
@@ -383,7 +386,7 @@ async function baixarPdf(b) {
 function maisNova(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 (async function inicio() {
   let r;
-  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${fada()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; return; }
+  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${menina()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; tocaMenina(); return; }
   if (r.ps && maisNova(r.ps, PS_PAGINA)) { let ja = ''; try { ja = sessionStorage.getItem('duda-renovou') || ''; } catch (e) { /* sem guardar */ }
     if (ja !== r.ps) { try { sessionStorage.setItem('duda-renovou', r.ps); } catch (e) { /* sem guardar */ } location.replace(location.pathname + '?v=' + encodeURIComponent(r.ps)); return; } }
   if (r.usuario) { EU = r.usuario; await abrir(); } else telaEntrar('');

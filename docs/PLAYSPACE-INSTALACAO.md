@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A menina se equilibrando na bola na tela de entrar do app da Duda (4.13)
+
+Pedido do dono (com a foto de uma ilustração antiga de uma menina numa bola de equilíbrio): "faz na tela de login ela se equilibrando, deixa ela bem atualizada, pode usar a Aivana, uma animação de uns 10s que não pareça loop".
+
+- **A menina:** feita na AivanaLabs (Nano Banana 3), num desenho novo e moderno em 3D: o cabelo castanho com franja, o vestido amarelo com laço, o sapato azul e a bola laranja com o anel amarelo. É um desenho original, sem marca nem texto na bola. O dono escolheu a opção 1 de 3.
+- **O vídeo:** feito na AivanaLabs (Wan 3.0, imagem para vídeo, 720p, 10 s, mudo), começando e terminando na mesma pose. Ela se equilibra: a bola inclina, ela balança os braços, pisca e sorri.
+- **Sem cara de loop:** o fim do vídeo se funde no começo (0,6 s), então a volta não tem pulo. O vídeo final tem 9,4 s, 540 × 540, cerca de 280 KB (`Duda/menina.mp4`), com a foto parada `Duda/menina.webp` (o pôster) enquanto carrega.
+- **Na tela:** a menina fica no lugar da fada (4.10), em cima do cartão de entrar. A parte de cima da tela tem a mesma cor do fundo do vídeo (#BF2736), e a borda do vídeo some num degradê, então não aparece quadrado.
+- **Menos movimento:** quem ligou "reduzir movimento" no aparelho vê a menina parada (só a foto). No iPhone em economia de bateria, o próprio iPhone pode não tocar o vídeo, e aparece a foto.
+- A fada (`Duda/fada.webp`) saiu da pasta. Os ícones do app continuam os mesmos.
+- O vídeo vai para o servidor com o "Atualizar agora", como os outros arquivos.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão vermelho "Trocar para CASA TOM MORUMBI" volta (4.12)
 
 Pedido do dono: "o Play Morumbi pode ver o Casa Tom Morumbi ... o Play Anália não pode ver o Tom Anália. Então tem que voltar o botão. E coloca um botãozinho vermelhinho, mais chamativo: Trocar para Tom Morumbi".
