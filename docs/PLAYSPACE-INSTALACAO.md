@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os ícones dos cartões da Duda em bloco preto (4.28)
+
+O dono pediu ícones mais modernos ("não acho que tá conversando"). Escolheu a opção 3 de três e pediu: "o despesas você pode deixar em vermelhinho".
+
+- **Saíram os ícones 3D** (cofrinho, caixa registradora, notinha e boia) dos 4 cartões do Resumo.
+- **Entraram ícones de traço**, desenhados no próprio código (sem imagem):
+  - Líquido: uma linha que sobe.
+  - Faturamento: uma nota de dinheiro.
+  - Despesas: uma notinha.
+  - Folga antes do vermelho: um marcador (velocímetro).
+- **O quadradinho é preto, com o traço claro.** Combina com os botões pretos (Relatório e a unidade escolhida).
+- **Despesas fica num quadradinho vermelho** (o mesmo vermelho do botão de anexar a planilha).
+- **No cartão verde do Líquido**, o quadradinho é branco e o traço é verde. Se der prejuízo, o cartão fica vermelho e o traço também.
+- A coroa do alto não mudou. Os arquivos ic-*.webp antigos continuam na pasta, sem uso nos cartões.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. As unidades no alto do Resumo da Duda (4.27)
 
 O dono pediu: "Lá em cima, a Play deu lucro, não precisa. Você vai deixar Anália Franco Play, Morumbi Play, Casa Tom Morumbi, Casa Tom Anália. Eu posso selecionar e ele vai me apresentar só o custo dessa unidade, só o lucro dessa unidade. Se eu colocar todos, é tudo junto."
