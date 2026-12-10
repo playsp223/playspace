@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone do app da Duda é a menina na bola (4.16)
+
+Pedido do dono: "coloca esse personagem na cara do app".
+
+- O ícone do app da Duda no celular (e o cartão "App da Duda" no menu do gestor) agora é **a menina se equilibrando na bola**, a mesma da tela de entrar, num fundo vermelho que escurece nas bordas.
+- Os arquivos: `Duda/icone-180.png` (iPhone), `Duda/icone-192.png` e `Duda/icone-512.png` (cantos arredondados) e `Duda/icone-maskable-512.png` (Android: a menina inteira cabe no círculo do meio, que o Android não corta).
+- Os links levam **?v=menina** (no lugar de ?v=fada), e o `manifest.json` também, para o celular não mostrar o ícone antigo guardado.
+- **No iPhone** o ícone da tela de início só troca se apagar o atalho e pôr de novo (Safari → Compartilhar → "Adicionar à Tela de Início").
+- **No Android** o Chrome troca sozinho em até um dia; para trocar na hora, desinstale o app e instale de novo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda se atualiza sozinho: toque no número da versão (4.15)
 
 Pedido do dono: "eu quero uma opção de atualizar quando eu baixar no telefone: atualizar o da Duda pelo da Duda. Se eu clicar no número da versão no da Duda, ele já atualiza".

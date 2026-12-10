@@ -2884,7 +2884,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.15';
+const VERSAO = '4.16';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7315,7 +7315,7 @@ function folhaApp() {
       `<button type="button" class="bt forte tap" data-act="app-ps" id="app-ps">${ic(IC.baixa)} Baixar o Play Space (Windows)</button>${noMac() ? `<button type="button" class="bt tap" data-act="papel-mac">${ic(IC.copia, 16, 2.4)} Copiar o comando (Mac)</button>` : ''}`)}
     ${gestor() ? cartao('img/financas-192.png', 'Play Space Finanças', 'O financeiro: relatórios, contas a pagar, caixa e festas. Entra com o login das Finanças.',
       `<button type="button" class="bt forte tap" data-act="app-fin" id="app-fin">${ic(IC.baixa)} Baixar as Finanças (Windows)</button>`) : ''}
-    ${gestor() && EU.duda && MODO === 'servidor' ? cartao('Duda/icone-192.png?v=fada', 'App da Duda (celular)', `O relatório da dona, no celular: o resultado e o risco de cada unidade. Só entra quem tem a chave "Abre o app da Duda" (na Equipe), com o login do Play Space. No celular, abra <b>${esc(dudaEndereco())}</b> e toque em <b>Adicionar à Tela de Início</b> (iPhone: no Safari, Compartilhar; Android: no Chrome, o menu ⋮).`,
+    ${gestor() && EU.duda && MODO === 'servidor' ? cartao('Duda/icone-192.png?v=menina', 'App da Duda (celular)', `O relatório da dona, no celular: o resultado e o risco de cada unidade. Só entra quem tem a chave "Abre o app da Duda" (na Equipe), com o login do Play Space. No celular, abra <b>${esc(dudaEndereco())}</b> e toque em <b>Adicionar à Tela de Início</b> (iPhone: no Safari, Compartilhar; Android: no Chrome, o menu ⋮).`,
       `<a class="bt forte tap" id="app-duda" href="Duda/" target="_blank" rel="noopener">${ic(IC.vai)} Abrir o app da Duda</a><button type="button" class="bt tap" data-act="app-duda-copiar">${ic(IC.copia, 16, 2.4)} Copiar o endereço</button>`) : ''}</div>
     <ol class="imp-passos"><li>Toque em <b>Baixar</b>. Se o navegador perguntar, escolha <b>Manter</b>.</li>
       <li>Abra o arquivo baixado (dois cliques). Se o Windows avisar, toque em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
