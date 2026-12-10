@@ -263,7 +263,8 @@ async function lerPlanilha(arq) {
     const rows = await X.lerFolha(f); let ant = '';
     if (n.startsWith('faturamento')) { const c = gCab(rows, { data: ['data'], qc: ['qtde de cr', 'qtd de cr', 'criancas'], qv: ['qtde de venda', 'qtd de venda', 'vendas'], desc: ['descricao', 'sub item'], filial: ['filial'], seg: ['segmento'], valor: ['valor bruto', 'valor'], obs: ['observ', 'obs'] }, ['data', 'filial', 'seg', 'valor']);
       if (!c) continue; achou.push(f.nome);
-      for (let r = c.r + 1; r < rows.length; r++) { const L = rows[r]; if (!L) continue; const v = gNum(L[c.m.valor]); if (v == null || Math.abs(v) < 0.005) continue;
+      for (let r = c.r + 1; r < rows.length; r++) { const L = rows[r]; if (!L) continue; if (gNorm(L[c.m.data]) === 'data') break;   /* 4.25: o quadro de baixo (outro cabeçalho) não é faturamento */
+        const v = gNum(L[c.m.valor]); if (v == null || Math.abs(v) < 0.005) continue;
         const D = gDia(L[c.m.data], ant, aj, `Faturamento, linha ${r + 1}`); if (!D.d) continue; ant = D.d;
         O.receita.push({ _l: r + 1, data: D.d, qtd_criancas: gNum(L[c.m.qc]) || 0, qtd_vendas: gNum(L[c.m.qv]) || 0, descricao: gTxt(L[c.m.desc]), filial: gTxt(L[c.m.filial]), segmento: gTxt(L[c.m.seg]), valor: v, obs: gJunta(c.m.obs != null ? gTxt(L[c.m.obs]) : '', D.nota) }); } }
     else if (n === 'despesas') { const c = gCab(rows, { data: ['data'], desc: ['descricao'], filial: ['filial'], grupo: ['grupo'], seg: ['segmento'], valor: ['valor'], obs: ['obs'], centro: ['centro'] }, ['data', 'desc', 'grupo', 'valor']);

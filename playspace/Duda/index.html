@@ -363,6 +363,11 @@ button.tile { cursor: pointer; } button.tile:hover { border-color: var(--s3); }
 .meta-barra { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: rgba(59, 59, 59, .08); overflow: hidden; } .meta-barra i { display: block; height: 100%; background: var(--t); border-radius: 99px; } .meta-barra i.ok { background: var(--g-pos); }
 .meta small { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); } .meta small.ok { color: var(--ok); font-weight: 800; }
 .plan-rec { margin: 10px 0 0; }
+/* 4.25: o aviso do faturamento que falta (os meses com despesas e sem faturamento) */
+.cartao.falta { border: 2px solid var(--bad); background: var(--bad-bg); }
+.cartao.falta h2 { color: var(--bad); }
+.cartao.falta .exp { color: var(--ink); }
+.cartao.falta .btn { margin-top: 12px; }
 /* a folha do detalhe: de baixo para cima no celular; do lado direito no computador */
 .folha-fundo { position: fixed; inset: 0; z-index: 30; background: rgba(31, 31, 31, 0); transition: background .22s; }
 .folha-fundo.aberta { background: rgba(31, 31, 31, .35); }
@@ -555,6 +560,51 @@ html.menu-2 .mi.mi-mais { flex: 0 0 52px; }
   .menu { gap: 4px; }
 }
 @media (min-width: 560px) and (max-height: 520px) { .mi-gr { display: none; } }
+/* 4.25: "Da planilha" no menu de cima (o dono: "importe os lucros também, e as informações que temos lá ... isso tem que estar num menu em cima") */
+.vista-l { max-width: 1060px; margin: 0 auto; padding-top: 8px; }
+.vista { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: rgba(59, 59, 59, .07); }
+.vista button { display: flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 16px; border: 0; border-radius: 12px; background: none; font: 800 14px/1 Nunito, system-ui, sans-serif; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.vista button svg { width: 18px; height: 18px; flex: none; }
+.vista button.on { background: var(--t); color: #FFF9F0; box-shadow: 0 2px 8px rgba(30, 20, 10, .18); }
+@media (hover: hover) { .vista button:not(.on):hover { color: var(--ink); background: rgba(59, 59, 59, .06); } }
+@media (max-width: 699px) { .vista { display: grid; } }
+.paineis[hidden] { display: none !important; }
+html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.on, html.na-planilha .mi-mais.segura { color: inherit; }
+.psec { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 0 4px; margin-bottom: 6px; }
+.psec::-webkit-scrollbar { display: none; }
+.psec-b { flex: none; height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: 800 14px/1 Nunito, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
+.psec-b.on { background: var(--t); border-color: var(--t); color: #FFF9F0; }
+.pl-por { margin: 2px 0 4px; } .pl-por .psec-b { height: 34px; font-size: 13px; padding: 0 13px; }
+.pl-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+@media (min-width: 1000px) { .pl-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+.pl-k { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 13px; box-shadow: var(--sombra); }
+.pl-k small { display: block; font: 800 11px/1.2 Nunito, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.pl-k b { display: block; margin: 6px 0 2px; font: 800 18px/1.2 Poppins, Nunito, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.pl-k span { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.pl-k.pos { background: var(--ok-bg); border-color: transparent; } .pl-k.pos b { color: var(--ok); }
+.pl-k.neg { background: var(--bad-bg); border-color: transparent; } .pl-k.neg b { color: var(--bad); }
+@media (max-width: 380px) { .pl-k { padding: 11px 11px; } .pl-k b { font-size: min(17px, 4.5vw); } }
+.pl-u .topico-t { cursor: default; }
+.pl-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line); }
+.pl-l > span { min-width: 0; font-weight: 800; font-size: 14.5px; } .pl-l > span small { display: block; font-weight: 600; font-size: 12px; color: var(--ink-2); }
+.pl-l > b { font: 800 15px/1.2 Poppins, Nunito, sans-serif; white-space: nowrap; text-align: right; }
+.pl-l.pos > b { color: var(--ok); } .pl-l.neg > b { color: var(--bad); }
+.pl-mat td button { height: auto; min-height: 40px; padding: 5px 4px; line-height: 1.2; }
+.pl-mat td button small { display: block; margin-top: 1px; font: 700 11.5px/1.2 Nunito, system-ui, sans-serif; color: var(--ink-2); }
+.pl-mat th:first-child, .pl-mat td:first-child { width: 44px; }
+.pl-mat td:first-child { font-size: 13.5px; color: var(--ink); text-transform: capitalize; }
+@media (max-width: 380px) { .pl-mat td button { font-size: 12px; letter-spacing: -.02em; } .pl-mat th:first-child, .pl-mat td:first-child { width: 36px; } }
+.pl-mg { table-layout: auto; width: auto; min-width: 100%; }
+.pl-mg th { white-space: normal; min-width: 86px; max-width: 130px; padding: 2px 8px 7px; }
+.pl-mg td { white-space: nowrap; padding: 9px 8px; font: 800 13.5px Poppins, Nunito, sans-serif; color: var(--ink); }
+.pl-mg th:first-child, .pl-mg td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); text-align: left; width: auto; min-width: 96px; max-width: 170px; white-space: normal; font: 800 13px/1.25 Nunito, system-ui, sans-serif; color: var(--ink-2); }
+@media (max-width: 400px) { .pl-mg th:first-child, .pl-mg td:first-child { min-width: 88px; } .pl-mg td { font-size: 13px; } }
+.pl-solto { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pl-solto > b { font: 800 16px Poppins, Nunito, sans-serif; white-space: nowrap; }
+.pl-nota { margin: 2px 2px 10px; font-size: 13.5px; color: var(--ink-2); }
+.pl-fonte { margin: 14px 4px 0; font-size: 13px; color: var(--ink-2); }
+.pl-mes-on { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.janela-plus { background: var(--ok-bg); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
 /* a folha do Menu: os grupos com os ícones e o "Personalizar o menu de baixo" */
 .mn-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
 .mn-it { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 78px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font: 800 13px Nunito, system-ui, sans-serif; cursor: pointer; text-align: center; }
@@ -572,7 +622,7 @@ html.menu-2 .mi.mi-mais { flex: 0 0 52px; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.24';
+const PS_PAGINA = '4.25';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -909,12 +959,14 @@ async function abrir() {
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
   $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
+    <div class="vista-l"><nav class="vista" id="vista" aria-label="O que ver"><button type="button" data-vista="rel">${icm('resumo')}Relatório</button><button type="button" data-vista="plan">${PLAN_IC}Da planilha</button></nav></div>
     <div class="filtros" id="filtros"></div></header>
     <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
+    <main class="paineis planilha" id="planilha" hidden><section class="painel" data-p="planilha" aria-label="Da planilha"><div class="corpo"><div class="carregando">Carregando a planilha…</div></div></section></main>
     <nav class="menu" id="menu" aria-label="Menu">${ABAS.map(([k, n], i) => (i && grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? '<i class="mi-sep" aria-hidden="true"></i>' : '')
       + (i === 0 || grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? `<small class="mi-gr">${GRUPOS_MENU[grupoDe(k)][0]}</small>` : '')
       + `<button type="button" class="mi" data-aba="${i}" title="${n}">${icm(k)}<span>${n}</span></button>`).join('')}<button type="button" class="mi mi-mais" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MAIS_IC}</svg><span>Menu</span></button><i class="mi-pil" aria-hidden="true"></i></nav></div>`;
-  poeMenu(MENU); marcaFavs(); if (document.fonts) document.fonts.ready.then(pilMenu);
+  poeMenu(MENU); marcaFavs(); poeVista(VISTA); if (document.fonts) document.fonts.ready.then(pilMenu);
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; C = null; telaEntrar(''); };
   ligaAbas();
   await carregar();
@@ -931,7 +983,7 @@ function ligaAbas() {
     clearTimeout(tRes); tRes = setTimeout(() => { if (Math.abs(innerWidth - larg0) > 40) { larg0 = innerWidth; desenharTudo(); } }, 250); });   /* o gráfico do computador acompanha a largura da janela */
   marcaAba(); requestAnimationFrame(() => { pn.scrollLeft = ABA * pn.clientWidth; });
 }
-function irAba(i) { const pn = $('#paineis'); if (!pn) return; ABA = i; marcaAba(); guarda('aba', ABA); travaAba = Date.now() + 900; pn.scrollTo({ left: i * pn.clientWidth, behavior: 'smooth' }); }
+function irAba(i) { const pn = $('#paineis'); if (!pn) return; if (VISTA !== 'rel') poeVista('rel'); ABA = i; marcaAba(); guarda('aba', ABA); travaAba = Date.now() + 900; pn.scrollTo({ left: i * pn.clientWidth, behavior: 'smooth' }); }
 function marcaAba() {
   $$('.aba').forEach((b, i) => { const on = i === ABA; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     if (on) { const n = b.parentNode; n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });
@@ -950,12 +1002,12 @@ async function carregar(quieto) {
   catch (e) { if (quieto || !EU) return; $$('.painel .corpo').forEach(x => { x.style.opacity = ''; x.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" data-denovo>Tentar de novo</button></div><p class="pe">${botaoVersao()}</p>`; }); return; }
   if (!c.tem.length && c.anos.length && !c.anos.includes(ANO)) { ANO = c.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
   if (!FESTAS || FESTAS.ano !== c.ano) FESTAS = null;
-  C = c; desenharTudo(); carregaFestas();
+  C = c; desenharTudo(); carregaFestas(); carregaPlanilha();
 }
 function desenharTudo() {
   if (!C || !$('#paineis')) return;
   prepara(); M0 = modelo(); FOCO = M0.foco; desenhaFiltros();
-  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas };
+  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas, planilha: pPlanilha };
   $$('.painel').forEach(p => { const y = p.scrollTop, c = $('.corpo', p); let h;
     try { h = P[p.dataset.p](); } catch (e) { h = `<div class="cartao vazio">Não deu para mostrar esta aba.<br><small>${esc(e.message)}</small></div>`; }
     c.style.opacity = ''; c.innerHTML = h; p.scrollTop = y; });
@@ -1010,13 +1062,28 @@ function topico(x) {
     <button type="button" class="topico-l"${irA(Object.assign({ v: 'desp' }, o))}><span>Despesas<small>fixas ${brl(A.fixo)}</small></span><b>${brl(A.desp)}</b>${SETA}</button>
     <button type="button" class="topico-l liq ${c}"${irA(Object.assign({ v: 'lucro' }, o))}><span>Líquido<small>${A.res >= 0 ? 'lucro' : 'prejuízo'}${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</small></span><b>${sinal(A.res)}${brl(Math.abs(A.res))}</b>${SETA}</button></section>`;
 }
+/* 4.25 (o dono: "por que não entrou o que faturou na planilha? ... subiu as despesas, mas não subiu o que faturou para já dar o abatimento ...
+   lá tem o faturamento desde janeiro ... tem que colocar a planilha também, que é o histórico"): os meses com despesas e sem faturamento.
+   O histórico do faturamento vem da planilha geral; enquanto ela não for anexada aqui, o aviso fica no alto do Resumo, com o botão. */
+function mesesSemFat() {
+  if (!C || !C.F || !C.X) return [];
+  const f = {}, d = {}; for (const r of C.F) f[r[0]] = (f[r[0]] || 0) + r[4]; for (const r of C.X) if (r[4] !== 2) d[r[0]] = (d[r[0]] || 0) + r[5];
+  const h = new Date(), lim = C.ano < h.getFullYear() ? 13 : C.ano === h.getFullYear() ? h.getMonth() + 1 : 0;   /* só os meses que já passaram (as contas a pagar dos próximos ainda não têm venda) */
+  return Object.keys(d).map(Number).filter(m => m < lim && d[m] > 0.004 && !(Math.abs(f[m] || 0) > 0.004)).sort((a, b) => a - b);
+}
+function listaMeses(ms) { const seguidos = ms.every((m, i) => !i || m === ms[i - 1] + 1); if (ms.length > 2 && seguidos) return periodoTxt(ms);
+  const n = ms.map(m => MESES[m - 1]); return n.length > 1 ? n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : n[0]; }
+function avisoFalta() {
+  const ms = mesesSemFat(); if (!ms.length) return '';
+  return `<section class="cartao falta" id="aviso-falta"><h2>Falta o faturamento de ${listaMeses(ms)} de ${C.ano}</h2><p class="exp">As despesas ${ms.length === 1 ? 'deste mês' : 'destes meses'} já estão aqui, mas o faturamento não, e sem ele o líquido sai errado. Ele vem da planilha geral (a aba "Faturamento (Receita)", que tem desde janeiro). Anexe a planilha aqui uma vez: entram o faturamento, as despesas, os recebimentos e os lucros. Depois, o sistema continua sozinho, todo dia.</p><button class="btn btn-red" data-anexar>${PLAN_IC} ${C.base ? 'Anexar a planilha de novo' : 'Anexar a planilha'}</button></section>`;
+}
 function pResumo() {
   if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
   const T = M0.T, U = M0.U, lucro = T.res >= 0, nv = U.filter(x => x.A.res > 0.004).length, nr = U.filter(x => x.A.res < -0.004).length;
   const quem = SEL.length ? esc(nomeSel()) + ':' : 'A Play Space deu', ola = `${quem} ${lucro ? 'lucro' : 'prejuízo'} ${noPer()}`;
   const itens = gF(filtraF(escopo({})), r => r[3]).slice(0, 6).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, T.fat), v: x.v }));
   const per = MES ? `De ${MESES[MES - 1]} de ${C.ano}` : `De ${periodoTxt(FOCO)} de ${C.ano}`;
-  return `<p class="ola">${ola}</p>
+  return `${avisoFalta()}<p class="ola">${ola}</p>
     <p class="ola-sub">${C.ano} · o faturamento menos as despesas ${SEL.length ? 'das unidades escolhidas' : 'de todas as unidades'} (sem o investimento). Toque em qualquer número para ver o que tem dentro.</p>
     <h2 class="sec-t">Total <small>${SEL.length ? esc(nomeSel()) : 'todas as unidades'} · ${noPer()}</small></h2>
     <div class="kpis">
@@ -1361,11 +1428,194 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && PILHA.length) { fecharFolha(); return; }
   /* 4.23: no computador, as setas do teclado passam as abas (como o dedo no celular) */
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !PILHA.length && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && VISTA === 'rel' && !PILHA.length && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
     const tg = e.target, naAba = tg.closest && tg.closest('.abas');
     if (tg === document.body || naAba || (tg.closest && tg.closest('.paineis, .filtros, .menu'))) { if (tg.matches && tg.matches('input, select, textarea')) return;
       e.preventDefault(); const i = Math.max(0, Math.min(ABAS.length - 1, ABA + (e.key === 'ArrowRight' ? 1 : -1))); if (i !== ABA) irAba(i); if (naAba) $$('.aba')[i].focus(); return; } }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-ir]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
+
+/* ---------- 4.25: os lucros e as contas prontas da planilha, em "Da planilha" (no menu de cima) ----------
+   O dono: "importe os lucros também, e as informações que temos lá, da planilha; isso tem que estar num menu em cima".
+   No anexar, o app lê também a aba "Bruto x Líquido" (o faturamento bruto e o líquido, o fluxo de caixa, as despesas e o lucro ou
+   prejuízo bruto e líquido de cada unidade, mês a mês) e a aba "Margem de Faturamento" (as despesas fixas e variáveis, as despesas
+   previstas e as metas de lucro). Os números ficam como estão na planilha (o app não refaz as contas dela) e mudam quando a planilha é
+   trocada. Com todas as unidades, o total é o da planilha; com algumas, é a soma delas. */
+const nrm = v => String(v == null ? '' : v).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const plTxt = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+const plNum = v => typeof v === 'number' && isFinite(v) ? Math.round(v * 1e6) / 1e6 : null;
+const plMes = v => typeof v === 'number' && v > 36000 && v < 73100 ? new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 7) : '';
+/* "Bruto x Líquido": cada quadro tem o título, a linha das unidades, a linha "Mês" (Bruto e Líquido embaixo de cada unidade) e um mês por linha */
+function plBxl(rows) {
+  const B = [];
+  for (let r = 1; r < rows.length; r++) { const S = rows[r]; if (!S || nrm(S[1]) !== 'mes') continue;
+    const H = rows[r - 1] || []; let t = '';
+    for (let k = r - 2; k >= Math.max(0, r - 4) && !t; k--) for (const v of rows[k] || []) if (plTxt(v)) { t = plTxt(v); break; }
+    const cols = []; let ult = '';
+    for (let c = 2, n = Math.max(H.length, S.length); c < n; c++) { const h = plTxt(H[c]), sb = plTxt(S[c]);
+      if (h) ult = h; if (!h && !sb) continue; if (nrm(h) === 'mes') { ult = ''; continue; } if (!(h || ult)) continue; cols.push([c, h || ult, sb]); }
+    const m = {};
+    for (let k = r + 1; k < Math.min(rows.length, r + 16); k++) { const L = rows[k] || [], mm = plMes(L[1]); if (!mm) break;
+      const v = cols.map(([c]) => plNum(L[c])); if (v.some(x => x != null)) m[mm] = v; }
+    if (cols.length && Object.keys(m).length) B.push({ t: t.slice(0, 80), c: cols.map(([, n, sb]) => [n.slice(0, 60), sb.slice(0, 30)]), m });
+  }
+  return B;
+}
+/* "Margem de Faturamento": quadros soltos (o mês, as metas, as despesas previstas): a linha de cima com as unidades e as linhas com o nome na coluna B */
+function plMargem(rows) {
+  const B = []; let cur = null;
+  for (let r = 0; r < rows.length; r++) { const L = rows[r] || [], rot = plTxt(L[1]), mes = plMes(L[1]), nomes = [], nums = [];
+    for (let c = 2; c < L.length; c++) { const x = plTxt(L[c]); if (x && !/^\*+$/.test(x)) nomes.push(c); if (plNum(L[c]) != null) nums.push(c); }
+    if ((mes || rot) && nomes.length >= 2 && !nums.length) { cur = { t: mes ? cap(MESES[+mes.slice(5) - 1]) + ' de ' + mes.slice(0, 4) : rot, cols: nomes.map(c => [c, plTxt(L[c])]), l: [] }; B.push(cur); continue; }
+    if (!rot && !mes && !nums.length && !nomes.length) { cur = null; continue; }
+    if (rot && !mes && nums.length) { if (cur) { const v = cur.cols.map(([c]) => plNum(L[c])); if (v.some(x => x != null)) cur.l.push([rot.slice(0, 60), v]); } else B.push({ t: rot.slice(0, 80), v: plNum(L[nums[0]]) }); }
+  }
+  return B.map(b => { if (!b.cols) return b; const usa = b.cols.map((_, i) => b.l.some(x => x[1][i] != null));
+    return { t: b.t.slice(0, 80), c: b.cols.filter((_, i) => usa[i]).map(x => x[1].slice(0, 40)), l: b.l.map(([t, v]) => [t, v.filter((_, i) => usa[i])]) }; })
+    .filter(b => b.c ? b.c.length && b.l.length : b.v != null);
+}
+async function lerResumo(w, arq) {
+  if (typeof w.lerXlsx !== 'function') return null;
+  const X = await w.lerXlsx(await arq.arrayBuffer()), R = { bxl: [], margem: [], formula: false };
+  for (const f of X.folhas) { const n = nrm(f.nome);
+    if (n.startsWith('bruto x liquido') && !R.bxl.length) R.bxl = plBxl(await X.lerFolha(f));
+    else if (n.startsWith('margem de faturamento') && !R.margem.length) { const rows = await X.lerFolha(f); R.margem = plMargem(rows);
+      R.formula = rows.slice(0, 8).some(L => (L || []).some(v => /faturamento\s*=/.test(nrm(v)))); } }
+  return R.bxl.length || R.margem.length ? R : null;
+}
+/* a tela */
+let VISTA = lembra('vista', 'rel') === 'plan' ? 'plan' : 'rel', PSEC = String(lembra('psec', 'lucros')), PL = null, PLok = false, PLerro = '';
+let LPOR = lembra('lpor', 'caixa') === 'fat' ? 'fat' : 'caixa';   /* o lucro líquido pelo fluxo de caixa (o que entrou) ou pelo faturamento líquido */
+const PSECS = [['lucros', 'Lucros'], ['fat', 'Faturamento'], ['caixa', 'Fluxo de caixa'], ['desp', 'Despesas'], ['metas', 'Metas e margem']];
+function poeVista(v) {
+  VISTA = v === 'plan' ? 'plan' : 'rel'; guarda('vista', VISTA); document.documentElement.classList.toggle('na-planilha', VISTA === 'plan');
+  $$('#vista [data-vista]').forEach(b => { const on = b.dataset.vista === VISTA; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  const pn = $('#paineis'), pl = $('#planilha'); if (!pn || !pl) return;
+  pn.hidden = VISTA === 'plan'; pl.hidden = VISTA !== 'plan';
+  if (VISTA === 'plan') desenhaPlanilha(); else pn.scrollLeft = ABA * pn.clientWidth;
+  pilMenu();
+}
+async function carregaPlanilha() {
+  try { const r = await api('duda_planilha'); PL = r && r.planilha && r.planilha.R ? r.planilha : null; PLok = true; PLerro = ''; }
+  catch (e) { if (PLok) return; PLok = true; PL = null; PLerro = e && e.message ? e.message : 'Não deu para abrir a planilha.'; }
+  desenhaPlanilha(); { const c = $('#cartao-plan'); if (c && C) c.outerHTML = cartaoPlan(); }
+}
+function desenhaPlanilha() {
+  const p = $('#planilha .painel'), c = p && $('.corpo', p); if (!c || !C) return;
+  const y = p.scrollTop; let h; try { h = pPlanilha(); } catch (e) { h = `<div class="cartao vazio">Não deu para mostrar a planilha.<br><small>${esc(e.message)}</small></div>`; }
+  c.style.opacity = ''; c.innerHTML = h; p.scrollTop = y;
+}
+function plBlocos() {
+  const o = {}; for (const b of (PL && PL.R && PL.R.bxl) || []) { const t = nrm(b.t), k = t.startsWith('lucro') ? (t.includes('fatur') ? 'lucrosFat' : 'lucros') : t.startsWith('fluxo') ? 'caixa' : t.startsWith('desp') ? 'desp' : t.startsWith('fatur') ? 'fat' : '';
+    if (k && !o[k]) o[k] = b; }
+  if (!o.lucros && o.lucrosFat) { o.lucros = o.lucrosFat; o.lucrosSo = 1; }   /* a aba tem dois lucros: pelo fluxo de caixa e pelo faturamento */
+  return o;
+}
+const plTot = n => /^(soma|total|lucro x prejuizo|investimento|%|resultado)/.test(nrm(n));
+function plUnis(b) { const u = []; for (const [n] of b.c) if (!plTot(n) && !u.includes(n)) u.push(n); return u; }
+function plUApp(n) {
+  const x = nrm(n), fil = x.includes('morumbi') ? 'Morumbi' : x.includes('analia') ? 'Anália Franco' : '', seg = x.includes('casa tom') ? 'Casa Tom' : /\bplay\b/.test(x) && !x.includes('play lab') ? 'Play' : '';
+  if (fil && seg) return seg + ' ' + fil; const u = C && C.U.find(z => nrm(z) === x); return u || n;
+}
+const plMostra = n => !SEL.length || SEL.includes(plUApp(n));
+function plCol(b, nome, sub) { return b ? b.c.findIndex(([n, sb]) => n === nome && (!sub || nrm(sb).startsWith(sub))) : -1; }
+function plSoma(b, i, ms) { if (!b || i < 0) return null; let t = 0, tem = false; for (const m of ms) { const v = b.m[m] && b.m[m][i]; if (v != null) { t += v; tem = true; } } return tem ? t : null; }
+function plTotal(b, k, sub, ms) {
+  if (!b) return null;
+  if (!SEL.length) { const i = b.c.findIndex(([n]) => { const x = nrm(n); return k === 'desp' ? x === 'soma total' : k === 'lucros' ? x.startsWith('lucro x prejuizo') && x.includes(sub) : x.startsWith('soma total') && x.includes(sub); });
+    if (i >= 0) return plSoma(b, i, ms); }
+  let t = null; for (const u of plUnis(b)) if (plMostra(u)) { const v = plSoma(b, plCol(b, u, sub), ms); if (v != null) t = (t || 0) + v; } return t;
+}
+function plAnos() { const a = new Set(); for (const b of (PL.R.bxl || [])) for (const m of Object.keys(b.m)) a.add(+m.slice(0, 4)); return [...a].sort((x, y) => y - x); }
+const plMesesDe = b => Object.keys(b.m).filter(m => +m.slice(0, 4) === C.ano).sort();
+const plDiv = (a, b) => a != null && b != null && Math.abs(b) > 0.004 ? a / b : null;
+const plFmt = v => v == null ? '–' : Math.abs(v) < 1.5 && !Number.isInteger(v) ? pct(v) : brl(v);
+const plV = v => v == null ? '–' : sinal(v) + brl(Math.abs(v));
+function pPlanilha() {
+  if (!PLok) return '<div class="carregando">Carregando a planilha…</div>';
+  const anexar = `<button class="btn btn-red" data-anexar>${PLAN_IC} ${C.base ? 'Anexar a planilha de novo' : 'Anexar a planilha'}</button>`;
+  if (!PL && PLerro) return `<div class="cartao vazio">${esc(PLerro)}<br><button class="btn btn-claro" style="margin-top:12px" data-denovo>Tentar de novo</button></div>`;
+  if (!PL) return `<div class="cartao vazio"><b>Os lucros da planilha ainda não vieram.</b><br>Eles vêm das abas "Bruto x Líquido" e "Margem de Faturamento" da planilha geral. ${C.base ? 'Anexe a mesma planilha de novo para eles entrarem aqui.' : 'Anexe a planilha do financeiro para eles entrarem aqui.'}<br>${anexar}</div>`;
+  const PB = plBlocos(), tem = { lucros: !!PB.lucros, fat: !!PB.fat, caixa: !!PB.caixa, desp: !!PB.desp, metas: !!(PL.R.margem || []).length };
+  const secs = PSECS.filter(([k]) => tem[k]), sec = secs.some(([k]) => k === PSEC) ? PSEC : secs[0][0];
+  const nav = `<nav class="psec" aria-label="O que tem na planilha">${secs.map(([k, n]) => `<button type="button" class="psec-b${k === sec ? ' on' : ''}" data-psec="${k}" aria-pressed="${k === sec}">${n}</button>`).join('')}</nav>`;
+  const fonte = `<p class="pl-fonte">Da planilha${PL.arquivo ? ' ' + esc(PL.arquivo) : ''}${PL.por ? `, anexada por ${esc(PL.por)}` : ''}${PL.em ? ` em ${dBR(PL.em)}` : ''}. Os números estão como na planilha: para mudar, mude a planilha e anexe de novo.</p>`;
+  return nav + (sec === 'metas' ? plMetas() : plSecao(sec, PB)) + fonte;
+}
+function plSecao(k, PB) {
+  const porFat = k === 'lucros' && !!PB.lucrosFat && (LPOR === 'fat' || !!PB.lucrosSo), dois = k === 'lucros' && PB.lucrosFat && !PB.lucrosSo;
+  const b = porFat ? PB.lucrosFat : PB[k], todos = plMesesDe(b);
+  if (!todos.length) { const an = plAnos(); return `<div class="cartao vazio"><b>A planilha não tem números de ${C.ano}.</b><br>Ela é de ${an.join(' e ')}.<br>${an.map(a => `<button class="btn btn-claro" data-ano="${a}">Ver ${a}</button>`).join(' ')}</div>`; }
+  const ms = MES ? todos.filter(m => +m.slice(5) === MES) : todos;
+  if (!ms.length) return `<div class="cartao vazio"><b>A planilha não tem ${MESES[MES - 1]} de ${C.ano}.</b><br><button class="btn btn-claro" data-mes="0">Ver o ano todo</button></div>`;
+  const per = MES ? `em ${MESES[MES - 1]} de ${C.ano}` : `de ${periodoTxt(ms.map(m => +m.slice(5)))} de ${C.ano}`, quem = SEL.length ? nomeSel() : 'todas as unidades';
+  const subs = k === 'desp' ? [['', 'Despesas']] : [['bruto', k === 'lucros' ? 'Lucro bruto' : 'Bruto'], ['liquido', k === 'lucros' ? 'Lucro líquido' : 'Líquido']];
+  const TIT = { lucros: 'Lucro ou prejuízo', fat: 'Faturamento bruto e líquido', caixa: 'Fluxo de caixa', desp: 'Despesas' };
+  const EXP = { lucros: porFat ? 'Como está na aba "Bruto x Líquido" da planilha ("Lucro x Prejuízo - Faturamento"). O bruto é o faturamento bruto menos as despesas. O líquido é o faturamento líquido menos as despesas.'
+      : 'Como está na aba "Bruto x Líquido" da planilha ("Lucro x Prejuízo - Fluxo de Caixa"). O bruto é o faturamento menos as despesas. O líquido é o fluxo de caixa líquido (o que entrou de fato) menos as despesas.',
+    fat: 'O faturamento de cada unidade, bruto e líquido, como está na aba "Bruto x Líquido" da planilha.',
+    caixa: 'O dinheiro que entrou em cada unidade, bruto e líquido, como está na aba "Bruto x Líquido" da planilha.',
+    desp: 'As despesas de cada unidade, como estão na aba "Bruto x Líquido" da planilha. O investimento fica à parte.' };
+  const fatB = mm => plTotal(PB.fat, 'fat', 'bruto', mm), caixaL = mm => porFat ? plTotal(PB.fat, 'fat', 'liquido', mm) : plTotal(PB.caixa, 'caixa', 'liquido', mm);
+  const iInv = !SEL.length && PB.desp ? PB.desp.c.findIndex(([n]) => nrm(n).startsWith('investimento')) : -1;
+  /* o total */
+  let kp;
+  if (k === 'lucros') { const lb = plTotal(b, k, 'bruto', ms), ll = plTotal(b, k, 'liquido', ms), fb = fatB(ms), cl = caixaL(ms), dp = plTotal(PB.desp, 'desp', '', ms);
+    kp = [[cls(lb), 'Lucro bruto', plV(lb), lb == null ? '' : `${lb >= 0 ? 'lucro' : 'prejuízo'}${plDiv(lb, fb) != null ? ' · margem ' + pct(plDiv(lb, fb)) : ''}`],
+      [cls(ll), 'Lucro líquido', plV(ll), ll == null ? '' : `${ll >= 0 ? 'lucro' : 'prejuízo'}${plDiv(ll, cl) != null ? ' · margem ' + pct(plDiv(ll, cl)) : ''}`],
+      ['', 'Faturamento bruto', fb == null ? '–' : brl(fb), 'o que vendeu'], ['', 'Despesas', dp == null ? '–' : brl(dp), 'sem o investimento']]; }
+  else if (k === 'desp') { const dp = plTotal(b, k, '', ms), inv = iInv >= 0 ? plSoma(b, iInv, ms) : null;
+    kp = [['', 'Despesas', dp == null ? '–' : brl(dp), quem]].concat(inv != null ? [['', 'Investimento', brl(inv), 'à parte, fora das despesas']] : []); }
+  else { const vb = plTotal(b, k, 'bruto', ms), vl = plTotal(b, k, 'liquido', ms);
+    kp = [['', 'Bruto', vb == null ? '–' : brl(vb), quem], ['', 'Líquido', vl == null ? '–' : brl(vl), plDiv(vl, vb) != null ? pct(plDiv(vl, vb)) + ' do bruto' : '']]; }
+  let h = `${dois ? `<div class="psec pl-por" role="group" aria-label="O lucro líquido"><button type="button" class="psec-b${porFat ? '' : ' on'}" data-lpor="caixa" aria-pressed="${!porFat}">Pelo fluxo de caixa</button><button type="button" class="psec-b${porFat ? ' on' : ''}" data-lpor="fat" aria-pressed="${porFat}">Pelo faturamento</button></div>` : ''}<h2 class="sec-t">${TIT[k]} <small>${esc(cap(quem))} · ${per}</small></h2><p class="pl-nota">${EXP[k]}</p>
+    <div class="pl-kpis">${kp.map(([c, t, v, sb]) => `<div class="pl-k${c ? ' ' + c : ''}"><small>${t}</small><b>${v}</b><span>${esc(sb)}</span></div>`).join('')}</div>`;
+  /* cada unidade */
+  const U = plUnis(b).filter(plMostra).map(u => ({ u, v: subs.map(([sb]) => plSoma(b, plCol(b, u, sb), ms)) })).filter(x => x.v.some(v => v != null && Math.abs(v) > 0.004));
+  if (U.length) h += `<h2 class="sec-t">Cada unidade <small>${per}</small></h2><div class="topicos">${U.map(x => `<section class="topico pl-u"><div class="topico-t"><b>${esc(plUApp(x.u))}</b></div>${subs.map(([sb, rot], i) => {
+    const v = x.v[i]; let sub = '';
+    if (k === 'lucros') { const BL = porFat ? PB.fat : PB.caixa, base = sb === 'bruto' ? plSoma(PB.fat, plCol(PB.fat, x.u, 'bruto'), ms) : plSoma(BL, plCol(BL, x.u, 'liquido'), ms), mg = plDiv(v, base);
+      sub = v == null ? '' : `${v >= 0 ? 'lucro' : 'prejuízo'}${mg != null ? ' · margem ' + pct(mg) : ''}`; }
+    else if (sb === 'liquido') { const vb = x.v[0], d = plDiv(v, vb); sub = d != null ? pct(d) + ' do bruto' : ''; }
+    return `<div class="pl-l${k === 'lucros' ? ' ' + cls(v) : ''}"><span>${rot}${sub ? `<small>${sub}</small>` : ''}</span><b>${k === 'lucros' ? plV(v) : v == null ? '–' : brl(v)}</b></div>`; }).join('')}</section>`).join('')}</div>`;
+  /* mês a mês */
+  if (MES) h += `<div class="cartao pl-mes-on"><span>Você está vendo só ${MESES[MES - 1]}.</span><button class="btn btn-claro" data-mes="0">Ver o ano todo</button></div>`;
+  else if (todos.length > 1) {
+    const cols = subs.map(([sb, rot]) => [sb, rot]).concat(k === 'desp' && iInv >= 0 ? [['inv', 'Investimento']] : []);
+    const val = (sb, mm) => sb === 'inv' ? plSoma(b, iInv, mm) : plTotal(b, k, sb, mm);
+    const cel = (sb, mm, mes) => { const v = val(sb, mm); let pq = '';
+      if (k === 'lucros' && v != null) { const d = plDiv(v, sb === 'bruto' ? fatB(mm) : caixaL(mm)); pq = d != null ? `<small>${pct(d)}</small>` : ''; }
+      const txt = v == null ? '–' : k === 'lucros' ? plV(v) : brl(v);
+      return mes ? `<td><button type="button" class="${k === 'lucros' ? cls(v) : ''}" data-mes="${mes}" aria-label="${cap(MESES[mes - 1])}: ${txt}">${txt}${pq}</button></td>` : `<td class="${k === 'lucros' ? cls(v) : ''}">${txt}${pq ? pq.replace('<small>', ' <small>') : ''}</td>`; };
+    h += `<section class="cartao"><h2>Mês a mês</h2><p class="exp">${esc(cap(quem))}. Toque num mês para ver só ele.</p><div class="matriz-caixa"><table class="matriz pl-mat">
+      <thead><tr><th>Mês</th>${cols.map(([, r]) => `<th>${r}</th>`).join('')}</tr></thead>
+      <tbody>${todos.map(m => `<tr><td>${AB[+m.slice(5) - 1]}</td>${cols.map(([sb]) => cel(sb, [m], +m.slice(5))).join('')}</tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td>${cols.map(([sb]) => cel(sb, todos, 0)).join('')}</tr></tfoot></table></div></section>`;
+  }
+  return h;
+}
+function plMetas() {
+  const R = PL.R, G = [['Metas de lucro', b => /^metas/.test(nrm(b.t))], ['Despesas previstas', b => /^despesas previstas/.test(nrm(b.t))],
+    ['Despesas fixas e variáveis', b => MESES.some(m => nrm(b.t).startsWith(nrm(m) + ' de '))], ['Outras contas da aba', () => true]];
+  const usado = new Set(); let h = `<h2 class="sec-t">Metas e margem <small>como está na aba "Margem de Faturamento" da planilha</small></h2>`;
+  if (R.formula) h += '<p class="pl-nota">Na planilha, a meta é: faturamento = despesas ÷ (1 − margem de lucro). Ou seja: quanto a unidade precisa vender para sobrar essa margem de lucro.</p>';
+  if (SEL.length) h += `<p class="pl-nota">Mostrando só ${esc(nomeSel())}.</p>`;
+  for (const [tit, f] of G) { const L = (R.margem || []).filter(b => !usado.has(b) && f(b)); L.forEach(b => usado.add(b));
+    const hs = L.slice().reverse().map(plTabela).filter(Boolean); if (hs.length) h += `<h2 class="sec-t">${tit}</h2>` + hs.join(''); }
+  return h;
+}
+function plTabela(b) {
+  if (b.v != null) return SEL.length ? '' : `<div class="cartao pl-solto"><span>${esc(b.t)}</span><b>${plFmt(b.v)}</b></div>`;
+  const ix = b.c.map((n, i) => i).filter(i => !SEL.length || (!plTot(b.c[i]) && plMostra(b.c[i]))); if (!ix.length) return '';
+  const nome = n => { const u = plUApp(n); return C.U.includes(u) ? curtoU(u) : n; };
+  return `<section class="cartao"><h2>${esc(b.t)}</h2><div class="matriz-caixa"><table class="matriz pl-mg"><thead><tr><th></th>${ix.map(i => `<th>${esc(nome(b.c[i]))}</th>`).join('')}</tr></thead>
+    <tbody>${b.l.map(([r, v]) => `<tr><td>${esc(r)}</td>${ix.map(i => `<td>${plFmt(v[i])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-vista],[data-psec],[data-lpor]'); if (!t || !EU) return;
+  if (t.dataset.vista) { poeVista(t.dataset.vista); return; }
+  if (t.dataset.psec) { PSEC = t.dataset.psec; guarda('psec', PSEC); desenhaPlanilha(); const p = $('#planilha .painel'); if (p) p.scrollTop = 0; }
+  if (t.dataset.lpor) { LPOR = t.dataset.lpor === 'fat' ? 'fat' : 'caixa'; guarda('lpor', LPOR); desenhaPlanilha(); }
 });
 
 /* ---------- 4.05: a planilha do financeiro, só no app da Duda ----------
@@ -1379,10 +1629,12 @@ function cartaoPlan() {
   const linha = B ? `<b>Planilha do financeiro</b><small>de ${dBR(B.de)} a ${dBR(B.fim)} · ${B.n.toLocaleString('pt-BR')} linhas${B.por ? ` · anexada por ${esc(B.por)}${B.em ? ' em ' + dBR(B.em) : ''}` : ''}</small>`
     : '<b>Sem planilha anexada</b><small>os números vêm todos do sistema</small>';
   const vivo = B ? `Depois de ${dBR(B.fim)}, os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.`
+    : C && C.fin ? `Até ${dBR(C.fin)}, o faturamento das lojas é o da planilha do financeiro que está nas Finanças. Depois, os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.`
     : 'Os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.';
   return `<section class="cartao" id="cartao-plan"><h2>De onde vêm os números</h2><p class="exp">A planilha fica só aqui, no app da Duda (não entra nas Finanças).</p>
     <div class="plan"><span class="plan-ic">${PLAN_IC}</span>${linha}</div>
     <div class="plan-vivo"><i aria-hidden="true"></i><span>${vivo}</span></div>
+    ${B && PLok && !PL ? '<p class="exp plan-rec">Os lucros e as contas prontas da planilha (as abas "Bruto x Líquido" e "Margem de Faturamento") ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem em "Da planilha", no menu de cima.</p>' : ''}
     ${B && !B.nrec ? '<p class="exp plan-rec">Os recebimentos (o líquido, por forma de pagamento) e a Rede ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem na aba Recebimentos.</p>' : ''}
     <div class="plan-acoes"><button class="btn btn-claro" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
 }
@@ -1407,7 +1659,8 @@ let lendo = false;
 function janela(html) { const f = document.createElement('div'); f.className = 'janela-fundo'; f.innerHTML = `<div class="janela" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(f); return f; }
 async function lerPlanilhaDuda(arq) {
   lendo = true; aviso('Lendo a planilha…'); let x = null, L;
-  try { x = await leitor(); L = await x.w.lerPlanilha(arq); }
+  let RS = null;
+  try { x = await leitor(); L = await x.w.lerPlanilha(arq); try { RS = await lerResumo(x.w, arq); } catch (e) { RS = null; } }
   catch (e) { lendo = false; aviso(e && e.message ? e.message : 'Não deu para ler a planilha.'); return; }
   finally { if (x) x.f.remove(); }
   const R = (L.O && L.O.receita) || [], Dp = (L.O && L.O.despesa) || [], Rc = (L.O && L.O.recebimento) || [], Rd = (L.O && L.O.rede) || [];   /* 4.23: os recebimentos e a Rede também */
@@ -1416,6 +1669,7 @@ async function lerPlanilhaDuda(arq) {
   const soma = Lx => Lx.reduce((t, l) => t + (+l.valor || 0), 0);
   const j = janela(`<h3>Anexar a planilha</h3><p><b>${esc(arq.name)}</b>, de <b>${dBR(de)}</b> a <b>${dBR(fim)}</b>.</p>
     <div class="janela-n"><div><small>Faturamento</small><b>${R.length.toLocaleString('pt-BR')}</b><small>${brl(soma(R))}</small></div><div><small>Despesas</small><b>${Dp.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Dp))}</small></div><div><small>Recebimentos</small><b>${Rc.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rc))}</small></div><div><small>Rede</small><b>${Rd.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rd))}</small></div></div>
+    ${RS ? `<p class="janela-plus">E as contas da planilha: ${[RS.bxl.length ? 'os lucros (bruto e líquido), o faturamento bruto e líquido, o fluxo de caixa e as despesas de cada unidade' : '', RS.margem.length ? 'as metas e a margem (aba Margem de Faturamento)' : ''].filter(Boolean).join(', e ')}. Elas ficam em <b>Da planilha</b>, no menu de cima.</p>` : ''}
     <p>Ela fica <b>só no app da Duda</b> (não entra nas Finanças)${C && C.base ? ' e troca a planilha anterior' : ''}. Depois de ${dBR(fim)}, os números vêm sozinhos do sistema, todo dia.</p>
     <div class="barra-env" hidden><i></i></div><p class="env-txt" hidden></p>
     <div class="janela-acoes"><button class="btn btn-claro" data-nao>Cancelar</button><button class="btn btn-red" data-sim>Anexar</button></div>`);
@@ -1430,7 +1684,7 @@ async function lerPlanilhaDuda(arq) {
     try {
       for (const [tipo, linhas] of partes) { const r = await api('duda_importar', { lote, tipo, linhas }); erros += r.erros || 0; feitas++;
         $('i', bar).style.width = (feitas / partes.length * 100).toFixed(0) + '%'; txt.textContent = `Enviando… ${Math.round(feitas / partes.length * 100)}%`; }
-      await api('duda_importar_fim', { lote, arquivo: arq.name });
+      await api('duda_importar_fim', { lote, arquivo: arq.name, resumo: RS });
       fecha(); aviso(erros ? `Planilha anexada ✓ (${erros} ${erros === 1 ? 'linha ficou' : 'linhas ficaram'} de fora: sem data, valor ou local)` : 'Planilha anexada ✓');
       ANO = +fim.slice(0, 4); MES = 0; mostrarCarregando(); carregar();
     } catch (e) { txt.textContent = e.message || 'Não deu para anexar. Tente de novo.'; $$('button', j).forEach(b => { b.disabled = false; }); $('[data-sim]', j).textContent = 'Tentar de novo'; }

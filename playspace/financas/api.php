@@ -161,7 +161,7 @@ if ($acao === 'duda_atualizar') {
   if (@file_put_contents($f, json_encode(['h' => hash('sha256', $b), 'id' => (int)$de['id'], 'ate' => time() + 120]), LOCK_EX) === false) falha('Não deu para preparar a atualização agora. Tente de novo.', 500);
   @chmod($f, 0600); responder(['bilhete' => $b]);
 }
-if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas'], true)) {
+if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas', 'duda_planilha'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));
   if ($acao === 'duda_pdf') dudaPdfSaida($in);
@@ -169,6 +169,7 @@ if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_f
   if ($acao === 'duda_cubo') responder(dudaCubo($in));   /* 4.23: o ano para o app filtrar as unidades e abrir cada número */
   if ($acao === 'duda_linhas') responder(dudaLinhas($in));   /* 4.23: cada lançamento de um número */
   if ($acao === 'duda_festas') responder(dudaFestas($in));   /* 4.23: as festas do sistema */
+  if ($acao === 'duda_planilha') responder(dudaPlanilha());   /* 4.25: os lucros e as contas prontas da planilha */
   responder(dudaImportarFim($in, $de));
 }
 

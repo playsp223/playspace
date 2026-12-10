@@ -823,6 +823,45 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com o faturamento da planilha como histórico e os lucros em "Da planilha" (4.25)
+
+O dono pediu:
+
+- "Importe os lucros também. E as informações que temos lá, da planilha. Isso tem que estar em um menu em cima."
+- "Por que não entrou o que faturou na planilha? A gente já tem uma planilha com o que faturou. Subiu as despesas, mas não subiu o que faturou para já dar o abatimento."
+- "Lá tem o faturamento desde janeiro. Esse sistema da Duda atualiza diariamente igual o sistema da Play. Só que tem que colocar a planilha também, que é o histórico."
+
+**Por que o faturamento não aparecia:**
+
+- Sem a planilha anexada no app da Duda, as despesas vinham das Finanças, e o faturamento das lojas (Play, Casa Tom e Festas) vinha só das vendas do sistema. Os meses de antes do sistema ficavam com despesa e sem faturamento.
+- Testada aqui com a planilha geral de verdade (só no computador de teste, nada saiu de lá), a leitura do "Anexar a planilha" traz o faturamento de janeiro a novembro. A planilha precisa ser anexada no app da Duda uma vez. Não dá para colocá-la no sistema por fora.
+
+**O que mudou:**
+
+- **O histórico das Finanças:** se a planilha do financeiro foi importada nas Finanças, o faturamento das lojas que veio dela entra na Duda até o último dia dela. Depois desse dia, entram as vendas do sistema. As vendas do sistema de antes desse dia não entram, para não contar duas vezes. A planilha anexada na Duda continua valendo primeiro.
+- **O aviso do faturamento que falta:** quando há meses com despesas e sem faturamento, aparece no alto do Resumo o aviso "Falta o faturamento de janeiro a setembro", com o botão **Anexar a planilha**.
+- **"De onde vêm os números"** diz até quando o faturamento é o da planilha das Finanças.
+- **O leitor da aba "Faturamento (Receita)"** para no próximo cabeçalho. A aba da planilha geral tem outro quadro embaixo, que não é faturamento.
+
+**"Da planilha", no menu de cima ("Relatório | Da planilha"):**
+
+- Ao anexar, o app lê também as abas **"Bruto x Líquido - rec x dep"** e **"Margem de Faturamento"**. Os números ficam como estão na planilha.
+- Seções:
+  - **Lucros:** o lucro bruto e o líquido, com a margem, o faturamento bruto e as despesas. Mostra cada unidade e o mês a mês. A aba tem dois lucros, e o botão escolhe qual ver:
+    - **Pelo fluxo de caixa:** o líquido é o caixa líquido menos as despesas.
+    - **Pelo faturamento:** o líquido é o faturamento líquido menos as despesas.
+  - **Faturamento**, **Fluxo de caixa** e **Despesas:** o bruto e o líquido de cada unidade. As despesas mostram o investimento à parte.
+  - **Metas e margem:** as metas de lucro (50%, 20% e 10%), as despesas previstas e as despesas fixas e variáveis de cada mês. Mostra também a conta da planilha: faturamento = despesas ÷ (1 − margem).
+- O filtro de unidades, o ano e o mês de cima valem aqui também. Tocar num mês da tabela mostra só ele.
+- O menu de baixo volta ao Relatório. As setas do teclado só trocam de aba no Relatório.
+- Quem já anexou a planilha antes da 4.25 precisa anexar a mesma planilha de novo para os lucros entrarem. O cartão "De onde vêm os números" avisa.
+
+No servidor:
+
+- `duda_importar_fim` guarda as contas da planilha (`resumo`, limpas e com tamanho máximo) junto com a planilha. Uma planilha sem essas abas apaga as contas antigas.
+- `duda_planilha` devolve essas contas.
+- `dudaFinFim()` dá o último dia do faturamento das lojas que veio da importação da planilha nas Finanças.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com um tópico por unidade, o menu por grupos (embaixo no celular, na lateral no computador) e a entrada vermelha no computador (4.24)
 
 O dono pediu:
