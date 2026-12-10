@@ -1,6 +1,7 @@
 {
-  "versao": "4.36",
+  "versao": "4.37",
   "arquivos": [
+    "Duda/cupom.js",
     "Duda/ic-coroa.webp",
     "Duda/ic-datas.webp",
     "Duda/ic-despesas.webp",

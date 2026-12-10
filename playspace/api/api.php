@@ -799,14 +799,7 @@ switch ($acao) {
   /* ---------- 4.02: o cupom mágico ---------- */
   case 'cmag_criar': {
     $u = exigir(); if (!podeCupom($u)) falha('Só quem tem a chave do cupom mágico (Equipe) cria cupons.', 403);
-    $min = (int)($in['min'] ?? 0); if (!in_array($min, CUPOM_MIN, true)) falha('Escolha o tempo do cupom.');
-    $para = mb_substr(maiusculo((string)($in['para'] ?? '')), 0, 60); if ($para === '') falha('Escreva para quem é o cupom.');
-    $tel = substr((string)preg_replace('/\D/', '', (string)($in['tel'] ?? '')), 0, 13);
-    $msg = mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)($in['msg'] ?? ''))), 0, 140);
-    $dias = (int)($in['dias'] ?? 90); if (!in_array($dias, [30, 90, 180, 0], true)) $dias = 90;
-    $ate = $dias ? date('Y-m-d', agoraTs() + $dias * 86400) : null; $k = cupomNovoCodigo();
-    $db->prepare('INSERT INTO cupons_magicos (codigo, minutos, para, tel, msg, vale_ate, criado_em, criado_por, criado_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$k, $min, $para, $tel, $msg, $ate, agora(), primeiroNome((string)$u['nome']), (int)$u['id']]);
-    responder(['cupom' => cmagPublico(cupomAchar($k))]);
+    responder(['cupom' => cmagCriar($in, $u)]);   /* 4.37: o mesmo do app da Duda */
   }
   case 'cmag_lista': {
     $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico vê a lista.', 403);
@@ -814,10 +807,7 @@ switch ($acao) {
   }
   case 'cmag_cancelar': {
     $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico cancela.', 403);
-    $q = $db->prepare('SELECT * FROM cupons_magicos WHERE id = ?'); $q->execute([(int)($in['id'] ?? 0)]); $x = $q->fetch(); if (!$x) falha('Cupom não encontrado.', 404);
-    if (cupomEstado($x) === 'usado') falha('Este cupom já foi usado: não dá para cancelar.');
-    $db->prepare('UPDATE cupons_magicos SET cancelado_em = ?, cancelado_por = ? WHERE id = ? AND cancelado_em IS NULL AND usado_em IS NULL')->execute([agora(), primeiroNome((string)$u['nome']), (int)$x['id']]);
-    responder(['cupom' => cmagPublico(cupomAchar((string)$x['codigo']))]);
+    responder(['cupom' => cmagCancelar((int)($in['id'] ?? 0), $u)]);
   }
   case 'cmag_conferir': {   /* a recepção confere o código antes de usar (não gasta o cupom); o já usado vira o alerta */
     $u = exigir(); $k = cupomNorm($in['codigo'] ?? ''); if ($k === '') falha('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');

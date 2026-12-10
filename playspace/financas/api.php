@@ -169,6 +169,15 @@ if ($acao === 'duda_insta') {
   if (@file_put_contents($f, json_encode(['h' => hash('sha256', $b), 'id' => (int)$de['id'], 'ate' => time() + 120]), LOCK_EX) === false) falha('Não deu para abrir o Instagram agora. Tente de novo.', 500);
   @chmod($f, 0600); responder(['bilhete' => $b]);
 }
+/* 4.37 (o dono: "no site da Duda, eu preciso que você também coloque a opção de cupom mágico. Tanto a varinha, tanto cupom mágico"): quem
+   abre o app da Duda (gestor com a chave) cria, vê e cancela o cupom mágico por lá. É o mesmo cupom do sistema (vale na recepção) */
+if (in_array($acao, ['duda_cmag_lista', 'duda_cmag_criar', 'duda_cmag_cancelar'], true)) {
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  $q = $db->prepare('SELECT * FROM usuarios WHERE id = ?'); $q->execute([(int)$de['id']]); $du = $q->fetch(); if (!$du) falha('Entre de novo para continuar.', 401);
+  if ($acao === 'duda_cmag_lista') responder(['cupons' => array_map('cmagPublico', $db->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll())]);
+  if ($acao === 'duda_cmag_criar') responder(['cupom' => cmagCriar($in, $du)]);
+  responder(['cupom' => cmagCancelar((int)($in['id'] ?? 0), $du)]);
+}
 if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas', 'duda_planilha'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));

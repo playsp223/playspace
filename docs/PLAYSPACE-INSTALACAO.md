@@ -823,6 +823,27 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico no app da Duda, em dourado pastel (4.37)
+
+O dono: "no site da Duda, eu preciso que você também coloque a opção de cupom mágico. Tanto a varinha, tanto cupom mágico. E mude
+dourado, achei dourado muito pá. Coloca um dourado mais pastel, algo que combine com a estética dela."
+
+- **A varinha no alto do app da Duda**, ao lado do "Exportar relatório", num dourado pastel (champanhe). No celular fica só a varinha;
+  no computador, "Cupom mágico". O Menu também tem "Cupom mágico".
+- **A folha do cupom** é a mesma do Play Space: para quem é, o WhatsApp do cliente, o tempo (0h30 a 4h), a validade (1, 3 ou 6 meses ou
+  sem prazo) e o recado. Depois de criar: o bilhete, "Enviar no WhatsApp", "Baixar o PDF", "Baixar a imagem", "Copiar o código" e
+  "Cancelar este cupom". Embaixo, a lista dos cupons criados (valendo, usado, venceu, cancelado), os do sistema e os da Duda juntos.
+- **O código vale na recepção do mesmo jeito**: o cupom criado no app da Duda fica na mesma tabela (`cupons_magicos`), com o nome de
+  quem criou. Uma entrada só.
+- **O bilhete em pastel**: o desenho é o mesmo do sistema. O build copia o trecho marcado `@cupom-desenho` de `src/playspace.html` para
+  `playspace/Duda/cupom.js` (não edite esse arquivo). No app da Duda o bilhete passa pelo `cmagPastel`: o ouro fica mais claro e mais
+  suave e a fita roxa vira rosa-framboesa, a cor da Duda; as letras escuras continuam escuras. O Play Space continua com o dourado clássico.
+- **No servidor**: `cmagCriar` e `cmagCancelar` (em `api/lib.php`) servem o sistema (`cmag_criar`, `cmag_cancelar`) e o app da Duda
+  (`duda_cmag_lista`, `duda_cmag_criar`, `duda_cmag_cancelar`, em `financas/api.php`). O app da Duda só cria cupom com o login da Duda
+  (gestor com a chave da Duda); sem ele, 401.
+- O PDF do cupom usa o jsPDF do cdnjs (como no sistema) e as letras do bilhete (Great Vibes, Cinzel, Zilla Slab) vêm do Google Fonts;
+  os dois só carregam quando a folha do cupom abre.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento proprietário em azul, no caixa com o centro de custo dele; o pacote que vira evento (4.36)
 
 Pedido do dono: "eu quero um ícone azul e quero que esse produto fique azul, que é o evento proprietário ... ele tá com um pacote hoje do Mickey e do K-pop. Mas, na verdade, eles são eventos proprietários ... quando as meninas lançarem ele vai para eventos proprietários. Ele não vai pro caixa da Play"; e "se elas lançarem, entra no caixa, mas entra no caixa com a discriminação que é um evento proprietário, que ele vai pro centro de custo do evento proprietário em azul".

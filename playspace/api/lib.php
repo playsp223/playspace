@@ -2181,6 +2181,23 @@ function cupomEstado(array $x): string {
 }
 function cupomAchar(string $k): ?array { if ($k === '') return null; $q = db()->prepare('SELECT * FROM cupons_magicos WHERE codigo = ?'); $q->execute([$k]); return $q->fetch() ?: null; }
 function cupomUniNome($id): string { if ($id === null || $id === '') return ''; foreach (unidades() as $x) if ((int)$x['id'] === (int)$id) return (string)$x['nome']; return ''; }
+/* 4.37: criar e cancelar (do sistema, com a chave do cupom, e do app da Duda) */
+function cmagCriar(array $in, array $u): array {
+  $min = (int)($in['min'] ?? 0); if (!in_array($min, CUPOM_MIN, true)) falha('Escolha o tempo do cupom.');
+  $para = mb_substr(maiusculo((string)($in['para'] ?? '')), 0, 60); if ($para === '') falha('Escreva para quem é o cupom.');
+  $tel = substr((string)preg_replace('/\D/', '', (string)($in['tel'] ?? '')), 0, 13);
+  $msg = mb_substr(trim((string)preg_replace('/\s+/u', ' ', (string)($in['msg'] ?? ''))), 0, 140);
+  $dias = (int)($in['dias'] ?? 90); if (!in_array($dias, [30, 90, 180, 0], true)) $dias = 90;
+  $ate = $dias ? date('Y-m-d', agoraTs() + $dias * 86400) : null; $k = cupomNovoCodigo();
+  db()->prepare('INSERT INTO cupons_magicos (codigo, minutos, para, tel, msg, vale_ate, criado_em, criado_por, criado_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$k, $min, $para, $tel, $msg, $ate, agora(), primeiroNome((string)$u['nome']), (int)$u['id']]);
+  return cmagPublico(cupomAchar($k));
+}
+function cmagCancelar(int $id, array $u): array {
+  $q = db()->prepare('SELECT * FROM cupons_magicos WHERE id = ?'); $q->execute([$id]); $x = $q->fetch(); if (!$x) falha('Cupom não encontrado.', 404);
+  if (cupomEstado($x) === 'usado') falha('Este cupom já foi usado: não dá para cancelar.');
+  db()->prepare('UPDATE cupons_magicos SET cancelado_em = ?, cancelado_por = ? WHERE id = ? AND cancelado_em IS NULL AND usado_em IS NULL')->execute([agora(), primeiroNome((string)$u['nome']), (int)$x['id']]);
+  return cmagPublico(cupomAchar((string)$x['codigo']));
+}
 function cmagPublico(array $x, bool $tudo = true): array {
   $o = ['id' => (int)$x['id'], 'codigo' => (string)$x['codigo'], 'min' => (int)$x['minutos'], 'para' => (string)$x['para'], 'msg' => (string)$x['msg'], 'vale_ate' => (string)($x['vale_ate'] ?? ''),
     'criado_em' => (string)$x['criado_em'], 'criado_por' => (string)$x['criado_por'], 'estado' => cupomEstado($x), 'usado_em' => (string)($x['usado_em'] ?? ''), 'usado_nome' => (string)$x['usado_nome'],
