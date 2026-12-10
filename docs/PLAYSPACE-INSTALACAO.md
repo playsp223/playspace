@@ -823,6 +823,29 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico na tela Cadastrar (4.35)
+
+O dono mandou a foto da tela **Cadastrar** e pediu: **"Nessa tela você coloque a opção digitar o cupom mágico, que é o cupom que só a Duda gera ... esse cupom só pode ser usado uma vez. Usou, expirou."**
+
+- No **Cadastrar** (cadastro novo), embaixo do voucher, entrou a faixa dourada **"Cupom mágico. Veio com o cupom da Duda? Toque aqui e digite o código"**.
+- Tocou: aparece o campo do código com o botão **Conferir**. Vale tudo o que já vale na recepção:
+  - colar a mensagem inteira do WhatsApp deixa só o código;
+  - o código pode ser digitado em minúsculas, com espaços ou sem o "PS".
+- **Conferir** não gasta o cupom. Ele mostra:
+  - **"Cupom mágico válido"**, com o tempo, para quem é e até quando vale;
+  - ou o problema: "não existe", "venceu em …" ou **"Não libere a entrada"** quando já foi usado (vira o alerta para o gestor, como na recepção).
+- **Cadastrar** com um código escrito confere o código antes. Se não vale, o cadastro não segue: o aviso pede para corrigir o código ou apagar o campo para cadastrar sem o cupom.
+- Depois do cadastro, o **atendimento** da criança abre com o cupom já conferido e o botão **"Dar entrada com o cupom"**. Tocou, a criança entra com o tempo do cupom grátis e o cupom fica usado: **não vale mais**. É o mesmo `cmag_usar` da recepção; com o iDFace ligado, o tempo vai para o saldo e a criança entra pelo rosto.
+- Com **"Salvar e cadastrar outra criança"**, o cupom fica com a criança em que foi escrito. A próxima começa sem cupom, e o atendimento da primeira abre com o cupom pronto.
+- Testado num computador de teste, com cupons inventados (22 conferências):
+  - o cupom válido conferido e usado pelo cadastro;
+  - o mesmo cupom de novo é recusado, e o cadastro não segue;
+  - o código que não existe e o vencido são recusados;
+  - apagado o código, cadastra normal;
+  - trocar o código apaga o "válido";
+  - com duas crianças, o cupom fica com a primeira;
+  - no celular cabe; sem erros na página nem no servidor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone do app da Duda no computador (4.34)
 
 O dono pediu: **"Faz o ícone para baixar o app da Duda."**

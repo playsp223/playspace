@@ -1992,6 +1992,9 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .cmag-ent { margin-top: 10px; }
 .cmag-ent .cmag-abre { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #a06a16; } .cmag-ent .cmag-abre svg { stroke: currentColor; }
 .cmag-ent .cmag-campo { display: none; } .cmag-ent.aberto .cmag-campo { display: block; } .cmag-ent.aberto .cmag-abre { display: none; }
+.cmag-cad { margin-top: 0; } .cmag-cad .cmag-cad-abre { width: 100%; border: 0; font: inherit; color: var(--tinta); background: linear-gradient(135deg, #fff6dc, #fbe7b0); box-shadow: inset 0 0 0 1.5px #e2b75a; }
+.cmag-cad .cmag-cad-abre svg { stroke: #a06a16; flex: none; } .cmag-cad.aberto .cmag-cad-abre { display: none; }
+.cmag-cad .cmag-campo { padding: 12px; border-radius: 14px; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #e2b75a; } .cmag-cad .cmag-campo label { display: inline-flex; align-items: center; gap: 6px; } .cmag-cad .cmag-campo label svg { stroke: #a06a16; }   /* 4.35: no Cadastrar */
 .cmag-campo label { display: block; margin-bottom: 6px; font-weight: 800; font-size: 13.5px; }
 .cmag-linha { display: flex; gap: 8px; } .cmag-linha input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .06em; font-weight: 800; }
 .cmag-ok, .cmag-erro { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding: 12px; border-radius: 14px; }
@@ -2885,7 +2888,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.34';
+const VERSAO = '4.35';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7344,9 +7347,10 @@ let CMAG_ENT = null;   /* { c: a criança, x: o cupom conferido (válido) } */
 function cmagEntHtml(c) { if (!c || c.entrou || !servicoTempo()) return ''; if (!CMAG_ENT || CMAG_ENT.c !== c.id) CMAG_ENT = { c: c.id, x: null };
   return `<div class="cmag-ent" id="v-cmag"><button type="button" class="link tap cmag-abre" data-act="cmag-ent-abre">${ic(IC.magia, 16)} Tem um cupom mágico? Digite o código</button>
     <div class="cmag-campo"><label for="v-cmag-in">Código do cupom mágico</label><div class="cmag-linha"><input id="v-cmag-in" placeholder="PS-XXXX-XXXX" maxlength="40" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="bt tap" data-act="cmag-conferir" data-id="${c.id}">Conferir</button></div><div id="v-cmag-res" aria-live="polite"></div></div></div>`; }
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'v-cmag-in') { e.preventDefault(); const b = document.querySelector('#v-cmag [data-act="cmag-conferir"]'); if (b) b.click(); } });
-document.addEventListener('paste', e => { if (!e.target || e.target.id !== 'v-cmag-in' || !e.clipboardData) return; const k = cmagNorm(e.clipboardData.getData('text')); if (!k) return; e.preventDefault(); e.target.value = k; e.target.dispatchEvent(new Event('input', { bubbles: true })); });   /* colou a mensagem inteira: fica só o código */
-document.addEventListener('input', e => { if (e.target && e.target.id === 'v-cmag-in' && CMAG_ENT && CMAG_ENT.x) { CMAG_ENT.x = null; const r = $('#v-cmag-res'); if (r) r.innerHTML = ''; } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && (e.target.id === 'v-cmag-in' || e.target.id === 'f-cmag-in')) { e.preventDefault(); const b = document.querySelector(e.target.id === 'f-cmag-in' ? '#f-cmag [data-act="cmag-cad-conferir"]' : '#v-cmag [data-act="cmag-conferir"]'); if (b) b.click(); } });
+document.addEventListener('paste', e => { if (!e.target || (e.target.id !== 'v-cmag-in' && e.target.id !== 'f-cmag-in') || !e.clipboardData) return; const k = cmagNorm(e.clipboardData.getData('text')); if (!k) return; e.preventDefault(); e.target.value = k; e.target.dispatchEvent(new Event('input', { bubbles: true })); });   /* colou a mensagem inteira: fica só o código */
+document.addEventListener('input', e => { if (e.target && e.target.id === 'f-cmag-in') { const k = e.target.value.trim(), era = CMAG_CAD; CMAG_CAD = { k, x: era && era.x && era.k === cmagNorm(k) ? era.x : null }; if (era && era.x && !CMAG_CAD.x) { const r = $('#f-cmag-res'); if (r) r.innerHTML = ''; } return; }   /* 4.35 */
+  if (e.target && e.target.id === 'v-cmag-in' && CMAG_ENT && CMAG_ENT.x) { CMAG_ENT.x = null; const r = $('#v-cmag-res'); if (r) r.innerHTML = ''; } });
 async function cmagConferir(el) { const c = crianca(+el.dataset.id), r = $('#v-cmag-res'), k = cmagNorm(val('v-cmag-in')); if (!c || !r) return;
   if (!k) { r.innerHTML = `<p class="cmag-erro leve">Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).</p>`; return; }
   const i = $('#v-cmag-in'); if (i) i.value = k; el.disabled = true;
@@ -7357,6 +7361,24 @@ async function cmagConferir(el) { const c = crianca(+el.dataset.id), r = $('#v-c
     r.innerHTML = usado ? `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>` : `<p class="cmag-erro leve">${esc(e.message)}</p>`;
     }
   el.disabled = false; }
+/* 4.35 (o dono, com a foto da tela Cadastrar: "nessa tela você coloque a opção digitar o cupom mágico, que é o cupom que só a Duda gera ...
+   esse cupom só pode ser usado uma vez. Usou, expirou"): o cupom também no Cadastrar. O código é conferido ali (o mesmo cmag_conferir da
+   recepção; não gasta o cupom); ao cadastrar, o atendimento da criança abre com o cupom já conferido e o botão "Dar entrada com o cupom"
+   (o mesmo cmag_usar: usado uma vez, não vale mais). Código errado, usado ou vencido: o cadastro não segue até apagar ou corrigir o código */
+let CMAG_CAD = null, CMAG_NOVO = ''; const CMAG_CRI = new Map();
+const cmagCadOk = x => `<div class="cmag-ok"><b>${ic(IC.check, 16, 3)} Cupom mágico válido</b><span>${esc(cmagTempo(x.min))} de brincadeira grátis · para ${esc(x.para)} · de ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span><span>Ao cadastrar, o atendimento abre com o cupom pronto: é só tocar em <b>Dar entrada com o cupom</b>. Usado, ele não vale mais.</span></div>`;
+function cmagCadHtml() { const k = CMAG_CAD ? CMAG_CAD.k : '';
+  return `<div class="cmag-ent cmag-cad${k ? ' aberto' : ''}" id="f-cmag"><button type="button" class="marca cmag-cad-abre tap" data-act="cmag-cad-abre">${ic(IC.magia, 20)}<span><b>Cupom mágico.</b> Veio com o cupom da Duda? Toque aqui e digite o código (cada cupom vale uma vez só).</span></button>
+    <div class="cmag-campo"><label for="f-cmag-in">${ic(IC.magia, 15)} Código do cupom mágico <span class="leve">· vale uma vez só</span></label><div class="cmag-linha"><input id="f-cmag-in" value="${esc(k)}" placeholder="PS-XXXX-XXXX" maxlength="40" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="bt tap" data-act="cmag-cad-conferir">Conferir</button></div><div id="f-cmag-res" aria-live="polite">${CMAG_CAD && CMAG_CAD.x ? cmagCadOk(CMAG_CAD.x) : ''}</div></div></div>`; }
+async function cmagCadConferir() { const r = $('#f-cmag-res'), i = $('#f-cmag-in'); if (!r || !i) return false; const k = cmagNorm(i.value);
+  if (!k) { CMAG_CAD = { k: i.value.trim(), x: null }; r.innerHTML = `<p class="cmag-erro leve">Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).</p>`; return false; }
+  i.value = k; const b = $('#f-cmag [data-act="cmag-cad-conferir"]'); if (b) b.disabled = true;
+  try { const d = await cmagApi('cmag_conferir', { codigo: k }); CMAG_CAD = { k, x: d.cupom }; r.innerHTML = cmagCadOk(d.cupom); return true; }
+  catch (e) { CMAG_CAD = { k, x: null }; const usado = e.usado || /já foi usado/.test(e.message || '');
+    r.innerHTML = usado ? `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>` : `<p class="cmag-erro leve">${esc(e.message)}</p>`; return false; }
+  finally { if (b) b.disabled = false; } }
+/* (no atendimento que abre depois do cadastro) o código já escrito e conferido: fica o botão "Dar entrada com o cupom" */
+function cmagDoCadastro(id, k) { const b = $('#v-cmag'), i = $('#v-cmag-in'), bt = $('#v-cmag [data-act="cmag-conferir"]'); if (!b || !i || !bt || +bt.dataset.id !== +id) return; b.classList.add('aberto'); i.value = k; bt.click(); }
 function cmagUsarBt(el) { const c = crianca(+el.dataset.id); if (!c || !CMAG_ENT || CMAG_ENT.c !== c.id || !CMAG_ENT.x) return; const k = CMAG_ENT.x.codigo;
   comQuemAbre(c, v => cmagUsar(c, k, v)); }
 async function cmagUsar(c, k, vend) {
@@ -10909,7 +10931,7 @@ const filaVale = () => Date.now() - CAD_FILA_EM < 1200000;   // a fila vale por 
 let VOU_NOVO = false; const VOU_CAD = new Set();
 document.addEventListener('input', e => { if (e.target && e.target.id === 'v-vou-obs-in' && CARRINHO) CARRINHO.vobs = e.target.value; });   /* 3.90 */
 const vouNome = () => `Voucher ${(servicoTempo() || {}).min || 30} minutos shopping`;
-function depoisDoCadastro(id, nome, outra, pre, quem) { if (VOU_NOVO) VOU_CAD.add(+id); VOU_NOVO = false;
+function depoisDoCadastro(id, nome, outra, pre, quem) { if (VOU_NOVO) VOU_CAD.add(+id); VOU_NOVO = false; if (CMAG_NOVO) CMAG_CRI.set(+id, CMAG_NOVO); CMAG_NOVO = ''; CMAG_CAD = null;   /* 4.35 */
   CAD_FILA = (CAD_CADEIA && filaVale() ? CAD_FILA.filter(i => i !== +id && naFila(i)) : []).concat(+id); CAD_FILA_EM = Date.now();   // fora da cadeia do "cadastrar outra", a fila recomeça: só esta criança
   if (outra) { if (innerWidth >= 820) deuCerto(`${nome} cadastrada. Agora a outra criança.`); setTimeout(() => folhaCrianca(null, null, { ...quem, pre, cadeia: true }), 260); return; }
   const n = CAD_FILA.length; if (innerWidth >= 820) deuCerto(n > 1 ? `${n} crianças cadastradas. Agora o atendimento de cada uma.` : `${nome} cadastrada. Agora o atendimento.`);
@@ -11203,6 +11225,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
   if (it && it.vpac) { CARRINHO.soVenda = true; CARRINHO.entrar = false; const cb = $('#v-entrar'); if (cb) cb.checked = false; for (const s of ['#v-entrar-saldo', '#v-ent-sel']) { const e = $(s); if (e) e.hidden = true; }   /* 2.16: vender pacote, sem a entrada */
     const d = $('#v-pacotes'); if (d) { d.open = true; setTimeout(() => { if (d.isConnected) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 420); } }
   if (VOLTA_SAIDA) { const d = $('#v-pacotes'); if (d) { d.open = true; setTimeout(() => { if (d.isConnected) d.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 420); } }   // veio da saída: a lista de pacotes já abre
+  if (CMAG_CRI.has(c.id)) { const k = CMAG_CRI.get(c.id); CMAG_CRI.delete(c.id); setTimeout(() => cmagDoCadastro(c.id, k), 380); }   /* 4.35: o cupom escrito no cadastro */
 }
 // o atendimento completo: a venda no meio e, em tela larga, os dados e o histórico do cliente ao lado
 function atender(id, primeira, pre, voltaSaida) {
@@ -11303,7 +11326,7 @@ function folhaCrianca(c, d, extra) { // d: um cadastro novo que ficou pela metad
   guardarEtapa(false);   // o que estava aberto e não foi concluído fica guardado antes de trocar de folha
   FOTO_TEMP = ''; CLIENTE_AUTO = null; CLIENTE_VISTO = ''; CAD_PRE = null; SAP_TODAS = false;
   if (!c) { // cadastro novo: primeiro o responsável (documento, nome e telefones), depois a criança; as horas são vendidas à parte
-    d = d && RASC_CAD.includes(d) ? d : null; CAD_K = d ? d.k : 0;
+    d = d && RASC_CAD.includes(d) ? d : null; CAD_K = d ? d.k : 0; if (!d) CMAG_CAD = null;   /* 4.35: o cupom mágico é de um cadastro só */
     CAD_CADEIA = !!(extra && extra.cadeia) && filaVale(); if (!CAD_CADEIA) CAD_POR = '';   /* 2.08: cada cliente novo, quem cadastra de novo */ if (!CAD_CADEIA) CAD_FILA = []; else CAD_FILA = CAD_FILA.filter(naFila);   // 1.22: só o "cadastrar outra criança" continua a fila
     const v = d || { doc: 'cpf', cpf: '', resp: '', tel: '', tel2: '', nome: '', nasc: '', pcd: false, obs: '' }; ETAPA_FEITA = true;
     if (extra) { CAD_PRE = itemPre(extra.pre) ? extra.pre : null; if (!d && extra.cpf) { v.cpf = extra.cpf; if (extra.doc === 'rne') v.doc = 'rne'; } if (!d) for (const k of ['resp', 'tel', 'tel2']) if (extra[k]) v[k] = extra[k]; }   // 1.22: a outra criança do mesmo responsável: o documento (e, sem ele, o nome e o telefone) já vêm escritos
@@ -11320,6 +11343,7 @@ function folhaCrianca(c, d, extra) { // d: um cadastro novo que ficou pela metad
         ${campoNasc(v.nasc)}</div>
       <label class="marca" id="f-pcd-campo"><input type="checkbox" id="f-pcd"${v.pcd ? ' checked' : ''}><span><b>Criança PCD.</b> Paga ${100 - pcdDesc()}% do valor na recreação avulsa. Pacote e carrinhos não têm desconto.</span></label>
       ${servicoTempo() ? `<label class="marca" id="f-vou-campo"><input type="checkbox" id="f-vou"${VOU_NOVO ? ' checked' : ''}><span><b>${vouNome()}.</b> ${porExt((servicoTempo() || {}).min || 30)} de recreação grátis (promoção do shopping), na entrada · um por visita.</span></label>` : ''}
+      ${servicoTempo() ? cmagCadHtml() : ''}
       ${campoObs(v.obs)}
       <button type="button" class="bt tap" id="f-outra" data-act="salvar-outra" data-outra="1" style="align-self:flex-start">${ic(IC.mais, 16)} Salvar e cadastrar outra criança</button>
     </div>
@@ -14294,6 +14318,8 @@ const ACOES = {
   'cmag-ent-abre': () => { const b = $('#v-cmag'); if (!b) return; b.classList.add('aberto'); const i = $('#v-cmag-in'); if (i) i.focus(); },
   'cmag-conferir': el => cmagConferir(el),
   'cmag-usar': el => cmagUsarBt(el),
+  'cmag-cad-abre': () => { const b = $('#f-cmag'); if (!b) return; b.classList.add('aberto'); const i = $('#f-cmag-in'); if (i) i.focus(); },   /* 4.35 */
+  'cmag-cad-conferir': () => cmagCadConferir(),
   'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
   'app-duda-baixar': () => baixarAtalhoDuda(),   /* 4.34 */
   'app-duda-copiar': async () => { const t = dudaEndereco(); try { await navigator.clipboard.writeText(t); toast('Endereço copiado: ' + t); } catch (e) { toast(t); } },   /* 4.08 */
@@ -14505,6 +14531,10 @@ const ACOES = {
     if (F.length) { FALTA_TENTOU = true; atualizarFalta(); toast(F.length === 1 ? F[0][2] : 'Falta ' + juntar(F.map(x => x[1]))); const i = $('#' + F[0][0]); if (i) { i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }
     const nasc = nascDoCampo(val('f-nasc')); if (nasc.erro) { toast(nasc.erro); const i = $('#f-nasc'); if (i) { i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return; }   // 1.11: a data de nascimento é opcional; escrita, precisa ser uma data que existe e já passou (1.17: de qualquer idade)
     if (!id) { const ja = clientePorDoc(doc, cpf).find(x => x.nome.trim().toLowerCase() === nome.toLowerCase()); if (ja) { toast(`${ja.nome} já tem cadastro com este ${doc === 'rne' ? 'RNE' : 'CPF'}`, () => abrirHistorico(ja.id), 'Ver o histórico'); return; } }
+    if (!id) { const ci = $('#f-cmag-in'), raw = ci ? ci.value.trim() : ''; CMAG_NOVO = '';   /* 4.35: o cupom mágico escrito no cadastro: conferido antes de cadastrar */
+      if (raw) { const k = cmagNorm(raw); if (!(CMAG_CAD && CMAG_CAD.x && CMAG_CAD.k === k)) { const f = $('#f-cmag'); if (f) f.classList.add('aberto');
+        cmagCadConferir().then(ok => { if (ok) { ACOES['salvar-crianca'](el); return; } toast('O cupom mágico não vale (veja o aviso no cupom). Corrija o código, ou apague para cadastrar sem o cupom.'); const g = $('#f-cmag'); if (g) g.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); return; }
+        CMAG_NOVO = k; } }
     if (!id && MODO === 'servidor' && EU && EU.loja && !CAD_POR && vendedorasLista().length) { toast('Toque em quem está cadastrando'); const f = $('#f-cadpor'); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }   /* 2.10: no computador da loja, o nome de quem cadastra (comissões) */
     if (MODO === 'servidor') {
       const dados = id ? { id: +id, nome, idade: +val('f-idade') || 0, nasc: nasc.iso, resp, tel, tel2, doc, cpf, obs, pcd } : { nome, nasc: nasc.iso, resp, tel, tel2, doc, cpf, obs, pcd, cad_por: CAD_POR || '' };   /* 2.08: quem cadastrou (Comissões) */
