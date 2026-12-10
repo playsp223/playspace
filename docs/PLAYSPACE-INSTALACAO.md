@@ -823,6 +823,23 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda ganha o ícone Pacotes: ver os pacotes e criar pacote novo (4.41)
+
+O dono: "Coloca no app da Duda opção dela criar pacote e também ver os pacotes que estão criados" e "Ai coloca um ícone pacote".
+
+- No alto do app da Duda, ao lado do botão do cupom mágico, o botão com o ícone de pacote (no celular só o ícone; no computador
+  "Pacotes"). Também no Menu, na parte "Loja".
+- A folha "Pacotes" mostra os pacotes de horas que as meninas vendem no atendimento (os mesmos de Ajustes → Pacotes no Play Space):
+  horas, nome, se é "Só as horas" ou "Com produto", o valor, quanto sai a hora e em quantas vezes parcela.
+- "Criar pacote": escolhe as horas (2, 3, 4, 5, 10, 15, 20, 30 ou digita), o valor (aceita "380,50"), o que vem no pacote
+  (só as horas ou com produto, e qual produto), o nome (opcional) e a parcela. Embaixo do valor a conta pronta:
+  "4 horas por R$ 380,50 · R$ 95,13 a hora · ou 3x de R$ 126,83".
+- Ao salvar, o pacote entra na lista dos pacotes do Play Space (o mesmo lugar de Ajustes → Pacotes) e já aparece no atendimento das
+  outras telas. Volta para a lista com o pacote novo marcado "novo". Pacote igual (mesmo tempo, valor, tipo e nome) não entra.
+  Fica no histórico de alterações: "Pacote novo pelo app da Duda ... por (nome)".
+- Mudar ou apagar um pacote continua no Play Space (Ajustes → Pacotes).
+- Só com o login do app da Duda (gestor com a chave da Duda). Sem ele, o servidor responde "Entre de novo para continuar".
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Insta traz as conversas antigas do Instagram e mostra em vermelho quem aguarda resposta (4.40)
 
 O dono: "No módulo Instagram, eu quero que você puxe as conversas também ... que tava no Instagram, que tem no Instagram ... tem um

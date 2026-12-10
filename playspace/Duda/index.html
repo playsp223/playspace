@@ -739,6 +739,32 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .cmg-st.valendo { background: var(--ou2); color: var(--out); } .cmg-st.cancelado, .cmg-st.vencido { background: var(--bad-bg); color: var(--bad); }
 @media (hover: hover) { .cmg-it:hover b { text-decoration: underline; text-underline-offset: 3px; } }
 @media (min-width: 1000px) { .cmg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .cmg-form .campo.largo, .cmg-form .cmg-criar { grid-column: 1 / -1; } }
+/* 4.41 (o dono: "Coloca no app da Duda opção dela criar pacote e também ver os pacotes que estão criados ... coloca um ícone pacote"):
+   o botão Pacotes no alto (antes do Cupom mágico; no celular só o ícone) e a folha: a lista dos pacotes e o "Criar pacote" */
+.topo-pac { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  box-shadow: 0 5px 14px rgba(120, 80, 60, .08); font: 800 14px/1 Nunito, system-ui, sans-serif; white-space: nowrap; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.topo-pac b { font-weight: 800; } .topo-pac svg { width: 18px; height: 18px; flex: none; } .topo-pac:active { transform: translateY(1px); }
+.topo-pac + .topo-cmag { margin-left: 0; }
+@media (hover: hover) { .topo-pac:hover { background: var(--s2); } }
+@media (max-width: 520px) { .topo-pac { width: 40px; padding: 0; justify-content: center; } .topo-pac b { display: none; } }
+.pac .campo > span { display: block; font-weight: 800; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 5px 2px; } .pac .campo > span i { font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
+.pac-criar, .pac-salvar { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; border-radius: 16px; border: 0; background: var(--t); color: #FFF9F0; font: 800 16px Nunito, system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(31, 31, 31, .16); }
+.pac-criar { margin: 4px 0 8px; } .pac-salvar { margin-top: 4px; } .pac-criar svg, .pac-salvar svg { width: 20px; height: 20px; } .pac-criar:active, .pac-salvar:active { transform: translateY(1px); } .pac-salvar[disabled] { opacity: .7; cursor: default; }
+.pac h4 span { color: var(--ink-3); font-weight: 700; }
+.pac-lista { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0 12px; margin-top: 6px; } .pac-lista .nada { padding: 12px 0; margin: 0; }
+.pac-it { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.pac-it:first-child { border-top: 0; }
+.pac-h { width: 52px; height: 52px; border-radius: 16px; background: var(--s2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.pac-h b { font: 800 20px/1 Poppins, Nunito, sans-serif; } .pac-h small { font-size: 10.5px; font-weight: 800; color: var(--ink-2); margin-top: 3px; }
+.pac-m { min-width: 0; } .pac-m b { display: block; font-weight: 800; overflow-wrap: anywhere; } .pac-m small { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.pac-v { text-align: right; } .pac-v b { display: block; font-weight: 800; white-space: nowrap; } .pac-v small { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+.pac-it.novo .pac-h { background: var(--t); } .pac-it.novo .pac-h b, .pac-it.novo .pac-h small { color: #FFF9F0; }
+.pac-tag { display: inline-block; font-style: normal; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--ok); color: #fff; font-size: 11px; font-weight: 800; vertical-align: 1px; }
+.pac-form { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 12px; margin: 6px 0 4px; }
+.pac .chip { height: 42px; padding: 0 8px; } .pac-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; } .pac-chips.d { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pac-conta { margin: -4px 2px 12px; font-weight: 800; color: var(--ink-2); font-size: 14px; } .pac-conta:empty { display: none; }
+.pac .exp.largo { margin: 0 2px 12px; }
+@media (min-width: 1000px) { .pac-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .pac-form .largo { grid-column: 1 / -1; } }
 /* 4.30 (o dono: "essa barra de baixo tem que estar lá embaixo no telefone, não um pouco pra cima, porque aí tem um espaço vazio"): a barra desce para perto da beirada.
    E no app da tela de início em que a página fica mais curta que a tela (sobra embaixo um espaço vazio do tamanho da faixa do relógio), a página mede a sobra (--fim) e vai até o fim */
 :root { --fim: 0px; }
@@ -758,7 +784,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.40';
+const PS_PAGINA = '4.41';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1150,7 +1176,7 @@ const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}<
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-duda"><img src="icone-192.png?v=menina" alt="" width="192" height="192" decoding="async" draggable="false"></span><div class="topo-txt"><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small><span class="ts-l">Relatório da </span>Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-cmag" data-cmag aria-label="Cupom mágico" title="Criar um cupom mágico: o bilhete de presente com o código, para mandar ao cliente">${VARINHA}<b><span class="ta-l">Cupom mágico</span><span class="ta-c">Cupom</span></b></button><button type="button" class="topo-exp" data-pdf="relatorio" aria-label="Exportar relatório em PDF" title="Exportar o relatório em PDF (das unidades escolhidas: Todas, só uma, Play, Casa Tom...)">${PDF_IC}<b><span class="ta-l">Exportar relatório</span><span class="ta-c">Exportar</span></b></button><button class="topo-sair" id="sair">Sair</button></div>
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-duda"><img src="icone-192.png?v=menina" alt="" width="192" height="192" decoding="async" draggable="false"></span><div class="topo-txt"><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small><span class="ts-l">Relatório da </span>Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-pac" data-pac="abrir" aria-label="Pacotes" title="Os pacotes de horas: ver os que existem e criar um novo">${PAC_IC}<b>Pacotes</b></button><button type="button" class="topo-cmag" data-cmag aria-label="Cupom mágico" title="Criar um cupom mágico: o bilhete de presente com o código, para mandar ao cliente">${VARINHA}<b><span class="ta-l">Cupom mágico</span><span class="ta-c">Cupom</span></b></button><button type="button" class="topo-exp" data-pdf="relatorio" aria-label="Exportar relatório em PDF" title="Exportar o relatório em PDF (das unidades escolhidas: Todas, só uma, Play, Casa Tom...)">${PDF_IC}<b><span class="ta-l">Exportar relatório</span><span class="ta-c">Exportar</span></b></button><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
     <div class="filtros" id="filtros"></div></header>
     <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
@@ -1521,7 +1547,7 @@ function fecharFolha() { if (!PILHA.length) return; if (history.state && history
 window.addEventListener('popstate', e => { const n = e.state && e.state.duda ? e.state.duda : 0; if (n < PILHA.length) { PILHA = PILHA.slice(0, n); desenhaFolha(); } });
 function desenhaFolha() {
   let f = $('#folha');
-  if (!PILHA.length || (!C && PILHA.some(o => o.v !== 'cmag'))) { PILHA = []; if (f) { f.classList.remove('aberta'); f.id = ''; setTimeout(() => f.remove(), 260); } return; }
+  if (!PILHA.length || (!C && PILHA.some(o => !['cmag', 'pac', 'pacnovo'].includes(o.v)))) { PILHA = []; if (f) { f.classList.remove('aberta'); f.id = ''; setTimeout(() => f.remove(), 260); } return; }
   if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo';
     f.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha-topo"><button type="button" class="folha-volta" aria-label="Voltar">‹</button><div class="folha-tit"><h3></h3><small></small></div><button type="button" class="folha-fecha" aria-label="Fechar">×</button></div><div class="folha-corpo"></div></div>`;
     document.body.appendChild(f); f.addEventListener('click', e => { if (e.target === f) fecharFolha(); });
@@ -1542,6 +1568,27 @@ const itensDe = (o, A) => gF(filtraF(escopo(o)), r => r[3]).map(x => ({ ir: Obje
 const centrosDe = (o, k) => gX(filtraX(escopo(Object.assign({}, o, { k }))), r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: x.k }, k === 2 ? { k: 2 } : {}), t: C.C[x.k], s: k == null ? tipoCentro(x) : x.n ? int(x.n) + (x.n === 1 ? ' conta' : ' contas') : '', v: x.v }));
 const tiles4 = (o, A) => `<div class="tiles">${tile(A.res >= 0 ? 'Lucro' : 'Prejuízo', brl(Math.abs(A.res)), A.margem != null ? 'margem ' + pct(A.margem) : '', Object.assign(base(o), { v: 'lucro' }), A.res >= 0 ? 'pos' : 'neg')}${tile('Faturamento', brl(A.fat), A.qv ? int(A.qv) + ' vendas' : '', Object.assign(base(o), { v: 'fat' }))}${tile('Despesas', brl(A.desp), 'fixas ' + brl(A.fixo), Object.assign(base(o), { v: 'desp' }))}${tile('Folga', pct(A.folga), 'antes do vermelho', Object.assign(base(o), { v: 'folga' }))}</div>`;
 const NIVEL = {
+  pac() {
+    return { t: 'Pacotes', s: 'os pacotes de horas do Play Space', depois: pacCarrega, h: `<div class="pac">
+      <button type="button" class="pac-criar" data-pac="novo">${PAC_IC}<span>Criar pacote</span></button>
+      <p class="exp">Os pacotes que as meninas vendem no atendimento. O pacote que você cria aqui já aparece lá. Para mudar ou apagar um pacote, use o Play Space (Ajustes → Pacotes).</p>
+      <h4>Pacotes criados <span id="pac-n">${PAC.L ? '· ' + PAC.L.length : ''}</span></h4><div id="pac-lista" class="pac-lista">${PAC.L ? pacListaHtml() : '<p class="nada">Carregando…</p>'}</div></div>` };
+  },
+  pacnovo() {
+    const f = PAC.f, ch = (k, v, txt) => `<button type="button" class="chip${String(f[k]) === String(v) ? ' on' : ''}" data-pac="${k}" data-x="${v}" aria-pressed="${String(f[k]) === String(v)}">${txt}</button>`;
+    return { t: 'Criar pacote', s: 'aparece no atendimento das meninas', depois: pacConta, h: `<div class="pac"><div class="pac-form">
+      <div class="campo largo"><span>Quantas horas</span><div class="pac-chips">${PAC_HORAS.map(h => ch('h', h, h + 'h')).join('')}</div></div>
+      <label class="campo"><span>Ou digite as horas</span><input class="inp" id="pac-h" type="number" inputmode="numeric" min="1" max="500" step="1" value="${f.h || ''}"></label>
+      <label class="campo"><span>Valor do pacote (R$)</span><input class="inp" id="pac-v" inputmode="decimal" autocomplete="off" placeholder="ex.: 420" value="${esc(f.v)}"></label>
+      <p class="pac-conta largo" id="pac-conta"></p>
+      <div class="campo largo"><span>O que vem no pacote</span><div class="pac-chips d">${ch('tipo', 'seco', 'Só as horas')}${ch('tipo', 'produto', 'Com produto')}</div></div>
+      <label class="campo largo" id="pac-com-c"${f.tipo === 'produto' ? '' : ' hidden'}><span>Qual é o produto <i>· opcional</i></span><input class="inp" id="pac-com" maxlength="60" autocomplete="off" placeholder="ex.: kit laço" value="${esc(f.com)}"></label>
+      <label class="campo"><span>Nome do pacote <i>· opcional</i></span><input class="inp" id="pac-nome" maxlength="40" autocomplete="off" placeholder="ex.: especial" value="${esc(f.nome)}"></label>
+      <label class="campo"><span>Parcela em até</span><select class="inp" id="pac-parc">${PAC_PARC.map(n => `<option value="${n}"${f.parc === n ? ' selected' : ''}>${n === 1 ? 'Não parcela' : n + ' vezes'}</option>`).join('')}</select></label>
+      <p class="exp largo">Com produto: o cliente leva o produto, que já está no valor. O nome serve para separar pacotes do mesmo tempo.</p>
+      <button type="button" class="pac-salvar largo" data-pac="salvar">${PAC_IC}<span>Criar o pacote</span></button>
+    </div></div>` };
+  },
   cmag() {
     const f = CMG.f, ch = (k, v, txt) => `<button type="button" class="chip${CMG[k] === v ? ' on' : ''}" data-cmg="${k}" data-x="${v}" aria-pressed="${CMG[k] === v}">${txt}</button>`;
     return { t: 'Cupom mágico', s: 'um bilhete de presente para o cliente', depois: cmgLiga, h: `<div class="cmg">
@@ -1561,6 +1608,7 @@ const NIVEL = {
     const it = k => { const i = ABAS.findIndex(a => a[0] === k); return `<button type="button" class="mn-it${i === ABA ? ' on' : ''}" data-irmenu="${i}">${icm(k)}<span>${ABAS[i][1]}</span></button>`; };
     return { t: 'Menu', s: 'tudo do relatório, por assunto', h: GRUPOS_MENU.map(([g, ks]) => `<h5>${g}</h5><div class="mn-grade">${ks.map(it).join('')}</div>`).join('')
       + `<h5>Instagram</h5><div class="mn-grade"><button type="button" class="mn-it" data-insta>${IG_IC}<span>Instagram</span></button></div>`
+      + `<h5>Loja</h5><div class="mn-grade"><button type="button" class="mn-it" data-pac="abrir">${PAC_IC}<span>Pacotes</span></button></div>`
       + `<h5>Presente</h5><div class="mn-grade"><button type="button" class="mn-it" data-cmag>${VARINHA}<span>Cupom mágico</span></button></div>`
       + `<h4>Personalizar o menu de baixo</h4><p class="exp">Escolha até 4 para ficar lá embaixo. As outras ficam aqui no Menu.</p>
       <div class="mn-fav">${ABAS.map(([k, n]) => { const on = FAV.includes(k); return `<button type="button" class="mn-f${on ? ' on' : ''}" data-fav="${k}" aria-pressed="${on}">${icm(k)}<span>${n}</span><i aria-hidden="true">${on ? '✓' : ''}</i></button>`; }).join('')}</div>` };
@@ -1725,10 +1773,52 @@ function lanc(l, tipo) {
   const sub = [onde, tipo === 'despesa' && d ? centro : '', tipo === 'despesa' && g && g !== centro ? g : '', qv ? int(qv) + (qv === 1 ? ' venda' : ' vendas') : '', qc ? int(qc) + (qc === 1 ? ' criança' : ' crianças') : '', obs, fonte === 'planilha' ? '' : fonte === 'sistema' ? 'vendas do sistema' : 'das Finanças'].filter(Boolean).map(esc).join(' · ');
   return `<div class="lanc"><span class="lanc-d">${dt.slice(8, 10)}/${dt.slice(5, 7)}</span><div class="lanc-t"><b>${esc(t)}</b>${sub ? `<small>${sub}</small>` : ''}</div><b class="lanc-v">${brl(v)}</b></div>`;
 }
+/* ---------- 4.41: os pacotes de horas (a mesma tabela do Play Space: Ajustes → Pacotes). A Duda vê a lista e cria pacote novo; mudar
+   ou apagar continua no Play Space. Os toques e o que se digita passam pelos ouvintes de sempre (a folha é desenhada de novo ao voltar) ---------- */
+const PAC_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 7.5 12 3 3.5 7.5v9L12 21l8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/><path d="m7.8 5.2 8.5 4.6"/></svg>';
+const PAC_HORAS = [2, 3, 4, 5, 10, 15, 20, 30], PAC_PARC = [1, 2, 3, 4, 5, 6, 8, 10, 12];
+const pacVazio = () => ({ h: 5, v: '', tipo: 'seco', com: '', nome: '', parc: 1 });
+let PAC = { L: null, novo: null, f: pacVazio() };
+const pacNum = s => { s = String(s || '').replace(/[R$\s]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) ? n : NaN; };
+const pacNome = p => p.nome || 'Pacote de ' + p.h + (p.h === 1 ? ' hora' : ' horas');
+const pacEhNovo = p => !!PAC.novo && p.h === PAC.novo.h && Math.abs(p.v - PAC.novo.v) < .005 && p.tipo === PAC.novo.tipo && p.nome === PAC.novo.nome;
+function pacListaHtml() {
+  const L = PAC.L || []; if (!L.length) return '<p class="nada">Nenhum pacote criado ainda. Toque em "Criar pacote".</p>';
+  return L.map(p => `<div class="pac-it${pacEhNovo(p) ? ' novo' : ''}"><span class="pac-h"><b>${p.h}</b><small>${p.h === 1 ? 'hora' : 'horas'}</small></span>
+    <span class="pac-m"><b>${esc(pacNome(p))}${pacEhNovo(p) ? '<i class="pac-tag">novo</i>' : ''}</b><small>${p.tipo === 'produto' ? 'Com produto' + (p.com ? ': ' + esc(p.com) : '') : 'Só as horas'}${p.parc > 1 ? ' · em até ' + p.parc + 'x' : ''}</small></span>
+    <span class="pac-v"><b>${brl(p.v)}</b><small>${brl(p.v / p.h)} a hora</small></span></div>`).join('');
+}
+function pacPinta() { const l = $('#pac-lista'); if (!l) return; l.innerHTML = pacListaHtml(); const n = $('#pac-n'); if (n) n.textContent = PAC.L ? '· ' + PAC.L.length : '';
+  const x = $('.pac-it.novo', l); if (x) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+async function pacCarrega() { if (PAC.L) pacPinta(); try { const r = await api('duda_pacotes'); PAC.L = r.pacotes || []; pacPinta(); } catch (e) { const l = $('#pac-lista'); if (l && !PAC.L) l.innerHTML = `<p class="nada">${esc(e.message)}</p>`; } }
+function pacMarca(k) { $$(`[data-pac="${k}"]`).forEach(b => { const on = b.dataset.x === String(PAC.f[k]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function pacConta() { const c = $('#pac-conta'); if (!c) return; const h = PAC.f.h, v = pacNum(PAC.f.v), p = PAC.f.parc;
+  c.textContent = h >= 1 && v > 0 ? `${h} ${h === 1 ? 'hora' : 'horas'} por ${brl(v)} · ${brl(v / h)} a hora${p > 1 ? ' · ou ' + p + 'x de ' + brl(v / p) : ''}` : ''; }
+async function pacSalvar(b) {
+  const f = PAC.f, h = parseInt(($('#pac-h') || {}).value, 10), v = pacNum(($('#pac-v') || {}).value);
+  if (!(h >= 1 && h <= 500)) { aviso('Quantas horas tem o pacote?'); $('#pac-h').focus(); return; }
+  if (!(v > 0)) { aviso('Qual é o valor do pacote?'); $('#pac-v').focus(); return; }
+  b.disabled = true;
+  try { const r = await api('duda_pacote_criar', { h, v, tipo: f.tipo, com: f.tipo === 'produto' ? f.com : '', nome: f.nome, parc: f.parc });
+    PAC.L = r.pacotes || []; PAC.novo = r.novo || null; PAC.f = pacVazio(); aviso('Pacote criado ✓ Já aparece no atendimento das meninas', 4800); voltarFolha(); }
+  catch (e) { aviso(e.message); if (b.isConnected) b.disabled = false; }
+}
+function pacToque(b) { const a = b.dataset.pac;
+  if (a === 'abrir') { PAC.novo = null; abrirFolha({ v: 'pac' }); return; }
+  if (a === 'novo') { abrirFolha({ v: 'pacnovo' }); return; }
+  if (a === 'h') { PAC.f.h = +b.dataset.x; const i = $('#pac-h'); if (i) i.value = PAC.f.h; pacMarca('h'); pacConta(); return; }
+  if (a === 'tipo') { PAC.f.tipo = b.dataset.x === 'produto' ? 'produto' : 'seco'; pacMarca('tipo'); const c = $('#pac-com-c'); if (c) c.hidden = PAC.f.tipo !== 'produto'; return; }
+  if (a === 'salvar' && !b.disabled) pacSalvar(b);
+}
+document.addEventListener('input', e => { const id = e.target && e.target.id, x = e.target.value;
+  if (id === 'pac-h') { PAC.f.h = parseInt(x, 10) || 0; pacMarca('h'); pacConta(); } else if (id === 'pac-v') { PAC.f.v = x; pacConta(); }
+  else if (id === 'pac-com') PAC.f.com = x; else if (id === 'pac-nome') PAC.f.nome = x; });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'pac-parc') { PAC.f.parc = +e.target.value || 1; pacConta(); } });
+
 /* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
 function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag]'); if (!t || !EU) return;
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag],[data-pac]'); if (!t || !EU) return;
   const ds = t.dataset;
   if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
   if (ds.anexar != null) { escolherPlanilha(); return; }
@@ -1739,6 +1829,7 @@ document.addEventListener('click', e => {
   if (ds.sel != null) { SEL = []; mudouSel(); return; }
   if (ds.insta != null) { abrirInsta(''); return; }
   if (ds.cmag != null) { abrirFolha({ v: 'cmag' }); return; }
+  if (ds.pac != null) { pacToque(t); return; }   /* 4.41 */
   if (ds.instaFecha != null) { if (history.state && history.state.insta) history.back(); else fecharInsta(); return; }
   if (ds.uesc != null) { SEL = ds.uesc ? [ds.uesc] : []; mudouSel(); return; }
   if (ds.selg != null) { const g = GRUPOS.find(x => x[0] === ds.selg), l = g ? g[1].filter(u => C.U.includes(u)) : ordemU().map(i => C.U[i]).filter(u => !GRUPOS.some(x => x[1].includes(u)));

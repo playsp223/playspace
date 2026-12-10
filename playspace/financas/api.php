@@ -178,6 +178,29 @@ if (in_array($acao, ['duda_cmag_lista', 'duda_cmag_criar', 'duda_cmag_cancelar']
   if ($acao === 'duda_cmag_criar') responder(['cupom' => cmagCriar($in, $du)]);
   responder(['cupom' => cmagCancelar((int)($in['id'] ?? 0), $du)]);
 }
+/* 4.41 (o dono: "Coloca no app da Duda opção dela criar pacote e também ver os pacotes que estão criados ... coloca um ícone pacote"): a
+   Duda (gestor com a chave) vê a tabela de pacotes de horas do Play Space e cria pacote novo. É a mesma tabela do sistema (Ajustes →
+   Pacotes): o pacote novo já aparece no atendimento das meninas. Mudar ou apagar um pacote continua no Play Space. */
+if (in_array($acao, ['duda_pacotes', 'duda_pacote_criar'], true)) {
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  $pub = fn(array $P) => array_map(fn($p) => ['h' => (int)$p['h'], 'v' => (float)$p['v'], 'tipo' => tipoPacote($p), 'nome' => (string)($p['nome'] ?? ''), 'com' => (string)($p['com'] ?? ''), 'parc' => (int)($p['parc'] ?? 1)], array_values((array)$P));
+  if ($acao === 'duda_pacotes') responder(['pacotes' => $pub(regraDoBanco()['pacotes'] ?? [])]);
+  $h = (int)($in['h'] ?? 0); $v = round((float)($in['v'] ?? 0), 2);
+  if ($h < 1 || $h > 500) falha('Quantas horas tem o pacote? De 1 a 500.');
+  if ($v <= 0 || $v > 100000) falha('Qual é o valor do pacote?');
+  $tipo = ($in['tipo'] ?? '') === 'produto' ? 'produto' : 'seco';
+  $nome = mb_substr(maiusculo(trim(preg_replace('/\s+/u', ' ', (string)($in['nome'] ?? '')))), 0, 40); $com = $tipo === 'produto' ? mb_substr(maiusculo(trim((string)($in['com'] ?? ''))), 0, 60) : '';
+  $parc = (int)($in['parc'] ?? 1); if (!in_array($parc, [1, 2, 3, 4, 5, 6, 8, 10, 12], true)) $parc = 1;
+  $x = ['h' => $h, 'v' => $v, 'tipo' => $tipo]; if ($nome !== '') $x['nome'] = $nome; if ($com !== '') $x['com'] = $com; if ($parc > 1) $x['parc'] = $parc;
+  $g = cfg('regra', null); $g = is_array($g) ? $g : []; $P = array_values(array_filter((array)($g['pacotes'] ?? []), 'is_array'));
+  if ($P == PACOTES_DE_EXEMPLO) $P = [];
+  foreach ($P as $p) if (chavePacote($p) === chavePacote($x)) falha('Já existe um pacote igual a este: mesmo tempo, valor, tipo e nome.');
+  $P[] = $x; usort($P, fn($a, $b) => strcmp(chavePacote($a), chavePacote($b)));
+  $g['pacotes'] = $P; unset($g['festa'], $g['vendedoras'], $g['vend_uni']); gravarCfg('regra', $g);
+  $txt = 'Pacote ' . ($tipo === 'produto' ? 'com produto' : 'só as horas') . ' de ' . $h . ' h por ' . dinheiro($v) . ($nome !== '' ? ' (' . $nome . ')' : '');
+  try { registrar('alt', null, 'Pacotes', 'Pacote novo pelo app da Duda: ' . $txt . ' · por ' . primeiroNome((string)$de['nome']), null, null); } catch (Throwable $e) { }
+  responder(['pacotes' => $pub($P), 'novo' => $pub([$x])[0]]);
+}
 if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas', 'duda_planilha'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));
