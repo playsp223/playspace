@@ -997,9 +997,8 @@ const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}<
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-anexar" data-anexar aria-label="Anexar a planilha">${PLAN_IC}<span class="ta-l">Anexar a planilha</span><span class="ta-c">Planilha</span></button><button class="topo-sair" id="sair">Sair</button></div>
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
-    <div class="vista-l"><nav class="vista" id="vista" aria-label="O que ver"><button type="button" data-vista="rel">${icm('resumo')}Relatório</button><button type="button" data-vista="plan">${PLAN_IC}Da planilha</button></nav></div>
     <div class="filtros" id="filtros"></div></header>
     <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
     <main class="paineis planilha" id="planilha" hidden><section class="painel" data-p="planilha" aria-label="Da planilha"><div class="corpo"><div class="carregando">Carregando a planilha…</div></div></section></main>
@@ -1122,9 +1121,7 @@ const UNI_ESC = [['Play', 'Morumbi', 'Play Morumbi'], ['Play', 'Anália Franco',
 function escolheUni() {
   const us = UNI_ESC.filter(x => C.U.includes(x[2])); if (!us.length) return '';
   const b = (on, v, t, d, c) => `<button type="button" class="ue${c || ''}${on ? ' on' : ''}" data-uesc="${esc(v)}" aria-pressed="${on ? 'true' : 'false'}"><b>${esc(t)}</b><small>${esc(d)}</small></button>`;
-  const dica = SEL.length === 1 ? `Mostrando só ${esc(SEL[0])}.` : SEL.length ? `Mostrando ${esc(nomeSel())}, juntas.` : 'Toque numa unidade para ver só ela. Em Todas, fica tudo junto.';
-  return `<div class="uni-esc" role="group" aria-label="Escolha a unidade">${b(!SEL.length, '', 'Todas', 'tudo junto', ' ue-todas')}${us.map(x => b(SEL.length === 1 && SEL[0] === x[2], x[2], x[0], x[1])).join('')}</div>
-    <p class="ue-dica">${dica} Sem o investimento. Toque em qualquer número para ver o que tem dentro.</p>`;
+  return `<div class="uni-esc" role="group" aria-label="Escolha a unidade">${b(!SEL.length, '', 'Todas', 'tudo junto', ' ue-todas')}${us.map(x => b(SEL.length === 1 && SEL[0] === x[2], x[2], x[0], x[1])).join('')}</div>`;   /* 4.28: sem a frase embaixo (o dono pediu) */
 }
 function pResumo() {
   if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
@@ -1532,11 +1529,11 @@ async function lerResumo(w, arq) {
   return R.bxl.length || R.margem.length ? R : null;
 }
 /* a tela */
-let VISTA = lembra('vista', 'rel') === 'plan' ? 'plan' : 'rel', PSEC = String(lembra('psec', 'lucros')), PL = null, PLok = false, PLerro = '';
+let VISTA = 'rel', PSEC = String(lembra('psec', 'lucros')), PL = null, PLok = false, PLerro = '';
 let LPOR = lembra('lpor', 'caixa') === 'fat' ? 'fat' : 'caixa';   /* o lucro líquido pelo fluxo de caixa (o que entrou) ou pelo faturamento líquido */
 const PSECS = [['lucros', 'Lucros'], ['fat', 'Faturamento'], ['caixa', 'Fluxo de caixa'], ['desp', 'Despesas'], ['metas', 'Metas e margem']];
 function poeVista(v) {
-  VISTA = v === 'plan' ? 'plan' : 'rel'; guarda('vista', VISTA); document.documentElement.classList.toggle('na-planilha', VISTA === 'plan');
+  VISTA = 'rel'; guarda('vista', VISTA);   /* 4.28: "Da planilha" saiu do menu de cima (o dono pediu); fica sempre no Relatório */ document.documentElement.classList.toggle('na-planilha', VISTA === 'plan');
   $$('#vista [data-vista]').forEach(b => { const on = b.dataset.vista === VISTA; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   const pn = $('#paineis'), pl = $('#planilha'); if (!pn || !pl) return;
   pn.hidden = VISTA === 'plan'; pl.hidden = VISTA !== 'plan';
@@ -1682,7 +1679,6 @@ function cartaoPlan() {
   return `<section class="cartao" id="cartao-plan"><h2>De onde vêm os números</h2><p class="exp">A planilha fica só aqui, no app da Duda (não entra nas Finanças).</p>
     <div class="plan"><span class="plan-ic">${PLAN_IC}</span>${linha}</div>
     <div class="plan-vivo"><i aria-hidden="true"></i><span>${vivo}</span></div>
-    ${B && PLok && !PL ? '<p class="exp plan-rec">Os lucros e as contas prontas da planilha (as abas "Bruto x Líquido" e "Margem de Faturamento") ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem em "Da planilha", no menu de cima.</p>' : ''}
     ${B && !B.nrec ? '<p class="exp plan-rec">Os recebimentos (o líquido, por forma de pagamento) e a Rede ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem na aba Recebimentos.</p>' : ''}
     <div class="plan-acoes"><button class="btn btn-red" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
 }
@@ -1717,7 +1713,7 @@ async function lerPlanilhaDuda(arq) {
   const soma = Lx => Lx.reduce((t, l) => t + (+l.valor || 0), 0);
   const j = janela(`<h3>Anexar a planilha</h3><p><b>${esc(arq.name)}</b>, de <b>${dBR(de)}</b> a <b>${dBR(fim)}</b>.</p>
     <div class="janela-n"><div><small>Faturamento</small><b>${R.length.toLocaleString('pt-BR')}</b><small>${brl(soma(R))}</small></div><div><small>Despesas</small><b>${Dp.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Dp))}</small></div><div><small>Recebimentos</small><b>${Rc.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rc))}</small></div><div><small>Rede</small><b>${Rd.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rd))}</small></div></div>
-    ${RS ? `<p class="janela-plus">E as contas da planilha: ${[RS.bxl.length ? 'os lucros (bruto e líquido), o faturamento bruto e líquido, o fluxo de caixa e as despesas de cada unidade' : '', RS.margem.length ? 'as metas e a margem (aba Margem de Faturamento)' : ''].filter(Boolean).join(', e ')}. Elas ficam em <b>Da planilha</b>, no menu de cima.</p>` : ''}
+    
     <p>Ela fica <b>só no app da Duda</b> (não entra nas Finanças)${C && C.base ? ' e troca a planilha anterior' : ''}. Depois de ${dBR(fim)}, os números vêm sozinhos do sistema, todo dia.</p>
     <div class="barra-env" hidden><i></i></div><p class="env-txt" hidden></p>
     <div class="janela-acoes"><button class="btn btn-claro" data-nao>Cancelar</button><button class="btn btn-red" data-sim>Anexar</button></div>`);

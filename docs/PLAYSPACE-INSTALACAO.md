@@ -823,7 +823,7 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
-## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os ícones dos cartões da Duda em bloco preto (4.28)
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os ícones dos cartões em bloco preto e o alto mais limpo, na Duda (4.28)
 
 O dono pediu ícones mais modernos ("não acho que tá conversando"). Escolheu a opção 3 de três e pediu: "o despesas você pode deixar em vermelhinho".
 
@@ -837,6 +837,13 @@ O dono pediu ícones mais modernos ("não acho que tá conversando"). Escolheu a
 - **Despesas fica num quadradinho vermelho** (o mesmo vermelho do botão de anexar a planilha).
 - **No cartão verde do Líquido**, o quadradinho é branco e o traço é verde. Se der prejuízo, o cartão fica vermelho e o traço também.
 - A coroa do alto não mudou. Os arquivos ic-*.webp antigos continuam na pasta, sem uso nos cartões.
+
+- **Saíram do alto do app** (o dono mandou o print riscado: "tira esses dois aí"):
+  - o botão vermelho "Anexar a planilha", ao lado do Sair;
+  - o menu "Relatório | Da planilha". O app fica sempre no Relatório.
+- **Para anexar ou trocar a planilha**, o botão vermelho continua no fim do Resumo, no cartão "De onde vêm os números". Ele também aparece no aviso "Falta o faturamento de…".
+- Os lucros da planilha continuam sendo guardados quando ela é anexada, só não aparecem mais numa tela própria.
+- **Saiu a frase embaixo dos botões das unidades** ("Mostrando só … Sem o investimento. Toque em qualquer número…"). O dono: "pode tirar, não precisa".
 
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. As unidades no alto do Resumo da Duda (4.27)
 
