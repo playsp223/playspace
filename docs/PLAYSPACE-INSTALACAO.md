@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os botões do cupom mágico do sistema em dourado clarinho (4.39)
+
+O dono: "deixa os botões do sistema mais fraquinhos também."
+
+- No Play Space, os botões do cupom mágico ficam no mesmo dourado clarinho (champanhe) do app da Duda: o "Cupom mágico" do Espaço
+  (no computador e o quadrado grande no celular), o da conta do gestor, as opções marcadas (tempo e validade) e o "Valendo" da lista.
+- O bilhete continua no dourado vivo. O "Criar o cupom mágico" continua na cor principal do sistema.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. No app da Duda, o bilhete volta ao dourado vivo; o pastel fica só nos botões (4.38)
 
 O dono: "o dourado tem que ser mais vivo. O dourado que eu tava falando tem que ser mais fraco é no botão de clicar ... o dourado tem

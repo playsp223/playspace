@@ -1981,15 +1981,17 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .imp-ok { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--ok-bg); color: var(--ok); font-weight: 700; font-size: 13.5px; } .imp-ok svg { flex: none; }
 /* 4.01: Baixar o aplicativo (o Play Space e as Finanças no Windows) */
 /* 4.02: o cupom mágico */
-.fx2-ac .chip.cmag-bt, .chip.cmag-bt { background: linear-gradient(135deg, #f7d77c, #e9b440 55%, #f9e3a1); color: #4a2a05; border: 1.5px solid #c8902a; } .chip.cmag-bt svg { stroke: currentColor; }
+/* 4.39 (o dono: "o dourado que eu tava falando tem que ser mais fraco é no botão de clicar" e "deixa os botões do sistema mais fraquinhos
+   também"): os botões do cupom mágico num dourado clarinho (champanhe), como no app da Duda. O bilhete continua no dourado vivo */
+.fx2-ac .chip.cmag-bt, .chip.cmag-bt { background: linear-gradient(180deg, #FAF0D6, #EFDCAD); color: #5F4719; border: 1.5px solid #DCC088; } .chip.cmag-bt svg { stroke: currentColor; }
 .chip.cmag-bt:hover { filter: brightness(1.05); }
 .trilho .ab.cmag-ab { color: #b07a18; } .trilho .ab.cmag-ab svg { stroke: currentColor; }
 .mi.mi-cmag span { color: #a06a16; font-weight: 800; }
-.bt.cmag-conta { background: linear-gradient(135deg, #f7d77c, #e9b440 55%, #f9e3a1); color: #4a2a05; border-color: #c8902a; } .bt.cmag-conta svg { stroke: currentColor; }
+.bt.cmag-conta { background: linear-gradient(180deg, #FAF0D6, #EFDCAD); color: #5F4719; border-color: #DCC088; } .bt.cmag-conta svg { stroke: currentColor; }
 .cmag .campo { margin: 14px 0 0; } .cmag .explica { margin-top: 0; }
 .cmag-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .cmag-chip { min-width: 64px; height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--borda-2); background: var(--card); color: var(--tinta); font: 800 15px/1 var(--texto); cursor: pointer; }
-.cmag-chip[aria-pressed="true"] { background: linear-gradient(135deg, #f3cd62, #d99d2b); border-color: #c8902a; color: #3a1d02; }
+.cmag-chip[aria-pressed="true"] { background: #F2E1B8; border-color: #DCC088; color: #5F4719; }
 .cmag-criar { margin-top: 18px; }
 .cmag-res { margin-top: 16px; scroll-margin-top: 12px; } .cmag-res:empty { display: none; }
 .cmag-bilhete img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 14px rgba(70, 38, 0, .28)); }   /* 4.32: o bilhete recortado, sem o céu em volta */
@@ -2006,7 +2008,7 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .cmag-it-c b { font-size: 14px; overflow-wrap: anywhere; } .cmag-it-c span { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; }
 .cmag-it-c .cmag-tent { color: var(--erro); font-weight: 800; display: inline-flex; align-items: center; gap: 4px; } .cmag-tent svg { stroke: currentColor; }
 .cmag-st { flex: none; max-width: 42%; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; background: var(--borda); color: var(--tinta-2); }
-.cmag-st.valendo { background: #f6dd8f; color: #4a2a05; }
+.cmag-st.valendo { background: #F2E1B8; color: #5F4719; }
 .cmag-ent { margin-top: 10px; }
 .cmag-ent .cmag-abre { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: #a06a16; } .cmag-ent .cmag-abre svg { stroke: currentColor; }
 .cmag-ent .cmag-campo { display: none; } .cmag-ent.aberto .cmag-campo { display: block; } .cmag-ent.aberto .cmag-abre { display: none; }
@@ -2908,7 +2910,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.38';
+const VERSAO = '4.39';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
