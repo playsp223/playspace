@@ -823,12 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A menina da Duda vira imagem animada: anda sozinha, sem botão de play e com a cor da tela (4.14)
+
+Pedido do dono: "a animação tá travada e a cor da animação tá diferente da cor do fundo. E não pode aparecer pra mim dar play: tem uma animação, então tem que ser automático".
+
+- **O que era (4.13):** a menina era um vídeo. O iPhone não deixa vídeo tocar sozinho em economia de bateria (e às vezes em outros casos): ele mostra o botão de play e a menina fica parada. O iPhone também pinta o vídeo com uma cor um pouco diferente da tela, e aparecia um quadrado.
+- **Agora:** a menina é uma **imagem animada** (`Duda/menina-anda.webp`, WebP animado, 540 × 540, 24 quadros por segundo, 9,4 s, cerca de 1,4 MB). Imagem animada anda sozinha sempre, em qualquer celular e computador, e nunca mostra botão de play. A cor é igual à da tela (#BF2837), porque a imagem e a tela usam as mesmas cores.
+- **Enquanto carrega:** aparece a primeira imagem parada (`Duda/menina.webp`), e a animação começa assim que chega.
+- **Menos movimento:** quem ligou "reduzir movimento" no aparelho vê a menina parada, e a animação nem é baixada.
+- O vídeo (`Duda/menina.mp4`) saiu da pasta. No servidor, o arquivo velho pode ficar lá, mas ninguém usa mais.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A menina se equilibrando na bola na tela de entrar do app da Duda (4.13)
 
 Pedido do dono (com a foto de uma ilustração antiga de uma menina numa bola de equilíbrio): "faz na tela de login ela se equilibrando, deixa ela bem atualizada, pode usar a Aivana, uma animação de uns 10s que não pareça loop".
 
 - **A menina:** feita na AivanaLabs (Nano Banana 3), num desenho novo e moderno em 3D: o cabelo castanho com franja, o vestido amarelo com laço, o sapato azul e a bola laranja com o anel amarelo. É um desenho original, sem marca nem texto na bola. O dono escolheu a opção 1 de 3.
-- **O vídeo:** feito na AivanaLabs (Wan 3.0, imagem para vídeo, 720p, 10 s, mudo), começando e terminando na mesma pose. Ela se equilibra: a bola inclina, ela balança os braços, pisca e sorri.
+- **O vídeo:** feito na AivanaLabs (Wan 3.0, imagem para vídeo, 720p, 10 s, mudo; desde a 4.14 vai para a tela como imagem animada), começando e terminando na mesma pose. Ela se equilibra: a bola inclina, ela balança os braços, pisca e sorri.
 - **Sem cara de loop:** o fim do vídeo se funde no começo (0,6 s), então a volta não tem pulo. O vídeo final tem 9,4 s, 540 × 540, cerca de 280 KB (`Duda/menina.mp4`), com a foto parada `Duda/menina.webp` (o pôster) enquanto carrega.
 - **Na tela:** a menina fica no lugar da fada (4.10), em cima do cartão de entrar. A parte de cima da tela tem a mesma cor do fundo do vídeo (#BF2736), e a borda do vídeo some num degradê, então não aparece quadrado.
 - **Menos movimento:** quem ligou "reduzir movimento" no aparelho vê a menina parada (só a foto). No iPhone em economia de bateria, o próprio iPhone pode não tocar o vídeo, e aparece a foto.

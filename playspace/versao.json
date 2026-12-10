@@ -1,5 +1,5 @@
 {
-  "versao": "4.13",
+  "versao": "4.14",
   "arquivos": [
     "Duda/icone-180.png",
     "Duda/icone-192.png",
@@ -7,7 +7,7 @@
     "Duda/icone-maskable-512.png",
     "Duda/index.html",
     "Duda/manifest.json",
-    "Duda/menina.mp4",
+    "Duda/menina-anda.webp",
     "Duda/menina.webp",
     "api/.htaccess",
     "api/api.php",
