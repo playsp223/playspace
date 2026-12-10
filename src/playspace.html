@@ -2884,7 +2884,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.32';
+const VERSAO = '4.33';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8384,29 +8384,63 @@ function ctVenda() { const I = ctItens(), n = I.reduce((a, x) => a + x.q, 0), t 
     <button type="button" class="bt forte largo tap ct-receber" data-act="ct-receber" ${n && CT.vend ? '' : 'disabled'}>${!n ? 'Escolha os produtos' : !CT.vend ? 'Escolha quem está vendendo' : 'Receber ' + brl(t)}</button></div>`; }
 const ctCabeca = titulo => { const u = minhaUni(), par = parDaUni(u);
   return `<header class="ct-topo"><div><small>CASA TOM · ${esc(localNome(u))}</small><h1>${titulo}<i></i></h1></div>${par && parJunto(u) && podeIrPara(par.id) ? botaoTrocaPar(par.id, 'Este aparelho volta para a Play Space do mesmo lugar') : ''}${botaoUnidade()}</header>`; };
-/* 2.10: Casa Tom → "Adicionar produto" (o botão vermelho): a equipe cadastra o produto que não está na lista e ele já vai para a venda */
-function folhaCTAdd() {
-  abrirFolha('Adicionar produto', `<p class="explica">O produto entra no cadastro da <b>Casa Tom</b> e já vai para a venda. Fica anotado quem cadastrou.</p>
+/* 2.10: Casa Tom → "Adicionar produto" (o botão vermelho): o produto que não está na lista entra no cadastro e já vai para a venda.
+   4.33 (o dono: "as meninas do Tom não podem mais registrar produto ... apenas o gestor ... ou pode deixar o botão, mas tem que pedir
+   autorização para o gestor ... o gestor vai receber uma notificação onde ele vai liberar"): o gestor cadastra direto; a equipe cadastra
+   com a senha (ou o PIN) do gestor digitada ali, ou toca em "Pedir ao gestor": ele recebe o aviso no celular e libera de lá. Liberado,
+   o produto entra no cadastro e vai sozinho para a venda que estiver aberta neste aparelho */
+const ctProdPend = () => (S.pedidos || []).filter(p => p.tipo === 'produto' && p.status === 'pendente' && pedMeu(p));
+function folhaCTAdd() { const g = gestor(), pend = ctProdPend();
+  abrirFolha('Adicionar produto', `<p class="explica">O produto entra no cadastro da <b>Casa Tom</b> e já vai para a venda. Fica anotado quem cadastrou${g ? '' : ' e quem liberou'}.</p>
     <div class="campo"><label for="cta-n">Nome do produto</label><input id="cta-n" value="${esc(String(CT.busca || '').trim().toLocaleUpperCase('pt-BR'))}" maxlength="60" autocomplete="off" placeholder="ex.: VESTIDO FLORAL"></div>
     <div class="dois"><div class="campo"><label for="cta-v">Valor (R$)</label><input id="cta-v" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
       <div class="campo"><label for="cta-cat">Categoria <span class="leve">· opcional</span></label><input id="cta-cat" list="cta-cats" maxlength="30" autocomplete="off" placeholder="ex.: VESTIDOS"><datalist id="cta-cats">${ctCats(prodsDaLoja(false)).map(x => `<option value="${esc(x)}">`).join('')}</datalist></div></div>
-    <div class="pe-f"><button type="button" class="bt forte largo tap ct-add-ok" id="cta-ok" data-act="ct-add-ok">${ic(IC.mais)} Adicionar e pôr na venda</button></div>`);
+    ${g ? '' : `<p class="explica pcd-esp">${ic(IC.cadeado, 16)}<span><b>Só o gestor cadastra produto.</b> Peça para o gestor digitar a senha dele aqui, ou toque em <b>Pedir ao gestor</b>: ele recebe o aviso no celular e libera de lá. Liberado, o produto entra na venda sozinho.</span></p><div class="aut-senha">${campoSenha('cta-s')}</div>`}
+    ${pend.length ? `<p class="explica pcd-esp">${ic(IC.sino, 16)}<span><b>Esperando o gestor:</b> ${pend.map(p => esc((p.dados || {}).n || '') + ' (' + brl(+(p.dados || {}).v || 0) + ')').join(', ')}.</span></p>` : ''}
+    <div class="pe-f"><button type="button" class="bt forte largo tap ct-add-ok" id="cta-ok" data-act="ct-add-ok">${ic(IC.mais)} ${g ? 'Adicionar e pôr na venda' : 'Adicionar com a senha do gestor'}</button>${g ? '' : `<button type="button" class="bt claro largo tap" data-act="ct-add-pede">${ic(IC.sino)} Pedir ao gestor</button>`}</div>`);
   setTimeout(() => { const i = $(val('cta-n') ? '#cta-v' : '#cta-n'); if (i) i.focus(); }, 320);
 }
-async function ctAddOk(el) {
+function ctAddCampos() {
   const n = val('cta-n').replace(/\s+/g, ' ').trim().toLocaleUpperCase('pt-BR'), v = numero(val('cta-v')), cat = val('cta-cat').trim().toLocaleUpperCase('pt-BR');
-  if (n.length < 2) { toast('Como se chama o produto?'); $('#cta-n').focus(); return; }
-  if (!(v > 0)) { toast('Qual é o valor do produto?'); $('#cta-v').focus(); return; }
+  if (n.length < 2) { toast('Como se chama o produto?'); $('#cta-n').focus(); return null; }
+  if (!(v > 0)) { toast('Qual é o valor do produto?'); $('#cta-v').focus(); return null; }
+  return { n, v, cat };
+}
+function ctPoeNaVenda(p) { if (!p) return; CT.pr[p.id] = (CT.pr[p.id] || 0) + 1; CT.busca = ''; }
+async function ctAddOk(el) {
+  const f = ctAddCampos(); if (!f) return; const { n, v, cat } = f;
+  if (!gestor()) { const senha = senhaDe('cta-s'); if (!senha) { toast('Digite a senha do gestor, ou toque em "Pedir ao gestor"'); const i = $('#cta-s'); if (i) i.focus(); return; } await ctAddPedido(el, f, senha); return; }
   let p = null;
   if (MODO === 'servidor') { el.disabled = true; try { const r = await api('produto_ct_novo', { n, v, cat }); if (Array.isArray(r.produtos)) S.produtos = r.produtos; p = r.produto ? produto(r.produto.id) || r.produto : null; } catch (e) { el.disabled = false; toast(e.message); return; } }
   else { const J = (S.produtos || []).filter(x => x.n.toLowerCase() === n.toLowerCase()), igual = J.find(x => Math.abs(x.v - v) < 0.005);
     if (igual) { if (!lojasDe(igual).includes('ct')) igual.l = [...lojasDe(igual), 'ct'].join(','); p = igual; }
-    else if (J.length) { toast(`Já existe ${n} no cadastro, por ${brl(J[0].v)}. Procure na lista (em "Ver todo o cadastro") ou peça ao gestor para mudar o valor.`); return; }
+    else if (J.length) { toast(`Já existe ${n} no cadastro, por ${brl(J[0].v)}. Procure na lista (em "Ver todo o cadastro") ou mude o valor em Produtos.`); return; }
     else { p = { id: novoId(), n, v, est: null, l: 'ct', cat }; S.produtos.push(p); S.produtos.sort(ordProd); registrar('est', n, `Produto novo da Casa Tom · ${brl(v)}${cat ? ' · ' + cat : ''} · cadastrado na venda por ${EU.nome}`); } }
-  if (!p) return; CT.pr[p.id] = (CT.pr[p.id] || 0) + 1; CT.busca = ''; fecharFolha(); desenhar(); deuCerto(`${p.n} (${brl(p.v)}) está no cadastro da Casa Tom e na venda`);
+  if (!p) return; ctPoeNaVenda(p); fecharFolha(); desenhar(); deuCerto(`${p.n} (${brl(p.v)}) está no cadastro da Casa Tom e na venda`);
+}
+/* 4.33: o pedido ao gestor (sem a senha) ou já liberado com a senha dele (com a senha) */
+async function ctAddPedido(el, f, senha) {
+  const dados = { tipo: 'produto', n: f.n, v: f.v, cat: f.cat }; el.disabled = true;
+  try { let p, prods = null;
+    if (MODO === 'servidor') { const r = await api('pedido_criar', senha ? { ...dados, senha } : dados); if (Array.isArray(r.produtos)) prods = r.produtos; pedidosChegaram(r.pedidos, true); p = pedidoDe(r.pedido); }
+    else { const r = criarPedidoPrevia(dados, senha || null); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); p = r.pedido; }
+    if (prods) S.produtos = prods;
+    fecharFolha();
+    if (p && p.status === 'usado') { pedVisto(p.id); const x = produto((p.dados || {}).id); ctPoeNaVenda(x); desenhar(); deuCerto(`${f.n} (${brl(f.v)}) está no cadastro da Casa Tom e na venda · liberado por ${primeiro(p.dec || '') || 'o gestor'}`); return; }
+    toast(`Pedido enviado ao gestor: cadastrar ${f.n} (${brl(f.v)}). Quando ele liberar, o produto entra na venda sozinho.`); CT.busca = ''; desenhar(true);
+  } catch (e) { toast(e.message); el.disabled = false; }
+}
+async function ctAddPedir(el) { const f = ctAddCampos(); if (f) await ctAddPedido(el, f, ''); }
+/* (na tela de quem pediu) a resposta do gestor: liberado, o produto vai para a venda aberta (se ainda não está nela) */
+async function ctProdutoRespondido(p, quem) { const d = p.dados || {};
+  if (p.status === 'negado') { avisar(`${quem} não liberou o cadastro de ${d.n || 'o produto'} (${brl(+d.v || 0)}).`); return; }
+  if (p.status !== 'usado') return;
+  if (MODO === 'servidor') { try { await carregar(); } catch (e) { } }
+  const x = produto(d.id); pedVisto(p.id); if (x && !CT.pr[x.id]) ctPoeNaVenda(x);
+  avisar(`${quem} liberou: ${d.n || 'o produto'} (${brl(+d.v || 0)}) está no cadastro da Casa Tom${x ? ' e na venda' : ''}.`); desenhar(true);
 }
 function telaCT() { setTimeout(() => ctSinaisCarregar(false), 0);   /* 2.52: o número de sinais na aba */
-  return `<div class="ct-tela">${ctCabeca('Venda de produtos')}<div class="ct-corpo"><div class="ct-cat"><div class="ct-busca"><label class="ct-campo">${ic(IC.ctBusca, 18)}<input id="ct-busca" type="search" placeholder="Buscar produto pelo nome…" value="${esc(CT.busca)}" autocomplete="off" aria-label="Buscar produto"></label><button type="button" class="bt claro tap" data-act="ct-todos" aria-pressed="${CT.todos}">${CT.todos ? 'Só os da Casa Tom' : 'Ver todo o cadastro'}</button><button type="button" class="bt tap ct-add" data-act="ct-add">${ic(IC.mais)} Adicionar produto</button></div>
+  return `<div class="ct-tela">${ctCabeca('Venda de produtos')}<div class="ct-corpo"><div class="ct-cat"><div class="ct-busca"><label class="ct-campo">${ic(IC.ctBusca, 18)}<input id="ct-busca" type="search" placeholder="Buscar produto pelo nome…" value="${esc(CT.busca)}" autocomplete="off" aria-label="Buscar produto"></label><button type="button" class="bt claro tap" data-act="ct-todos" aria-pressed="${CT.todos}">${CT.todos ? 'Só os da Casa Tom' : 'Ver todo o cadastro'}</button><button type="button" class="bt tap ct-add" data-act="ct-add"${gestor() ? '' : ' title="Só o gestor cadastra: peça a senha dele ou a autorização"'}>${ic(gestor() ? IC.mais : IC.cadeado)} Adicionar produto</button></div>
     <div class="ct-abas" role="tablist">${['', ...ctCats(prodsDaLoja(CT.todos))].map(c => `<button type="button" role="tab" data-act="ct-cat" data-c="${esc(c)}" aria-selected="${c === CT.cat}">${c ? esc(c) : 'Todos'}</button>`).join('')}</div>
     <div id="ct-grade">${ctGrade()}</div></div>${ctVenda()}</div></div>`; }
 /* 2.35 (o dono: "Casatom ... uma aba tipo vendidos do dia. E lá ela consiga visualizar todos os pedidos vendidos do dia e selecione, tem a opção
@@ -11398,7 +11432,7 @@ const htmlAviso = x => !x.troca ? htmlAvisoCanc(x) : `<div class="aut-it aviso t
 const euId = () => EU.id || (S.equipe.find(x => x.login === EU.login) || {}).id || 1;
 const podeDecidirTipo = t => t === 'cancelar_venda' ? podeEstornar() : t === 'valor' ? supervisorOuMais() : gestor();   // 1.33: a alteração de valor, a supervisora ou o gestor
 const PARC_ONDE = { festa: 'festa', venda: 'venda', saida: 'saída', devolucao: 'devolução', receber: 'a receber' };   // 1.89: de onde é o pedido do crédito em mais vezes
-const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado' || t === 'pcd';   /* 3.69 */   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
+const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado' || t === 'pcd' || t === 'produto';   /* 4.33 */   /* 3.69 */   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
 const pedidoDe = p => ({ ...p, em: dataDe(p.em), dec_em: p.dec_em ? dataDe(p.dec_em) : null, feito_em: p.feito_em ? dataDe(p.feito_em) : null, vale: p.vale ? dataDe(p.vale) : null, dados: p.dados || {} });
 const pedidoPorId = id => (S.pedidos || []).find(p => p.id === +id) || null;
 /* 1.69 (o dono: "quando um pedido ficar aguardando a aprovação do gestor, elas podem fechar esse pedido, porém ele vai ficar destacado lá em
@@ -11413,23 +11447,25 @@ function mpEstado(p) {
   if (p.status === 'pendente') return { cls: 'esp', txt: p.tipo === 'valor' ? 'Aguardando a aprovação da supervisora ou do gestor' : 'Aguardando a aprovação do gestor', sai: false };
   if (p.status === 'negado') return { cls: 'neg', txt: `Não aprovado por ${quem} · toque para ver`, sai: true };
   if (PED_FINALIZA.includes(p.tipo)) return p.vale && agora >= p.vale ? { cls: 'venc', txt: 'A aprovação venceu · toque para ver', sai: true } : { cls: 'ok', txt: `Aprovado por ${quem} · toque para finalizar`, sai: false };
-  return { cls: 'ok', txt: p.tipo === 'cancelar_venda' ? `Cancelamento feito por ${quem} · toque para fechar` : p.tipo === 'venda_futura' ? `Aprovado por ${quem} · toque para fechar` : p.tipo === 'cortesia' ? `Cortesia de ${hm((p.dados || {}).min || 0)} liberada por ${quem} · toque para fechar` : p.tipo === 'pcd' ? `${(p.dados || {}).pcd ? 'Marcada como PCD' : 'Desmarcada como PCD'} por ${quem} · toque para fechar` : `Nota autorizada por ${quem} · toque para fechar`, sai: true };   /* 3.05: o pacote futuro não é nota */
+  return { cls: 'ok', txt: p.tipo === 'cancelar_venda' ? `Cancelamento feito por ${quem} · toque para fechar` : p.tipo === 'venda_futura' ? `Aprovado por ${quem} · toque para fechar` : p.tipo === 'cortesia' ? `Cortesia de ${hm((p.dados || {}).min || 0)} liberada por ${quem} · toque para fechar` : p.tipo === 'pcd' ? `${(p.dados || {}).pcd ? 'Marcada como PCD' : 'Desmarcada como PCD'} por ${quem} · toque para fechar` : p.tipo === 'produto' ? `Produto cadastrado por ${quem} · toque para fechar` : `Nota autorizada por ${quem} · toque para fechar`, sai: true };   /* 3.05: o pacote futuro não é nota */
 }
 function meusPedidosAbertos() {
   const v = pedVistos(), u = typeof minhaUni === 'function' ? minhaUni() : null;
   return (S.pedidos || []).filter(p => pedMeu(p) && !v.has(p.id) && (!u || !p.uni || p.uni === u) && agora - p.em < 12 * 3600000 && p.status !== 'cancelado'
-    && (p.status === 'pendente' || (PED_FINALIZA.includes(p.tipo) ? p.status === 'liberado' || p.status === 'negado' : true))).sort((a, b) => a.id - b.id);
+    && (p.status === 'pendente' || (PED_FINALIZA.includes(p.tipo) ? p.status === 'liberado' || p.status === 'negado' : true))
+    && !(p.tipo === 'produto' && p.status !== 'pendente' && !(p.dec_em && Date.now() - p.dec_em < 15 * 60000))).sort((a, b) => a.id - b.id);   /* 4.33: o produto respondido já está no cadastro: só o aviso dos últimos 15 min */
 }
 function desenharMeusPed() {
   const a = $('#meus-ped'); if (!a) return; const L = document.body.classList.contains('so') ? [] : meusPedidosAbertos();
-  const html = L.map(p => { const e = mpEstado(p); const bt = `<button type="button" class="mp-it mp-${e.cls} tap" data-act="ped-meu" data-id="${p.id}"><i aria-hidden="true"></i><b>${esc(p.resp || p.nome || 'Cliente')}</b><span class="mp-o">${esc(p.texto || '')}</span><span class="mp-st">${esc(e.txt)}</span></button>`;
+  const html = L.map(p => { const e = mpEstado(p); const bt = `<button type="button" class="mp-it mp-${e.cls} tap" data-act="ped-meu" data-id="${p.id}"><i aria-hidden="true"></i><b>${esc(p.tipo === 'produto' ? 'Produto novo' : p.resp || p.nome || 'Cliente')}</b><span class="mp-o">${esc(p.texto || '')}</span><span class="mp-st">${esc(e.txt)}</span></button>`;
     return gestor() ? `<div class="mp-w">${bt}<button type="button" class="mp-x tap" data-act="ped-meu-x" data-id="${p.id}" title="Tirar da tela (o pedido continua valendo)" aria-label="Tirar da tela o pedido de ${esc(p.resp || p.nome || 'cliente')}">${ic(IC.x, 16, 2.6)}</button></div>` : bt; }).join('');   /* 3.19: o X do gestor */
   if (a.innerHTML !== html) a.innerHTML = html; a.hidden = !L.length;
 }
 function abrirMeuPedido(id) {
   const p = pedidoPorId(id); if (!p) { desenharMeusPed(); return; }
   if (mpEstado(p).sai) pedVisto(p.id);
-  desenharMeusPed(); const c = p.crianca ? crianca(p.crianca) : null;
+  desenharMeusPed(); if (p.tipo === 'produto') { if (p.status !== 'pendente') pedVisto(p.id); desenharMeusPed(); if (S.tela !== 'ct' && abasCT().length) trocarTela('ct', false); return; }   /* 4.33 */
+  const c = p.crianca ? crianca(p.crianca) : null;
   if (!c) { pedVisto(p.id); desenharMeusPed(); toast('O cliente deste pedido não está mais na lista.'); return; }
   if (p.status === 'negado' && PED_FINALIZA.includes(p.tipo)) avisar(`${primeiro(p.dec || '') || 'O gestor'} não aprovou: ${p.texto} (${p.resp || p.nome}).`);
   if (p.tipo === 'parcelas') { const o = (p.dados || {}).onde || 'festa'; if (o === 'festa') folhaFesta(c.id); else if (o === 'saida' && c.entrou) { SAI_VOLTA = null; AV_VOLTA = null; pedirSaida(c.id); } else ACOES.ficha({ dataset: { id: c.id } }); return; }   /* 1.89 */
@@ -11460,6 +11496,7 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
   const quem = primeiro(p.dec) || 'O gestor', cliente = p.resp || p.nome;
   if (p.tipo === 'cortesia') { const h = hm((p.dados || {}).min || 0); if (p.status === 'usado') avisar(`${quem} liberou a cortesia de ${h} para ${cliente}: as horas já estão no saldo.`); else if (p.status === 'negado') avisar(`${quem} não liberou a cortesia de ${h} para ${cliente}.`);   /* 3.30 */
     cortRedesenha(); return; }
+  if (p.tipo === 'produto') { ctProdutoRespondido(p, quem); return; }   /* 4.33 */
   if (p.tipo === 'pcd') { const m = !!(p.dados || {}).pcd; if (p.status === 'usado') avisar(`${quem} ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD${m ? `: ${pcdDesc()}% de desconto na recreação` : ''}.`); else if (p.status === 'negado') avisar(`${quem} não ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD.`);   /* 3.69 */
     if (p.status === 'usado' && MODO === 'servidor') setTimeout(() => carregar().then(() => desenhar(true)).catch(() => { }), 60); return; }
   if (p.tipo === 'valor') { if (ALTP && ALTP.ped === p.id && $('#pg-altp-box')) { altpResposta(p); return; }   /* 2.73 */
@@ -11502,8 +11539,8 @@ function htmlSom() { const L = somVol();
 document.addEventListener('input', e => { if (e.target && e.target.id === 'som-r') { const L = Math.max(0, Math.min(10, +e.target.value || 0)); guardar(SOM_K, L); document.querySelectorAll('#som-n').forEach(n => n.textContent = `${L} · ${somRotulo(L)}`); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'som-r') bipe(true); });
 const quemPede = p => { const a = MAI((p.dados || {}).atendente || ''), l = primeiro(p.por); return a && a !== MAI(l) ? `${a} (login ${l})` : l; };   // 1.25: o nome da atendente que pediu
-const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
-  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
+const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b>${p.tipo === 'produto' ? '' : `<span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>`}${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
+  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : p.tipo === 'produto' ? 'Cadastrar o produto' : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
 function desenharPedidos() { // o cartão fica por cima de tudo (folha aberta, histórico): quem autoriza vê na hora, onde estiver
   desenharMeusPed();   /* 1.69: os pedidos de quem pediu, no alto da tela */
   const a = $('#aut'); if (!a) return; const so = document.body.classList.contains('so'), L = so ? [] : pedidosParaMim(), A = so ? [] : avisosNovos();   // 1.25: e os cancelamentos novos (só a gestora)
@@ -11523,12 +11560,13 @@ async function decidirPedido(id, ok, el) { // liberar ou negar, com um toque
   const p = pedidoPorId(id) || (AUT_LISTA || []).find(x => x.id === +id); if (!p) { desenharPedidos(); return; }
   if (el) el.disabled = true;
   try {
-    if (MODO === 'servidor') { const r = await api('pedido_decidir', { id: p.id, ok }); pedidosChegaram(r.pedidos, true); if (ok) okSenha({ status: 'liberado', dec: EU.nome });   /* 1.94 */
+    if (MODO === 'servidor') { const r = await api('pedido_decidir', { id: p.id, ok }); if (Array.isArray(r.produtos)) S.produtos = r.produtos;   /* 4.33 */ pedidosChegaram(r.pedidos, true); if (ok) okSenha({ status: 'liberado', dec: EU.nome });   /* 1.94 */
       await depoisDeDecidir(r.pedido ? pedidoDe(r.pedido) : p, ok, r.cancelada); }
     else { const r = decidirPedidoPrevia(p, ok, 'toque', EU); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); if (ok) okSenha({ status: 'liberado', dec: EU.nome }); await depoisDeDecidir(p, ok, r.cancelada); }
   } catch (e) { toast(e.message); if (MODO === 'servidor') { try { pedidosChegaram((await api('pulso')).ped, true); } catch (e2) { } } desenharPedidos(); if (el) el.disabled = false; if ($('#aut-corpo')) carregarAutorizacoes(); }
 }
 async function depoisDeDecidir(p, ok, canc) { // (na tela de quem decidiu) o que mudou aparece: a venda cancelada, a nota autorizada
+  if (p.tipo === 'produto' && ok) { const d = p.dados || {}; toast(`Produto cadastrado na Casa Tom: ${d.n || ''} · ${brl(+d.v || 0)}`); if (S.tela === 'ctprod' || S.tela === 'ct') desenhar(true); }   /* 4.33 */
   if (p.tipo === 'cancelar_venda' && ok) { toast(`Venda cancelada${canc && canc.devolver ? ' · devolver ao cliente: ' + canc.devolver : ''}${canc && canc.nf != null ? ' · tem nota fiscal emitida: cancele a nota também' : ''}`);
     if (MODO === 'servidor') { try { await carregar(); } catch (e) { } } if (!$('#folha .folha-fundo')) desenhar(true); }
   if (LADO) await buscarHistorico(); if ($('#nf-corpo')) redesenharNF(); if ($('#aut-corpo')) carregarAutorizacoes();
@@ -12999,6 +13037,12 @@ function criarPedidoPrevia(d, senha) {
   } else if (tipo === 'pcd') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const pcd = d.pcd ? 1 : 0; if ((c.pcd ? 1 : 0) === pcd) return { erro: c.nome + (pcd ? ' já está marcada como criança PCD.' : ' não está marcada como criança PCD.') };   /* 3.69 */
     motivo = motivo.replace(/\s+/g, ' ').trim().slice(0, 120); dados = { pcd }; texto = pcd ? 'Marcar como criança PCD' + (pcdDesc() > 0 ? ` · ${pcdDesc()}% de desconto na recreação` : '') : 'Desmarcar a criança PCD · volta ao preço cheio';
     for (const p of S.pedidos) if (p.tipo === 'pcd' && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
+  } else if (tipo === 'produto') { c = S.balcao; if (!c) return { erro: 'O pedido para cadastrar produto é só na Casa Tom.' };   /* 4.33 */
+    const n = MAI(String(d.n || '').replace(/\s+/g, ' ').trim()).slice(0, 60), v = centavos(+d.v || 0), cat = MAI(String(d.cat || '').trim()).slice(0, 30); if (n.length < 2) return { erro: 'Como se chama o produto?' }; if (!(v > 0)) return { erro: 'Qual é o valor do produto?' };
+    const J = (S.produtos || []).filter(x => x.n.toLowerCase() === n.toLowerCase()); if (J.some(x => Math.abs(x.v - v) < 0.005 && lojasDe(x).includes('ct'))) return { erro: `${n} já está no cadastro da Casa Tom, por ${brl(v)}. Procure na lista.` };
+    if (J.length && !J.some(x => Math.abs(x.v - v) < 0.005)) return { erro: `Já existe ${n} no cadastro, por ${brl(J[0].v)}. Procure na lista (em "Ver todo o cadastro") ou peça ao gestor para mudar o valor.` };
+    valor = v; motivo = ''; dados = { n, v, cat }; texto = `Cadastrar produto: ${n} · ${brl(v)}${cat ? ' · ' + cat : ''}`;
+    for (const p of S.pedidos) if (p.tipo === 'produto' && p.por_id === euId() && p.status === 'pendente' && (p.dados || {}).n === n) { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
   } else if (tipo === 'cortesia') { c = crianca(d.crianca); if (!c) return { erro: 'Cliente não encontrado.' }; const min = Math.round(+d.min || 0); if (!(min >= 1 && min <= 6000)) return { erro: 'Escolha quantas horas de cortesia (até 100 horas de uma vez).' };   /* 3.30 */
     motivo = motivo.replace(/\s+/g, ' ').trim().slice(0, 80); if (motivo.length < 3) return { erro: 'Escreva o motivo da cortesia.' }; dados = { min }; texto = `Cortesia: ${dur(min)} de presente`;
     for (const p of S.pedidos) if (p.tipo === 'cortesia' && p.por_id === euId() && p.crianca === c.id && p.status === 'pendente') { p.status = 'cancelado'; p.resultado = 'TROCADO POR OUTRO PEDIDO'; }
@@ -13034,6 +13078,10 @@ function decidirPedidoPrevia(p, ok, como, quem, senha) { // quem = quem decide; 
   if (ok && p.tipo === 'pcd') { const c = crianca(p.crianca); if (!c) { p.status = 'cancelado'; p.resultado = 'O CLIENTE SAIU DO CADASTRO'; return { erro: 'Cliente não encontrado (saiu do cadastro): o pedido não vale mais.' }; }   /* 3.69 */
     const pcd = !!(p.dados || {}).pcd; if (!!c.pcd !== pcd) { pcdVisitaPrevia(c, pcd); c.pcd = pcd; registrar('cad', c.nome, (pcd ? `Marcada como criança PCD: ${pcdDesc()}% de desconto na recreação` : 'Deixou de estar marcada como criança PCD') + (c.entrou ? ' · durante a visita (entrou ' + hora(c.entrou) + ')' : '') + ' · por ' + primeiro(nome) + (p.por_id !== (quem.id || euId()) ? ' · pedido de ' + MAI(primeiro(p.por)) : '')); }
     status = 'usado'; resultado = pcd ? 'MARCADA COMO CRIANÇA PCD' : 'DESMARCADA (NÃO É MAIS PCD)'; p.feito_por = nome; p.feito_em = new Date(); }
+  if (ok && p.tipo === 'produto') { const d = p.dados || {}, outro = p.por_id !== (quem.id || euId()); let x = (S.produtos || []).find(y => y.n.toLowerCase() === String(d.n).toLowerCase() && Math.abs(y.v - d.v) < 0.005);   /* 4.33 */
+    if (x) { if (!lojasDe(x).includes('ct')) x.l = [...lojasDe(x), 'ct'].join(','); }
+    else { x = { id: novoId(), n: d.n, v: d.v, est: null, l: 'ct', cat: d.cat || '' }; S.produtos.push(x); S.produtos.sort(ordProd); registrar('est', d.n, `Produto novo da Casa Tom · ${brl(d.v)}${d.cat ? ' · ' + d.cat : ''} · cadastrado na venda${outro ? ' · pedido de ' + MAI(primeiro(p.por)) + ' · liberado por ' : ' por '}${primeiro(nome)}`); }
+    p.dados = { ...d, id: x.id }; status = 'usado'; resultado = 'PRODUTO CADASTRADO NA CASA TOM'; p.feito_por = nome; p.feito_em = new Date(); }
   if (ok && p.tipo === 'venda_futura') { vfLancarPrevia(p, quem); status = 'usado'; resultado = (p.dados || {}).fiado ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; p.feito_por = nome; p.feito_em = new Date(); }   /* 2.08 */
   if (ok && p.tipo === 'valor' && p.venda) { const r = alterarCompraPrevia(p, quem); if (r.erro) return r; status = 'usado'; resultado = 'VALOR ALTERADO NA VENDA'; p.usado = p.valor; p.feito_por = nome; p.feito_em = new Date(); }   // 1.39
   p.status = status; p.dec = nome; p.dec_em = new Date(); p.como = como; p.resultado = resultado; if (status === 'liberado' && semVendaTipo(p.tipo)) p.vale = new Date(Date.now() + PEDIDO_VALE_MIN * 60000);
@@ -14274,7 +14322,7 @@ const ACOES = {
   'ct-ptodos': () => { CT.ptodos = !CT.ptodos; desenhar(); },
   'ct-par': el => escolherUnidade(+el.dataset.u),
   'ct-receber': () => ctReceber(), 'ct-desc': () => ctDesconto(), 'ct-ir': () => { const v = $('#ct-venda .ct-tot'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
-  'ct-novo': () => folhaProduto(null), 'ct-add': () => folhaCTAdd(), 'ct-add-ok': el => ctAddOk(el),   /* 2.10 */ 'ct-editar': el => folhaProduto(+el.dataset.p),
+  'ct-novo': () => folhaProduto(null), 'ct-add': () => folhaCTAdd(), 'ct-add-ok': el => ctAddOk(el), 'ct-add-pede': el => ctAddPedir(el),   /* 4.33 */   /* 2.10 */ 'ct-editar': el => folhaProduto(+el.dataset.p),
   'ct-importar': () => folhaCTImportar(), 'cti-ok': el => ctiImportar(el),
   'fsp-abrir': () => folhaFestasImportar(), 'fsp-ok': el => fspImportar(el),   /* 3.38: a planilha das festas */
   'cti-loja': el => { CT.impLoja = el.dataset.v; $$('#cti-loja [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === CT.impLoja))); ctiMostra(); },   /* 2.02 */
@@ -15134,7 +15182,7 @@ function fecharFoco() { const f = document.getElementById('foco'); if (f) f.remo
 /* 2.91 (o dono, com a foto da janela: "deixe mais organizadas as informações"): o pedido em partes. O título é o começo do texto
    ("Alterar o pacote", "Nota fiscal"...); o resto vira linhas (separadas por " · "). No pedido de alterar o pacote ou o valor, os dados do
    pedido montam o antes e o depois (horas e valor) e a diferença */
-const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado', pcd: 'Criança PCD' };   /* 3.69 */
+const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado', pcd: 'Criança PCD', produto: 'Cadastrar produto' };   /* 4.33 */   /* 3.69 */
 function pedPartes(p) {
   const d = p.dados || {}, t = String(p.texto || ''), i = t.indexOf(': '); let tit = PED_TIT[p.tipo] || 'Pedido', resto = t;
   if (i > 0 && i <= 32) { tit = t.slice(0, i); resto = t.slice(i + 2); }
@@ -15157,16 +15205,16 @@ function desenharFoco(L) {
       const ainda = pedidosParaMim().some(x => x.id === id); if (ainda) { f.querySelectorAll('[data-foco]').forEach(x => { x.disabled = false; }); return; }   /* não foi (sem internet, já respondido): fica */
       toast(b.dataset.foco === 'sim' ? 'Autorizado ✓' : 'Negado'); foco().id = 0; focoPedidos(false); }); }
   foco().id = p.id; const cli = p.resp ? p.resp + ' · ' + p.nome : (p.nome || ''), uni = p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + nomeUni(p.uni) : '';
-  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : 'Autorizar';   /* 3.69 */
+  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : p.tipo === 'produto' ? 'Cadastrar o produto' : 'Autorizar';   /* 3.69 */
   const P = pedPartes(p), A = P.ad, dif = A && Math.abs(A.dif) >= 0.005 ? `<b>${A.dif > 0 ? '+' : '−'} ${brl(Math.abs(A.dif)).replace(/^− /, '')}</b> ${A.dif > 0 ? 'a mais' : 'a menos'}` : A ? 'mesmo valor' : '';
   const corpo = A ? `${A.nome ? `<p class="foco-cli">${esc(A.nome)}</p>` : ''}<div class="foco-ad"><div><small>Antes</small><b>${esc(A.antes.v)}</b>${A.antes.h ? `<span>${esc(A.antes.h)}</span>` : ''}</div><i aria-hidden="true">→</i><div class="novo"><small>Depois</small><b>${esc(A.depois.v)}</b>${A.depois.h ? `<span${A.hMuda ? ' class="muda"' : ''}>${esc(A.depois.h)}</span>` : ''}${A.prod ? `<em>${esc(A.prod)}</em>` : ''}</div></div><p class="foco-dif">${dif}${A.onde ? ' · ' + A.onde : ''}</p>`
     : P.linhas.length ? `<ul class="foco-lin">${P.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
   const quem = p.resp && p.nome && p.resp !== p.nome ? `<b>${esc(p.resp)}</b><small>criança: ${esc(p.nome)}</small>` : esc(p.resp || p.nome || '');
   f.innerHTML = `<div class="foco-card${p.tipo === 'duplicado' ? ' dup' : ''}"><div class="foco-cab">${ic(IC.sino, 18)}<span>Pedido de autorização</span>${L.length > 1 ? `<span class="foco-n">1 de ${L.length}</span>` : ''}</div>
     <h2 class="foco-o">${esc(P.tit)}</h2>${corpo}
-    <dl class="foco-dl">${cli ? `<div><dt>Cliente</dt><dd>${quem}</dd></div>` : ''}${p.motivo ? `<div><dt>Motivo</dt><dd>${esc(p.motivo)}</dd></div>` : ''}<div><dt>Quem pede</dt><dd>${esc(quemPede(p))}<small>${hora(p.em)}${esc(uni)}</small></dd></div></dl>
+    <dl class="foco-dl">${cli && p.tipo !== 'produto' ? `<div><dt>Cliente</dt><dd>${quem}</dd></div>` : ''}${p.motivo ? `<div><dt>Motivo</dt><dd>${esc(p.motivo)}</dd></div>` : ''}<div><dt>Quem pede</dt><dd>${esc(quemPede(p))}<small>${hora(p.em)}${esc(uni)}</small></dd></div></dl>
     <div class="foco-bts"><button type="button" class="foco-b nao tap" data-foco="nao" data-id="${p.id}" aria-label="Negar" title="Negar">${ic(IC.x, 46, 3.2)}</button><button type="button" class="foco-b sim tap" data-foco="sim" data-id="${p.id}" aria-label="${sim}" title="${sim}">${ic(IC.check, 46, 3.2)}</button></div>
-    <div class="foco-rot" aria-hidden="true"><span>Negar</span><span>${p.tipo === 'valor' ? 'Aprovar' : 'Autorizar'}</span></div>
+    <div class="foco-rot" aria-hidden="true"><span>Negar</span><span>${p.tipo === 'valor' ? 'Aprovar' : p.tipo === 'produto' ? 'Cadastrar' : 'Autorizar'}</span></div>
     <button type="button" class="foco-depois tap" data-foco="depois" data-id="${p.id}">Ver depois</button></div>`;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { foco().escondido = Date.now(); return; } if (foco().escondido && Date.now() - foco().escondido > 20000) focoPedidos(false); });   /* voltou para o app */

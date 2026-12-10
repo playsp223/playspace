@@ -823,6 +823,23 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Na Casa Tom, só o gestor cadastra produto (4.33)
+
+O dono pediu: **"As meninas do Tom não podem mais registrar produto ... Apenas o gestor pode registrar produto ... pode deixar o botão, mas tem que pedir autorização para o gestor ... o gestor vai receber uma notificação onde ele vai liberar. Na Casa Tom, isso."**
+
+- O botão vermelho **"Adicionar produto"** da venda da Casa Tom continua para todos. Para quem não é gestor, ele mostra um cadeado.
+- **O gestor** cadastra direto, como antes: o produto entra no cadastro da Casa Tom e já vai para a venda.
+- **A equipe** preenche o nome, o valor e a categoria e escolhe:
+  - **"Adicionar com a senha do gestor"**: o gestor digita a senha (ou o PIN) ali mesmo e o produto entra na hora, já na venda;
+  - **"Pedir ao gestor"**: o pedido vai para o gestor, com aviso no celular dele (o mesmo aviso dos outros pedidos). Ele vê "Cadastrar produto: NOME · R$ VALOR" e toca em **Cadastrar** ou **Negar**.
+- Liberado, o produto entra no cadastro da Casa Tom e vai sozinho para a venda aberta de quem pediu, com o aviso "liberou: … está no cadastro da Casa Tom e na venda". Negado, aparece "não liberou o cadastro de …".
+- No histórico fica anotado quem pediu e quem liberou ("cadastrado na venda · pedido de … · liberado por …").
+- Se o produto já está no cadastro da Casa Tom, o pedido nem sai: o sistema avisa para procurar na lista. Se é um produto do Play com o mesmo nome e valor, liberar faz ele valer também na Casa Tom (sem duplicar).
+- O servidor também segura: na Casa Tom, só o gestor cadastra produto direto (`produto_ct_novo` responde 403 para os outros). O pedido é o tipo novo `produto`.
+- Não mudou: o **"Pacote futuro → Cadastrar produto"** do Play, que a equipe continua usando.
+- Os pedidos de produto já respondidos só aparecem na faixa de cima por 15 minutos (o produto já está no cadastro), para não encherem a tela de outro aparelho.
+- Testado num computador de teste, com nomes e produtos inventados: a atendente não cadastra direto; o pedido chega ao gestor e, liberado, o produto vai para a venda dela; a senha certa libera na hora e a errada não; negar funciona; o gestor cadastra direto; o pacote futuro do Play continua igual; no celular a folha cabe; sem erros na página nem no servidor (39 conferências). O modo de demonstração também foi conferido.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico na recepção e o cupom recortado (4.32)
 
 O dono pediu duas coisas.

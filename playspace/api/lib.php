@@ -1055,7 +1055,7 @@ function avisosDaGestora(array $u): array {
 // de quem pediu. Fica guardado quem pediu, quem decidiu, quando e como (toque ou senha), e o que foi feito com a autorização.
 // status: pendente → liberado (o desconto pode ser usado; a nota pode ser emitida) → usado (o desconto foi aplicado; a venda foi cancelada;
 // a nota foi emitida, com o número) | negado | cancelado (quem pediu desistiu, ou a venda saiu).
-const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd'];   /* 3.52: o pedido duplicado (o gestor libera) */   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
+const PEDIDO_TIPOS = ['desconto', 'cancelar_venda', 'nf', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd', 'produto'];   /* 4.33: cadastrar produto na Casa Tom (o gestor libera) */   /* 3.52: o pedido duplicado (o gestor libera) */   /* 3.30: a cortesia de horas (o gestor libera) */   // 2.08: a venda futura (o gestor aprova)   // 1.65: parcelas = o crédito da festa em mais de 4x (o gestor libera)
 const PARC_LIVRE = 4;   // 1.65: no crédito, até 4x qualquer um vende; de 5x a 12x, só com a liberação do gestor
 function parcLivre(): int { return max(1, min(12, (int)(regra()['festa']['parcelas'] ?? PARC_LIVRE))); }   // (a mesma regra do "em até 4x sem juros")   // 1.33: valor = alterar o valor de um pacote ou de um produto na venda
 const PEDIDO_VALE_MIN = 30;   // o desconto liberado vale por 30 min; depois disso, pede de novo
@@ -1064,7 +1064,7 @@ const PEDIDO_JUNTO_SEG = 120;   // o desconto já usado em parte só completa a 
 function podeDecidir(array $u, string $tipo): bool { return $tipo === 'cancelar_venda' ? podeEstornar($u) : ($tipo === 'valor' ? in_array($u['papel'] ?? '', ['gestor', 'supervisor'], true) : ($u['papel'] ?? '') === 'gestor'); }   // 1.33: a alteração de valor, a supervisora ou o gestor
 function quemDecide(string $tipo): string { return $tipo === 'cancelar_venda' ? quemEstorna() : ($tipo === 'valor' ? 'o supervisor ou o gestor' : 'o gestor'); }
 const PARC_ONDE = ['festa' => 'festa', 'venda' => 'venda', 'saida' => 'saída', 'devolucao' => 'devolução', 'receber' => 'a receber'];   // 1.89: de onde é o pedido do crédito em mais vezes
-const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd'];   /* 3.69: e o pedido de PCD */   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
+const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd', 'produto'];   /* 3.69: e o pedido de PCD */   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
 function pedido(int $id): ?array { $q = db()->prepare('SELECT * FROM pedidos WHERE id = ?'); $q->execute([$id]); return $q->fetch() ?: null; }
 function pedidoPublico(array $p): array {
   $d = json_decode((string)$p['dados'], true);
@@ -1157,6 +1157,15 @@ function pedidoCriar(array $u, array $in): array {
     $motivo = mb_substr(trim((string)preg_replace('/\s+/u', ' ', $motivo)), 0, 120);
     $dados = ['pcd' => $pcd]; $texto = $pcd ? 'Marcar como criança PCD' . (pcdDesc() > 0 ? ' · ' . pcdDesc() . '% de desconto na recreação' : '') : 'Desmarcar a criança PCD · volta ao preço cheio';
     $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'TROCADO POR OUTRO PEDIDO' WHERE tipo = 'pcd' AND crianca_id = ? AND status = 'pendente'")->execute([(int)$c['id']]);
+  } elseif ($tipo === 'produto') { /* 4.33 (o dono: "as meninas do Tom não podem mais registrar produto ... tem que pedir autorização para o gestor
+       ... o gestor vai receber uma notificação onde ele vai liberar"): o produto novo da Casa Tom; liberado, entra no cadastro e na venda */
+    [$pn, $pv, $pcat] = produtoCampos($in); $c = balcaoCT(true); if (!$c) falha('O pedido para cadastrar produto é só na Casa Tom.');
+    $q = $db->prepare('SELECT * FROM produtos WHERE ativo = 1 AND nome = ? COLLATE NOCASE ORDER BY id'); $q->execute([$pn]); $ja = $q->fetchAll();
+    foreach ($ja as $x) if (abs((float)$x['valor'] - $pv) < 0.005 && in_array('ct', explode(',', lojasValidas((string)($x['lojas'] ?? 'play'))), true)) falha($pn . ' já está no cadastro da Casa Tom, por ' . dinheiro($pv) . '. Procure na lista.', 409);
+    if ($ja && !array_filter($ja, fn($x) => abs((float)$x['valor'] - $pv) < 0.005)) falha('Já existe ' . $pn . ' no cadastro, por ' . dinheiro((float)$ja[0]['valor']) . '. Procure na lista (em "Ver todo o cadastro") ou peça ao gestor para mudar o valor.', 409);
+    $valor = $pv; $dados = ['n' => $pn, 'v' => $pv, 'cat' => $pcat]; $texto = 'Cadastrar produto: ' . $pn . ' · ' . dinheiro($pv) . ($pcat !== '' ? ' · ' . $pcat : ''); $motivo = '';
+    $q = $db->prepare("SELECT id, dados FROM pedidos WHERE tipo = 'produto' AND pedido_por = ? AND status = 'pendente'"); $q->execute([(int)$u['id']]);
+    foreach ($q->fetchAll() as $x) { $dx = json_decode((string)$x['dados'], true); if (is_array($dx) && mb_strtoupper((string)($dx['n'] ?? '')) === $pn) $db->prepare("UPDATE pedidos SET status = 'cancelado', resultado = 'TROCADO POR OUTRO PEDIDO' WHERE id = ? AND status = 'pendente'")->execute([(int)$x['id']]); }
   } elseif ($tipo === 'cortesia') { /* 3.30: a cortesia pedida no atendimento: as horas e o motivo; liberada, as horas entram na hora */
     $c = crianca((int)($in['crianca'] ?? 0)); if (!$c || !$c['ativo']) falha('Cliente não encontrado.', 404);
     $min = (int)($in['min'] ?? 0); if ($min < 1 || $min > 6000) falha('Escolha quantas horas de cortesia (até 100 horas de uma vez).');
@@ -1250,6 +1259,7 @@ function pedidoDecidir(int $id, array $g, bool $ok, string $como = 'toque', bool
   }
   if ($ok && $tipo === 'valor' && $p['venda_id'] !== null) { $extra['alterada'] = alterarVendaNaSaida($p, $g); $status = 'usado'; $resultado = 'VALOR ALTERADO NA VENDA'; }   // 1.39
   if ($ok && $tipo === 'cortesia') { $extra['cortesia'] = cortesiaLancar($p, $g); $status = 'usado'; $resultado = 'AS HORAS ENTRARAM NO SALDO'; }   /* 3.30 */
+  if ($ok && $tipo === 'produto') { $extra = produtoCTLancar($p, $g); $status = 'usado'; $resultado = !empty($extra['produto_ja']) ? 'O PRODUTO JÁ ESTAVA NO CADASTRO' : 'PRODUTO CADASTRADO NA CASA TOM'; }   /* 4.33 */
   if ($ok && $tipo === 'pcd') { $extra['pcd'] = pcdLancar($p, $g); $status = 'usado'; $resultado = $extra['pcd']['pcd'] ? 'MARCADA COMO CRIANÇA PCD' : 'DESMARCADA (NÃO É MAIS PCD)'; }   /* 3.69 */
   if ($ok && $tipo === 'venda_futura') { $extra['vfut'] = vfutLancar($p, $g); $status = 'usado'; $resultado = !empty($extra['vfut']['fiado']) ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; }   /* 2.08; 3.05: o pacote futuro vira a venda do dia (fiado) */
   $q = $db->prepare('UPDATE pedidos SET status = ?, decidido_por = ?, decidido_nome = ?, decidido_em = ?, como = ?, resultado = ?' . ($status === 'usado' ? ', feito_por = ?, feito_nome = ?, feito_em = ?' : '') . ' WHERE id = ?' . ($status === 'usado' ? '' : " AND status = 'pendente'"));
@@ -2280,6 +2290,33 @@ function balcaoCT(bool $criar = false): ?array {
   $q = $db->prepare('SELECT nome FROM unidades WHERE id = ?'); $q->execute([$u]); if (!uniEhCasaTom((string)$q->fetchColumn())) return null;
   $db->prepare("INSERT INTO criancas (nome, resp, liberado, criado_em, lote) VALUES ('CLIENTE DA LOJA', 'CASA TOM', 1, ?, 'balcao')")->execute([agora()]);
   $id = (int)$db->lastInsertId(); gravarCfg('ct_balcao', $id); return crianca($id);
+}
+/* 4.33: o nome, o valor e a categoria do produto novo (a venda da Casa Tom e o pacote futuro), conferidos do mesmo jeito em todo lugar */
+function produtoCampos(array $in): array {
+  $nome = mb_substr(maiusculo(trim((string)preg_replace('/\s+/u', ' ', (string)($in['n'] ?? '')))), 0, 60); if (mb_strlen($nome) < 2) falha('Como se chama o produto?');
+  $valor = isset($in['v']) && is_numeric($in['v']) ? round((float)$in['v'], 2) : -1; if ($valor <= 0 || $valor > 100000) falha('Qual é o valor do produto?');
+  return [$nome, $valor, mb_substr(maiusculo(trim((string)($in['cat'] ?? ''))), 0, 30)];
+}
+/* o produto novo numa loja ('ct' ou 'play'): o mesmo nome e o mesmo valor já cadastrados passam a valer também nesta loja; o mesmo nome com
+   outro valor não entra (o gestor muda o valor em Produtos). $nota: o fim da linha do histórico ("cadastrado na venda por ANA") */
+function produtoNovoLoja(string $nome, float $valor, string $cat, string $loja, string $nota): array {
+  $db = db(); $q = $db->prepare('SELECT * FROM produtos WHERE ativo = 1 AND nome = ? COLLATE NOCASE ORDER BY id'); $q->execute([$nome]); $ja = $q->fetchAll();
+  foreach ($ja as $x) if (abs((float)$x['valor'] - $valor) < 0.005) {
+    $lj = lojasValidas((string)($x['lojas'] ?? 'play') . ',' . $loja); if ($lj !== (string)$x['lojas']) $db->prepare('UPDATE produtos SET lojas = ?, mudou_em = ? WHERE id = ?')->execute([$lj, agora(), (int)$x['id']]);
+    return ['produto' => produtoPublico(produto((int)$x['id'])), 'ja' => true]; }
+  if ($ja) falha('Já existe ' . $nome . ' no cadastro, por ' . dinheiro((float)$ja[0]['valor']) . ($loja === 'play' ? '. Procure na busca' : '. Procure na lista (em "Ver todo o cadastro")') . ' ou peça ao gestor para mudar o valor.');
+  $db->prepare('INSERT INTO produtos (nome, valor, estoque, ativo, criado_em, mudou_em, lojas, cat) VALUES (?, ?, NULL, 1, ?, ?, ?, ?)')->execute([$nome, $valor, agora(), agora(), $loja, $cat]); $id = (int)$db->lastInsertId();
+  registrar('est', null, $nome, 'Produto novo da ' . ($loja === 'play' ? 'Play' : 'Casa Tom') . ' · ' . dinheiro($valor) . ($cat !== '' ? ' · ' . $cat : '') . ' · ' . $nota);
+  return ['produto' => produtoPublico(produto($id)), 'ja' => false];
+}
+/* 4.33: o pedido de produto liberado: o produto entra no cadastro da Casa Tom, com quem pediu e quem liberou. O id dele fica no pedido,
+   para a tela de quem pediu pôr o produto na venda */
+function produtoCTLancar(array $p, array $g): array {
+  $d = json_decode((string)$p['dados'], true); if (!is_array($d)) $d = []; [$n, $v, $cat] = produtoCampos($d);
+  $outro = (int)$p['pedido_por'] !== (int)$g['id'];
+  $r = produtoNovoLoja($n, $v, $cat, 'ct', 'cadastrado na venda' . ($outro ? ' · pedido de ' . maiusculo(primeiroNome((string)$p['pedido_nome'])) . ' · liberado por ' : ' por ') . primeiroNome((string)$g['nome']));
+  $d['id'] = (int)$r['produto']['id']; db()->prepare('UPDATE pedidos SET dados = ? WHERE id = ?')->execute([json_encode($d, JSON_UNESCAPED_UNICODE), (int)$p['id']]);
+  return ['produto' => $r['produto'], 'produtos' => produtos()] + (!empty($r['ja']) ? ['produto_ja' => true] : []);   /* 'ja' tem outro sentido na resposta do pedido */
 }
 function produtos(): array { return array_map('produtoPublico', db()->query('SELECT * FROM produtos WHERE ativo = 1 ORDER BY nome COLLATE NOCASE, valor, id')->fetchAll()); }
 // $sinal -1: a venda levou as unidades; +1: a venda foi desfeita (ou deixou de ser cobrada) e elas voltam
