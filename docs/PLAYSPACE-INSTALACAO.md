@@ -823,6 +823,57 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com um tópico por unidade, o menu por grupos (embaixo no celular, na lateral no computador) e a entrada vermelha no computador (4.24)
+
+O dono pediu:
+
+- "Cadê o Anália Franco? Cadê o Casa Tom Anália? Cadê o Casa Tom Morumbi? Cadê o Morumbi? E cadê também o total… despesas, lucro, líquido, tudo destrinchado."
+- "Me dê 3 opções de menus… coloque também lá embaixo o menu para passar, igual o da Play Space. Quando for pro computador, ele vai pra lateral." Depois: "Gostei do dois, muda esses ícones, ainda não tá batendo" (escolheu o traço da Play Space) e "crie uma lógica de menu, porque tá espalhado, e com ícones; lá embaixo personalizamos".
+- Sobre a tela de entrar: "Gostei da maneira antiga no telefone e no computador gostei tudo vermelho no fundo."
+- No tablet, o texto "FATURAMENTO" saía do quadro.
+
+**O Resumo, em tópicos:**
+
+- **Total:** em cima, com as unidades escolhidas e o período. Os quatro quadros são o **Líquido** (lucro ou prejuízo, com a margem), o **Faturamento**, as **Despesas** e a **Folga antes do vermelho**.
+- **Cada unidade:** um tópico para cada uma, nesta ordem: Play Morumbi, Play Anália Franco, Casa Tom Morumbi, Casa Tom Anália Franco e, depois, Eventos Proprietário e Evento Externo. A soma de todas é o Total.
+- Cada tópico tem três linhas, e cada linha abre o detalhe:
+  - **Faturamento:** abre por tipo de venda (pacote, recreação avulsa, produto…), por mês, por semana e cada venda.
+  - **Despesas:** abre as fixas e as variáveis, para onde foi o dinheiro, por mês e cada conta.
+  - **Líquido:** abre o que entrou menos o que saiu, por mês e por semana.
+- O nome da unidade (em cima do tópico) abre tudo dela. O selo de risco aparece ao lado do nome.
+- Embaixo ficam "O que mais vendeu" e "Para onde foi o dinheiro", lado a lado no computador.
+- Com uma unidade só escolhida no filtro, os tópicos não aparecem, porque o Total já é ela.
+
+**O menu de baixo (no computador, na lateral):**
+
+- Foram feitos 3 jeitos de menu (só os ícones, ícone e nome, e pílulas). O dono escolheu o **ícone e nome**: o nome fica embaixo de cada ícone.
+- **A lógica do menu** (o dono: "crie uma lógica de menu, porque tá espalhado, e com ícones; lá embaixo personalizamos"): as abas ficam na ordem do assunto, em 4 grupos:
+  - **Visão geral:** Resumo e Unidades.
+  - **Dinheiro:** Faturamento, Recebimentos e Despesas.
+  - **Por período:** Mês a mês e Semanas.
+  - **Metas e festas:** Metas e Festas.
+- Passar o dedo de lado também segue essa ordem.
+- **No celular e no tablet em pé:** o menu fica embaixo, flutuando, como o da Play Space, sem precisar rolar. Ele mostra **as 4 abas escolhidas** (no começo: Resumo, Unidades, Faturamento e Despesas) e o botão **Menu**.
+  - O **Menu** abre todas as abas, por grupo, com os ícones. Tocar numa vai para ela.
+  - **Personalizar o menu de baixo** (no fim do Menu): marque até 4 abas para ficar lá embaixo. Para pôr outra, tire uma antes. O app lembra a escolha.
+  - Se a aba aberta não está entre as 4, o botão Menu fica preto, para mostrar onde você está.
+- **No computador e no celular deitado:** o menu vai para a lateral esquerda, como o da Play Space, com todas as abas. Os grupos ficam separados por um traço e, no computador, com o nome do grupo em cima.
+- **Os ícones são os de traço da Play Space:** painel (Resumo), o pino (Unidades), o caixa (Faturamento), a moeda (Recebimentos), a notinha (Despesas), a agenda (Mês a mês), a agenda com a semana marcada (Semanas), a meta batida (Metas) e o chapéu de festa (Festas). O Menu tem os quatro quadradinhos.
+- As abas de cima saem, porque o nome já está no menu, e sobra mais tela.
+- **Os nomes cabem inteiros, sem "…":** embaixo, o botão Menu é mais estreito e as letras ficam um pouco mais juntas. Se um nome ainda não cabe (por exemplo "Recebimentos" num celular estreito), as letras dos 5 botões diminuem juntas, até 9 px, para ficarem do mesmo tamanho. Na lateral do computador, cada botão tem 92 px de largura (a lateral tem 108 px); no celular deitado, 86 px.
+- No computador, as setas ← e → do teclado continuam passando as abas.
+
+**A tela de entrar:**
+
+- **No computador:** a tela inteira fica no vermelho em que a menina foi feita (#BF2837), sem o quadrado em volta dela. O cartão de entrar continua claro, com o botão preto.
+- **No celular (e no tablet em pé):** a tela de entrar fica como era (o branco pastel com a menina no quadrado vermelho).
+
+**Os quadros de cima no tablet:**
+
+- Até 999 px de largura, os quatro quadros ficam em duas colunas (2 em cima, 2 embaixo). O "FATURAMENTO" e os valores grandes (até milhões) cabem dentro do quadro, sem quebrar o "R$" numa linha separada.
+- No Android de 360 px, o desenho do quadro fica um pouco menor, para o "FATURAMENTO" não encostar na setinha. Abaixo de 360 px, o valor grande diminui com a tela, para "R$ 1.044.404,00" caber.
+- Do computador para cima (1000 px ou mais), continuam os quatro lado a lado.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com abas, filtro de unidades, tudo destrinchável e a planilha inteira (4.23)
 
 O dono pediu: "eu quero abas separadas… eu quero poder passar as coisas", "tira esse rosa de cima também, coloca na mesma cor da intro", "se eu clicar no lucro, eu tenho que ver o que foi vendido em pacote… se eu clicar em despesa, eu quero ver o que foi de despesa", "separe… Casa Tom Morumbi e Casa Tom Anália… Play Space Morumbi e Play Space Anália… se eu quiser selecionar dois, eu seleciono", "deixa ela no primeiro mesmo… só faz os recortes" e "sempre fazer uma boa experiência para o computador também".

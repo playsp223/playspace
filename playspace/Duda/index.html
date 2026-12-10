@@ -276,7 +276,7 @@ html.na-entrada, html.na-entrada body { background: var(--p); }
 .btn-claro { color: var(--ink); border-color: var(--line); background: var(--card); }
 .plan-ic { background: var(--s2); color: var(--ink); }
 @media (max-width: 640px) { .topo h1 { font-size: 22px; } .ola { font-size: 21px; } .kpis .kpi b { font-size: 18px; white-space: nowrap; letter-spacing: -.03em; } }
-@media (max-width: 360px) { .kpis .kpi b { font-size: 16px; } }
+@media (max-width: 360px) { .kpis .kpi b { font-size: min(16px, 4.4vw); } }
 /* =====================================================================
    4.23: o topo da cor da entrada (sem o rosa), as abas que passam com o dedo, os filtros (o período e as unidades) e as folhas do detalhe.
    Cada aba rola sozinha; o topo fica parado. Tudo que abre um detalhe tem a setinha (›).
@@ -418,7 +418,7 @@ button.tile { cursor: pointer; } button.tile:hover { border-color: var(--s3); }
 @media (max-width: 430px) { .filtros { gap: 6px; } .filtro { gap: 5px; padding: 0 8px 0 11px; font-size: 13.5px; } .filtro > svg:first-child { display: none; } }
 @media (max-width: 360px) { .filtro > span[data-curto] { font-size: 0; } .filtro > span[data-curto]::after { content: attr(data-curto); font-size: 13.5px; } }   /* o celular bem estreito: "2026" no lugar de "Este ano (2026)" */
 @media (max-width: 340px) { .kpi .ic3d { display: none; } }
-@media (max-width: 380px) { .kpi-t { gap: 7px; } .kpi .ic3d { width: 32px; height: 32px; border-radius: 11px; } .kpi .ic3d img { width: 26px; height: 26px; } .kpi-t small { letter-spacing: .02em; } }
+@media (max-width: 430px) { .kpi-t { gap: 7px; } .kpi .ic3d { width: 32px; height: 32px; border-radius: 11px; } .kpi .ic3d img { width: 26px; height: 26px; } .kpi-t small { letter-spacing: .02em; } }
 @media (hover: hover) {
   .aba:hover { color: var(--ink); } .aba.on:hover { color: var(--t); }
   .filtro:hover { border-color: var(--s3); } button.kpi:hover { border-color: var(--s3); } .kpi.destaque:hover { filter: brightness(1.04); }
@@ -437,13 +437,142 @@ button.tile { cursor: pointer; } button.tile:hover { border-color: var(--s3); }
   .folha-corpo { padding-left: 20px; padding-right: 20px; }
 }
 @media (min-width: 1000px) and (max-width: 1199px) { .grade .ucard-n { grid-template-columns: 1fr 1fr; } }
+/* 4.24 (o dono: "deixa a animação no vermelho ... tá cortando, tá ruim. Deixa no vermelho mesmo" e depois "gostei da maneira antiga no
+   telefone e no computador gostei tudo vermelho no fundo"): no computador, a tela de entrar inteira no vermelho em que a menina foi feita
+   (#BF2837), sem a caixa (o fundo dela é a própria tela). No celular e no tablet em pé fica como era (o branco pastel com a menina no
+   quadrado vermelho). O cartão de entrar continua claro, com o botão preto; os textos de fora do cartão ficam claros. */
+@media (min-width: 1000px) and (min-height: 600px) {
+html.na-entrada, html.na-entrada body { background: #BF2837; }
+.entrar { --fundo-menina: #BF2837; background: #BF2837; color: #FFF9F0; }
+.entrar .menina-box { background: transparent; border-radius: 0; }
+.entrar-sobre { color: rgba(255, 249, 240, .82); }
+.marca-nome { color: #FFF9F0; } .marca-nome b { color: #F6D6DF; }
+.entrar-data { color: rgba(255, 249, 240, .92); }
+.entrar-frase { color: rgba(255, 249, 240, .86); }
+.entrar-cartao { background: #FFF9F0; border: 0; box-shadow: 0 26px 60px rgba(60, 0, 10, .32); }
+.entrar .inp { background: #fff; border-color: #EADFD2; }
+.entrar-pe { color: rgba(255, 249, 240, .9); } .entrar-pe .versao-bt { border-color: rgba(255, 249, 240, .5); color: #FFF9F0; }
+}
+
+/* 4.24: os tópicos de cada unidade (o faturamento, as despesas e o líquido, cada um abre o detalhe) */
+.sec-t { margin: 16px 2px 8px; font: 800 18px/1.25 Poppins, Nunito, sans-serif; letter-spacing: -.01em; color: var(--ink); }
+.sec-t small { display: block; margin-top: 2px; font: 700 13px/1.35 Nunito, system-ui, sans-serif; letter-spacing: 0; color: var(--ink-2); }
+.ola-sub + .sec-t { margin-top: 4px; }
+.topicos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+@media (min-width: 700px) { .topicos { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .topicos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.topico { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 4px 12px 10px; box-shadow: var(--sombra); }
+.topico button { width: 100%; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.topico-t { display: flex; align-items: center; gap: 8px; padding: 10px 2px 8px; border-radius: 12px; }
+.topico-t b { flex: 1; min-width: 0; font: 800 16px/1.25 Poppins, Nunito, sans-serif; }
+.topico-t .selo { flex: none; font-size: 11.5px; padding: 3px 8px; }
+.topico-l { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; column-gap: 8px; padding: 9px 4px; border-top: 1px solid var(--line) !important; }
+.topico-l > span { min-width: 0; font-weight: 800; font-size: 14.5px; }
+.topico-l > span small { display: block; font-weight: 600; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topico-l > b { font: 800 15px/1.2 Poppins, Nunito, sans-serif; white-space: nowrap; text-align: right; }
+.topico-l.liq { margin-top: 4px; border-top: 0 !important; border-radius: 14px; padding: 9px 8px; }
+.topico-l.liq.pos { background: var(--ok-bg); } .topico-l.liq.neg { background: var(--bad-bg); }
+.topico-l.liq.pos > b { color: var(--ok); } .topico-l.liq.neg > b { color: var(--bad); }
+.topico-l.liq > span small { color: var(--ink); opacity: .75; }
+.topico .seta { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
+@media (hover: hover) { .topico-t:hover, .topico-l:not(.liq):hover { background: rgba(59, 59, 59, .03); } .topico-l.liq:hover { filter: brightness(.97); } }
+.topico button:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+@media (max-width: 360px) { .topico { padding: 4px 10px 8px; } .topico-l > b { font-size: 14px; } .topico-l > span { font-size: 13.5px; } }
+@media (max-width: 999px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpis .kpi b { white-space: nowrap; overflow-wrap: normal; }
+.kpi-t small { overflow-wrap: normal; hyphens: none; }
+.kpi-t { padding-right: 16px; }   /* o rótulo não encosta na setinha do canto */
+@media (min-width: 341px) and (max-width: 374px) { .kpi-t { gap: 6px; padding-right: 14px; } .kpi .ic3d { width: 26px; height: 26px; border-radius: 9px; } .kpi .ic3d img { width: 21px; height: 21px; } .kpi-t small { letter-spacing: .01em; } }   /* o Android de 360 px: o FATURAMENTO não encosta na setinha */
+
+/* 4.24: o menu de baixo (celular e tablet) e da lateral (computador e celular deitado), como o da Play Space, em 3 jeitos */
+.menu { position: fixed; z-index: 25; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  max-width: 560px; margin: 0 auto; height: 62px; padding: 6px; border-radius: 31px; display: flex; gap: 2px;
+  background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 14px 34px rgba(59, 59, 59, .16), 0 0 0 1px rgba(59, 59, 59, .05); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.menu::-webkit-scrollbar { display: none; }
+.mi { position: relative; z-index: 1; flex: 0 0 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; padding: 0 8px; border: 0; border-radius: 25px;
+  background: none; color: var(--ink); font: 800 12px Nunito, system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .25s; }
+.mi svg { width: 24px; height: 24px; flex: none; stroke-width: 1.9; transition: transform .2s; } .mi.on svg { stroke-width: 2.4; } .mi:active svg { transform: scale(.86); }
+.mi span { white-space: nowrap; }
+.mi:focus-visible { outline: 2px solid var(--t); outline-offset: -2px; }
+.mi-pil { position: absolute; z-index: 0; left: 0; top: 0; width: 0; height: 0; border-radius: 25px; background: rgba(59, 59, 59, .09); pointer-events: none; opacity: 0; }
+.mi-pil.vis { opacity: 1; transition: left .45s cubic-bezier(.3, 1.25, .5, 1), top .45s cubic-bezier(.3, 1.25, .5, 1), width .45s ease, height .45s ease; }
+@media (hover: hover) { .mi:not(.on):hover { color: var(--ink-2); } }
+/* 1: só os ícones, como o da Play Space (o nome fica escondido para o leitor de tela; os nomes ficam nas abas de cima) */
+html.menu-1 .mi { flex: 1 1 0; padding: 0; } html.menu-1 .mi span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.menu-1 .mi.on svg { stroke-width: 2.6; }
+/* 2: o ícone e o nome embaixo; passa de lado; a escolhida fica preta */
+html.menu-2 .menu { height: 66px; border-radius: 26px; }
+html.menu-2 .mi { min-width: 76px; flex-direction: column; gap: 3px; border-radius: 20px; font-size: 11px; }
+html.menu-2 .mi svg { width: 22px; height: 22px; }
+html.menu-2 .mi.on, html.menu-3 .mi.on { color: #FFF9F0; } html.menu-2 .mi-pil, html.menu-3 .mi-pil { background: var(--t); } html.menu-2 .mi-pil { border-radius: 20px; }
+/* 3: pílulas com o nome; passa de lado; a escolhida fica preta */
+html.menu-3 .menu { gap: 6px; } html.menu-3 .mi { padding: 0 15px; font-size: 13.5px; background: rgba(59, 59, 59, .05); } html.menu-3 .mi.on { background: transparent; }
+html.menu-3 .mi svg { width: 18px; height: 18px; }
+/* nos jeitos 2 e 3 o nome já está no menu: as abas de cima saem (sobra mais tela) */
+html.menu-2 .abas, html.menu-3 .abas { display: none; }
+html.menu-2 .filtros, html.menu-3 .filtros { padding-top: 10px; }
+/* o conteúdo e o aviso ficam acima do menu */
+.painel .corpo { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+html.no-app .aviso { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 360px) { html.menu-1 .mi svg { width: 22px; height: 22px; } .menu { left: 8px; right: 8px; padding: 5px; } }
+/* no computador (e no celular deitado) o menu vai para a lateral esquerda, como o da Play Space */
+:root { --rail: 92px; } html.menu-2 { --rail: 108px; } html.menu-3 { --rail: 214px; }
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 520px) {
+  .casca { padding-left: calc(var(--rail) + 18px + env(safe-area-inset-left, 0px)); }
+  .menu { left: max(18px, env(safe-area-inset-left, 0px)); right: auto; top: 18px; bottom: 18px; margin: 0; width: var(--rail); max-width: none; height: auto !important;
+    flex-direction: column; gap: 6px; padding: 14px 0; align-items: center; border-radius: 30px; overflow-x: hidden; overflow-y: auto; }
+  .mi { flex: none !important; }
+  html.menu-1 .mi { width: 56px; height: 56px; border-radius: 18px; } html.menu-1 .mi.on { color: #FFF9F0; } html.menu-1 .mi-pil { background: var(--t); border-radius: 18px; }
+  html.menu-2 .mi { width: 92px; height: 64px; min-width: 0; }
+  html.menu-3 .menu { padding: 14px 12px; align-items: stretch; } html.menu-3 .mi { height: 46px; justify-content: flex-start; padding: 0 16px; gap: 10px; font-size: 14.5px; }
+  html.menu-3 .mi svg { width: 20px; height: 20px; }
+  .painel .corpo { padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+  html.no-app .aviso { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 560px) and (max-height: 520px) {
+  :root { --rail: 66px; } html.menu-2 { --rail: 96px; } html.menu-3 { --rail: 180px; }
+  .menu { top: 8px; bottom: 8px; padding: 8px 0; gap: 3px; border-radius: 24px; }
+  html.menu-1 .mi { width: 46px; height: 46px; border-radius: 15px; } html.menu-1 .mi-pil { border-radius: 15px; }
+  html.menu-2 .mi { width: 86px; height: 52px; font-size: 10.5px; } html.menu-3 .menu { padding: 8px; } html.menu-3 .mi { height: 38px; padding: 0 12px; font-size: 13px; }
+}
+
+/* 4.24: a lógica do menu. Embaixo (celular e tablet em pé): as 4 escolhidas e o Menu, sem rolar. Na lateral (computador): todas, por grupo */
+.mi-sep, .mi-gr { display: none; }
+.mi-mais.segura { color: #FFF9F0; }
+#menu .mi[data-aba]:not(.fav) { display: none; }
+html.menu-2 .menu { overflow-x: hidden; }
+html.menu-2 .mi { flex: 1 1 0; min-width: 0; padding: 0 2px; }
+html.menu-2 .mi span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* o Menu fica mais estreito para os nomes compridos (Faturamento, Recebimentos) caberem inteiros */
+html.menu-2 .mi.mi-mais { flex: 0 0 52px; }
+@media (max-width: 430px) { html.menu-2 .mi { letter-spacing: -.02em; } }
+@media (max-width: 360px) { html.menu-2 .mi { font-size: 10px; letter-spacing: -.025em; } html.menu-2 .mi svg { width: 21px; height: 21px; } html.menu-2 .mi.mi-mais { flex-basis: 42px; } html.menu-2 .mi { padding: 0 1px; } }
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 520px) {
+  .mi-mais { display: none !important; } #menu .mi[data-aba]:not(.fav) { display: flex; } html.menu-2 .mi { padding: 0 3px; letter-spacing: 0; }
+  .mi-sep { display: block; flex: none; width: 46px; height: 1px; margin: 4px 0; background: rgba(59, 59, 59, .14); }
+  .mi-gr { display: block; flex: none; width: 100%; padding: 2px 6px 0; font: 800 9.5px/1.2 Nunito, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
+  .menu { gap: 4px; }
+}
+@media (min-width: 560px) and (max-height: 520px) { .mi-gr { display: none; } }
+/* a folha do Menu: os grupos com os ícones e o "Personalizar o menu de baixo" */
+.mn-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+.mn-it { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 78px; padding: 10px 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink); font: 800 13px Nunito, system-ui, sans-serif; cursor: pointer; text-align: center; }
+.mn-it svg { width: 26px; height: 26px; stroke-width: 1.9; } .mn-it span { max-width: 100%; overflow-wrap: anywhere; }
+.mn-it.on { background: var(--t); border-color: var(--t); color: #FFF9F0; }
+.mn-fav { display: grid; gap: 6px; }
+.mn-f { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); font: 800 14.5px Nunito, system-ui, sans-serif; cursor: pointer; text-align: left; }
+.mn-f svg { width: 22px; height: 22px; stroke-width: 1.9; flex: none; } .mn-f span { flex: 1; }
+.mn-f i { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 14px; }
+.mn-f.on i { background: var(--t); border-color: var(--t); color: #FFF9F0; }
+@media (hover: hover) { .mn-it:not(.on):hover, .mn-f:hover { border-color: var(--s3); } }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.23';
+const PS_PAGINA = '4.24';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -585,7 +714,7 @@ const toque = () => { try { return matchMedia('(hover: none), (pointer: coarse)'
 const tecladoAberto = () => { const v = window.visualViewport; const a = document.activeElement; return !!(v && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && v.height < innerHeight - 80); };
 function naEntrada(sim) { document.documentElement.classList.toggle('na-entrada', !!sim); document.documentElement.classList.toggle('no-app', !sim);
   if (sim) { PILHA = []; const f = document.getElementById('folha'); if (f) f.remove(); }
-  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#FFF9F0';   /* 4.23: o topo do app tem a cor da entrada */ if (sim) window.scrollTo(0, 0); }
+  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = sim && matchMedia('(min-width: 1000px) and (min-height: 600px)').matches ? '#BF2837' : '#FFF9F0';   /* 4.24: no computador a entrada é vermelha; no celular e no relatório, branco pastel */ if (sim) window.scrollTo(0, 0); }
 function ajustaEntrar() {
   const e = $('.entrar'); if (!e || tecladoAberto()) return; const cx = $('.entrar-caixa', e), mb = $('.menina-box', e); if (!cx) return;
   cx.style.transform = ''; e.classList.remove('baixa', 'deitada'); if (mb) mb.style.cssText = '';
@@ -620,7 +749,12 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
    mesmas contas do PDF). Cada número abre uma folha com o que tem dentro; a última folha mostra cada lançamento (duda_linhas).
    ===================================================================== */
 let C = null, M0 = null, FOCO = [], OK = [], INVOK = [], FESTAS = null, festasPedindo = false, PILHA = [];
-const ABAS = [['resumo', 'Resumo'], ['meses', 'Mês a mês'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['desp', 'Despesas'], ['rec', 'Recebimentos'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas']];
+/* 4.24 (o dono: "crie uma lógica de menu, porque tá espalhado, e com ícones; lá embaixo personalizamos"): as abas na ordem do assunto,
+   em 4 grupos. Embaixo (no celular) ficam só as 4 que o dono escolher, mais o botão Menu, que abre tudo por grupo. */
+const ABAS = [['resumo', 'Resumo'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['rec', 'Recebimentos'], ['desp', 'Despesas'], ['meses', 'Mês a mês'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas']];
+const GRUPOS_MENU = [['Visão geral', ['resumo', 'unidades']], ['Dinheiro', ['fat', 'rec', 'desp']], ['Por período', ['meses', 'semanas']], ['Metas e festas', ['metas', 'festas']]];
+const grupoDe = k => GRUPOS_MENU.findIndex(g => g[1].includes(k));
+const FAV0 = ['resumo', 'unidades', 'fat', 'desp'];
 const GRUPOS = [['Play', ['Play Morumbi', 'Play Anália Franco']], ['Casa Tom', ['Casa Tom Morumbi', 'Casa Tom Anália Franco']], ['Eventos', ['Eventos Proprietário', 'Evento Externo']]];
 const ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Eventos Proprietário', 'Evento Externo'];
 const CURTO = { 'Play Anália Franco': 'Play Anália', 'Casa Tom Anália Franco': 'Casa Tom Anália', 'Eventos Proprietário': 'Eventos Proprietário', 'Evento Externo': 'Evento Externo' };
@@ -644,6 +778,51 @@ const curtoU = u => CURTO[u] || u;
 const base = o => ({ m: o.m, u: o.u, w: o.w });
 const guarda = (k, v) => { try { localStorage.setItem('duda-' + k, JSON.stringify(v)); } catch (e) { /* sem guardar */ } };
 const lembra = (k, d) => { try { const v = JSON.parse(localStorage.getItem('duda-' + k)); return v == null ? d : v; } catch (e) { return d; } };
+/* 4.24 (o dono: "coloque lá embaixo o menu para passar, igual o da Play Space ... no computador ele vai pra lateral" e "me dê 3 opções de menus"):
+   o menu de baixo (no computador, na lateral), em 3 jeitos. 1: só os ícones, como o da Play Space (os nomes ficam nas abas de cima);
+   2: o ícone e o nome, passa de lado; 3: pílulas com o nome, passa de lado. O dono escolheu o 2 e pediu os ícones de traço da Play Space:
+   são os mesmos desenhos do app da Play Space (painel, agenda, o pino da unidade, o caixa, a notinha, a moeda, a meta batida e o chapéu de festa). */
+const ICM = {
+  resumo: '<rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/>',
+  meses: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  unidades: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  fat: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6 9.5h.01M18 14.5h.01"/>',
+  desp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>',
+  rec: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 9.3c-.4-1.2-1.6-1.9-3-1.9-1.8 0-3 1-3 2.3 0 3.2 6 1.8 6 5 0 1.3-1.3 2.3-3 2.3-1.5 0-2.7-.8-3.1-2"/>',
+  semanas: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 15h10"/>',
+  metas: '<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/>',
+  festas: '<path d="M12 4.4 5.6 19.4h12.8Z"/><circle cx="12" cy="3" r="1.5"/><path d="M9.2 11.3l5.3 2.2M7.7 15.1l8.3 2.9"/><path d="M4.3 20h15.4"/>'
+};
+const icm = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k] || ''}</svg>`;
+let MENU = 2;   /* o dono escolheu o 2 (o ícone e o nome) */
+let FAV = (x => { const ks = ABAS.map(a => a[0]), v = Array.isArray(x) ? x.filter((k, i) => ks.includes(k) && x.indexOf(k) === i).slice(0, 4) : []; return v.length ? v : FAV0.slice(); })(lembra('fav', null));
+const MAIS_IC = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
+function marcaFavs() { $$('#menu .mi[data-aba]').forEach(b => b.classList.toggle('fav', FAV.includes(ABAS[+b.dataset.aba][0]))); pilMenu(); }
+function abrirMenu() { if (PILHA.length && PILHA[PILHA.length - 1].v === 'menu') { fecharFolha(); return; } abrirFolha({ v: 'menu' }); }
+function poeMenu(n) { MENU = n; guarda('menu', n); const h = document.documentElement; [1, 2, 3].forEach(i => h.classList.toggle('menu-' + i, i === n));
+  const pl = $('.mi-pil'); if (pl) pl.classList.remove('vis'); requestAnimationFrame(() => { const p = $('#paineis'); if (p) p.scrollLeft = ABA * p.clientWidth; pilMenu(); }); }
+/* a pílula que anda até a aba escolhida (como a da Play Space) e o menu que rola até ela */
+/* os nomes da barra de baixo cabem inteiros: se um não cabe, as letras de todos diminuem juntas (até 9 px) */
+const LATERAL = '(min-width: 1000px), (min-width: 560px) and (max-height: 520px)';
+function cabeNomes() {
+  const nv = $('#menu'); if (!nv) return;
+  const sp = [...nv.querySelectorAll('.mi span')]; sp.forEach(s => s.style.removeProperty('font-size'));
+  if (MENU !== 2 || matchMedia(LATERAL).matches) return;
+  const vis = sp.filter(s => s.offsetWidth); if (!vis.length) return;
+  let f = parseFloat(getComputedStyle(vis[0]).fontSize);
+  while (f > 9 && vis.some(s => s.scrollWidth > s.clientWidth + .5)) { f -= .5; vis.forEach(s => { s.style.fontSize = f + 'px'; }); }
+}
+function pilMenu() {
+  cabeNomes();
+  const nv = $('#menu'), on = nv && nv.querySelector('.mi.on'), mais = nv && nv.querySelector('.mi-mais'), pl = nv && nv.querySelector('.mi-pil');
+  /* a aba aberta não está embaixo (não é uma das 4): a pílula fica no Menu */
+  const mb = on && on.offsetWidth ? on : mais && mais.offsetWidth ? mais : null; if (mais) mais.classList.toggle('segura', mb === mais);
+  if (!mb || !pl) return;
+  pl.style.left = mb.offsetLeft + 'px'; pl.style.top = mb.offsetTop + 'px'; pl.style.width = mb.offsetWidth + 'px'; pl.style.height = mb.offsetHeight + 'px';
+  if (!pl.classList.contains('vis')) requestAnimationFrame(() => pl.classList.add('vis'));
+  if (nv.scrollWidth > nv.clientWidth + 2) nv.scrollTo({ left: mb.offsetLeft - (nv.clientWidth - mb.offsetWidth) / 2, behavior: 'smooth' });
+  else if (nv.scrollHeight > nv.clientHeight + 2) nv.scrollTo({ top: mb.offsetTop - (nv.clientHeight - mb.offsetHeight) / 2, behavior: 'smooth' });
+}
 let SEL = (x => Array.isArray(x) ? x.filter(u => typeof u === 'string') : [])(lembra('unidades', []));
 let ABA = (x => Number.isInteger(x) && x >= 0 && x < ABAS.length ? x : 0)(lembra('aba', 0));
 function periodoTxt(ms) { if (!ms.length) return 'sem lançamentos'; const a = MESES[ms[0] - 1], b = MESES[ms[ms.length - 1] - 1]; return a === b ? a : `${a} a ${b}`; }
@@ -671,6 +850,7 @@ function risco(folga, verm, fat, lim) { if (fat < lim) return 'pouco'; if (folga
 function modelo() {
   const V = C.U.map(() => Array.from({ length: 13 }, () => [0, 0, 0])), INV = new Array(14).fill(0);
   for (const r of C.F) if (OK[r[2]]) V[r[2]][r[0]][0] += r[4];
+  const QV = C.U.map(() => new Array(14).fill(0)); for (const r of C.F) if (OK[r[2]]) QV[r[2]][r[0]] += r[5];
   for (const r of C.X) { if (r[4] === 2) { if (INVOK[r[2]]) INV[r[0]] += r[5]; } else if (OK[r[2]]) V[r[2]][r[0]][r[4] === 1 ? 1 : 2] += r[5]; }
   const ate = MES || 12, meses = [];
   for (let m = 1; m <= ate; m++) if (V.some(x => Math.abs(x[m][0]) > 0.004 || Math.abs(x[m][1]) > 0.004 || Math.abs(x[m][2]) > 0.004)) meses.push(m);
@@ -681,7 +861,7 @@ function modelo() {
     const ativos = meses.filter(m => M[m].tem); if (!ativos.length) return;
     A.vermelhos = ativos.filter(m => M[m].res < -0.004).length; A.verdes = ativos.filter(m => M[m].res > 0.004).length;
     const af = foco.filter(m => M[m] && M[m].tem).length; A.pe_mes = A.pe != null && af ? A.pe / af : null; A.fat_mes = af ? A.fat / af : 0;
-    A.risco = risco(A.folga, A.vermelhos, A.fat, lim); U.push({ i, u: C.U[i], M, A }); });
+    A.risco = risco(A.folga, A.vermelhos, A.fat, lim); A.qv = foco.reduce((t, m) => t + QV[i][m], 0); U.push({ i, u: C.U[i], M, A }); });
   const s = [0, 0, 0]; U.forEach(x => { s[0] += x.A.fat; s[1] += x.A.fixo; s[2] += x.A.var; }); const T = med(...s), TM = {};
   meses.forEach(m => { const t = [0, 0, 0]; U.forEach(x => { t[0] += x.M[m].fat; t[1] += x.M[m].fixo; t[2] += x.M[m].var; }); TM[m] = med(...t); });
   T.inv = foco.reduce((t, m) => t + INV[m], 0);
@@ -730,7 +910,11 @@ async function abrir() {
   $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
     <div class="filtros" id="filtros"></div></header>
-    <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main></div>`;
+    <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
+    <nav class="menu" id="menu" aria-label="Menu">${ABAS.map(([k, n], i) => (i && grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? '<i class="mi-sep" aria-hidden="true"></i>' : '')
+      + (i === 0 || grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? `<small class="mi-gr">${GRUPOS_MENU[grupoDe(k)][0]}</small>` : '')
+      + `<button type="button" class="mi" data-aba="${i}" title="${n}">${icm(k)}<span>${n}</span></button>`).join('')}<button type="button" class="mi mi-mais" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MAIS_IC}</svg><span>Menu</span></button><i class="mi-pil" aria-hidden="true"></i></nav></div>`;
+  poeMenu(MENU); marcaFavs(); if (document.fonts) document.fonts.ready.then(pilMenu);
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; C = null; telaEntrar(''); };
   ligaAbas();
   await carregar();
@@ -738,12 +922,12 @@ async function abrir() {
 let travaAba = 0;
 function ligaAbas() {
   const pn = $('#paineis');
-  $$('.aba').forEach(b => b.onclick = () => irAba(+b.dataset.aba));
+  $$('.aba, .mi[data-aba]').forEach(b => b.onclick = () => irAba(+b.dataset.aba)); { const m = $('.mi-mais'); if (m) m.onclick = abrirMenu; }
   const ondeEsta = () => { const i = Math.round(pn.scrollLeft / Math.max(1, pn.clientWidth)); if (i >= 0 && i < ABAS.length && i !== ABA) { ABA = i; marcaAba(); guarda('aba', ABA); } };
   pn.addEventListener('scroll', () => { if (Date.now() > travaAba) ondeEsta(); }, { passive: true });
   pn.addEventListener('scrollend', () => { travaAba = 0; ondeEsta(); });
   let larg0 = innerWidth, tRes = 0;
-  window.addEventListener('resize', () => { const p = $('#paineis'); if (p) p.scrollLeft = ABA * p.clientWidth;
+  window.addEventListener('resize', () => { const p = $('#paineis'); if (p) p.scrollLeft = ABA * p.clientWidth; pilMenu();
     clearTimeout(tRes); tRes = setTimeout(() => { if (Math.abs(innerWidth - larg0) > 40) { larg0 = innerWidth; desenharTudo(); } }, 250); });   /* o gráfico do computador acompanha a largura da janela */
   marcaAba(); requestAnimationFrame(() => { pn.scrollLeft = ABA * pn.clientWidth; });
 }
@@ -751,6 +935,8 @@ function irAba(i) { const pn = $('#paineis'); if (!pn) return; ABA = i; marcaAba
 function marcaAba() {
   $$('.aba').forEach((b, i) => { const on = i === ABA; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
     if (on) { const n = b.parentNode; n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });
+  $$('.mi[data-aba]').forEach(b => { const on = +b.dataset.aba === ABA; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  pilMenu();
   if (ABAS[ABA][0] === 'festas') carregaFestas();
 }
 function desenhaFiltros() {
@@ -815,31 +1001,35 @@ function dicaMes(m) {
 const cartaoGrafico = () => `<section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro e vermelho é prejuízo. Toque num mês para ver tudo dele.</p>${grafico(M0.TM, M0.meses, MES)}<div class="dica">${dicaMes(MES || M0.meses[M0.meses.length - 1])}</div></section>`;
 
 /* ---------- as abas ---------- */
+/* 4.24 (o dono: "cadê o Anália Franco? cadê o Casa Tom Anália? ... despesas, lucro, líquido, tudo destrinchado"): um tópico por unidade,
+   com o faturamento, as despesas e o líquido. Cada linha abre o detalhe (o que vendeu, para onde foi o dinheiro, o que entrou menos o que saiu). */
+function topico(x) {
+  const A = x.A, [rt, rc] = RISCO[A.risco], o = { u: x.i }, c = cls(A.res) || 'pos';
+  return `<section class="topico"><button type="button" class="topico-t"${irA({ v: 'uni', u: x.i })}><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</button>
+    <button type="button" class="topico-l"${irA(Object.assign({ v: 'fat' }, o))}><span>Faturamento<small>${A.qv ? int(A.qv) + (A.qv === 1 ? ' venda' : ' vendas') : 'o que vendeu'}</small></span><b>${brl(A.fat)}</b>${SETA}</button>
+    <button type="button" class="topico-l"${irA(Object.assign({ v: 'desp' }, o))}><span>Despesas<small>fixas ${brl(A.fixo)}</small></span><b>${brl(A.desp)}</b>${SETA}</button>
+    <button type="button" class="topico-l liq ${c}"${irA(Object.assign({ v: 'lucro' }, o))}><span>Líquido<small>${A.res >= 0 ? 'lucro' : 'prejuízo'}${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</small></span><b>${sinal(A.res)}${brl(Math.abs(A.res))}</b>${SETA}</button></section>`;
+}
 function pResumo() {
   if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
   const T = M0.T, U = M0.U, lucro = T.res >= 0, nv = U.filter(x => x.A.res > 0.004).length, nr = U.filter(x => x.A.res < -0.004).length;
   const quem = SEL.length ? esc(nomeSel()) + ':' : 'A Play Space deu', ola = `${quem} ${lucro ? 'lucro' : 'prejuízo'} ${noPer()}`;
-  const rs = U.map(x => x.A.res), uTopo = Math.max(0, ...rs), uFundo = Math.min(0, ...rs), uAmp = Math.max(1, uTopo - uFundo), uz = -uFundo / uAmp * 100;
-  const unidades = U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco], w = Math.max(Math.abs(A.res) / uAmp * 100, .8);
-    return `<div class="uni" role="button" tabindex="0"${irA({ v: 'uni', u: x.i })}><div><b>${esc(x.u)}</b><div class="det">faturou ${brl(A.fat)} · gastou ${brl(A.desp)}</div></div><div class="res ${cls(A.res)}">${sinal(A.res)}${brl(A.res)}</div>
-      <div class="det">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde · ${A.vermelhos} no vermelho${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</div><div class="rk"><span class="selo ${rc}">${rt}</span></div>
-      <div class="u-bar" aria-hidden="true"><span class="gm-trilho" style="--z:${uz.toFixed(2)}%"><i class="${cls(A.res) || 'pos'}" style="left:${(A.res >= 0 ? uz : uz - w).toFixed(2)}%;width:${w.toFixed(2)}%"></i></span></div></div>`; }).join('');
   const itens = gF(filtraF(escopo({})), r => r[3]).slice(0, 6).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, T.fat), v: x.v }));
   const per = MES ? `De ${MESES[MES - 1]} de ${C.ano}` : `De ${periodoTxt(FOCO)} de ${C.ano}`;
   return `<p class="ola">${ola}</p>
     <p class="ola-sub">${C.ano} · o faturamento menos as despesas ${SEL.length ? 'das unidades escolhidas' : 'de todas as unidades'} (sem o investimento). Toque em qualquer número para ver o que tem dentro.</p>
+    <h2 class="sec-t">Total <small>${SEL.length ? esc(nomeSel()) : 'todas as unidades'} · ${noPer()}</small></h2>
     <div class="kpis">
-      <button type="button" class="kpi destaque${lucro ? '' : ' ruim'}"${irA({ v: 'lucro' })}>${SETA}<div class="kpi-t">${ICO('total')}<small>${lucro ? 'Lucro' : 'Prejuízo'}</small></div><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></button>
+      <button type="button" class="kpi destaque${lucro ? '' : ' ruim'}"${irA({ v: 'lucro' })}>${SETA}<div class="kpi-t">${ICO('total')}<small>Líquido</small></div><b>${brl(Math.abs(T.res))}</b><span>${lucro ? 'lucro' : 'prejuízo'} · margem ${pct(T.margem)}</span></button>
       <button type="button" class="kpi"${irA({ v: 'fat' })}>${SETA}<div class="kpi-t">${ICO('faturamento')}<small>Faturamento</small></div><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></button>
       <button type="button" class="kpi"${irA({ v: 'desp' })}>${SETA}<div class="kpi-t">${ICO('despesas')}<small>Despesas</small></div><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></button>
       <button type="button" class="kpi"${irA({ v: 'folga' })}>${SETA}<div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></button>
     </div>
     <div class="placar"><button type="button" class="selo ok"${irA({ v: 'unis', s: 1 })}>▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</button><button type="button" class="selo ruim"${irA({ v: 'unis', s: -1 })}>▼ ${nr} no vermelho</button>${T.inv > 0.004 ? `<button type="button" class="selo neutro"${irA({ v: 'inv' })}>Investimento à parte: ${brl(T.inv)}</button>` : ''}</div>
+    ${U.length > 1 ? `<h2 class="sec-t">Cada unidade <small>o faturamento, as despesas e o líquido · toque para ver o que tem dentro</small></h2><div class="topicos">${U.map(topico).join('')}</div>` : ''}
     ${cartaoGrafico()}
-    <div class="dois">
-      <section class="cartao"><h2>Cada unidade</h2><p class="exp">O resultado ${MES ? 'do mês' : 'do período'} e o risco. Toque numa unidade para ver tudo dela.</p>${unidades}</section>
-      <section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Toque num item para ver por unidade, por mês e cada venda.</p>${lst(itens, { vazio: 'Nada vendido no período.' })}<button type="button" class="mais"${irA({ v: 'fat' })}>Ver todo o faturamento ${SETA}</button></section>
-    </div>
+    ${duas(`<section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Toque num item para ver por unidade, por mês e cada venda.</p>${lst(itens, { vazio: 'Nada vendido no período.' })}<button type="button" class="mais"${irA({ v: 'fat' })}>Ver todo o faturamento ${SETA}</button></section>`,
+      `<section class="cartao"><h2>Para onde foi o dinheiro</h2><p class="exp">As despesas que mais pesaram. Toque numa para ver por unidade, por mês e cada conta.</p>${lst(centrosDe({}, null).slice(0, 6), { vazio: 'Nenhuma despesa no período.' })}<button type="button" class="mais"${irA({ v: 'desp' })}>Ver todas as despesas ${SETA}</button></section>`)}
     <section class="cartao"><h2>Baixar em PDF</h2><p class="exp">${per} · ${esc(nomeSel())}. Escolha outro mês ou outras unidades lá em cima para o PDF deles.</p>
       <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
         <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
@@ -986,6 +1176,12 @@ const itensDe = (o, A) => gF(filtraF(escopo(o)), r => r[3]).map(x => ({ ir: Obje
 const centrosDe = (o, k) => gX(filtraX(escopo(Object.assign({}, o, { k }))), r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: x.k }, k === 2 ? { k: 2 } : {}), t: C.C[x.k], s: k == null ? tipoCentro(x) : x.n ? int(x.n) + (x.n === 1 ? ' conta' : ' contas') : '', v: x.v }));
 const tiles4 = (o, A) => `<div class="tiles">${tile(A.res >= 0 ? 'Lucro' : 'Prejuízo', brl(Math.abs(A.res)), A.margem != null ? 'margem ' + pct(A.margem) : '', Object.assign(base(o), { v: 'lucro' }), A.res >= 0 ? 'pos' : 'neg')}${tile('Faturamento', brl(A.fat), A.qv ? int(A.qv) + ' vendas' : '', Object.assign(base(o), { v: 'fat' }))}${tile('Despesas', brl(A.desp), 'fixas ' + brl(A.fixo), Object.assign(base(o), { v: 'desp' }))}${tile('Folga', pct(A.folga), 'antes do vermelho', Object.assign(base(o), { v: 'folga' }))}</div>`;
 const NIVEL = {
+  menu() {
+    const it = k => { const i = ABAS.findIndex(a => a[0] === k); return `<button type="button" class="mn-it${i === ABA ? ' on' : ''}" data-irmenu="${i}">${icm(k)}<span>${ABAS[i][1]}</span></button>`; };
+    return { t: 'Menu', s: 'tudo do relatório, por assunto', h: GRUPOS_MENU.map(([g, ks]) => `<h5>${g}</h5><div class="mn-grade">${ks.map(it).join('')}</div>`).join('')
+      + `<h4>Personalizar o menu de baixo</h4><p class="exp">Escolha até 4 para ficar lá embaixo. As outras ficam aqui no Menu.</p>
+      <div class="mn-fav">${ABAS.map(([k, n]) => { const on = FAV.includes(k); return `<button type="button" class="mn-f${on ? ' on' : ''}" data-fav="${k}" aria-pressed="${on}">${icm(k)}<span>${n}</span><i aria-hidden="true">${on ? '✓' : ''}</i></button>`; }).join('')}</div>` };
+  },
   periodo() {
     const anos = (C.anos && C.anos.length ? C.anos : [C.ano]).slice().sort((a, b) => b - a);
     return { t: 'Escolha o período', h: `${anos.length > 1 ? `<h5>O ano</h5><div class="esc-anos">${anos.map(a => `<button type="button" class="chip${a === C.ano ? ' on' : ''}" data-ano="${a}">${a}</button>`).join('')}</div>` : ''}
@@ -1154,12 +1350,20 @@ document.addEventListener('click', e => {
   if (ds.pronto != null) { fecharFolha(); return; }
   if (ds.festasDeNovo != null) { FESTAS = null; carregaFestas(); }
 });
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-irmenu],[data-fav]'); if (!t) return;
+  if (t.dataset.irmenu != null) { const i = +t.dataset.irmenu; fecharFolha(); setTimeout(() => irAba(i), 60); return; }
+  const k = t.dataset.fav, tem = FAV.includes(k);
+  if (tem && FAV.length === 1) { aviso('Deixe pelo menos uma lá embaixo.'); return; }
+  if (!tem && FAV.length >= 4) { aviso('Cabem 4 lá embaixo: tire uma antes de pôr outra.'); return; }
+  FAV = tem ? FAV.filter(x => x !== k) : ABAS.map(a => a[0]).filter(x => x === k || FAV.includes(x)); guarda('fav', FAV); marcaFavs(); desenhaFolha();
+});
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && PILHA.length) { fecharFolha(); return; }
   /* 4.23: no computador, as setas do teclado passam as abas (como o dedo no celular) */
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !PILHA.length && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
     const tg = e.target, naAba = tg.closest && tg.closest('.abas');
-    if (tg === document.body || naAba || (tg.closest && tg.closest('.paineis, .filtros'))) { if (tg.matches && tg.matches('input, select, textarea')) return;
+    if (tg === document.body || naAba || (tg.closest && tg.closest('.paineis, .filtros, .menu'))) { if (tg.matches && tg.matches('input, select, textarea')) return;
       e.preventDefault(); const i = Math.max(0, Math.min(ABAS.length - 1, ABA + (e.key === 'ArrowRight' ? 1 : -1))); if (i !== ABA) irAba(i); if (naAba) $$('.aba')[i].focus(); return; } }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-ir]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
 });
