@@ -823,6 +823,28 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda igual à planilha, o Painel do Insta e o cupom mágico dourado (4.31)
+
+O dono pediu três coisas.
+
+- **"Tudo igual à planilha", com as festas dentro do Play.**
+  - As **Festas** continuam dentro do faturamento do Play, como na planilha, e aparecem **separadas**, com a parte (em %) que elas são do faturamento do Play: no tópico de cada unidade, no Resumo ("Festas no Play: R$ X · Y%"), no cartão do faturamento e no PDF.
+  - **Eventos Proprietário** fica só com o que a planilha põe ali. **Bolo** e **Play Lab** voltaram para a lista.
+  - As compras do cartão **"sem data na planilha"** ficam de fora, como na planilha.
+  - A divisão do Escritório em janeiro e fevereiro continua como estava.
+  - Os comprovantes seguem a data de cada linha.
+  - Conferido com as duas planilhas (completa e geral), em um computador de teste: o faturamento e o lucro de cada unidade em cada mês bateram com a aba "Bruto x Líquido".
+- **"Quando eu conectar, aparecer quem me chamou, tempo de resposta, quantas pessoas chamaram, quantas não foram respondidas, quantas foram respondidas, e umas bolinhas vermelha, verde, amarelo."**
+  - O Insta ganhou a tela **Painel**, a primeira do menu. Ela abre sozinha depois de conectar uma conta.
+  - Em cima, o período: **Hoje**, **7 dias** ou **30 dias**.
+  - Quatro quadros: **Chamaram** (quantas pessoas mandaram mensagem), **Respondidas**, **Sem resposta** e **Tempo de resposta** (a média; até 15 minutos é "rápido", até 1 hora "dá para melhorar", mais que isso "demorado"). Tocar em um quadro filtra a lista.
+  - A lista **Quem chamou** mostra cada pessoa com uma bolinha: **verde** = respondida; **amarela** = esperando há menos de 1 hora; **vermelha** = esperando há 1 hora ou mais. Primeiro as vermelhas, depois as amarelas, depois as verdes. Tocar abre a conversa, e o voltar volta para o Painel.
+  - O Painel se atualiza sozinho a cada minuto.
+  - Arrumado também: a prévia da mensagem não passa mais do cartão, os filtros não ficam cortados e, no computador, a conversa ocupa a altura toda.
+- **"Um cupom mais rico, mais mágico, mais dourado, com bordas arredondadas."**
+  - O desenho do **cupom mágico** foi refeito: bilhete dourado com bordas arredondadas, brilho de metal, rosetas finas no fundo, moldura com pérolas e arabescos, o título "Cupom Mágico" em letra cursiva, varinha com estrela, faixa roxa com o tempo de brincadeira, e o selo dourado com o castelo no canhoto.
+  - O código, o nome, o recado e a validade continuam no mesmo lugar. O PDF, a imagem e o WhatsApp usam o desenho novo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Exportar relatório, a Duda contornada e a barra no pé da tela (4.30)
 
 O dono pediu três coisas no app da Duda.

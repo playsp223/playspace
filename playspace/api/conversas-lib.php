@@ -33,6 +33,7 @@ function cvTabelas(): void {
   $db->exec("CREATE TABLE IF NOT EXISTS cv_mensagens (id INTEGER PRIMARY KEY, conversa_id INTEGER NOT NULL, ext_id TEXT NOT NULL, de TEXT NOT NULL, texto TEXT NOT NULL DEFAULT '',
     tipo TEXT NOT NULL DEFAULT 'texto', midia TEXT NOT NULL DEFAULT '', quando TEXT NOT NULL, UNIQUE (conversa_id, ext_id))");
   $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_conversa ON cv_mensagens (conversa_id, quando)');
+  $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_quando ON cv_mensagens (quando)');   /* 4.31: o painel procura pelo período */
 }
 function cvCfg(): array { $c = cfg('conversas', null); return (is_array($c) ? $c : []) + CV_PADRAO; }
 function cvTxt(string $s, int $max): string { $s = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s)); return mb_substr($s, 0, $max); }
@@ -116,6 +117,46 @@ function cvPublica(array $c): array {
   return ['id' => (int)$c['id'], 'canal' => (string)$c['canal'], 'conta' => (string)$c['conta'], 'nome' => cvNome($c), 'usuario' => (string)$c['usuario'], 'foto' => (string)$c['foto'],
     'tel' => (string)$c['tel'], 'cliente' => $c['ps_id'] !== null, 'ultima' => (string)$c['ultima'], 'ultimaDe' => (string)$c['ultima_de'], 'em' => (string)($c['ultima_em'] ?? $c['criado_em']),
     'naoLidas' => (int)$c['nao_lidas'], 'semResposta' => $c['cliente_em'] !== null && ($c['loja_em'] === null || (string)$c['loja_em'] < (string)$c['cliente_em'])];
+}
+
+/* 4.31 (o dono: "quando eu conectar, aparecer quem me chamou, tempo de resposta, quantas pessoas chamaram no Instagram, quantas não
+   foram respondidas, quantas foram respondidas, e umas bolinhas ... vermelha, verde, amarelo"): o painel do período (hoje, 7 ou 30 dias).
+   Uma chamada começa quando o cliente escreve (a primeira vez ou depois de uma resposta da loja) e termina na próxima mensagem da loja.
+   Entra no painel quem escreveu no período. A bolinha da pessoa: verde = a última chamada foi respondida; amarela = esperando há menos de
+   1 hora; vermelha = esperando há 1 hora ou mais. O tempo de resposta é a média das chamadas respondidas (do cliente escrever até a loja
+   responder). As mensagens de até 7 dias antes do período entram só para saber quando a chamada começou. */
+function cvPainel(string $per, string $canal): array {
+  cvTabelas(); $db = db(); $agora = agoraTs();
+  $ini = $per === 'hoje' ? (int)strtotime(date('Y-m-d 00:00:00', $agora)) : $agora - (int)$per * 86400;
+  $q = $db->prepare("SELECT DISTINCT m.conversa_id FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.de = 'cliente' AND m.quando >= ?" . ($canal !== '' ? ' AND c.canal = ?' : ''));
+  $q->execute($canal !== '' ? [cvQuando($ini), $canal] : [cvQuando($ini)]); $ids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+  $P = []; $tempos = [];
+  foreach (array_chunk($ids, 300) as $parte) {
+    $ph = implode(',', array_fill(0, count($parte), '?'));
+    $m = $db->prepare("SELECT conversa_id, de, quando FROM cv_mensagens WHERE conversa_id IN ($ph) AND quando >= ? ORDER BY conversa_id, quando, id"); $m->execute(array_merge($parte, [cvQuando($ini - 7 * 86400)]));
+    $por = []; foreach ($m->fetchAll() as $x) $por[(int)$x['conversa_id']][] = $x;
+    $c = $db->prepare("SELECT * FROM cv_conversas WHERE id IN ($ph)"); $c->execute($parte); $cv = []; foreach ($c->fetchAll() as $x) $cv[(int)$x['id']] = $x;
+    foreach ($por as $id => $L) {
+      if (!isset($cv[$id])) continue;
+      $B = []; $b = null;
+      foreach ($L as $x) { $t = (int)strtotime((string)$x['quando']);
+        if ($x['de'] === 'cliente') { if ($b) $b['ult'] = $t; else $b = ['ini' => $t, 'ult' => $t, 'resp' => null]; }
+        elseif ($b) { $b['resp'] = $t; $B[] = $b; $b = null; } }
+      if ($b) $B[] = $b;
+      $B = array_values(array_filter($B, fn($x) => $x['ult'] >= $ini)); if (!$B) continue;
+      $resp = null; foreach ($B as $x) if ($x['resp'] !== null) { $tempos[] = $x['resp'] - $x['ini']; $resp = $x['resp'] - $x['ini']; }
+      $u = $B[count($B) - 1]; $espera = $u['resp'] === null ? max(0, $agora - $u['ini']) : null;
+      $P[] = cvPublica($cv[$id]) + ['status' => $espera === null ? 'ok' : ($espera >= 3600 ? 'atraso' : 'espera'), 'espera' => $espera, 'resposta' => $resp, 'chamou' => cvQuando($u['ult']), 'chamadas' => count($B)];
+    }
+  }
+  $ordem = ['atraso' => 0, 'espera' => 1, 'ok' => 2];
+  usort($P, fn($a, $b) => $ordem[$a['status']] <=> $ordem[$b['status']] ?: ($a['status'] !== 'ok' ? $b['espera'] <=> $a['espera'] : strcmp($b['chamou'], $a['chamou'])));
+  $n = fn($st) => count(array_filter($P, fn($x) => in_array($x['status'], $st, true)));
+  sort($tempos); $k = count($tempos);
+  return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora),
+    'total' => ['chamaram' => count($P), 'respondidas' => $n(['ok']), 'semResposta' => $n(['espera', 'atraso']), 'atrasadas' => $n(['atraso']),
+      'tempoMedio' => $k ? (int)round(array_sum($tempos) / $k) : null, 'tempoMeio' => $k ? (int)$tempos[intdiv($k, 2)] : null, 'respostas' => $k],
+    'pessoas' => array_slice($P, 0, 400)];
 }
 
 /* ==========================================================

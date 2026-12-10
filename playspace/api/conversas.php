@@ -49,6 +49,11 @@ switch ($acao) {
     if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca()]);   /* 3.87: e a marca da Agenda */
     responder(['marca' => $ult, 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
   }
+  case 'painel': {   /* 4.31: quem chamou no período, quem foi respondido e em quanto tempo (as bolinhas) */
+    $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
+    $canal = (string)($in['canal'] ?? ''); if (!in_array($canal, ['ig', 'wa'], true)) $canal = '';
+    responder(['painel' => cvPainel($per, $canal)]);
+  }
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
     $antes = (int)($in['antes'] ?? 0);

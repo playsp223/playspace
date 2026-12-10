@@ -56,6 +56,7 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .menu-pe a { font-weight: 700; text-decoration: none; }
 html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem volta é o botão Relatório */
 .col { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.col.conversa > .painel { flex: 1; }   /* 4.31: a conversa ocupa a altura toda (antes ficava do tamanho das mensagens) */
 .painel { background: var(--card); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .titulo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
 .titulo h1 { margin: 0; font: 800 30px/1.1 var(--disp); letter-spacing: -.02em; }
@@ -63,14 +64,14 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(47, 127, 78, .5); animation: pulsa 2.4s infinite; } .ponto.off { background: #C9BFB2; animation: none; }
 @keyframes pulsa { 70% { box-shadow: 0 0 0 7px rgba(47, 127, 78, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 127, 78, 0); } }
 .busca { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 15px; background: var(--card2); margin: 0 4px 10px; } .busca input { flex: 1; border: 0; background: none; outline: 0; min-width: 0; }
-.seg { display: flex; gap: 6px; overflow-x: auto; padding: 0 4px 10px; scrollbar-width: none; } .seg::-webkit-scrollbar { display: none; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 10px; }   /* 4.31: os botões descem de linha em vez de sumir pela borda */ .seg::-webkit-scrollbar { display: none; }
 .seg button { flex: none; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
 .seg button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--card); }
 .lista { flex: 1; overflow-y: auto; padding: 4px 6px 10px; overscroll-behavior: contain; }
 .cv { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border: 0; border-radius: 18px; background: transparent; text-align: left; }
 .cv:hover { background: rgba(245, 236, 223, .7); } .cv[aria-current="true"] { background: var(--brand-soft); }
 .cv-t { display: flex; align-items: center; gap: 6px; min-width: 0; } .cv-t b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cv-p { color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; } .cv.nl .cv-p { color: var(--text); font-weight: 700; }
+.cv-p { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }   /* 4.31: o texto longo corta com "…" (antes passava por cima do número e saía do cartão) */ .cv.nl .cv-p { color: var(--text); font-weight: 700; }
 .cv-d { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; font-size: 12px; color: var(--muted); } .cv.nl .cv-d { color: var(--brand-d); font-weight: 800; }
 .bolha-n { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--brand); color: #fff; font: 800 12px/22px var(--font); text-align: center; }
 .tag { flex: none; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--green-bg); color: var(--green); } .tag.esp { background: var(--amber-bg); color: var(--amber); }
@@ -116,6 +117,27 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 /* Contas e Avisos ocupam a largura da lista e da conversa (no computador) */
 .app[data-tela="contas"] .lista-col, .app[data-tela="avisos"] .lista-col { grid-column: 2 / 4; width: 100%; max-width: 920px; }
 .app[data-tela="contas"] .col.conversa, .app[data-tela="avisos"] .col.conversa { display: none; }
+/* 4.31: o Painel (quem chamou, quem foi respondido e em quanto tempo) ocupa a lista e a conversa no computador */
+.app[data-tela="painel"] .lista-col { grid-column: 2 / 4; width: 100%; max-width: 1120px; }
+.app[data-tela="painel"] .col.conversa { display: none; }
+.pn-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 4px 10px; }
+.pn-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 14px 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); color: var(--text); }
+button.pn-t[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text), var(--shadow); }
+.pn-t small { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.pn-t b { font: 800 30px/1.1 var(--disp); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-t > span { font-size: 13px; color: var(--muted); }
+.bol { width: 12px; height: 12px; border-radius: 50%; flex: none; background: #CFC5B8; box-shadow: 0 0 0 2.5px #fff; }
+.bol.ok { background: #2F9E5B; } .bol.espera { background: #E8B323; } .bol.atraso { background: #D9483B; }
+.pn-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 2px 8px 14px; font-size: 13px; color: var(--muted); } .pn-leg span { display: inline-flex; align-items: center; gap: 7px; }
+.pn-l { margin: 0 4px; } .pn-h { display: flex; align-items: baseline; gap: 10px; padding: 16px 18px 6px; } .pn-h h2 { margin: 0; font: 700 19px var(--disp); } .pn-h span { color: var(--muted); font-size: 13.5px; }
+.pq { width: 100%; display: grid; grid-template-columns: 12px 46px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 16px; border: 0; border-top: 1px solid var(--line); background: transparent; text-align: left; }
+.pq:hover { background: rgba(245, 236, 223, .7); } .pq .av { width: 46px; height: 46px; } .pq .av-i { font-size: 16px; }
+.pq-m { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pq-n { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .pq-n b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pq-n small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pq-s { font-size: 13.5px; font-weight: 800; } .pq-s.ok { color: var(--green); } .pq-s.espera { color: var(--amber); } .pq-s.atraso { color: var(--red); }
+.pq-p { display: block; color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pq-d { font-size: 12.5px; color: var(--muted); align-self: start; padding-top: 3px; }
+.pn-vazio { padding: 26px 18px 30px; text-align: center; color: var(--muted); }
 .est { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; } .est::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .est.on { color: var(--green); } .est.off { color: var(--red); }
 .campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; } .campo label { font-weight: 800; font-size: 14px; }
@@ -308,6 +330,9 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   .barra button[aria-current="page"] { background: var(--brand-soft); color: var(--brand-d); } .barra b { position: absolute; top: 4px; right: 10px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--brand); color: #fff; font: 800 11px/18px var(--font); }
   .dois { grid-template-columns: 1fr; } .conta-bts { grid-column: 1 / -1; }
   .titulo h1 { font-size: 28px; }
+  .pn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .pn-t { padding: 12px 14px; border-radius: 20px; } .pn-t b { font-size: 26px; }
+  .pq { grid-template-columns: 12px 42px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; } .pq .av { width: 42px; height: 42px; } .pq-n small { display: none; }
+  .pn-l { margin: 0; }
 }
 /* 3.87: a Agenda no celular: o "Meu dia" em cima e os calendários embaixo, na mesma rolagem */
 @media (max-width: 760px) {
@@ -334,6 +359,7 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const IC = {
+  painel: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
   conversas: '<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12Z"/>', contas: '<path d="M10 14a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1 1"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1-1"/>',
   sino: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>', busca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', voltar: '<path d="m15 18-6-6 6-6"/>',
   ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
@@ -368,7 +394,7 @@ const copiar = async t => { try { await navigator.clipboard.writeText(t); toast(
 
 /* ---------- o estado ---------- */
 const DUDA = new URLSearchParams(location.search).has('duda');   /* 4.29: aberto dentro do app da Duda */
-const E = { tela: 'conversas', conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null };
+const E = { tela: 'painel', pn: null, pnPer: 'hoje', pnFiltro: 'todos', pnCanal: null, pnEm: 0, volta: null, conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null };
 const naoLidasTotal = () => E.conversas.reduce((t, c) => t + (c.naoLidas ? 1 : 0), 0);
 const igTodas = () => !E.contas ? [] : [...(E.contas.zernio ? E.contas.zernio.contas : []), ...E.contas.insta.contas];   /* 3.65: as do Zernio e as do app da Meta */
 const contasDe = canal => !E.contas ? [] : canal === 'ig' ? igTodas().map(x => ({ id: x.id, nome: '@' + x.usuario, canal })) : E.contas.zap.contas.map(x => ({ id: x.id, nome: x.nome, canal }));
@@ -377,7 +403,7 @@ const temConta = () => E.contas && (igTodas().length || E.contas.zap.contas.leng
 async function carregar() {
   try { const d = await api('dados'); E.conversas = d.conversas; E.contas = d.contas; E.avisos = d.avisos; E.marca = d.marca; E.eu = d.eu; E.carregou = true; if (d.agenda) { E.ag = d.agenda; E.agMarca = d.ag; } }
   catch (e) { if (e.status === 401 || e.status === 403) return semLogin(e.message); $('#raiz').innerHTML = `<div class="carregando"><div class="vazio"><b>O Insta não abriu</b>${esc(e.message)}<br><br><button class="bt forte tap" onclick="location.reload()">Tentar de novo</button></div></div>`; return; }
-  desenhar(); rota(); vigiar(); agVigiarIniciar();
+  desenhar(); rota(); vigiar(); agVigiarIniciar(); if (E.tela === 'painel' && !E.pn) carregarPainel();
 }
 function semLogin(msg) {
   if (DUDA) { $('#raiz').innerHTML = `<div class="carregando"><div class="vazio" style="max-width:420px"><div class="ilus">${ic(IC.ig, 36)}</div><b>O Instagram não abriu</b>Toque em "Relatório", lá em cima, e depois em Instagram de novo.${msg && !/Entre de novo/.test(msg) ? '<br><br>' + esc(msg) : ''}</div></div>`; return; }
@@ -386,12 +412,12 @@ function semLogin(msg) {
 
 /* ---------- o desenho ---------- */
 function desenhar() {
-  const nl = naoLidasTotal(), nav = [['conversas', 'Conversas', IC.conversas], ['agenda', 'Agenda', IC.agenda], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
+  const nl = naoLidasTotal(), nav = [['painel', 'Painel', IC.painel], ['conversas', 'Conversas', IC.conversas], ['agenda', 'Agenda', IC.agenda], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
   $('#raiz').innerHTML = `<div class="app" data-tela="${E.tela}" data-v="${E.aberta && E.tela === 'conversas' ? 'conversa' : 'lista'}">
     <nav class="menu" aria-label="Menu"><div class="marca"><span class="marca-ic">${ic(IC.ig, 22, 2.2)}</span><span>Play Space Insta<small>Instagram e WhatsApp</small></span></div>
       ${nav.map(([k, t, i]) => `<button class="mi tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} title="${t}">${ic(i, 21)}<span>${t}</span>${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}
       <div class="menu-pe"><span>Só para ver: a equipe continua respondendo no celular da loja.</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
-    ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
+    ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'painel' ? htmlPainel() : E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
     <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>`}
     <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, 24)}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
   const b = $('#busca'); if (b) b.addEventListener('input', () => { E.busca = b.value; pintarLista(); });
@@ -412,7 +438,8 @@ function linhaCv(c) {
 }
 function htmlLista() {
   const L = filtradas(), contas = [...contasDe('ig'), ...contasDe('wa')], vivo = temConta();
-  const seg = [['todas', 'Todas'], ['ig', 'Instagram'], ['wa', 'WhatsApp'], ['nl', 'Não lidas'], ['sr', 'Sem resposta']];
+  const dois = igTodas().length && E.contas.zap.contas.length;   /* 4.31: com um canal só, os botões Instagram e WhatsApp não fazem diferença */
+  const seg = [['todas', 'Todas'], ...(dois ? [['ig', 'Instagram'], ['wa', 'WhatsApp']] : []), ['nl', 'Não lidas'], ['sr', 'Sem resposta']];
   return `<div class="titulo"><h1>Conversas</h1><span class="sync" title="O Insta confere as conversas sozinho"><i class="ponto${vivo ? '' : ' off'}"></i>${vivo ? 'ao vivo' : 'sem contas'}</span></div>
     <label class="busca">${ic(IC.busca, 18)}<input id="busca" type="search" placeholder="Buscar nome, @ ou telefone" value="${esc(E.busca)}" autocomplete="off" aria-label="Buscar conversa"></label>
     <div class="seg" role="group" aria-label="Filtro">${seg.map(([k, t]) => `<button class="tap" data-filtro="${k}" aria-pressed="${E.filtro === k}">${t}</button>`).join('')}</div>
@@ -442,10 +469,66 @@ function htmlConversa() {
 }
 function rolarFim() { const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight; }
 async function abrir(id, semRota) {
-  const c = E.conversas.find(x => x.id === +id); if (!c) return;
+  const c = E.conversas.find(x => x.id === +id) || (E.pn && E.pn.pessoas.find(x => x.id === +id)); if (!c) return;
   E.tela = 'conversas'; E.aberta = { ...c }; E.msgs = []; E.cad = null; c.naoLidas = 0; if (!semRota) history.replaceState(null, '', '#c=' + c.id); desenhar();
   try { const d = await api('conversa', { id: c.id }); if (!E.aberta || E.aberta.id !== c.id) return; E.aberta = d.conversa; E.msgs = d.mensagens; E.cad = d.conversa.cadastro; const p = $('#conversa'); if (p) { p.innerHTML = htmlConversa(); rolarFim(); } }
   catch (e) { toast(e.message); }
+}
+
+/* ---------- 4.31: o Painel (o dono: "quando eu conectar, aparecer quem me chamou, tempo de resposta, quantas pessoas chamaram no
+   Instagram, quantas pessoas não foram respondidas, quantas foram respondidas, e umas bolinhas ... vermelha, verde, amarelo").
+   A conta é do servidor (cvPainel): verde = respondida; amarela = esperando há menos de 1 hora; vermelha = esperando há 1 hora ou mais.
+   Os quadros de cima filtram a lista; tocar numa pessoa abre a conversa. ---------- */
+const PERIODOS = [['hoje', 'Hoje', 'hoje'], ['7', '7 dias', 'nos últimos 7 dias'], ['30', '30 dias', 'nos últimos 30 dias']];
+const STATUS = { ok: 'Respondida', espera: 'Esperando há menos de 1 hora', atraso: 'Esperando há 1 hora ou mais' };
+function dur(s) {
+  if (s == null) return '—'; s = Math.max(0, Math.round(s)); if (s < 60) return 'menos de 1 min';
+  const m = Math.round(s / 60); if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60; if (h < 24) return h + ' h' + (r ? ' ' + r + ' min' : '');
+  const d = Math.floor(h / 24); return d + (d === 1 ? ' dia' : ' dias');
+}
+const pnCanalPadrao = () => igTodas().length && E.contas.zap.contas.length ? 'ig' : '';
+const pnOnde = () => { const c = E.pnCanal || ''; return c === 'ig' || (!c && igTodas().length && !E.contas.zap.contas.length) ? ' no Instagram' : c === 'wa' || (!c && !igTodas().length) ? ' no WhatsApp' : ''; };
+let PNR = 0;
+async function carregarPainel() {
+  if (!temConta()) return; if (E.pnCanal == null) E.pnCanal = pnCanalPadrao(); const n = ++PNR;
+  try { const d = await api('painel', { periodo: E.pnPer, canal: E.pnCanal }); if (n !== PNR) return; E.pn = d.painel; E.pnErro = ''; E.pnEm = Date.now(); }
+  catch (e) { if (n !== PNR) return; if (e.status === 401 || e.status === 403) return semLogin(e.message); E.pnErro = e.message; }
+  pintarPainel();
+}
+function pintarPainel() { const f = $('#pn'); if (f && E.tela === 'painel') f.innerHTML = htmlPainelCorpo(); }
+function htmlPainel() {
+  if (E.pnCanal == null && E.contas) E.pnCanal = pnCanalPadrao(); const vivo = temConta();
+  const dois = igTodas().length && E.contas.zap.contas.length;
+  return `<div class="titulo"><h1>Painel</h1><span class="sync" title="O Insta confere as conversas sozinho"><i class="ponto${vivo ? '' : ' off'}"></i>${vivo ? 'ao vivo' : 'sem contas'}</span></div>
+    ${vivo ? `<div class="seg" role="group" aria-label="Período">${PERIODOS.map(([k, t]) => `<button class="tap" data-pn-per="${k}" aria-pressed="${E.pnPer === k}">${t}</button>`).join('')}</div>` : ''}
+    ${dois ? `<div class="seg" role="group" aria-label="Canal">${[['ig', 'Instagram'], ['wa', 'WhatsApp'], ['', 'Os dois']].map(([k, t]) => `<button class="tap" data-pn-canal="${k}" aria-pressed="${(E.pnCanal || '') === k}">${t}</button>`).join('')}</div>` : ''}
+    <div class="folha" id="pn">${htmlPainelCorpo()}</div>`;
+}
+function htmlPainelCorpo() {
+  if (!temConta()) return `<div class="caixa"><div class="vazio"><div class="ilus">${ic(IC.ig, 34)}</div><b>Conecte o Instagram</b>Depois de conectar, aqui aparece quem chamou, quem foi respondido e em quanto tempo.<br><br><button class="bt forte tap" data-ir="contas">Conectar as contas</button></div></div>`;
+  const p = E.pn; if (!p) return E.pnErro ? `<div class="aviso">${esc(E.pnErro)}</div>` : '<div class="pn-vazio">Carregando…</div>';
+  const t = p.total, per = (PERIODOS.find(x => x[0] === p.periodo) || PERIODOS[0])[2], onde = pnOnde();
+  const tm = t.tempoMedio, nota = tm == null ? '' : tm <= 900 ? 'ok' : tm <= 3600 ? 'espera' : 'atraso', notaTxt = { ok: 'rápido', espera: 'dá para melhorar', atraso: 'demorado' }[nota];
+  const quadro = (k, rot, num, sub, bol) => `<button class="pn-t tap" data-pn="${k}" aria-pressed="${E.pnFiltro === k}"><small>${bol != null ? `<i class="bol ${bol}" aria-hidden="true"></i>` : ''}${rot}</small><b class="num">${num}</b><span>${sub}</span></button>`;
+  const pc = x => t.chamaram ? Math.round(x / t.chamaram * 100) + '% de quem chamou' : '';
+  const L = p.pessoas.filter(x => E.pnFiltro === 'ok' ? x.status === 'ok' : E.pnFiltro === 'sem' ? x.status !== 'ok' : true);
+  const titulo = E.pnFiltro === 'ok' ? 'Respondidas' : E.pnFiltro === 'sem' ? 'Sem resposta' : 'Quem chamou';
+  const st = x => x.status === 'ok' ? 'Respondida' + (x.resposta != null ? ' em ' + dur(x.resposta) : '') : 'Esperando há ' + dur(x.espera);
+  const linha = x => `<button class="pq tap" data-cv="${x.id}"><i class="bol ${x.status}" title="${STATUS[x.status]}" aria-hidden="true"></i>${avatar(x)}
+    <span class="pq-m"><span class="pq-n"><b>${esc(x.nome)}</b>${x.usuario && x.nome !== '@' + x.usuario ? `<small>@${esc(x.usuario)}</small>` : ''}</span>
+      <span class="pq-s ${x.status}">${st(x)}</span><span class="pq-p">${x.ultimaDe === 'loja' ? 'Loja: ' : ''}${esc(x.ultima)}</span></span>
+    <span class="pq-d num">${esc(quandoCurto(x.chamou))}</span></button>`;
+  return `<div class="pn-tiles">
+      ${quadro('todos', 'Chamaram', t.chamaram, (t.chamaram === 1 ? 'pessoa' : 'pessoas') + onde + ' ' + per)}
+      ${quadro('ok', 'Respondidas', t.respondidas, pc(t.respondidas) || 'ninguém ainda', 'ok')}
+      ${quadro('sem', 'Sem resposta', t.semResposta, t.atrasadas ? t.atrasadas + ' há 1 hora ou mais' : t.semResposta ? 'todas há menos de 1 hora' : 'ninguém esperando', t.atrasadas ? 'atraso' : t.semResposta ? 'espera' : 'ok')}
+      <div class="pn-t"><small>${nota ? `<i class="bol ${nota}" aria-hidden="true"></i>` : ''}Tempo de resposta</small><b class="num">${tm == null ? '—' : dur(tm)}</b><span>${tm == null ? 'nenhuma resposta ' + per : 'em média · ' + notaTxt}</span></div>
+    </div>
+    <div class="pn-leg" aria-label="O que quer dizer cada bolinha"><span><i class="bol ok"></i>Respondida</span><span><i class="bol espera"></i>Esperando há menos de 1 hora</span><span><i class="bol atraso"></i>Esperando há 1 hora ou mais</span></div>
+    <div class="painel pn-l"><div class="pn-h"><h2>${titulo}</h2><span>${L.length} ${per}</span></div>
+      ${L.length ? L.map(linha).join('') : `<div class="pn-vazio">${E.pnFiltro === 'sem' ? 'Ninguém esperando resposta ' + per + '.' : E.pnFiltro === 'ok' ? 'Nenhuma conversa respondida ' + per + '.' : 'Ninguém chamou ' + per + '. As conversas novas aparecem aqui sozinhas.'}</div>`}
+    </div>`;
 }
 
 /* ---------- as contas ---------- */
@@ -573,6 +656,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && E.
 async function novidades() {
   try {
     const d = await api('novidades', { marca: E.marca }); if (d.ag != null && d.ag !== E.agMarca) agRecarregar();   /* 3.87: outro aparelho mexeu na Agenda */
+    if (E.tela === 'painel' && (d.conversas.length || Date.now() - E.pnEm > 55000)) carregarPainel();   /* 4.31 */
     if (!d.conversas.length) { E.marca = d.marca; return; } E.marca = d.marca;
     for (const c of d.conversas) { const i = E.conversas.findIndex(x => x.id === c.id); if (i >= 0) E.conversas.splice(i, 1); E.conversas.unshift(c); }
     E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
@@ -999,17 +1083,20 @@ function vigiarAgenda() {
 function agVigiarIniciar() { vigiarAgenda(); if (!VAG) VAG = setInterval(vigiarAgenda, 30000); }
 
 /* ---------- os toques ---------- */
-function ir(t) { E.tela = t; if (t === 'contas' && E.contas && E.contas.zernio && E.contas.zernio.temChave && !E.zrBuscando) E.zrLista = null;   /* 3.65: a lista do Zernio e as contas, atualizadas ao abrir Contas */
+function ir(t) { E.tela = t; E.volta = null; if (t === 'painel') carregarPainel(); if (t === 'contas' && E.contas && E.contas.zernio && E.contas.zernio.temChave && !E.zrBuscando) E.zrLista = null;   /* 3.65: a lista do Zernio e as contas, atualizadas ao abrir Contas */
   if (t !== 'conversas') { E.aberta = null; history.replaceState(null, '', '#' + t); } else history.replaceState(null, '', E.aberta ? '#c=' + E.aberta.id : '#'); desenhar(); }
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-conta],[data-act],[data-copiar]'); if (!el || el.disabled) return;
+  const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-conta],[data-act],[data-copiar],[data-pn],[data-pn-per],[data-pn-canal]'); if (!el || el.disabled) return;
   if (el.dataset.ir) return ir(el.dataset.ir);
-  if (el.dataset.cv) return abrir(+el.dataset.cv);
+  if (el.dataset.cv) { E.volta = E.tela === 'painel' ? 'painel' : null; return abrir(+el.dataset.cv); }
+  if (el.dataset.pn) { E.pnFiltro = E.pnFiltro === el.dataset.pn ? 'todos' : el.dataset.pn; return pintarPainel(); }   /* 4.31: o quadro filtra a lista (tocar de novo mostra todos) */
+  if (el.dataset.pnPer) { E.pnPer = el.dataset.pnPer; E.pn = null; $$('[data-pn-per]').forEach(b => b.setAttribute('aria-pressed', b === el)); pintarPainel(); return carregarPainel(); }
+  if (el.dataset.pnCanal !== undefined) { E.pnCanal = el.dataset.pnCanal; E.pn = null; $$('[data-pn-canal]').forEach(b => b.setAttribute('aria-pressed', b === el)); pintarPainel(); return carregarPainel(); }
   if (el.dataset.filtro) { E.filtro = el.dataset.filtro; $$('[data-filtro]').forEach(b => b.setAttribute('aria-pressed', b === el)); return pintarLista(); }
   if (el.dataset.conta !== undefined && !el.dataset.act) { E.conta = el.dataset.conta; $$('[data-conta]').forEach(b => b.setAttribute('aria-pressed', b === el)); return pintarLista(); }
   if (el.dataset.copiar) return copiar(el.dataset.copiar);
   const a = el.dataset.act, id = el.dataset.id, ocupado = async f => { el.disabled = true; try { await f(); } catch (x) { toast(x.message); } finally { el.disabled = false; } };
-  if (a === 'voltar') { E.aberta = null; history.replaceState(null, '', '#'); return desenhar(); }
+  if (a === 'voltar') { E.aberta = null; if (E.volta) { const v = E.volta; return ir(v); } history.replaceState(null, '', '#'); return desenhar(); }   /* 4.31: quem veio do Painel volta para ele */
   if (a === 'fechar') return fecharJanela();
   if (a === 'nao-lida') return ocupado(async () => { await api('lida', { id: E.aberta.id, naoLida: true }); const c = E.conversas.find(x => x.id === E.aberta.id); if (c) c.naoLidas = 1; E.aberta = null; history.replaceState(null, '', '#'); desenhar(); toast('Marcada como não lida'); });
   if (a === 'zr-salvar') return ocupado(async () => { const d = await api('zr_salvar', { chave: $('#zr-chave').value.trim() }); E.contas = d.contas; E.zrLista = d.zernio; E.zrErro = ''; E.zrTrocar = false; desenhar();
@@ -1017,7 +1104,7 @@ document.addEventListener('click', async e => {
   if (a === 'zr-trocar' || a === 'zr-trocar-nao') { E.zrTrocar = a === 'zr-trocar'; desenhar(); if (E.zrTrocar) $('#zr-chave')?.focus(); return; }
   if (a === 'zr-buscar') { E.zrLista = null; desenhar(); return; }
   if (a === 'zr-usar') return ocupado(async () => { const d = await api('zr_usar', { conta: id }); E.contas = d.contas; toast('@' + d.conta.usuario + ' conectada ✓ As conversas estão chegando (leva até 1 minuto)', 7000);
-    E.tela = 'conversas'; history.replaceState(null, '', '#'); desenhar(); [3000, 8000, 20000].forEach(t => setTimeout(novidades, t)); });
+    E.pnCanal = null; ir('painel'); [3000, 8000, 20000].forEach(t => setTimeout(() => { novidades(); if (E.tela === 'painel') carregarPainel(); }, t)); });   /* 4.31: depois de conectar, o Painel */
   if (a === 'zr-conectar') return ocupado(async () => { const d = await api('zr_conectar', DUDA ? { duda: 1 } : {}); (DUDA ? window.top : window).location.href = d.url; });
   if (a === 'zr-sync') return ocupado(async () => { const d = await api('zr_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
   if (a === 'zr-sair') { if (!confirm('Tirar esta conta do Insta? Ela continua no Zernio, e as conversas guardadas continuam aqui.')) return; return ocupado(async () => { const d = await api('zr_sair', { conta: id }); E.contas = d.contas; E.zrLista = null; desenhar(); }); }
@@ -1041,9 +1128,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('.fu
 function rota() {
   if (!E.carregou) return;   /* 3.87: sem o login, mudar o endereço não abre uma tela vazia */
   const h = location.hash.slice(1), p = new URLSearchParams(h);
-  if (p.get('contas')) { E.tela = 'contas';   /* 3.65: só a volta da conexão (#contas=ok|erro); o #contas sozinho não avisa nada */
-    desenhar(); toast(p.get('m') || (p.get('contas') === 'ok' ? 'Conta conectada' : 'Não deu para conectar'), 7000); history.replaceState(null, '', '#contas'); return; }
-  if (h === 'contas' || h === 'avisos' || h === 'agenda') { E.tela = h; desenhar(); return; }
+  if (p.get('contas')) { const ok = p.get('contas') === 'ok';   /* 3.65: só a volta da conexão (#contas=ok|erro); o #contas sozinho não avisa nada */
+    toast(p.get('m') || (ok ? 'Conta conectada' : 'Não deu para conectar'), 7000); E.pnCanal = null;
+    if (ok) { history.replaceState(null, '', '#painel'); ir('painel'); [8000, 20000].forEach(t => setTimeout(() => { if (E.tela === 'painel') carregarPainel(); }, t)); return; }   /* 4.31: conectou, abre o Painel */
+    E.tela = 'contas'; desenhar(); history.replaceState(null, '', '#contas'); return; }
+  if (h === 'contas' || h === 'avisos' || h === 'agenda' || h === 'conversas') { E.tela = h; desenhar(); return; }
+  if (h === 'painel') { E.tela = 'painel'; desenhar(); carregarPainel(); return; }
   if (p.has('c')) abrir(+p.get('c'), true);
 }
 window.addEventListener('hashchange', rota);

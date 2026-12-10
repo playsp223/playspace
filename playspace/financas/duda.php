@@ -4,7 +4,7 @@
    Pedido do dono: "um sistema de finanças para a Duda ... ela é a dona e tem que visualizar as informações do negócio ... o relatório
    que você me mandou, extrair exatamente ele, mês a mês ... e um PDF destrinchado com cada produto vendido, um gráfico com lucro e prejuízo".
    - Os números: os lançamentos das Finanças (a planilha do financeiro importada), as mesmas contas do relatório "Resultado e risco de cada
-     unidade": as Festas saem do Play e vão para Eventos Proprietário; o Escritório entra meio a meio no Play Morumbi e no Play Anália Franco;
+     unidade": as Festas ficam no Play, como na planilha (4.31; antes iam para Eventos Proprietário); o Escritório entra meio a meio no Play Morumbi e no Play Anália Franco;
      o Investimento fica fora; fixo e variável são os do Grupo (Custo Fixo; o resto é variável).
    - O PDF do relatório: as 4 páginas (o resultado e o risco, mês a mês, o risco de cada unidade, os números).
    - O PDF destrinchado: o mesmo, mais o lucro ou prejuízo de toda a Play Space mês a mês, cada item vendido (da planilha), cada produto
@@ -29,7 +29,10 @@ function dudaFesta(string $t, string $s, string $d, string $c): bool {
 function dudaUnidade(string $f, string $s, string $t, string $d, string $c): string {
   /* 4.23: "***" ou "-" na planilha é célula vazia (ex.: um investimento sem segmento virava a unidade "***") */
   if (preg_match('/^[\s*\-–—.]*$/u', $f)) $f = ''; if (preg_match('/^[\s*\-–—.]*$/u', $s)) $s = '';
-  if (in_array($f, FL_UNIDADES, true) && dudaFesta($t, $s, $d, $c)) return 'Eventos Proprietário';
+  /* 4.31 (o dono: "faz tudo igual à planilha ... se na planilha tiver, coloca dentro; se não, tira ... a festa entra para o faturamento do Play,
+     mas num campo separado: festas representa tantos por cento do faturamento do Play"): as festas ficam no Play, como na planilha (o segmento
+     Festas de uma unidade entra no Play dela). O app e o PDF mostram à parte quanto delas está dentro do Play (dudaModelo: festas.play). */
+  if ($s === 'Festas' && in_array($f, FL_UNIDADES, true)) return 'Play ' . $f;
   if (in_array($s, FL_COM_LOCAL, true) && in_array($f, FL_UNIDADES, true)) return $s . ' ' . $f;
   return $s !== '' ? $s : ($f !== '' ? $f : 'Sem local');
 }
@@ -90,7 +93,9 @@ function dudaRel(int $ano): array {
       GROUP BY tipo, m, dia, filial, segmento, d, grupo, centro";
   $poe = function (array $l) use (&$G) { $G[] = [(string)$l['tipo'], (int)$l['m'], (string)$l['filial'], (string)$l['segmento'], (string)$l['d'], (string)$l['grupo'], (string)$l['centro'], '',
     round((float)$l['v'], 2), (int)$l['n'], (int)$l['qv'], (int)$l['qc'], (int)($l['dia'] ?? 0)]; };
-  if ($B && $de <= $fim) { $q = $db->prepare(sprintf($sel, 'duda_lanc', ' AND lote = ?')); $q->execute([$de, min($ate, $fim), (string)$B['lote']]); foreach ($q->fetchAll() as $l) $poe($l); }
+  /* 4.31 ("faz tudo igual à planilha"): a despesa sem data na planilha (as compras do cartão no fim) fica fora, como no resumo da planilha;
+     com a data posta na planilha e a planilha anexada de novo, ela entra */
+  if ($B && $de <= $fim) { $q = $db->prepare(sprintf($sel, 'duda_lanc', " AND lote = ? AND obs NOT LIKE '%%sem data na planilha%%'")); $q->execute([$de, min($ate, $fim), (string)$B['lote']]); foreach ($q->fetchAll() as $l) $poe($l); }
   $vivo = $B ? date('Y-m-d', strtotime($fim . ' 12:00:00 +1 day')) : $de; $vde = max($de, $vivo);
   if ($vde <= $ate) {
     /* as contas das Finanças (o custo) e o faturamento de fora das lojas */
@@ -196,7 +201,7 @@ function dudaModelo(array $in): array {
   $R = dudaRel($ano);   /* 4.05: a planilha da Duda e, depois dela, o sistema */
   $so = array_values(array_filter((array)($in['unidades'] ?? []), 'is_string'));   /* 4.23: as unidades escolhidas no app ([] = todas) */
   $vale = fn(string $u) => !in_array($u, DUDA_FORA, true) && (!$so || in_array($u, $so, true));
-  $V = []; $inv = array_fill(1, 12, 0.0); $esc = []; $FE = ['receita' => 0.0, 'despesa' => 0.0]; $IT = []; $DS = []; $temMes = [];
+  $V = []; $inv = array_fill(1, 12, 0.0); $esc = []; $FE = ['receita' => 0.0, 'despesa' => 0.0]; $FP = []; $IT = []; $DS = []; $temMes = [];
   $soma = function (string $u, int $m, string $k, float $v) use (&$V) { if (!isset($V[$u][$m])) $V[$u][$m] = ['fat' => 0.0, 'fixo' => 0.0, 'var' => 0.0]; $V[$u][$m][$k] += $v; };
   foreach ($R['g'] as [$t, $m, $f, $s, $d, $g, $c, $fo, $v, $n, $qv, $qc]) {
     if ($m < 1 || $m > 12 || ($t !== 'receita' && $t !== 'despesa')) continue;
@@ -206,7 +211,7 @@ function dudaModelo(array $in): array {
     $inv1 = $t === 'despesa' && ($g === FL_INVEST || $s === FL_INVEST || $f === FL_INVEST);
     if (!$inv1 && !$vale($u) && !($u === 'Escritório' && $t === 'despesa' && ($vale('Play Morumbi') || $vale('Play Anália Franco')))) continue;
     if ($inv1 && $so && !in_array($u, $so, true)) continue;
-    if ($foco && in_array($f, FL_UNIDADES, true) && dudaFesta($t, $s, $d, $c)) $FE[$t] += $v;
+    if ($foco && in_array($f, FL_UNIDADES, true) && dudaFesta($t, $s, $d, $c)) { $FE[$t] += $v; if ($t === 'receita') $FP[$u] = ($FP[$u] ?? 0.0) + $v; }   /* 4.31: as festas de cada Play */
     if ($t === 'receita') {
       $soma($u, $m, 'fat', $v);
       if ($foco) { $nm = $d !== '' ? $d : 'Sem sub item'; $k = $u . '|' . $nm; if (!isset($IT[$k])) $IT[$k] = ['u' => $u, 'item' => $nm, 'v' => 0.0, 'qv' => 0, 'qc' => 0, 'n' => 0];
@@ -244,9 +249,22 @@ function dudaModelo(array $in): array {
   $IT = array_values($IT); foreach ($IT as &$x) $x['v'] = round($x['v'], 2); unset($x); usort($IT, fn($a, $b) => $b['v'] <=> $a['v']);
   $DS = array_values($DS); foreach ($DS as &$x) $x['v'] = round($x['v'], 2); unset($x); usort($DS, fn($a, $b) => $b['v'] <=> $a['v']);
   $escF = 0.0; $escM = []; foreach ($foco as $m) if (!empty($esc[$m])) { $escF += $esc[$m]; $escM[] = $m; }
+  /* 4.31: as festas dentro de cada Play (e dos dois juntos): o valor e quanto são do faturamento do Play */
+  $PL = []; $pv = 0.0; $pf = 0.0;
+  foreach ($U as $x) if (in_array($x['u'], ['Play Morumbi', 'Play Anália Franco'], true)) { $v = $FP[$x['u']] ?? 0.0; $pv += $v; $pf += $x['A']['fat'];
+    $PL[] = ['u' => $x['u'], 'v' => round($v, 2), 'fat' => $x['A']['fat'], 'pct' => $x['A']['fat'] > 0.004 ? $v / $x['A']['fat'] : null]; }
+  $FPT = $PL ? ['v' => round($pv, 2), 'fat' => round($pf, 2), 'pct' => $pf > 0.004 ? $pv / $pf : null, 'u' => $PL] : null;
   return ['ano' => $ano, 'mes' => $mes, 'meses' => $meses, 'foco' => $foco, 'periodo' => dudaPeriodo($meses, $mes), 'U' => $U, 'T' => $T, 'TM' => $TM,
-    'itens' => $IT, 'despesas' => $DS, 'festas' => ['receita' => round($FE['receita'], 2), 'despesa' => round($FE['despesa'], 2)], 'escritorio' => ['v' => round($escF, 2), 'meses' => $escM],
+    'itens' => $IT, 'despesas' => $DS, 'festas' => ['receita' => round($FE['receita'], 2), 'despesa' => round($FE['despesa'], 2), 'play' => $FPT], 'escritorio' => ['v' => round($escF, 2), 'meses' => $escM],
     'anos' => $R['anos'], 'comDados' => array_keys($temMes), 'gerado' => agora(), 'base' => $R['base'], 'vivo' => $R['vivo'], 'fin' => $R['fin'], 'so' => $so];
+}
+/* 4.31: a frase das festas no PDF: dentro do Play, como na planilha, com quanto são do faturamento de cada Play */
+function dudaFestasPdf(array $X): array {
+  $P = $X['festas']['play'] ?? null;
+  if (!$P || abs((float)$P['v']) < 0.005) return [['Festas', true], [': ficam dentro do Play, como na planilha. Não tem festa nas unidades e no período escolhidos.']];
+  $us = array_map(fn($x) => $x['u'] . ' ' . DudaPdf::brl($x['v']) . ($x['pct'] !== null ? ' (' . DudaPdf::pct($x['pct']) . ' do faturamento dele)' : ''), array_values(array_filter($P['u'], fn($x) => abs((float)$x['v']) >= 0.005)));
+  return [['Festas', true], [': ficam dentro do Play, como na planilha, e aparecem à parte: ' . DudaPdf::brl($P['v']) . ($P['pct'] !== null ? ', ' . DudaPdf::pct($P['pct']) . ' do faturamento do Play' : '')
+    . (count($P['u']) > 1 && $us ? ' (' . implode('; ', $us) . ')' : '') . '. É o item "Festa" do Play; os custos das festas também ficam no Play.']];
 }
 /* a tela do app: o modelo (sem a lista inteira das despesas; os itens, os 40 primeiros) */
 /* de onde vêm os números (a frase do PDF e do app) */
@@ -270,7 +288,7 @@ function dudaDados(array $in): array {
      (os recebimentos líquidos). O app escolhe as unidades, o mês e a semana sem voltar ao servidor.
    - As linhas: cada lançamento de um número (da planilha, das Finanças ou das vendas do sistema), com a data, a descrição e a observação.
    - As festas: as do sistema (Finanças → Festas), com o lucro real de cada uma. */
-const DUDA_FORA = ['Bolo', 'Play Lab'];
+const DUDA_FORA = [];   /* 4.31: o Bolo e o Play Lab voltaram ("faz tudo igual à planilha"): a planilha conta os dois no total */
 const DUDA_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link de pagamento'];
 /* 0 = custo variável, 1 = custo fixo, 2 = investimento (à parte) */
 function dudaKind(string $f, string $s, string $g): int { return ($g === FL_INVEST || $s === FL_INVEST || $f === FL_INVEST) ? 2 : ($g === 'Custo Fixo' ? 1 : 0); }
@@ -336,7 +354,7 @@ function dudaLinhas(array $in): array {
   $src = [];
   if ($tipo === 'receita' || $tipo === 'despesa') {
     $fim = $B ? (string)$B['fim'] : ''; $vivo = $B ? date('Y-m-d', strtotime($fim . ' 12:00:00 +1 day')) : $de;
-    if ($B && $de <= $fim) { $q = $db->prepare("SELECT $cols FROM duda_lanc WHERE lote = ? AND removido_em IS NULL AND tipo = ? AND data >= ? AND data <= ? ORDER BY data, id");
+    if ($B && $de <= $fim) { $q = $db->prepare("SELECT $cols FROM duda_lanc WHERE lote = ? AND removido_em IS NULL AND tipo = ? AND data >= ? AND data <= ? AND obs NOT LIKE '%sem data na planilha%' ORDER BY data, id");   /* 4.31: sem as despesas sem data (como no resumo da planilha) */
       $q->execute([(string)$B['lote'], $tipo, $de, min($ate, $fim)]); foreach ($q->fetchAll() as $l) $src[] = [$l, 'planilha']; }
     $vde = max($de, $vivo);
     if ($vde <= $ate) {
@@ -605,7 +623,7 @@ function dudaPdf(array $in): array {
     [['Folga antes do vermelho', true, DudaPdf::INK], [' (a margem de segurança): quanto o faturamento pode cair e a unidade ainda não fica no vermelho. As despesas fixas (aluguel, salários…) continuam; as variáveis caem junto com a venda. Ex.: folga de 30% = pode vender 30% menos e ainda empata.', false, DudaPdf::INK]],
     [['risco' => 'baixo'], [' folga acima de 25% e no máximo 2 meses no vermelho. ', false, DudaPdf::INK], ['risco' => 'medio'], [' folga de 10% a 25%, ou 3 a 5 meses no vermelho. ', false, DudaPdf::INK], ['risco' => 'alto'], [' folga abaixo de 10% (ou gasta mais do que vende), ou 6 meses ou mais no vermelho.', false, DudaPdf::INK]],
     [['O investimento (' . DudaPdf::brl($T['inv']) . ') fica fora. O Escritório entra dividido meio a meio entre Play Morumbi e Play Anália Franco.']],
-    [['Festas', true], [' saíram do Play e estão em '], ['Eventos Proprietário', true], [': o faturamento das festas (' . DudaPdf::brl($X['festas']['receita']) . ') e os custos das festas (' . DudaPdf::brl($X['festas']['despesa']) . ': decoração, buffet, adiantamentos…). O aluguel e os salários ficam no Play.']]]);
+    dudaFestasPdf($X)]);
 
   /* ---------- (destrinchado) o lucro ou o prejuízo de toda a Play Space, mês a mês ---------- */
   if ($dest) {
@@ -633,7 +651,7 @@ function dudaPdf(array $in): array {
   $GP = array_values(array_filter($U, fn($x) => strpos($x['u'], 'Play ') === 0 && $x['u'] !== 'Play Lab')); $GC = array_values(array_filter($U, fn($x) => strpos($x['u'], 'Casa Tom') === 0));
   $GE = array_values(array_filter($U, fn($x) => in_array($x['u'], ['Evento Externo', 'Eventos Proprietário'], true)));
   $GO = array_values(array_filter($U, fn($x) => !in_array($x, $GP, true) && !in_array($x, $GC, true) && !in_array($x, $GE, true)));
-  foreach ([['Play', $GP, 78], ['Casa Tom', $GC, 78], ['Eventos (as festas estão em Eventos Proprietário)', $GE, 72], [$GO && count($GO) <= 2 ? implode(' e ', array_column($GO, 'u')) : 'As outras', $GO, 60]] as [$tit, $G, $hg]) {
+  foreach ([['Play', $GP, 78], ['Casa Tom', $GC, 78], ['Eventos', $GE, 72], [$GO && count($GO) <= 2 ? implode(' e ', array_column($GO, 'u')) : 'As outras', $GO, 60]] as [$tit, $G, $hg]) {
     if (!$G) continue; [$tp, $fu] = dudaEscala($G, $meses); $cw = ($W - 6) / 2;
     $D->cabe(16 + 34 + $hg + 8); $D->h3($tit, 4);
     foreach (array_chunk($G, 2) as $par) { $D->cabe(34 + $hg + 6); $hh = 0; foreach ($par as $i => $x) $hh = max($hh, $D->painel($M + $i * ($cw + 6), $D->y, $cw, $hg, $x, $meses, $tp, $fu)); $D->y += $hh + 6; }
@@ -693,8 +711,8 @@ function dudaPdf(array $in): array {
   $esc = $X['escritorio']; $escTxt = $esc['v'] > 0.004 ? ' (' . DudaPdf::brl($esc['v']) . ', em ' . implode(' e ', array_map(fn($m) => FL_MESES[$m - 1], $esc['meses'])) . ')' : '';
   $D->caixa('Como foi feito', [
     [[dudaFonte($X) . ' O faturamento e as despesas ' . $noPer . ' de ' . $ano . '; os meses sem números ficam de fora.']],
-    [['Festas', true], [': saíram do Play e entram em '], ['Eventos Proprietário', true], ['. O faturamento é o item "Festa" do Play (' . DudaPdf::brl($X['festas']['receita']) . '); os custos são o segmento Festas e o centro de custo "Festa" do Play (' . DudaPdf::brl($X['festas']['despesa']) . '). O aluguel e os salários ficam no Play.']],
-    [['Unidade', true], [': Play e Casa Tom de cada lugar; o Escritório' . $escTxt . ' entra dividido meio a meio entre Play Morumbi e Play Anália Franco. Evento Externo e Eventos Proprietário (com as festas) ficam separados; Bolo e Play Lab ficam de fora (faturam pouco).']],
+    dudaFestasPdf($X),
+    [['Unidade', true], [': como na planilha: Play e Casa Tom de cada lugar; o Escritório' . $escTxt . ' entra dividido meio a meio entre Play Morumbi e Play Anália Franco. Evento Externo, Eventos Proprietário, Bolo e Play Lab ficam separados. As despesas sem data na planilha ficam fora, como no resumo dela.']],
     [['O '], ['investimento', true], [' (' . DudaPdf::brl($T['inv']) . ') fica fora das despesas. As contas a pagar que ainda vão vencer também ficam fora: aqui é só o que já aconteceu.']],
     [['Folga', true], [' = resultado ÷ (faturamento – despesas variáveis). '], ['Para empatar', true], [' (ponto de equilíbrio) = despesas fixas ÷ (1 – despesas variáveis ÷ faturamento). Fixo e variável são os da coluna Grupo (Custo Fixo; o resto é variável).']]], true);
 

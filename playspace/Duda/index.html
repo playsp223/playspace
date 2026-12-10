@@ -530,6 +530,11 @@ html.menu-2 #menu .mi.mi-insta { flex: 0 0 48px; }
 .topico-l.liq.pos { background: var(--ok-bg); } .topico-l.liq.neg { background: var(--bad-bg); }
 .topico-l.liq.pos > b { color: var(--ok); } .topico-l.liq.neg > b { color: var(--bad); }
 .topico-l.liq > span small { color: var(--ink); opacity: .75; }
+/* 4.31: as festas dentro do faturamento do Play (uma linha recuada, logo abaixo do Faturamento) */
+.topico-l.festa { border-top: 1px dashed var(--line) !important; padding: 7px 4px 7px 18px; position: relative; }
+.topico-l.festa::before { content: ''; position: absolute; left: 6px; top: 9px; width: 7px; height: 11px; border-left: 2px solid var(--ink-3, #B7AEA4); border-bottom: 2px solid var(--ink-3, #B7AEA4); border-bottom-left-radius: 4px; }
+.topico-l.festa > span { font-size: 13.5px; } .topico-l.festa > b { font-size: 14px; }
+.ucard-f { margin: -2px 0 8px; font-size: 13.5px; color: var(--ink-2); } .ucard-f b { color: var(--ink); font-weight: 800; }
 .topico .seta { width: 16px; height: 16px; color: var(--ink-3); flex: none; }
 @media (hover: hover) { .topico-t:hover, .topico-l:not(.liq):hover { background: rgba(59, 59, 59, .03); } .topico-l.liq:hover { filter: brightness(.97); } }
 .topico button:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
@@ -713,7 +718,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.30';
+const PS_PAGINA = '4.31';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -925,7 +930,7 @@ const GRUPOS_MENU = [['Visão geral', ['resumo', 'unidades']], ['Dinheiro', ['fa
 const grupoDe = k => GRUPOS_MENU.findIndex(g => g[1].includes(k));
 const FAV0 = ['resumo', 'unidades', 'fat', 'desp'];
 const GRUPOS = [['Play', ['Play Morumbi', 'Play Anália Franco']], ['Casa Tom', ['Casa Tom Morumbi', 'Casa Tom Anália Franco']], ['Eventos', ['Eventos Proprietário', 'Evento Externo']]];
-const ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Eventos Proprietário', 'Evento Externo'];
+const ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Eventos Proprietário', 'Evento Externo', 'Bolo', 'Play Lab'];
 const CURTO = { 'Play Anália Franco': 'Play Anália', 'Casa Tom Anália Franco': 'Casa Tom Anália', 'Eventos Proprietário': 'Eventos Proprietário', 'Evento Externo': 'Evento Externo' };
 const DENTRO = { 'Play Morumbi': 'Morumbi', 'Play Anália Franco': 'Anália Franco', 'Casa Tom Morumbi': 'Morumbi', 'Casa Tom Anália Franco': 'Anália Franco', 'Eventos Proprietário': 'Proprietário (as festas)', 'Evento Externo': 'Externo' };
 const DUAS = { 'Play Morumbi': 'Play<br>Morumbi', 'Play Anália Franco': 'Play<br>Anália', 'Casa Tom Morumbi': 'C. Tom<br>Morumbi', 'Casa Tom Anália Franco': 'C. Tom<br>Anália', 'Eventos Proprietário': 'Eventos<br>Propr.', 'Evento Externo': 'Evento<br>Externo' };
@@ -944,6 +949,16 @@ const sinal = v => v > 0.004 ? '▲ ' : v < -0.004 ? '▼ ' : '';
 const pctDe = (v, t) => t > 0.004 ? pct(v / t) : '';
 const nomeItem = s => ITEM_NOME[s] || s;
 const curtoU = u => CURTO[u] || u;
+/* 4.31 (o dono: "a festa entra para o faturamento do Play, mas num campo separado ... festas representa tantos por cento do faturamento do Play"):
+   as festas ficam dentro do Play, como na planilha (o item "Festa", "Avulso (Festa)"...), e aparecem à parte, com o quanto são do faturamento do Play */
+const ehPlay = i => /^Play (Morumbi|Anália Franco)$/.test(C.U[i] || '');
+const ehFesta = k => /festa/i.test(C.I[k] || '');
+function festasPlay(o) {
+  let v = 0, fat = 0, qv = 0, tem = false;
+  for (const r of filtraF(escopo(o))) { if (!ehPlay(r[2])) continue; tem = true; fat += r[4]; if (ehFesta(r[3])) { v += r[4]; qv += r[5]; } }
+  return tem && Math.abs(v) > 0.004 ? { v, fat, qv, pct: fat > 0.004 ? v / fat : null } : null;
+}
+const festaSub = F => F.pct != null ? pct(F.pct) + ' do faturamento do Play' : 'dentro do Play';
 const base = o => ({ m: o.m, u: o.u, w: o.w });
 const guarda = (k, v) => { try { localStorage.setItem('duda-' + k, JSON.stringify(v)); } catch (e) { /* sem guardar */ } };
 const lembra = (k, d) => { try { const v = JSON.parse(localStorage.getItem('duda-' + k)); return v == null ? d : v; } catch (e) { return d; } };
@@ -1022,7 +1037,7 @@ function nomeSel() {
   if (SEL.length === 2) return SEL.map(curtoU).join(' + ');
   return SEL.length + ' unidades';
 }
-/* as unidades do ano, na ordem da planilha (o investimento e o que saiu, como o Bolo e o Play Lab, ficam de fora) */
+/* as unidades do ano, na ordem da planilha (o investimento fica de fora; 4.31: o Bolo e o Play Lab voltaram, como na planilha) */
 function ordemU() {
   const o = u => { const i = ORDEM.indexOf(u); return i < 0 ? 99 : i; };
   return C.U.map((u, i) => i).filter(i => C.U[i] !== 'Investimento' && !C.fora.includes(C.U[i])).sort((a, b) => o(C.U[a]) - o(C.U[b]) || C.U[a].localeCompare(C.U[b]));
@@ -1193,10 +1208,14 @@ const cartaoGrafico = () => `<section class="cartao grafico"><h2>Lucro ou preju�
 /* ---------- as abas ---------- */
 /* 4.24 (o dono: "cadê o Anália Franco? cadê o Casa Tom Anália? ... despesas, lucro, líquido, tudo destrinchado"): um tópico por unidade,
    com o faturamento, as despesas e o líquido. Cada linha abre o detalhe (o que vendeu, para onde foi o dinheiro, o que entrou menos o que saiu). */
+function festaTop(x) {
+  if (!ehPlay(x.i)) return ''; const F = festasPlay({ u: x.i }); if (!F) return '';
+  return `<button type="button" class="topico-l festa"${irA({ v: 'festas', u: x.i })}><span>Festas<small>${festaSub(F)}</small></span><b>${brl(F.v)}</b>${SETA}</button>`;
+}
 function topico(x) {
   const A = x.A, [rt, rc] = RISCO[A.risco], o = { u: x.i }, c = cls(A.res) || 'pos';
   return `<section class="topico"><button type="button" class="topico-t"${irA({ v: 'uni', u: x.i })}><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</button>
-    <button type="button" class="topico-l"${irA(Object.assign({ v: 'fat' }, o))}><span>Faturamento<small>${A.qv ? int(A.qv) + (A.qv === 1 ? ' venda' : ' vendas') : 'o que vendeu'}</small></span><b>${brl(A.fat)}</b>${SETA}</button>
+    <button type="button" class="topico-l"${irA(Object.assign({ v: 'fat' }, o))}><span>Faturamento<small>${A.qv ? int(A.qv) + (A.qv === 1 ? ' venda' : ' vendas') : 'o que vendeu'}</small></span><b>${brl(A.fat)}</b>${SETA}</button>${festaTop(x)}
     <button type="button" class="topico-l"${irA(Object.assign({ v: 'desp' }, o))}><span>Despesas<small>fixas ${brl(A.fixo)}</small></span><b>${brl(A.desp)}</b>${SETA}</button>
     <button type="button" class="topico-l liq ${c}"${irA(Object.assign({ v: 'lucro' }, o))}><span>Líquido<small>${A.res >= 0 ? 'lucro' : 'prejuízo'}${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</small></span><b>${sinal(A.res)}${brl(Math.abs(A.res))}</b>${SETA}</button></section>`;
 }
@@ -1235,7 +1254,7 @@ function pResumo() {
       <button type="button" class="kpi"${irA({ v: 'desp' })}>${SETA}<div class="kpi-t">${ICO('despesas')}<small>Despesas</small></div><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></button>
       <button type="button" class="kpi"${irA({ v: 'folga' })}>${SETA}<div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></button>
     </div>
-    <div class="placar"><button type="button" class="selo ok"${irA({ v: 'unis', s: 1 })}>▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</button><button type="button" class="selo ruim"${irA({ v: 'unis', s: -1 })}>▼ ${nr} no vermelho</button>${T.inv > 0.004 ? `<button type="button" class="selo neutro"${irA({ v: 'inv' })}>Investimento à parte: ${brl(T.inv)}</button>` : ''}</div>
+    <div class="placar"><button type="button" class="selo ok"${irA({ v: 'unis', s: 1 })}>▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</button><button type="button" class="selo ruim"${irA({ v: 'unis', s: -1 })}>▼ ${nr} no vermelho</button>${T.inv > 0.004 ? `<button type="button" class="selo neutro"${irA({ v: 'inv' })}>Investimento à parte: ${brl(T.inv)}</button>` : ''}${(F => F ? `<button type="button" class="selo neutro"${irA({ v: 'festas' })}>Festas no Play: ${brl(F.v)}${F.pct != null ? ' · ' + pct(F.pct) : ''}</button>` : '')(festasPlay({}))}</div>
     ${U.length > 1 ? `<h2 class="sec-t">Cada unidade <small>o faturamento, as despesas e o líquido · toque para ver o que tem dentro</small></h2><div class="topicos">${U.map(topico).join('')}</div>` : ''}
     ${cartaoGrafico()}
     ${duas(`<section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Toque num item para ver por unidade, por mês e cada venda.</p>${lst(itens, { vazio: 'Nada vendido no período.' })}<button type="button" class="mais"${irA({ v: 'fat' })}>Ver todo o faturamento ${SETA}</button></section>`,
@@ -1265,6 +1284,7 @@ function pUnidades() {
     return `<section class="cartao ucard" role="button" tabindex="0"${irA({ v: 'uni', u: x.i })}><div class="ucard-t"><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</div>
       <div class="ucard-res ${cls(A.res)}">${sinal(A.res)}${brl(Math.abs(A.res))} <small>${A.res >= 0 ? 'de lucro' : 'de prejuízo'} ${noPer()}</small></div>
       <div class="ucard-n"><div><small>Faturou</small><b>${brl(A.fat)}</b></div><div><small>Gastou</small><b>${brl(A.desp)}</b></div><div><small>Margem</small><b>${pct(A.margem)}</b></div><div><small>Folga</small><b>${pct(A.folga)}</b></div></div>
+      ${(F => F ? `<p class="ucard-f">Festas: <b>${brl(F.v)}</b> · ${festaSub(F)}</p>` : '')(ehPlay(x.i) ? festasPlay({ u: x.i }) : null)}
       <div class="pontos" aria-label="Os meses no verde e no vermelho">${pontos}</div>
       <p class="ucard-p">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde e ${A.vermelhos} no vermelho.${A.pe_mes != null ? ` Para empatar, precisa faturar ${brl(A.pe_mes)} por mês (hoje fatura ${brl(A.fat_mes)} por mês).` : ''}</p></section>`; }).join('');
   return `<p class="ola-sub">Cada unidade com o resultado, a margem, a folga antes do vermelho e o risco. Toque numa unidade para ver tudo dela.</p>${cards ? `<div class="grade">${cards}</div>` : '<div class="cartao vazio">Nenhuma unidade com números neste período.</div>'}
@@ -1278,9 +1298,11 @@ function pFat() {
   const itens = gF(L, r => r[3]).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, t), v: x.v }));
   const us = gF(L, r => r[2]).map(x => ({ ir: { v: 'fat', u: x.k }, t: C.U[x.k], s: subItem(x, t), v: x.v }));
   const ms = porMes(gF(L, r => r[0])).map(x => ({ ir: { v: 'fat', m: x.k }, t: cap(MESES[x.k - 1]), s: subItem(x, 0), v: x.v }));
+  const fp = ordemU().filter(i => OK[i] && ehPlay(i)).map(i => ({ i, F: festasPlay({ u: i }) })).filter(x => x.F).map(x => ({ ir: { v: 'festas', u: x.i }, t: C.U[x.i], s: pct(x.F.pct) + ' do faturamento dele', v: x.F.v }));
+  const FT = festasPlay({}), cFesta = FT ? `<section class="cartao"><h2>Festas, dentro do Play</h2><p class="exp">As festas entram no faturamento do Play, como na planilha: ${brl(FT.v)}, ${festaSub(FT)}.</p>${lst(fp)}</section>` : '';
   return `<div class="tiles tres">${tile('Faturamento', brl(t), noPer(), { v: 'fat' })}${tile('Vendas', int(qv), 'lançadas')}${tile('Crianças', int(qc), 'que vieram')}</div>
     ${duas(`<section class="cartao"><h2>Por tipo de venda</h2><p class="exp">O que foi vendido em pacote, em recreação avulsa, em produto e o resto. Toque para ver por unidade, por mês e cada venda.</p>${lst(itens)}</section>`,
-      (us.length > 1 ? `<section class="cartao"><h2>Por unidade</h2><p class="exp">Toque numa unidade para ver o que ela vendeu.</p>${lst(us)}</section>` : '') + (ms.length > 1 ? `<section class="cartao"><h2>Mês a mês</h2>${lst(ms)}</section>` : ''))}
+      cFesta + (us.length > 1 ? `<section class="cartao"><h2>Por unidade</h2><p class="exp">Toque numa unidade para ver o que ela vendeu.</p>${lst(us)}</section>` : '') + (ms.length > 1 ? `<section class="cartao"><h2>Mês a mês</h2>${lst(ms)}</section>` : ''))}
     <div class="botoes">${botao({ v: 'linhas', tipo: 'receita' }, 'Ver cada lançamento do faturamento')}</div>`;
 }
 function pDesp() {
@@ -1335,11 +1357,11 @@ function pMetas() {
   return `<p class="ola-sub">Quanto cada unidade precisa faturar por mês, com a conta da planilha: a meta é a despesa média do mês dividida por (1 – o lucro que você quer). Ex.: para 20% de lucro, a despesa ÷ 0,8. A média é de ${bm.map(m => MESES[m - 1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</p>
     <div class="grade">${M0.U.length > 1 ? `<section class="cartao"><h2>${SEL.length ? esc(nomeSel()) : 'A Play Space toda'}</h2><p class="ucard-p">Gasta ${brl(td)} e fatura ${brl(tf)} por mês.</p>${metas(tf, td)}</section>` : ''}${cards}</div>`;
 }
-const festaVale = f => !SEL.length || SEL.includes(f.u) || SEL.includes('Eventos Proprietário');
+const festaVale = f => !SEL.length || SEL.includes(f.u);
 function pFestas() {
   if (!C) return '';
-  const iEv = C.U.indexOf('Eventos Proprietário'), evF = iEv >= 0 && OK[iEv] ? conta({ u: iEv }) : null;
-  const plan = evF && evF.tem ? `<section class="cartao"><h2>Na planilha</h2><p class="exp">As festas entram no faturamento como "Eventos Proprietário".</p>${lst([{ ir: { v: 'uni', u: iEv }, t: 'Eventos Proprietário', s: `faturou ${brl(evF.fat)} · gastou ${brl(evF.desp)}`, v: evF.res, res: true }])}</section>` : '';
+  const FT = festasPlay({}), fu = ordemU().filter(i => OK[i] && ehPlay(i)).map(i => ({ i, F: festasPlay({ u: i }) })).filter(x => x.F);
+  const plan = FT ? `<section class="cartao"><h2>Na planilha</h2><p class="exp">As festas entram no faturamento do Play, como na planilha: ${brl(FT.v)}, ${festaSub(FT)}.</p>${lst(fu.map(x => ({ ir: { v: 'festas', u: x.i }, t: C.U[x.i], s: pct(x.F.pct) + ' do faturamento dele', v: x.F.v })))}</section>` : '';
   if (!FESTAS) return `<div class="carregando">Buscando as festas do sistema…</div>${plan}`;
   if (FESTAS.erro) return `<div class="cartao vazio">${esc(FESTAS.erro)}<br><button class="btn btn-claro" data-festas-de-novo>Tentar de novo</button></div>${plan}`;
   const L = FESTAS.festas.map((f, i) => Object.assign({ i }, f)).filter(f => FOCO.includes(+f.data.slice(5, 7)) && festaVale(f));
@@ -1467,10 +1489,20 @@ const NIVEL = {
     const A = conta(o), x = M0.U.find(y => y.i === o.u), Ax = x && !o.m ? x.A : null;
     const rk = Ax ? `<div class="risco-box"><span class="selo ${RISCO[Ax.risco][1]}">${RISCO[Ax.risco][0]}</span><span>folga de ${pct(Ax.folga)} · ${Ax.verdes} ${Ax.verdes === 1 ? 'mês' : 'meses'} no verde e ${Ax.vermelhos} no vermelho${Ax.pe_mes != null ? ` · para empatar, ${brl(Ax.pe_mes)} por mês` : ''}</span></div>` : '';
     const ms = !o.m && x ? M0.meses.filter(m => x.M[m] && x.M[m].tem).map(m => ({ ir: { v: 'mes', m, u: o.u }, t: cap(MESES[m - 1]), s: `faturou ${brl(x.M[m].fat)} · gastou ${brl(x.M[m].desp)}`, v: x.M[m].res, res: true })) : [];
-    return { t: C.U[o.u], s: (o.m ? cap(MESES[o.m - 1]) : cap(periodoTxt(FOCO))) + ' de ' + C.ano, h: tiles4(o, A) + rk + (ms.length ? bloco('Mês a mês', lst(ms)) : '')
+    const FP = ehPlay(o.u) ? festasPlay(o) : null, fp = FP ? bloco('Festas, dentro do Play', lst([{ ir: Object.assign(base(o), { v: 'festas' }), t: 'Festas', s: festaSub(FP) + (FP.qv ? ' · ' + int(FP.qv) + (FP.qv === 1 ? ' venda' : ' vendas') : ''), v: FP.v }], { barra: false })) : '';
+    return { t: C.U[o.u], s: (o.m ? cap(MESES[o.m - 1]) : cap(periodoTxt(FOCO))) + ' de ' + C.ano, h: tiles4(o, A) + rk + fp + (ms.length ? bloco('Mês a mês', lst(ms)) : '')
       + porSemana(o, (w, A2) => ({ ir: Object.assign(base(o), { v: 'semana', w }), t: cap(SEM[w - 1][2]), s: `vendeu ${brl(A2.fat)} · gastou ${brl(A2.desp)}`, v: A2.res, res: true }))
       + bloco('O que vendeu', lst(itensDe(o, A), { vazio: 'Nada vendido.' })) + bloco('Para onde foi o dinheiro', lst(centrosDe(o, null), { vazio: 'Nenhuma despesa.' }))
       + (A.inv > 0.004 ? bloco('À parte', lst([{ ir: Object.assign(base(o), { v: 'inv' }), t: 'Investimento', s: 'não entra no lucro', v: A.inv }], { barra: false })) : '') + linhasDe(o) };
+  },
+  festas(o) {   /* 4.31: as festas dentro do Play */
+    const F = festasPlay(o) || { v: 0, fat: 0, qv: 0, pct: null }, L = filtraF(escopo(o)).filter(r => ehPlay(r[2]) && ehFesta(r[3]));
+    const us = o.u == null ? gF(L, r => r[2]).map(x => { const G = festasPlay(Object.assign(base(o), { u: x.k })); return { ir: Object.assign(base(o), { v: 'festas', u: x.k }), t: C.U[x.k], s: G && G.pct != null ? pct(G.pct) + ' do faturamento dele' : '', v: x.v }; }) : [];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gF(L, r => r[0])).map(x => { const G = festasPlay(Object.assign(base(o), { m: x.k })); return { ir: Object.assign(base(o), { v: 'festas', m: x.k }), t: cap(MESES[x.k - 1]), s: G ? festaSub(G) : '', v: x.v }; }) : [];
+    const its = gF(L, r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'item', item: x.k }), t: nomeItem(C.I[x.k]), s: subItem(x, 0), v: x.v }));
+    return { t: 'Festas no Play', s: rotulo(o), h: grande('Festas', brl(F.v), [F.pct != null ? pct(F.pct) + ' do faturamento do Play (' + brl(F.fat) + ')' : '', F.qv ? int(F.qv) + (F.qv === 1 ? ' venda' : ' vendas') : ''].filter(Boolean).join(' · '))
+      + '<p class="exp">As festas entram no faturamento do Play, como na planilha. Aqui está quanto delas está dentro dele.</p>'
+      + (us.length > 1 ? bloco('Por unidade', lst(us)) : '') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '') + (its.length ? bloco('Os itens', lst(its)) : '') };
   },
   unis(o) {
     const L = M0.U.filter(x => o.s > 0 ? x.A.res > 0.004 : x.A.res < -0.004);
