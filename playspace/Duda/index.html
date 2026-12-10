@@ -254,6 +254,7 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
 
 async function abrir() {
   document.title = 'Relatório Duda · Play Space';
+  { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
   $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa">${COROA}</span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
   await carregar();
