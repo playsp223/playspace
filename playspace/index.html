@@ -2024,6 +2024,7 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .app-c img { width: 56px; height: 56px; border-radius: 15px; flex: none; box-shadow: 0 6px 14px rgba(59, 59, 59, .14); }
 .app-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; } .app-t b { font-size: 16px; color: var(--tinta); } .app-t > span { font-size: 13px; line-height: 1.4; color: var(--tinta-2); }
 .app-t .acoes { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; } .app-t .acoes .bt { max-width: 100%; }
+.app-t > span b { font-size: inherit; } .app-t .acoes a.bt { text-decoration: none; color: inherit; } .app-t .acoes a.bt.forte { color: #fff; }   /* 4.34: o negrito no meio do texto do mesmo tamanho; o link com cara de botão */
 .app-aviso { padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px dashed var(--borda-2); }
 /* 0.93: o cupom fiscal de cada pagamento */
 .cupons-ch b { background: var(--mostarda); color: #3B3B3B; } .cupons-ch.alerta b { background: var(--erro); color: #fff; }
@@ -2901,7 +2902,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.33';
+const VERSAO = '4.34';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7406,6 +7407,21 @@ function baixarAtalhoFin() {
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
   toast('Baixado. Abra o arquivo: o ícone Play Space Finanças aparece na área de trabalho.');
 }
+/* 4.34 (o dono: "faz o ícone para baixar o app da Duda"): o instalador do app da Duda no Windows, do mesmo jeito que o das Finanças: cria o
+   ícone "App da Duda" (a menina na bola) na área de trabalho e abre a Duda numa janela só dela, com um perfil só dela */
+const ATALHO_DUDA = 'Instalar App da Duda.bat';
+const PS_ATALHO_DUDA = PS_ATALHO_FIN.replace("$n = 'Play Space Finan' + [char]231 + 'as';", "$n = 'App da Duda';");
+const textoAtalhoDuda = () => { const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return ['@echo off', 'rem App da Duda: cria o icone App da Duda na area de trabalho e abre o app da Duda numa janela so dele.', 'rem Dali em diante, abra o app da Duda sempre pelo icone.',
+    `set "URL=${noBat(base)}Duda/"`, `set "ICOURL=${noBat(base)}img/duda.ico"`, 'set "PASTA=%LOCALAPPDATA%\\PlaySpace"', 'set "PERFIL=%PASTA%\\Duda"', 'set "ICO=%PASTA%\\duda.ico"', ...NAV_BAT,
+    'if not exist "%NAV%" goto semnav', 'if not exist "%PASTA%" mkdir "%PASTA%"', 'echo Preparando o app da Duda neste computador. So um instante...', 'if not exist "%ICO%" curl.exe -s -f -L --connect-timeout 5 -m 20 -o "%ICO%.baixando" "%ICOURL%" >nul 2>&1 && move /y "%ICO%.baixando" "%ICO%" >nul 2>&1',
+    `powershell -NoProfile -Command "${PS_ATALHO_DUDA}" >nul 2>&1`, 'start "" "%NAV%" --start-maximized --user-data-dir="%PERFIL%" --no-first-run --no-default-browser-check --app="%URL%"', 'exit /b 0', ':semnav', 'echo Nao achei o Chrome nem o Edge neste computador.', 'pause', ''].join('\r\n'); };
+function baixarAtalhoDuda() {
+  if (MODO !== 'servidor') { toast('O instalador do app da Duda é baixado no site da loja: lá ele já vem com o endereço do sistema.'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([textoAtalhoDuda()], { type: 'application/octet-stream' })); a.download = ATALHO_DUDA;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast('Baixado. Abra o arquivo: o ícone App da Duda aparece na área de trabalho.');
+}
 /* 4.08: o endereço do app da Duda (a pasta Duda, ao lado do sistema) */
 const dudaEndereco = () => { try { return new URL('Duda/', location.href).href.replace(/^https?:\/\//, ''); } catch (e) { return 'Duda/'; } };
 function folhaApp() {
@@ -7416,8 +7432,8 @@ function folhaApp() {
       `<button type="button" class="bt forte tap" data-act="app-ps" id="app-ps">${ic(IC.baixa)} Baixar o Play Space (Windows)</button>${noMac() ? `<button type="button" class="bt tap" data-act="papel-mac">${ic(IC.copia, 16, 2.4)} Copiar o comando (Mac)</button>` : ''}`)}
     ${gestor() ? cartao('img/financas-192.png', 'Play Space Finanças', 'O financeiro: relatórios, contas a pagar, caixa e festas. Entra com o login das Finanças.',
       `<button type="button" class="bt forte tap" data-act="app-fin" id="app-fin">${ic(IC.baixa)} Baixar as Finanças (Windows)</button>`) : ''}
-    ${gestor() && EU.duda && MODO === 'servidor' ? cartao('Duda/icone-192.png?v=menina', 'App da Duda (celular)', `O relatório da dona, no celular: o resultado e o risco de cada unidade. Só entra quem tem a chave "Abre o app da Duda" (na Equipe), com o login do Play Space. No celular, abra <b>${esc(dudaEndereco())}</b> e toque em <b>Adicionar à Tela de Início</b> (iPhone: no Safari, Compartilhar; Android: no Chrome, o menu ⋮).`,
-      `<a class="bt forte tap" id="app-duda" href="Duda/" target="_blank" rel="noopener">${ic(IC.vai)} Abrir o app da Duda</a><button type="button" class="bt tap" data-act="app-duda-copiar">${ic(IC.copia, 16, 2.4)} Copiar o endereço</button>`) : ''}</div>
+    ${gestor() && EU.duda && MODO === 'servidor' ? cartao('Duda/icone-192.png?v=menina', 'App da Duda', `O relatório da dona: o resultado e o risco de cada unidade. Só entra quem tem a chave "Abre o app da Duda" (na Equipe), com o login do Play Space. ${ehComputador() ? '<b>No computador</b>, toque em Baixar: o ícone da Duda vai para a área de trabalho. ' : ''}<b>No celular</b>, abra <b>${esc(dudaEndereco())}</b> e toque em <b>Adicionar à Tela de Início</b> (iPhone: no Safari, Compartilhar; Android: no Chrome, o menu ⋮).`,
+      `${ehComputador() ? `<button type="button" class="bt forte tap" data-act="app-duda-baixar" id="app-duda-baixar">${ic(IC.baixa)} Baixar o app da Duda (Windows)</button>` : ''}<a class="bt${ehComputador() ? '' : ' forte'} tap" id="app-duda" href="Duda/" target="_blank" rel="noopener">${ic(IC.vai)} Abrir o app da Duda</a><button type="button" class="bt tap" data-act="app-duda-copiar">${ic(IC.copia, 16, 2.4)} Copiar o endereço</button>`) : ''}</div>
     <ol class="imp-passos"><li>Toque em <b>Baixar</b>. Se o navegador perguntar, escolha <b>Manter</b>.</li>
       <li>Abra o arquivo baixado (dois cliques). Se o Windows avisar, toque em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>.</li>
       <li>Pronto: o ícone aparece na área de trabalho e o sistema abre. Daí em diante, abra sempre pelo ícone.</li></ol>
@@ -14055,7 +14071,7 @@ function telaAjustes0() {
       <p class="explica">As conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver, com aviso no celular quando um cliente começa a conversar. A equipe continua respondendo no celular, como sempre.</p>
       <a class="bt forte largo tap" href="insta/" target="_blank" rel="noopener">Abrir o Insta</a></div>` : ''}
     <div class="card" id="aj-app"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.baixa, 20)} Aplicativo no computador</h2></div>
-      <p class="explica">O ícone do <b>Play Space</b>${gestor() ? ' e o das <b>Finanças</b>' : ''} na área de trabalho do Windows: o sistema abre numa janela só dele, com cara de programa.${gestor() && EU.duda ? ' E o <b>app da Duda</b>, no celular.' : ''}</p>
+      <p class="explica">O ícone do <b>Play Space</b>${gestor() ? ' e o das <b>Finanças</b>' : ''} na área de trabalho do Windows: o sistema abre numa janela só dele, com cara de programa.${gestor() && EU.duda ? ' E o <b>app da Duda</b>, no computador e no celular.' : ''}</p>
       <button type="button" class="bt forte largo tap" data-act="app-baixar">${ic(IC.baixa, 18)} Baixar o aplicativo</button></div>
     ${gestor() && MODO === 'servidor' ? `<div class="card" id="aj-festas"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.chapeu, 18)} Festas: a planilha</h2></div>
       <p class="explica">Traga as festas da planilha do Excel, no formato da <b>"Planilha detalhada de festas"</b> (uma aba de festas para cada unidade e, se tiver, as abas "Extra"). Elas entram no calendário, na aba <b>Festas do mês</b> e nas Finanças → Festas, com os custos, o lucro e os upgrades. O caixa não muda, e importar de novo não duplica.</p>
@@ -14296,6 +14312,7 @@ const ACOES = {
   'cmag-conferir': el => cmagConferir(el),
   'cmag-usar': el => cmagUsarBt(el),
   'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
+  'app-duda-baixar': () => baixarAtalhoDuda(),   /* 4.34 */
   'app-duda-copiar': async () => { const t = dudaEndereco(); try { await navigator.clipboard.writeText(t); toast('Endereço copiado: ' + t); } catch (e) { toast(t); } },   /* 4.08 */
   'app-ps': () => { baixarAtalhoImp(); if (MODO === 'servidor') toast('Baixado. Abra o arquivo: o ícone Play Space aparece na área de trabalho.'); }, 'papel-ajuste-win': () => baixarAjusteImp(),   /* 2.09 */ 'ver-foguetes': () => foguetes(10, null), 'ver-pacotao': () => pacotao(30, null),   /* 3.47 */ 'papel-sem-cabec': () => baixarRegCabec(true), 'papel-com-cabec': () => baixarRegCabec(false),   /* 3.46 */
   'papel-ajuste-mac': el => { if (MODO !== 'servidor') { toast('O comando do Mac é copiado no site da loja: lá ele já vem com o endereço do sistema.'); return; } copiarTexto(comandoAjusteMac(), 'Comando do Mac', el); },

@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone do app da Duda no computador (4.34)
+
+O dono pediu: **"Faz o ícone para baixar o app da Duda."**
+
+- Em **Baixar o aplicativo** (pela Conta ou por Ajustes → Aplicativo no computador), o cartão **App da Duda** ganhou o botão **"Baixar o app da Duda (Windows)"**, igual aos do Play Space e das Finanças. O cartão só aparece para o gestor que tem a chave "Abre o app da Duda".
+- O arquivo baixado (`Instalar App da Duda.bat`) é o mesmo instalador das Finanças, mudando só o nome, o endereço, o ícone e o perfil:
+  - cria o ícone **App da Duda** (a menina na bola) na área de trabalho;
+  - abre a Duda numa janela só dela, com um perfil só dela;
+  - o ícone vem de `img/duda.ico`, feito do ícone do celular da Duda (16 a 256 px).
+- No celular, o cartão não mostra o botão do Windows: fica **"Abrir o app da Duda"** em destaque e a explicação de **Adicionar à Tela de Início**.
+- O negrito no meio do texto dos cartões ficou do tamanho do texto, e o "Abrir o app da Duda" ficou com cara de botão (antes aparecia como link azul).
+- Testado num computador de teste: o arquivo baixado tem o nome certo, abre a Duda com o ícone dela e é igual ao das Finanças fora o nome, o endereço, o ícone e o perfil. O ícone está no site, a folha cabe no celular e não há erros na página. O Windows em si não foi testado aqui: o instalador é o mesmo que já funciona nas Finanças.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Na Casa Tom, só o gestor cadastra produto (4.33)
 
 O dono pediu: **"As meninas do Tom não podem mais registrar produto ... Apenas o gestor pode registrar produto ... pode deixar o botão, mas tem que pedir autorização para o gestor ... o gestor vai receber uma notificação onde ele vai liberar. Na Casa Tom, isso."**

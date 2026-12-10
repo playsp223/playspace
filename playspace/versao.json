@@ -1,5 +1,5 @@
 {
-  "versao": "4.33",
+  "versao": "4.34",
   "arquivos": [
     "Duda/ic-coroa.webp",
     "Duda/ic-datas.webp",
@@ -73,6 +73,7 @@
     "financas/relatorios.php",
     "financas/resumo.php",
     "financas/vivo.js",
+    "img/duda.ico",
     "img/financas-180.png",
     "img/financas-192.png",
     "img/financas-512.png",
