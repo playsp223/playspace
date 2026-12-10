@@ -35,7 +35,9 @@ html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px
    A tela de entrar fica parada, do tamanho da tela (a menina cresce ou diminui para caber: ajustaEntrar) */
 html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 #app { overflow-x: clip; }
-html.na-entrada, html.na-entrada body { height: 100%; overflow: hidden; background: #7E1320; }
+/* 4.21 (o dono: "tira aquela tarja ali embaixo"): o fundo da página atrás da tela de entrar tem a mesma cor dela. Se o iPhone deixa
+   uma faixa sem a tela por cima (embaixo ou em cima), ela fica da mesma cor e some */
+html.na-entrada, html.na-entrada body { height: 100%; overflow: hidden; background: #BF2837; }
 [hidden] { display: none !important; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -46,14 +48,13 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
    4.13: a menina se equilibrando na bola. 4.20 (o dono: "a animação tá parada" e "coloca a estética mais igual à do ponto do login [o ponto da
    Gama]. Só os formatos. Pode manter a paleta"): os formatos do ponto com as cores da Duda. As manchas de cor no fundo, a marca no alto (o ícone
    e o nome com o ponto), o cartão bem redondo, os campos e o botão em pílula e a linha com o escudo embaixo. A menina é desenhada quadro a
-   quadro, sem o fundo (anda), e no lugar do relógio do ponto fica o dia de hoje embaixo dela */
+   quadro, sem o fundo (anda), e no lugar do relógio do ponto fica o dia de hoje embaixo dela.
+   4.21 (o dono: "a transição da cor da animação tem que estar mais fluida" e "coloca tudo da mesma cor, no computador também"): a tela
+   tem uma cor só, a mesma do fundo da animação. Sem as manchas e sem o degradê, a menina não fica dentro de um quadrado no iPhone
+   (o iPhone não desenhava as manchas atrás dela) */
 .entrar { --fundo-menina: #BF2837; position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; overscroll-behavior: none;
   padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(165deg, #CB3245 0%, var(--fundo-menina) 36%, #A01C2B 74%, #7E1320 100%); }
-.entrar .bolha { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(46px); }
-.entrar .b1 { width: 380px; height: 380px; right: -150px; top: -170px; background: #F2707D; opacity: .55; }
-.entrar .b2 { width: 320px; height: 320px; left: -160px; bottom: -150px; background: #F6C3C8; opacity: .32; }
-.entrar .b3 { width: 220px; height: 220px; left: -140px; top: 40%; background: #E8506A; opacity: .45; }
+  background: var(--fundo-menina); }
 .entrar-caixa { position: relative; z-index: 1; width: 100%; max-width: 400px; text-align: center; flex: none; transform-origin: 50% 50%; }
 .entrar-topo { display: flex; flex-direction: column; align-items: center; }
 .marca { display: inline-flex; align-items: center; gap: 12px; }
@@ -111,8 +112,14 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 /* ---------- a tela da Duda ---------- */
 .topo { position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; box-shadow: 0 2px 12px rgba(80, 10, 20, .25); }
 .topo-in { max-width: 1060px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
-.topo-coroa { width: 40px; height: 40px; flex: none; border-radius: 12px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; }
-.topo-coroa svg { width: 30px; height: 30px; }
+.topo-coroa { width: 42px; height: 42px; flex: none; border-radius: 13px; background: #FFFBF4; display: grid; place-items: center; box-shadow: 0 4px 12px rgba(60, 0, 10, .28); }
+.topo-coroa img { width: 34px; height: 34px; display: block; }
+/* 4.21: os ícones 3D (cada um num quadradinho claro) */
+.ic3d { width: 40px; height: 40px; flex: none; border-radius: 13px; background: #FBEFE4; display: grid; place-items: center; }
+.ic3d img { width: 32px; height: 32px; display: block; }
+.periodo .ic3d { width: 40px; height: 40px; background: #fff; border: 1.5px solid #E7DCCF; }
+.kpi-t { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; min-height: 40px; } .kpi-t small { min-width: 0; }
+.kpi.destaque .ic3d { background: rgba(255, 251, 244, .94); }
 .topo h1 { font-size: 18px; font-weight: 800; line-height: 1.15; } .topo small { display: block; font-size: 12.5px; opacity: .85; font-weight: 600; }
 .topo-sair { margin-left: auto; height: 38px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(255, 255, 255, .45); background: none; color: #fff; font-weight: 800; font-size: 14px; }
 .corpo { max-width: 1060px; margin: 0 auto; padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px)); }
@@ -188,7 +195,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.20';
+const PS_PAGINA = '4.21';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -222,24 +229,33 @@ function aviso(t, ms) { let a = $('.aviso'); if (!a) { a = document.createElemen
    4.17 (o dono: "a animação dela tem que estar acontecendo"): ela anda sempre, também com "Reduzir movimento" ligado no aparelho.
    4.20 (o dono: "a animação tá parada"): o iPhone pode parar a imagem animada (Ajustes → Acessibilidade → Movimento) e o vídeo (economia
    de bateria). Agora a menina é desenhada quadro a quadro num <canvas>, 15 quadros por segundo, tirados de 3 folhas (menina-q1..3.webp),
-   sem o fundo vermelho: isso o aparelho não para. Enquanto as folhas chegam, aparece o primeiro quadro (menina-0.webp) ---------- */
-const ANDA = { fps: 15, n: 141, w: 278, h: 411, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, folhas: ['menina-q1.webp?v=1', 'menina-q2.webp?v=1', 'menina-q3.webp?v=1'] };
+   sem o fundo vermelho: isso o aparelho não para. Enquanto as folhas chegam, aparece o primeiro quadro (menina-0.webp).
+   4.21 (o dono: "coloca a animação mais fluida, tá travada"): todos os quadros do filme, 30 por segundo (o dobro), em 6 folhas e em
+   dois grupos: as folhas 1 a 3 têm os quadros pares e as 4 a 6, os ímpares. Com o 1º grupo a menina já anda (15 por segundo); quando o
+   2º chega, ela fica a 30. Cada folha é aberta uma vez só (createImageBitmap) e fica pronta na memória, para não dar soluço na troca de
+   folha; ao sair da tela de entrar, a memória é solta ---------- */
+const ANDA = { fps: 30, n: 282, w: 278, h: 412, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, grupos: [['menina-q1.webp?v=2', 'menina-q2.webp?v=2', 'menina-q3.webp?v=2'], ['menina-q4.webp?v=2', 'menina-q5.webp?v=2', 'menina-q6.webp?v=2']] };
 function menina() {
   return `<div class="menina-box"><img class="menina" src="menina-0.webp?v=1" width="${ANDA.lado}" height="${ANDA.lado}" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
 }
-let andaFolhas = null;
-const carregaFolhas = () => andaFolhas || (andaFolhas = Promise.all(ANDA.folhas.map(src => new Promise((ok, erro) => { const i = new Image();
-  i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = () => { andaFolhas = null; erro(new Error('folha')); }; i.src = src; }))));
+let andaGrupos = [null, null];
+const abreFolha = src => new Promise((ok, erro) => { const i = new Image(); i.decoding = 'async';
+  i.onload = () => { const pronta = window.createImageBitmap ? createImageBitmap(i).catch(() => i) : (i.decode ? i.decode().then(() => i, () => i) : Promise.resolve(i)); pronta.then(ok); };
+  i.onerror = () => erro(new Error('folha')); i.src = src; });
+const carregaGrupo = g => andaGrupos[g] || (andaGrupos[g] = Promise.all(ANDA.grupos[g].map(abreFolha)).catch(e => { andaGrupos[g] = null; throw e; }));
+function soltaFolhas() { const gs = andaGrupos; andaGrupos = [null, null]; gs.forEach(p => p && p.then(fs => fs.forEach(f => { if (f && f.close) f.close(); }), () => {})); }
 function anda() {
   if (!$('.menina-box img.menina')) return;
-  carregaFolhas().then(fol => {
+  carregaGrupo(0).then(par => {
     const img = $('.menina-box img.menina'); if (!img) return;
+    let impar = null; carregaGrupo(1).then(f => { impar = f; }).catch(() => { /* fica a 15 por segundo */ });
     const cv = document.createElement('canvas'); cv.width = cv.height = ANDA.lado; cv.className = 'menina'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', img.alt);
     const g = cv.getContext('2d'); if (!g) return;
-    const desenha = q => { const f = fol[Math.floor(q / ANDA.por)], k = q % ANDA.por;
+    const desenha = q => { const fol = q % 2 ? impar : par, i = q >> 1, f = fol[Math.floor(i / ANDA.por)], k = i % ANDA.por;
       g.clearRect(0, 0, ANDA.lado, ANDA.lado); g.drawImage(f, (k % ANDA.cols) * ANDA.w, Math.floor(k / ANDA.cols) * ANDA.h, ANDA.w, ANDA.h, ANDA.ox, ANDA.oy, ANDA.w, ANDA.h); };
     let ult = 0, t0 = 0; desenha(0); img.replaceWith(cv);
-    const passo = t => { if (!cv.isConnected) return; if (!t0) t0 = t; const q = Math.floor((t - t0) * ANDA.fps / 1000) % ANDA.n; if (q !== ult) { ult = q; desenha(q); } requestAnimationFrame(passo); };
+    const passo = t => { if (!cv.isConnected) { if (!$('canvas.menina')) soltaFolhas(); return; } if (!t0) t0 = t;
+      let q = Math.floor((t - t0) * ANDA.fps / 1000) % ANDA.n; if (q % 2 && !impar) q -= 1; if (q !== ult) { ult = q; desenha(q); } requestAnimationFrame(passo); };
     requestAnimationFrame(passo);
   }).catch(() => { /* sem as folhas (sem internet): fica a menina parada */ });
 }
@@ -281,18 +297,20 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const ESCUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const COROA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11l5.5 5L16 7l5.5 9L27 11l-2.4 13H7.4z" fill="#FFE08A" stroke="#F0B43C" stroke-width="1.6" stroke-linejoin="round"/><rect x="7.4" y="24" width="17.2" height="3.4" rx="1.7" fill="#FFE08A"/><circle cx="16" cy="18" r="2" fill="#E0465A"/></svg>';
+/* 4.21 (o dono: "faz um ícone também de despesas, e depois total, as datas. E renderiza aquela coroa"): ícones em 3D, no jeito da
+   menina (feitos na AivanaLabs, desenho original, sem texto): a coroa no alto, o calendário nas datas e um em cada número (o total,
+   o faturamento, as despesas e a folga), cada um num quadradinho claro */
+const ICO = n => `<span class="ic3d"><img src="ic-${n}.webp?v=1" alt="" width="256" height="256" decoding="async" draggable="false"></span>`;
 const PDF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 11h5M11 8.5v5"/></svg>';
 
 /* 4.20: o alto da tela de entrar, nos formatos do ponto da Gama: a marca (o ícone e "duda."), a menina e o dia de hoje */
-const BOLHAS = '<i class="bolha b1"></i><i class="bolha b2"></i><i class="bolha b3"></i>';
 const hojeTxt = () => { try { return new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', ''); } catch (e) { return ''; } };
 const topoEntrar = () => `<div class="entrar-topo"><div class="marca"><span class="marca-ic"><img src="icone-192.png?v=menina" alt="" width="52" height="52"></span><h1 class="marca-nome" aria-label="Relatório Duda">duda<b>.</b></h1></div>${menina()}<p class="entrar-data">${esc(hojeTxt())}</p></div>`;
 const IR = `<span>Entrar e ver o relatório</span>${CHEVRON}`;
 function telaEntrar(msg) {
   document.title = 'Relatório Duda · Play Space';
-  $('#app').innerHTML = `<div class="entrar">${BOLHAS}<div class="entrar-caixa">${topoEntrar()}
+  $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${topoEntrar()}
     <form class="entrar-cartao" id="f-entrar" novalidate autocomplete="on">
       ${msg ? `<div class="erro" role="alert">${esc(msg)}</div>` : '<div class="erro" role="alert" hidden></div>'}
       <label class="campo"><span class="rot">Login</span><input class="inp" id="e-login" name="username" placeholder="Seu login" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
@@ -342,7 +360,7 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa">${COROA}</span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
+  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=1" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
   await carregar();
 }
@@ -380,7 +398,7 @@ function desenhar() {
   const comDados = D.comDados || [];
   const chips = `<button class="chip${MES ? '' : ' on'}" data-mes="0">${D.ano === new Date().getFullYear() ? 'Este ano' : 'Ano todo'}</button>` + comDados.map(m => `<button class="chip${MES === m ? ' on' : ''}" data-mes="${m}">${AB[m - 1]}</button>`).join('');
   if (!D.meses.length || !D.U.length) {
-    c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
+    c.innerHTML = `<div class="periodo">${ICO('datas')}<select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
       <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}<p class="pe">${botaoVersao()}</p>`;
     ligar(); return; }
   const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
@@ -392,14 +410,14 @@ function desenhar() {
   const tops = D.itens.slice(0, 8), maxIt = Math.max(1, ...tops.map(x => x.v));
   const itens = tops.map(x => `<div class="item"><div class="item-l"><b>${esc(x.item)}</b><span>${brl(x.v)}</span></div><small>${esc(x.u)}${x.qv ? ` · ${x.qv.toLocaleString('pt-BR')} vendidos` : ''}</small><div class="barrinha"><i style="width:${(x.v / maxIt * 100).toFixed(1)}%"></i></div></div>`).join('');
   const foco = MES || D.meses[D.meses.length - 1];
-  c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips" role="group" aria-label="O mês">${chips}</div></div>
+  c.innerHTML = `<div class="periodo">${ICO('datas')}<select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips" role="group" aria-label="O mês">${chips}</div></div>
     <p class="ola">${lucro ? 'A Play Space deu lucro' : 'A Play Space deu prejuízo'} ${MES ? 'em ' + esc(nomeP) : 'de ' + esc(nomeP)}</p>
     <p class="ola-sub">${ANO} · o faturamento menos as despesas de todas as unidades (sem o investimento)</p>
     <div class="kpis">
-      <div class="kpi destaque${lucro ? '' : ' ruim'}"><small>${lucro ? 'Lucro' : 'Prejuízo'}</small><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></div>
-      <div class="kpi"><small>Faturamento</small><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></div>
-      <div class="kpi"><small>Despesas</small><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></div>
-      <div class="kpi"><small>Folga antes do vermelho</small><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></div>
+      <div class="kpi destaque${lucro ? '' : ' ruim'}"><div class="kpi-t">${ICO('total')}<small>${lucro ? 'Lucro' : 'Prejuízo'}</small></div><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></div>
+      <div class="kpi"><div class="kpi-t">${ICO('faturamento')}<small>Faturamento</small></div><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></div>
+      <div class="kpi"><div class="kpi-t">${ICO('despesas')}<small>Despesas</small></div><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></div>
+      <div class="kpi"><div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></div>
     </div>
     <div class="placar"><span class="selo ok">▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</span><span class="selo ruim">▼ ${nr} no vermelho</span>${T.inv > 0.004 ? `<span class="selo neutro">Investimento à parte: ${brl(T.inv)}</span>` : ''}</div>
     <section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro; vermelho, prejuízo. O número é o resultado do mês em mil reais. Toque num mês para ver.</p>${grafico(D.TM, D.meses, MES)}<div class="dica" id="dica">${dicaMes(foco)}</div></section>
@@ -514,7 +532,7 @@ async function baixarPdf(b) {
 function maisNova(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 (async function inicio() {
   let r;
-  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar">${BOLHAS}<div class="entrar-caixa">${topoEntrar()}<div class="entrar-cartao"><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()"><span>Tentar de novo</span>${CHEVRON}</button></div></div></div>`; naEntrada(true); ajustaEntrar(); anda(); return; }
+  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${topoEntrar()}<div class="entrar-cartao"><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()"><span>Tentar de novo</span>${CHEVRON}</button></div></div></div>`; naEntrada(true); ajustaEntrar(); anda(); return; }
   if (r.ps && maisNova(r.ps, PS_PAGINA)) { let ja = ''; try { ja = sessionStorage.getItem('duda-renovou') || ''; } catch (e) { /* sem guardar */ }
     if (ja !== r.ps) { try { sessionStorage.setItem('duda-renovou', r.ps); } catch (e) { /* sem guardar */ } location.replace(location.pathname + '?v=' + encodeURIComponent(r.ps)); return; } }
   if (r.usuario) { EU = r.usuario; await abrir(); } else telaEntrar('');

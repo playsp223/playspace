@@ -823,6 +823,26 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A tela de entrar da Duda de uma cor só, a menina mais fluida e os ícones em 3D (4.21)
+
+O dono pediu: "a transição da cor da animação tem que estar mais fluida", "tira aquela tarja ali embaixo", "coloca tudo da mesma cor no computador também", "coloca a animação mais fluida, tá travada" e, no relatório, "um ícone também de despesas, e depois total, as datas. E renderiza aquela coroa".
+
+**A tela de entrar tem uma cor só.**
+- Saíram as manchas de cor e o degradê. A tela toda é do vermelho do fundo da animação (`#BF2837`), no celular e no computador.
+- No iPhone, as manchas não apareciam atrás da menina, e ela ficava dentro de um quadrado de outra cor. Com uma cor só, isso não acontece.
+- O fundo da página atrás da tela de entrar também ficou desse vermelho. Se o iPhone deixar uma faixa embaixo (ou em cima) sem a tela por cima, ela fica da mesma cor e some. Antes era um vermelho escuro, e aparecia a "tarja".
+
+**A menina anda com 30 quadros por segundo (antes, 15).**
+- Os quadros estão em 6 folhas (`Duda/menina-q1.webp` a `menina-q6.webp`, cerca de 2,9 MB no total). As folhas 1 a 3 têm os quadros pares e as 4 a 6, os ímpares.
+- Com as 3 primeiras, ela já anda (15 por segundo). Quando chegam as outras 3, ela fica a 30.
+- Cada folha é aberta uma vez só e fica pronta na memória, para não dar soluço na troca de folha. Ao entrar no relatório, essa memória é solta.
+
+**O relatório ganhou ícones em 3D, no jeito da menina.**
+- No alto, a coroa em 3D (`Duda/ic-coroa.webp`), num quadradinho claro.
+- Nas datas, um calendário (`ic-datas.webp`) antes do ano e dos meses.
+- Em cada número: moedas no lucro ou prejuízo (o total, `ic-total.webp`), um saco de dinheiro no faturamento (`ic-faturamento.webp`), uma carteira nas despesas (`ic-despesas.webp`) e um escudo na folga antes do vermelho (`ic-folga.webp`).
+- Os ícones foram feitos na AivanaLabs, com desenho original e sem texto.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A tela de entrar da Duda nos formatos do ponto, e a menina que não para (4.20)
 
 O dono pediu: "a animação tá parada" (no iPhone dele a menina não andava) e "coloca a estética mais igual à do ponto do login. Só os formatos. Mas pode manter a paleta".

@@ -1,6 +1,12 @@
 {
-  "versao": "4.20",
+  "versao": "4.21",
   "arquivos": [
+    "Duda/ic-coroa.webp",
+    "Duda/ic-datas.webp",
+    "Duda/ic-despesas.webp",
+    "Duda/ic-faturamento.webp",
+    "Duda/ic-folga.webp",
+    "Duda/ic-total.webp",
     "Duda/icone-180.png",
     "Duda/icone-192.png",
     "Duda/icone-512.png",
@@ -11,6 +17,9 @@
     "Duda/menina-q1.webp",
     "Duda/menina-q2.webp",
     "Duda/menina-q3.webp",
+    "Duda/menina-q4.webp",
+    "Duda/menina-q5.webp",
+    "Duda/menina-q6.webp",
     "api/.htaccess",
     "api/api.php",
     "api/conversas-lib.php",
