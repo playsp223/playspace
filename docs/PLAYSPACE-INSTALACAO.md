@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A versão nova aparece na hora para atualizar (4.19)
+
+Pedido do dono: "no site mesmo eu não consegui atualizar ainda".
+
+- **O que acontecia:** logo depois de uma versão nova ir para o GitHub, o "Atualizar" do site dizia "Você já está na versão mais nova". O endereço que o servidor lia (raw.githubusercontent.com/.../main/...) guarda uma cópia por **até 5 minutos**, então nesse tempo o servidor via a versão velha.
+- **Agora:** o atualizar.php pergunta ao GitHub o número do **último envio** do ramo (o `info/refs` do git, sem essa espera) e lê o `versao.json` **daquele envio**. A versão nova aparece na hora.
+- Se essa pergunta falhar, ele usa o jeito de antes (a cópia do ramo).
+- O pacote baixado para atualizar já vinha sempre do último envio (codeload); isso não mudou.
+- **Esta vez:** o servidor ainda tem o atualizar.php velho. Se aparecer "Você já está na versão mais nova", espere uns 5 minutos e tente de novo; depois da 4.19 instalada, não precisa mais esperar.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O número da versão do app da Duda atualiza sem login (4.18)
 
 Pedido do dono: "ele tá pedindo pra entrar com o login pra atualizar a versão, então eu preciso que você tire isso".

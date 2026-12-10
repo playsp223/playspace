@@ -25,8 +25,17 @@ $aqui = __DIR__;
 $atual = versaoDoHtml(@file_get_contents($aqui . '/index.html')) ?: '0';
 // a versão mais nova entre os ramos: lê o versao.json de cada um (o GitHub pode demorar até 5 min para mostrar a última)
 $melhor = null;
+// 4.19 (o dono: "no site mesmo eu não consegui atualizar ainda"): o raw.githubusercontent.com/<ramo>/ guarda a cópia por até 5 minutos. Logo depois
+// de uma versão nova, o servidor ainda via a velha e dizia "Você já está na versão mais nova". Agora pega o número do último envio do ramo
+// (o info/refs do git, que não tem essa espera) e lê o versao.json daquele envio. Se não der, fica o jeito de antes
+function shaDoRamo($ramo) {
+  $r = baixa('https://github.com/' . REPO . '.git/info/refs?service=git-upload-pack', 15);
+  return ($r && preg_match('#([0-9a-f]{40}) refs/heads/' . preg_quote($ramo, '#') . '(?=[\n\x00])#', $r, $m)) ? $m[1] : '';
+}
 foreach (RAMOS as $ramo) {
-  $j = json_decode((string)baixa('https://raw.githubusercontent.com/' . REPO . '/' . $ramo . '/playspace/versao.json?t=' . time(), 20), true);
+  $sha = shaDoRamo($ramo); $j = null;
+  if ($sha !== '') $j = json_decode((string)baixa('https://raw.githubusercontent.com/' . REPO . '/' . $sha . '/playspace/versao.json', 20), true);
+  if (!is_array($j) || empty($j['versao'])) $j = json_decode((string)baixa('https://raw.githubusercontent.com/' . REPO . '/' . $ramo . '/playspace/versao.json?t=' . time(), 20), true);
   if (!is_array($j) || empty($j['versao'])) continue;
   if ($melhor === null || version_compare((string)$j['versao'], (string)$melhor['versao'], '>')) $melhor = ['versao' => (string)$j['versao'], 'ramo' => $ramo];
 }
