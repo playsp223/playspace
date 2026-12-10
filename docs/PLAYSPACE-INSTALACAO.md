@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão vermelho de anexar a planilha na Duda (4.26)
+
+O dono pediu: "Onde eu anexo essa planilha coloca um botão vermelho."
+
+- **No alto, ao lado do Sair:** um botão vermelho que abre a escolha da planilha, em qualquer tela do app.
+  - No computador e no tablet: "Anexar a planilha".
+  - No celular: "Planilha".
+  - Nos celulares bem estreitos (menos de 360 px): só o ícone.
+- **Os outros botões de anexar** também ficaram vermelhos, com o mesmo tom (#C62F3D). São os do aviso do faturamento que falta, de "De onde vêm os números" (era claro), de "Da planilha" e das telas vazias.
+- Antes, a planilha "excel completa" foi testada só no computador de teste: entraram 4.309 linhas de faturamento, de janeiro a 22 de novembro. A soma de cada mês bateu com a planilha.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com o faturamento da planilha como histórico e os lucros em "Da planilha" (4.25)
 
 O dono pediu:

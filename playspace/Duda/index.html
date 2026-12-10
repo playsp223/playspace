@@ -574,6 +574,16 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .psec::-webkit-scrollbar { display: none; }
 .psec-b { flex: none; height: 38px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: 800 14px/1 Nunito, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
 .psec-b.on { background: var(--t); border-color: var(--t); color: #FFF9F0; }
+/* 4.26 (o dono: "onde eu anexo essa planilha coloca um botão vermelho"): todo botão de anexar a planilha é vermelho, e um fica no alto, ao lado do Sair */
+:root { --anexar: #C62F3D; }
+.btn[data-anexar], .topo-anexar { background: var(--anexar); border: 0; color: #fff; box-shadow: 0 6px 16px rgba(198, 47, 61, .3); }
+.btn[data-anexar]:active, .topo-anexar:active { transform: translateY(1px); }
+.topo-anexar { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 12px; font: 800 14px/1 Nunito, system-ui, sans-serif; white-space: nowrap; flex: none; cursor: pointer; }
+.topo-anexar svg { width: 18px; height: 18px; flex: none; }
+.topo-anexar + .topo-sair { margin-left: 0; flex: none; }
+.topo-anexar .ta-c { display: none; }
+@media (max-width: 520px) { .topo-anexar .ta-l { display: none; } .topo-anexar .ta-c { display: inline; } .topo-anexar { padding: 0 12px; } .topo-in { gap: 8px; } }
+@media (max-width: 359px) { .topo-anexar .ta-c { display: none; } .topo-anexar { width: 40px; padding: 0; justify-content: center; } }
 .pl-por { margin: 2px 0 4px; } .pl-por .psec-b { height: 34px; font-size: 13px; padding: 0 13px; }
 .pl-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
 @media (min-width: 1000px) { .pl-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
@@ -622,7 +632,7 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.25';
+const PS_PAGINA = '4.26';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -957,7 +967,7 @@ const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}<
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-anexar" data-anexar aria-label="Anexar a planilha">${PLAN_IC}<span class="ta-l">Anexar a planilha</span><span class="ta-c">Planilha</span></button><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
     <div class="vista-l"><nav class="vista" id="vista" aria-label="O que ver"><button type="button" data-vista="rel">${icm('resumo')}Relatório</button><button type="button" data-vista="plan">${PLAN_IC}Da planilha</button></nav></div>
     <div class="filtros" id="filtros"></div></header>
@@ -1636,7 +1646,7 @@ function cartaoPlan() {
     <div class="plan-vivo"><i aria-hidden="true"></i><span>${vivo}</span></div>
     ${B && PLok && !PL ? '<p class="exp plan-rec">Os lucros e as contas prontas da planilha (as abas "Bruto x Líquido" e "Margem de Faturamento") ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem em "Da planilha", no menu de cima.</p>' : ''}
     ${B && !B.nrec ? '<p class="exp plan-rec">Os recebimentos (o líquido, por forma de pagamento) e a Rede ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem na aba Recebimentos.</p>' : ''}
-    <div class="plan-acoes"><button class="btn btn-claro" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
+    <div class="plan-acoes"><button class="btn btn-red" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
 }
 function escolherPlanilha() {
   if (lendo) return;
