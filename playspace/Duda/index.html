@@ -227,7 +227,7 @@ html.na-entrada, html.na-entrada body { background: var(--p); }
 .entrar-sobre { margin: 0 0 12px; font: 800 11px/1 Poppins, Nunito, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); }
 .marca-nome { font-size: 50px; letter-spacing: -.055em; color: var(--ink); padding-bottom: 0; } .marca-nome b { color: var(--ponto); }
 .entrar.baixa .marca-nome { font-size: 40px; }
-.menina-box { background: var(--s); border-radius: 30px; margin: 12px auto 14px; }
+.menina-box { background: #BF2837; border-radius: 30px; margin: 12px auto 14px; }   /* 4.23 (o dono: "deixa ela no primeiro mesmo ... só faz os recortes"): a menina original (as folhas da 4.21, sem tratar a cor) no vermelho em que ela foi feita */
 .entrar-data { color: var(--ink-2); }
 .entrar-frase { display: none; }
 .entrar-cartao { background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(59, 40, 45, .08); border-radius: 26px; }
@@ -277,13 +277,173 @@ html.na-entrada, html.na-entrada body { background: var(--p); }
 .plan-ic { background: var(--s2); color: var(--ink); }
 @media (max-width: 640px) { .topo h1 { font-size: 22px; } .ola { font-size: 21px; } .kpis .kpi b { font-size: 18px; white-space: nowrap; letter-spacing: -.03em; } }
 @media (max-width: 360px) { .kpis .kpi b { font-size: 16px; } }
+/* =====================================================================
+   4.23: o topo da cor da entrada (sem o rosa), as abas que passam com o dedo, os filtros (o período e as unidades) e as folhas do detalhe.
+   Cada aba rola sozinha; o topo fica parado. Tudo que abre um detalhe tem a setinha (›).
+   ===================================================================== */
+html.no-app, html.no-app body { height: 100%; overflow: hidden; }
+.casca { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+.topo { position: relative; flex: none; background: var(--p); border-bottom: 1px solid var(--line); padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 0; }
+.topo-coroa { background: var(--s2); width: 40px; height: 40px; }
+.topo-sair { background: var(--card); border-color: var(--line); }
+.abas { max-width: 1060px; margin: 4px auto 0; display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+.abas::-webkit-scrollbar { display: none; }
+.aba { flex: none; position: relative; height: 42px; padding: 0 12px; border: 0; background: none; font: 800 14.5px Nunito, system-ui, sans-serif; color: var(--ink-3); cursor: pointer; }
+.aba.on { color: var(--t); }
+.aba.on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--t); }
+.filtros { max-width: 1060px; margin: 0 auto; display: flex; gap: 8px; padding: 8px 0 10px; overflow-x: auto; scrollbar-width: none; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtro { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 10px 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 800 14px Nunito, system-ui, sans-serif; cursor: pointer; }
+.filtro svg { width: 18px; height: 18px; flex: none; color: var(--ink-2); } .filtro .baixo { width: 16px; height: 16px; }
+.filtro.on { background: var(--s2); border-color: var(--s3); }
+.paineis { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.paineis::-webkit-scrollbar { display: none; }
+.painel { flex: 0 0 100%; width: 100%; min-width: 0; overflow-x: hidden; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.painel .corpo { padding-top: 14px; transition: opacity .15s; }
+.seta { width: 16px; height: 16px; flex: none; color: var(--ink-3); }
+[data-ir] { cursor: pointer; }
+button.kpi { position: relative; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.kpi > .seta { position: absolute; top: 12px; right: 10px; } .kpi.destaque > .seta { color: rgba(255, 255, 255, .85); }
+button.selo { border: 0; font-family: inherit; cursor: pointer; }
+.uni[data-ir] { cursor: pointer; border-radius: 12px; } .uni[data-ir]:hover { background: rgba(59, 59, 59, .03); }
+.dica-ver { display: block; color: var(--ink-2); font-size: 12.5px; margin-top: 2px; }
+.lst { margin: 4px 0 4px; }
+.lin { display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; column-gap: 8px; width: 100%; padding: 10px 4px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; color: var(--ink); text-align: left; }
+.lin:first-child { border-top: 0; } .lin.fixa { grid-template-columns: minmax(0, 1fr) auto; }
+button.lin { cursor: pointer; border-radius: 0; } button.lin:hover { background: rgba(59, 59, 59, .03); } button.lin:active { background: var(--s2); }
+.lin-t { min-width: 0; } .lin-t b { display: block; font-weight: 800; overflow-wrap: anywhere; } .lin-t small { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.35; }
+.lin-v { font: 800 15px/1.2 Poppins, Nunito, system-ui, sans-serif; white-space: nowrap; text-align: right; }
+.lin-v.pos { color: var(--ok); } .lin-v.neg { color: var(--bad); }
+.lin-b { grid-column: 1 / -1; display: block; height: 6px; margin-top: 7px; border-radius: 99px; background: rgba(59, 59, 59, .07); overflow: hidden; }
+.lin-b i { display: block; height: 100%; border-radius: 99px; background: rgba(59, 59, 59, .5); }
+.lin-b.pos i { background: var(--g-pos); } .lin-b.neg i { background: var(--g-neg); }
+.mais { display: flex; align-items: center; gap: 4px; margin: 8px 0 0 auto; border: 0; background: none; font: 800 14px Nunito, system-ui, sans-serif; color: var(--ink); cursor: pointer; padding: 6px 2px; }
+.nada { color: var(--ink-3); font-size: 13.5px; margin: 6px 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.tiles.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .tiles.tres { grid-template-columns: 1fr 1fr; } .tiles.tres > :first-child { grid-column: 1 / -1; } }
+.tile { position: relative; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; text-align: left; font: inherit; color: var(--ink); }
+button.tile { cursor: pointer; } button.tile:hover { border-color: var(--s3); }
+.tile small { display: block; font: 800 11px Nunito, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); padding-right: 16px; }
+.tile b { display: block; font: 800 17.5px/1.25 Poppins, Nunito, system-ui, sans-serif; margin: 3px 0 1px; overflow-wrap: anywhere; }
+.tile span { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.3; }
+.tile > .seta { position: absolute; top: 10px; right: 8px; }
+.tile.pos b { color: var(--ok); } .tile.neg b { color: var(--bad); }
+.botoes { display: grid; gap: 8px; margin: 14px 0 6px; }
+.ver-linhas { display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; font-size: 14.5px; width: 100%; }
+.ver-linhas svg { width: 18px; height: 18px; }
+.cartao-tit { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; padding: 0 0 4px; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.cartao-tit h2 { margin: 0; flex: 1; } .cartao-tit span { font: 800 15px Poppins, Nunito, sans-serif; white-space: nowrap; } .cartao-tit .pos { color: var(--ok); } .cartao-tit .neg { color: var(--bad); }
+.matriz-caixa { overflow-x: auto; }
+.matriz { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 300px; }
+.matriz th { font: 800 11px/1.15 Nunito, system-ui, sans-serif; color: var(--ink-2); text-align: right; padding: 2px 4px 7px; vertical-align: bottom; }
+.matriz th:first-child, .matriz td:first-child { text-align: left; width: 42px; }
+.matriz td { padding: 0; border-top: 1px solid var(--line); font: 800 13px Nunito, system-ui, sans-serif; color: var(--ink-2); text-align: right; }
+.matriz td button { width: 100%; height: 36px; border: 0; background: none; font: 800 13.5px Poppins, Nunito, sans-serif; text-align: right; padding: 0 4px; color: var(--ink); cursor: pointer; border-radius: 8px; }
+.matriz td button:hover { background: var(--s2); } .matriz .pos { color: var(--ok); } .matriz .neg { color: var(--bad); } .matriz .sem { padding: 0 4px; color: var(--ink-3); }
+.matriz tr.on td { background: var(--s2); } .matriz tfoot td { border-top: 2px solid rgba(59, 59, 59, .35); }
+.ucard { cursor: pointer; } .ucard:hover { border-color: var(--s3); }
+.ucard-t { display: flex; align-items: center; gap: 8px; } .ucard-t b { flex: 1; font: 800 16.5px/1.25 Poppins, Nunito, sans-serif; }
+.ucard-res { font: 800 22px/1.2 Poppins, Nunito, sans-serif; margin: 8px 0 2px; } .ucard-res.pos { color: var(--ok); } .ucard-res.neg { color: var(--bad); }
+.ucard-res small { font: 700 13px Nunito, system-ui, sans-serif; color: var(--ink-2); }
+.ucard-n { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.ucard-n div { background: var(--p); border-radius: 12px; padding: 7px 9px; min-width: 0; }
+.ucard-n small { display: block; font: 800 10.5px Nunito, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-2); }
+.ucard-n b { font: 800 13.5px Poppins, Nunito, sans-serif; white-space: nowrap; }
+@media (max-width: 520px) { .ucard-n { grid-template-columns: 1fr 1fr; } }
+.ucard-p { color: var(--ink-2); font-size: 13.5px; margin: 4px 0 0; }
+.pontos { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+.pontos i { width: 22px; height: 22px; border-radius: 7px; font: 800 10px/22px Nunito, system-ui, sans-serif; text-align: center; color: #fff; font-style: normal; }
+.pontos i.pos { background: var(--g-pos); } .pontos i.neg { background: var(--g-neg); } .pontos i.zero { background: rgba(59, 59, 59, .12); color: var(--ink-2); }
+.riscos div { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-2); } .riscos div:first-child { border-top: 0; } .riscos .selo { flex: none; min-width: 120px; justify-content: center; }
+.risco-box { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; margin: 0 0 6px; font-size: 13.5px; color: var(--ink-2); }
+.risco-box .selo { flex: none; }
+.meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 9px 0 7px; border-top: 1px solid var(--line); }
+.meta:first-of-type { border-top: 0; } .meta b { font-weight: 800; } .meta .v { font: 800 15px Poppins, Nunito, sans-serif; text-align: right; white-space: nowrap; }
+.meta-barra { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: rgba(59, 59, 59, .08); overflow: hidden; } .meta-barra i { display: block; height: 100%; background: var(--t); border-radius: 99px; } .meta-barra i.ok { background: var(--g-pos); }
+.meta small { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-2); } .meta small.ok { color: var(--ok); font-weight: 800; }
+.plan-rec { margin: 10px 0 0; }
+/* a folha do detalhe: de baixo para cima no celular; do lado direito no computador */
+.folha-fundo { position: fixed; inset: 0; z-index: 30; background: rgba(31, 31, 31, 0); transition: background .22s; }
+.folha-fundo.aberta { background: rgba(31, 31, 31, .35); }
+.folha { position: absolute; left: 0; right: 0; bottom: 0; top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--p); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; transform: translateY(100%); transition: transform .26s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 -10px 40px rgba(0, 0, 0, .14); }
+.folha-fundo.aberta .folha { transform: none; }
+@media (min-width: 760px) { .folha { left: auto; top: 0; width: 560px; border-radius: 22px 0 0 22px; transform: translateX(100%); } }
+.folha-topo { flex: none; display: grid; grid-template-columns: 42px minmax(0, 1fr) 42px; align-items: center; gap: 6px; padding: 10px 10px 9px; border-bottom: 1px solid var(--line); }
+.folha-topo button { width: 42px; height: 42px; border-radius: 13px; border: 0; background: var(--s2); color: var(--ink); font: 800 26px/1 Nunito, system-ui, sans-serif; display: grid; place-items: center; cursor: pointer; padding: 0 0 3px; }
+.folha-tit { text-align: center; min-width: 0; }
+.folha-tit h3 { margin: 0; font: 800 17px/1.25 Poppins, Nunito, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folha-tit small { display: block; color: var(--ink-2); font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folha-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px calc(26px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.folha-corpo h4 { margin: 20px 0 2px; font: 800 16px/1.3 Poppins, Nunito, sans-serif; }
+.folha-corpo h5 { margin: 14px 0 2px; font: 800 12px Nunito, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.folha-corpo .exp { color: var(--ink-2); font-size: 13.5px; margin: 4px 0 6px; }
+.folha-corpo .lst { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 10px; }
+.big { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 13px 16px; margin-bottom: 10px; }
+.big small { display: block; font: 800 12px Nunito, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.big b { display: block; font: 800 28px/1.2 Poppins, Nunito, sans-serif; letter-spacing: -.02em; margin: 2px 0; overflow-wrap: anywhere; }
+.big.pos b { color: var(--ok); } .big.neg b { color: var(--bad); } .big span { display: block; color: var(--ink-2); font-size: 13.5px; }
+.conta { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 14px; margin: 4px 0 8px; }
+.conta div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px dashed rgba(59, 59, 59, .16); }
+.conta div:first-child { border-top: 0; } .conta span { color: var(--ink-2); } .conta b { white-space: nowrap; font-weight: 800; text-align: right; }
+.conta .sub { border-top: 1.5px solid rgba(59, 59, 59, .35); } .conta .sub span { color: var(--ink); font-weight: 800; }
+.conta .pos { color: var(--ok); } .conta .neg { color: var(--bad); }
+.lancs { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 0 12px; }
+.lanc { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); align-items: start; }
+.lanc:first-child { border-top: 0; }
+.lanc-d { font: 800 13px/1.4 Nunito, system-ui, sans-serif; color: var(--ink-2); }
+.lanc-t { min-width: 0; } .lanc-t b { display: block; font-weight: 800; overflow-wrap: anywhere; } .lanc-t small { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.lanc-v { font: 800 14.5px/1.4 Poppins, Nunito, sans-serif; white-space: nowrap; }
+.esc-anos { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+.esc-op { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); font: inherit; color: var(--ink); margin: 4px 0 10px; cursor: pointer; }
+.esc-op b { display: block; font-weight: 800; font-size: 15.5px; } .esc-op small { color: var(--ink-2); } .esc-op.on { border-color: var(--t); box-shadow: inset 0 0 0 1px var(--t); }
+.esc-meses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.esc-mes { height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); font: 800 15px Nunito, system-ui, sans-serif; color: var(--ink); cursor: pointer; }
+.esc-mes.on { background: var(--t); border-color: var(--t); color: #fff; } .esc-mes:disabled { opacity: .35; cursor: default; }
+.esc-grupo { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 4px 14px 6px; margin-bottom: 10px; }
+.esc-gt { display: flex; justify-content: space-between; align-items: baseline; width: 100%; border: 0; background: none; padding: 10px 0 8px; font: 800 16.5px Poppins, Nunito, sans-serif; color: var(--ink); cursor: pointer; text-align: left; }
+.esc-gt small { font: 800 13px Nunito, system-ui, sans-serif; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.esc-u { display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; border: 0; border-top: 1px solid var(--line); background: none; font: 700 15.5px Nunito, system-ui, sans-serif; color: var(--ink); text-align: left; padding: 0 2px; cursor: pointer; }
+.caixa { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ink-3); flex: none; display: grid; place-items: center; }
+.esc-u.on .caixa { background: var(--t); border-color: var(--t); }
+.esc-u.on .caixa::after { content: ''; width: 10px; height: 5px; border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
+.esc-pronto { width: 100%; height: 50px; margin-top: 6px; font-size: 15px; }
+@media (max-width: 640px) { .topo h1 { font-size: 21px; } .aba { padding: 0 10px; font-size: 14px; } }
+/* 4.23 (o dono: "sempre fazer uma boa experiência para o computador também"): no computador, duas colunas de cartões, a tela mais larga
+   nos monitores grandes, o realce ao passar o mouse, o contorno do teclado e as setas que passam as abas. No celular, o filtro não corta. */
+:root { --larg: 1060px; }
+@media (min-width: 1440px) { :root { --larg: 1240px; } }
+.topo-in, .abas, .filtros, .corpo { max-width: var(--larg); }
+.filtro { flex: 0 1 auto; min-width: 0; } .filtro > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 430px) { .filtros { gap: 6px; } .filtro { gap: 5px; padding: 0 8px 0 11px; font-size: 13.5px; } .filtro > svg:first-child { display: none; } }
+@media (max-width: 360px) { .filtro > span[data-curto] { font-size: 0; } .filtro > span[data-curto]::after { content: attr(data-curto); font-size: 13.5px; } }   /* o celular bem estreito: "2026" no lugar de "Este ano (2026)" */
+@media (max-width: 340px) { .kpi .ic3d { display: none; } }
+@media (max-width: 380px) { .kpi-t { gap: 7px; } .kpi .ic3d { width: 32px; height: 32px; border-radius: 11px; } .kpi .ic3d img { width: 26px; height: 26px; } .kpi-t small { letter-spacing: .02em; } }
+@media (hover: hover) {
+  .aba:hover { color: var(--ink); } .aba.on:hover { color: var(--t); }
+  .filtro:hover { border-color: var(--s3); } button.kpi:hover { border-color: var(--s3); } .kpi.destaque:hover { filter: brightness(1.04); }
+  .esc-mes:not(:disabled):hover, .esc-op:hover, .esc-u:hover { border-color: var(--s3); } .esc-u:hover { background: rgba(59, 59, 59, .03); }
+  .folha-topo button:hover { background: var(--s3); }
+}
+.casca :focus-visible, .folha :focus-visible { outline: 2.5px solid var(--t); outline-offset: 2px; }
+.g-pc .barra:focus-visible .gb { opacity: .8; }
+@media (min-width: 1000px) {
+  .duas, .grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  .col { min-width: 0; }
+  .grade > .cartao { margin-bottom: 14px; }
+  .botoes { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .painel .corpo { padding-left: 20px; padding-right: 20px; }
+  .folha { width: min(620px, calc(100vw - 60px)); }
+  .folha-corpo { padding-left: 20px; padding-right: 20px; }
+}
+@media (min-width: 1000px) and (max-width: 1199px) { .grade .ucard-n { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.22';
+const PS_PAGINA = '4.23';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -324,9 +484,9 @@ function aviso(t, ms) { let a = $('.aviso'); if (!a) { a = document.createElemen
    dois grupos: as folhas 1 a 3 têm os quadros pares e as 4 a 6, os ímpares. Com o 1º grupo a menina já anda (15 por segundo); quando o
    2º chega, ela fica a 30. Cada folha é aberta uma vez só (createImageBitmap) e fica pronta na memória, para não dar soluço na troca de
    folha; ao sair da tela de entrar, a memória é solta ---------- */
-const ANDA = { fps: 30, n: 282, w: 278, h: 412, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, grupos: [['menina-q1.webp?v=3', 'menina-q2.webp?v=3', 'menina-q3.webp?v=3'], ['menina-q4.webp?v=3', 'menina-q5.webp?v=3', 'menina-q6.webp?v=3']] };
+const ANDA = { fps: 30, n: 282, w: 278, h: 412, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, grupos: [['menina-q1.webp?v=5', 'menina-q2.webp?v=5', 'menina-q3.webp?v=5'], ['menina-q4.webp?v=5', 'menina-q5.webp?v=5', 'menina-q6.webp?v=5']] };
 function menina() {
-  return `<div class="menina-box"><img class="menina" src="menina-0.webp?v=2" width="${ANDA.lado}" height="${ANDA.lado}" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
+  return `<div class="menina-box"><img class="menina" src="menina-0.webp?v=4" width="${ANDA.lado}" height="${ANDA.lado}" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
 }
 let andaGrupos = [null, null];
 const abreFolha = src => new Promise((ok, erro) => { const i = new Image(); i.decoding = 'async';
@@ -423,8 +583,9 @@ function telaEntrar(msg) {
 /* 4.17: a tela de entrar parada e do tamanho da tela, em qualquer celular (iPhone SE ao Pro Max, o dobrável, deitado), no tablet e no PC */
 const toque = () => { try { return matchMedia('(hover: none), (pointer: coarse)').matches; } catch (e) { return false; } };
 const tecladoAberto = () => { const v = window.visualViewport; const a = document.activeElement; return !!(v && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && v.height < innerHeight - 80); };
-function naEntrada(sim) { document.documentElement.classList.toggle('na-entrada', !!sim);
-  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = sim ? '#FFF9F0' : '#F6D6DF'; if (sim) window.scrollTo(0, 0); }
+function naEntrada(sim) { document.documentElement.classList.toggle('na-entrada', !!sim); document.documentElement.classList.toggle('no-app', !sim);
+  if (sim) { PILHA = []; const f = document.getElementById('folha'); if (f) f.remove(); }
+  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = '#FFF9F0';   /* 4.23: o topo do app tem a cor da entrada */ if (sim) window.scrollTo(0, 0); }
 function ajustaEntrar() {
   const e = $('.entrar'); if (!e || tecladoAberto()) return; const cx = $('.entrar-caixa', e), mb = $('.menina-box', e); if (!cx) return;
   cx.style.transform = ''; e.classList.remove('baixa', 'deitada'); if (mb) mb.style.cssText = '';
@@ -449,22 +610,179 @@ function ajustaEntrar() {
 /* o celular oferece guardar a senha (como no Play Space) */
 function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: l, password: s, name: EU ? EU.nome : l })).catch(() => {}); } catch (e) { /* sem guardar */ } }
 
+/* =====================================================================
+   4.23: as abas (passam com o dedo), as unidades (uma, duas ou todas) e tudo destrinchável.
+   O dono: "eu quero abas separadas ... eu quero poder passar as coisas ... tira esse rosa de cima, coloca na mesma cor da intro ... se eu
+   clicar no lucro, eu tenho que ver o que foi vendido em pacote, avulso, produto ... se eu clicar em despesa, eu quero ver o que foi de
+   despesa ... faça um para cada um" e "separe o Play e a Casa Tom, cada um com o Morumbi e o Anália ... se eu quiser selecionar dois, eu
+   seleciono".
+   O app pede ao servidor o ano inteiro somado (o cubo: duda_cubo) e faz as contas aqui, na hora, para as unidades e o mês escolhidos (as
+   mesmas contas do PDF). Cada número abre uma folha com o que tem dentro; a última folha mostra cada lançamento (duda_linhas).
+   ===================================================================== */
+let C = null, M0 = null, FOCO = [], OK = [], INVOK = [], FESTAS = null, festasPedindo = false, PILHA = [];
+const ABAS = [['resumo', 'Resumo'], ['meses', 'Mês a mês'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['desp', 'Despesas'], ['rec', 'Recebimentos'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas']];
+const GRUPOS = [['Play', ['Play Morumbi', 'Play Anália Franco']], ['Casa Tom', ['Casa Tom Morumbi', 'Casa Tom Anália Franco']], ['Eventos', ['Eventos Proprietário', 'Evento Externo']]];
+const ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Eventos Proprietário', 'Evento Externo'];
+const CURTO = { 'Play Anália Franco': 'Play Anália', 'Casa Tom Anália Franco': 'Casa Tom Anália', 'Eventos Proprietário': 'Eventos Proprietário', 'Evento Externo': 'Evento Externo' };
+const DENTRO = { 'Play Morumbi': 'Morumbi', 'Play Anália Franco': 'Anália Franco', 'Casa Tom Morumbi': 'Morumbi', 'Casa Tom Anália Franco': 'Anália Franco', 'Eventos Proprietário': 'Proprietário (as festas)', 'Evento Externo': 'Externo' };
+const DUAS = { 'Play Morumbi': 'Play<br>Morumbi', 'Play Anália Franco': 'Play<br>Anália', 'Casa Tom Morumbi': 'C. Tom<br>Morumbi', 'Casa Tom Anália Franco': 'C. Tom<br>Anália', 'Eventos Proprietário': 'Eventos<br>Propr.', 'Evento Externo': 'Evento<br>Externo' };
+const ITEM_NOME = { 'Prod': 'Produto', 'Recreação': 'Recreação (avulso)', 'Carrinho de bb': 'Carrinho de bebê', 'Sem sub item': 'Sem tipo' };
+const SEM = [[1, 7, 'dia 1 a 7'], [8, 15, 'dia 8 a 15'], [16, 31, 'dia 16 ao fim do mês']];
+const ANO_HOJE = new Date().getFullYear();
+const SETA = '<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const BAIXO = '<svg class="baixo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
+const LOJA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v9.5h16V10M3 10l1.6-5.5h14.8L21 10M3 10h18M9.5 19.5v-5h5v5"/></svg>';
+const LISTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>';
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+const int = n => Math.round(n).toLocaleString('pt-BR');
+const irA = o => ` data-ir="${esc(JSON.stringify(o))}"`;
+const sinal = v => v > 0.004 ? '▲ ' : v < -0.004 ? '▼ ' : '';
+const pctDe = (v, t) => t > 0.004 ? pct(v / t) : '';
+const nomeItem = s => ITEM_NOME[s] || s;
+const curtoU = u => CURTO[u] || u;
+const base = o => ({ m: o.m, u: o.u, w: o.w });
+const guarda = (k, v) => { try { localStorage.setItem('duda-' + k, JSON.stringify(v)); } catch (e) { /* sem guardar */ } };
+const lembra = (k, d) => { try { const v = JSON.parse(localStorage.getItem('duda-' + k)); return v == null ? d : v; } catch (e) { return d; } };
+let SEL = (x => Array.isArray(x) ? x.filter(u => typeof u === 'string') : [])(lembra('unidades', []));
+let ABA = (x => Number.isInteger(x) && x >= 0 && x < ABAS.length ? x : 0)(lembra('aba', 0));
+function periodoTxt(ms) { if (!ms.length) return 'sem lançamentos'; const a = MESES[ms[0] - 1], b = MESES[ms[ms.length - 1] - 1]; return a === b ? a : `${a} a ${b}`; }
+function rotulo(o) { const p = o.m ? cap(MESES[o.m - 1]) + (o.w ? ', ' + SEM[o.w - 1][2] : '') : cap(periodoTxt(FOCO)); return `${p} de ${C.ano} · ${o.u != null ? C.U[o.u] : nomeSel()}`; }
+function nomeSel() {
+  if (!SEL.length) return 'Todas as unidades';
+  for (const [g, l] of GRUPOS) if (SEL.length === l.length && l.every(u => SEL.includes(u))) return g + (l.length === 2 ? ' (os dois)' : '');
+  if (SEL.length === 1) return SEL[0];
+  if (SEL.length === 2) return SEL.map(curtoU).join(' + ');
+  return SEL.length + ' unidades';
+}
+/* as unidades do ano, na ordem da planilha (o investimento e o que saiu, como o Bolo e o Play Lab, ficam de fora) */
+function ordemU() {
+  const o = u => { const i = ORDEM.indexOf(u); return i < 0 ? 99 : i; };
+  return C.U.map((u, i) => i).filter(i => C.U[i] !== 'Investimento' && !C.fora.includes(C.U[i])).sort((a, b) => o(C.U[a]) - o(C.U[b]) || C.U[a].localeCompare(C.U[b]));
+}
+function prepara() {
+  OK = C.U.map(u => u !== 'Investimento' && !C.fora.includes(u) && (!SEL.length || SEL.includes(u)));
+  INVOK = C.U.map(u => !SEL.length || SEL.includes(u));
+}
+/* as contas de um pedaço: o resultado, a margem, o ponto de equilíbrio e a folga antes do vermelho (as mesmas do PDF) */
+function med(fat, cf, cv) { const desp = cf + cv, res = fat - desp, mc = fat - cv;
+  return { fat, fixo: cf, var: cv, desp, res, tem: Math.abs(fat) > 0.004 || Math.abs(desp) > 0.004, margem: fat > 0.004 ? res / fat : null, pe: fat > 0.004 && mc > 0.004 ? cf / (mc / fat) : null, folga: mc > 0.004 ? res / mc : null }; }
+function risco(folga, verm, fat, lim) { if (fat < lim) return 'pouco'; if (folga == null || folga < 0.10 || verm >= 6) return 'alto'; if (folga < 0.25 || verm >= 3) return 'medio'; return 'baixo'; }
+function modelo() {
+  const V = C.U.map(() => Array.from({ length: 13 }, () => [0, 0, 0])), INV = new Array(14).fill(0);
+  for (const r of C.F) if (OK[r[2]]) V[r[2]][r[0]][0] += r[4];
+  for (const r of C.X) { if (r[4] === 2) { if (INVOK[r[2]]) INV[r[0]] += r[5]; } else if (OK[r[2]]) V[r[2]][r[0]][r[4] === 1 ? 1 : 2] += r[5]; }
+  const ate = MES || 12, meses = [];
+  for (let m = 1; m <= ate; m++) if (V.some(x => Math.abs(x[m][0]) > 0.004 || Math.abs(x[m][1]) > 0.004 || Math.abs(x[m][2]) > 0.004)) meses.push(m);
+  if (MES && !meses.includes(MES)) { meses.push(MES); meses.sort((a, b) => a - b); }
+  const foco = MES ? [MES] : meses, lim = foco.length === 1 ? 1000 : 5000, U = [];
+  ordemU().forEach(i => { if (!OK[i]) return; const M = {}; meses.forEach(m => { M[m] = med(...V[i][m]); });
+    const s = [0, 0, 0]; foco.forEach(m => { for (let k = 0; k < 3; k++) s[k] += V[i][m][k]; }); const A = med(...s);
+    const ativos = meses.filter(m => M[m].tem); if (!ativos.length) return;
+    A.vermelhos = ativos.filter(m => M[m].res < -0.004).length; A.verdes = ativos.filter(m => M[m].res > 0.004).length;
+    const af = foco.filter(m => M[m] && M[m].tem).length; A.pe_mes = A.pe != null && af ? A.pe / af : null; A.fat_mes = af ? A.fat / af : 0;
+    A.risco = risco(A.folga, A.vermelhos, A.fat, lim); U.push({ i, u: C.U[i], M, A }); });
+  const s = [0, 0, 0]; U.forEach(x => { s[0] += x.A.fat; s[1] += x.A.fixo; s[2] += x.A.var; }); const T = med(...s), TM = {};
+  meses.forEach(m => { const t = [0, 0, 0]; U.forEach(x => { t[0] += x.M[m].fat; t[1] += x.M[m].fixo; t[2] += x.M[m].var; }); TM[m] = med(...t); });
+  T.inv = foco.reduce((t, m) => t + INV[m], 0);
+  return { meses, foco, U, T, TM, V, INV };
+}
+/* o pedaço de um número: o mês (ou o período), a unidade (ou as escolhidas), a semana, o item, o centro de custo, fixo/variável/investimento e a forma */
+function escopo(o) {
+  const ms = o.m ? [o.m] : FOCO, mm = new Array(14).fill(false); ms.forEach(m => { mm[m] = true; }); const w = o.w ? SEM[o.w - 1] : null;
+  return { mm, ms, u: o.u == null ? null : o.u, d1: w ? w[0] : 1, d2: w ? w[1] : 31, item: o.item == null ? null : o.item, centro: o.centro == null ? null : o.centro, k: o.k == null ? null : o.k, fo: o.fo == null ? null : o.fo, caixa: !!o.caixa };
+}
+const uVale = (S, u) => S.u == null ? OK[u] : u === S.u;
+const filtraF = S => C.F.filter(r => S.mm[r[0]] && r[1] >= S.d1 && r[1] <= S.d2 && uVale(S, r[2]) && (S.item == null || r[3] === S.item));
+const filtraX = S => C.X.filter(r => S.mm[r[0]] && r[1] >= S.d1 && r[1] <= S.d2 && (S.centro == null || r[3] === S.centro) &&
+  (r[4] === 2 ? S.k === 2 && (S.u == null ? INVOK[r[2]] : r[2] === S.u) : S.k !== 2 && (S.k == null || r[4] === S.k) && uVale(S, r[2])));
+const filtraR = S => C.R.filter(r => (S.caixa ? S.mm[r[0]] && r[1] >= S.d1 && r[1] <= S.d2 : S.mm[r[2]]) && uVale(S, r[3]) && (S.fo == null || r[4] === S.fo));
+const soma = (L, i) => L.reduce((t, r) => t + r[i], 0);
+function agrupa(L, kf, add) { const M = new Map(); for (const r of L) { const k = kf(r); let x = M.get(k); if (!x) M.set(k, x = { k, v: 0, qv: 0, qc: 0, n: 0, fx: 0, vr: 0 }); add(x, r); } return [...M.values()].filter(x => Math.abs(x.v) > 0.004).sort((a, b) => b.v - a.v); }
+const gF = (L, kf) => agrupa(L, kf, (x, r) => { x.v += r[4]; x.qv += r[5]; x.qc += r[6]; x.n += r[7]; });
+const gX = (L, kf) => agrupa(L, kf, (x, r) => { x.v += r[5]; x.n += r[6]; if (r[4] === 1) x.fx += r[5]; else if (r[4] === 0) x.vr += r[5]; });
+const gR = (L, kf) => agrupa(L, kf, (x, r) => { x.v += r[5]; x.n += r[6]; });
+const porMes = L => L.sort((a, b) => a.k - b.k);
+function conta(o) {
+  const S = escopo(o); let fat = 0, qv = 0, qc = 0; for (const r of filtraF(S)) { fat += r[4]; qv += r[5]; qc += r[6]; }
+  let fixo = 0, vr = 0; for (const r of filtraX(escopo(Object.assign({}, o, { k: null })))) { if (r[4] === 1) fixo += r[5]; else vr += r[5]; }
+  const inv = soma(filtraX(escopo(Object.assign({}, o, { k: 2 }))), 5);
+  return Object.assign(med(fat, fixo, vr), { inv, qv, qc });
+}
+const tipoCentro = x => x.fx > 0.004 && x.vr > 0.004 ? 'fixa e variável' : x.fx > 0.004 ? 'fixa' : 'variável';
+const subItem = (x, t) => [x.qv ? int(x.qv) + (x.qv === 1 ? ' venda' : ' vendas') : '', x.qc ? int(x.qc) + (x.qc === 1 ? ' criança' : ' crianças') : '', t ? pctDe(x.v, t) + ' do faturamento' : ''].filter(Boolean).join(' · ');
+/* uma lista de linhas que abrem o detalhe (o valor, a barrinha e a setinha) */
+function lst(itens, opt) {
+  opt = opt || {}; if (!itens.length) return `<p class="nada">${opt.vazio || 'Nada neste período.'}</p>`;
+  const mx = Math.max(1e-9, ...itens.map(x => Math.abs(x.v)));
+  return `<div class="lst">${itens.map(x => { const tag = x.ir ? 'button' : 'div', c = x.res ? cls(x.v) : '';
+    return `<${tag}${x.ir ? ' type="button"' : ''} class="lin${x.ir ? '' : ' fixa'}"${x.ir ? irA(x.ir) : ''}><span class="lin-t"><b>${x.th || esc(x.t)}</b>${x.s ? `<small>${x.s}</small>` : ''}</span><span class="lin-v${c ? ' ' + c : ''}">${x.res ? sinal(x.v) : ''}${x.vt || brl(x.res ? Math.abs(x.v) : x.v)}</span>${x.ir ? SETA : ''}${opt.barra === false ? '' : `<i class="lin-b${x.res ? ' ' + (c || 'pos') : ''}"><i style="width:${Math.max(1.5, Math.abs(x.v) / mx * 100).toFixed(1)}%"></i></i>`}</${tag}>`; }).join('')}</div>`;
+}
+const tile = (rot, val, sub, ir, c) => `<${ir ? 'button type="button"' : 'div'} class="tile${c ? ' ' + c : ''}"${ir ? irA(ir) : ''}><small>${rot}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}${ir ? SETA : ''}</${ir ? 'button' : 'div'}>`;
+const botao = (ir, txt) => `<button type="button" class="btn btn-claro ver-linhas"${irA(ir)}>${LISTA}<span>${txt}</span></button>`;
+/* 4.23 (o dono: "sempre fazer uma boa experiência para o computador também"): no computador, os cartões ficam em duas colunas */
+const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}</div><div class="col">${b}</div></div>` : a;
+
+/* ---------- a casca: o topo, as abas e os filtros ---------- */
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
-  $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
+    <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
+    <div class="filtros" id="filtros"></div></header>
+    <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main></div>`;
+  $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; C = null; telaEntrar(''); };
+  ligaAbas();
   await carregar();
 }
-async function carregar(quieto) {
-  const c = $('#corpo'); if (!c) return; renovadoEm = Date.now();
-  try { const d = await api('duda_dados', { ano: ANO, mes: MES }); if (quieto && (lendo || document.querySelector('.janela-fundo'))) return; D = d; }
-  catch (e) { if (quieto) return; if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div><p class="pe">${botaoVersao()}</p>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
-  if (!D.meses.length && D.anos.length && !D.anos.includes(ANO)) { ANO = D.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
-  desenhar();
+let travaAba = 0;
+function ligaAbas() {
+  const pn = $('#paineis');
+  $$('.aba').forEach(b => b.onclick = () => irAba(+b.dataset.aba));
+  const ondeEsta = () => { const i = Math.round(pn.scrollLeft / Math.max(1, pn.clientWidth)); if (i >= 0 && i < ABAS.length && i !== ABA) { ABA = i; marcaAba(); guarda('aba', ABA); } };
+  pn.addEventListener('scroll', () => { if (Date.now() > travaAba) ondeEsta(); }, { passive: true });
+  pn.addEventListener('scrollend', () => { travaAba = 0; ondeEsta(); });
+  let larg0 = innerWidth, tRes = 0;
+  window.addEventListener('resize', () => { const p = $('#paineis'); if (p) p.scrollLeft = ABA * p.clientWidth;
+    clearTimeout(tRes); tRes = setTimeout(() => { if (Math.abs(innerWidth - larg0) > 40) { larg0 = innerWidth; desenharTudo(); } }, 250); });   /* o gráfico do computador acompanha a largura da janela */
+  marcaAba(); requestAnimationFrame(() => { pn.scrollLeft = ABA * pn.clientWidth; });
 }
+function irAba(i) { const pn = $('#paineis'); if (!pn) return; ABA = i; marcaAba(); guarda('aba', ABA); travaAba = Date.now() + 900; pn.scrollTo({ left: i * pn.clientWidth, behavior: 'smooth' }); }
+function marcaAba() {
+  $$('.aba').forEach((b, i) => { const on = i === ABA; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    if (on) { const n = b.parentNode; n.scrollTo({ left: b.offsetLeft - (n.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); } });
+  if (ABAS[ABA][0] === 'festas') carregaFestas();
+}
+function desenhaFiltros() {
+  const f = $('#filtros'); if (!f || !C) return;
+  const per = MES ? `${cap(MESES[MES - 1])} de ${C.ano}` : (C.ano === ANO_HOJE ? `Este ano (${C.ano})` : `O ano de ${C.ano}`);
+  f.innerHTML = `<button type="button" class="filtro${MES ? ' on' : ''}"${irA({ v: 'periodo' })}>${CAL}<span data-curto="${MES ? AB[MES - 1] + ' ' + C.ano : C.ano}">${per}</span>${BAIXO}</button><button type="button" class="filtro${SEL.length ? ' on' : ''}"${irA({ v: 'unidades' })}>${LOJA}<span>${esc(nomeSel())}</span>${BAIXO}</button>`;
+}
+async function carregar(quieto) {
+  if (!$('#paineis')) return; renovadoEm = Date.now(); let c;
+  try { c = await api('duda_cubo', { ano: ANO }); if (quieto && (lendo || PILHA.length || document.querySelector('.janela-fundo'))) return; }
+  catch (e) { if (quieto || !EU) return; $$('.painel .corpo').forEach(x => { x.style.opacity = ''; x.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" data-denovo>Tentar de novo</button></div><p class="pe">${botaoVersao()}</p>`; }); return; }
+  if (!c.tem.length && c.anos.length && !c.anos.includes(ANO)) { ANO = c.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
+  if (!FESTAS || FESTAS.ano !== c.ano) FESTAS = null;
+  C = c; desenharTudo(); carregaFestas();
+}
+function desenharTudo() {
+  if (!C || !$('#paineis')) return;
+  prepara(); M0 = modelo(); FOCO = M0.foco; desenhaFiltros();
+  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas };
+  $$('.painel').forEach(p => { const y = p.scrollTop, c = $('.corpo', p); let h;
+    try { h = P[p.dataset.p](); } catch (e) { h = `<div class="cartao vazio">Não deu para mostrar esta aba.<br><small>${esc(e.message)}</small></div>`; }
+    c.style.opacity = ''; c.innerHTML = h; p.scrollTop = y; });
+  $$('.barra[data-m]').forEach(g => { const mostra = () => { const d = g.closest('.cartao') && $('.dica', g.closest('.cartao')); if (d) d.innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('mouseenter', mostra); g.addEventListener('focus', mostra); });
+}
+function mostrarCarregando() { $$('.painel .corpo').forEach(x => { x.style.opacity = '.45'; }); }
+function vazio() {
+  if (SEL.length && C.tem.length) return `<div class="cartao vazio"><b>${esc(nomeSel())}: sem números ${MES ? 'em ' + MESES[MES - 1] + ' de ' : 'em '}${C.ano}.</b><br><button class="btn btn-claro" data-sel>Ver todas as unidades</button></div>`;
+  return `<div class="cartao vazio"><b>Ainda não tem números de ${C.ano}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${C.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${C.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>`;
+}
+const noPer = () => MES ? 'em ' + MESES[MES - 1] : 'de ' + periodoTxt(FOCO);
 
-/* 4.22: o celular ganha uma linha por mês; o computador, as colunas sem texto em cima do mês */
+/* 4.22: o celular ganha uma linha por mês; o computador, as colunas sem texto em cima do mês (4.23: cada mês abre o detalhe) */
 const milR = v => 'R$ ' + num(Math.abs(v) / 1000, 1) + ' mil';
 function grafico(M, meses, foco) {
   const tem = m => M[m] && M[m].tem, vs = meses.filter(tem).map(m => M[m].res), topo = Math.max(0, ...vs), fundo = Math.min(0, ...vs), amp = Math.max(1, topo - fundo);
@@ -472,11 +790,11 @@ function grafico(M, meses, foco) {
   const cel = meses.map(m => { const apag = foco && foco !== m ? ' apagada' : '', on = foco === m ? ' on' : '';
     if (!tem(m)) return `<div class="gm${apag}"><span class="gm-mes">${AB[m - 1]}</span><span class="gm-trilho" style="--z:${z.toFixed(2)}%"></span><span class="gm-v sem">sem números</span></div>`;
     const v = M[m].res, w = Math.max(Math.abs(v) / amp * 100, .8), c = cls(v) || 'pos';
-    return `<button type="button" class="gm barra${apag}${on}" data-m="${m}" aria-label="${ar(m, v)}"><span class="gm-mes">${AB[m - 1]}</span><span class="gm-trilho" style="--z:${z.toFixed(2)}%"><i class="${c}" style="left:${(v >= 0 ? z : z - w).toFixed(2)}%;width:${w.toFixed(2)}%"></i></span><span class="gm-v"><em class="${c}">${v >= 0 ? '▲' : '▼'}</em>${milR(v)}</span></button>`; }).join('');
+    return `<button type="button" class="gm barra${apag}${on}" data-m="${m}"${irA({ v: 'mes', m })} aria-label="${ar(m, v)}"><span class="gm-mes">${AB[m - 1]}</span><span class="gm-trilho" style="--z:${z.toFixed(2)}%"><i class="${c}" style="left:${(v >= 0 ? z : z - w).toFixed(2)}%;width:${w.toFixed(2)}%"></i></span><span class="gm-v"><em class="${c}">${v >= 0 ? '▲' : '▼'}</em>${milR(v)}</span></button>`; }).join('');
   return `<div class="g-cel">${cel}</div>` + graficoPc(M, meses, foco);
 }
 function graficoPc(M, meses, foco) {
-  const W = 1000, H = 330, tem = m => M[m] && M[m].tem, vs = meses.filter(tem).map(m => M[m].res), topo = Math.max(0, ...vs), fundo = Math.min(0, ...vs), amp = Math.max(1, topo - fundo);
+  const cw0 = ($('.painel .corpo') || {}).clientWidth || 1060, W = Math.max(700, Math.round((cw0 - 66) * 330 / 300)), H = 330, tem = m => M[m] && M[m].tem, vs = meses.filter(tem).map(m => M[m].res), topo = Math.max(0, ...vs), fundo = Math.min(0, ...vs), amp = Math.max(1, topo - fundo);
   const pt = 40, banda = 42, neg = fundo < -0.004 ? 32 : 0, ph = H - pt - banda - neg, n = Math.max(1, meses.length), cw = W / n, bw = Math.min(58, cw * 0.56);
   const Y = v => pt + ph * (topo - v) / amp, z = Y(0);
   let s = `<svg class="g-pc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro ou prejuízo de cada mês"><line class="g0" x1="0" x2="${W}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}"/>`;
@@ -486,63 +804,365 @@ function graficoPc(M, meses, foco) {
     const v = c.res, h = Math.max(3, Math.abs(Y(v) - z)), r = Math.min(6, bw / 2, h), cor = cls(v) || 'pos';
     const d = v >= 0 ? `M${x0},${z} V${z - h + r} Q${x0},${z - h} ${x0 + r},${z - h} H${x0 + bw - r} Q${x0 + bw},${z - h} ${x0 + bw},${z - h + r} V${z} Z`
                      : `M${x0},${z} V${z + h - r} Q${x0},${z + h} ${x0 + r},${z + h} H${x0 + bw - r} Q${x0 + bw},${z + h} ${x0 + bw},${z + h - r} V${z} Z`;
-    s += `<g class="barra${apag}" data-m="${m}" tabindex="0" role="button" aria-label="${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}"><rect x="${(cx - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H - banda}" fill="transparent"/><path class="gb ${cor}" d="${d}"/>
+    s += `<g class="barra${apag}" data-m="${m}"${irA({ v: 'mes', m })} tabindex="0" role="button" aria-label="${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}"><rect x="${(cx - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H - banda}" fill="transparent"/><path class="gb ${cor}" d="${d}"/>
       <text class="gv" x="${cx.toFixed(1)}" y="${(v >= 0 ? z - h - 11 : z + h + 24).toFixed(1)}" text-anchor="middle">${mil(v)} mil</text></g>`; });
   return s + '</svg>';
 }
 function dicaMes(m) {
-  const c = D.TM[m]; if (!c) return '';
-  return `<b>${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)}:</b> ${c.res >= 0 ? `<b class="pos">lucro de ${brl(c.res)}</b>` : `<b class="neg">prejuízo de ${brl(-c.res)}</b>`} · faturou ${brl(c.fat)} e gastou ${brl(c.desp)}${c.margem != null ? ` · margem ${pct(c.margem)}` : ''}`;
+  const c = M0 && M0.TM[m]; if (!c) return '';
+  return `<b>${cap(MESES[m - 1])}:</b> ${c.res >= 0 ? `<b class="pos">lucro de ${brl(c.res)}</b>` : `<b class="neg">prejuízo de ${brl(-c.res)}</b>`} · faturou ${brl(c.fat)} e gastou ${brl(c.desp)}${c.margem != null ? ` · margem ${pct(c.margem)}` : ''} <span class="dica-ver">Toque para ver tudo do mês</span>`;
 }
+const cartaoGrafico = () => `<section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro e vermelho é prejuízo. Toque num mês para ver tudo dele.</p>${grafico(M0.TM, M0.meses, MES)}<div class="dica">${dicaMes(MES || M0.meses[M0.meses.length - 1])}</div></section>`;
 
-function desenhar() {
-  const c = $('#corpo'); if (!c || !D) return; const T = D.T, nomeP = MES ? MESES[MES - 1] : D.periodo;
-  const anos = (D.anos && D.anos.length ? D.anos : [ANO]).slice().sort((a, b) => b - a); if (!anos.includes(ANO)) anos.unshift(ANO);
-  const comDados = D.comDados || [];
-  const chips = `<button class="chip${MES ? '' : ' on'}" data-mes="0">${D.ano === new Date().getFullYear() ? 'Este ano' : 'Ano todo'}</button>` + comDados.map(m => `<button class="chip${MES === m ? ' on' : ''}" data-mes="${m}">${AB[m - 1]}</button>`).join('');
-  if (!D.meses.length || !D.U.length) {
-    c.innerHTML = `<div class="periodo">${ICO('datas')}<select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
-      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}<p class="pe">${botaoVersao()}</p>`;
-    ligar(); return; }
-  const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
-  const lucro = T.res >= 0, rs = D.U.map(x => x.A.res), uTopo = Math.max(0, ...rs), uFundo = Math.min(0, ...rs), uAmp = Math.max(1, uTopo - uFundo), uz = -uFundo / uAmp * 100;
-  const unidades = D.U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco];
-    return `<div class="uni"><div><b>${esc(x.u)}</b><div class="det">faturou ${brl(A.fat)} · gastou ${brl(A.desp)}</div></div><div class="res ${cls(A.res)}">${A.res > 0.004 ? '▲ ' : A.res < -0.004 ? '▼ ' : ''}${brl(A.res)}</div>
+/* ---------- as abas ---------- */
+function pResumo() {
+  if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
+  const T = M0.T, U = M0.U, lucro = T.res >= 0, nv = U.filter(x => x.A.res > 0.004).length, nr = U.filter(x => x.A.res < -0.004).length;
+  const quem = SEL.length ? esc(nomeSel()) + ':' : 'A Play Space deu', ola = `${quem} ${lucro ? 'lucro' : 'prejuízo'} ${noPer()}`;
+  const rs = U.map(x => x.A.res), uTopo = Math.max(0, ...rs), uFundo = Math.min(0, ...rs), uAmp = Math.max(1, uTopo - uFundo), uz = -uFundo / uAmp * 100;
+  const unidades = U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco], w = Math.max(Math.abs(A.res) / uAmp * 100, .8);
+    return `<div class="uni" role="button" tabindex="0"${irA({ v: 'uni', u: x.i })}><div><b>${esc(x.u)}</b><div class="det">faturou ${brl(A.fat)} · gastou ${brl(A.desp)}</div></div><div class="res ${cls(A.res)}">${sinal(A.res)}${brl(A.res)}</div>
       <div class="det">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde · ${A.vermelhos} no vermelho${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</div><div class="rk"><span class="selo ${rc}">${rt}</span></div>
-      <div class="u-bar" aria-hidden="true"><span class="gm-trilho" style="--z:${uz.toFixed(2)}%"><i class="${cls(A.res) || 'pos'}" style="left:${(A.res >= 0 ? uz : uz - Math.max(Math.abs(A.res) / uAmp * 100, .8)).toFixed(2)}%;width:${Math.max(Math.abs(A.res) / uAmp * 100, .8).toFixed(2)}%"></i></span></div></div>`; }).join('');
-  const tops = D.itens.slice(0, 8), maxIt = Math.max(1, ...tops.map(x => x.v));
-  const itens = tops.map(x => `<div class="item"><div class="item-l"><b>${esc(x.item)}</b><span>${brl(x.v)}</span></div><small>${esc(x.u)}${x.qv ? ` · ${x.qv.toLocaleString('pt-BR')} vendidos` : ''}</small><div class="barrinha"><i style="width:${(x.v / maxIt * 100).toFixed(1)}%"></i></div></div>`).join('');
-  const foco = MES || D.meses[D.meses.length - 1];
-  c.innerHTML = `<div class="periodo">${ICO('datas')}<select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips" role="group" aria-label="O mês">${chips}</div></div>
-    <p class="ola">${lucro ? 'A Play Space deu lucro' : 'A Play Space deu prejuízo'} ${MES ? 'em ' + esc(nomeP) : 'de ' + esc(nomeP)}</p>
-    <p class="ola-sub">${ANO} · o faturamento menos as despesas de todas as unidades (sem o investimento)</p>
+      <div class="u-bar" aria-hidden="true"><span class="gm-trilho" style="--z:${uz.toFixed(2)}%"><i class="${cls(A.res) || 'pos'}" style="left:${(A.res >= 0 ? uz : uz - w).toFixed(2)}%;width:${w.toFixed(2)}%"></i></span></div></div>`; }).join('');
+  const itens = gF(filtraF(escopo({})), r => r[3]).slice(0, 6).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, T.fat), v: x.v }));
+  const per = MES ? `De ${MESES[MES - 1]} de ${C.ano}` : `De ${periodoTxt(FOCO)} de ${C.ano}`;
+  return `<p class="ola">${ola}</p>
+    <p class="ola-sub">${C.ano} · o faturamento menos as despesas ${SEL.length ? 'das unidades escolhidas' : 'de todas as unidades'} (sem o investimento). Toque em qualquer número para ver o que tem dentro.</p>
     <div class="kpis">
-      <div class="kpi destaque${lucro ? '' : ' ruim'}"><div class="kpi-t">${ICO('total')}<small>${lucro ? 'Lucro' : 'Prejuízo'}</small></div><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></div>
-      <div class="kpi"><div class="kpi-t">${ICO('faturamento')}<small>Faturamento</small></div><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></div>
-      <div class="kpi"><div class="kpi-t">${ICO('despesas')}<small>Despesas</small></div><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></div>
-      <div class="kpi"><div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></div>
+      <button type="button" class="kpi destaque${lucro ? '' : ' ruim'}"${irA({ v: 'lucro' })}>${SETA}<div class="kpi-t">${ICO('total')}<small>${lucro ? 'Lucro' : 'Prejuízo'}</small></div><b>${brl(Math.abs(T.res))}</b><span>margem ${pct(T.margem)}</span></button>
+      <button type="button" class="kpi"${irA({ v: 'fat' })}>${SETA}<div class="kpi-t">${ICO('faturamento')}<small>Faturamento</small></div><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></button>
+      <button type="button" class="kpi"${irA({ v: 'desp' })}>${SETA}<div class="kpi-t">${ICO('despesas')}<small>Despesas</small></div><b>${brl(T.desp)}</b><span>fixas ${brl(T.fixo)}</span></button>
+      <button type="button" class="kpi"${irA({ v: 'folga' })}>${SETA}<div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></button>
     </div>
-    <div class="placar"><span class="selo ok">▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</span><span class="selo ruim">▼ ${nr} no vermelho</span>${T.inv > 0.004 ? `<span class="selo neutro">Investimento à parte: ${brl(T.inv)}</span>` : ''}</div>
-    <section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro e vermelho é prejuízo. Toque num mês para ver os detalhes.</p>${grafico(D.TM, D.meses, MES)}<div class="dica" id="dica">${dicaMes(foco)}</div></section>
+    <div class="placar"><button type="button" class="selo ok"${irA({ v: 'unis', s: 1 })}>▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</button><button type="button" class="selo ruim"${irA({ v: 'unis', s: -1 })}>▼ ${nr} no vermelho</button>${T.inv > 0.004 ? `<button type="button" class="selo neutro"${irA({ v: 'inv' })}>Investimento à parte: ${brl(T.inv)}</button>` : ''}</div>
+    ${cartaoGrafico()}
     <div class="dois">
-      <section class="cartao"><h2>Cada unidade</h2><p class="exp">O resultado ${MES ? 'do mês' : 'do período'} e o risco (a folga antes do vermelho e os meses no vermelho).</p>${unidades}</section>
-      <section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Os itens do faturamento ${MES ? 'do mês' : 'do período'} (o PDF destrinchado traz todos, e cada produto da loja).</p>${itens || '<div class="vazio">Nada vendido no período.</div>'}</section>
+      <section class="cartao"><h2>Cada unidade</h2><p class="exp">O resultado ${MES ? 'do mês' : 'do período'} e o risco. Toque numa unidade para ver tudo dela.</p>${unidades}</section>
+      <section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Toque num item para ver por unidade, por mês e cada venda.</p>${lst(itens, { vazio: 'Nada vendido no período.' })}<button type="button" class="mais"${irA({ v: 'fat' })}>Ver todo o faturamento ${SETA}</button></section>
     </div>
-    <section class="cartao"><h2>Baixar em PDF</h2><p class="exp">${MES ? `De ${esc(nomeP)} de ${ANO}` : `De ${esc(nomeP)} de ${ANO}`}. Escolha outro mês lá em cima para o PDF daquele mês.</p>
+    <section class="cartao"><h2>Baixar em PDF</h2><p class="exp">${per} · ${esc(nomeSel())}. Escolha outro mês ou outras unidades lá em cima para o PDF deles.</p>
       <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
         <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
     ${cartaoPlan()}
-    <p class="pe">Atualizado às ${esc(String(D.gerado || '').slice(11, 16))}<br>${botaoVersao()}</p>`;
-  ligar();
-  $$('.barra', c).forEach(g => { const mostra = () => { $('#dica').innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('click', mostra); g.addEventListener('mouseenter', mostra); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostra(); } }); });
-  $$('[data-pdf]', c).forEach(b => b.onclick = () => baixarPdf(b));
+    <p class="pe">Atualizado às ${esc(String(C.gerado || '').slice(11, 16))}<br>${botaoVersao()}</p>`;
 }
-function ligar() {
-  $$('[data-anexar]').forEach(b => b.onclick = escolherPlanilha);
-  const a = $('#ano'); if (a) a.onchange = () => { ANO = +a.value; MES = 0; mostrarCarregando(); carregar(); };
-  $$('[data-mes]').forEach(b => b.onclick = () => { const m = +b.dataset.mes; if (m === MES) return; MES = m; mostrarCarregando(); carregar(); });
+function pMeses() {
+  if (!M0.meses.length) return vazio();
+  const rows = M0.meses.map(m => { const c = M0.TM[m]; return { ir: { v: 'mes', m }, t: cap(MESES[m - 1]), s: c.tem ? `faturou ${brl(c.fat)} · gastou ${brl(c.desp)}${c.margem != null ? ' · margem ' + pct(c.margem) : ''}` : 'sem números', v: c.res, res: true }; });
+  const us = M0.U; let mat = '';
+  if (us.length > 1) {
+    const cab = `<tr><th>Mês</th>${us.map(x => `<th>${DUAS[x.u] || esc(x.u)}</th>`).join('')}</tr>`;
+    const corpo = M0.meses.map(m => `<tr${MES === m ? ' class="on"' : ''}><td>${AB[m - 1]}</td>${us.map(x => { const c = x.M[m]; return `<td>${c && c.tem ? `<button type="button" class="${cls(c.res)}"${irA({ v: 'mes', m, u: x.i })}>${mil(c.res)}</button>` : '<span class="sem">–</span>'}</td>`; }).join('')}</tr>`).join('');
+    const pe = `<tr><td>${MES ? AB[MES - 1] : 'Total'}</td>${us.map(x => `<td><button type="button" class="${cls(x.A.res)}"${irA({ v: 'uni', u: x.i })}>${mil(x.A.res)}</button></td>`).join('')}</tr>`;
+    mat = `<section class="cartao"><h2>Cada unidade, mês a mês</h2><p class="exp">O lucro (+) ou o prejuízo (–) de cada unidade, em mil reais. Toque num número para ver o mês daquela unidade.</p><div class="matriz-caixa"><table class="matriz"><thead>${cab}</thead><tbody>${corpo}</tbody><tfoot>${pe}</tfoot></table></div></section>`;
+  }
+  return cartaoGrafico() + duas(`<section class="cartao"><h2>Cada mês</h2><p class="exp">O resultado ${SEL.length ? 'das unidades escolhidas' : 'da Play Space'} em cada mês. Toque num mês para ver o que vendeu, o que gastou e as semanas.</p>${lst(rows)}</section>`, mat);
 }
-function mostrarCarregando() { const c = $('#corpo'); if (c) $$('.kpis, .grafico, .dois, .pdfs', c).forEach(x => { x.style.opacity = '.45'; }); }
+function pUnidades() {
+  if (!M0.meses.length) return vazio();
+  const cards = M0.U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco];
+    const pontos = M0.meses.map(m => { const c = x.M[m]; return `<i class="${c.tem ? cls(c.res) || 'zero' : 'zero'}" title="${MESES[m - 1]}">${AB[m - 1].slice(0, 1).toUpperCase()}</i>`; }).join('');
+    return `<section class="cartao ucard" role="button" tabindex="0"${irA({ v: 'uni', u: x.i })}><div class="ucard-t"><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</div>
+      <div class="ucard-res ${cls(A.res)}">${sinal(A.res)}${brl(Math.abs(A.res))} <small>${A.res >= 0 ? 'de lucro' : 'de prejuízo'} ${noPer()}</small></div>
+      <div class="ucard-n"><div><small>Faturou</small><b>${brl(A.fat)}</b></div><div><small>Gastou</small><b>${brl(A.desp)}</b></div><div><small>Margem</small><b>${pct(A.margem)}</b></div><div><small>Folga</small><b>${pct(A.folga)}</b></div></div>
+      <div class="pontos" aria-label="Os meses no verde e no vermelho">${pontos}</div>
+      <p class="ucard-p">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde e ${A.vermelhos} no vermelho.${A.pe_mes != null ? ` Para empatar, precisa faturar ${brl(A.pe_mes)} por mês (hoje fatura ${brl(A.fat_mes)} por mês).` : ''}</p></section>`; }).join('');
+  return `<p class="ola-sub">Cada unidade com o resultado, a margem, a folga antes do vermelho e o risco. Toque numa unidade para ver tudo dela.</p>${cards ? `<div class="grade">${cards}</div>` : '<div class="cartao vazio">Nenhuma unidade com números neste período.</div>'}
+    <section class="cartao"><h2>Como o risco é medido</h2><p class="exp">A folga é quanto a venda pode cair antes de dar prejuízo. Os meses no vermelho contam ${MES ? 'de janeiro até ' + MESES[MES - 1] : 'no período'}.</p>
+      <div class="riscos"><div><span class="selo ok">Risco baixo</span><span>folga de 25% ou mais e menos de 3 meses no vermelho</span></div><div><span class="selo alerta">Risco médio</span><span>folga entre 10% e 25%, ou 3 a 5 meses no vermelho</span></div>
+      <div><span class="selo ruim">Risco alto</span><span>folga abaixo de 10% (ou no vermelho), ou 6 meses ou mais no vermelho</span></div><div><span class="selo neutro">Pouco movimento</span><span>faturou menos de ${FOCO.length === 1 ? 'R$ 1 mil no mês' : 'R$ 5 mil no período'}</span></div></div></section>`;
+}
+function pFat() {
+  if (!M0.meses.length) return vazio();
+  const L = filtraF(escopo({})), t = soma(L, 4), qv = soma(L, 5), qc = soma(L, 6);
+  const itens = gF(L, r => r[3]).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, t), v: x.v }));
+  const us = gF(L, r => r[2]).map(x => ({ ir: { v: 'fat', u: x.k }, t: C.U[x.k], s: subItem(x, t), v: x.v }));
+  const ms = porMes(gF(L, r => r[0])).map(x => ({ ir: { v: 'fat', m: x.k }, t: cap(MESES[x.k - 1]), s: subItem(x, 0), v: x.v }));
+  return `<div class="tiles tres">${tile('Faturamento', brl(t), noPer(), { v: 'fat' })}${tile('Vendas', int(qv), 'lançadas')}${tile('Crianças', int(qc), 'que vieram')}</div>
+    ${duas(`<section class="cartao"><h2>Por tipo de venda</h2><p class="exp">O que foi vendido em pacote, em recreação avulsa, em produto e o resto. Toque para ver por unidade, por mês e cada venda.</p>${lst(itens)}</section>`,
+      (us.length > 1 ? `<section class="cartao"><h2>Por unidade</h2><p class="exp">Toque numa unidade para ver o que ela vendeu.</p>${lst(us)}</section>` : '') + (ms.length > 1 ? `<section class="cartao"><h2>Mês a mês</h2>${lst(ms)}</section>` : ''))}
+    <div class="botoes">${botao({ v: 'linhas', tipo: 'receita' }, 'Ver cada lançamento do faturamento')}</div>`;
+}
+function pDesp() {
+  if (!M0.meses.length) return vazio();
+  const L = filtraX(escopo({})), t = soma(L, 5), T = M0.T;
+  const cs = gX(L, r => r[3]).map(x => ({ ir: { v: 'centro', centro: x.k }, t: C.C[x.k], s: `${tipoCentro(x)} · ${pctDe(x.v, t)} das despesas`, v: x.v }));
+  const us = gX(L, r => r[2]).map(x => ({ ir: { v: 'desp', u: x.k }, t: C.U[x.k], s: `fixas ${brl(x.fx)} · variáveis ${brl(x.vr)}`, v: x.v }));
+  const ms = porMes(gX(L, r => r[0])).map(x => ({ ir: { v: 'desp', m: x.k }, t: cap(MESES[x.k - 1]), s: `fixas ${brl(x.fx)} · variáveis ${brl(x.vr)}`, v: x.v }));
+  const esc1 = L.some(r => r[7]);
+  return `<div class="tiles tres">${tile('Despesas', brl(t), noPer(), { v: 'desp' })}${tile('Fixas', brl(T.fixo), pctDe(T.fixo, t) + ' do total', { v: 'desp', k: 1 })}${tile('Variáveis', brl(T.var), pctDe(T.var, t) + ' do total', { v: 'desp', k: 0 })}</div>
+    ${duas(`<section class="cartao"><h2>Para onde foi o dinheiro</h2><p class="exp">Cada centro de custo. Toque para ver por unidade, por mês e cada conta.</p>${lst(cs)}</section>`,
+      (us.length > 1 ? `<section class="cartao"><h2>Por unidade</h2>${esc1 ? '<p class="exp">O Escritório é dividido meio a meio entre o Play Morumbi e o Play Anália Franco.</p>' : ''}${lst(us)}</section>` : '')
+      + (ms.length > 1 ? `<section class="cartao"><h2>Mês a mês</h2>${lst(ms)}</section>` : '')
+      + (T.inv > 0.004 ? `<section class="cartao"><h2>À parte</h2><p class="exp">O investimento não entra no lucro.</p>${lst([{ ir: { v: 'inv' }, t: 'Investimento', s: noPer(), v: T.inv }], { barra: false })}</section>` : ''))}
+    <div class="botoes">${botao({ v: 'linhas', tipo: 'despesa' }, 'Ver cada lançamento das despesas')}</div>`;
+}
+function caixaDias(m, d1, d2) { if (!C.R.length) return null; let t = 0; for (const r of C.R) if (r[0] === m && r[1] >= d1 && r[1] <= d2 && OK[r[3]]) t += r[5]; return t; }
+const redeVale = f => !SEL.length || SEL.some(u => u.endsWith(f));
+function pRec() {
+  if (!M0.meses.length) return vazio();
+  if (!C.R.length && !C.RD.length) return `<div class="cartao vazio"><b>Os recebimentos ainda não vieram.</b><br>O líquido (o que entrou de verdade, por forma de pagamento) vem das abas "Recebimentos" e "Rede" da planilha. Anexe a planilha de novo para eles entrarem aqui.<br><button class="btn btn-red" data-anexar>${PLAN_IC} Anexar a planilha de novo</button></div>`;
+  const S = escopo({}), comp = filtraR(S), bruto = M0.T.fat, liq = soma(comp, 5), dif = bruto - liq;
+  const fs = gR(comp, r => r[4]).map(x => ({ ir: { v: 'forma', fo: x.k }, t: C.FO[x.k], s: `${pctDe(x.v, liq)} do recebido`, v: x.v }));
+  const ms = FOCO.map(m => { const l = soma(filtraR(escopo({ m })), 5), b = M0.TM[m] ? M0.TM[m].fat : 0; return { ir: { v: 'rec', m }, t: cap(MESES[m - 1]), s: `vendeu ${brl(b)} · recebeu ${brl(l)}${b > 0.004 ? ' · ' + pct(l / b) : ''}`, v: l }; });
+  const cx = []; for (let m = 1; m <= 12; m++) { const l = C.R.filter(r => r[0] === m && OK[r[3]]); if (l.length) cx.push({ ir: { v: 'rec', m, caixa: 1 }, t: cap(MESES[m - 1]), s: `${int(soma(l, 6))} recebimentos`, v: soma(l, 5) }); }
+  const rd = []; for (let m = 1; m <= 12; m++) { const fl = {}; C.RD.forEach(r => { if (r[0] === m && redeVale(r[2])) fl[r[2]] = (fl[r[2]] || 0) + r[3]; });
+    Object.keys(fl).sort().forEach(f => rd.push({ ir: { v: 'linhas', tipo: 'rede', m, filial: f }, t: `${cap(MESES[m - 1])} · ${f}`, s: 'repasses da Rede (cartão)', v: fl[f] })); }
+  return `<p class="ola-sub">Bruto é o que foi vendido. Líquido é o que entrou de verdade, depois das taxas das maquininhas e dos descontos (as abas "Bruto x Líquido" e "Recebimentos" da planilha).</p>
+    <div class="tiles tres">${tile('Vendido (bruto)', brl(bruto), noPer(), { v: 'fat' })}${tile('Recebido (líquido)', brl(liq), 'o que entrou ' + noPer(), { v: 'rec' })}${tile('Diferença', brl(dif), bruto > 0.004 ? pct(dif / bruto) + ' do bruto (taxas, descontos e o que ainda vai entrar)' : '')}</div>
+    ${duas(`<section class="cartao"><h2>Por forma de pagamento</h2><p class="exp">Toque numa forma para ver mês a mês e cada recebimento.</p>${lst(fs, { vazio: 'Nenhum recebimento neste período.' })}</section>
+    <section class="cartao"><h2>Entrou no caixa</h2><p class="exp">O fluxo de caixa: pela data em que o dinheiro caiu (um cartão de um mês pode cair no outro).</p>${lst(cx, { vazio: 'Nenhum recebimento.' })}</section>`,
+    `<section class="cartao"><h2>Vendido x recebido, mês a mês</h2><p class="exp">O recebido conta no mês em que entrou (ou no mês do fechamento, quando a planilha tem a "Data após fechamento").</p>${lst(ms)}</section>
+    ${rd.length ? `<section class="cartao"><h2>Rede (cartões)</h2><p class="exp">O que a Rede repassou em cada mês, em cada loja.</p>${lst(rd)}</section>` : ''}`)}
+    <div class="botoes">${botao({ v: 'linhas', tipo: 'recebimento' }, 'Ver cada recebimento')}</div>`;
+}
+function pSemanas() {
+  if (!M0.meses.length) return vazio();
+  return `<p class="ola-sub">Cada mês em 3 partes, como na planilha: do dia 1 ao 7, do 8 ao 15 e do 16 ao fim. Toque numa parte para ver o que vendeu e o que gastou.</p><div class="grade">` + FOCO.slice().reverse().map(m => {
+    const rows = SEM.map((s, j) => { const A = conta({ m, w: j + 1 }), ent = caixaDias(m, s[0], s[1]);
+      return { ir: { v: 'semana', m, w: j + 1 }, t: cap(s[2]), s: `vendeu ${brl(A.fat)} · gastou ${brl(A.desp)}${ent != null ? ` · entrou ${brl(ent)}` : ''}${A.inv > 0.004 ? ` · investimento ${brl(A.inv)}` : ''}`, v: A.res, res: true }; });
+    const T = M0.TM[m] || conta({ m });
+    return `<section class="cartao"><button type="button" class="cartao-tit"${irA({ v: 'mes', m })}><h2>${cap(MESES[m - 1])}</h2><span class="${cls(T.res)}">${sinal(T.res)}${brl(Math.abs(T.res))}</span>${SETA}</button>${lst(rows)}</section>`; }).join('') + '</div>';
+}
+function pMetas() {
+  if (!M0.meses.length) return vazio();
+  const bm = M0.meses.slice(-3), n = bm.length || 1;
+  const med3 = i => { let f = 0, d = 0; bm.forEach(m => { const x = M0.V[i][m]; f += x[0]; d += x[1] + x[2]; }); return { f: f / n, d: d / n }; };
+  const metas = (f, d) => [[0, 'Para empatar'], [0.1, 'Para 10% de lucro'], [0.2, 'Para 20% de lucro'], [0.5, 'Para 50% de lucro']].map(([p, t]) => { const meta = d / (1 - p), ok = f >= meta - 0.004, w = meta > 0.004 ? Math.min(100, f / meta * 100) : 100;
+    return `<div class="meta"><b>${t}</b><span class="v">${brl(meta)}</span><span class="meta-barra"><i class="${ok ? 'ok' : ''}" style="width:${w.toFixed(1)}%"></i></span><small class="${ok ? 'ok' : ''}">${ok ? '✓ já chega lá' : `faltam ${brl(meta - f)} por mês`}</small></div>`; }).join('');
+  let tf = 0, td = 0; const cards = M0.U.map(x => { const r = med3(x.i); tf += r.f; td += r.d;
+    return `<section class="cartao ucard" role="button" tabindex="0"${irA({ v: 'uni', u: x.i })}><div class="ucard-t"><b>${esc(x.u)}</b>${SETA}</div><p class="ucard-p">Gasta ${brl(r.d)} e fatura ${brl(r.f)} por mês.</p>${metas(r.f, r.d)}</section>`; }).join('');
+  return `<p class="ola-sub">Quanto cada unidade precisa faturar por mês, com a conta da planilha: a meta é a despesa média do mês dividida por (1 – o lucro que você quer). Ex.: para 20% de lucro, a despesa ÷ 0,8. A média é de ${bm.map(m => MESES[m - 1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.</p>
+    <div class="grade">${M0.U.length > 1 ? `<section class="cartao"><h2>${SEL.length ? esc(nomeSel()) : 'A Play Space toda'}</h2><p class="ucard-p">Gasta ${brl(td)} e fatura ${brl(tf)} por mês.</p>${metas(tf, td)}</section>` : ''}${cards}</div>`;
+}
+const festaVale = f => !SEL.length || SEL.includes(f.u) || SEL.includes('Eventos Proprietário');
+function pFestas() {
+  if (!C) return '';
+  const iEv = C.U.indexOf('Eventos Proprietário'), evF = iEv >= 0 && OK[iEv] ? conta({ u: iEv }) : null;
+  const plan = evF && evF.tem ? `<section class="cartao"><h2>Na planilha</h2><p class="exp">As festas entram no faturamento como "Eventos Proprietário".</p>${lst([{ ir: { v: 'uni', u: iEv }, t: 'Eventos Proprietário', s: `faturou ${brl(evF.fat)} · gastou ${brl(evF.desp)}`, v: evF.res, res: true }])}</section>` : '';
+  if (!FESTAS) return `<div class="carregando">Buscando as festas do sistema…</div>${plan}`;
+  if (FESTAS.erro) return `<div class="cartao vazio">${esc(FESTAS.erro)}<br><button class="btn btn-claro" data-festas-de-novo>Tentar de novo</button></div>${plan}`;
+  const L = FESTAS.festas.map((f, i) => Object.assign({ i }, f)).filter(f => FOCO.includes(+f.data.slice(5, 7)) && festaVale(f));
+  if (!L.length) return `<div class="cartao vazio"><b>Ainda não tem festas no sistema ${noPer()}.</b><br>Quando você mandar a planilha das festas, elas aparecem aqui, cada uma com o valor, os custos e o lucro.</div>${plan}`;
+  const t = k => L.reduce((s, f) => s + (+f[k] || 0), 0), faltam = L.filter(f => f.falta).length;
+  const ms = [...new Set(L.map(f => +f.data.slice(5, 7)))].sort((a, b) => b - a);
+  return `<div class="tiles">${tile('Festas', int(L.length), noPer())}${tile('Vendido', brl(t('bruto')), 'o valor das festas')}${tile('Custos', brl(t('custos')), 'buffet, salgados, papelaria e gastos')}${tile('Lucro', brl(t('lucro')), 'das festas', null, cls(t('lucro')))}</div>
+    ${faltam ? `<p class="exp">${faltam} ${faltam === 1 ? 'festa ainda está' : 'festas ainda estão'} sem os custos lançados (Finanças → Festas).</p>` : ''}
+    <div class="grade">${ms.map(m => `<section class="cartao"><h2>${cap(MESES[m - 1])}</h2>${lst(L.filter(f => +f.data.slice(5, 7) === m).sort((a, b) => a.data.localeCompare(b.data)).map(f => ({ ir: { v: 'festa', i: f.i }, t: `${dBR(f.data).slice(0, 5)} · ${f.tema || 'Festa'}`, s: [f.u, f.aniv, f.falta ? 'sem os custos' : ''].filter(Boolean).map(esc).join(' · '), v: f.lucro, res: true })))}</section>`).join('')}</div>${plan}`;
+}
+async function carregaFestas() {
+  if (!C || festasPedindo || (FESTAS && FESTAS.ano === C.ano)) return; festasPedindo = true; const ano = C.ano;
+  try { const r = await api('duda_festas', { ano }); FESTAS = { ano, festas: Array.isArray(r.festas) ? r.festas : [] }; }
+  catch (e) { FESTAS = { ano, festas: [], erro: e.message || 'Não deu para buscar as festas.' }; }
+  finally { festasPedindo = false; }
+  const p = $('.painel[data-p="festas"] .corpo'); if (p && C && C.ano === ano) p.innerHTML = pFestas();
+}
+
+/* ---------- a folha do detalhe: cada toque abre o que tem dentro (o Voltar do celular volta uma folha) ---------- */
+function abrirFolha(o) { PILHA.push(o); try { history.pushState({ duda: PILHA.length }, ''); } catch (e) { /* sem histórico */ } desenhaFolha(); }
+function voltarFolha() { if (history.state && history.state.duda) history.back(); else { PILHA.pop(); desenhaFolha(); } }
+function fecharFolha() { if (!PILHA.length) return; if (history.state && history.state.duda) history.go(-history.state.duda); else { PILHA = []; desenhaFolha(); } }
+window.addEventListener('popstate', e => { const n = e.state && e.state.duda ? e.state.duda : 0; if (n < PILHA.length) { PILHA = PILHA.slice(0, n); desenhaFolha(); } });
+function desenhaFolha() {
+  let f = $('#folha');
+  if (!PILHA.length || !C) { PILHA = []; if (f) { f.classList.remove('aberta'); f.id = ''; setTimeout(() => f.remove(), 260); } return; }
+  if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo';
+    f.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha-topo"><button type="button" class="folha-volta" aria-label="Voltar">‹</button><div class="folha-tit"><h3></h3><small></small></div><button type="button" class="folha-fecha" aria-label="Fechar">×</button></div><div class="folha-corpo"></div></div>`;
+    document.body.appendChild(f); f.addEventListener('click', e => { if (e.target === f) fecharFolha(); });
+    $('.folha-volta', f).onclick = voltarFolha; $('.folha-fecha', f).onclick = fecharFolha; requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('aberta'))); }
+  const o = PILHA[PILHA.length - 1]; let N;
+  try { N = (NIVEL[o.v] || (() => ({ t: 'Detalhe', h: '<p class="nada">Nada aqui.</p>' })))(o); } catch (e) { N = { t: 'Detalhe', h: `<p class="nada">Não deu para mostrar (${esc(e.message)}).</p>` }; }
+  $('.folha-tit h3', f).textContent = N.t; $('.folha-tit small', f).textContent = N.s || '';
+  $('.folha-volta', f).style.visibility = PILHA.length > 1 ? 'visible' : 'hidden';
+  const c = $('.folha-corpo', f); c.innerHTML = N.h; c.scrollTop = 0; if (N.depois) N.depois(c, o);
+}
+const bloco = (t, h) => `<h4>${t}</h4>${h}`;
+function porUnidade(o, v, f) { if (o.u != null) return ''; const L = ordemU().filter(i => OK[i]).map(i => ({ i, A: conta(Object.assign(base(o), { u: i })) })).filter(x => x.A.tem); if (L.length < 2) return ''; return bloco('Por unidade', lst(L.map(x => f(x)))); }
+function porMesL(o, f) { if (o.m || FOCO.length < 2) return ''; const L = FOCO.map(m => ({ m, A: conta(Object.assign(base(o), { m })) })).filter(x => x.A.tem); if (L.length < 2) return ''; return bloco('Por mês', lst(L.map(x => f(x)))); }
+function porSemana(o, f) { if (!o.m || o.w) return ''; return bloco('Por semana', lst(SEM.map((s, j) => f(j + 1, conta(Object.assign(base(o), { w: j + 1 })))))); }
+const linhasDe = (o, extra) => `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'receita' }, extra || {}), 'Ver cada venda (o faturamento)')}${botao(Object.assign(base(o), { v: 'linhas', tipo: 'despesa' }, extra || {}), 'Ver cada despesa')}</div>`;
+const grande = (rot, v, sub, c) => `<div class="big${c ? ' ' + c : ''}"><small>${rot}</small><b>${v}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
+const itensDe = (o, A) => gF(filtraF(escopo(o)), r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'item', item: x.k }), t: nomeItem(C.I[x.k]), s: subItem(x, A.fat), v: x.v }));
+const centrosDe = (o, k) => gX(filtraX(escopo(Object.assign({}, o, { k }))), r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: x.k }, k === 2 ? { k: 2 } : {}), t: C.C[x.k], s: k == null ? tipoCentro(x) : x.n ? int(x.n) + (x.n === 1 ? ' conta' : ' contas') : '', v: x.v }));
+const tiles4 = (o, A) => `<div class="tiles">${tile(A.res >= 0 ? 'Lucro' : 'Prejuízo', brl(Math.abs(A.res)), A.margem != null ? 'margem ' + pct(A.margem) : '', Object.assign(base(o), { v: 'lucro' }), A.res >= 0 ? 'pos' : 'neg')}${tile('Faturamento', brl(A.fat), A.qv ? int(A.qv) + ' vendas' : '', Object.assign(base(o), { v: 'fat' }))}${tile('Despesas', brl(A.desp), 'fixas ' + brl(A.fixo), Object.assign(base(o), { v: 'desp' }))}${tile('Folga', pct(A.folga), 'antes do vermelho', Object.assign(base(o), { v: 'folga' }))}</div>`;
+const NIVEL = {
+  periodo() {
+    const anos = (C.anos && C.anos.length ? C.anos : [C.ano]).slice().sort((a, b) => b - a);
+    return { t: 'Escolha o período', h: `${anos.length > 1 ? `<h5>O ano</h5><div class="esc-anos">${anos.map(a => `<button type="button" class="chip${a === C.ano ? ' on' : ''}" data-ano="${a}">${a}</button>`).join('')}</div>` : ''}
+      <h5>O período</h5><button type="button" class="esc-op${MES ? '' : ' on'}" data-mes="0"><b>${C.ano === ANO_HOJE ? 'Este ano' : 'O ano todo'}</b><small>${cap(periodoTxt(C.tem.slice().sort((a, b) => a - b)))} de ${C.ano}</small></button>
+      <div class="esc-meses">${MESES.map((n, i) => `<button type="button" class="esc-mes${MES === i + 1 ? ' on' : ''}" data-mes="${i + 1}"${C.tem.includes(i + 1) ? '' : ' disabled'}>${cap(n)}</button>`).join('')}</div>` };
+  },
+  unidades() {
+    const us = ordemU().map(i => C.U[i]), outros = us.filter(u => !GRUPOS.some(g => g[1].includes(u)));
+    const gs = GRUPOS.map(([g, l]) => [g, l.filter(u => us.includes(u))]).filter(g => g[1].length).concat(outros.length ? [['Outros', outros]] : []);
+    return { t: 'Escolha as unidades', s: 'uma, duas ou todas', h: `<button type="button" class="esc-op${SEL.length ? '' : ' on'}" data-sel><b>Todas as unidades</b><small>a Play Space inteira</small></button>
+      ${gs.map(([g, l]) => { const todos = l.every(u => SEL.includes(u)); return `<div class="esc-grupo"><button type="button" class="esc-gt" data-selg="${esc(g)}">${esc(g)}${l.length > 1 ? `<small>${todos ? 'tirar os dois' : 'marcar os dois'}</small>` : ''}</button>${l.map(u => `<button type="button" class="esc-u${SEL.includes(u) ? ' on' : ''}" data-selu="${esc(u)}"><i class="caixa" aria-hidden="true"></i>${esc(g === 'Outros' ? u : DENTRO[u] || u)}</button>`).join('')}</div>`; }).join('')}
+      <button type="button" class="btn btn-red esc-pronto" data-pronto>Ver ${esc(nomeSel())}</button>` };
+  },
+  lucro(o) {
+    const A = conta(o), fx = centrosDe(o, 1), vr = centrosDe(o, 0);
+    return { t: A.res >= 0 ? 'Lucro' : 'Prejuízo', s: rotulo(o), h: grande(A.res >= 0 ? 'Lucro' : 'Prejuízo', brl(Math.abs(A.res)), `faturou ${brl(A.fat)} − gastou ${brl(A.desp)}${A.margem != null ? ' · margem ' + pct(A.margem) : ''}`, cls(A.res))
+      + bloco(`O que entrou: ${brl(A.fat)}`, `<p class="exp">Cada tipo de venda: pacote, recreação avulsa, produto e o resto.</p>${lst(itensDe(o, A), { vazio: 'Nada vendido.' })}`)
+      + bloco(`O que saiu: ${brl(A.desp)}`, `<h5>Despesas fixas · ${brl(A.fixo)}</h5>${lst(fx, { vazio: 'Nenhuma.' })}<h5>Despesas variáveis · ${brl(A.var)}</h5>${lst(vr, { vazio: 'Nenhuma.' })}`)
+      + (A.inv > 0.004 ? bloco('À parte', lst([{ ir: Object.assign(base(o), { v: 'inv' }), t: 'Investimento', s: 'não entra no lucro', v: A.inv }], { barra: false })) : '')
+      + porUnidade(o, 'lucro', x => ({ ir: Object.assign(base(o), { v: 'lucro', u: x.i }), t: C.U[x.i], s: `faturou ${brl(x.A.fat)} · gastou ${brl(x.A.desp)}`, v: x.A.res, res: true }))
+      + porMesL(o, x => ({ ir: Object.assign(base(o), { v: 'lucro', m: x.m }), t: cap(MESES[x.m - 1]), s: `faturou ${brl(x.A.fat)} · gastou ${brl(x.A.desp)}`, v: x.A.res, res: true }))
+      + porSemana(o, (w, A2) => ({ ir: Object.assign(base(o), { v: 'semana', w }), t: cap(SEM[w - 1][2]), s: `faturou ${brl(A2.fat)} · gastou ${brl(A2.desp)}`, v: A2.res, res: true }))
+      + linhasDe(o) };
+  },
+  fat(o) {
+    const A = conta(o);
+    return { t: 'Faturamento', s: rotulo(o), h: grande('Faturamento', brl(A.fat), [A.qv ? int(A.qv) + ' vendas' : '', A.qc ? int(A.qc) + ' crianças' : ''].filter(Boolean).join(' · '))
+      + bloco('Por tipo de venda', lst(itensDe(o, A), { vazio: 'Nada vendido.' }))
+      + porUnidade(o, 'fat', x => ({ ir: Object.assign(base(o), { v: 'fat', u: x.i }), t: C.U[x.i], s: pctDe(x.A.fat, A.fat) + ' do faturamento', v: x.A.fat }))
+      + porMesL(o, x => ({ ir: Object.assign(base(o), { v: 'fat', m: x.m }), t: cap(MESES[x.m - 1]), s: x.A.qv ? int(x.A.qv) + ' vendas' : '', v: x.A.fat }))
+      + porSemana(o, (w, A2) => ({ ir: Object.assign(base(o), { v: 'fat', w }), t: cap(SEM[w - 1][2]), s: A2.qv ? int(A2.qv) + ' vendas' : '', v: A2.fat }))
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'receita' }), 'Ver cada venda')}</div>` };
+  },
+  desp(o) {
+    const S = escopo(o), L = filtraX(S), t = soma(L, 5), nome = o.k === 1 ? 'Despesas fixas' : o.k === 0 ? 'Despesas variáveis' : 'Despesas', ko = o.k == null ? {} : { k: o.k };
+    const A = conta(o), cs = gX(L, r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: x.k }), t: C.C[x.k], s: `${o.k == null ? tipoCentro(x) + ' · ' : ''}${pctDe(x.v, t)}`, v: x.v }));
+    const us = o.u == null ? gX(L, r => r[2]).map(x => ({ ir: Object.assign(base(o), { v: 'desp', u: x.k }, ko), t: C.U[x.k], s: pctDe(x.v, t), v: x.v })) : [];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gX(L, r => r[0])).map(x => ({ ir: Object.assign(base(o), { v: 'desp', m: x.k }, ko), t: cap(MESES[x.k - 1]), s: o.k == null ? `fixas ${brl(x.fx)} · variáveis ${brl(x.vr)}` : '', v: x.v })) : [];
+    return { t: nome, s: rotulo(o), h: grande(nome, brl(t), o.k == null ? `fixas ${brl(A.fixo)} · variáveis ${brl(A.var)}` : pctDe(t, A.desp) + ' das despesas')
+      + (o.k == null ? `<div class="tiles">${tile('Fixas', brl(A.fixo), 'não mudam com a venda', Object.assign(base(o), { v: 'desp', k: 1 }))}${tile('Variáveis', brl(A.var), 'crescem com a venda', Object.assign(base(o), { v: 'desp', k: 0 }))}</div>` : '')
+      + bloco('Para onde foi o dinheiro', lst(cs, { vazio: 'Nenhuma despesa.' }))
+      + (us.length > 1 ? bloco('Por unidade', lst(us)) : '') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '')
+      + (o.k == null && A.inv > 0.004 ? bloco('À parte', lst([{ ir: Object.assign(base(o), { v: 'inv' }), t: 'Investimento', s: 'não entra no lucro', v: A.inv }], { barra: false })) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'despesa' }, ko), 'Ver cada despesa')}</div>` };
+  },
+  folga(o) {
+    const A = conta(o), mc = A.fat - A.var, nm = o.m ? 1 : FOCO.filter(m => conta(Object.assign(base(o), { m })).tem).length || 1;
+    return { t: 'Folga antes do vermelho', s: rotulo(o), h: grande('Folga antes do vermelho', pct(A.folga), 'quanto a venda pode cair antes de dar prejuízo')
+      + `<div class="conta"><div><span>Vendeu</span><b>${brl(A.fat)}</b></div><div><span>− custos variáveis (crescem com a venda)</span><b>${brl(A.var)}</b></div>
+        <div class="sub"><span>= sobra para pagar os fixos</span><b>${brl(mc)}</b></div><div><span>− custos fixos</span><b>${brl(A.fixo)}</b></div>
+        <div class="sub"><span>= ${A.res >= 0 ? 'lucro' : 'prejuízo'}</span><b class="${cls(A.res)}">${brl(A.res)}</b></div></div>
+        <p class="exp">A folga é o ${A.res >= 0 ? 'lucro' : 'resultado'} dividido pela sobra: ${brl(A.res)} ÷ ${brl(mc)} = ${pct(A.folga)}. ${A.folga != null && A.folga > 0 ? `A venda pode cair até ${pct(A.folga)} antes de ficar no vermelho.` : 'Já está no vermelho.'}</p>
+        ${A.pe != null ? `<p class="exp">Para empatar (o ponto de equilíbrio), precisa vender ${brl(A.pe)}${nm > 1 ? `, ${brl(A.pe / nm)} por mês` : ''}.</p>` : ''}`
+      + porUnidade(o, 'folga', x => ({ ir: Object.assign(base(o), { v: 'folga', u: x.i }), t: C.U[x.i], s: `${x.A.res >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(x.A.res))}`, v: x.A.folga == null ? 0 : x.A.folga, vt: pct(x.A.folga), res: true })) };
+  },
+  mes(o) {
+    const A = conta(o);
+    return { t: cap(MESES[o.m - 1]) + ' de ' + C.ano, s: o.u != null ? C.U[o.u] : nomeSel(), h: tiles4(o, A)
+      + porUnidade(o, 'mes', x => ({ ir: Object.assign(base(o), { v: 'mes', u: x.i }), t: C.U[x.i], s: `faturou ${brl(x.A.fat)} · gastou ${brl(x.A.desp)}`, v: x.A.res, res: true }))
+      + porSemana(o, (w, A2) => ({ ir: Object.assign(base(o), { v: 'semana', w }), t: cap(SEM[w - 1][2]), s: `vendeu ${brl(A2.fat)} · gastou ${brl(A2.desp)}`, v: A2.res, res: true }))
+      + bloco('O que vendeu', lst(itensDe(o, A), { vazio: 'Nada vendido.' })) + bloco('Para onde foi o dinheiro', lst(centrosDe(o, null), { vazio: 'Nenhuma despesa.' }))
+      + (A.inv > 0.004 ? bloco('À parte', lst([{ ir: Object.assign(base(o), { v: 'inv' }), t: 'Investimento', s: 'não entra no lucro', v: A.inv }], { barra: false })) : '') + linhasDe(o) };
+  },
+  semana(o) {
+    const A = conta(o), s = SEM[o.w - 1], ent = caixaDias(o.m, s[0], s[1]);
+    return { t: `${cap(MESES[o.m - 1])}, ${s[2]}`, s: o.u != null ? C.U[o.u] : nomeSel(), h: tiles4(o, A)
+      + (ent != null ? lst([{ ir: Object.assign(base(o), { v: 'rec', caixa: 1 }), t: 'Entrou no caixa', s: 'os recebimentos destes dias', v: ent }], { barra: false }) : '')
+      + porUnidade(o, 'semana', x => ({ ir: Object.assign(base(o), { v: 'semana', u: x.i }), t: C.U[x.i], s: `vendeu ${brl(x.A.fat)} · gastou ${brl(x.A.desp)}`, v: x.A.res, res: true }))
+      + bloco('O que vendeu', lst(itensDe(o, A), { vazio: 'Nada vendido.' })) + bloco('Para onde foi o dinheiro', lst(centrosDe(o, null), { vazio: 'Nenhuma despesa.' })) + linhasDe(o) };
+  },
+  uni(o) {
+    const A = conta(o), x = M0.U.find(y => y.i === o.u), Ax = x && !o.m ? x.A : null;
+    const rk = Ax ? `<div class="risco-box"><span class="selo ${RISCO[Ax.risco][1]}">${RISCO[Ax.risco][0]}</span><span>folga de ${pct(Ax.folga)} · ${Ax.verdes} ${Ax.verdes === 1 ? 'mês' : 'meses'} no verde e ${Ax.vermelhos} no vermelho${Ax.pe_mes != null ? ` · para empatar, ${brl(Ax.pe_mes)} por mês` : ''}</span></div>` : '';
+    const ms = !o.m && x ? M0.meses.filter(m => x.M[m] && x.M[m].tem).map(m => ({ ir: { v: 'mes', m, u: o.u }, t: cap(MESES[m - 1]), s: `faturou ${brl(x.M[m].fat)} · gastou ${brl(x.M[m].desp)}`, v: x.M[m].res, res: true })) : [];
+    return { t: C.U[o.u], s: (o.m ? cap(MESES[o.m - 1]) : cap(periodoTxt(FOCO))) + ' de ' + C.ano, h: tiles4(o, A) + rk + (ms.length ? bloco('Mês a mês', lst(ms)) : '')
+      + porSemana(o, (w, A2) => ({ ir: Object.assign(base(o), { v: 'semana', w }), t: cap(SEM[w - 1][2]), s: `vendeu ${brl(A2.fat)} · gastou ${brl(A2.desp)}`, v: A2.res, res: true }))
+      + bloco('O que vendeu', lst(itensDe(o, A), { vazio: 'Nada vendido.' })) + bloco('Para onde foi o dinheiro', lst(centrosDe(o, null), { vazio: 'Nenhuma despesa.' }))
+      + (A.inv > 0.004 ? bloco('À parte', lst([{ ir: Object.assign(base(o), { v: 'inv' }), t: 'Investimento', s: 'não entra no lucro', v: A.inv }], { barra: false })) : '') + linhasDe(o) };
+  },
+  unis(o) {
+    const L = M0.U.filter(x => o.s > 0 ? x.A.res > 0.004 : x.A.res < -0.004);
+    return { t: o.s > 0 ? 'No verde' : 'No vermelho', s: cap(periodoTxt(FOCO)) + ' de ' + C.ano, h: `<p class="exp">${o.s > 0 ? 'As unidades que ganharam mais do que gastaram' : 'As unidades que gastaram mais do que ganharam'} ${noPer()}.</p>`
+      + lst(L.map(x => ({ ir: { v: 'uni', u: x.i }, t: x.u, s: `faturou ${brl(x.A.fat)} · gastou ${brl(x.A.desp)}`, v: x.A.res, res: true })), { vazio: o.s > 0 ? 'Nenhuma unidade no verde.' : 'Nenhuma unidade no vermelho.' }) };
+  },
+  item(o) {
+    const L = filtraF(escopo(o)), t = soma(L, 4), qv = soma(L, 5), qc = soma(L, 6), nome = nomeItem(C.I[o.item]), ft = conta(base(o)).fat;
+    const us = o.u == null ? gF(L, r => r[2]).map(x => ({ ir: Object.assign(base(o), { v: 'item', item: o.item, u: x.k }), t: C.U[x.k], s: subItem(x, 0), v: x.v })) : [];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gF(L, r => r[0])).map(x => ({ ir: Object.assign(base(o), { v: 'item', item: o.item, m: x.k }), t: cap(MESES[x.k - 1]), s: subItem(x, 0), v: x.v })) : [];
+    return { t: nome, s: rotulo(o), h: grande(nome, brl(t), [qv ? int(qv) + (qv === 1 ? ' venda' : ' vendas') : '', qc ? int(qc) + ' crianças' : '', qv ? 'média de ' + brl(t / qv) + ' por venda' : '', ft > 0.004 ? pct(t / ft) + ' do faturamento' : ''].filter(Boolean).join(' · '))
+      + (us.length > 1 ? bloco('Por unidade', lst(us)) : '') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'receita', item: o.item }), 'Ver cada venda de ' + nome.toLowerCase())}</div>` };
+  },
+  centro(o) {
+    const S = escopo(o), L = filtraX(S), t = soma(L, 5), nome = C.C[o.centro], ko = o.k === 2 ? { k: 2 } : {}, g = gX(L, () => 0)[0];
+    const us = o.u == null ? gX(L, r => r[2]).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: o.centro, u: x.k }, ko), t: C.U[x.k], s: L.some(r => r[2] === x.k && r[7]) ? 'com a metade do Escritório' : '', v: x.v })) : [];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gX(L, r => r[0])).map(x => ({ ir: Object.assign(base(o), { v: 'centro', centro: o.centro, m: x.k }, ko), t: cap(MESES[x.k - 1]), s: '', v: x.v })) : [];
+    return { t: nome, s: rotulo(o), h: grande(o.k === 2 ? 'Investimento' : 'Despesa ' + (g ? tipoCentro(g) : ''), brl(t), o.k === 2 ? 'não entra no lucro' : pctDe(t, conta(base(o)).desp) + ' das despesas')
+      + (us.length > 1 ? bloco('Por unidade', lst(us)) : '') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'despesa', centro: o.centro }, ko), 'Ver cada conta')}</div>` };
+  },
+  inv(o) {
+    const L = filtraX(escopo(Object.assign({}, o, { k: 2 }))), t = soma(L, 5);
+    const ms = !o.m && FOCO.length > 1 ? porMes(gX(L, r => r[0])).map(x => ({ ir: Object.assign(base(o), { v: 'inv', m: x.k }), t: cap(MESES[x.k - 1]), v: x.v })) : [];
+    return { t: 'Investimento', s: rotulo(o), h: grande('Investimento', brl(t), 'fica à parte: não entra no lucro') + bloco('Em quê', lst(centrosDe(o, 2), { vazio: 'Nenhum investimento.' })) + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'despesa', k: 2 }), 'Ver cada lançamento')}</div>` };
+  },
+  rec(o) {
+    const S = escopo(o), L = filtraR(S), t = soma(L, 5), b = !o.caixa ? conta(base(o)).fat : 0;
+    const fs = gR(L, r => r[4]).map(x => ({ ir: Object.assign(base(o), { v: 'forma', fo: x.k, caixa: o.caixa }), t: C.FO[x.k], s: pctDe(x.v, t), v: x.v }));
+    const us = o.u == null ? gR(L, r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'rec', u: x.k, caixa: o.caixa }), t: C.U[x.k], s: pctDe(x.v, t), v: x.v })) : [];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gR(L, r => o.caixa ? r[0] : r[2])).map(x => ({ ir: Object.assign(base(o), { v: 'rec', m: x.k, caixa: o.caixa }), t: cap(MESES[x.k - 1]), v: x.v })) : [];
+    return { t: o.caixa ? 'Entrou no caixa' : 'Recebido (líquido)', s: rotulo(o), h: grande(o.caixa ? 'Entrou no caixa' : 'Recebido (líquido)', brl(t), o.caixa ? 'pela data em que o dinheiro caiu' : b > 0.004 ? `vendeu ${brl(b)} · recebeu ${pct(t / b)} · diferença ${brl(b - t)}` : 'o que entrou no período')
+      + bloco('Por forma de pagamento', lst(fs, { vazio: 'Nenhum recebimento.' })) + (us.length > 1 ? bloco('Por unidade', lst(us)) : '') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'recebimento' }, !o.caixa && o.m ? { mf: o.m } : {}), 'Ver cada recebimento')}</div>` };
+  },
+  forma(o) {
+    const L = filtraR(escopo(o)), t = soma(L, 5), nome = C.FO[o.fo];
+    const ms = !o.m && FOCO.length > 1 ? porMes(gR(L, r => o.caixa ? r[0] : r[2])).map(x => ({ ir: Object.assign(base(o), { v: 'forma', fo: o.fo, m: x.k, caixa: o.caixa }), t: cap(MESES[x.k - 1]), s: int(x.n) + ' recebimentos', v: x.v })) : [];
+    const us = o.u == null ? gR(L, r => r[3]).map(x => ({ ir: Object.assign(base(o), { v: 'forma', fo: o.fo, u: x.k, caixa: o.caixa }), t: C.U[x.k], v: x.v })) : [];
+    return { t: nome, s: rotulo(o), h: grande(nome, brl(t), int(soma(L, 6)) + ' recebimentos') + (ms.length > 1 ? bloco('Por mês', lst(ms)) : '') + (us.length > 1 ? bloco('Por unidade', lst(us)) : '')
+      + `<div class="botoes">${botao(Object.assign(base(o), { v: 'linhas', tipo: 'recebimento', fo: o.fo }, !o.caixa && o.m ? { mf: o.m } : {}), 'Ver cada recebimento em ' + nome.toLowerCase())}</div>` };
+  },
+  linhas(o) {
+    const tit = { receita: 'Cada venda', despesa: 'Cada despesa', recebimento: 'Cada recebimento', rede: 'Cada repasse da Rede' }[o.tipo] || 'Lançamentos';
+    const extra = [o.item != null ? nomeItem(C.I[o.item]) : '', o.centro != null ? C.C[o.centro] : '', o.fo != null ? C.FO[o.fo] : '', o.k === 1 ? 'fixas' : o.k === 0 ? 'variáveis' : o.k === 2 ? 'investimento' : '', o.filial || ''].filter(Boolean).join(' · ');
+    return { t: tit, s: (extra ? extra + ' · ' : '') + rotulo(o), h: '<div class="carregando">Buscando os lançamentos…</div>', depois: async (c, oo) => {
+      const q = { ano: C.ano, tipo: o.tipo, unidades: o.u != null ? [C.U[o.u]] : SEL, meses: o.m ? [o.m] : FOCO };
+      if (o.w) { q.d1 = SEM[o.w - 1][0]; q.d2 = SEM[o.w - 1][1]; }
+      if (o.item != null) q.item = C.I[o.item]; if (o.centro != null) q.centro = C.C[o.centro]; if (o.k != null) q.k = o.k; if (o.fo != null) q.forma = C.fo[o.fo]; if (o.filial) q.filial = o.filial; if (o.mf) q.mf = o.mf;
+      let r; try { r = await api('duda_linhas', q); } catch (e) { if (PILHA[PILHA.length - 1] === oo) c.innerHTML = `<p class="nada">${esc(e.message)}</p>`; return; }
+      if (PILHA[PILHA.length - 1] !== oo || !c.isConnected) return;
+      c.innerHTML = grande(int(r.n) + (r.n === 1 ? ' lançamento' : ' lançamentos'), brl(r.total), o.tipo === 'despesa' && o.u == null && SEL.length !== 1 ? 'o Escritório aparece inteiro (ele é dividido meio a meio entre os dois Play)' : '')
+        + (r.cortou ? '<p class="exp">Mostrando os 3.000 primeiros.</p>' : '') + (r.linhas.length ? `<div class="lancs">${r.linhas.map(l => lanc(l, o.tipo)).join('')}</div>` : '<p class="nada">Nenhum lançamento.</p>'); } };
+  },
+  festa(o) {
+    const f = FESTAS && FESTAS.festas[o.i]; if (!f) return { t: 'Festa', h: '<p class="nada">Esta festa não está mais aqui.</p>' };
+    const L = (n, v) => v ? `<div><span>${n}</span><b>${v}</b></div>` : '', R = (n, v) => v != null && Math.abs(+v) > 0.004 ? `<div><span>${n}</span><b>${brl(+v)}</b></div>` : '';
+    return { t: f.tema || 'Festa', s: dBR(f.data) + (f.u ? ' · ' + f.u : ''), h: grande('Lucro da festa', brl(f.lucro), `${f.liquido != null ? 'recebeu ' + brl(f.liquido) : 'vendida por ' + brl(f.bruto)} · custos ${brl(f.custos)}`, cls(f.lucro))
+      + `<div class="conta">${L('Data', dBR(f.data) + (f.hora ? ' às ' + esc(f.hora) : ''))}${L('Unidade', esc(f.u))}${L('Tema', esc(f.tema))}${L('Aniversariante', esc(f.aniv))}${L('Vendedora', esc(f.vendedora))}${f.contratadas ? L('Crianças', f.contratadas + ' contratadas' + (f.vieram ? ' · ' + f.vieram + ' vieram' : '')) : ''}</div>`
+      + bloco('O dinheiro', `<div class="conta">${R('Valor da festa', f.bruto)}${R('Upgrades', f.upgrades)}${f.liquido != null ? R('Recebido (líquido)', f.liquido) : ''}${R('− Buffet', f.buffet)}${R('− Salgados', f.salgados)}${R('− Papelaria', f.papelaria)}${R('− Outros gastos', f.gasto)}<div class="sub"><span>= Lucro</span><b class="${cls(f.lucro)}">${brl(f.lucro)}</b></div></div>`)
+      + (f.falta ? '<p class="exp">Os custos desta festa (buffet, salgados e papelaria) ainda não foram lançados em Finanças → Festas.</p>' : '')
+      + (f.formas && f.formas.length ? bloco('Como pagou', `<div class="conta">${f.formas.map(x => R(esc(x.nome), x.v)).join('')}</div>`) : f.formaTxt ? `<p class="exp">Pagamento: ${esc(f.formaTxt)}</p>` : '') };
+  }
+};
+function lanc(l, tipo) {
+  const [dt, d, onde, centro, v, qv, qc, obs, fonte, g] = l;
+  const t = tipo === 'receita' ? nomeItem(d || 'Sem sub item') : tipo === 'despesa' ? (d || centro || 'Despesa') : (d || 'Recebimento');
+  const sub = [onde, tipo === 'despesa' && d ? centro : '', tipo === 'despesa' && g && g !== centro ? g : '', qv ? int(qv) + (qv === 1 ? ' venda' : ' vendas') : '', qc ? int(qc) + (qc === 1 ? ' criança' : ' crianças') : '', obs, fonte === 'planilha' ? '' : fonte === 'sistema' ? 'vendas do sistema' : 'das Finanças'].filter(Boolean).map(esc).join(' · ');
+  return `<div class="lanc"><span class="lanc-d">${dt.slice(8, 10)}/${dt.slice(5, 7)}</span><div class="lanc-t"><b>${esc(t)}</b>${sub ? `<small>${sub}</small>` : ''}</div><b class="lanc-v">${brl(v)}</b></div>`;
+}
+/* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
+function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-pronto],[data-festas-de-novo],[data-denovo]'); if (!t || !EU) return;
+  const ds = t.dataset;
+  if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
+  if (ds.anexar != null) { escolherPlanilha(); return; }
+  if (ds.pdf != null) { baixarPdf(t); return; }
+  if (ds.denovo != null) { carregar(); return; }
+  if (ds.ano != null) { const a = +ds.ano; fecharFolha(); if (a !== ANO) { ANO = a; MES = 0; mostrarCarregando(); carregar(); } return; }
+  if (ds.mes != null) { MES = +ds.mes; fecharFolha(); desenharTudo(); return; }
+  if (ds.sel != null) { SEL = []; mudouSel(); return; }
+  if (ds.selg != null) { const g = GRUPOS.find(x => x[0] === ds.selg), l = g ? g[1].filter(u => C.U.includes(u)) : ordemU().map(i => C.U[i]).filter(u => !GRUPOS.some(x => x[1].includes(u)));
+    SEL = l.every(u => SEL.includes(u)) ? SEL.filter(u => !l.includes(u)) : [...new Set(SEL.concat(l))]; mudouSel(); return; }
+  if (ds.selu != null) { const u = ds.selu; SEL = SEL.includes(u) ? SEL.filter(x => x !== u) : SEL.concat(u); mudouSel(); return; }
+  if (ds.pronto != null) { fecharFolha(); return; }
+  if (ds.festasDeNovo != null) { FESTAS = null; carregaFestas(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && PILHA.length) { fecharFolha(); return; }
+  /* 4.23: no computador, as setas do teclado passam as abas (como o dedo no celular) */
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !PILHA.length && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
+    const tg = e.target, naAba = tg.closest && tg.closest('.abas');
+    if (tg === document.body || naAba || (tg.closest && tg.closest('.paineis, .filtros'))) { if (tg.matches && tg.matches('input, select, textarea')) return;
+      e.preventDefault(); const i = Math.max(0, Math.min(ABAS.length - 1, ABA + (e.key === 'ArrowRight' ? 1 : -1))); if (i !== ABA) irAba(i); if (naAba) $$('.aba')[i].focus(); return; } }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-ir]')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+});
 
 /* ---------- 4.05: a planilha do financeiro, só no app da Duda ----------
    O dono: "não quero que importe esse histórico para o financeiro; importa para a Duda e que ele receba atualizações diárias".
@@ -551,7 +1171,7 @@ function mostrarCarregando() { const c = $('#corpo'); if (c) $$('.kpis, .grafico
 const PLAN_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
 const dBR = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : '';
 function cartaoPlan() {
-  const B = D && D.base;
+  const B = C && C.base;
   const linha = B ? `<b>Planilha do financeiro</b><small>de ${dBR(B.de)} a ${dBR(B.fim)} · ${B.n.toLocaleString('pt-BR')} linhas${B.por ? ` · anexada por ${esc(B.por)}${B.em ? ' em ' + dBR(B.em) : ''}` : ''}</small>`
     : '<b>Sem planilha anexada</b><small>os números vêm todos do sistema</small>';
   const vivo = B ? `Depois de ${dBR(B.fim)}, os números vêm sozinhos do sistema, todo dia: o faturamento das vendas de cada unidade e o custo das contas das Finanças.`
@@ -559,6 +1179,7 @@ function cartaoPlan() {
   return `<section class="cartao" id="cartao-plan"><h2>De onde vêm os números</h2><p class="exp">A planilha fica só aqui, no app da Duda (não entra nas Finanças).</p>
     <div class="plan"><span class="plan-ic">${PLAN_IC}</span>${linha}</div>
     <div class="plan-vivo"><i aria-hidden="true"></i><span>${vivo}</span></div>
+    ${B && !B.nrec ? '<p class="exp plan-rec">Os recebimentos (o líquido, por forma de pagamento) e a Rede ainda não vieram. Toque em "Trocar a planilha" e anexe a mesma planilha de novo para eles entrarem na aba Recebimentos.</p>' : ''}
     <div class="plan-acoes"><button class="btn btn-claro" data-anexar>${PLAN_IC} ${B ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div></section>`;
 }
 function escolherPlanilha() {
@@ -585,13 +1206,13 @@ async function lerPlanilhaDuda(arq) {
   try { x = await leitor(); L = await x.w.lerPlanilha(arq); }
   catch (e) { lendo = false; aviso(e && e.message ? e.message : 'Não deu para ler a planilha.'); return; }
   finally { if (x) x.f.remove(); }
-  const R = (L.O && L.O.receita) || [], Dp = (L.O && L.O.despesa) || [];
+  const R = (L.O && L.O.receita) || [], Dp = (L.O && L.O.despesa) || [], Rc = (L.O && L.O.recebimento) || [], Rd = (L.O && L.O.rede) || [];   /* 4.23: os recebimentos e a Rede também */
   if (!R.length && !Dp.length) { lendo = false; aviso('Não achei o faturamento nem as despesas nesta planilha (as abas "Faturamento (Receita)" e "Despesas").'); return; }
   const ds = R.concat(Dp).map(l => l.data).filter(Boolean).sort(), de = ds[0], fim = ds[ds.length - 1];
   const soma = Lx => Lx.reduce((t, l) => t + (+l.valor || 0), 0);
   const j = janela(`<h3>Anexar a planilha</h3><p><b>${esc(arq.name)}</b>, de <b>${dBR(de)}</b> a <b>${dBR(fim)}</b>.</p>
-    <div class="janela-n"><div><small>Faturamento</small><b>${R.length.toLocaleString('pt-BR')}</b><small>${brl(soma(R))}</small></div><div><small>Despesas</small><b>${Dp.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Dp))}</small></div></div>
-    <p>Ela fica <b>só no app da Duda</b> (não entra nas Finanças)${D && D.base ? ' e troca a planilha anterior' : ''}. Depois de ${dBR(fim)}, os números vêm sozinhos do sistema, todo dia.</p>
+    <div class="janela-n"><div><small>Faturamento</small><b>${R.length.toLocaleString('pt-BR')}</b><small>${brl(soma(R))}</small></div><div><small>Despesas</small><b>${Dp.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Dp))}</small></div><div><small>Recebimentos</small><b>${Rc.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rc))}</small></div><div><small>Rede</small><b>${Rd.length.toLocaleString('pt-BR')}</b><small>${brl(soma(Rd))}</small></div></div>
+    <p>Ela fica <b>só no app da Duda</b> (não entra nas Finanças)${C && C.base ? ' e troca a planilha anterior' : ''}. Depois de ${dBR(fim)}, os números vêm sozinhos do sistema, todo dia.</p>
     <div class="barra-env" hidden><i></i></div><p class="env-txt" hidden></p>
     <div class="janela-acoes"><button class="btn btn-claro" data-nao>Cancelar</button><button class="btn btn-red" data-sim>Anexar</button></div>`);
   const fecha = () => { j.remove(); lendo = false; };
@@ -599,8 +1220,8 @@ async function lerPlanilhaDuda(arq) {
   $('[data-sim]', j).onclick = async () => {
     $$('button', j).forEach(b => { b.disabled = true; }); const bar = $('.barra-env', j), txt = $('.env-txt', j); bar.hidden = false; txt.hidden = false;
     const lote = 'dl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const so = l => ({ data: l.data, descricao: l.descricao || '', filial: l.filial || '', segmento: l.segmento || '', grupo: l.grupo || '', centro: l.centro || '', valor: l.valor, qtd_criancas: l.qtd_criancas || 0, qtd_vendas: l.qtd_vendas || 0 });
-    const partes = []; for (const [tipo, Lx] of [['receita', R], ['despesa', Dp]]) for (let i = 0; i < Lx.length; i += 500) partes.push([tipo, Lx.slice(i, i + 500).map(so)]);
+    const so = l => ({ data: l.data, descricao: l.descricao || '', filial: l.filial || '', segmento: l.segmento || '', grupo: l.grupo || '', centro: l.centro || '', valor: l.valor, qtd_criancas: l.qtd_criancas || 0, qtd_vendas: l.qtd_vendas || 0, forma: l.forma || '', obs: l.obs || '', data_fech: l.data_fech || '' });
+    const partes = []; for (const [tipo, Lx] of [['receita', R], ['despesa', Dp], ['recebimento', Rc], ['rede', Rd]]) for (let i = 0; i < Lx.length; i += 500) partes.push([tipo, Lx.slice(i, i + 500).map(so)]);
     let feitas = 0, erros = 0;
     try {
       for (const [tipo, linhas] of partes) { const r = await api('duda_importar', { lote, tipo, linhas }); erros += r.erros || 0; feitas++;
@@ -613,13 +1234,13 @@ async function lerPlanilhaDuda(arq) {
 }
 /* todo dia, sozinho: com o app aberto, os números se renovam a cada 3 minutos e quando o app volta a aparecer */
 let renovadoEm = 0;
-function renovar() { if (!EU || !D || lendo || ocupado || document.hidden || document.querySelector('.janela-fundo')) return; if (Date.now() - renovadoEm < 60000) return; carregar(true); }
+function renovar() { if (!EU || !C || lendo || ocupado || PILHA.length || document.hidden || document.querySelector('.janela-fundo')) return; if (Date.now() - renovadoEm < 60000) return; carregar(true); }
 setInterval(renovar, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) renovar(); });
 
 async function baixarPdf(b) {
   if (ocupado) return; ocupado = true; const tipo = b.dataset.pdf, txt = $('b', b).textContent; $('b', b).textContent = 'Gerando o PDF…'; b.disabled = true;
   try {
-    let r; try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify({ acao: 'duda_pdf', ano: ANO, mes: MES, tipo }) }); }
+    let r; try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify({ acao: 'duda_pdf', ano: ANO, mes: MES, tipo, unidades: SEL }) }); }
     catch (e) { throw new Error('Sem conexão com o servidor. Tente de novo.'); }
     if (r.status === 401) { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); return; }
     const ct = r.headers.get('Content-Type') || '';

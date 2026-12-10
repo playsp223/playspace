@@ -823,6 +823,62 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda com abas, filtro de unidades, tudo destrinchável e a planilha inteira (4.23)
+
+O dono pediu: "eu quero abas separadas… eu quero poder passar as coisas", "tira esse rosa de cima também, coloca na mesma cor da intro", "se eu clicar no lucro, eu tenho que ver o que foi vendido em pacote… se eu clicar em despesa, eu quero ver o que foi de despesa", "separe… Casa Tom Morumbi e Casa Tom Anália… Play Space Morumbi e Play Space Anália… se eu quiser selecionar dois, eu seleciono", "deixa ela no primeiro mesmo… só faz os recortes" e "sempre fazer uma boa experiência para o computador também".
+
+**O topo e as abas:**
+
+- O topo tem a cor da tela de entrar (#FFF9F0), sem o rosa.
+- As abas ficam em cima: Resumo, Mês a mês, Unidades, Faturamento, Despesas, Recebimentos, Semanas, Metas e Festas.
+- No celular, passe o dedo para o lado para ir de uma aba para outra. No computador, toque na aba ou use as setas ← e → do teclado.
+- O app lembra a última aba aberta.
+
+**Os filtros (logo abaixo das abas):**
+
+- **Período:** o ano todo ou um mês.
+- **Unidades:** uma, duas ou todas. Há os grupos Play (Morumbi e Anália Franco), Casa Tom (Morumbi e Anália Franco) e Eventos. "Marcar os dois" marca o grupo inteiro.
+- Tudo muda junto: os números, os gráficos, as abas e o PDF (o PDF sai só com as unidades escolhidas).
+
+**Tudo destrinchável:**
+
+- Todo número com a setinha (›) abre uma folha com o que tem dentro. No celular, a folha sobe de baixo; no computador, ela abre do lado direito.
+- Exemplo: Lucro → o que entrou (pacote, recreação avulsa, produto…) e o que saiu → Pacote → por unidade e por mês → "Ver cada venda" (cada lançamento, com a data).
+- Despesas → cada centro de custo (aluguel, folha…) → por unidade e por mês → cada conta.
+- O "‹" (ou o Voltar do celular) volta uma folha. O "×" (ou a tecla Esc) fecha.
+
+**As abas novas:**
+
+- **Recebimentos:** o bruto (o que foi vendido), o líquido (o que entrou de verdade) e a diferença. Por forma de pagamento (Pix, crédito, débito, dinheiro, link), mês a mês, o que entrou no caixa e os repasses da Rede.
+- **Semanas:** cada mês em 3 partes, como na planilha: do dia 1 ao 7, do 8 ao 15 e do 16 ao fim.
+- **Metas:** quanto cada unidade precisa faturar por mês para empatar, ter 10%, 20% ou 50% de lucro. A conta é a da planilha: a despesa média dos últimos 3 meses ÷ (1 − o lucro desejado).
+- **Festas:** as festas do sistema. Fica vazia até chegar a planilha das festas.
+
+**A planilha inteira:**
+
+- "Anexar a planilha" agora lê também as abas "Recebimentos LÍQUIDOS" e "Rede".
+- Quem já anexou antes precisa anexar a mesma planilha de novo ("Trocar a planilha") para os recebimentos aparecerem.
+- Bolo e Play Lab ficam de fora (faturam pouco). As festas aparecem em "Eventos Proprietário", e o Escritório é dividido meio a meio entre o Play Morumbi e o Play Anália Franco.
+- Na conferência com a própria planilha, o faturamento total, a Casa Tom e as despesas bateram no centavo. O Play Morumbi e o Play Anália Franco aparecem um pouco menores porque as festas deles estão em "Eventos Proprietário".
+- Uma célula com "***" ou "-" na planilha conta como vazia.
+
+**A menina:** voltou a ser a da primeira renderização, sem tratar a cor, numa caixa do mesmo vermelho em que ela foi feita (#BF2837).
+
+**No computador:**
+
+- Os cartões ficam em duas colunas.
+- Nos monitores grandes (1440 pontos ou mais), a tela fica mais larga.
+- O gráfico tem sempre a mesma altura, em qualquer largura de janela.
+- Passar o mouse realça o que dá para clicar, e o teclado mostra um contorno no botão em foco.
+
+**Para conferir:**
+
+1. Abra playspace2.com.br/Duda e entre.
+2. Passe o dedo para o lado (ou use as setas do teclado): as abas devem mudar.
+3. Toque no lucro, depois em "Pacote" e em "Ver cada venda": deve aparecer cada venda do pacote.
+4. Em "Unidades", escolha só "Casa Tom": os números devem mudar para os dois Casa Tom.
+5. Anexe a planilha de novo: a aba Recebimentos deve mostrar Pix, crédito, débito e a Rede.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A cara nova da Duda: branco, rosa e botão preto, ícones novos e gráficos fáceis de ler (4.22)
 
 O app da Duda (playspace2.com.br/Duda) ganhou uma cara nova, mais leve, com as cores pastel da Play Space.
