@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. As unidades no alto do Resumo da Duda (4.27)
+
+O dono pediu: "Lá em cima, a Play deu lucro, não precisa. Você vai deixar Anália Franco Play, Morumbi Play, Casa Tom Morumbi, Casa Tom Anália. Eu posso selecionar e ele vai me apresentar só o custo dessa unidade, só o lucro dessa unidade. Se eu colocar todos, é tudo junto."
+
+- **Saiu a frase** "A Play Space deu lucro de janeiro a dezembro" do alto do Resumo.
+- **No lugar, cinco botões:** Todas, Play Morumbi, Play Anália Franco, Casa Tom Morumbi e Casa Tom Anália Franco.
+  - Tocar numa unidade mostra só ela: o faturamento, as despesas, o líquido (lucro ou prejuízo) e a folga dela.
+  - Todas mostra tudo junto (todas as unidades, também os Eventos; o investimento fica à parte).
+  - O botão escolhido fica preto e é guardado para a próxima vez.
+- **No computador e no tablet**, os cinco ficam numa linha. **No celular**, Todas fica em cima e as quatro unidades em duas colunas (Play em cima, Casa Tom embaixo).
+- O filtro "Todas as unidades" lá de cima continua. Ele serve para escolher mais de uma (por exemplo, os dois Play juntos) e vale para as outras abas.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão vermelho de anexar a planilha na Duda (4.26)
 
 O dono pediu: "Onde eu anexo essa planilha coloca um botão vermelho."

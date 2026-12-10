@@ -462,7 +462,23 @@ html.na-entrada, html.na-entrada body { background: #BF2837; }
 /* 4.24: os tópicos de cada unidade (o faturamento, as despesas e o líquido, cada um abre o detalhe) */
 .sec-t { margin: 16px 2px 8px; font: 800 18px/1.25 Poppins, Nunito, sans-serif; letter-spacing: -.01em; color: var(--ink); }
 .sec-t small { display: block; margin-top: 2px; font: 700 13px/1.35 Nunito, system-ui, sans-serif; letter-spacing: 0; color: var(--ink-2); }
-.ola-sub + .sec-t { margin-top: 4px; }
+.ola-sub + .sec-t, .ue-dica + .sec-t { margin-top: 4px; }
+/* 4.27: as unidades no alto do Resumo */
+.uni-esc { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 6px 0 6px; }
+.ue { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--ink); font: inherit; text-align: center; cursor: pointer; box-shadow: 0 1px 2px rgba(40, 25, 15, .05); -webkit-tap-highlight-color: transparent; }
+.ue b { font: 800 15px/1.2 Poppins, Nunito, sans-serif; letter-spacing: -.01em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ue small { font: 700 13px/1.25 Nunito, system-ui, sans-serif; color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ue.on { background: var(--t); border-color: var(--t); color: #FFF9F0; box-shadow: 0 2px 8px rgba(30, 20, 10, .18); }
+.ue.on small { color: rgba(255, 249, 240, .8); }
+.ue:focus-visible { outline: 3px solid var(--s3); outline-offset: 2px; }
+@media (hover: hover) { .ue:not(.on):hover { border-color: rgba(59, 59, 59, .28); background: #fff; } }
+.ue-dica { margin: 2px 2px 10px; color: var(--ink-2); font-size: 14px; }
+@media (max-width: 640px) {
+  .uni-esc { grid-template-columns: 1fr 1fr; }
+  .ue-todas { grid-column: 1 / -1; flex-direction: row; gap: 6px; min-height: 44px; }
+  .ue-todas small::before { content: '· '; }
+}
+@media (max-width: 359px) { .uni-esc { gap: 6px; } .ue { padding: 6px 5px; } .ue b { font-size: 14px; } .ue small { font-size: 12px; } }
 .topicos { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
 @media (min-width: 700px) { .topicos { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .topicos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -632,7 +648,7 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.26';
+const PS_PAGINA = '4.27';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1087,15 +1103,22 @@ function avisoFalta() {
   const ms = mesesSemFat(); if (!ms.length) return '';
   return `<section class="cartao falta" id="aviso-falta"><h2>Falta o faturamento de ${listaMeses(ms)} de ${C.ano}</h2><p class="exp">As despesas ${ms.length === 1 ? 'deste mês' : 'destes meses'} já estão aqui, mas o faturamento não, e sem ele o líquido sai errado. Ele vem da planilha geral (a aba "Faturamento (Receita)", que tem desde janeiro). Anexe a planilha aqui uma vez: entram o faturamento, as despesas, os recebimentos e os lucros. Depois, o sistema continua sozinho, todo dia.</p><button class="btn btn-red" data-anexar>${PLAN_IC} ${C.base ? 'Anexar a planilha de novo' : 'Anexar a planilha'}</button></section>`;
 }
+/* 4.27: as unidades no alto do Resumo. Toque numa e aparece só ela (o faturamento, as despesas e o lucro dela); em Todas, tudo junto */
+const UNI_ESC = [['Play', 'Morumbi', 'Play Morumbi'], ['Play', 'Anália Franco', 'Play Anália Franco'], ['Casa Tom', 'Morumbi', 'Casa Tom Morumbi'], ['Casa Tom', 'Anália Franco', 'Casa Tom Anália Franco']];
+function escolheUni() {
+  const us = UNI_ESC.filter(x => C.U.includes(x[2])); if (!us.length) return '';
+  const b = (on, v, t, d, c) => `<button type="button" class="ue${c || ''}${on ? ' on' : ''}" data-uesc="${esc(v)}" aria-pressed="${on ? 'true' : 'false'}"><b>${esc(t)}</b><small>${esc(d)}</small></button>`;
+  const dica = SEL.length === 1 ? `Mostrando só ${esc(SEL[0])}.` : SEL.length ? `Mostrando ${esc(nomeSel())}, juntas.` : 'Toque numa unidade para ver só ela. Em Todas, fica tudo junto.';
+  return `<div class="uni-esc" role="group" aria-label="Escolha a unidade">${b(!SEL.length, '', 'Todas', 'tudo junto', ' ue-todas')}${us.map(x => b(SEL.length === 1 && SEL[0] === x[2], x[2], x[0], x[1])).join('')}</div>
+    <p class="ue-dica">${dica} Sem o investimento. Toque em qualquer número para ver o que tem dentro.</p>`;
+}
 function pResumo() {
   if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
   const T = M0.T, U = M0.U, lucro = T.res >= 0, nv = U.filter(x => x.A.res > 0.004).length, nr = U.filter(x => x.A.res < -0.004).length;
-  const quem = SEL.length ? esc(nomeSel()) + ':' : 'A Play Space deu', ola = `${quem} ${lucro ? 'lucro' : 'prejuízo'} ${noPer()}`;
   const itens = gF(filtraF(escopo({})), r => r[3]).slice(0, 6).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, T.fat), v: x.v }));
   const per = MES ? `De ${MESES[MES - 1]} de ${C.ano}` : `De ${periodoTxt(FOCO)} de ${C.ano}`;
-  return `${avisoFalta()}<p class="ola">${ola}</p>
-    <p class="ola-sub">${C.ano} · o faturamento menos as despesas ${SEL.length ? 'das unidades escolhidas' : 'de todas as unidades'} (sem o investimento). Toque em qualquer número para ver o que tem dentro.</p>
-    <h2 class="sec-t">Total <small>${SEL.length ? esc(nomeSel()) : 'todas as unidades'} · ${noPer()}</small></h2>
+  return `${avisoFalta()}${escolheUni()}
+    <h2 class="sec-t">${SEL.length === 1 ? esc(SEL[0]) : 'Total'} <small>${SEL.length === 1 ? '' : SEL.length ? esc(nomeSel()) + ' · ' : 'todas as unidades juntas · '}${noPer()} de ${C.ano}</small></h2>
     <div class="kpis">
       <button type="button" class="kpi destaque${lucro ? '' : ' ruim'}"${irA({ v: 'lucro' })}>${SETA}<div class="kpi-t">${ICO('total')}<small>Líquido</small></div><b>${brl(Math.abs(T.res))}</b><span>${lucro ? 'lucro' : 'prejuízo'} · margem ${pct(T.margem)}</span></button>
       <button type="button" class="kpi"${irA({ v: 'fat' })}>${SETA}<div class="kpi-t">${ICO('faturamento')}<small>Faturamento</small></div><b>${brl(T.fat)}</b><span>${MES ? 'no mês' : 'no período'}</span></button>
@@ -1412,7 +1435,7 @@ function lanc(l, tipo) {
 /* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
 function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-pronto],[data-festas-de-novo],[data-denovo]'); if (!t || !EU) return;
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-pronto],[data-festas-de-novo],[data-denovo]'); if (!t || !EU) return;
   const ds = t.dataset;
   if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
   if (ds.anexar != null) { escolherPlanilha(); return; }
@@ -1421,6 +1444,7 @@ document.addEventListener('click', e => {
   if (ds.ano != null) { const a = +ds.ano; fecharFolha(); if (a !== ANO) { ANO = a; MES = 0; mostrarCarregando(); carregar(); } return; }
   if (ds.mes != null) { MES = +ds.mes; fecharFolha(); desenharTudo(); return; }
   if (ds.sel != null) { SEL = []; mudouSel(); return; }
+  if (ds.uesc != null) { SEL = ds.uesc ? [ds.uesc] : []; mudouSel(); return; }
   if (ds.selg != null) { const g = GRUPOS.find(x => x[0] === ds.selg), l = g ? g[1].filter(u => C.U.includes(u)) : ordemU().map(i => C.U[i]).filter(u => !GRUPOS.some(x => x[1].includes(u)));
     SEL = l.every(u => SEL.includes(u)) ? SEL.filter(u => !l.includes(u)) : [...new Set(SEL.concat(l))]; mudouSel(); return; }
   if (ds.selu != null) { const u = ds.selu; SEL = SEL.includes(u) ? SEL.filter(x => x !== u) : SEL.concat(u); mudouSel(); return; }
