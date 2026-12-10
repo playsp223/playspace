@@ -38,7 +38,7 @@ if fs2 != fs_: open(fp, 'w', encoding='utf-8').write(fs2)
 m = re.search(r"/\* @cupom-desenho \*/\n(.*?)/\* @cupom-desenho-fim \*/", src, re.S); assert m, 'o desenho do cupom'
 ajuda = '\n'.join(re.search(r'^const ' + n + r' = .*$', src, re.M).group(0) for n in ['MAI', 'primeiro', 'cmagTempo', 'cmagData'])
 cj = ('/* Gerado por tools/build_playspace.py a partir de src/playspace.html: o desenho do cupom mágico, o mesmo do Play Space. Não edite aqui. */\n'
-      "window.CUPOM_DESENHO = (function () {\n'use strict';\n" + ajuda + '\n' + m.group(1) + 'return { composto: cmagComposto, noBranco: cmagNoBranco, pastel: cmagPastel };\n})();\n')
+      "window.CUPOM_DESENHO = (function () {\n'use strict';\n" + ajuda + '\n' + m.group(1) + 'return { composto: cmagComposto, noBranco: cmagNoBranco };\n})();\n')
 fc = R + 'playspace/Duda/cupom.js'
 if not os.path.exists(fc) or open(fc, encoding='utf-8').read() != cj: open(fc, 'w', encoding='utf-8').write(cj)
 # 4.03: o Relatório Duda (a pasta Duda, o app da dona) também sabe de que versão é (a página velha se renova sozinha)

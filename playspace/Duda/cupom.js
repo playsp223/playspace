@@ -129,25 +129,13 @@ function cmagBilhete(x) {
   g.save(); forma(); g.strokeStyle = '#6e3f06'; g.lineWidth = 5; g.stroke(); g.restore();
   return cv;
 }
-async function cmagComposto(x, transp, pastel) {   /* 4.32 (o dono: "consigo mandar ele já recortado? ... eu não quero essas bordas"): só o bilhete, sem o céu roxo em volta.
+async function cmagComposto(x, transp) {   /* 4.32 (o dono: "consigo mandar ele já recortado? ... eu não quero essas bordas"): só o bilhete, sem o céu roxo em volta.
      transp: o recorte com o fundo transparente (a prévia na tela). Sem ele, o que vai para o cliente: o WhatsApp troca o transparente por preto
      (Android e computador) ou branco (iPhone), então o lado de fora dos cantos arredondados é branco, como um bilhete recortado no papel */
   try { await Promise.all(['400 100px "Great Vibes"', '700 40px Cinzel', '700 50px "Zilla Slab"', 'italic 700 30px "Zilla Slab"', '800 40px Poppins', '800 40px Nunito', '700 22px Nunito'].map(f => document.fonts.load(f))); } catch (e) { }
-  const b = cmagBilhete(x); if (pastel) cmagPastel(b); return transp ? b : cmagNoBranco(b);
+  const b = cmagBilhete(x); return transp ? b : cmagNoBranco(b);
 }
-/* 4.37 (o dono, no app da Duda: "mude dourado, achei dourado muito pá. Coloca um dourado mais pastel, algo que combine com a estética
-   dela"): o mesmo bilhete em tons pastel. O ouro fica mais claro e mais suave (champanhe) e a fita roxa vira rosa-framboesa, a cor da
-   Duda; o que é escuro (as letras, a moldura, a placa do código) quase não muda, para ler bem */
-function cmagPastel(cv) { const g = cv.getContext('2d'), D = g.getImageData(0, 0, cv.width, cv.height), p = D.data;
-  const canal = (a, b, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? a + (b - a) * 6 * t : t < 1 / 2 ? b : t < 2 / 3 ? a + (b - a) * (2 / 3 - t) * 6 : a; };
-  for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const r = p[i] / 255, v = p[i + 1] / 255, b = p[i + 2] / 255, mx = Math.max(r, v, b), mn = Math.min(r, v, b), dd = mx - mn;
-    let h = 0, sa = 0, l = (mx + mn) / 2; if (dd > 1e-6) { sa = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn); h = (mx === r ? (v - b) / dd + (v < b ? 6 : 0) : mx === v ? (b - r) / dd + 2 : (r - v) / dd + 4) / 6; }
-    if (h > 0.64 && h < 0.86 && sa > 0.12) { h = 0.96; sa *= 0.95; if (l < 0.6) l += (0.45 - l) * 0.35; }   /* o roxo da fita vira rosa-framboesa */
-    const k = l < 0.28 ? 0 : l > 0.6 ? 1 : (l - 0.28) / 0.32; sa *= 0.9 - 0.3 * k; l += (1 - l) * 0.32 * k;
-    if (sa < 1e-6) { p[i] = p[i + 1] = p[i + 2] = Math.round(l * 255); continue; } const q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, a = 2 * l - q;
-    p[i] = Math.round(canal(a, q, h + 1 / 3) * 255); p[i + 1] = Math.round(canal(a, q, h) * 255); p[i + 2] = Math.round(canal(a, q, h - 1 / 3) * 255); }
-  g.putImageData(D, 0, 0); return cv; }
 function cmagNoBranco(b) { const M = 10, cv = document.createElement('canvas'); cv.width = b.width + 2 * M; cv.height = b.height + 2 * M; const g = cv.getContext('2d');
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(b, M, M); return cv; }
-return { composto: cmagComposto, noBranco: cmagNoBranco, pastel: cmagPastel };
+return { composto: cmagComposto, noBranco: cmagNoBranco };
 })();

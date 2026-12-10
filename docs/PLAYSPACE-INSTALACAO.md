@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. No app da Duda, o bilhete volta ao dourado vivo; o pastel fica só nos botões (4.38)
+
+O dono: "o dourado tem que ser mais vivo. O dourado que eu tava falando tem que ser mais fraco é no botão de clicar ... o dourado tem
+que ser tipo um golden ticket."
+
+- O bilhete do cupom no app da Duda é o mesmo dourado vivo do sistema (o pastel da 4.37 saiu do desenho: `cmagPastel` não existe mais e
+  `cupom.js` exporta só `composto` e `noBranco`).
+- O dourado pastel (champanhe) fica nos botões do app da Duda: a varinha no alto, o "Criar o cupom mágico" e as opções marcadas.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico no app da Duda, em dourado pastel (4.37)
 
 O dono: "no site da Duda, eu preciso que você também coloque a opção de cupom mágico. Tanto a varinha, tanto cupom mágico. E mude

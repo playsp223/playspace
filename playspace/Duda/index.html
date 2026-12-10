@@ -700,8 +700,8 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 @media (max-width: 520px) { .topo-exp .ta-l { display: none; } .topo-exp .ta-c { display: inline; } .topo-exp { padding: 0 11px; gap: 6px; } .topo-in { gap: 8px; } .topo-sair { padding: 0 12px; } }
 @media (max-width: 359px) { .topo-exp .ta-c { display: none; } .topo-exp { width: 40px; padding: 0; justify-content: center; } }
 /* 4.37 (o dono: "no site da Duda ... a opção de cupom mágico. Tanto a varinha, tanto cupom mágico. E mude dourado, achei dourado muito pá.
-   Coloca um dourado mais pastel, algo que combine com a estética dela"): a varinha no alto, ao lado do Exportar, e a folha do cupom, tudo
-   num dourado pastel (champanhe) que conversa com o rosa e o creme da Duda */
+   Coloca um dourado mais pastel, algo que combine com a estética dela"): a varinha no alto, ao lado do Exportar, e a folha do cupom. Os
+   botões num dourado pastel (champanhe) que conversa com o rosa e o creme da Duda; o bilhete fica no dourado vivo (4.38) */
 :root { --ou1: #FBF4E3; --ou2: #F2E1B8; --ou3: #DCC088; --out: #5F4719; }
 .topo-cmag { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; border-radius: 12px; border: 1px solid var(--ou3); background: linear-gradient(180deg, #FAF0D6, #EFDCAD); color: var(--out);
   box-shadow: 0 5px 14px rgba(176, 138, 62, .2); font: 800 14px/1 Nunito, system-ui, sans-serif; white-space: nowrap; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -758,7 +758,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.37';
+const PS_PAGINA = '4.38';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1421,8 +1421,10 @@ async function carregaFestas() {
 }
 
 /* ---------- 4.37: o cupom mágico (o mesmo do Play Space: o código vale uma entrada na recepção). O desenho do bilhete vem do sistema
-   (cupom.js, gerado pelo build a partir do Play Space) e aqui sai em dourado pastel. As letras do bilhete (Great Vibes, Cinzel, Zilla Slab)
-   e o desenho só carregam quando a folha abre ---------- */
+   (cupom.js, gerado pelo build a partir do Play Space), no dourado vivo do bilhete dourado. 4.38 (o dono: "o dourado tem que ser mais vivo.
+   O dourado que eu tava falando tem que ser mais fraco é no botão de clicar ... o dourado tem que ser tipo um golden ticket"): o pastel
+   fica só nos botões; o bilhete é o mesmo dourado do sistema. As letras do bilhete (Great Vibes, Cinzel, Zilla Slab) e o desenho só
+   carregam quando a folha abre ---------- */
 const VARINHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L14 10"/><path d="M17 3v6M14 6h6"/><path d="M8 4v3M6.5 5.5h3"/><path d="M19 13v3M17.5 14.5h3"/></svg>';
 const CMG_ZAP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.1A8.5 8.5 0 1 1 21 12z"/></svg>';
 const CMG_BAIXA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
@@ -1481,7 +1483,7 @@ async function cmgCriar(el) {
 async function cmgMostra(x, rola) {
   const d = $('#cmg-res'); if (!d) return; CMG.ult = x; CMG.png = null; const e = x.estado || 'valendo';
   d.innerHTML = '<div class="cmg-bilhete cmg-esp"><span>Desenhando o cupom…</span></div>'; if (rola) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  let url = '', erro = ''; try { const CD = await cmgDesenho(), t = await CD.composto(x, true, true), cv = CD.noBranco(t); url = t.toDataURL('image/png'); CMG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch (er) { erro = er.message || 'Não deu para desenhar o cupom.'; }
+  let url = '', erro = ''; try { const CD = await cmgDesenho(), t = await CD.composto(x, true), cv = CD.noBranco(t); url = t.toDataURL('image/png'); CMG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch (er) { erro = er.message || 'Não deu para desenhar o cupom.'; }
   if (CMG.ult !== x || !d.isConnected) return;
   d.innerHTML = `${url ? `<div class="cmg-bilhete"><img src="${url}" alt="Cupom mágico de ${esc(x.para)}: ${esc(cmgTempo(x.min))} de brincadeira grátis, código ${esc(x.codigo)}"></div>` : `<p class="cmg-aviso">${esc(erro)}</p>`}
     ${e !== 'valendo' ? `<p class="cmg-aviso ${e}">${e === 'usado' ? `Este cupom já foi usado em ${cmgQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + esc(x.usado_nome) : ''}.` : e === 'vencido' ? 'Este cupom venceu.' : 'Este cupom foi cancelado: não vale mais.'}</p>` : ''}
@@ -1489,7 +1491,7 @@ async function cmgMostra(x, rola) {
     ${e === 'valendo' ? `<button type="button" class="cmg-canc" data-cmg="cancelar">Cancelar este cupom</button>` : ''}`;
 }
 function cmgBaixar(b, nome) { const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 8000); }
-async function cmgPng() { const x = CMG.ult; if (!x) return null; if (!CMG.png) { const CD = await cmgDesenho(), cv = await CD.composto(x, false, true); CMG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } return CMG.png; }
+async function cmgPng() { const x = CMG.ult; if (!x) return null; if (!CMG.png) { const CD = await cmgDesenho(), cv = await CD.composto(x); CMG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } return CMG.png; }
 async function cmgZap() { const x = CMG.ult; if (!x) return; let b = null; try { b = await cmgPng(); } catch (e) { /* abaixo */ } if (!b) { aviso('Não deu para desenhar o cupom.'); return; }
   const f = new File([b], cmgArq(x, 'png'), { type: 'image/png' }), txt = cmgTexto(x);
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
@@ -1499,7 +1501,7 @@ async function cmgZap() { const x = CMG.ult; if (!x) return; let b = null; try {
   aviso(copiou ? 'O WhatsApp abriu com a mensagem. A imagem do cupom está copiada: na conversa, aperte Ctrl+V para colar e envie.' : 'O WhatsApp abriu com a mensagem. A imagem do cupom foi baixada: anexe na conversa (clipe → Fotos).', 9000); }
 async function cmgImagem() { const x = CMG.ult; if (!x) return; try { const b = await cmgPng(); if (b) { cmgBaixar(b, cmgArq(x, 'png')); aviso('Imagem do cupom baixada ✓'); } } catch (e) { aviso(e.message); } }
 async function cmgPdf(el) { const x = CMG.ult; if (!x) return; el.disabled = true;
-  try { const jsPDF = await cmgJsPdf(), CD = await cmgDesenho(), cv = await CD.composto(x, false, true), ph = Math.round(2000 * cv.height / cv.width) / 10, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [ph, 200] }); doc.setProperties({ title: 'Cupom Mágico Play Space ' + x.codigo });
+  try { const jsPDF = await cmgJsPdf(), CD = await cmgDesenho(), cv = await CD.composto(x), ph = Math.round(2000 * cv.height / cv.width) / 10, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [ph, 200] }); doc.setProperties({ title: 'Cupom Mágico Play Space ' + x.codigo });
     doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 200, ph); const b = doc.output('blob'), f = new File([b], cmgArq(x, 'pdf'), { type: 'application/pdf' });
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Cupom mágico' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     cmgBaixar(b, f.name); aviso('PDF do cupom baixado ✓'); }
