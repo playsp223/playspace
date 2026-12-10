@@ -2150,10 +2150,11 @@ const PARADA_SEG = 120;
    Já usado: não entra, e o gestor e quem cria os cupons recebem o alerta (na tela inicial, no celular e no histórico da criança) */
 const CUPOM_MIN = [30, 60, 90, 120, 180, 240];
 const CUPOM_LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function cupomNorm($s): string {
-  $s = strtoupper((string)preg_replace('/[^A-Za-z0-9]/', '', is_string($s) ? $s : ''));
-  if (strlen($s) === 10 && strncmp($s, 'PS', 2) === 0) $s = substr($s, 2);
-  return strlen($s) === 8 ? 'PS-' . substr($s, 0, 4) . '-' . substr($s, 4) : '';
+function cupomNorm($s): string {   /* 4.32: também acha o código no meio de um texto colado */
+  $u = strtoupper(substr(is_string($s) ? $s : '', 0, 600)); $t = (string)preg_replace('/[^A-Z0-9]/', '', $u);
+  if (strlen($t) === 10 && strncmp($t, 'PS', 2) === 0) $t = substr($t, 2);
+  if (strlen($t) === 8) return 'PS-' . substr($t, 0, 4) . '-' . substr($t, 4);
+  return preg_match('/(?:^|[^A-Z0-9])PS[^A-Z0-9]{0,6}([A-Z0-9]{4})[^A-Z0-9]{0,6}([A-Z0-9]{4})(?![A-Z0-9])/', $u, $m) ? 'PS-' . $m[1] . '-' . $m[2] : '';
 }
 function cupomNovoCodigo(): string {
   $q = db()->prepare('SELECT 1 FROM cupons_magicos WHERE codigo = ?'); $n = strlen(CUPOM_LETRAS);

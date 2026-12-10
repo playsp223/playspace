@@ -1989,8 +1989,8 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .cmag-chip[aria-pressed="true"] { background: linear-gradient(135deg, #f3cd62, #d99d2b); border-color: #c8902a; color: #3a1d02; }
 .cmag-criar { margin-top: 18px; }
 .cmag-res { margin-top: 16px; scroll-margin-top: 12px; } .cmag-res:empty { display: none; }
-.cmag-bilhete { border-radius: 16px; overflow: hidden; background: #120726; } .cmag-bilhete img { display: block; width: 100%; height: auto; }
-.cmag-esp { display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 1; color: #f3d27a; font-weight: 800; }
+.cmag-bilhete img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 14px rgba(70, 38, 0, .28)); }   /* 4.32: o bilhete recortado, sem o céu em volta */
+.cmag-esp { display: flex; align-items: center; justify-content: center; aspect-ratio: 20 / 9; border-radius: 16px; background: #120726; color: #f3d27a; font-weight: 800; }
 .cmag-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .cmag-acoes .bt { flex: 1 1 160px; justify-content: center; }
 .cmag-acoes .cmag-zap { background: #25D366; border-color: #25D366; color: #fff; } .cmag-acoes .cmag-zap svg { stroke: #fff; }
 .cmag-canc { display: block; margin: 10px auto 0; color: var(--erro); }
@@ -2901,7 +2901,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.31';
+const VERSAO = '4.32';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7131,7 +7131,8 @@ const cmagTempo = m => m === 30 ? '30 minutos' : m % 60 ? Math.floor(m / 60) + (
 const cmagData = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
 const cmagQuando = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + ' às ' + s.slice(11, 16) : '';
 const cmagAgora = (t = new Date()) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())} ${p2(t.getHours())}:${p2(t.getMinutes())}:${p2(t.getSeconds())}`;
-const cmagNorm = s => { let t = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (t.length === 10 && t.startsWith('PS')) t = t.slice(2); return t.length === 8 ? 'PS-' + t.slice(0, 4) + '-' + t.slice(4) : ''; };
+const cmagNorm = s => { const u = String(s || '').toUpperCase().slice(0, 600); let t = u.replace(/[^A-Z0-9]/g, ''); if (t.length === 10 && t.startsWith('PS')) t = t.slice(2); if (t.length === 8) return 'PS-' + t.slice(0, 4) + '-' + t.slice(4);
+  const m = u.match(/(?:^|[^A-Z0-9])PS[^A-Z0-9]{0,6}([A-Z0-9]{4})[^A-Z0-9]{0,6}([A-Z0-9]{4})(?![A-Z0-9])/); return m ? 'PS-' + m[1] + '-' + m[2] : ''; };   /* 4.32: também acha o código no meio de um texto colado (ex.: a mensagem inteira do WhatsApp) */
 const cmagEstado = x => x.cancelado_em ? 'cancelado' : x.usado_em ? 'usado' : x.vale_ate && x.vale_ate < cmagAgora().slice(0, 10) ? 'vencido' : 'valendo';
 const cmagChip = () => cmagPode() ? `<button type="button" class="chip tap cmag-bt" data-act="cmag" title="Criar um cupom mágico (o bilhete dourado) para mandar ao cliente">${ic(IC.magia, 16)} <span>Cupom mágico</span></button>` : '';
 function cmagSenha(l, s) { if (!EU || !EU.cupom || !l || !s || !window.PasswordCredential || !navigator.credentials) return; try { navigator.credentials.store(new PasswordCredential({ id: l, password: s, name: EU.nomeCompleto || l })).catch(() => { }); } catch (e) { } }
@@ -7195,7 +7196,7 @@ async function cmagCriar(el) {
 async function cmagMostrar(x, rola) {
   const d = $('#cmag-res'); if (!d) return; CMAG.ult = x; CMAG.png = null; const e = x.estado || cmagEstado(x);
   d.innerHTML = `<div class="cmag-bilhete cmag-esp"><span>Desenhando o cupom…</span></div>`;
-  let url = ''; try { const cv = await cmagComposto(x); url = cv.toDataURL('image/png'); CMAG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch (er) { }
+  let url = ''; try { const t = await cmagComposto(x, true), cv = cmagNoBranco(t); url = t.toDataURL('image/png'); CMAG.png = await new Promise(ok => cv.toBlob(ok, 'image/png')); } catch (er) { }
   if (CMAG.ult !== x) return;
   d.innerHTML = `${url ? `<div class="cmag-bilhete"><img src="${url}" alt="Cupom mágico de ${esc(x.para)}: ${esc(cmagTempo(x.min))} de brincadeira grátis, código ${esc(x.codigo)}"></div>` : ''}
     ${e !== 'valendo' ? `<p class="cmag-aviso ${e}">${e === 'usado' ? `Este cupom já foi usado em ${cmagQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + esc(x.usado_nome) : ''}.` : e === 'vencido' ? 'Este cupom venceu.' : 'Este cupom foi cancelado: não vale mais.'}</p>` : ''}
@@ -7215,15 +7216,15 @@ async function cmagZap() { const x = CMAG.ult; if (!x) return; const b = await c
   toast(copiou ? 'O WhatsApp abriu com a mensagem. A imagem do cupom está copiada: na conversa, aperte Ctrl+V para colar e envie.' : 'O WhatsApp abriu com a mensagem. A imagem do cupom foi baixada: anexe na conversa (clipe → Fotos).'); }
 async function cmagImagem() { const x = CMAG.ult; if (!x) return; const b = await cmagPng(); if (b) cmagBaixar(b, cmagArq(x, 'png')); }
 async function cmagPdf(el) { const x = CMAG.ult; if (!x) return; el.disabled = true;
-  try { const jsPDF = await nfJsPdf(), cv = await cmagComposto(x), doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [100, 200] }); doc.setProperties({ title: 'Cupom Mágico Play Space ' + x.codigo });
-    doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 200, 100); const b = doc.output('blob'), f = new File([b], cmagArq(x, 'pdf'), { type: 'application/pdf' });
+  try { const jsPDF = await nfJsPdf(), cv = await cmagComposto(x), ph = Math.round(2000 * cv.height / cv.width) / 10, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [ph, 200] }); doc.setProperties({ title: 'Cupom Mágico Play Space ' + x.codigo });
+    doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 200, ph); const b = doc.output('blob'), f = new File([b], cmagArq(x, 'pdf'), { type: 'application/pdf' });
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Cupom mágico' }); el.disabled = false; return; } catch (e) { if (e && e.name === 'AbortError') { el.disabled = false; return; } } }
     cmagBaixar(b, f.name); toast('PDF do cupom baixado'); }
   catch (e) { toast(e.message || 'Não deu para gerar o PDF'); }
   el.disabled = false; }
 async function cmagCancelar(el) { const x = CMAG.ult; if (!x || !confirm('Cancelar o cupom ' + x.codigo + '? Ele deixa de valer na recepção.')) return; el.disabled = true;
   try { const r = await cmagApi('cmag_cancelar', { id: x.id }); CMAG.L = (CMAG.L || []).map(k => k.id === r.cupom.id ? r.cupom : k); cmagListaPinta(); await cmagMostrar(r.cupom); toast('Cupom cancelado'); } catch (e) { toast(e.message); el.disabled = false; } }
-/* ---- o desenho: o bilhete dourado (1600 × 720) sobre o céu da noite com estrelas (1760 × 880). 4.31 (o dono: "quero um cupom mais rico,
+/* ---- o desenho: o bilhete dourado (1600 × 720), recortado (4.32: sem o céu roxo em volta). 4.31 (o dono: "quero um cupom mais rico,
    mais mágico, mais dourado ... umas bordas arredondadas ... algo incrível"): o ouro com relevo (claro em cima, mais escuro embaixo, o brilho
    de metal), o desenho fino de nota de dinheiro ao fundo, a moldura de pérolas com arabescos nos cantos, os cantos bem arredondados, o título
    em letra de convite, a fita roxa com o tempo, a varinha com a estrela e o pó de fada, o selo dourado com o castelo no canhoto e o código
@@ -7346,32 +7347,28 @@ function cmagBilhete(x) {
   g.save(); forma(); g.strokeStyle = '#6e3f06'; g.lineWidth = 5; g.stroke(); g.restore();
   return cv;
 }
-async function cmagComposto(x) {
+async function cmagComposto(x, transp) {   /* 4.32 (o dono: "consigo mandar ele já recortado? ... eu não quero essas bordas"): só o bilhete, sem o céu roxo em volta.
+     transp: o recorte com o fundo transparente (a prévia na tela). Sem ele, o que vai para o cliente: o WhatsApp troca o transparente por preto
+     (Android e computador) ou branco (iPhone), então o lado de fora dos cantos arredondados é branco, como um bilhete recortado no papel */
   try { await Promise.all(['400 100px "Great Vibes"', '700 40px Cinzel', '700 50px "Zilla Slab"', 'italic 700 30px "Zilla Slab"', '800 40px Poppins', '800 40px Nunito', '700 22px Nunito'].map(f => document.fonts.load(f))); } catch (e) { }
-  const b = cmagBilhete(x), W = 1760, H = 880, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const rg = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H / 2, W * 0.7); rg.addColorStop(0, '#45217f'); rg.addColorStop(0.55, '#21104a'); rg.addColorStop(1, '#0b051d'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
-  let s = 0; for (const ch of x.codigo) s = (s * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
-  const halo = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900); halo.addColorStop(0, 'rgba(255,196,90,.30)'); halo.addColorStop(1, 'rgba(255,196,90,0)'); g.fillStyle = halo; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 26; i++) { const px = rnd() * W, py = rnd() * H, r = 14 + rnd() * 40; const bg = g.createRadialGradient(px, py, 0, px, py, r); const c = rnd() < 0.6 ? '255,214,120' : '214,150,255'; bg.addColorStop(0, `rgba(${c},${0.18 + rnd() * 0.16})`); bg.addColorStop(1, `rgba(${c},0)`); g.fillStyle = bg; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill(); }
-  for (let i = 0; i < 190; i++) { const px = rnd() * W, py = rnd() * H, r = rnd() * 2.2 + 0.4; g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fillStyle = `rgba(255,${230 + Math.floor(rnd() * 25)},${170 + Math.floor(rnd() * 80)},${0.35 + rnd() * 0.6})`; g.fill(); }
-  const bri = (bx, by, r) => { g.save(); g.shadowColor = 'rgba(255,240,190,1)'; g.shadowBlur = r * 1.8; g.beginPath(); g.moveTo(bx, by - r); g.quadraticCurveTo(bx, by, bx + r, by); g.quadraticCurveTo(bx, by, bx, by + r); g.quadraticCurveTo(bx, by, bx - r, by); g.quadraticCurveTo(bx, by, bx, by - r); g.fillStyle = '#fff7dc'; g.fill(); g.restore(); };
-  g.save(); g.shadowColor = 'rgba(8,2,20,.7)'; g.shadowBlur = 50; g.shadowOffsetY = 26; g.drawImage(b, 80, 80); g.restore();
-  g.save(); g.shadowColor = 'rgba(255,196,70,.75)'; g.shadowBlur = 80; g.drawImage(b, 80, 80); g.restore(); g.drawImage(b, 80, 80);
-  for (const [bx, by, r] of [[70, 74, 22], [1700, 92, 18], [44, 470, 12], [1726, 520, 14], [150, 840, 16], [1620, 836, 22], [880, 40, 12], [930, 852, 10]]) bri(bx, by, r);
-  return cv;
+  const b = cmagBilhete(x); return transp ? b : cmagNoBranco(b);
 }
+function cmagNoBranco(b) { const M = 10, cv = document.createElement('canvas'); cv.width = b.width + 2 * M; cv.height = b.height + 2 * M; const g = cv.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(b, M, M); return cv; }
 /* ---- a recepção: o código embaixo do voucher ---- */
 let CMAG_ENT = null;   /* { c: a criança, x: o cupom conferido (válido) } */
 function cmagEntHtml(c) { if (!c || c.entrou || !servicoTempo()) return ''; if (!CMAG_ENT || CMAG_ENT.c !== c.id) CMAG_ENT = { c: c.id, x: null };
   return `<div class="cmag-ent" id="v-cmag"><button type="button" class="link tap cmag-abre" data-act="cmag-ent-abre">${ic(IC.magia, 16)} Tem um cupom mágico? Digite o código</button>
-    <div class="cmag-campo"><label for="v-cmag-in">Código do cupom mágico</label><div class="cmag-linha"><input id="v-cmag-in" placeholder="PS-XXXX-XXXX" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="bt tap" data-act="cmag-conferir" data-id="${c.id}">Conferir</button></div><div id="v-cmag-res" aria-live="polite"></div></div></div>`; }
+    <div class="cmag-campo"><label for="v-cmag-in">Código do cupom mágico</label><div class="cmag-linha"><input id="v-cmag-in" placeholder="PS-XXXX-XXXX" maxlength="40" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="bt tap" data-act="cmag-conferir" data-id="${c.id}">Conferir</button></div><div id="v-cmag-res" aria-live="polite"></div></div></div>`; }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'v-cmag-in') { e.preventDefault(); const b = document.querySelector('#v-cmag [data-act="cmag-conferir"]'); if (b) b.click(); } });
+document.addEventListener('paste', e => { if (!e.target || e.target.id !== 'v-cmag-in' || !e.clipboardData) return; const k = cmagNorm(e.clipboardData.getData('text')); if (!k) return; e.preventDefault(); e.target.value = k; e.target.dispatchEvent(new Event('input', { bubbles: true })); });   /* colou a mensagem inteira: fica só o código */
 document.addEventListener('input', e => { if (e.target && e.target.id === 'v-cmag-in' && CMAG_ENT && CMAG_ENT.x) { CMAG_ENT.x = null; const r = $('#v-cmag-res'); if (r) r.innerHTML = ''; } });
 async function cmagConferir(el) { const c = crianca(+el.dataset.id), r = $('#v-cmag-res'), k = cmagNorm(val('v-cmag-in')); if (!c || !r) return;
   if (!k) { r.innerHTML = `<p class="cmag-erro leve">Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).</p>`; return; }
   const i = $('#v-cmag-in'); if (i) i.value = k; el.disabled = true;
   try { const d = await cmagApi('cmag_conferir', { codigo: k, crianca: c.id }), x = d.cupom; CMAG_ENT = { c: c.id, x };
-    r.innerHTML = `<div class="cmag-ok"><b>${ic(IC.check, 16, 3)} Cupom mágico válido</b><span>${esc(cmagTempo(x.min))} de brincadeira grátis · para ${esc(x.para)} · de ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span><button type="button" class="bt forte largo tap" data-act="cmag-usar" data-id="${c.id}">${ic(IC.entrar)} Dar entrada com o cupom · ${dur(x.min)} grátis</button></div>`; }
+    r.innerHTML = `<div class="cmag-ok"><b>${ic(IC.check, 16, 3)} Cupom mágico válido</b><span>${esc(cmagTempo(x.min))} de brincadeira grátis · para ${esc(x.para)} · de ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span><button type="button" class="bt forte largo tap" data-act="cmag-usar" data-id="${c.id}">${ic(IC.entrar)} Dar entrada com o cupom · ${dur(x.min)} grátis</button></div>`;
+    const bt = r.querySelector('[data-act="cmag-usar"]'); if (bt) setTimeout(() => { if (bt.isConnected) bt.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60); }   /* 4.32: o botão de dar a entrada não fica escondido atrás do total */
   catch (e) { CMAG_ENT = { c: c.id, x: null }; const usado = e.usado || /já foi usado/.test(e.message || '');
     r.innerHTML = usado ? `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>` : `<p class="cmag-erro leve">${esc(e.message)}</p>`;
     }
@@ -7382,7 +7379,7 @@ async function cmagUsar(c, k, vend) {
   try { const r = await cmagApi('cmag_usar', { id: c.id, codigo: k, vendedora: vend || '' }); CMAG_ENT = null; fecharFolha();
     if (r.previa) { desenhar(); return; }
     await carregar(); desenhar(); const x = crianca(c.id), min = r.cupom ? r.cupom.min : 0;
-    if (r.so_tempo) { deuCerto(`Cupom mágico usado: ${dur(min)} grátis no saldo de ${c.nome}. Ela entra pelo reconhecimento facial.`); return; }
+    if (r.so_tempo) { deuCerto(`Cupom mágico usado: ${dur(min)} grátis no saldo de ${c.nome}. Agora é só entrar pelo reconhecimento facial.`); return; }
     deuCerto(`${c.nome} entrou · cupom mágico de ${dur(min)}${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}`, marcaAtd(async () => { largarSapEntrada(c.id); try { await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); if (r.cupom) await api('desfazer_venda', { vendas: [r.cupom.venda], registros: [r.cupom.registro] }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`));
     if (x && x.entrou) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); }
   catch (e) { toast(e.message); const r = $('#v-cmag-res'); if (r && /já foi usado/.test(e.message || '')) r.innerHTML = `<div class="cmag-erro" role="alert"><b>${ic(IC.sino, 16)} Não libere a entrada</b><span>${esc(e.message)}</span></div>`; }

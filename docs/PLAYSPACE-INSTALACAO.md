@@ -823,6 +823,30 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico na recepção e o cupom recortado (4.32)
+
+O dono pediu duas coisas.
+
+- **"Certifique que no sistema nós temos o campo para preencher esse cupom e que esse cupom vai de fato entrar para o cliente ... não que seja negado."**
+  - O campo continua no **Atendimento**, embaixo do voucher: "Tem um cupom mágico? Digite o código". Ele aparece também no atendimento que abre logo depois de um cadastro novo, e no celular.
+  - **Colar a mensagem inteira** do WhatsApp (ou só a linha "Código: PS-…") agora funciona: o campo fica só com o código. Antes, o texto colado era cortado e o código era recusado.
+  - O código também é aceito em minúsculas, com espaços, com ou sem traços e sem o "PS".
+  - Depois de "Conferir", a tela rola até o botão "Dar entrada com o cupom", para ele não ficar escondido atrás do total.
+  - Com o iDFace ligado, a atendente põe o tempo do cupom no saldo e a criança entra pelo rosto. O aviso agora diz "Agora é só entrar pelo reconhecimento facial" (antes dizia "Ela entra", também para os meninos).
+  - O servidor lê o código do mesmo jeito (`cupomNorm` acha o código no meio de um texto).
+  - Testado num computador de teste, com cupons iguais aos de verdade (os cupons de verdade valem uma entrada só, por isso não foram usados):
+    - a mensagem do WhatsApp colada, o código digitado de vários jeitos;
+    - o cupom no último dia da validade (vale) e no dia seguinte (não vale, e diz a data);
+    - o cupom usado em outra unidade (o Morumbi);
+    - com o iDFace ligado: o tempo vai para o saldo, o acesso no aparelho é liberado e o rosto lido vira a entrada;
+    - a saída: com o cupom de 1 hora, quem fica 50 minutos não paga nada, e quem fica 1h35 paga só o tempo que passou da 1 hora;
+    - no celular, o campo e o botão cabem na tela.
+- **"Eu consigo mandar ele já recortado? ... Eu não quero essas bordas."**
+  - A imagem do cupom agora é **só o bilhete**, sem o céu roxo em volta (1620 × 740).
+  - O WhatsApp troca o fundo transparente por preto (Android e computador) ou branco (iPhone). Por isso, o lado de fora dos cantos arredondados vai **branco**, como um bilhete recortado no papel.
+  - Na tela do sistema, a prévia aparece recortada, com uma sombra leve.
+  - O PDF ficou do tamanho do bilhete (200 × 91 mm).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A Duda igual à planilha, o Painel do Insta e o cupom mágico dourado (4.31)
 
 O dono pediu três coisas.
