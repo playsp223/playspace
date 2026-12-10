@@ -161,6 +161,14 @@ if ($acao === 'duda_atualizar') {
   if (@file_put_contents($f, json_encode(['h' => hash('sha256', $b), 'id' => (int)$de['id'], 'ate' => time() + 120]), LOCK_EX) === false) falha('Não deu para preparar a atualização agora. Tente de novo.', 500);
   @chmod($f, 0600); responder(['bilhete' => $b]);
 }
+/* 4.29 (o dono: "puxa o módulo Insta para dentro desse sistema"): o bilhete para o Insta abrir dentro do app da Duda (a sessão da Duda é a
+   das Finanças e não chega na pasta /api). Só a Duda logada pede; vale 2 minutos e uma vez só */
+if ($acao === 'duda_insta') {
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  $b = bin2hex(random_bytes(24)); $f = pastaDados() . '/insta-bilhete.json';
+  if (@file_put_contents($f, json_encode(['h' => hash('sha256', $b), 'id' => (int)$de['id'], 'ate' => time() + 120]), LOCK_EX) === false) falha('Não deu para abrir o Instagram agora. Tente de novo.', 500);
+  @chmod($f, 0600); responder(['bilhete' => $b]);
+}
 if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas', 'duda_planilha'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));

@@ -463,6 +463,32 @@ html.na-entrada, html.na-entrada body { background: #BF2837; }
 .sec-t { margin: 16px 2px 8px; font: 800 18px/1.25 Poppins, Nunito, sans-serif; letter-spacing: -.01em; color: var(--ink); }
 .sec-t small { display: block; margin-top: 2px; font: 700 13px/1.35 Nunito, system-ui, sans-serif; letter-spacing: 0; color: var(--ink-2); }
 .ola-sub + .sec-t, .ue-dica + .sec-t { margin-top: 4px; }
+/* 4.29: o Instagram embaixo e a tela do Insta por cima do relatório */
+.mi-insta svg { color: #C13584; }
+.mi-insta:hover svg, .mi-insta:focus-visible svg { color: #A0286B; }
+.insta-camada { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: #FAF3E9; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.insta-topo { flex: none; display: flex; align-items: center; gap: 12px; padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); background: var(--bg); border-bottom: 1px solid var(--line); }
+.insta-volta { display: inline-flex; align-items: center; gap: 4px; height: 38px; padding: 0 14px 0 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: 800 14px/1 Nunito, system-ui, sans-serif; cursor: pointer; }
+.insta-volta svg { width: 20px; height: 20px; }
+.insta-topo b { display: inline-flex; align-items: center; gap: 7px; font: 800 17px/1.2 Poppins, Nunito, sans-serif; color: var(--ink); }
+.insta-topo b svg { width: 22px; height: 22px; color: #C13584; }
+.insta-camada iframe { flex: 1; width: 100%; min-height: 0; border: 0; display: block; background: #FAF3E9; }
+html.com-insta .menu, html.com-insta .aviso { visibility: hidden; }
+/* embaixo (celular): um botão estreito, "Insta", como o Menu; na barra do lado: "Instagram", preso no pé da barra quando ela rola */
+.mi-redes { display: contents; }
+.mi-insta .ig-gram { font-style: normal; display: none; }
+html.menu-2 #menu .mi.mi-insta { flex: 0 0 48px; }
+@media (max-width: 400px) { html.menu-2 #menu .mi.mi-insta { flex-basis: 44px; } html.menu-2 #menu .mi.mi-mais { flex-basis: 48px; } }
+@media (max-width: 360px) { html.menu-2 #menu .mi.mi-insta { flex-basis: 40px; } html.menu-2 #menu .mi.mi-mais { flex-basis: 42px; } }
+@media (max-width: 340px) { html.menu-2 #menu .mi.mi-insta, html.menu-2 #menu .mi.mi-mais { flex-basis: 32px; }
+  html.menu-2 .mi-insta span, html.menu-2 .mi-mais span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 520px) {
+  .mi-redes { display: flex; flex: none; flex-direction: column; align-items: center; gap: 4px; width: 100%; position: sticky; bottom: -14px; z-index: 2; margin-top: auto; padding-bottom: 14px; background: rgba(255, 255, 255, .97); }
+  .mi-insta .ig-gram { display: inline; }
+}
+@media (min-width: 1000px) and (max-height: 900px) { html.menu-2 #menu .mi { height: 56px; } }
+@media (min-width: 1000px) and (max-height: 800px) { html.menu-2 #menu .mi { height: 52px; } }
+@media (min-width: 560px) and (max-height: 520px) { .mi-redes { bottom: -8px; padding-bottom: 8px; } }
 /* 4.28: os ícones dos cartões em bloco preto (as despesas em vermelho; no cartão verde, branco com o traço da cor do cartão) */
 .kpi .ic3d { background: #1F1F1F; color: #FFF9F0; border: 0; }
 .kpi .ic3d.ic-despesas { background: #C62F3D; }
@@ -656,7 +682,7 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.28';
+const PS_PAGINA = '4.29';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -886,6 +912,25 @@ const ICM = {
 const icm = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k] || ''}</svg>`;
 let MENU = 2;   /* o dono escolheu o 2 (o ícone e o nome) */
 let FAV = (x => { const ks = ABAS.map(a => a[0]), v = Array.isArray(x) ? x.filter((k, i) => ks.includes(k) && x.indexOf(k) === i).slice(0, 4) : []; return v.length ? v : FAV0.slice(); })(lembra('fav', null));
+/* 4.29: o Instagram (o Insta do Play Space dentro do app) */
+const IG_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.25 6.75h.01"/></svg>';
+const VOLTA_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+let instaAbrindo = false;
+async function abrirInsta(extra) {
+  if (instaAbrindo) return; instaAbrindo = true;
+  let b = ''; try { b = (await api('duda_insta')).bilhete; } catch (e) { instaAbrindo = false; if (EU) aviso(e.message, 5000); return; }
+  instaAbrindo = false; if (PILHA.length) { PILHA = []; desenhaFolha(); }
+  let cam = $('#insta-camada'); if (cam) cam.remove();
+  cam = document.createElement('div'); cam.id = 'insta-camada'; cam.className = 'insta-camada'; cam.setAttribute('role', 'dialog'); cam.setAttribute('aria-label', 'Instagram');
+  cam.innerHTML = `<div class="insta-topo"><button type="button" class="insta-volta" data-insta-fecha>${VOLTA_IC}<span>Relatório</span></button><b>${IG_IC}Instagram</b></div>`;
+  const fr = document.createElement('iframe'); fr.title = 'Instagram'; fr.setAttribute('allow', 'clipboard-write');   /* (o endereço pelo DOM: o que veio do # não entra no HTML) */
+  fr.src = '../insta/?duda=1#' + (extra ? extra + '&' : '') + 'b=' + encodeURIComponent(b); cam.appendChild(fr);
+  document.body.appendChild(cam); document.documentElement.classList.add('com-insta');
+  try { history.pushState({ insta: 1 }, ''); } catch (e) { /* sem histórico */ }
+}
+function fecharInsta() { const c = $('#insta-camada'); if (c) c.remove(); document.documentElement.classList.remove('com-insta'); }
+window.addEventListener('popstate', e => { if ($('#insta-camada') && !(e.state && e.state.insta)) fecharInsta(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#insta-camada')) { e.preventDefault(); if (history.state && history.state.insta) history.back(); else fecharInsta(); } });
 const MAIS_IC = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
 function marcaFavs() { $$('#menu .mi[data-aba]').forEach(b => b.classList.toggle('fav', FAV.includes(ABAS[+b.dataset.aba][0]))); pilMenu(); }
 function abrirMenu() { if (PILHA.length && PILHA[PILHA.length - 1].v === 'menu') { fecharFolha(); return; } abrirFolha({ v: 'menu' }); }
@@ -898,9 +943,9 @@ function cabeNomes() {
   const nv = $('#menu'); if (!nv) return;
   const sp = [...nv.querySelectorAll('.mi span')]; sp.forEach(s => s.style.removeProperty('font-size'));
   if (MENU !== 2 || matchMedia(LATERAL).matches) return;
-  const vis = sp.filter(s => s.offsetWidth); if (!vis.length) return;
+  const vis = sp.filter(s => s.offsetWidth > 1); if (!vis.length) return;   /* 4.29: (os nomes escondidos de propósito ficam de fora) */
   let f = parseFloat(getComputedStyle(vis[0]).fontSize);
-  while (f > 9 && vis.some(s => s.scrollWidth > s.clientWidth + .5)) { f -= .5; vis.forEach(s => { s.style.fontSize = f + 'px'; }); }
+  while (f > 8.5 && vis.some(s => s.scrollWidth > s.clientWidth + .5)) { f -= .5; vis.forEach(s => { s.style.fontSize = f + 'px'; }); }
 }
 function pilMenu() {
   cabeNomes();
@@ -1004,11 +1049,12 @@ async function abrir() {
     <main class="paineis planilha" id="planilha" hidden><section class="painel" data-p="planilha" aria-label="Da planilha"><div class="corpo"><div class="carregando">Carregando a planilha…</div></div></section></main>
     <nav class="menu" id="menu" aria-label="Menu">${ABAS.map(([k, n], i) => (i && grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? '<i class="mi-sep" aria-hidden="true"></i>' : '')
       + (i === 0 || grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? `<small class="mi-gr">${GRUPOS_MENU[grupoDe(k)][0]}</small>` : '')
-      + `<button type="button" class="mi" data-aba="${i}" title="${n}">${icm(k)}<span>${n}</span></button>`).join('')}<button type="button" class="mi mi-mais" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MAIS_IC}</svg><span>Menu</span></button><i class="mi-pil" aria-hidden="true"></i></nav></div>`;
+      + `<button type="button" class="mi" data-aba="${i}" title="${n}">${icm(k)}<span>${n}</span></button>`).join('')}<div class="mi-redes"><i class="mi-sep" aria-hidden="true"></i><small class="mi-gr">Redes</small><button type="button" class="mi mi-insta" data-insta title="Instagram" aria-label="Instagram">${IG_IC}<span>Insta<i class="ig-gram">gram</i></span></button></div><button type="button" class="mi mi-mais" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MAIS_IC}</svg><span>Menu</span></button><i class="mi-pil" aria-hidden="true"></i></nav></div>`;
   poeMenu(MENU); marcaFavs(); poeVista(VISTA); if (document.fonts) document.fonts.ready.then(pilMenu);
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; C = null; telaEntrar(''); };
   ligaAbas();
   await carregar();
+  if (/^#insta/.test(location.hash)) { const x = location.hash.slice(6).replace(/^&/, ''); history.replaceState(null, '', location.pathname + location.search); abrirInsta(x); }   /* 4.29: a volta do "Conectar o Instagram" */
 }
 let travaAba = 0;
 function ligaAbas() {
@@ -1290,6 +1336,7 @@ const NIVEL = {
   menu() {
     const it = k => { const i = ABAS.findIndex(a => a[0] === k); return `<button type="button" class="mn-it${i === ABA ? ' on' : ''}" data-irmenu="${i}">${icm(k)}<span>${ABAS[i][1]}</span></button>`; };
     return { t: 'Menu', s: 'tudo do relatório, por assunto', h: GRUPOS_MENU.map(([g, ks]) => `<h5>${g}</h5><div class="mn-grade">${ks.map(it).join('')}</div>`).join('')
+      + `<h5>Instagram</h5><div class="mn-grade"><button type="button" class="mn-it" data-insta>${IG_IC}<span>Instagram</span></button></div>`
       + `<h4>Personalizar o menu de baixo</h4><p class="exp">Escolha até 4 para ficar lá embaixo. As outras ficam aqui no Menu.</p>
       <div class="mn-fav">${ABAS.map(([k, n]) => { const on = FAV.includes(k); return `<button type="button" class="mn-f${on ? ' on' : ''}" data-fav="${k}" aria-pressed="${on}">${icm(k)}<span>${n}</span><i aria-hidden="true">${on ? '✓' : ''}</i></button>`; }).join('')}</div>` };
   },
@@ -1446,7 +1493,7 @@ function lanc(l, tipo) {
 /* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
 function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-pronto],[data-festas-de-novo],[data-denovo]'); if (!t || !EU) return;
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo]'); if (!t || !EU) return;
   const ds = t.dataset;
   if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
   if (ds.anexar != null) { escolherPlanilha(); return; }
@@ -1455,6 +1502,8 @@ document.addEventListener('click', e => {
   if (ds.ano != null) { const a = +ds.ano; fecharFolha(); if (a !== ANO) { ANO = a; MES = 0; mostrarCarregando(); carregar(); } return; }
   if (ds.mes != null) { MES = +ds.mes; fecharFolha(); desenharTudo(); return; }
   if (ds.sel != null) { SEL = []; mudouSel(); return; }
+  if (ds.insta != null) { abrirInsta(''); return; }
+  if (ds.instaFecha != null) { if (history.state && history.state.insta) history.back(); else fecharInsta(); return; }
   if (ds.uesc != null) { SEL = ds.uesc ? [ds.uesc] : []; mudouSel(); return; }
   if (ds.selg != null) { const g = GRUPOS.find(x => x[0] === ds.selg), l = g ? g[1].filter(u => C.U.includes(u)) : ordemU().map(i => C.U[i]).filter(u => !GRUPOS.some(x => x[1].includes(u)));
     SEL = l.every(u => SEL.includes(u)) ? SEL.filter(u => !l.includes(u)) : [...new Set(SEL.concat(l))]; mudouSel(); return; }
@@ -1473,7 +1522,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && PILHA.length) { fecharFolha(); return; }
   /* 4.23: no computador, as setas do teclado passam as abas (como o dedo no celular) */
-  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && VISTA === 'rel' && !PILHA.length && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && VISTA === 'rel' && !PILHA.length && !$('#insta-camada') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && $('#paineis') && !document.querySelector('.janela-fundo')) {
     const tg = e.target, naAba = tg.closest && tg.closest('.abas');
     if (tg === document.body || naAba || (tg.closest && tg.closest('.paineis, .filtros, .menu'))) { if (tg.matches && tg.matches('input, select, textarea')) return;
       e.preventDefault(); const i = Math.max(0, Math.min(ABAS.length - 1, ABA + (e.key === 'ArrowRight' ? 1 : -1))); if (i !== ABA) irAba(i); if (naAba) $$('.aba')[i].focus(); return; } }

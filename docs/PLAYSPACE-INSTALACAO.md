@@ -823,6 +823,33 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Instagram dentro do app da Duda (4.29)
+
+O dono pediu: "coloque lá embaixo a caixinha do Instagram e puxe para esse sistema o módulo Insta… eu já vou conectar o Instagram por agora".
+
+- **Na barra de baixo do app da Duda entrou o botão do Instagram** (rosa), antes do Menu.
+  - No celular ele se chama **Insta** e é estreito, como o Menu, para os nomes das 4 escolhidas continuarem cabendo inteiros. Em celular bem estreito (até 340 px), o Insta e o Menu ficam só com o desenho.
+  - No computador ele se chama **Instagram** e fica no pé da barra do lado, em "Redes". Se a barra precisar rolar (tela baixa), ele continua preso embaixo, sempre à vista. Em telas de até 900 px de altura, os botões da barra do lado ficam um pouco mais baixos para tudo caber.
+  - No Menu também tem um grupo "Instagram".
+- **O botão abre o Insta do Play Space por cima do relatório**, com tudo dele: as conversas, a agenda, os avisos e as Contas. Em cima fica o botão **Relatório**, que volta para os números. A tecla Esc e o voltar do celular também fecham.
+- **Como conectar o Instagram:**
+  1. Toque em **Instagram** e depois em **Contas**.
+  2. Cole a chave do Zernio (começa com `sk_`) no lugar dela e toque em guardar. A chave só é colada nessa tela, nunca no chat nem num arquivo.
+  3. Toque em **Conectar o Instagram** e entre com a conta do Instagram.
+  4. No fim, o app da Duda abre de novo, já no Instagram, com o aviso de que a conta foi conectada.
+- O Zernio é um serviço pago à parte, com a conta do próprio dono.
+- A conta conectada aqui é a mesma do Insta do Play Space: conectar por um lado vale para os dois.
+
+**Como funciona por dentro (segurança):**
+- O login da Duda é das Finanças (cookie PSFINANCAS) e não chega na pasta `/api`. Por isso, ao tocar em Instagram, o app pede um **bilhete** às Finanças (ação `duda_insta`). O bilhete vale 2 minutos e uma vez só, e só sai para a Duda logada.
+- O Insta abre em `../insta/?duda=1` e troca o bilhete (ação `duda_bilhete` do `conversas.php`) por um login do Play Space **só para o Insta** (`so_insta`).
+  - Esse login abre só o Insta e os avisos do celular dele.
+  - Qualquer outra tela do Play Space pede o login de novo.
+  - Se já houver um gestor logado no Play Space nesse navegador, ele continua como está.
+- O login do Insta é o mesmo usuário gestor da Duda. Se ele deixar de abrir o app da Duda, o bilhete é recusado.
+- Ao conectar pelo app da Duda, a volta do Zernio (`insta-zernio.php`) ou da Meta (`insta-retorno.php`) vai para `../Duda/#insta&contas=…`, que reabre o Instagram dentro do app.
+  - Essa volta passa por uma página pequena do próprio site, que leva ao app. O login do app da Duda é SameSite=Strict, e numa volta direta de outro site o Safari pode não mandar esse login.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os ícones dos cartões em bloco preto e o alto mais limpo, na Duda (4.28)
 
 O dono pediu ícones mais modernos ("não acho que tá conversando"). Escolheu a opção 3 de três e pediu: "o despesas você pode deixar em vermelhinho".

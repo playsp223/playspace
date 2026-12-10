@@ -54,6 +54,7 @@ button, input, textarea, select { font: inherit; color: inherit; } button { curs
 .mi b { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--brand); color: #fff; font: 700 12px/22px var(--font); text-align: center; }
 .menu-pe { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 8px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 .menu-pe a { font-weight: 700; text-decoration: none; }
+html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem volta é o botão Relatório */
 .col { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .painel { background: var(--card); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .titulo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; }
@@ -366,6 +367,7 @@ const telTxt = t => { t = String(t || ''); if (t.length >= 12 && t.startsWith('5
 const copiar = async t => { try { await navigator.clipboard.writeText(t); toast('Copiado'); } catch (e) { toast('Não deu para copiar: selecione e copie à mão.'); } };
 
 /* ---------- o estado ---------- */
+const DUDA = new URLSearchParams(location.search).has('duda');   /* 4.29: aberto dentro do app da Duda */
 const E = { tela: 'conversas', conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null };
 const naoLidasTotal = () => E.conversas.reduce((t, c) => t + (c.naoLidas ? 1 : 0), 0);
 const igTodas = () => !E.contas ? [] : [...(E.contas.zernio ? E.contas.zernio.contas : []), ...E.contas.insta.contas];   /* 3.65: as do Zernio e as do app da Meta */
@@ -378,6 +380,7 @@ async function carregar() {
   desenhar(); rota(); vigiar(); agVigiarIniciar();
 }
 function semLogin(msg) {
+  if (DUDA) { $('#raiz').innerHTML = `<div class="carregando"><div class="vazio" style="max-width:420px"><div class="ilus">${ic(IC.ig, 36)}</div><b>O Instagram não abriu</b>Toque em "Relatório", lá em cima, e depois em Instagram de novo.${msg && !/Entre de novo/.test(msg) ? '<br><br>' + esc(msg) : ''}</div></div>`; return; }
   $('#raiz').innerHTML = `<div class="carregando"><div class="vazio" style="max-width:420px"><div class="ilus">${ic(IC.ig, 36)}</div><b>Entre no Play Space como gestor</b>O Insta usa o mesmo login do Play Space e é só do gestor.${msg && !/Entre de novo/.test(msg) ? '<br><br>' + esc(msg) : ''}<br><br><a class="bt forte tap" href="../">Abrir o Play Space</a></div></div>`;
 }
 
@@ -1015,11 +1018,11 @@ document.addEventListener('click', async e => {
   if (a === 'zr-buscar') { E.zrLista = null; desenhar(); return; }
   if (a === 'zr-usar') return ocupado(async () => { const d = await api('zr_usar', { conta: id }); E.contas = d.contas; toast('@' + d.conta.usuario + ' conectada ✓ As conversas estão chegando (leva até 1 minuto)', 7000);
     E.tela = 'conversas'; history.replaceState(null, '', '#'); desenhar(); [3000, 8000, 20000].forEach(t => setTimeout(novidades, t)); });
-  if (a === 'zr-conectar') return ocupado(async () => { const d = await api('zr_conectar'); location.href = d.url; });
+  if (a === 'zr-conectar') return ocupado(async () => { const d = await api('zr_conectar', DUDA ? { duda: 1 } : {}); (DUDA ? window.top : window).location.href = d.url; });
   if (a === 'zr-sync') return ocupado(async () => { const d = await api('zr_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
   if (a === 'zr-sair') { if (!confirm('Tirar esta conta do Insta? Ela continua no Zernio, e as conversas guardadas continuam aqui.')) return; return ocupado(async () => { const d = await api('zr_sair', { conta: id }); E.contas = d.contas; E.zrLista = null; desenhar(); }); }
   if (a === 'ig-salvar') return ocupado(async () => { const d = await api('ig_salvar', { appId: $('#ig-app').value, segredo: $('#ig-seg').value }); E.contas = d.contas; desenhar(); toast('Guardado. Agora toque em Conectar uma conta do Instagram.'); });
-  if (a === 'ig-conectar') return ocupado(async () => { const d = await api('ig_conectar'); location.href = d.url; });
+  if (a === 'ig-conectar') return ocupado(async () => { const d = await api('ig_conectar', DUDA ? { duda: 1 } : {}); (DUDA ? window.top : window).location.href = d.url; });
   if (a === 'ig-sync') return ocupado(async () => { const d = await api('ig_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
   if (a === 'ig-sair') { if (!confirm('Desconectar esta conta do Instagram? As conversas guardadas continuam aqui.')) return; return ocupado(async () => { const d = await api('ig_sair', { conta: id }); E.contas = d.contas; desenhar(); }); }
   if (a === 'zap-salvar') return ocupado(async () => { const d = await api('zap_salvar', { url: $('#zap-url').value, chave: $('#zap-chave').value }); E.contas = d.contas; desenhar(); toast('O servidor do WhatsApp respondeu ✓ Agora toque em Conectar um número.'); });
@@ -1044,8 +1047,16 @@ function rota() {
   if (p.has('c')) abrir(+p.get('c'), true);
 }
 window.addEventListener('hashchange', rota);
+/* 4.29: dentro do app da Duda (?duda=1): o bilhete do app vira o login, e o "Voltar ao Play Space" sai (o app tem o botão Relatório) */
+async function inicio() {
+  if (DUDA) { document.documentElement.classList.add('duda');
+    const p = new URLSearchParams(location.hash.slice(1)), b = p.get('b');
+    if (b) { p.delete('b'); const resto = p.toString(); history.replaceState(null, '', location.pathname + location.search + (resto ? '#' + resto : ''));
+      try { await api('duda_bilhete', { bilhete: b }); } catch (e) { /* sem o bilhete, o carregar mostra o aviso */ } } }
+  carregar();
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.ps === 'aviso' && e.data.url) { const u = new URL(e.data.url); if (u.pathname.endsWith('/insta/')) { location.hash = u.hash; novidades(); } } });
-carregar();
+inicio();
 </script>
 </body>
 </html>

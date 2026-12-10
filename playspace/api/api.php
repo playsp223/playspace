@@ -16,6 +16,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   $in = json_decode($bruto, true); if (!is_array($in)) $in = $_POST;
 }
 $acao = (string)($in['acao'] ?? '');
+if (in_array($acao, ['push_chave', 'push_inscrever', 'push_sair', 'push_testar'], true)) $GLOBALS['PS_INSTA'] = true;   /* 4.29: os avisos do Insta também para quem entrou pelo app da Duda */
 if ($acao === '' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') $acao = (string)($_GET['acao'] ?? '');
 $GLOBALS['_gz'] = !empty($in['gz']) && stripos((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') !== false;   // 1.01: a tela pediu a resposta comprimida (ver responder())
 // a tela manda o cabeçalho X-Play: um formulário de outro site não consegue (proteção contra CSRF)
@@ -336,7 +337,7 @@ switch ($acao) {
     $nome = maiusculo($val('nome')); $login = loginDe($val('login')); $senha = (string)($in['senha'] ?? '');   /* 2.02: o login pode ter espaço */
     if ($nome === '' || $login === '' || strlen($senha) < 6) falha('Preencha nome, login e uma senha com pelo menos 6 caracteres.');
     $db->prepare("INSERT INTO usuarios (nome, login, senha, papel, criado_em) VALUES (?, ?, ?, 'gestor', ?)")->execute([$nome, $login, password_hash($senha, PASSWORD_DEFAULT), agora()]);
-    session_regenerate_id(true); $_SESSION['uid'] = (int)$db->lastInsertId(); sessaoMarca((int)$_SESSION['uid']);
+    session_regenerate_id(true); unset($_SESSION['so_insta']); $_SESSION['uid'] = (int)$db->lastInsertId(); sessaoMarca((int)$_SESSION['uid']);
     responder(['usuario' => eu()]);
   }
   case 'entrar': {
@@ -347,7 +348,7 @@ switch ($acao) {
     if ((int)$tq['l'] >= 8 || (int)$tq['t'] >= 30) falha('Muitas tentativas. Espere 15 minutos e tente de novo.', 429);
     $q = $db->prepare('SELECT * FROM usuarios WHERE login IN (?, ?) AND ativo = 1 ORDER BY (login = ?) DESC LIMIT 1'); $q->execute([$login, loginDe($login), $login]); $u = $q->fetch();   /* 2.02: "Julia  Alves" entra como "julia alves" */
     if (!$u || !password_verify($senha, $u['senha'])) { $db->prepare('INSERT INTO tentativas (login, ip, quando) VALUES (?, ?, ?)')->execute([$login, $ip, time()]); usleep(400000); falha('Login ou senha errados.', 401); }
-    session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; sessaoMarca((int)$u['id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   // 1.91: a unidade em que entrou
+    session_regenerate_id(true); unset($_SESSION['so_insta']); $_SESSION['uid'] = (int)$u['id']; sessaoMarca((int)$u['id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   // 1.91: a unidade em que entrou
     responder(['usuario' => eu()]);
   }
   case 'bio_desafio': { /* 3.98: o desafio novo da biometria (para entrar, sem login; para ligar, com o login de quem liga) */
@@ -380,7 +381,7 @@ switch ($acao) {
     if (openssl_verify($adB . hash('sha256', $cdj, true), b64uDec((string)($in['assina'] ?? '')), (string)$k['chave'], OPENSSL_ALGO_SHA256) !== 1) $erro('A biometria não conferiu. Entre com a senha.');
     if (($ad['cont'] > 0 || (int)$k['contador'] > 0) && $ad['cont'] <= (int)$k['contador']) $erro('A chave deste aparelho parece copiada. Entre com a senha e ligue a biometria de novo.');
     $db->prepare('UPDATE bio_chaves SET contador = ?, usado_em = ? WHERE id = ?')->execute([$ad['cont'], agora(), (int)$k['id']]);
-    session_regenerate_id(true); $_SESSION['uid'] = (int)$k['usuario_id']; sessaoMarca((int)$k['usuario_id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   /* como no entrar com a senha */
+    session_regenerate_id(true); unset($_SESSION['so_insta']); $_SESSION['uid'] = (int)$k['usuario_id']; sessaoMarca((int)$k['usuario_id']); $_SESSION['uni0'] = max(0, (int)($_SERVER['HTTP_X_PLAY_UNIDADE'] ?? 0));   /* como no entrar com a senha */
     responder(['usuario' => eu()]);
   }
   case 'bio_lista': { /* 3.98: os aparelhos com a biometria ligada (os seus; o gestor vê os de qualquer um) */
@@ -423,7 +424,7 @@ switch ($acao) {
     if (lojaPedeSenha() && !password_verify((string)($in['senha'] ?? ''), $h)) {   /* 2.21: sem a senha, provisoriamente (Ajustes → Computadores da loja) */ $db->prepare('INSERT INTO tentativas (login, ip, quando) VALUES (?, ?, ?)')->execute(['#loja' . $uni, $ip, time()]); usleep(400000); falha('Senha da unidade errada.', 401); }
     $db->prepare('UPDATE maquinas SET ultimo_uso = ? WHERE id = ?')->execute([agora(), (int)$m['id']]);
     if ($loc === '' && $nu !== '' && uniLocal($nu) !== '') $db->prepare('UPDATE maquinas SET local = ? WHERE id = ?')->execute([uniLocal($nu), (int)$m['id']]);   /* 2.35: o computador já liberado aprende o lugar na primeira entrada */
-    session_regenerate_id(true); $_SESSION['uid'] = (int)$lu['id']; sessaoMarca((int)$lu['id']); $_SESSION['uni0'] = $uni; $_SESSION['maq'] = (int)$m['id'];
+    session_regenerate_id(true); unset($_SESSION['so_insta']); $_SESSION['uid'] = (int)$lu['id']; sessaoMarca((int)$lu['id']); $_SESSION['uni0'] = $uni; $_SESSION['maq'] = (int)$m['id'];
     responder(['usuario' => eu()]);
   }
   case 'maquina_liberar': { /* 2.10: o gestor libera este computador (a chave volta só uma vez, para ficar guardada nele) */

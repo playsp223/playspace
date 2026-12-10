@@ -982,6 +982,7 @@ function anotacoesLista(): array {
 }
 function eu(): ?array {
   $id = (int)($_SESSION['uid'] ?? 0); if (!$id) return null;
+  if (!empty($_SESSION['so_insta']) && empty($GLOBALS['PS_INSTA'])) return null;   /* 4.29: quem entrou pelo app da Duda só abre o Insta; o resto do Play Space pede o login */
   $q = db()->prepare('SELECT id, nome, login, papel, unidade_id, loja, sessao, sem_expirar, cupom, duda FROM usuarios WHERE id = ? AND ativo = 1');   /* 4.02: e se cria o cupom mágico. 4.08: e se abre o app da Duda */ $q->execute([$id]);   // 2.02: e a unidade dela
   $u = $q->fetch() ?: null;
   if ($u && (int)$u['sessao'] !== (int)($_SESSION['sv'] ?? 0)) { $GLOBALS['PS_SENHA_TROCADA'] = true; return null; }   /* 2.60: a senha foi trocada depois que esta sessão entrou */

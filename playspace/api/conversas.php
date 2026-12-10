@@ -14,6 +14,19 @@ $in = json_decode($bruto, true); if (!is_array($in)) $in = [];
 if (($_SERVER['HTTP_X_PLAY'] ?? '') !== '1') falha('Pedido sem o cabeçalho do app.', 403);
 $acao = (string)($in['acao'] ?? '');
 iniciarSessao();
+$GLOBALS['PS_INSTA'] = true;
+/* 4.29: o Insta dentro do app da Duda. O app pede o bilhete às Finanças e o Insta troca aqui pelo login do Play Space, só para o Insta
+   (quem já está no Play Space como gestor continua como está) */
+if ($acao === 'duda_bilhete') {
+  $f = pastaDados() . '/insta-bilhete.json'; $j = json_decode((string)@file_get_contents($f), true); @unlink($f);
+  $b = (string)($in['bilhete'] ?? '');
+  if (!is_array($j) || !preg_match('/^[0-9a-f]{48}$/', $b) || !hash_equals((string)($j['h'] ?? ''), hash('sha256', $b)) || (int)($j['ate'] ?? 0) < time()) falha('Volte ao relatório e toque em Instagram de novo.', 401);
+  $q = db()->prepare('SELECT id, papel, duda FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([(int)($j['id'] ?? 0)]); $x = $q->fetch();
+  if (!$x || (string)$x['papel'] !== 'gestor' || (int)$x['duda'] !== 1) falha('Este login não abre mais o app da Duda.', 403);
+  $ja = eu();
+  if (!$ja || (string)$ja['papel'] !== 'gestor') { session_regenerate_id(true); $_SESSION['uid'] = (int)$x['id']; sessaoMarca((int)$x['id']); $_SESSION['uni0'] = 0; $_SESSION['so_insta'] = 1; }
+  responder();
+}
 $u = exigir(['gestor']);
 if (!in_array($acao, ['ig_conectar', 'zr_conectar'], true)) session_write_close();
 cvTabelas(); $db = db();
@@ -95,7 +108,7 @@ switch ($acao) {
   }
   case 'ig_conectar': {   /* o endereço do Instagram para liberar a conta (volta no insta-retorno.php) */
     $c = igCfg(); if ($c['app_id'] === '' || $c['segredo'] === '') falha('Primeiro o ID e a chave secreta do app (passo 2).');
-    $e = bin2hex(random_bytes(16)); $_SESSION['ig_estado'] = $e; $_SESSION['ig_estado_em'] = time(); session_write_close();
+    $e = bin2hex(random_bytes(16)); $_SESSION['ig_estado'] = $e; $_SESSION['ig_estado_em'] = time(); $_SESSION['ig_volta'] = !empty($in['duda']) ? 'duda' : ''; session_write_close();
     responder(['url' => igAutorizarUrl($c, $e)]);
   }
   case 'ig_sincronizar': { $r = igSincronizar((string)($in['conta'] ?? '')); responder(['resultado' => $r, 'contas' => $contas()]); }
@@ -118,7 +131,7 @@ switch ($acao) {
   }
   case 'zr_conectar': {   /* o endereço do Zernio para conectar um Instagram (volta no insta-zernio.php) */
     if (zrCfg()['chave'] === '') falha('Primeiro cole a chave do Zernio.');
-    $e = bin2hex(random_bytes(16)); $_SESSION['zr_estado'] = $e; $_SESSION['zr_estado_em'] = time(); session_write_close();
+    $e = bin2hex(random_bytes(16)); $_SESSION['zr_estado'] = $e; $_SESSION['zr_estado_em'] = time(); $_SESSION['zr_volta'] = !empty($in['duda']) ? 'duda' : ''; session_write_close();
     responder(['url' => zrConectarUrl($e)]);
   }
   case 'zr_sincronizar': { $r = zrSincronizar((string)($in['conta'] ?? '')); responder(['resultado' => $r, 'contas' => $contas()]); }
