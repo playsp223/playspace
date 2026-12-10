@@ -1910,9 +1910,12 @@ switch ($acao) {
        a chave "Abre o app da Duda" é só de gestor. Quem já tem a chave dá e tira; a primeira vez (ninguém tem ainda), qualquer gestor liga */
     $du0 = 0; if ($id) { $qd = $db->prepare('SELECT duda FROM usuarios WHERE id = ?'); $qd->execute([$id]); $du0 = (int)$qd->fetchColumn(); }
     $du = array_key_exists('duda', $in) ? ($in['duda'] === 'sim' ? 1 : 0) : $du0; if ($papel !== 'gestor') $du = 0;
-    if ($du !== $du0 && !(int)($u['duda'] ?? 0)) {
+    /* 4.17 (o dono: "o login do José e da Duda abre o app da Duda. Apenas os dois"): 2 pessoas no máximo. Enquanto não tem as 2, qualquer
+       gestor liga a chave em alguém (antes, só a primeira: a segunda travava); tirar a chave de alguém, só quem já tem */
+    if ($du !== $du0) {
       $nDuda = (int)$db->query('SELECT COUNT(*) FROM usuarios WHERE duda = 1 AND ativo = 1')->fetchColumn();
-      if (!($du === 1 && $nDuda === 0) && !($du === 0 && $papel !== 'gestor')) falha('Só quem já abre o app da Duda dá ou tira essa chave.', 403);   // (deixar de ser gestor tira a chave)
+      if ($du === 1 && $nDuda >= 2) falha('O app da Duda abre só para 2 pessoas, e as 2 já têm a chave. Para dar a chave a outra pessoa, quem tem a chave tira antes a de alguém.', 409);
+      if ($du === 0 && !(int)($u['duda'] ?? 0) && $papel === 'gestor') falha('Só quem já abre o app da Duda tira essa chave.', 403);   /* (deixar de ser gestor tira a chave) */
     }
     /* 2.02: a unidade da pessoa (0 = qualquer uma). A tela de antes não manda: fica como estava */
     $temUni = array_key_exists('unidade', $in); $uni = (int)($in['unidade'] ?? 0);

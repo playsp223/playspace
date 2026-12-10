@@ -823,6 +823,27 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda: a chave para 2 pessoas e as telas paradas (4.17)
+
+Pedidos do dono: "o login do José e da Duda abre o perfil da Duda. Apenas os dois", "as telas têm que travar no telefone ... no PC também não pode mexer. Tem que ocupar toda a tela", "compatibilidade para todos os iPhones" e "a animação dela tem que estar acontecendo".
+
+**A chave "Abre o app da Duda" (Ajustes → Equipe → a pessoa):**
+- Vai para **2 pessoas no máximo**. A 3ª não entra ("O app da Duda abre só para 2 pessoas...").
+- **Enquanto não tem as 2**, qualquer gestor liga a chave em alguém. Antes só a 1ª pessoa podia ser ligada por quem não tinha a chave, e a 2ª travava.
+- **Tirar a chave de alguém**, só quem já tem a chave. Para trocar uma das 2 pessoas, quem tem a chave tira a de alguém e liga na outra.
+- Na Equipe, o texto embaixo da chave diz quem tem a chave e quantas vagas faltam.
+- As 2 pessoas precisam ser **Gestor**. A senha é a do Play Space (a mesma da Equipe); para mudar, use "Redefinir a senha" na Equipe.
+- No app da Duda, um gestor sem a chave vê o que fazer: "Este login ainda não abre o app da Duda. No Play Space, em Ajustes → Equipe...".
+- **Para deixar pronto:** na Equipe, abra cada uma das 2 pessoas, deixe o papel **Gestor**, ligue **Abre o app da Duda** e toque em Salvar.
+
+**As telas do app da Duda paradas:**
+- **A tela de entrar** fica parada e do tamanho exato da tela: não rola, não quica, não anda para o lado e não dá zoom. A menina cresce ou diminui para tudo caber, do iPhone SE ao Pro Max, no iPhone Air, no dobrável, no iPad e no PC. Com o celular deitado, a menina fica ao lado do cartão.
+- **O relatório** rola só para baixo (ele é comprido), sem quicar, sem zoom e sem andar para o lado.
+- **A tela toda:** no app instalado no iPhone, o vermelho vai até em cima, atrás do relógio e da bateria (barra "black-translucent"). A cor da barra do navegador acompanha a tela (vermelho da menina na entrada, vermelho do topo no relatório).
+- **O teclado do iPhone** empurra a tela para mostrar a senha; quando fecha, a tela volta para o lugar.
+- **A menina anda sempre**, também com "Reduzir movimento" ligado no aparelho (antes, nesse caso, ela ficava parada).
+- No iPhone, a barra de cima só muda depois de apagar o atalho e pôr de novo na tela de início (o mesmo da troca do ícone, 4.16).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O ícone do app da Duda é a menina na bola (4.16)
 
 Pedido do dono: "coloca esse personagem na cara do app".

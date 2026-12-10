@@ -149,7 +149,7 @@ if ($acao === 'duda_entrar') {
   $l = mb_strtolower(trim((string)($in['login'] ?? ''))); if ($l === '') falha('Digite o seu login.');
   $q = $db->prepare('SELECT * FROM usuarios WHERE login IN (?, ?) AND ativo = 1 ORDER BY (login = ?) DESC LIMIT 1'); $q->execute([$l, loginDe($l), $l]); $u = $q->fetch() ?: null;
   if (!$u || !password_verify((string)($in['senha'] ?? ''), (string)$u['senha'])) { finErrou($ip); falha('Login ou senha incorretos.', 401); }
-  if ((string)$u['papel'] !== 'gestor' || (int)($u['duda'] ?? 0) !== 1) falha('Este login não abre o app da Duda. Só o gestor com a chave "Abre o app da Duda" (na Equipe do Play Space) entra aqui.', 403);
+  if ((string)$u['papel'] !== 'gestor' || (int)($u['duda'] ?? 0) !== 1) falha('Este login ainda não abre o app da Duda. No Play Space, em Ajustes → Equipe, abra esta pessoa: o papel tem de ser Gestor e a chave "Abre o app da Duda" ligada (2 pessoas no máximo).', 403);
   session_regenerate_id(true); $_SESSION['duda_uid'] = (int)$u['id']; $_SESSION['duda_sv'] = (int)$u['sessao'];
   responder(['usuario' => dudaEu()]);
 }

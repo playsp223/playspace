@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Relatório Duda · Play Space</title>
 <meta name="description" content="O relatório da dona: o resultado e o risco de cada unidade da Play Space, mês a mês.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#B3202E">
+<meta name="theme-color" content="#BF2837">
 <link rel="manifest" href="manifest.json?v=menina">
 <link rel="icon" type="image/png" href="icone-192.png?v=menina">
 <link rel="apple-touch-icon" href="icone-180.png?v=menina">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Relatório Duda">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -31,6 +31,11 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 Nunito, system-ui, -apple-system, Segoe UI, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+/* 4.17 (o dono: "as telas têm que travar no telefone ... no PC também não pode mexer. Tem que ocupar toda a tela"): sem quicar, sem zoom, sem andar para o lado.
+   A tela de entrar fica parada, do tamanho da tela (a menina cresce ou diminui para caber: ajustaEntrar) */
+html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#app { overflow-x: clip; }
+html.na-entrada, html.na-entrada body { height: 100%; overflow: hidden; background: #7E1320; }
 [hidden] { display: none !important; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -38,11 +43,19 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .pos { color: var(--ok); } .neg { color: var(--bad); }
 
 /* ---------- entrar: a menina se equilibrando na bola (4.13; imagem animada desde a 4.14). Em cima, a tela tem a mesma cor do fundo da animação, para ela sumir nela ---------- */
-.entrar { --fundo-menina: #BF2837; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(180deg, var(--fundo-menina) 0%, var(--fundo-menina) 46%, #7E1320 100%); position: relative; overflow: hidden; }
+.entrar { --fundo-menina: #BF2837; position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; overscroll-behavior: none;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, var(--fundo-menina) 0%, var(--fundo-menina) 46%, #7E1320 100%); }
 .entrar::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle at 12% 18%, rgba(255, 255, 255, .5) 0 1.5px, transparent 2px), radial-gradient(circle at 82% 12%, rgba(255, 255, 255, .45) 0 1.2px, transparent 2px),
   radial-gradient(circle at 70% 64%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px), radial-gradient(circle at 22% 78%, rgba(255, 255, 255, .4) 0 1.2px, transparent 2px), radial-gradient(circle at 92% 86%, rgba(255, 255, 255, .35) 0 1.4px, transparent 2px); pointer-events: none; }
-.entrar-caixa { position: relative; width: 100%; max-width: 380px; text-align: center; }
+.entrar-caixa { position: relative; width: 100%; max-width: 380px; text-align: center; flex: none; transform-origin: 50% 50%; }
+/* baixa: a tela é baixa (o cartão fica mais justo). deitada: o celular deitado (a menina do lado do cartão) */
+.entrar.baixa .entrar-cartao { padding: 26px 20px 16px; } .entrar.baixa .entrar-cartao .sub { margin-bottom: 12px; } .entrar.baixa .campo { margin-bottom: 9px; }
+.entrar.baixa .entrar-nota { margin-top: 10px; } .entrar.baixa .entrar-pe { margin-top: 10px; }
+.entrar.deitada { background: var(--fundo-menina); }
+.entrar.deitada .entrar-caixa { max-width: 800px; display: grid; grid-template-columns: auto minmax(0, 370px); align-items: center; justify-content: center; column-gap: 10px; }
+.entrar.deitada .menina-box { grid-row: 1 / span 2; margin: 0; max-width: none; }
+.entrar.deitada .entrar-cartao { grid-column: 2; } .entrar.deitada .entrar-pe { grid-column: 2; } .entrar.deitada .entrar-nota { display: none; }
 .menina-box { position: relative; width: 300px; max-width: 80vw; aspect-ratio: 1; margin: 0 auto -26px; z-index: 1; }
 .menina { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--fundo-menina) url(menina.webp?v=2) center / cover no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-composite: source-in;
@@ -154,7 +167,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.16';
+const PS_PAGINA = '4.17';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -185,10 +198,9 @@ function aviso(t, ms) { let a = $('.aviso'); if (!a) { a = document.createElemen
    4.14 (o dono: "a animação tá travada, a cor tá diferente do fundo, e não pode aparecer para dar play"): era um vídeo, e o iPhone
    não deixa vídeo tocar sozinho em economia de bateria (mostra o botão de play) e pinta o vídeo com outra cor. Agora é uma imagem
    animada (WebP), que anda sozinha sempre e tem a mesma cor da tela. Enquanto ela chega, aparece a primeira imagem (o fundo da <img>).
-   Quem pediu menos movimento no aparelho vê a menina parada ---------- */
-const calmo = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+   4.17 (o dono: "a animação dela tem que estar acontecendo"): ela anda sempre, também com "Reduzir movimento" ligado no aparelho ---------- */
 function menina() {
-  return `<div class="menina-box"><img class="menina" src="${calmo() ? 'menina.webp?v=2' : 'menina-anda.webp?v=1'}" width="540" height="540" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
+  return `<div class="menina-box"><img class="menina" src="menina-anda.webp?v=1" width="540" height="540" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
 }
 /* ---------- 4.15 (o dono: "quero atualizar o da Duda pelo da Duda: se eu clicar no número da versão, ele já atualiza") ----------
    O número da versão (na tela de entrar e no pé do relatório) é um botão. Um toque confere no GitHub: se há versão nova, o servidor
@@ -243,17 +255,44 @@ function telaEntrar(msg) {
   const f = $('#f-entrar'), er = $('.erro', f);
   $('#e-olho').onclick = () => { const s = $('#e-senha'); const ver = s.type === 'password'; s.type = ver ? 'text' : 'password'; $('#e-olho').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); };
   f.onsubmit = async e => { e.preventDefault(); const l = $('#e-login').value.trim(), s = $('#e-senha').value, b = $('#e-ir');
-    if (!l || !s) { er.textContent = 'Digite o login e a senha.'; er.hidden = false; return; }
+    if (!l || !s) { er.textContent = 'Digite o login e a senha.'; er.hidden = false; ajustaEntrar(); return; }
     b.disabled = true; b.textContent = 'Entrando…';
     try { const r = await api('duda_entrar', { login: l, senha: s }); EU = r.usuario; guardaSenha(l, s); await abrir(); }
-    catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false; b.textContent = 'Entrar'; $('#e-senha').select(); } };
-  setTimeout(() => { const i = $('#e-login'); if (i && !msg) i.focus({ preventScroll: true }); }, 60);
+    catch (x) { er.textContent = x.message; er.hidden = false; b.disabled = false; b.textContent = 'Entrar'; ajustaEntrar(); $('#e-senha').select(); } };
+  naEntrada(true); ajustaEntrar();
+  /* 4.17: no computador o cursor já fica no login; no celular, não (abrir o teclado sozinho mexe a tela) */
+  setTimeout(() => { const i = $('#e-login'); if (i && !msg && !toque()) i.focus({ preventScroll: true }); }, 60);
 }
+/* 4.17: a tela de entrar parada e do tamanho da tela, em qualquer celular (iPhone SE ao Pro Max, o dobrável, deitado), no tablet e no PC */
+const toque = () => { try { return matchMedia('(hover: none), (pointer: coarse)').matches; } catch (e) { return false; } };
+const tecladoAberto = () => { const v = window.visualViewport; const a = document.activeElement; return !!(v && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && v.height < innerHeight - 80); };
+function naEntrada(sim) { document.documentElement.classList.toggle('na-entrada', !!sim);
+  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = sim ? '#BF2837' : '#B3202E'; if (sim) window.scrollTo(0, 0); }
+function ajustaEntrar() {
+  const e = $('.entrar'); if (!e || tecladoAberto()) return; const cx = $('.entrar-caixa', e), mb = $('.menina-box', e); if (!cx) return;
+  cx.style.transform = ''; e.classList.remove('baixa', 'deitada'); if (mb) mb.style.cssText = '';
+  const cs = getComputedStyle(e), H = e.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if (H < 640) e.classList.add('baixa');
+  const deitada = !!mb && W > H * 1.2 && H < 560 && W >= 480; if (deitada) e.classList.add('deitada');
+  if (mb) { let m = deitada ? Math.min(330, H, W - 380) : Math.min(W >= 600 ? 330 : 300, W * .8);
+    mb.style.width = Math.floor(m) + 'px'; mb.style.maxWidth = 'none';
+    if (!deitada) { const sobra = cx.offsetHeight - H; if (sobra > 0) m -= sobra; }
+    mb.style.width = Math.floor(Math.max(m, 110)) + 'px'; }   /* a menina nunca some: na tela muito baixa, tudo diminui junto (abaixo) */
+  /* ainda não coube (a tela muito baixa): o cartão diminui um pouco, sem passar da tela */
+  const h = cx.offsetHeight, w = cx.offsetWidth, k = Math.min(1, H / h, W / w); if (k < 1) cx.style.transform = `scale(${Math.max(.5, k).toFixed(3)})`;
+}
+{ let t = 0; const de = () => { clearTimeout(t); t = setTimeout(ajustaEntrar, 90); };
+  addEventListener('resize', de); addEventListener('orientationchange', () => setTimeout(ajustaEntrar, 350));
+  /* o teclado do iPhone empurra a tela; quando fecha, ela volta para o lugar */
+  document.addEventListener('focusout', () => setTimeout(() => { if (document.documentElement.classList.contains('na-entrada') && !tecladoAberto()) { window.scrollTo(0, 0); ajustaEntrar(); } }, 150));
+  /* sem quicar (iPhone antigo, sem overscroll-behavior) e sem zoom de pinça (o Safari não respeita o user-scalable) */
+  document.addEventListener('touchmove', ev => { if (document.documentElement.classList.contains('na-entrada') && !tecladoAberto()) ev.preventDefault(); }, { passive: false });
+  document.addEventListener('gesturestart', ev => ev.preventDefault()); }
 /* o celular oferece guardar a senha (como no Play Space) */
 function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) navigator.credentials.store(new PasswordCredential({ id: l, password: s, name: EU ? EU.nome : l })).catch(() => {}); } catch (e) { /* sem guardar */ } }
 
 async function abrir() {
-  document.title = 'Relatório Duda · Play Space';
+  document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
   $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa">${COROA}</span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
@@ -427,7 +466,7 @@ async function baixarPdf(b) {
 function maisNova(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; }
 (async function inicio() {
   let r;
-  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${menina()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; return; }
+  try { r = await api('duda_estado'); } catch (e) { $('#app').innerHTML = `<div class="entrar"><div class="entrar-caixa">${menina()}<div class="entrar-cartao"><h1>Relatório Duda</h1><p class="sub">${esc(e.message)}</p><button class="btn btn-red btn-cheio" onclick="location.reload()">Tentar de novo</button></div></div></div>`; naEntrada(true); ajustaEntrar(); return; }
   if (r.ps && maisNova(r.ps, PS_PAGINA)) { let ja = ''; try { ja = sessionStorage.getItem('duda-renovou') || ''; } catch (e) { /* sem guardar */ }
     if (ja !== r.ps) { try { sessionStorage.setItem('duda-renovou', r.ps); } catch (e) { /* sem guardar */ } location.replace(location.pathname + '?v=' + encodeURIComponent(r.ps)); return; } }
   if (r.usuario) { EU = r.usuario; await abrir(); } else telaEntrar('');
