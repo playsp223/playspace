@@ -823,6 +823,26 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A tela de entrar da Duda nos formatos do ponto, e a menina que não para (4.20)
+
+O dono pediu: "a animação tá parada" (no iPhone dele a menina não andava) e "coloca a estética mais igual à do ponto do login. Só os formatos. Mas pode manter a paleta".
+
+**A menina agora é desenhada pelo próprio app.**
+- Antes ela era uma imagem animada (`menina-anda.webp`). O iPhone pode parar imagens animadas (Ajustes → Acessibilidade → Movimento) e vídeos (economia de bateria).
+- Agora o app desenha a menina quadro a quadro num `<canvas>`, 15 quadros por segundo. Isso o aparelho não para, nem com "Reduzir movimento" ligado.
+- Os quadros estão em 3 folhas (`Duda/menina-q1.webp`, `menina-q2.webp`, `menina-q3.webp`, cerca de 1,4 MB no total), com 48 quadros cada, sem o fundo vermelho.
+- Enquanto as folhas chegam, aparece o primeiro quadro parado (`Duda/menina-0.webp`). Sem internet, ela fica parada.
+- `menina-anda.webp` e `menina.webp` saíram da pasta. No servidor, os arquivos velhos podem ficar lá, mas ninguém usa mais.
+
+**A tela de entrar tem os formatos do ponto, nas cores da Duda.**
+- No fundo vermelho, manchas de cor suaves.
+- No alto, a marca: o ícone do app (a menina) e o nome "duda." com o ponto dourado.
+- A menina, e embaixo dela o dia de hoje (por exemplo, "quinta, 10 de dezembro").
+- Um cartão creme bem arredondado com os campos em pílula ("Seu login", "Sua senha", com o olho) e o botão vermelho em pílula "Entrar e ver o relatório" com uma seta.
+- Embaixo do cartão, com um escudo: "Só entra quem tem a chave do app da Duda", e o botão da versão.
+- A tela continua parada e do tamanho da tela em todos os iPhones, no iPad e no PC. Com o celular deitado, a marca, a menina e o dia ficam do lado do cartão.
+- Os campos e botões do relatório (depois de entrar) não mudaram.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A versão nova aparece na hora para atualizar (4.19)
 
 Pedido do dono: "no site mesmo eu não consegui atualizar ainda".

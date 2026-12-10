@@ -1,5 +1,5 @@
 {
-  "versao": "4.19",
+  "versao": "4.20",
   "arquivos": [
     "Duda/icone-180.png",
     "Duda/icone-192.png",
@@ -7,8 +7,10 @@
     "Duda/icone-maskable-512.png",
     "Duda/index.html",
     "Duda/manifest.json",
-    "Duda/menina-anda.webp",
-    "Duda/menina.webp",
+    "Duda/menina-0.webp",
+    "Duda/menina-q1.webp",
+    "Duda/menina-q2.webp",
+    "Duda/menina-q3.webp",
     "api/.htaccess",
     "api/api.php",
     "api/conversas-lib.php",
