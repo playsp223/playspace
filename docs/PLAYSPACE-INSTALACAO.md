@@ -823,6 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Exportar relatório, a Duda contornada e a barra no pé da tela (4.30)
+
+O dono pediu três coisas no app da Duda.
+
+- **"Uma opção lá em cima, em vermelho, exportar relatório. Se eu tiver só no Tom, ele exporta só do Tom; se eu tiver em todos, de todos."**
+  - No alto, ao lado do **Sair**, entrou o botão vermelho **Exportar relatório** (no celular, **Exportar**; em celular bem estreito, só o desenho).
+  - Ele baixa o **PDF do relatório** (4 páginas: o resultado e o risco de cada unidade, mês a mês, a folga e os números), o mesmo do cartão "Baixar em PDF" do Resumo.
+  - O PDF segue **as unidades escolhidas** nos botões de cima (Todas, uma unidade, as duas Play, as duas Casa Tom...) e **o período** escolhido. O nome das unidades sai no alto do PDF e no aviso "PDF baixado ✓ · ...".
+  - Enquanto gera, o botão diz "Gerando…" e não aceita outro toque.
+- **"Lá em cima eu quero a Duda, igual na tela inicial ... deixa ela inteira, com aquele quadradinho vermelho, que fica melhor; não deixa só o rosto."**
+  - No lugar da coroa, o alto mostra **o ícone do app** (a menina inteira, na bola, no quadrado vermelho), o mesmo da tela de início (`Duda/icone-192.png`).
+- **"Essa barra de menu de baixo tem que estar lá embaixo no telefone, não um pouco pra cima, porque aí tem um espaço vazio."**
+  - A barra desceu: fica a 10 px da beirada (no iPhone, logo acima do tracinho de baixo).
+  - No app da tela de início, alguns aparelhos com o sistema novo da Apple deixam a página mais curta que a tela: sobra embaixo um espaço vazio do tamanho da faixa do relógio, e a barra parecia "um pouco pra cima". Agora a página mede essa sobra e estica o relatório, a barra, as folhas e o Instagram até o fim da tela. Ela só mexe quando a conta fecha certinho (o app está na tela toda e a sobra é igual à faixa do relógio); nos outros aparelhos nada muda.
+  - Se ainda sobrar espaço embaixo: apague o ícone do app da Duda da tela de início e adicione de novo (Safari → Compartilhar → Adicionar à Tela de Início).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Instagram dentro do app da Duda (4.29)
 
 O dono pediu: "coloque lá embaixo a caixinha do Instagram e puxe para esse sistema o módulo Insta… eu já vou conectar o Instagram por agora".

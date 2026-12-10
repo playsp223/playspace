@@ -108,6 +108,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .versao-bt.girando svg { animation: gira .9s linear infinite; } .versao-bt[disabled] { opacity: .8; cursor: default; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .pe .versao-bt { border-color: #E0D6CA; color: var(--ink-2); margin-top: 8px; }
+.tela-info { display: block; margin-top: 8px; font-size: 10px; line-height: 1.2; opacity: .45; font-variant-numeric: tabular-nums; }
 
 /* ---------- a tela da Duda ---------- */
 .topo { position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; box-shadow: 0 2px 12px rgba(80, 10, 20, .25); }
@@ -676,13 +677,43 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .mn-f i { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; font-style: normal; font-size: 14px; }
 .mn-f.on i { background: var(--t); border-color: var(--t); color: #FFF9F0; }
 @media (hover: hover) { .mn-it:not(.on):hover, .mn-f:hover { border-color: var(--s3); } }
+/* 4.30 (o dono: "deixa ela inteira, com aquele quadradinho vermelho, que fica melhor; não deixa só o rosto"): o ícone do app (a menina inteira no quadrado vermelho) no lugar da coroa */
+.topo-duda { flex: none; width: 46px; height: 46px; display: block; }
+.topo-duda img { width: 46px; height: 46px; display: block; filter: drop-shadow(0 3px 8px rgba(120, 20, 30, .22)); pointer-events: none; -webkit-user-select: none; user-select: none; }
+.topo-txt { min-width: 0; }
+@media (max-width: 520px) { .topo-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .topo-txt .ts-l { display: none; } }
+@media (max-width: 359px) { .topo-duda, .topo-duda img { width: 40px; height: 40px; } }
+/* 4.30 (o dono: "uma opção lá em cima, em vermelho, exportar relatório ... se eu tiver só no Tom, exporta só do Tom; em todos, de todos"): o PDF do relatório das unidades escolhidas, ao lado do Sair */
+.topo-exp { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--anexar); color: #fff; box-shadow: 0 6px 16px rgba(198, 47, 61, .3);
+  font: 800 14px/1 Nunito, system-ui, sans-serif; white-space: nowrap; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.topo-exp b { font-weight: 800; } .topo-exp svg { width: 18px; height: 18px; flex: none; }
+.topo-exp:active { transform: translateY(1px); } .topo-exp[disabled] { opacity: .85; cursor: default; }
+.topo-exp.gerando svg { animation: pisca 1s ease-in-out infinite; } @keyframes pisca { 50% { opacity: .3; } }
+@media (hover: hover) { .topo-exp:not([disabled]):hover { background: #B0242F; } }
+.topo-exp + .topo-sair { margin-left: 0; flex: none; }
+.topo-exp .ta-c { display: none; }
+@media (max-width: 520px) { .topo-exp .ta-l { display: none; } .topo-exp .ta-c { display: inline; } .topo-exp { padding: 0 11px; gap: 6px; } .topo-in { gap: 8px; } .topo-sair { padding: 0 12px; } }
+@media (max-width: 359px) { .topo-exp .ta-c { display: none; } .topo-exp { width: 40px; padding: 0; justify-content: center; } }
+/* 4.30 (o dono: "essa barra de baixo tem que estar lá embaixo no telefone, não um pouco pra cima, porque aí tem um espaço vazio"): a barra desce para perto da beirada.
+   E no app da tela de início em que a página fica mais curta que a tela (sobra embaixo um espaço vazio do tamanho da faixa do relógio), a página mede a sobra (--fim) e vai até o fim */
+:root { --fim: 0px; }
+.casca { height: calc(100vh + var(--fim)); height: calc(100dvh + var(--fim)); }
+.menu { bottom: calc(max(10px, env(safe-area-inset-bottom, 0px) - 8px) - var(--fim)); }
+.entrar, .folha-fundo, .janela-fundo, .insta-camada { bottom: calc(0px - var(--fim)); }
+.aviso { bottom: calc(18px + env(safe-area-inset-bottom, 0px) - var(--fim)); }
+html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(--fim)); }
+@media (min-width: 1000px), (min-width: 560px) and (max-height: 520px) {
+  .menu { bottom: calc(18px - var(--fim)); }
+  html.no-app .aviso { bottom: calc(18px + env(safe-area-inset-bottom, 0px) - var(--fim)); }
+}
+@media (min-width: 560px) and (max-height: 520px) { .menu { bottom: calc(8px - var(--fim)); } }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.29';
+const PS_PAGINA = '4.30';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -825,6 +856,28 @@ function telaEntrar(msg) {
   /* 4.17: no computador o cursor já fica no login; no celular, não (abrir o teclado sozinho mexe a tela) */
   setTimeout(() => { const i = $('#e-login'); if (i && !msg && !toque()) i.focus({ preventScroll: true }); }, 60);
 }
+/* 4.30: no app da tela de início, alguns aparelhos (o iPhone e o iPad com o sistema novo) deixam a página mais curta que a tela: sobra embaixo um espaço vazio do tamanho
+   da faixa do relógio, e a barra fica "um pouco pra cima". A página mede a sobra e estica a casca e a barra até o fim; só quando a conta fecha certinho (a sobra é igual
+   à faixa do relógio e o app ocupa a tela toda), senão fica como está */
+let TELA_INFO = '';
+function fimDaTela() {
+  let f = 0;
+  try {
+    const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+    const p = document.createElement('i'); p.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top,0px)';
+    document.body.appendChild(p); const cima = p.getBoundingClientRect().height; p.style.height = 'env(safe-area-inset-bottom,0px)'; const baixo = p.getBoundingClientRect().height; p.remove();
+    const sw = screen.width || 0, sh = screen.height || 0, deitado = innerWidth > innerHeight;
+    const alto = deitado ? Math.min(sw, sh) : Math.max(sw, sh), largo = deitado ? Math.max(sw, sh) : Math.min(sw, sh), ah = deitado ? Math.min(screen.availWidth || 0, screen.availHeight || 0) : Math.max(screen.availWidth || 0, screen.availHeight || 0);
+    const confere = h => { const falta = h - innerHeight; return falta >= 12 && falta <= 140 && Math.abs(falta - cima) <= 3 ? falta : 0; };
+    if (app && cima > 0 && baixo > 0 && Math.abs(innerWidth - largo) <= 2) f = confere(alto) || confere(ah) || confere(window.outerHeight || 0);
+    /* as medidas, bem pequenas no pé do Resumo: se a barra ainda ficar alta num aparelho, uma foto delas mostra a conta */
+    TELA_INFO = `${innerWidth}×${innerHeight} · ${sw}×${sh} · ${Math.round(cima)}/${Math.round(baixo)} · ${window.outerHeight || 0} · ${app ? 'app' : 'site'} · ${Math.round(f)}`;
+  } catch (e) { f = 0; }
+  document.documentElement.style.setProperty('--fim', Math.round(f) + 'px');
+  const t = document.querySelector('.tela-info'); if (t) t.textContent = TELA_INFO;
+}
+fimDaTela(); addEventListener('resize', fimDaTela); addEventListener('orientationchange', () => setTimeout(fimDaTela, 300)); addEventListener('pageshow', fimDaTela);
+if (window.visualViewport) visualViewport.addEventListener('resize', fimDaTela); setTimeout(fimDaTela, 400); setTimeout(fimDaTela, 1500);
 /* 4.17: a tela de entrar parada e do tamanho da tela, em qualquer celular (iPhone SE ao Pro Max, o dobrável, deitado), no tablet e no PC */
 const toque = () => { try { return matchMedia('(hover: none), (pointer: coarse)').matches; } catch (e) { return false; } };
 const tecladoAberto = () => { const v = window.visualViewport; const a = document.activeElement; return !!(v && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && v.height < innerHeight - 80); };
@@ -1042,7 +1095,7 @@ const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}<
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div>
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-duda"><img src="icone-192.png?v=menina" alt="" width="192" height="192" decoding="async" draggable="false"></span><div class="topo-txt"><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small><span class="ts-l">Relatório da </span>Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-exp" data-pdf="relatorio" aria-label="Exportar relatório em PDF" title="Exportar o relatório em PDF (das unidades escolhidas: Todas, só uma, Play, Casa Tom...)">${PDF_IC}<b><span class="ta-l">Exportar relatório</span><span class="ta-c">Exportar</span></b></button><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
     <div class="filtros" id="filtros"></div></header>
     <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
@@ -1191,7 +1244,7 @@ function pResumo() {
       <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
         <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
     ${cartaoPlan()}
-    <p class="pe">Atualizado às ${esc(String(C.gerado || '').slice(11, 16))}<br>${botaoVersao()}</p>`;
+    <p class="pe">Atualizado às ${esc(String(C.gerado || '').slice(11, 16))}<br>${botaoVersao()}<small class="tela-info">${esc(TELA_INFO)}</small></p>`;
 }
 function pMeses() {
   if (!M0.meses.length) return vazio();
@@ -1789,7 +1842,8 @@ function renovar() { if (!EU || !C || lendo || ocupado || PILHA.length || docume
 setInterval(renovar, 180000); document.addEventListener('visibilitychange', () => { if (!document.hidden) renovar(); });
 
 async function baixarPdf(b) {
-  if (ocupado) return; ocupado = true; const tipo = b.dataset.pdf, txt = $('b', b).textContent; $('b', b).textContent = 'Gerando o PDF…'; b.disabled = true;
+  if (ocupado) return; ocupado = true; const tipo = b.dataset.pdf, lab = $('b', b), antes = lab.innerHTML, doTopo = b.classList.contains('topo-exp');
+  lab.innerHTML = doTopo ? '<span class="ta-l">Gerando o PDF…</span><span class="ta-c">Gerando…</span>' : 'Gerando o PDF…'; b.disabled = true; b.classList.add('gerando');
   try {
     let r; try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify({ acao: 'duda_pdf', ano: ANO, mes: MES, tipo, unidades: SEL }) }); }
     catch (e) { throw new Error('Sem conexão com o servidor. Tente de novo.'); }
@@ -1798,9 +1852,9 @@ async function baixarPdf(b) {
     if (!r.ok || ct.indexOf('pdf') < 0) { let j = {}; try { j = await r.json(); } catch (e) { /* sem texto */ } throw new Error(j.erro || 'Não deu para gerar o PDF.'); }
     const blob = await r.blob(), cd = r.headers.get('Content-Disposition') || '', nome = (/filename="([^"]+)"/.exec(cd) || [])[1] || `relatorio-duda-${tipo}-${ANO}.pdf`;
     const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60000); aviso('PDF baixado ✓');
+    setTimeout(() => URL.revokeObjectURL(url), 60000); aviso(doTopo ? 'PDF baixado ✓ · ' + (SEL.length ? SEL.join(' + ') : 'todas as unidades') : 'PDF baixado ✓');
   } catch (e) { aviso(e.message); }
-  finally { ocupado = false; if (b.isConnected) { $('b', b).textContent = txt; b.disabled = false; } }
+  finally { ocupado = false; if (b.isConnected) { lab.innerHTML = antes; b.disabled = false; b.classList.remove('gerando'); } }
 }
 
 /* a página velha (guardada no navegador) se renova sozinha quando o Play Space novo chega (o Atualizar do GitHub) */
