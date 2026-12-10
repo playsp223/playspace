@@ -181,6 +181,28 @@ if (in_array($acao, ['duda_cmag_lista', 'duda_cmag_criar', 'duda_cmag_cancelar']
 /* 4.41 (o dono: "Coloca no app da Duda opção dela criar pacote e também ver os pacotes que estão criados ... coloca um ícone pacote"): a
    Duda (gestor com a chave) vê a tabela de pacotes de horas do Play Space e cria pacote novo. É a mesma tabela do sistema (Ajustes →
    Pacotes): o pacote novo já aparece no atendimento das meninas. Mudar ou apagar um pacote continua no Play Space. */
+/* 4.42 (o dono: "no da Duda, eu quero visualizar, tipo, um número verde ... embaixo de cada unidade. Quantas crianças que eu tenho no Anália
+   e quantas crianças que eu tenho no Morumbi"): as crianças no espaço agora em cada lugar (o Play e a Casa Tom do lugar juntos, pela unidade
+   em que a criança entrou) e quantas passaram hoje, uma vez cada (quem saiu hoje e quem está lá). Sem as crianças de exemplo */
+if ($acao === 'duda_criancas') {
+  if (!dudaEu()) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  $db = db(); $d0 = substr(agora(), 0, 10) . ' 00:00:00'; $lug = []; $L = [];
+  foreach ($db->query('SELECT id, nome, ativo FROM unidades ORDER BY ativo DESC, id')->fetchAll() as $u) {
+    $l = uniLocal((string)$u['nome']); if ($l === '') continue; $lug[(int)$u['id']] = $l; if (empty($u['ativo'])) continue;
+    $ct = uniEhCasaTom((string)$u['nome']); $nm = $ct ? trim((string)preg_replace('/^\s*CASA\s*TO[MN]\b/iu', '', (string)$u['nome'])) : (string)$u['nome'];
+    $nm = mb_convert_case(mb_strtolower(trim($nm), 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+    if (!isset($L[$l])) $L[$l] = ['l' => $l, 'nome' => $nm, 'agora' => 0, 'festa' => 0, 'hoje' => 0, 'ct' => $ct]; elseif ($L[$l]['ct'] && !$ct) { $L[$l]['nome'] = $nm; $L[$l]['ct'] = false; } }
+  $so1 = count($L) === 1 ? array_key_first($L) : null; $sem = 0; $hoje = [];
+  $onde = function ($u) use ($lug, $L, $so1) { $l = $lug[(int)$u] ?? null; return $l !== null && isset($L[$l]) ? $l : $so1; };
+  foreach ($db->query("SELECT id, COALESCE(unidade_id, 0) u, COALESCE(festa_id, 0) f FROM criancas WHERE ativo = 1 AND entrou IS NOT NULL AND entrou >= '$d0'")->fetchAll() as $c) {
+    if (ehExemplo((int)$c['id'])) continue; $l = $onde($c['u']); if ($l === null) { $sem++; continue; }
+    $L[$l]['agora']++; if ((int)$c['f'] > 0) $L[$l]['festa']++; $hoje[$l][(int)$c['id']] = 1; }
+  $q = $db->prepare('SELECT crianca_id c, COALESCE(unidade_id, 0) u FROM visitas WHERE saiu >= ?'); $q->execute([$d0]);
+  foreach ($q->fetchAll() as $v) { if (ehExemplo((int)$v['c'])) continue; $l = $onde($v['u']); if ($l !== null) $hoje[$l][(int)$v['c']] = 1; }
+  foreach ($hoje as $l => $ids) $L[$l]['hoje'] = count($ids);
+  $L = array_values(array_map(function ($x) { unset($x['ct']); return $x; }, $L)); usort($L, fn($a, $b) => [$a['l'] !== 'MORUMBI', $a['nome']] <=> [$b['l'] !== 'MORUMBI', $b['nome']]);
+  responder(['agora' => agora(), 'lugares' => $L, 'sem' => $sem]);
+}
 if (in_array($acao, ['duda_pacotes', 'duda_pacote_criar'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   $pub = fn(array $P) => array_map(fn($p) => ['h' => (int)$p['h'], 'v' => (float)$p['v'], 'tipo' => tipoPacote($p), 'nome' => (string)($p['nome'] ?? ''), 'com' => (string)($p['com'] ?? ''), 'parc' => (int)($p['parc'] ?? 1)], array_values((array)$P));

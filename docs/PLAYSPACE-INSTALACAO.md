@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda mostra em verde quantas crianças estão agora em cada unidade (4.42)
+
+O dono: "no da Duda, eu quero visualizar, tipo, um número verde. Isso tem que ser uma informação clara embaixo ... de cada unidade.
+Quantas crianças que eu tenho no Anália e quantas crianças que eu tenho no Morumbi."
+
+- No Resumo do app da Duda, logo embaixo da escolha das unidades: "Crianças no espaço agora · ao vivo · 14:44", com um quadro para
+  cada lugar (Morumbi e Anália Franco): o número grande em verde ("2 crianças agora") e, embaixo, quantas passaram hoje (cada
+  criança uma vez: quem já saiu hoje e quem está lá) e quantas estão na festa. Com ninguém no espaço, o zero fica cinza.
+- Em "Cada unidade", embaixo do nome do Play Morumbi e do Play Anália Franco, a linha verde "2 crianças agora · 5 hoje".
+- Conta quem deu entrada hoje e ainda não saiu, pela unidade em que entrou: o Play e a Casa Tom do mesmo lugar contam juntos.
+  A criança que ficou de outro dia sem saída e as crianças de exemplo não contam. Sem unidade (raro): "E mais N sem unidade".
+- Escolhida uma unidade lá em cima, aparece só o quadro do lugar dela; em Todas, os dois.
+- Vem do sistema (não da planilha) e se renova sozinho a cada minuto com o app aberto, e quando o app volta a aparecer.
+- Só com o login do app da Duda.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda ganha o ícone Pacotes: ver os pacotes e criar pacote novo (4.41)
 
 O dono: "Coloca no app da Duda opção dela criar pacote e também ver os pacotes que estão criados" e "Ai coloca um ícone pacote".

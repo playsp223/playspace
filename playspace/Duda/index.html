@@ -765,6 +765,33 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .pac-conta { margin: -4px 2px 12px; font-weight: 800; color: var(--ink-2); font-size: 14px; } .pac-conta:empty { display: none; }
 .pac .exp.largo { margin: 0 2px 12px; }
 @media (min-width: 1000px) { .pac-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .pac-form .largo { grid-column: 1 / -1; } }
+/* 4.42: as crianças no espaço agora, em cada unidade (o número verde) */
+:root { --kid: #1E8E4E; --kid-bg: #E3F3E8; }
+.kids-t { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 14px 2px 8px; }
+.kids-t b { font: 800 18px/1.25 Poppins, Nunito, sans-serif; letter-spacing: -.01em; }
+.kids-t span { font: 700 13px/1.35 Nunito, system-ui, sans-serif; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.kid-vivo { width: 8px; height: 8px; border-radius: 50%; background: var(--kid); box-shadow: 0 0 0 0 rgba(30, 142, 78, .5); animation: kidPulsa 2s infinite; flex: none; }
+@keyframes kidPulsa { 70% { box-shadow: 0 0 0 7px rgba(30, 142, 78, 0); } 100% { box-shadow: 0 0 0 0 rgba(30, 142, 78, 0); } }
+@media (prefers-reduced-motion: reduce) { .kid-vivo { animation: none; } }
+.kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 0 0 6px; }
+.kid { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px 14px 13px; }
+.kid-u { display: block; font: 800 15px/1.25 Poppins, Nunito, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kid-m { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 4px; }
+.kid-n { font: 800 44px/1 Poppins, Nunito, sans-serif; letter-spacing: -.03em; color: var(--kid); font-variant-numeric: tabular-nums; }
+.kid-n.zero { color: var(--ink-3); }
+.kid-m span { font: 800 14px/1.2 Nunito, system-ui, sans-serif; color: var(--kid); }
+.kid-n.zero + span { color: var(--ink-2); }
+.kid small { display: block; font: 700 13px/1.35 Nunito, system-ui, sans-serif; color: var(--ink-2); }
+.kid.carregando .kid-n { color: var(--ink-3); }
+.kids-sem { margin: 2px 2px 8px; font-size: 13px; color: var(--ink-2); }
+@media (max-width: 359px) { .kids { gap: 8px; } .kid { padding: 10px 11px 11px; border-radius: 18px; } .kid-u { font-size: 14px; white-space: normal; } .kid-n { font-size: 40px; } }
+@media (min-width: 1000px) { .kid { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 14px 18px; }
+  .kid-u { grid-column: 1 / -1; } .kid-m { margin: 6px 0 0; } .kid small { align-self: end; padding-bottom: 6px; } }
+/* embaixo do nome da unidade, em Cada unidade */
+.kid-l { display: flex; align-items: center; gap: 7px; margin: -2px 0 6px; padding: 7px 10px; border-radius: 12px; background: var(--kid-bg); font: 700 13.5px/1.3 Nunito, system-ui, sans-serif; color: var(--ink); }
+.kid-l b { font: 800 17px/1 Poppins, Nunito, sans-serif; color: var(--kid); font-variant-numeric: tabular-nums; }
+.kid-l span { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.kid-l:empty { display: none; }
 /* 4.30 (o dono: "essa barra de baixo tem que estar lá embaixo no telefone, não um pouco pra cima, porque aí tem um espaço vazio"): a barra desce para perto da beirada.
    E no app da tela de início em que a página fica mais curta que a tela (sobra embaixo um espaço vazio do tamanho da faixa do relógio), a página mede a sobra (--fim) e vai até o fim */
 :root { --fim: 0px; }
@@ -784,7 +811,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.41';
+const PS_PAGINA = '4.42';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1185,6 +1212,7 @@ async function abrir() {
       + (i === 0 || grupoDe(k) !== grupoDe(ABAS[i - 1][0]) ? `<small class="mi-gr">${GRUPOS_MENU[grupoDe(k)][0]}</small>` : '')
       + `<button type="button" class="mi" data-aba="${i}" title="${n}">${icm(k)}<span>${n}</span></button>`).join('')}<div class="mi-redes"><i class="mi-sep" aria-hidden="true"></i><small class="mi-gr">Redes</small><button type="button" class="mi mi-insta" data-insta title="Instagram" aria-label="Instagram">${IG_IC}<span>Insta<i class="ig-gram">gram</i></span></button></div><button type="button" class="mi mi-mais" title="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MAIS_IC}</svg><span>Menu</span></button><i class="mi-pil" aria-hidden="true"></i></nav></div>`;
   poeMenu(MENU); marcaFavs(); poeVista(VISTA); if (document.fonts) document.fonts.ready.then(pilMenu);
+  KIDS = null; kidsErro = false; buscaKids();   /* 4.42 */
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; C = null; telaEntrar(''); };
   ligaAbas();
   await carregar();
@@ -1280,7 +1308,8 @@ function festaTop(x) {
 }
 function topico(x) {
   const A = x.A, [rt, rc] = RISCO[A.risco], o = { u: x.i }, c = cls(A.res) || 'pos';
-  return `<section class="topico"><button type="button" class="topico-t"${irA({ v: 'uni', u: x.i })}><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</button>
+  const kl = ehPlay(x.i) ? kidLugar(x.u) : '';
+  return `<section class="topico"><button type="button" class="topico-t"${irA({ v: 'uni', u: x.i })}><b>${esc(x.u)}</b><span class="selo ${rc}">${rt}</span>${SETA}</button>${kl ? `<div class="kid-l" data-kid-l="${kl}">${kidLinha(kl)}</div>` : ''}
     <button type="button" class="topico-l"${irA(Object.assign({ v: 'fat' }, o))}><span>Faturamento<small>${A.qv ? int(A.qv) + (A.qv === 1 ? ' venda' : ' vendas') : 'o que vendeu'}</small></span><b>${brl(A.fat)}</b>${SETA}</button>${festaTop(x)}
     <button type="button" class="topico-l"${irA(Object.assign({ v: 'desp' }, o))}><span>Despesas<small>fixas ${brl(A.fixo)}</small></span><b>${brl(A.desp)}</b>${SETA}</button>
     <button type="button" class="topico-l liq ${c}"${irA(Object.assign({ v: 'lucro' }, o))}><span>Líquido<small>${A.res >= 0 ? 'lucro' : 'prejuízo'}${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</small></span><b>${sinal(A.res)}${brl(Math.abs(A.res))}</b>${SETA}</button></section>`;
@@ -1308,11 +1337,11 @@ function escolheUni() {
   return `<div class="uni-esc" role="group" aria-label="Escolha a unidade">${b(!SEL.length, '', 'Todas', 'tudo junto', ' ue-todas')}${us.map(x => b(SEL.length === 1 && SEL[0] === x[2], x[2], x[0], x[1])).join('')}</div>`;   /* 4.28: sem a frase embaixo (o dono pediu) */
 }
 function pResumo() {
-  if (!M0.meses.length) return vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
+  if (!M0.meses.length) return `<div id="kids-caixa">${kidsHtml()}</div>` + vazio() + cartaoPlan() + `<p class="pe">${botaoVersao()}</p>`;
   const T = M0.T, U = M0.U, lucro = T.res >= 0, nv = U.filter(x => x.A.res > 0.004).length, nr = U.filter(x => x.A.res < -0.004).length;
   const itens = gF(filtraF(escopo({})), r => r[3]).slice(0, 6).map(x => ({ ir: { v: 'item', item: x.k }, t: nomeItem(C.I[x.k]), s: subItem(x, T.fat), v: x.v }));
   const per = MES ? `De ${MESES[MES - 1]} de ${C.ano}` : `De ${periodoTxt(FOCO)} de ${C.ano}`;
-  return `${avisoFalta()}${escolheUni()}
+  return `${avisoFalta()}${escolheUni()}<div id="kids-caixa">${kidsHtml()}</div>
     <h2 class="sec-t">${SEL.length === 1 ? esc(SEL[0]) : 'Total'} <small>${SEL.length === 1 ? '' : SEL.length ? esc(nomeSel()) + ' · ' : 'todas as unidades juntas · '}${noPer()} de ${C.ano}</small></h2>
     <div class="kpis">
       <button type="button" class="kpi destaque${lucro ? '' : ' ruim'}"${irA({ v: 'lucro' })}>${SETA}<div class="kpi-t">${ICO('total')}<small>Líquido</small></div><b>${brl(Math.abs(T.res))}</b><span>${lucro ? 'lucro' : 'prejuízo'} · margem ${pct(T.margem)}</span></button>
@@ -1775,6 +1804,40 @@ function lanc(l, tipo) {
 }
 /* ---------- 4.41: os pacotes de horas (a mesma tabela do Play Space: Ajustes → Pacotes). A Duda vê a lista e cria pacote novo; mudar
    ou apagar continua no Play Space. Os toques e o que se digita passam pelos ouvintes de sempre (a folha é desenhada de novo ao voltar) ---------- */
+/* ---------- 4.42: as crianças no espaço agora (o número verde de cada unidade) ----------
+   O dono: "no da Duda, eu quero visualizar, tipo, um número verde ... uma informação clara embaixo ... de cada unidade. Quantas crianças que
+   eu tenho no Anália e quantas crianças que eu tenho no Morumbi". Vem do sistema (quem deu entrada e ainda não saiu), não da planilha, e se
+   renova sozinho a cada minuto com o app aberto. No alto do Resumo, um quadro por lugar; em Cada unidade, a linha verde embaixo do nome. */
+let KIDS = null, kidsErro = false, kidsBuscando = false;
+const kidLugar = u => { const x = nrm(u); return x.includes('morumbi') ? 'MORUMBI' : x.includes('analia') ? 'ANALIA' : ''; };
+const kidAchar = l => KIDS && KIDS.lugares ? KIDS.lugares.find(x => x.l === l) : null;
+const kidPl = (n, um, muitos) => n === 1 ? um : muitos;
+function kidLinha(l) {
+  const x = kidAchar(l); if (!x) return KIDS || kidsErro ? '' : '<b>…</b><span>contando as crianças</span>';
+  return `<b>${int(x.agora)}</b>${kidPl(x.agora, 'criança agora', 'crianças agora')}<span>· ${int(x.hoje)} hoje</span>`;
+}
+function kidsHtml() {
+  if (kidsErro && !KIDS) return '';
+  let L = KIDS ? KIDS.lugares || [] : [{ l: 'MORUMBI', nome: 'Morumbi' }, { l: 'ANALIA', nome: 'Anália Franco' }];
+  const sl = SEL.map(kidLugar).filter(Boolean); if (sl.length) { const f = L.filter(x => sl.includes(x.l)); if (f.length) L = f; }
+  if (!L.length) return '';
+  const hora = KIDS ? String(KIDS.agora || '').slice(11, 16) : '';
+  const card = x => KIDS ? `<div class="kid"><span class="kid-u">${esc(x.nome)}</span><div class="kid-m"><b class="kid-n${x.agora ? '' : ' zero'}">${int(x.agora)}</b><span>${kidPl(x.agora, 'criança<br>agora', 'crianças<br>agora')}</span></div>`
+      + `<small>${int(x.hoje)} ${kidPl(x.hoje, 'passou', 'passaram')} hoje${x.festa ? ` · ${int(x.festa)} na festa` : ''}</small></div>`
+    : `<div class="kid carregando"><span class="kid-u">${esc(x.nome)}</span><div class="kid-m"><b class="kid-n">…</b></div><small>contando…</small></div>`;
+  return `<div class="kids-t"><b>Crianças no espaço agora</b><span><i class="kid-vivo"></i>${hora ? 'ao vivo · ' + hora : 'contando…'}</span></div>`
+    + `<div class="kids">${L.map(card).join('')}</div>${KIDS && KIDS.sem ? `<p class="kids-sem">E mais ${int(KIDS.sem)} sem unidade.</p>` : ''}`;
+}
+function pintaKids() {
+  const c = $('#kids-caixa'); if (c) c.innerHTML = kidsHtml();
+  $$('[data-kid-l]').forEach(e => { e.innerHTML = kidLinha(e.dataset.kidL); });
+}
+async function buscaKids() {
+  if (!EU || kidsBuscando || document.hidden) return; kidsBuscando = true;
+  try { KIDS = await api('duda_criancas'); kidsErro = false; } catch (e) { kidsErro = true; }
+  kidsBuscando = false; if (EU) pintaKids();
+}
+setInterval(buscaKids, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) buscaKids(); });
 const PAC_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 7.5 12 3 3.5 7.5v9L12 21l8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/><path d="m7.8 5.2 8.5 4.6"/></svg>';
 const PAC_HORAS = [2, 3, 4, 5, 10, 15, 20, 30], PAC_PARC = [1, 2, 3, 4, 5, 6, 8, 10, 12];
 const pacVazio = () => ({ h: 5, v: '', tipo: 'seco', com: '', nome: '', parc: 1 });
