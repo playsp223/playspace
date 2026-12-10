@@ -224,10 +224,10 @@ table.pl-mini { font-size: 12.5px; } table.pl-mini td, table.pl-mini th { paddin
 .pl-col { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; margin-bottom: 8px; } .pl-col .chk { margin: 0; font-size: 13px; white-space: nowrap; } .pl-col .chip { height: 36px; padding: 0 12px; }
 .pl-kpis { margin-bottom: 0; }
 .kpi.devido .val { color: var(--warn); }
-/* 3.89: os eventos (externo azul, proprietário roxo), à parte do faturado */
-.ev-tx-ext { color: #2563eb; } .ev-tx-prop { color: #7c3aed; } .kpi.ev { border-left: 5px solid #7c3aed; } .kpi.ev .val { color: #7c3aed; }
-tr.ev-ext td:first-child { box-shadow: inset 4px 0 #2563eb; } tr.ev-prop td:first-child { box-shadow: inset 4px 0 #7c3aed; }
-.cx-dg.ev-ext { border-left: 5px solid #2563eb; background: rgba(37, 99, 235, .08); } .cx-dg.ev-prop { border-left: 5px solid #7c3aed; background: rgba(124, 58, 237, .08); }
+/* 3.89: os eventos, à parte do faturado. 4.36: proprietário azul, externo roxo */
+.ev-tx-ext { color: #7c3aed; } .ev-tx-prop { color: #2563eb; } .kpi.ev { border-left: 5px solid #2563eb; } .kpi.ev .val { color: #2563eb; }
+tr.ev-ext td:first-child { box-shadow: inset 4px 0 #7c3aed; } tr.ev-prop td:first-child { box-shadow: inset 4px 0 #2563eb; }
+.cx-dg.ev-ext { border-left: 5px solid #7c3aed; background: rgba(124, 58, 237, .08); } .cx-dg.ev-prop { border-left: 5px solid #2563eb; background: rgba(37, 99, 235, .08); }
 .g-devido { font-weight: 800; color: var(--warn); } .g-devido.atraso { color: var(--bad); } .g-devido.zero { font-weight: 600; color: var(--ink-3); }
 tr.g-dia.atraso td { background: var(--bad-bg); color: var(--bad); } tr.g-dia.atraso td span { color: var(--bad); }
 .g-tog { border: 0; background: none; padding: 2px 0; cursor: pointer; display: inline-flex; vertical-align: middle; } .g-tog i { width: 40px; height: 24px; border-radius: 999px; background: rgba(59, 59, 59, .2); position: relative; display: block; transition: background .15s; }
@@ -845,22 +845,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.35"></script>
-<script src="gestao2.js?v=4.35"></script>
-<script src="planilhas.js?v=4.35"></script>
-<script src="caixa.js?v=4.35"></script>
-<script src="festas.js?v=4.35"></script>
-<script src="freelas.js?v=4.35"></script>
-<script src="adiant.js?v=4.35"></script>
-<script src="comissoes.js?v=4.35"></script>
-<script src="clientes.js?v=4.35"></script>
-<script src="comprovantes.js?v=4.35"></script>
-<script src="contas.js?v=4.35"></script>
-<script src="animacoes.js?v=4.35"></script>
-<script src="menu.js?v=4.35"></script>
-<script src="meta.js?v=4.35"></script>
-<script src="vivo.js?v=4.35"></script>
-<script src="datas.js?v=4.35"></script>
+<script src="gestao.js?v=4.36"></script>
+<script src="gestao2.js?v=4.36"></script>
+<script src="planilhas.js?v=4.36"></script>
+<script src="caixa.js?v=4.36"></script>
+<script src="festas.js?v=4.36"></script>
+<script src="freelas.js?v=4.36"></script>
+<script src="adiant.js?v=4.36"></script>
+<script src="comissoes.js?v=4.36"></script>
+<script src="clientes.js?v=4.36"></script>
+<script src="comprovantes.js?v=4.36"></script>
+<script src="contas.js?v=4.36"></script>
+<script src="animacoes.js?v=4.36"></script>
+<script src="menu.js?v=4.36"></script>
+<script src="meta.js?v=4.36"></script>
+<script src="vivo.js?v=4.36"></script>
+<script src="datas.js?v=4.36"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -1016,7 +1016,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.35';
+const PS_PAGINA = '4.36';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

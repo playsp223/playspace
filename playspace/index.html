@@ -136,17 +136,20 @@ button.chip.cort-bt { background: #FDE8EF; border-color: #F2B3C7; color: #B0305A
 .cort-c .campo { gap: 6px; } .cort-c .campo label { font-weight: 700; font-size: 13.5px; } .cort-est { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; } .cort-est span { flex: 1; }
 .cort-est.esp { background: #FFF6C2; color: #6B5310; } .cort-est.ok { background: var(--menta, #E3F1E7); } .cort-est.neg { background: var(--erro-bg); color: var(--erro); }
 .cx-g.cx-cort .cx-l b { display: inline-flex; align-items: center; gap: 6px; color: #B0305A; } .cx-g.cx-cort { border-top: 1px dashed var(--borda); }
-/* 3.89: os eventos (externo azul, proprietário roxo) */
-:root { --ev-ext: #2563eb; --ev-prop: #7c3aed; }
+/* 3.89: os eventos. 4.36 (o dono: "eu quero um ícone azul ... que é o evento proprietário"): proprietário azul, externo roxo */
+:root { --ev-ext: #7c3aed; --ev-prop: #2563eb; }
 .lista-ev .rot-pac.ev-ext { color: var(--ev-ext); } .lista-ev .rot-pac.ev-prop { color: var(--ev-prop); }
-#v-eventos.tem { border-color: var(--ev-prop); background: rgba(124, 58, 237, .07); } #v-eventos.tem[data-ev="ext"] { border-color: var(--ev-ext); background: rgba(37, 99, 235, .07); } #v-eventos .lp-s b.ev-tx-ext { color: var(--ev-ext); } #v-eventos .lp-s b.ev-tx-prop { color: var(--ev-prop); }
+#v-eventos.tem { border-color: var(--ev-prop); background: rgba(37, 99, 235, .07); } #v-eventos.tem[data-ev="ext"] { border-color: var(--ev-ext); background: rgba(124, 58, 237, .07); } #v-eventos .lp-s b.ev-tx-ext { color: var(--ev-ext); } #v-eventos .lp-s b.ev-tx-prop { color: var(--ev-prop); }
 .opc.ev-ext { border-color: var(--ev-ext); } .opc.ev-prop { border-color: var(--ev-prop); } .opc.ev-ext b, .opc.ev-ext em, .opc.ev-ext .nm { color: var(--ev-ext); } .opc.ev-prop b, .opc.ev-prop em, .opc.ev-prop .nm { color: var(--ev-prop); }
-.opc.ev-ext[aria-pressed="true"] { background: var(--ev-ext); border-color: var(--ev-ext); color: #fff; } .opc.ev-prop[aria-pressed="true"] { background: var(--ev-prop); border-color: var(--ev-prop); color: #fff; } .opc.ev-ext[aria-pressed="true"] *, .opc.ev-prop[aria-pressed="true"] * { color: #fff; }
-.cx-g.cx-ev { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; border-left: 5px solid var(--ev-ext); background: rgba(37, 99, 235, .08); cursor: pointer; } .cx-g.cx-ev.ev-prop { border-left-color: var(--ev-prop); background: rgba(124, 58, 237, .08); }
+.lista-ev .opc.ev-ext[aria-pressed="true"] { background: var(--ev-ext); border-color: var(--ev-ext); color: #fff; } .lista-ev .opc.ev-prop[aria-pressed="true"] { background: var(--ev-prop); border-color: var(--ev-prop); color: #fff; }   /* 4.36: .lista-ev, para vencer o coral da .lista-pac (o marcado ficava claro com letra branca) */ .opc.ev-ext[aria-pressed="true"] *, .opc.ev-prop[aria-pressed="true"] * { color: #fff; }
+.cx-g.cx-ev { width: 100%; text-align: left; font: inherit; color: inherit; border: 0; border-left: 5px solid var(--ev-ext); background: rgba(124, 58, 237, .08); cursor: pointer; } .cx-g.cx-ev.ev-prop { border-left-color: var(--ev-prop); background: rgba(37, 99, 235, .08); }
 .cx-g.cx-ev .cx-l { display: flex; justify-content: space-between; gap: 10px; } .cx-g.cx-ev .cx-l b { display: inline-flex; align-items: center; gap: 6px; } .cx-g.cx-ev.ev-ext .cx-l b, .cx-g.cx-ev.ev-ext .cx-l .num { color: var(--ev-ext); } .cx-g.cx-ev.ev-prop .cx-l b, .cx-g.cx-ev.ev-prop .cx-l .num { color: var(--ev-prop); }
 .ev-it.ev-ext { border-left: 5px solid var(--ev-ext); } .ev-it.ev-prop { border-left: 5px solid var(--ev-prop); } .ev-tx-ext { color: var(--ev-ext); } .ev-tx-prop { color: var(--ev-prop); }
 #ev-tipo button.ev-ext[aria-pressed="true"] { background: var(--ev-ext); color: #fff; } #ev-tipo button.ev-prop[aria-pressed="true"] { background: var(--ev-prop); color: #fff; }
-.cxe-l .cxf-it.ev-ext { border-left: 4px solid var(--ev-ext); } .cxe-l .cxf-it.ev-prop { border-left: 4px solid var(--ev-prop); } .pn-ev { font-style: normal; font-weight: 700; color: var(--ev-prop); }
+.cxf-it.ev-ext { border-left: 4px solid var(--ev-ext); } .cxf-it.ev-prop { border-left: 4px solid var(--ev-prop); }
+.cx-cc-l.ev-prop, .cx-cc-l.ev-prop i { color: var(--ev-prop); } .cx-cc-l.ev-ext, .cx-cc-l.ev-ext i { color: var(--ev-ext); } .cx-cc-l.ev-prop svg, .cx-cc-l.ev-ext svg { display: inline-block; vertical-align: -2px; margin-right: 2px; }
+.lista-ev > summary > svg { color: var(--ev-prop); }
+.pac-ev { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--borda); } .pac-ev .bt.pac-ev-bt { justify-content: center; border: 0; background: var(--ev-prop); color: #fff; font-weight: 800; } .pac-ev .bt.pac-ev-bt svg { color: #fff; }   /* 4.36: o ícone dos eventos em azul */ .pn-ev { font-style: normal; font-weight: 700; color: var(--ev-prop); }
 .fim-it.ev-ext { box-shadow: inset 5px 0 var(--ev-ext); } .fim-it.ev-prop { box-shadow: inset 5px 0 var(--ev-prop); }
 .cort-h .seg { flex-wrap: wrap; } #cort-fica { font-weight: 700; }
 /* 3.39: as horas em duas caixinhas, horas : minutos */
@@ -2905,7 +2908,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.35';
+const VERSAO = '4.36';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5595,7 +5598,7 @@ const fdDia = x => typeof x.quando === 'string' ? x.quando.slice(0, 10) : isoDia
 /* 3.20 (o dono: "quando eu clique em Pix, ou dinheiro, ou cartão, ele me apareça quem foi as vendas que eu fiz"): as vendas de uma forma de
    pagamento no caixa do dia que está na tela (o mesmo dia e a mesma unidade). Cada linha: a hora, o responsável e a criança, o que foi, quem
    vendeu e o valor; um toque abre o histórico do cliente. O que foi devolvido no dia (de uma venda de outro dia) aparece em vermelho, a menos */
-const CXF_GRUPO = { recreacao: 'recreação avulsa', pacotes: 'pacote de horas', festa: 'festa', produtos: 'produto', carrinhos: 'carrinho', outros: '' };
+const CXF_GRUPO = { recreacao: 'recreação avulsa', pacotes: 'pacote de horas', festa: 'festa', produtos: 'produto', carrinhos: 'carrinho', outros: '', ev_prop: 'evento proprietário', ev_ext: 'evento externo' };
 function cxFormaPrevia(f) { return cxNoDia(() => { const [d0, d1] = cxIntervalo(), uni = cxUni(), primeira = (unidades()[0] || {}).id || 0, L = [], D = [];
   const bate = x => !uni || (uni === -1 ? !x : x === uni);
   for (const p of S.pagamentos || []) { if (p.f !== f || !(+new Date(p.quando) >= +d0 && +new Date(p.quando) < +d1)) continue; const v = (S.compras || []).find(x => x.id === p.venda); if (!v) continue; const c = crianca(v.crianca) || {};
@@ -5665,7 +5668,7 @@ async function folhaCxForma(f) {
   const hr = q => hora(dataDe(q)), quem = x => esc(x.resp || x.nome || 'Cliente') + (x.resp && x.nome ? ` <small>· ${esc(x.nome)}</small>` : '');
   const vend = x => x.vend ? 'vendeu ' + esc(primeiro(x.vend)) : x.por ? 'por ' + esc(primeiro(x.por)) : '';
   CXF_F = f;
-  const linha = x => `<div class="cxf-w"><button type="button" class="it tap cxf-it" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.oque)}${CXF_GRUPO[x.g] && !new RegExp(CXF_GRUPO[x.g], 'i').test(x.oque) ? ' · ' + CXF_GRUPO[x.g] : ''}${vend(x) ? ' · ' + vend(x) : ''}${uni === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>${cxLixo(x)}</div>`;
+  const linha = x => `<div class="cxf-w"><button type="button" class="it tap cxf-it${/^ev_(ext|prop)$/.test(x.g || '') ? ' ev-' + x.g.slice(3) : ''}" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.oque)}${CXF_GRUPO[x.g] && !new RegExp(CXF_GRUPO[x.g], 'i').test(x.oque) ? ' · ' + CXF_GRUPO[x.g] : ''}${vend(x) ? ' · ' + vend(x) : ''}${uni === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>${cxLixo(x)}</div>`;
   const lin = x => `<div class="it cxf-it cxf-dev"><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>devolvido ao cliente${x.oque ? ' · ' + esc(x.oque) : ''}</span></div><b class="num">− ${brl2(x.v)}</b></div>`;
   abrirFolha(`${fm[1]} · ${brl2(tot)}`, `<p class="explica">${quando}${onde ? ' · ' + esc(onde) : ''} · ${L.length} ${L.length === 1 ? 'pagamento' : 'pagamentos'} ${fm[2]}. Toque no cliente para abrir o histórico.</p>
     ${L.length || D.length ? `<div class="grupo cxf-l">${L.map(linha).join('')}${D.map(lin).join('')}</div>` : `<div class="card vazio"><b>Nenhum pagamento ${fm[2]} ${dia ? 'neste dia' : 'hoje'}.</b></div>`}
@@ -5887,7 +5890,7 @@ function pacotesNoAtendimento() {
   return `<details class="lista-pac" id="v-pacotes"><summary class="tap">${ic(IC.presente, 18)}<span class="lp-t">Lista de pacotes <small>· sem prazo para usar</small></span><span class="lp-s" id="v-pac-resumo">${P.length} ${P.length === 1 ? 'pacote' : 'pacotes'}</span><i class="lp-seta" aria-hidden="true">${ic(IC.vai, 16, 2.6)}</i></summary>
     <div class="lp-corpo">${prod.length ? grupo(prod, 'Com produto') + grupo(seco, 'Só as horas') : grupo(seco, '')}</div></details>`;
 }
-/* 3.89: a lista de eventos no atendimento (os da unidade do aparelho): externo em azul, proprietário em roxo */
+/* 3.89: a lista de eventos no atendimento (os da unidade do aparelho). 4.36: proprietário em azul, externo em roxo */
 function eventosNoAtendimento() {
   const E = (S.cfg.eventos || []).map((x, i) => [x, i]).filter(([x]) => evNoLocal(x)); if (!E.length) return '';
   const bt = ([x, i]) => `<button type="button" class="opc tap ev-${evTipo(x)}" data-act="ev-marca" data-i="${i}" aria-pressed="false"><b>${dur(x.h * 60)}</b><span>${brl(x.v)}</span><i class="nm">${esc(x.desc)}</i><em>${EV_NOME[evTipo(x)]}${!minhaUni() && (x.onde || 'ambas') !== 'ambas' ? ' · ' + esc(evOndeTxt(x)) : ''}</em></button>`;
@@ -6655,8 +6658,9 @@ function abrirPagamento(id) {
   const en = $('#v-entrar-campo'), entrar = !!en && !en.hidden && !!($('#v-entrar') || {}).checked, mesmo = PAG && PAG.onde === 'venda' && PAG.id === id && (PAG.soma != null ? PAG.soma : PAG.cheio != null ? PAG.cheio : PAG.total) === total;
   PAG = { onde: 'venda', id, total, cheio: total, entrar, festa, parc: mesmo ? PAG.parc || 0 : 0, ...(mesmo ? { parcQ: PAG.parcQ || 0, parcPed: PAG.parcPed || 0, parcLib: PAG.parcLib || null, parcEsp: !!PAG.parcEsp, parcNeg: PAG.parcNeg || null, parcAberto: !!PAG.parcAberto } : {}), formas: mesmo ? PAG.formas : [], v: mesmo ? PAG.v : {}, modo: mesmo && PAG.modo === 'depois' ? 'depois' : 'agora' };
   if (!(mesmo && descVale('venda', id))) descNovo('venda', id); PAG.total = centavos(total - descDe(total, 'venda', id));   /* 1.04: o desconto do gestor (voltou com o mesmo total: o que ele escreveu continua) */   // voltou e veio de novo com o mesmo total: o que já estava marcado continua
-  // 1.02: pagar depois só existe quando há uma hora certa para receber: a saída da criança (ela entra agora, ou já está no espaço) ou a devolução do carrinho
-  const saiDaLoja = l => !!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s)), comVolta = L.some(saiDaLoja), pacAgora = L.some(l => l.pac != null && l.v > 0), depois = !festa && !pacAgora && (entrar || !!c.entrou || (comVolta && L.every(l => !(l.v > 0) || saiDaLoja(l))));   // 1.21: a devolução só recebe o que saiu da loja: o resto (um pacote junto) é pago agora   // 1.12: a festa é paga na hora
+  // 1.02: pagar depois só existe quando há uma hora certa para receber: a saída da criança (ela entra agora, ou já está no espaço) ou a devolução do carrinho.
+  /* 4.36: o evento é pacote de horas (as horas vão para o saldo): paga na hora, como o pacote (o Mickey e o K-pop eram pacotes) */
+  const saiDaLoja = l => !!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s)), comVolta = L.some(saiDaLoja), pacAgora = L.some(l => (l.pac != null || l.ev != null) && l.v > 0), depois = !festa && !pacAgora && (entrar || !!c.entrou || (comVolta && L.every(l => !(l.v > 0) || saiDaLoja(l))));   // 1.21: a devolução só recebe o que saiu da loja: o resto (um pacote junto) é pago agora   // 1.12: a festa é paga na hora
   if (!depois) PAG.modo = 'agora'; PAG.rotDepois = entrar || c.entrou ? 'Paga na saída' : 'Paga na devolução';
   /* 2.35 (o dono: "tem que dar a opção do carrinho de bebê, que é o dia todo, cobrar na entrada. E ficar marcado a forma de pagamento na saída,
      caso também precise cobrar na saída"): só carrinho de bebê (preço do dia), sem a criança entrar: "Paga agora" (marcado) ou "Cobrar na devolução" */
@@ -9826,12 +9830,13 @@ function contaCaixa(uni) { // o caixa de uma unidade (0 = todas): o total, por f
     for (const [f, v] of Object.entries(d.formas || {})) { dev.formas[f] = centavos((dev.formas[f] || 0) + v); soma[f] = centavos((soma[f] || 0) - v); }
     for (const [k, v] of Object.entries(d.grupos || {})) dev.grupos[k] = centavos((dev.grupos[k] || 0) + v);
     for (const [n, v] of Object.entries(d.itens || {})) dev.itens[n] = centavos((dev.itens[n] || 0) + v); }
+  const ev = {}; for (const x of L) for (const [k, g] of Object.entries(x.eventos || {})) { const y = ev[k] = ev[k] || { total: 0, formas: {}, lista: [], n: 0, dev: 0 }; y.total = centavos(y.total + (+g.total || 0)); y.n += +g.n || 0; y.dev = centavos(y.dev + (+g.dev || 0));   /* 3.89: os eventos, à parte */
+    y.lista.push(...(g.lista || []).map(i => ({ ...i, uni: x.uni }))); for (const [f, v] of Object.entries(g.formas || {})) { y.formas[f] = centavos((y.formas[f] || 0) + v); soma[f] = centavos((soma[f] || 0) + v); } }   /* 4.36: e entram no caixa (nas formas e no total), à parte no centro de custo */
+  const evT = centavos(Object.values(ev).reduce((t, g) => t + g.total, 0));
   const total = centavos(Object.values(soma).reduce((t, v) => t + v, 0)), carr = centavos((G.carrinhos ? G.carrinhos.total : 0) - (dev.grupos.carrinhos || 0));
   const kids = L.reduce((t, x) => t + (+x.criancas || 0), 0);   /* 2.15 */
   const cort = { n: 0, min: 0, lista: [] }; for (const x of L) if (x.cortesias) { cort.n += +x.cortesias.n || 0; cort.min += +x.cortesias.min || 0; cort.lista.push(...(x.cortesias.lista || [])); }   /* 3.26 */
-  const ev = {}; for (const x of L) for (const [k, g] of Object.entries(x.eventos || {})) { const y = ev[k] = ev[k] || { total: 0, formas: {}, lista: [], n: 0 }; y.total = centavos(y.total + (+g.total || 0)); y.n += +g.n || 0;   /* 3.89: os eventos, à parte */
-    y.lista.push(...(g.lista || []).map(i => ({ ...i, uni: x.uni }))); for (const [f, v] of Object.entries(g.formas || {})) y.formas[f] = centavos((y.formas[f] || 0) + v); }
-  return { total, soma, G, carr, dev, devSem: centavos(dev.total - (dev.grupos.carrinhos || 0)), semCarr: centavos(total - carr), kids, cort, ev }; }   /* 1.45: devSem = o devolvido fora o dos carrinhos (o dos carrinhos já sai da linha Carrinhos) */
+  return { total, soma, G, carr, dev, devSem: centavos(dev.total - (dev.grupos.carrinhos || 0)), semCarr: centavos(total - carr), kids, cort, ev, evT }; }   /* 1.45: devSem = o devolvido fora o dos carrinhos (o dos carrinhos já sai da linha Carrinhos) */
 /* 1.73: o centro de custo do caixa, como nas Finanças: o Play de cada unidade (horas, recreação, festas, carrinhos) e o Casa Tom ("no Casa
    Tom só se vende produto"): o Casa Tom Anália e o Casa Tom Morumbi. O devolvido hoje sai do centro de custo dele */
 const curtoUni = n => /an[aá]lia/i.test(n || '') ? 'Anália' : /morumbi/i.test(n || '') ? 'Morumbi' : String(n || '').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()).replace(/^Casa\s*To[mn]\s+/i, '');
@@ -9845,14 +9850,17 @@ async function criarCasaTom(el) {   /* 1.88: Ajustes → Unidades: a Casa Tom de
 }
 /* 1.88: com a unidade Casa Tom do lugar, o centro de custo vem da unidade em que foi vendido (Play ou Casa Tom); antes do dia da regra nova,
    e nos lugares sem a unidade Casa Tom, a Casa Tom são os produtos que o Play vende (como era) */
-function centrosCusto(u) {   // [[nome, valor, é o Casa Tom, pela unidade]]
+function centrosCusto(u) {   // [[nome, valor, é o Casa Tom, pela unidade, o evento ('prop' | 'ext')]]
   const U = unidades(), semUni = caixaUnidades().some(x => !x.uni && Object.values(x.grupos || {}).some(g => Math.abs(+g.total || 0) > 0.004)), hoje = CX_ATIVO || isoDia(new Date(agora));
   const ids = u ? [u] : U.length ? [...U.map(x => x.id), ...(semUni ? [-1] : [])] : [0], M = new Map(), poe = (n, v, casa, nova) => { const x = M.get(n) || [n, 0, casa, nova]; x[1] = centavos(x[1] + v); x[3] = x[3] || nova; M.set(n, x); };
-  for (const id of ids) { const K = contaCaixa(id), casa = centavos((K.G.produtos ? K.G.produtos.total : 0) - (K.dev.grupos.produtos || 0)), nm = id > 0 ? ' ' + curtoUni(nomeUni(id)) : id === -1 ? ' · sem unidade' : '';
-    if (id > 0 && ehCasaTom(id)) { poe('Casa Tom' + nm, K.total, true, true); continue; }
+  const EVC = [];   /* 4.36: o evento no centro de custo dele, depois dos outros */
+  for (const id of ids) { const K = contaCaixa(id), casa = centavos((K.G.produtos ? K.G.produtos.total : 0) - (K.dev.grupos.produtos || 0)), nm = id > 0 ? ' ' + curtoUni(nomeUni(id)) : id === -1 ? ' · sem unidade' : '', semEv = centavos(K.total - (K.evT || 0));
+    for (const k of ['prop', 'ext']) { const g = K.ev && K.ev[k]; if (g && (g.n || Math.abs(g.total) > 0.004)) EVC.push([(k === 'prop' ? 'Evento proprietário' : 'Evento externo') + nm, g.total, k]); }
+    if (id > 0 && ehCasaTom(id)) { poe('Casa Tom' + nm, semEv, true, true); continue; }
     const ct = id > 0 ? casaTomDe(id) : null, nova = !!ct && hoje >= casaTomDesde(ct);
-    if (nova) { poe('Play' + nm, K.total, false, true); if (!u) poe('Casa Tom' + nm, 0, true, true); continue; }
-    poe('Play' + nm, centavos(K.total - casa), false, false); poe('Casa Tom' + nm, casa, true, !!ct); }
+    if (nova) { poe('Play' + nm, semEv, false, true); if (!u) poe('Casa Tom' + nm, 0, true, true); continue; }
+    poe('Play' + nm, centavos(semEv - casa), false, false); poe('Casa Tom' + nm, casa, true, !!ct); }
+  for (const [n, v, k] of EVC) { const x = M.get(n) || [n, 0, false, false, k]; x[1] = centavos(x[1] + v); M.set(n, x); }
   return [...M.values()]; }
 const FORMAS_CX = () => [...FORMAS, ['areceber', 'A receber', 'a receber']];   /* 3.05: o fiado ainda não pago (soma no total do dia) */
 const formasCx = F => FORMAS_CX().filter(([f]) => (F || {})[f] > 0).map(([f, n]) => `${n} ${brl2(F[f])}`).join(' · ');
@@ -9936,9 +9944,10 @@ async function reabrirCx(el) { if (!gestor()) return; const id = +el.dataset.id;
     else { const f = (S.cxFechado || []).find(x => +x.id === id); if (f) { f.reaberto_em = isoDia(agora) + ' ' + hora(agora) + ':00'; f.reaberto_por = MAI(EU.nome); } }
     desenhar(true); deuCerto('Loja reaberta: a atendente volta a lançar hoje'); }
   catch (e) { toast(e.message); el.disabled = false; } }
-/* 3.89: a linha de cada tipo de evento no caixa (azul o externo, roxo o proprietário): fora do total da Play; um toque abre a lista */
+/* 3.89: a linha de cada tipo de evento no caixa: um toque abre a lista. 4.36: azul o proprietário, roxo o externo; entra no caixa (nas formas e
+   no total), mas no centro de custo dele, à parte do Play */
 function htmlEvCx(ev, hj) { if (!ev) return ''; return ['ext', 'prop'].filter(k => ev[k] && (ev[k].n || Math.abs(+ev[k].total || 0) > 0.004)).map(k => { const g = ev[k];
-  return `<button type="button" class="cx-g cx-ev ev-${k} tap" data-act="cx-ev" data-k="${k}" title="Ver o que foi vendido e para quem"><span class="cx-l"><b>${ic(IC.agenda, 15)} ${k === 'prop' ? 'Eventos proprietários' : 'Eventos externos'}</b><span class="num">${brl2(g.total)}</span></span><small>à parte · fora do total da Play · ${esc(formasCx(g.formas))} · ${g.n} ${g.n === 1 ? 'evento' : 'eventos'} ${hj} · toque para ver</small></button>`; }).join(''); }
+  return `<button type="button" class="cx-g cx-ev ev-${k} tap" data-act="cx-ev" data-k="${k}" title="Ver o que foi vendido e para quem"><span class="cx-l"><b>${ic(IC.agenda, 15)} ${k === 'prop' ? 'Eventos proprietários' : 'Eventos externos'}</b><span class="num">${brl2(g.total)}</span></span><small>entra no caixa · centro de custo ${k === 'prop' ? 'Evento proprietário' : 'Evento externo'}, à parte do Play · ${esc(formasCx(g.formas))} · ${g.n} ${g.n === 1 ? 'evento' : 'eventos'} ${hj}${g.dev > 0.004 ? ' · devolvido ' + brl2(g.dev) : ''} · toque para ver</small></button>`; }).join(''); }
 function folhaCxEv(k) { const u = cxUni(), K = contaCaixa(u), g = K.ev && K.ev[k]; if (!g) { toast('Nenhum evento ' + (CX_ATIVO ? 'neste dia' : 'hoje')); return; }
   const L = [...g.lista].sort((a, b) => String(a.quando).localeCompare(String(b.quando))), nome = k === 'prop' ? 'Eventos proprietários' : 'Eventos externos';
   abrirFolha(`${nome} · ${brl2(g.total)}`, `<p class="explica"><b class="ev-tx-${k}">${nome}</b> · ${CX_ATIVO ? 'caixa de ' + cxDm() : 'caixa de hoje'} · à parte, fora do faturamento da Play. Toque no cliente para abrir o histórico.</p>
@@ -9963,7 +9972,7 @@ function htmlCaixaDia0() {
       ${LC.C.length ? `<div class="cx-sub"><span>Total sem os carrinhos</span><b class="num">${brl2(K.semCarr)}</b></div>${carrs}<small class="cx-carr">${['Carrinhos ' + brl2(K.carr), gc && gc.total > 0 ? formasCx(gc.formas) : '', K.dev.grupos.carrinhos ? 'devolvido ' + brl2(K.dev.grupos.carrinhos) + ' (já tirado)' : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}
       <div class="cx-tot"><span>Total do dia</span><b class="num">${brl2(K.total)}</b></div>
       ${K.cort && K.cort.n ? `<div class="cx-g cx-cort"><div class="cx-l"><b>${ic(IC.coracao, 15)} Cortesias ${hj}</b><span class="num">${hm(K.cort.min)}</span></div><small>horas de presente, sem valor (não entram no total) · ${K.cort.n} ${K.cort.n === 1 ? 'cortesia' : 'cortesias'}: ${esc(K.cort.lista.map(x => x.nome + ' ' + hm(x.min) + (x.motivo ? ' (' + x.motivo + ')' : '')).join(' · '))}</small></div>` : ''}
-      <div class="cx-cc" aria-label="Centro de custo"><small>Centro de custo</small>${centrosCusto(u).map(([n, v, casa, pelaUni]) => `<div class="cx-cc-l${casa ? ' casa' : ''}"><span>${esc(n)} ${pelaUni ? (casa ? '<i>vendido na Casa Tom</i>' : '<i>vendido no Play</i>') : casa ? '<i>só produtos</i>' : '<i>horas, recreação, festas, carrinhos</i>'}</span><b class="num">${brl2(v)}</b></div>`).join('')}</div></div>
+      <div class="cx-cc" aria-label="Centro de custo"><small>Centro de custo</small>${centrosCusto(u).map(([n, v, casa, pelaUni, evk]) => `<div class="cx-cc-l${casa ? ' casa' : ''}${evk ? ' ev-' + evk : ''}"><span>${evk ? ic(IC.agenda, 14) + ' ' : ''}${esc(n)} ${evk ? '<i>à parte do Play</i>' : pelaUni ? (casa ? '<i>vendido na Casa Tom</i>' : '<i>vendido no Play</i>') : casa ? '<i>só produtos</i>' : '<i>horas, recreação, festas, carrinhos</i>'}</span><b class="num">${brl2(v)}</b></div>`).join('')}</div></div>
   </section>`;
 }
 /* 2.50 (o dono: "às vezes o caixa alguém colocou no débito e era no crédito. Elas não podem alterar o valor, elas só podem jogar o valor
@@ -10053,6 +10062,7 @@ function papelCaixa0() { const u = cxUni(), K = contaCaixa(u), L = lojaPapel(), 
     <p class="c-cab"><span>Por forma de pagamento</span><span>Valor</span></p>${FORMAS_CX().filter(([f]) => f !== 'areceber' || K.soma.areceber > 0.004).map(([f, n]) => lin(n, brl2(K.soma[f] || 0))).join('')}
     <p class="c-div"></p><p class="c-cab"><span>Pelo que foi pago</span><span>Valor</span></p>
     ${LC.G.map(({ k, n, q, g }) => lin(n + (q == null ? '' : ' · qtd ' + q), brl2(g ? g.total : 0)) + (k === 'festa' && K.G.festa ? Object.entries(K.G.festa.itens || {}).map(([nm, v]) => `<p class="c-sub">${esc(nm)}: ${brl2(v)}</p>`).join('') : '')).join('')}
+    ${['prop', 'ext'].filter(k => K.ev[k] && (K.ev[k].n || Math.abs(K.ev[k].total) > 0.004)).map(k => lin(k === 'prop' ? 'Eventos proprietários' : 'Eventos externos', brl2(K.ev[k].total)) + `<p class="c-sub">à parte do Play · ${K.ev[k].n} ${K.ev[k].n === 1 ? 'evento' : 'eventos'}</p>`).join('')}
     ${K.devSem > 0 ? lin(CX_ATIVO ? 'Devolvido neste dia' : 'Devolvido hoje', '− ' + brl2(K.devSem)) + `<p class="c-sub">venda de outro dia cancelada · ${esc(formasCx(K.dev.formas))}</p>` : ''}
     ${LC.C.length ? lin('Sem os carrinhos', brl2(K.semCarr), ' c-total') + LC.C.map(x => lin(esc(x.n) + ' · qtd ' + x.q, brl2(x.v))).join('') + (K.dev.grupos.carrinhos ? `<p class="c-sub">carrinho devolvido: − ${brl2(K.dev.grupos.carrinhos)} (já tirado)</p>` : '') : ''}
     <p class="c-div"></p>${lin('TOTAL DO DIA', brl2(K.total), ' c-total')}${LC.ct && !K.kids ? '' : lin(CX_ATIVO ? 'Crianças no espaço neste dia' : 'Crianças no espaço hoje', String(K.kids))}
@@ -14130,7 +14140,7 @@ function telaAjustes0() {
       </div>
       ${gestor() ? `<div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.agenda, 20)} Eventos</h2><button class="link tap" data-act="evento-novo">Novo evento</button></div>
         ${(cfg.eventos || []).length ? `<div class="grupo">${cfg.eventos.map((e, i) => `<button class="it tap ev-it ev-${evTipo(e)}" data-act="evento-editar" data-i="${i}"><div class="txt"><b>${esc(e.desc)} · ${dur(e.h * 60)} · ${brl(e.v)}</b><span><b class="ev-tx-${evTipo(e)}">${EV_NOME[evTipo(e)]}</b> · ${esc(evOndeTxt(e))}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
-        <p class="explica">Só o gestor cria e muda. <b class="ev-tx-ext">Externo em azul</b>, <b class="ev-tx-prop">proprietário em roxo</b>. É só pacote de horas (sem produto); a atendente não muda o valor, só dá desconto. ${(cfg.eventos || []).length ? 'Aparecem no atendimento, embaixo dos pacotes.' : 'Nenhum evento cadastrado por enquanto.'} Ficam fora do faturamento da Play: no caixa e nas Finanças aparecem à parte, com quem comprou.</p>
+        <p class="explica">Só o gestor cria e muda. <b class="ev-tx-prop">Proprietário em azul</b>, <b class="ev-tx-ext">externo em roxo</b>. É só pacote de horas (sem produto); a atendente não muda o valor, só dá desconto. ${(cfg.eventos || []).length ? 'Aparecem no atendimento, embaixo dos pacotes.' : 'Nenhum evento cadastrado por enquanto.'} Entram no caixa, mas no centro de custo do evento, fora do faturamento da Play: no caixa e nas Finanças aparecem à parte, com quem comprou. Um pacote que na verdade é evento proprietário passa para cá pelo botão azul dentro do pacote.</p>
       </div>` : ''}
       <div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.sacola, 20)} Produtos do pacote</h2><span style="display:flex;gap:14px;flex-wrap:wrap">${gestor() ? '<button class="link tap" data-act="produtos-importar">Importar relação</button>' : ''}<button class="link tap" data-act="produto-novo">Novo produto</button></span></div>
         ${(() => { const so = (S.produtos || []).filter(p => !prodNaLoja(p, 'play')).length; return so ? `<p class="explica" id="aj-prod-ct">${impNum(so)} ${so === 1 ? 'produto é só' : 'produtos são só'} da Casa Tom: ${so === 1 ? 'ele aparece' : 'eles aparecem'} na Casa Tom (Produtos).</p>` : ''; })()}
@@ -14197,18 +14207,19 @@ function folhaPacote(i, pre) { // pre: { h, tipo } para já abrir num tempo e nu
     <div class="dois"><div class="campo"><label for="pc-parc">Parcela em até</label><select id="pc-parc">${[1, 2, 3, 4, 5, 6, 8, 10, 12].map(n => `<option value="${n}" ${(p && p.parc || 1) === n ? 'selected' : ''}>${n === 1 ? 'não parcela' : n + ' vezes'}</option>`).join('')}</select></div>
       <div class="campo" id="pc-com-campo" ${tipo === 'seco' ? 'hidden' : ''}><label for="pc-com">Qual é o produto (opcional)</label><input id="pc-com" value="${esc(p && p.com || '')}" placeholder="ex.: kit Play Space" maxlength="60" autocomplete="off"></div></div>
     <p class="explica">Com produto: o cliente leva o produto, que já está no valor. Os pacotes aparecem no atendimento de cada cliente, por tempo e valor.</p>
-    <div class="acoes"><button class="bt forte tap" data-act="pacote-salvar" data-i="${i == null ? '' : i}" style="flex:1;justify-content:center">${ic(IC.check)} Salvar</button>${p ? `<button class="bt claro tap" data-act="pacote-apagar" data-i="${i}" style="color:var(--erro)">Apagar</button>` : ''}</div>`);
+    <div class="acoes"><button class="bt forte tap" data-act="pacote-salvar" data-i="${i == null ? '' : i}" style="flex:1;justify-content:center">${ic(IC.check)} Salvar</button>${p ? `<button class="bt claro tap" data-act="pacote-apagar" data-i="${i}" style="color:var(--erro)">Apagar</button>` : ''}</div>
+    ${p && gestor() ? `<div class="pac-ev"><button type="button" class="bt largo tap pac-ev-bt" data-act="pacote-evento" data-i="${i}">${ic(IC.agenda, 18)} Passar para evento proprietário</button><span class="explica">É um evento seu (ex.: tema do mês)? Ele sai dos pacotes e vira <b class="ev-tx-prop">evento proprietário, em azul</b>: entra no caixa, mas no centro de custo do evento, fora do faturamento da Play.</span></div>` : ''}`);
   contaPacote();
 }
-/* 3.89: o editor do evento (só o gestor): o tipo (externo azul, proprietário roxo), sobre o que é, as horas, o valor e onde é vendido */
+/* 3.89: o editor do evento (só o gestor): o tipo (4.36: proprietário azul, externo roxo), sobre o que é, as horas, o valor e onde é vendido */
 function folhaEvento(i) {
   const e = i == null ? null : (S.cfg.eventos || [])[i], t = e ? evTipo(e) : 'ext', onde = e ? e.onde || 'ambas' : 'ambas', L = locaisLoja();
   abrirFolha(e ? 'Editar evento' : 'Novo evento', `
-    <div class="campo"><label>Tipo</label><div class="seg" id="ev-tipo">${[['ext', 'Evento externo'], ['prop', 'Evento proprietário']].map(([v, n]) => `<button type="button" class="ev-${v}" data-act="evento-tipo" data-v="${v}" aria-pressed="${t === v}">${n}</button>`).join('')}</div><span class="explica">Externo em azul, proprietário em roxo.</span></div>
+    <div class="campo"><label>Tipo</label><div class="seg" id="ev-tipo">${[['ext', 'Evento externo'], ['prop', 'Evento proprietário']].map(([v, n]) => `<button type="button" class="ev-${v}" data-act="evento-tipo" data-v="${v}" aria-pressed="${t === v}">${n}</button>`).join('')}</div><span class="explica">Proprietário em azul, externo em roxo.</span></div>
     <div class="campo"><label for="ev-desc">Sobre o que é o evento</label><input id="ev-desc" value="${esc(e ? e.desc : '')}" placeholder="ex.: aniversário na escola" maxlength="60" autocomplete="off"></div>
     <div class="dois"><div class="campo"><label for="ev-h">Quantidade de horas</label><input id="ev-h" type="number" inputmode="numeric" min="1" step="1" value="${e ? e.h : ''}" placeholder="4"></div><div class="campo"><label for="ev-v">Valor (R$)</label><input id="ev-v" type="number" inputmode="decimal" min="0" step="0.01" value="${e ? e.v : ''}" placeholder="1500"></div></div>
     ${L.length ? `<div class="campo"><label>Onde é vendido</label><div class="seg" id="ev-onde">${[...L.map(x => [x.k, curtoUni(x.n)]), ['ambas', L.length > 1 ? 'Nas duas' : 'Em todas']].map(([v, n]) => `<button type="button" data-act="evento-onde" data-v="${esc(v)}" aria-pressed="${onde === v}">${esc(n)}</button>`).join('')}</div></div>` : ''}
-    <p class="explica">É só pacote de horas (sem produto). A atendente não muda o valor: só dá desconto. Fica fora do faturamento da Play (no caixa e nas Finanças, à parte, com quem comprou).</p>
+    <p class="explica">É só pacote de horas (sem produto). A atendente não muda o valor: só dá desconto. Entra no caixa, mas no centro de custo do evento, fora do faturamento da Play (no caixa e nas Finanças, à parte, com quem comprou).</p>
     <div class="acoes"><button class="bt forte tap" data-act="evento-salvar" data-i="${i == null ? '' : i}" style="flex:1;justify-content:center">${ic(IC.check)} Salvar</button>${e ? `<button class="bt claro tap" data-act="evento-apagar" data-i="${i}" style="color:var(--erro)">Apagar</button>` : ''}</div>`);
 }
 function salvarEventos(antes) { if (MODO !== 'servidor') return; api('regra_salvar', { eventos: S.cfg.eventos || [] }).then(r => { if (r.regra && Array.isArray(r.regra.eventos)) { S.cfg.eventos = r.regra.eventos; desenhar(); } }).catch(e => { toast(e.message); if (antes) { S.cfg.eventos = antes; desenhar(); } }); }
@@ -14837,6 +14848,20 @@ const ACOES = {
     if (i >= 0) S.cfg.pacotes[i] = pac; else S.cfg.pacotes.push(pac);
     S.cfg.pacotes.sort(ordPac); salvarPacotes(); deuCerto(`Pacote de ${dur(h * 60)} por ${brl(v)}${nome ? ' · ' + nome : ''}`); fecharFolha(); desenhar(); if (VOLTA_PAC) { VOLTA_PAC = false; setTimeout(folhaPacotes, 300); }
   },
+  /* 4.36 (o dono: "ele tá com um pacote hoje do Mickey e do K-pop. Mas, na verdade, eles são eventos proprietários ... quando as meninas
+     lançarem ele vai para eventos proprietários. Ele não vai pro caixa da Play"): o pacote vira evento proprietário (com o mesmo nome, horas
+     e valor; o produto do pacote vai no nome), sai dos pacotes e tudo é salvo junto. As vendas já feitas continuam como foram */
+  'pacote-evento': el => { if (!gestor()) return; const i = +el.dataset.i, p = S.cfg.pacotes[i]; if (!p) return;
+    const desc = MAI([p.nome ? String(p.nome).replace(/^PACOTE\s+/i, '') : dur(p.h * 60), tipoPac(p) === 'produto' ? 'COM ' + (p.com || 'PRODUTO') : ''].filter(Boolean).join(' · ')).replace(/ +/g, ' ').slice(0, 60);
+    const antesP = S.cfg.pacotes.map(x => ({ ...x })), antesE = (S.cfg.eventos || []).map(x => ({ ...x })), E = S.cfg.eventos = S.cfg.eventos || [];
+    const ja = E.some(x => evTipo(x) === 'prop' && x.h === p.h && Math.abs(x.v - p.v) < 0.005 && x.desc === desc);
+    if (!ja && E.length >= 40) { toast('Já são 40 eventos: apague um antes'); return; }
+    S.cfg.pacotes.splice(i, 1); if (!ja) E.push({ t: 'prop', h: p.h, v: centavos(p.v), desc, onde: 'ambas' });
+    const volta = () => { S.cfg.pacotes = antesP; S.cfg.eventos = antesE; desenhar(); };
+    const salva = (P, Ev, depois) => { if (MODO !== 'servidor') { if (depois) depois(); return; } api('regra_salvar', { pacotes: P, eventos: Ev }).then(r => { if (r.regra) { if (Array.isArray(r.regra.pacotes)) S.cfg.pacotes = r.regra.pacotes; if (Array.isArray(r.regra.eventos)) S.cfg.eventos = r.regra.eventos; } desenhar(); if (depois) depois(); }).catch(e => { toast(e.message); volta(); }); };
+    salva(S.cfg.pacotes, E);
+    deuCerto(`${desc} agora é evento proprietário (azul)`, () => { S.cfg.pacotes = antesP.map(x => ({ ...x })); S.cfg.eventos = antesE.map(x => ({ ...x })); salva(S.cfg.pacotes, S.cfg.eventos); desenhar(); });
+    fecharFolha(); desenhar(); if (VOLTA_PAC) { VOLTA_PAC = false; setTimeout(folhaPacotes, 300); } },
   'pacote-tipo': el => { $$('#pc-tipo button').forEach(b => b.setAttribute('aria-pressed', b === el)); const c = $('#pc-com-campo'); if (c) c.hidden = el.dataset.v !== 'produto'; },
   'pacote-apagar': el => { const [p] = S.cfg.pacotes.splice(+el.dataset.i, 1); salvarPacotes(); deuCerto(`${nomePacote(p)} apagado`, () => { S.cfg.pacotes.push(p); S.cfg.pacotes.sort(ordPac); salvarPacotes(); }); fecharFolha(); desenhar(); if (VOLTA_PAC) { VOLTA_PAC = false; setTimeout(folhaPacotes, 300); } },
   'pp-aba': el => { ABA_PP = el.dataset.v === 'produtos' ? 'produtos' : 'pacotes'; $$('#pp-abas button').forEach(b => b.setAttribute('aria-pressed', b === el)); const a = $('#pp-corpo'); if (a) a.innerHTML = ABA_PP === 'produtos' ? corpoProdutos() : corpoPacotes(); },

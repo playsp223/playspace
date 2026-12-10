@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento proprietário em azul, no caixa com o centro de custo dele; o pacote que vira evento (4.36)
+
+Pedido do dono: "eu quero um ícone azul e quero que esse produto fique azul, que é o evento proprietário ... ele tá com um pacote hoje do Mickey e do K-pop. Mas, na verdade, eles são eventos proprietários ... quando as meninas lançarem ele vai para eventos proprietários. Ele não vai pro caixa da Play"; e "se elas lançarem, entra no caixa, mas entra no caixa com a discriminação que é um evento proprietário, que ele vai pro centro de custo do evento proprietário em azul".
+
+- **As cores trocaram:** evento proprietário em **azul**, evento externo em **roxo** (no atendimento, no caixa, em Ajustes e nas Finanças). O ícone da lista de eventos no atendimento fica azul.
+- **Pacote → evento proprietário (só o gestor):** em Ajustes → Pacotes, dentro do pacote, o botão azul "Passar para evento proprietário". O pacote sai da lista e vira evento proprietário com as mesmas horas e o mesmo valor; o nome vai junto (sem a palavra "PACOTE") e, se o pacote tinha produto, ele entra no nome ("MICKEY · COM KIT"). Vale nas duas unidades (o gestor muda em Eventos, se quiser só numa). Pacote e evento são salvos juntos; tem Desfazer. A atendente não vê o botão e o servidor recusa.
+- **No caixa:** o evento **entra no caixa** (nas formas de pagamento, no total do dia, na lista de cada forma e no Bater caixa, porque o dinheiro está na gaveta e na maquininha). Fica discriminado: a linha "Eventos proprietários" em azul (entra no caixa · centro de custo Evento proprietário, à parte do Play) e, no **Centro de custo**, a linha "Evento proprietário" de cada unidade, em azul; o Play fica sem o evento. O papel do caixa também tem as duas linhas. O evento de outro dia devolvido hoje sai da linha do evento.
+- **Continua fora do faturamento da Play:** painel do gestor, meta e Finanças (faturado), como na 3.89.
+- **Paga na hora:** o evento é pacote de horas (as horas vão para o saldo), então se paga na venda, como o pacote, mesmo com a entrada da criança.
+- **O marcado:** o evento escolhido no atendimento agora fica com o fundo na cor dele (antes ficava claro com a letra branca).
+- **As vendas já feitas** como pacote do Mickey ou do K-pop continuam como foram (no Play).
+
+**Conferido** (servidor de teste, dados inventados, computador e celular): o gestor passa o "MICKEY TESTE" (4 h, R$ 300, com produto) para evento e ele volta do servidor como "MICKEY TESTE · COM KIT TESTE", fora dos pacotes; o "PACOTE KPOP TESTE" vira "KPOP TESTE" e o Desfazer volta tudo; a atendente não vê o botão e o servidor recusa. No atendimento, ícone e evento proprietário em azul, externo em roxo; a venda fica EVENTO PROPRIETÁRIO de 4 h no Pix, paga na hora. Com outra venda da Play no Pix: o caixa soma as duas no Pix e no total, o centro de custo mostra o Play sem o evento e "Evento proprietário" com R$ 300 em azul (a soma dá o total), a lista do Pix mostra o evento, o papel tem as linhas, e o Bater caixa com a notinha incluindo o evento bate. 37 conferências, sem erro na página nem no PHP; tudo cabe na tela do celular.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico na tela Cadastrar (4.35)
 
 O dono mandou a foto da tela **Cadastrar** e pediu: **"Nessa tela você coloque a opção digitar o cupom mágico, que é o cupom que só a Duda gera ... esse cupom só pode ser usado uma vez. Usou, expirou."**

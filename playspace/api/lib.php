@@ -2846,6 +2846,7 @@ function cxSomaFormas(int $u, ?string $dia = null): array {
   $s = array_fill_keys(array_keys(CX_FORMAS), 0.0);
   foreach (caixaDoDia($u, $dia)['unidades'] as $x) {
     foreach ($x['grupos'] ?? [] as $g) foreach ($g['formas'] ?? [] as $f => $v) if (isset($s[$f])) $s[$f] = round($s[$f] + (float)$v, 2);
+    foreach ($x['eventos'] ?? [] as $g) foreach ($g['formas'] ?? [] as $f => $v) if (isset($s[$f])) $s[$f] = round($s[$f] + (float)$v, 2);   /* 4.36: o evento entra no caixa (à parte no centro de custo) */
     foreach ($x['devolvido']['formas'] ?? [] as $f => $v) if (isset($s[$f])) $s[$f] = round($s[$f] - (float)$v, 2); }
   return $s;
 }
@@ -2914,6 +2915,12 @@ function caixaDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: $so = 
     if ($g === 'produtos' && !isset($qVis[$u]['p' . (int)$l['vid']])) { $qVis[$u]['p' . (int)$l['vid']] = 1; $x['q'] = ($x['q'] ?? 0) + max(1, (int)$l['qt']); }   /* 3.29 */
     unset($x); }
   foreach ($o as &$x) foreach ($x['grupos'] as &$g) $g['vendas'] = count($g['vendas']); unset($x, $g);
+  /* 4.36 (o dono: "se elas lançarem, entra no caixa, mas ... com a discriminação que é um evento proprietário, que ele vai pro centro de custo
+     do evento proprietário em azul"): o evento de outro dia devolvido hoje sai do caixa de hoje, na linha do evento */
+  $qe = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo FROM estornos WHERE quando >= ? AND quando < ? AND grupo IN (?, ?) ORDER BY id'); $qe->execute([$d0, $d1, 'ev_ext', 'ev_prop']);
+  foreach ($qe->fetchAll() as $l) { $u = (int)$l['u']; $k = substr((string)$l['grupo'], 3); $f = (string)$l['forma']; $v = round((float)$l['valor'], 2); if (!isset($o[$u])) $o[$u] = ['uni' => $u, 'grupos' => []];
+    if (!isset($o[$u]['eventos'][$k])) $o[$u]['eventos'][$k] = ['total' => 0.0, 'formas' => [], 'lista' => []]; $e = &$o[$u]['eventos'][$k];
+    $e['total'] = round($e['total'] - $v, 2); $e['formas'][$f] = round(($e['formas'][$f] ?? 0) - $v, 2); $e['dev'] = round(($e['dev'] ?? 0) + $v, 2); unset($e); }
   foreach ($o as &$x) if (!empty($x['eventos'])) foreach ($x['eventos'] as &$e) { $e['lista'] = array_values($e['lista']); $e['n'] = count($e['lista']); } unset($x, $e);   /* 3.89 */
   foreach (devolvidoHoje($dia) as $u => $d) { if (!isset($o[$u])) $o[$u] = ['uni' => $u, 'grupos' => []]; $o[$u]['devolvido'] = $d; }   // 1.31
   /* 2.15 (o dono: "no fechamento ... quantas crianças passaram pelo espaço no final do dia"): quem saiu hoje e quem está no espaço, uma vez cada */

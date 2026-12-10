@@ -247,13 +247,13 @@ switch ($acao) {
     $q = db()->prepare("SELECT p.quando, p.valor, p.venda_id vid, COALESCE(p.unidade_id, v.unidade_id, 0) u, v.servico s, (COALESCE(v.produto_id, 0) > 0) pr, v.alug a, v.minutos m, v.auto au, v.voucher vo, v.festa_id fid, v.itens it, v.vendedora vd, c.id cid, c.nome, c.resp, us.nome por
       FROM pagamentos p JOIN vendas v ON v.id = p.venda_id LEFT JOIN criancas c ON c.id = p.crianca_id LEFT JOIN usuarios us ON us.id = p.por WHERE p.quando >= ? AND p.quando < ? AND p.forma = ? ORDER BY p.quando, p.id LIMIT 2000");
     $q->execute([$d0, $d1, $f]); $L = [];
-    foreach ($q->fetchAll() as $l) { if (!$bate((int)$l['u'])) continue; $g = grupoDoCaixa($l); if (strpos($g, 'ev_') === 0) continue;   /* 3.89 */
+    foreach ($q->fetchAll() as $l) { if (!$bate((int)$l['u'])) continue; $g = grupoDoCaixa($l);   /* 4.36: o evento entra no caixa (com o nome dele: EVENTO PROPRIETÁRIO) */
       $oque = trim((string)$l['s']) !== '' ? mb_strtoupper(trim((string)$l['s'])) : ((int)$l['m'] > 0 ? 'PACOTE ' . dur((int)$l['m']) : 'VENDA');
       if ($g === 'festa' && !empty($l['fid'])) $oque = rotuloFestaCaixa((int)$l['fid'], (string)$l['s']);
       $L[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'oque' => mb_substr($oque, 0, 80), 'it' => mb_substr((string)$l['it'], 0, 60), 'g' => $g, 'vend' => (string)$l['vd'], 'por' => (string)$l['por'], 'uni' => (int)$l['u'], 'vid' => (int)$l['vid'], 'au' => (int)$l['au']]; }   /* 3.54: a venda (a lixeira) */
     $qd = db()->prepare('SELECT e.quando, e.valor, e.grupo, e.item, COALESCE(e.unidade_id, 0) u, c.id cid, c.nome, c.resp FROM estornos e LEFT JOIN criancas c ON c.id = e.crianca_id WHERE e.quando >= ? AND e.quando < ? AND e.forma = ? ORDER BY e.id');
     $qd->execute([$d0, $d1, $f]); $D = [];   // o devolvido neste dia de uma venda de outro dia (sai do caixa de hoje)
-    foreach ($qd->fetchAll() as $l) if ($bate((int)$l['u']) && strpos((string)$l['grupo'], 'ev_') !== 0) $D[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'g' => (string)$l['grupo'], 'oque' => (string)$l['item'], 'uni' => (int)$l['u']];
+    foreach ($qd->fetchAll() as $l) if ($bate((int)$l['u'])) $D[] = ['q' => (string)$l['quando'], 'v' => round((float)$l['valor'], 2), 'cid' => (int)$l['cid'], 'nome' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'g' => (string)$l['grupo'], 'oque' => (string)$l['item'], 'uni' => (int)$l['u']];
     responder(['dia' => $dia, 'forma' => $f, 'itens' => $L, 'dev' => $D]);
   }
   case 'caixa_dia': { /* 2.26: o caixa e os finalizados de outro dia (Finalizados do dia → Ontem / outra data); quem não é o gestor vê só a unidade dele */
