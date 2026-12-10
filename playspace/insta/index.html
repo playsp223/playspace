@@ -102,6 +102,16 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .m .midia { display: block; max-width: 260px; max-height: 260px; border-radius: 12px; margin: 2px 0 4px; }
 .m .tipo { font-weight: 700; color: var(--muted); }
 .so-ver { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+/* 4.43: a resposta do Instagram, daqui */
+.resp-w { border-top: 1px solid var(--line); background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
+.resp { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 4px 14px; }
+.resp textarea { flex: 1; min-width: 0; height: 46px; min-height: 46px; max-height: 160px; padding: 12px 16px; border-radius: 23px; border: 1px solid var(--line); background: #fff; outline: 0; resize: none; font-size: 16px; line-height: 1.35; }
+.resp textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+.resp .bt { flex: none; }
+.resp-pe { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding: 2px 18px 8px; font-size: 12.5px; color: var(--muted); }
+.resp-pe .aviso { color: var(--amber); font-weight: 700; }
+.lnk { border: 0; background: none; padding: 4px 0; color: var(--muted); font-weight: 700; font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+.m.enviando { opacity: .6; }
 .nada { flex: 1; display: grid; place-items: center; color: var(--muted); text-align: center; padding: 30px; }
 .nada .bolhas { width: 120px; height: 90px; margin: 0 auto 14px; position: relative; } .nada .bolhas i { position: absolute; border-radius: 18px; }
 .nada .bolhas i:first-child { left: 0; top: 0; width: 84px; height: 46px; background: var(--card); border: 1px solid var(--line); } .nada .bolhas i:last-child { right: 0; bottom: 0; width: 72px; height: 40px; background: #FCE3DB; }
@@ -342,6 +352,8 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   .col.conversa { position: fixed; inset: 0; z-index: 20; padding: 0; background: var(--bg); } .col.conversa .painel { border-radius: 0; border: 0; height: 100dvh; }
   .app[data-v="conversa"] .col.lista-col { display: none; } .app:not([data-v="conversa"]) .col.conversa { display: none; }
   .voltar { display: grid; } .cvs-cab { padding-top: max(12px, env(safe-area-inset-top)); } .cvs-acoes .bt span { display: none; }
+  .app[data-v="conversa"] .col.conversa { inset: var(--vvt, 0px) 0 auto 0; height: var(--vvh, 100dvh); } .app[data-v="conversa"] .col.conversa .painel { height: 100%; }   /* 4.43: com o teclado aberto, a caixa de resposta fica logo acima dele */
+  .resp { padding-left: 10px; } .resp .bt { width: 46px; padding: 0; } .resp .bt span { display: none; } .resp-pe { padding: 2px 14px 8px; }
   .lista { overflow: visible; } .painel.lista-p { overflow: visible; }
   .barra { display: flex; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255, 251, 244, .82); border: 1px solid var(--glass-b); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
   .barra button { position: relative; width: 62px; height: 50px; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; color: var(--muted); }
@@ -384,6 +396,7 @@ const IC = {
   wa: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.5 9.5c.3 1.5 1.5 3.2 3 4.2l1.2-.9 1.8.8-.4 1.6c-2.6.2-6.4-3.3-6.4-6l1.4-.6.8 1.8z" fill="currentColor" stroke="none"/>',
   ok: '<path d="m5 12 5 5L20 7"/>', copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', refaz: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', fora: '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
   casa: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>',
+  enviar: '<path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5Z"/>',
   agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'
 };
 const ic = (p, n = 22, sw = 2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -412,7 +425,7 @@ const copiar = async t => { try { await navigator.clipboard.writeText(t); toast(
 
 /* ---------- o estado ---------- */
 const DUDA = new URLSearchParams(location.search).has('duda');   /* 4.29: aberto dentro do app da Duda */
-const E = { tela: 'painel', pn: null, pnPer: 'hoje', pnFiltro: 'todos', pnCanal: null, pnEm: 0, volta: null, conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null };
+const E = { tela: 'painel', pn: null, pnPer: 'hoje', pnFiltro: 'todos', pnCanal: null, pnEm: 0, volta: null, conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null, rasc: {}, envK: null, enviando: false };
 const naoLidasTotal = () => E.conversas.reduce((t, c) => t + (c.naoLidas ? 1 : 0), 0);
 const igTodas = () => !E.contas ? [] : [...(E.contas.zernio ? E.contas.zernio.contas : []), ...E.contas.insta.contas];   /* 3.65: as do Zernio e as do app da Meta */
 const contasDe = canal => !E.contas ? [] : canal === 'ig' ? igTodas().map(x => ({ id: x.id, nome: '@' + x.usuario, canal })) : E.contas.zap.contas.map(x => ({ id: x.id, nome: x.nome, canal }));
@@ -434,7 +447,7 @@ function desenhar() {
   $('#raiz').innerHTML = `<div class="app" data-tela="${E.tela}" data-v="${E.aberta && E.tela === 'conversas' ? 'conversa' : 'lista'}">
     <nav class="menu" aria-label="Menu"><div class="marca"><span class="marca-ic">${ic(IC.ig, 22, 2.2)}</span><span>Play Space Insta<small>Instagram e WhatsApp</small></span></div>
       ${nav.map(([k, t, i]) => `<button class="mi tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} title="${t}">${ic(i, 21)}<span>${t}</span>${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}
-      <div class="menu-pe"><span>Só para ver: a equipe continua respondendo no celular da loja.</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
+      <div class="menu-pe"><span>Instagram: responda aqui mesmo. WhatsApp: só para ver.</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
     ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'painel' ? htmlPainel() : E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
     <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>`}
     <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, 24)}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
@@ -484,20 +497,77 @@ function htmlConversa() {
   const ms = E.msgs.map(m => { const d = dataDe(m.em); let s = ''; if (!ult || !mesmoDia(ult, d)) { s += `<div class="dia">${esc(diaLongo(d))}</div>`; de = ''; } ult = d;
     const midia = m.tipo === 'foto' && m.midia ? `<img class="midia" src="${esc(m.midia)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tipo',textContent:'📷 Foto'}))">` : '';
     const tipo = m.tipo !== 'texto' && !midia ? `<span class="tipo">${{ foto: '📷 Foto', video: '🎬 Vídeo', audio: '🎤 Áudio', arquivo: '📎 Arquivo', figurinha: '✨ Figurinha', outro: '💬 Mensagem' }[m.tipo] || ''}</span>${m.texto ? '<br>' : ''}` : '';
-    s += `<div class="m ${m.de}${de === m.de ? ' mesmo' : ''}">${midia}${tipo}${esc(m.texto)}<small>${m.de === 'loja' ? 'Loja · ' : ''}${hora(d)}</small></div>`; de = m.de; return s; }).join('');
+    s += `<div class="m ${m.de}${de === m.de ? ' mesmo' : ''}${m.enviando ? ' enviando' : ''}">${midia}${tipo}${esc(m.texto)}<small>${m.enviando ? 'Enviando…' : (m.de === 'loja' ? 'Loja · ' : '') + hora(d)}</small></div>`; de = m.de; return s; }).join('');
   return `<div class="cvs-cab"><button class="voltar tap" data-act="voltar" aria-label="Voltar para as conversas">${ic(IC.voltar, 22)}</button>${avatar(c)}<div class="txt"><h2>${esc(c.nome)}</h2><div class="sub">${esc(sub)}</div></div><div class="cvs-acoes">${ver}</div></div>
     ${htmlEspConversa(c)}
     ${E.cad ? `<div class="cadastro">${ic(IC.casa, 18)}<span>Cliente do Play Space: <b>${esc(E.cad.resp || E.cad.nome)}</b>${E.cad.resp && E.cad.nome ? ' · ' + esc(E.cad.nome) : ''}</span></div>` : ''}
     <div class="msgs" id="msgs">${ms || '<div class="nada">Carregando a conversa…</div>'}</div>
-    <div class="so-ver"><span>Só para ver: a resposta continua no ${c.canal === 'ig' ? 'Instagram' : 'WhatsApp'} da loja.</span><button class="bt peq tap" data-act="nao-lida">Marcar como não lida</button></div>`;
+    ${htmlResp(c)}`;
 }
+/* 4.43 (o dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir responder"): a caixa de resposta embaixo da
+   conversa do Instagram. Sai pela conta da loja (o servidor manda pelo Zernio ou pela API oficial). Regra do Instagram: até 7 dias depois
+   da última mensagem do cliente; passou disso, aparece o motivo no lugar da caixa. O WhatsApp continua só para ver.
+   No computador, Enter envia e Shift+Enter pula linha; no celular, o botão envia. O rascunho fica guardado por conversa. */
+const DESK = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+function respChave(c) { const r = c.resp; return c.canal !== 'ig' ? 'wa' : r && !r.pode ? 'x' + c.id + r.motivo : 'f' + c.id + '|' + (r && r.ate || '') + '|' + (r && r.conta || ''); }
+function htmlResp(c) {
+  const naoLida = '<button class="bt peq tap" data-act="nao-lida">Marcar como não lida</button>', r = c.resp;
+  if (c.canal !== 'ig' || (r && !r.pode)) return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><div class="so-ver" style="border:0"><span>${esc(c.canal !== 'ig' ? 'Só para ver: a resposta continua no WhatsApp da loja.' : r.motivo)}</span>${naoLida}</div></div>`;
+  const ate = r && r.ate ? dataDe(r.ate) : null;
+  const pe = ate ? `<span class="aviso">Faz mais de 24 h que o cliente escreveu: pela regra do Instagram, dá para responder daqui até ${String(ate.getDate()).padStart(2, '0')}/${String(ate.getMonth() + 1).padStart(2, '0')} às ${hora(ate)}.</span>`
+    : `<span>Sai pelo Instagram da loja${r && r.conta ? ' (' + esc(r.conta) + ')' : ''}${DESK() ? ' · Enter envia, Shift+Enter pula linha' : ''}</span>`;
+  return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><form class="resp" id="resp-f" autocomplete="off">
+      <textarea id="resp" rows="1" maxlength="1000" placeholder="Responder no Instagram…" aria-label="Resposta para ${esc(c.nome)}" enterkeyhint="${DESK() ? 'send' : 'enter'}">${esc(E.rasc[c.id] || '')}</textarea>
+      <button class="bt forte enviar tap" type="submit" aria-label="Enviar a resposta">${ic(IC.enviar, 20)}<span>Enviar</span></button>
+    </form><div class="resp-pe">${pe}<button class="lnk tap" data-act="nao-lida">Marcar como não lida</button></div></div>`;
+}
+function tamResp(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 160) + 'px'; }
+/* redesenha a conversa sem mexer na caixa de resposta (quem está digitando não perde o texto nem o teclado) */
+function pintarConversa(rolar) {
+  const p = $('#conversa'); if (!p) return; const w = $('#resp-w', p);
+  if (w && E.aberta && w.dataset.k === respChave(E.aberta) && w.parentNode === p) {
+    const tmp = document.createElement('div'); tmp.innerHTML = htmlConversa(); const nw = $('#resp-w', tmp), pe = nw && $('.resp-pe', nw), pa = $('.resp-pe', w);
+    if (pe && pa) pa.innerHTML = pe.innerHTML; if (nw) nw.remove();
+    while (p.firstChild && p.firstChild !== w) p.firstChild.remove(); w.before(...tmp.childNodes);
+  } else { p.innerHTML = htmlConversa(); const t = $('#resp', p); if (t) tamResp(t); }
+  if (rolar) rolarFim();
+}
+const agoraTxt = () => { const d = new Date(Date.now() - (E.dif || 0)), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
+const novaChave = () => { try { return crypto.randomUUID(); } catch (e) { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } };
+async function enviarResp() {
+  const c = E.aberta, t = $('#resp'); if (!c || !t) return;
+  const texto = t.value.trim(); if (!texto) { t.focus(); return; }
+  if (E.enviando) return toast('Espere a resposta anterior sair.');
+  if (new Blob([texto]).size > 1000) return toast('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.', 6000);
+  if (!E.envK || E.envK.id !== c.id || E.envK.texto !== texto) E.envK = { id: c.id, texto, chave: novaChave() };   /* (tentar de novo a mesma resposta não manda duas) */
+  const tmp = { id: 0, de: 'loja', texto, tipo: 'texto', midia: '', em: agoraTxt(), enviando: true };
+  E.enviando = true; E.msgs.push(tmp); E.rasc[c.id] = ''; t.value = ''; tamResp(t); pintarConversa(true);
+  try {
+    const d = await api('enviar', { id: c.id, texto, chave: E.envK.chave }); E.envK = null;
+    const j = E.conversas.findIndex(x => x.id === c.id); if (j >= 0) E.conversas[j] = { ...E.conversas[j], ...d.linha };
+    E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em))); if (E.tela === 'conversas') pintarLista();
+    if (!E.aberta || E.aberta.id !== c.id) return;
+    const i = E.msgs.indexOf(tmp); if (i >= 0) E.msgs.splice(i, 1); if (!E.msgs.some(m => m.id === d.mensagem.id)) E.msgs.push(d.mensagem);
+    const L = d.linha; E.aberta = { ...E.aberta, ultima: L.ultima, ultimaDe: L.ultimaDe, em: L.em, naoLidas: 0, semResposta: L.semResposta, aguarda: L.aguarda, resp: d.resp };
+    pintarConversa(true);
+  } catch (x) {
+    if (E.aberta && E.aberta.id === c.id) { const i = E.msgs.indexOf(tmp); if (i >= 0) E.msgs.splice(i, 1); const n = $('#resp');
+      if (n && !n.value.trim()) { n.value = texto; E.rasc[c.id] = texto; tamResp(n); } pintarConversa(false); }
+    else if (!E.rasc[c.id]) E.rasc[c.id] = texto;
+    toast(x.status === 401 ? x.message : 'Não saiu: ' + x.message, 9000);
+  } finally { E.enviando = false; }
+}
+document.addEventListener('submit', e => { if (e.target.id === 'resp-f') { e.preventDefault(); enviarResp(); } });
+document.addEventListener('input', e => { if (e.target.id === 'resp' && E.aberta) { E.rasc[E.aberta.id] = e.target.value; tamResp(e.target); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'resp' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && DESK()) { e.preventDefault(); enviarResp(); } });
+if (window.visualViewport) { const vv = visualViewport, aj = () => { if (Math.abs((vv.scale || 1) - 1) > .01) return; const r = document.documentElement.style; r.setProperty('--vvh', vv.height + 'px'); r.setProperty('--vvt', vv.offsetTop + 'px'); }; vv.addEventListener('resize', aj); vv.addEventListener('scroll', aj); aj(); }
 /* 4.40: a faixa embaixo do nome, na conversa de quem aguarda resposta */
 function htmlEspConversa(c) { const s = aguardando(c); return s != null ? `<div class="cvs-esp ${espCls(s)}"><i class="bol ${espCls(s)}" aria-hidden="true"></i>Aguardando resposta há ${dur(s)}</div>` : ''; }
 function rolarFim() { const m = $('#msgs'); if (m) m.scrollTop = m.scrollHeight; }
 async function abrir(id, semRota) {
   const c = E.conversas.find(x => x.id === +id) || (E.pn && (E.pn.pessoas.find(x => x.id === +id) || (E.pn.aguardando || []).find(x => x.id === +id))); if (!c) return;
   E.tela = 'conversas'; E.aberta = { ...c }; E.msgs = []; E.cad = null; c.naoLidas = 0; if (!semRota) history.replaceState(null, '', '#c=' + c.id); desenhar();
-  try { const d = await api('conversa', { id: c.id }); if (!E.aberta || E.aberta.id !== c.id) return; E.aberta = d.conversa; E.msgs = d.mensagens; E.cad = d.conversa.cadastro; const p = $('#conversa'); if (p) { p.innerHTML = htmlConversa(); rolarFim(); } }
+  try { const d = await api('conversa', { id: c.id }); if (!E.aberta || E.aberta.id !== c.id) return; E.aberta = d.conversa; E.msgs = d.mensagens; E.cad = d.conversa.cadastro; pintarConversa(true); }
   catch (e) { toast(e.message); }
 }
 
@@ -705,7 +775,7 @@ async function novidades() {
     const aberta = E.aberta && d.conversas.find(c => c.id === E.aberta.id);
     if (E.tela === 'conversas') pintarLista();
     $$('.mi b, .barra b').forEach(b => b.remove()); const nl = naoLidasTotal(); if (nl) $$('[data-ir="conversas"]').forEach(b => b.insertAdjacentHTML('beforeend', `<b>${nl}</b>`));
-    if (aberta) { const r = await api('conversa', { id: aberta.id }); E.msgs = r.mensagens; E.aberta = r.conversa; const c = E.conversas.find(x => x.id === aberta.id); if (c) c.naoLidas = 0; const m = $('#msgs'), noFim = m && m.scrollHeight - m.scrollTop - m.clientHeight < 80; const p = $('#conversa'); if (p) { p.innerHTML = htmlConversa(); if (noFim) rolarFim(); } pintarLista(); }
+    if (aberta) { const r = await api('conversa', { id: aberta.id }); E.msgs = r.mensagens.concat(E.msgs.filter(x => x.enviando)); E.aberta = r.conversa; const c = E.conversas.find(x => x.id === aberta.id); if (c) c.naoLidas = 0; const m = $('#msgs'), noFim = m && m.scrollHeight - m.scrollTop - m.clientHeight < 80; pintarConversa(noFim); pintarLista(); }
   } catch (e) { if (e.status === 401) semLogin(e.message); }
 }
 

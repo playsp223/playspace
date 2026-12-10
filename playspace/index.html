@@ -2910,7 +2910,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.42';
+const VERSAO = '4.43';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -14107,7 +14107,7 @@ function telaAjustes0() {
   return faixa('Ajustes', 'Como a loja funciona', chipIdface()) + `
   <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
     ${gestor() ? `<div class="card insta-aj"><div class="sec-cab"><h2 style="font-size:18px"><span class="insta-ic">${ic(IC.zap, 18)}</span> Insta: Instagram e WhatsApp</h2></div>
-      <p class="explica">As conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver, com aviso no celular quando um cliente começa a conversar. A equipe continua respondendo no celular, como sempre.</p>
+      <p class="explica">As conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver, com aviso no celular quando um cliente começa a conversar. O Instagram dá para responder dali mesmo; o WhatsApp continua respondido no celular, como sempre.</p>
       <a class="bt forte largo tap" href="insta/" target="_blank" rel="noopener">Abrir o Insta</a></div>` : ''}
     <div class="card" id="aj-app"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.baixa, 20)} Aplicativo no computador</h2></div>
       <p class="explica">O ícone do <b>Play Space</b>${gestor() ? ' e o das <b>Finanças</b>' : ''} na área de trabalho do Windows: o sistema abre numa janela só dele, com cara de programa.${gestor() && EU.duda ? ' E o <b>app da Duda</b>, no computador e no celular.' : ''}</p>

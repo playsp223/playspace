@@ -823,6 +823,31 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Insta responde as mensagens do Instagram (4.43)
+
+O dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir responder".
+
+- Na conversa do Instagram, embaixo, a caixa "Responder no Instagram…" com o botão **Enviar**. A resposta sai pela conta da loja
+  (a mesma da conversa: pelo Zernio ou pela API oficial da Meta) e aparece na conversa na hora ("Loja · 14:05"); a conversa sai do
+  "aguardando resposta".
+- No computador, **Enter** envia e **Shift+Enter** pula linha. No celular, o Enter pula linha e o botão redondo envia; a caixa cresce
+  com o texto e fica logo acima do teclado.
+- A regra do Instagram: a loja responde à vontade até 24 h depois da última mensagem do cliente. Depois disso, até 7 dias, ainda sai
+  daqui (com a marca de atendimento humano), e a tela avisa até quando ("dá para responder daqui até 16/12 às 13:49"). Passou de 7
+  dias, no lugar da caixa aparece o motivo: responder pelo app do Instagram.
+- Se o Instagram recusar, aparece "Não saiu: …" com o motivo e o texto volta para a caixa. Tocar em Enviar de novo não manda duas
+  vezes (vai com a mesma chave de "não repetir").
+- O que está sendo escrito não se perde: se chega mensagem nova na conversa aberta, a caixa continua com o texto e o cursor; e cada
+  conversa guarda o seu rascunho ao trocar de uma para outra.
+- A resposta volta depois pela conferência do Zernio (ou pelo webhook da Meta) com o número de lá: o Insta reconhece que é a mesma e
+  não repete.
+- O WhatsApp continua só para ver (a resposta continua no celular da loja).
+- Pelo Zernio, o número da conversa fica guardado na conversa (na conferência); se faltar, o Insta procura na caixa de entrada do
+  Zernio pelo cliente. Pela API oficial, o app da Meta precisa da permissão de mensagens (a mesma de ler); responder depois de 24 h
+  precisa também da permissão de atendimento humano (Human Agent) aprovada pela Meta.
+- No servidor: ação `enviar` em `api/conversas.php` (`cvEnviar` em `api/conversas-lib.php`); a conversa aberta traz `resp`
+  (pode responder, por qual conta e até quando).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda mostra em verde quantas crianças estão agora em cada unidade (4.42)
 
 O dono: "no da Duda, eu quero visualizar, tipo, um número verde. Isso tem que ser uma informação clara embaixo ... de cada unidade.

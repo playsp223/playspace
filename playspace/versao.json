@@ -1,5 +1,5 @@
 {
-  "versao": "4.42",
+  "versao": "4.43",
   "arquivos": [
     "Duda/cupom.js",
     "Duda/ic-coroa.webp",
@@ -74,6 +74,7 @@
     "financas/relatorios.php",
     "financas/resumo.php",
     "financas/vivo.js",
+    "img/castelo-cupom.png",
     "img/duda.ico",
     "img/financas-180.png",
     "img/financas-192.png",
@@ -87,6 +88,7 @@
     "img/logo-pdf.jpg",
     "img/playspace.icns",
     "img/playspace.ico",
+    "img/tom-cupom.png",
     "index.html",
     "insta/index.html",
     "insta/manifest.json",

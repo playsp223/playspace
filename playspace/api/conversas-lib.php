@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
-   Play Space 2.70 — Insta: as conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver (daqui não se responde: a
-   equipe continua respondendo no celular, como sempre). Pedido do dono: "um módulo tipo notas ... fazer um traqueamento com o Instagram,
+   Play Space 2.70 — Insta: as conversas do Instagram e do WhatsApp da loja num lugar só, para o gestor ver (4.43: o Instagram também se
+   responde daqui, veja cvEnviar; o WhatsApp continua só para ver, a equipe responde no celular, como sempre). Pedido do dono: "um módulo tipo notas ... fazer um traqueamento com o Instagram,
    de maneira com que eu conecte a minha conta e eu consiga visualizar as mensagens e receba notificação ... e também já a parte de conectar
    o WhatsApp para que a gente visualize também o WhatsApp".
    - Instagram: a API oficial da Meta (Instagram API com o login do Instagram). O gestor cria o app na Meta (grátis), põe aqui o ID e a chave
@@ -66,6 +66,14 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
   $texto = cvTxt((string)($m['texto'] ?? ''), 4000); $tipo = preg_match('/^(texto|foto|video|audio|arquivo|figurinha|outro)$/', (string)($m['tipo'] ?? '')) ? (string)$m['tipo'] : 'texto';
   if ($texto === '' && $tipo === 'texto') $tipo = 'outro';
   $ext = cvTxt((string)($m['ext'] ?? ''), 200); if ($ext === '') $ext = 'h' . substr(sha1($de . '|' . $texto . '|' . $ts), 0, 24);
+  if ($de === 'loja') {   /* 4.43: a resposta mandada pelo Insta ("env:" + o número de lá) volta pela conferência ou pelo webhook: é a mesma */
+    if (strncmp($ext, 'env:', 4) === 0) { $e = $db->prepare('SELECT 1 FROM cv_mensagens WHERE conversa_id = ? AND ext_id = ?'); $e->execute([(int)$cv['id'], substr($ext, 4)]); if ($e->fetchColumn()) return 0; }
+    else {
+      $e = $db->prepare("SELECT id FROM cv_mensagens WHERE conversa_id = ? AND de = 'loja' AND ext_id LIKE 'env:%' AND (ext_id = ? OR (texto = ? AND quando BETWEEN ? AND ?)) ORDER BY ext_id = ? DESC, id LIMIT 1");
+      $e->execute([(int)$cv['id'], 'env:' . $ext, $texto, cvQuando($ts - 900), cvQuando($ts + 900), 'env:' . $ext]); $x = $e->fetchColumn();
+      if ($x) { $db->prepare('UPDATE OR IGNORE cv_mensagens SET ext_id = ? WHERE id = ?')->execute([$ext, (int)$x]); return 0; }
+    }
+  }
   $ins = $db->prepare('INSERT OR IGNORE INTO cv_mensagens (conversa_id, ext_id, de, texto, tipo, midia, quando) VALUES (?, ?, ?, ?, ?, ?, ?)');
   $ins->execute([(int)$cv['id'], $ext, $de, $texto, $tipo, cvTxt((string)($m['midia'] ?? ''), 900), $quando]);
   if ($ins->rowCount() < 1) return 0;
@@ -457,6 +465,22 @@ function zrGet(string $caminho, array $q = [], ?string $chave = null, int $tempo
   if ($st >= 400) throw new RuntimeException('O Zernio respondeu com erro ' . $st . ': ' . mb_substr(msgErro($j, $raw, $st), 0, 200));
   return is_array($j) ? $j : [];
 }
+/* 4.43: mandar ao Zernio (POST com JSON). Erro: a mensagem do Zernio, com o código HTTP no código da exceção (404: a conversa sumiu de lá) */
+function zrPost(string $caminho, array $corpo, string $idem = '', int $tempo = 30): array {
+  $c = zrCfg(); $k = (string)$c['chave']; if ($k === '') throw new RuntimeException('Falta a chave do Zernio (Insta → Contas).');
+  $url = rtrim($c['base'] !== '' ? (string)$c['base'] : ZR_BASE, '/') . '/' . ltrim($caminho, '/');
+  $cab = ['Authorization: Bearer ' . $k]; if ($idem !== '') $cab[] = 'Idempotency-Key: ' . $idem;   /* (a mesma resposta mandada duas vezes sai uma só) */
+  try { [$st, $j, $raw] = http('POST', $url, $cab, $corpo, $tempo); }
+  catch (Throwable $e) { throw new RuntimeException('Não consegui falar com o Zernio. Confira se a resposta apareceu na conversa antes de mandar de novo.'); }
+  if ($st === 401) throw new RuntimeException('O Zernio recusou a chave. No Zernio, crie uma chave nova (API Keys) e cole aqui de novo.', 401);
+  if ($st >= 400) throw new RuntimeException('O Instagram não aceitou a resposta (' . $st . '): ' . mb_substr(msgErro($j, $raw, $st), 0, 220), $st);
+  return is_array($j) ? $j : [];
+}
+/* 4.43: o número da conversa no Zernio fica guardado na conversa (ext), para responder */
+function zrGuardaConversa(string $conta, string $contato, string $cid): void {
+  if ($contato === '' || $cid === '') return; cvTabelas();
+  db()->prepare("UPDATE cv_conversas SET ext = ? WHERE canal = 'ig' AND conta = ? AND contato = ? AND ext <> ?")->execute([$cid, $conta, $contato, $cid]);
+}
 /* a lista de dentro da resposta (o Zernio põe em "accounts", "data", "messages"...) */
 function zrLista(array $j, array $chaves): array {
   if (isset($j[0])) return array_values($j);
@@ -545,6 +569,7 @@ function zrSincronizar(string $id, bool $aovivo = true, int $max = 50, int $porC
         $g = zrMsg($mm, $part); if (!$g || $g['contato'] === '') continue;
         if (cvGuardar('ig', $id, $g['contato'], $g['m'], $info, $aovivo && $desde > 0)) $novas++;
       }
+      zrGuardaConversa($id, $part, $cid);   /* 4.43: para responder daqui */
     }
   } catch (Throwable $e) { $erro = $e->getMessage(); }
   $c = zrCfg(); foreach ($c['contas'] as $i => $x) if ((string)$x['id'] === $id) {
@@ -577,7 +602,7 @@ function zrHistorico(string $id, int $segundos = 20): array {
         if ($n >= ZR_HIST_MAX) { $ok = true; break 2; }
         if (microtime(true) >= $fim) { $pos = $k; break 2; }
         $cv = $C[$k]; $cid = (string)($cv['id'] ?? $cv['_id'] ?? ''); if ($cid === '' || (isset($cv['accountId']) && (string)$cv['accountId'] !== $id)) continue;
-        $n++; $part = (string)($cv['participantId'] ?? ''); $up = cvTsDe($cv['updatedTime'] ?? $cv['updatedAt'] ?? 0);
+        $n++; $part = (string)($cv['participantId'] ?? ''); $up = cvTsDe($cv['updatedTime'] ?? $cv['updatedAt'] ?? 0); zrGuardaConversa($id, $part, $cid);   /* 4.43 */
         if ($part !== '' && $up > 0) { $q->execute([$id, $part]); $u = $q->fetchColumn(); if (is_string($u) && $u !== '' && (int)strtotime($u) >= $up - 120) continue; }   /* (já está em dia) */
         $info = ['nome' => (string)($cv['participantName'] ?? ''), 'usuario' => ltrim((string)($cv['participantUsername'] ?? ''), '@'),
           'foto' => (string)($cv['participantPicture'] ?? $cv['participantProfilePic'] ?? $cv['participantAvatar'] ?? '')];
@@ -596,6 +621,80 @@ function zrHistorico(string $id, int $segundos = 20): array {
     $c['contas'][$i] = ['hist_cursor' => $cursor, 'hist_pos' => $pos, 'hist_n' => $n, 'hist_ok' => $ok || $f >= 30, 'hist_falhas' => $f, 'hist_erro' => $erro, 'hist_em' => agora()] + $x; }
   zrGravar($c);
   return ['ok' => $ok, 'conversas' => $n, 'novas' => $novas, 'erro' => $erro];
+}
+
+/* ==========================================================
+   4.43: RESPONDER NO INSTAGRAM PELO INSTA. Pedido do dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir
+   responder". A resposta sai pela conta da loja: pelo Zernio (a caixa de entrada dele manda) ou pela API oficial (me/messages).
+   A regra do Instagram: a loja responde à vontade até 24 h depois da última mensagem do cliente; depois disso, até 7 dias, com a marca
+   de atendimento humano (HUMAN_AGENT); passou de 7 dias, só pelo app do Instagram. O WhatsApp continua só para ver.
+   A resposta fica guardada com "env:" + o número de lá; quando ela volta pela conferência ou pelo webhook, é a mesma (cvGuardar).
+   ========================================================== */
+const CV_HUMANO = 23 * 3600;   /* (a partir daqui manda com a marca de atendimento humano: um pouco antes das 24 h, por segurança) */
+function cvViaIg(string $conta): ?array {
+  foreach (zrCfg()['contas'] as $x) if ((string)$x['id'] === $conta) return ['tipo' => 'zr', 'usuario' => (string)$x['usuario'], 'conta' => $x];
+  foreach (igCfg()['contas'] as $x) if ((string)$x['id'] === $conta) return ['tipo' => 'ig', 'usuario' => (string)$x['usuario'], 'conta' => $x];
+  return null;
+}
+/* pode responder esta conversa daqui? (a tela mostra a caixa de resposta ou o motivo) */
+function cvPodeResponder(array $cv): array {
+  if ((string)$cv['canal'] !== 'ig') return ['pode' => false, 'motivo' => 'Só para ver: a resposta continua no WhatsApp da loja.'];
+  $via = cvViaIg((string)$cv['conta']);
+  if (!$via) return ['pode' => false, 'motivo' => 'Esta conta do Instagram saiu do Insta. Ligue de novo em Contas para responder daqui.'];
+  if ($cv['cliente_em'] === null) return ['pode' => false, 'motivo' => 'O cliente ainda não escreveu nesta conversa. Pela regra do Instagram, a loja só responde quem mandou mensagem.'];
+  $t = (int)strtotime((string)$cv['cliente_em']); $ha = agoraTs() - $t;
+  if ($ha > 7 * CV_UM_DIA) return ['pode' => false, 'motivo' => 'Faz mais de 7 dias que o cliente escreveu. Pela regra do Instagram, agora só dá para responder pelo app do Instagram.'];
+  return ['pode' => true, 'conta' => $via['usuario'] !== '' ? '@' . $via['usuario'] : '', 'ate' => $ha > CV_HUMANO ? cvQuando($t + 7 * CV_UM_DIA) : ''];
+}
+/* o número da conversa no Zernio: o guardado ou, se não tem, procurado na caixa de entrada (pelo cliente) */
+function zrConversaId(array $cv, bool $procurar = false): string {
+  if (!$procurar && (string)$cv['ext'] !== '') return (string)$cv['ext'];
+  $id = (string)$cv['conta']; $cursor = '';
+  for ($i = 0; $i < 10; $i++) {
+    $p = ['accountId' => $id, 'platform' => 'instagram', 'limit' => 100]; if ($cursor !== '') $p['cursor'] = $cursor;
+    $j = zrGet('inbox/conversations', $p);
+    foreach (zrLista($j, ['data', 'conversations']) as $x) {
+      if (!is_array($x) || (string)($x['participantId'] ?? '') !== (string)$cv['contato']) continue;
+      $cid = (string)($x['id'] ?? $x['_id'] ?? ''); if ($cid !== '') { zrGuardaConversa($id, (string)$cv['contato'], $cid); return $cid; }
+    }
+    $pg = is_array($j['pagination'] ?? null) ? $j['pagination'] : $j; $prox = (string)($pg['nextCursor'] ?? $pg['cursor'] ?? '');
+    $mais = array_key_exists('hasMore', $pg) ? !empty($pg['hasMore']) : $prox !== '';
+    if (!$mais || $prox === '' || $prox === $cursor) break; $cursor = $prox;
+  }
+  throw new RuntimeException('Não achei esta conversa no Zernio. Responda pelo app do Instagram desta vez.');
+}
+/* pela API oficial: devolve o número da mensagem */
+function igEnviar(array $conta, string $contato, string $texto, bool $humano): string {
+  $c = igCfg(); $campos = ['recipient' => json_encode(['id' => $contato]), 'message' => json_encode(['text' => $texto], JSON_UNESCAPED_UNICODE), 'access_token' => (string)$conta['token']];
+  if ($humano) { $campos['messaging_type'] = 'MESSAGE_TAG'; $campos['tag'] = 'HUMAN_AGENT'; }
+  [$st, $j] = igHttp('POST', igGraph($c) . '/me/messages', $campos, 30);
+  if ($st >= 400) throw new RuntimeException('O Instagram não aceitou a resposta. ' . igErro($j, $st));
+  return (string)($j['message_id'] ?? '');
+}
+/* mandar a resposta e guardar na conversa; devolve a mensagem guardada (como a tela mostra) */
+function cvEnviar(int $id, string $texto, string $chave = ''): array {
+  cvTabelas(); $db = db(); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $cv = $q->fetch();
+  if (!$cv) throw new RuntimeException('Conversa não encontrada.');
+  $texto = cvTxt(str_replace("\r\n", "\n", $texto), 4000);
+  if ($texto === '') throw new RuntimeException('Escreva a resposta antes de enviar.');
+  if (strlen($texto) > 1000) throw new RuntimeException('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.');
+  $r = cvPodeResponder($cv); if (empty($r['pode'])) throw new RuntimeException((string)$r['motivo']);
+  $via = cvViaIg((string)$cv['conta']); $humano = agoraTs() - (int)strtotime((string)$cv['cliente_em']) > CV_HUMANO;
+  $chave = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? $chave : bin2hex(random_bytes(12));
+  if ($via['tipo'] === 'zr') {
+    $corpo = ['accountId' => (string)$cv['conta'], 'message' => $texto]; if ($humano) $corpo['messageTag'] = 'HUMAN_AGENT';
+    $ja = (string)$cv['ext'] !== ''; $cid = zrConversaId($cv);
+    try { $j = zrPost('inbox/conversations/' . rawurlencode($cid) . '/messages', $corpo, $chave); }
+    catch (RuntimeException $e) { if ($e->getCode() !== 404 || !$ja) throw $e;   /* (o número guardado não vale mais: procura de novo, uma vez) */
+      $cid = zrConversaId($cv, true); $j = zrPost('inbox/conversations/' . rawurlencode($cid) . '/messages', $corpo, $chave . '-2'); }
+    $d = is_array($j['data'] ?? null) ? $j['data'] : $j; $mid = (string)($d['messageId'] ?? $d['id'] ?? $d['_id'] ?? '');
+  } else $mid = igEnviar($via['conta'], (string)$cv['contato'], $texto, $humano);
+  $ext = 'env:' . ($mid !== '' ? $mid : $chave);
+  cvGuardar('ig', (string)$cv['conta'], (string)$cv['contato'], ['ext' => $ext, 'de' => 'loja', 'texto' => $texto, 'tipo' => 'texto', 'ts' => agoraTs()], [], false);
+  $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]);
+  $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE conversa_id = ? AND ext_id IN (?, ?) ORDER BY id DESC LIMIT 1'); $m->execute([$id, $ext, substr($ext, 4)]); $x = $m->fetch();
+  return $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']]
+    : ['id' => 0, 'de' => 'loja', 'texto' => $texto, 'tipo' => 'texto', 'midia' => '', 'em' => agora()];
 }
 
 /* ==========================================================
