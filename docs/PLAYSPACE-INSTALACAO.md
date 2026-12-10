@@ -823,6 +823,41 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A cara nova da Duda: branco, rosa e botão preto, ícones novos e gráficos fáceis de ler (4.22)
+
+O app da Duda (playspace2.com.br/Duda) ganhou uma cara nova, mais leve, com as cores pastel da Play Space.
+
+**As cores (a regra 70/20/10):**
+
+- 70% branco pastel (#FFF9F0): o fundo de todas as telas.
+- 20% rosa-claro (#F6D6DF): o topo do relatório, a caixa da menina e os botões claros.
+- 10% preto (#1F1F1F): o botão de entrar, o mês escolhido e o botão do PDF.
+- O ponto do "duda." é coral (#E25B3F).
+- Verde e vermelho só aparecem para lucro e prejuízo, e sempre com ▲ ou ▼, para ninguém confundir.
+
+**A tela de entrar:**
+
+- Em cima: "Relatório da Play Space" e o nome "duda." grande.
+- A menina na bola fica numa caixa rosa. Ela não tem mais a borda vermelha em volta (as folhas da animação foram limpas).
+- No computador, a menina fica à esquerda e o cartão de entrar à direita, com uma frase curta embaixo da data.
+
+**O relatório:**
+
+- O topo é rosa, com "duda." e "Relatório da Play Space · nome da gestora".
+- O cartão do lucro é verde (vermelho se der prejuízo). Os outros cartões são brancos.
+- Ícones novos em tons pastel, sem dourado: cofrinho (lucro), caixa registradora (faturamento), nota fiscal (despesas) e boia (folga antes do vermelho). A coroa e o calendário também são novos.
+
+**Os gráficos:**
+
+- No celular, o lucro de cada mês vira uma lista: uma linha por mês, com a barra e o valor escrito ("▲ R$ 6,1 mil").
+- No computador, são colunas: verde para cima é lucro, vermelho para baixo é prejuízo. O valor fica em cima (ou embaixo) de cada coluna e o mês fica numa faixa separada, sem encostar.
+- Tocar num mês mostra os detalhes daquele mês logo abaixo.
+- Em "Cada unidade", cada unidade tem uma barra que sai do zero: para a direita é lucro, para a esquerda é prejuízo.
+
+**Para conferir:** abra playspace2.com.br/Duda no celular e no computador. A tela de entrar deve estar branca com a caixa rosa da menina e o botão preto. Depois de entrar, o gráfico do celular deve ser uma lista de meses.
+
+**Atenção no iPhone:** a barra de cima (relógio e bateria) agora fica escura sobre o fundo claro. Se o app já estava na tela de início e o relógio sumir, apague o atalho e adicione de novo pelo Safari ("Compartilhar" e depois "Adicionar à Tela de Início"). O ícone do app na tela de início não mudou.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A tela de entrar da Duda de uma cor só, a menina mais fluida e os ícones em 3D (4.21)
 
 O dono pediu: "a transição da cor da animação tem que estar mais fluida", "tira aquela tarja ali embaixo", "coloca tudo da mesma cor no computador também", "coloca a animação mais fluida, tá travada" e, no relatório, "um ícone também de despesas, e depois total, as datas. E renderiza aquela coroa".

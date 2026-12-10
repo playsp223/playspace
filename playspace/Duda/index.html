@@ -6,14 +6,14 @@
 <title>Relatório Duda · Play Space</title>
 <meta name="description" content="O relatório da dona: o resultado e o risco de cada unidade da Play Space, mês a mês.">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#BF2837">
+<meta name="theme-color" content="#FFF9F0">
 <link rel="manifest" href="manifest.json?v=menina">
 <link rel="icon" type="image/png" href="icone-192.png?v=menina">
 <link rel="apple-touch-icon" href="icone-180.png?v=menina">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Relatório Duda">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
@@ -145,6 +145,28 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .cartao h2 { font-size: 16.5px; font-weight: 800; } .cartao .exp { color: var(--ink-2); font-size: 13.5px; margin: 3px 0 10px; }
 .grafico svg { display: block; width: 100%; height: auto; }
 .grafico .barra { cursor: pointer; } .grafico .apagada { opacity: .35; }
+/* 4.22: o gráfico fácil de ler. No celular, uma linha por mês (o mês, a barra e o valor); no computador, colunas com o valor em cima
+   e o mês embaixo, sem um texto em cima do outro. Verde é lucro e vermelho é prejuízo, com ▲ e ▼ para não depender só da cor */
+:root { --g-pos: #3F8F5E; --g-neg: #B8402A; }
+.grafico .g-cel { display: none; } .grafico .g-pc { display: block; }
+@media (max-width: 699px) { .grafico .g-cel { display: block; } .grafico .g-pc { display: none; } }
+.g-pc text { font-family: Nunito, system-ui, sans-serif; }
+.g-pc .gv { font: 800 17px Poppins, Nunito, system-ui, sans-serif; fill: var(--ink); }
+.g-pc .gmes { font-size: 16px; font-weight: 700; fill: var(--ink-2); } .g-pc .gmes.on { fill: var(--ink); font-weight: 800; }
+.g-pc .g0 { stroke: var(--ink); stroke-width: 1.5; opacity: .3; }
+.g-pc .gb.pos { fill: var(--g-pos); } .g-pc .gb.neg { fill: var(--g-neg); }
+.g-pc .barra:hover .gb, .g-pc .barra:focus .gb { opacity: .8; } .g-pc .barra:focus { outline: none; }
+.gm { display: grid; grid-template-columns: 36px minmax(0, 1fr) 112px; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 4px 8px; margin: 0; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gm + .gm { margin-top: 2px; } .gm.on { background: var(--soft); }
+.gm-mes { font-weight: 800; font-size: 15px; color: var(--ink-2); } .gm.on .gm-mes { color: var(--ink); }
+.gm-trilho { position: relative; display: block; height: 14px; }
+.gm-trilho::before { content: ''; position: absolute; left: var(--z, 0%); top: -6px; bottom: -6px; width: 1.5px; margin-left: -.75px; background: var(--ink); opacity: .28; }
+.gm-trilho i { position: absolute; top: 0; height: 100%; }
+.gm-trilho i.pos { background: var(--g-pos); border-radius: 0 5px 5px 0; } .gm-trilho i.neg { background: var(--g-neg); border-radius: 5px 0 0 5px; }
+.gm-v { font: 800 15px/1.1 Poppins, Nunito, system-ui, sans-serif; text-align: right; white-space: nowrap; }
+.gm-v em { font-style: normal; font-size: 11px; margin-right: 3px; } .gm-v em.pos { color: var(--g-pos); } .gm-v em.neg { color: var(--g-neg); }
+.gm-v.sem { font: 600 13px Nunito, system-ui, sans-serif; color: var(--ink-3); }
+.u-bar { grid-column: 1 / -1; margin: 8px 0 2px; } .u-bar .gm-trilho { height: 12px; }
 .dica { margin-top: 8px; background: var(--soft); border-radius: 12px; padding: 9px 12px; font-size: 14px; }
 .dois { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
 .uni { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 11px 0; border-top: 1px solid var(--line); }
@@ -189,13 +211,79 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
   .kpis { grid-template-columns: 1fr 1fr; gap: 8px; } .kpi { padding: 11px 12px; border-radius: 16px; } .kpi b { font-size: 17px; }
   .pdfs { grid-template-columns: 1fr; } .ola { font-size: 19px; } .topo h1 { font-size: 16.5px; }
 }
+/* =====================================================================
+   4.22 (a dona escolheu a Rosa): a cara nova do app, na regra 70/20/10. 70% branco pastel (o fundo), 20% rosa-claro (a menina, o topo,
+   os meses e os quadradinhos dos ícones), 10% preto (o botão de entrar, o mês escolhido e o PDF). O pontinho do "duda." é coral, como o
+   da Play Space. Verde e vermelho ficam só para lucro e prejuízo, para a cor não confundir (o risco médio fica cinza, não rosa).
+   A letra continua a da Play Space (Poppins nos títulos, Nunito no texto); os ícones são de massinha pastel, sem dourado.
+   Este bloco vem por último e troca as cores de antes (o vermelho da Duda) sem mexer no resto.
+   ===================================================================== */
+:root { --p: #FFF9F0; --s: #F6D6DF; --s2: #FBEBEF; --s3: #E7A5B6; --t: #1F1F1F; --ponto: #E25B3F;
+  --ink: #3B3B3B; --ink-2: #6B655E; --ink-3: #8F877C; --bg: var(--p); --card: #FFFFFF; --soft: var(--s2); --line: rgba(59, 59, 59, .1); --sombra: none;
+  --red: var(--t); --red-2: var(--s3); --red-3: var(--t); --red-bg: var(--s2); --rosa: var(--s);
+  --vd: #3F8F5E; --vm: #C8432F; --ok: #2B6E45; --ok-bg: #DDEFE3; --bad: #A3301F; --bad-bg: #F9D9D0; --g-pos: var(--vd); --g-neg: var(--vm); }
+html.na-entrada, html.na-entrada body { background: var(--p); }
+.entrar { --fundo-menina: var(--p); color: var(--ink); }
+.entrar-sobre { margin: 0 0 12px; font: 800 11px/1 Poppins, Nunito, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-2); }
+.marca-nome { font-size: 50px; letter-spacing: -.055em; color: var(--ink); padding-bottom: 0; } .marca-nome b { color: var(--ponto); }
+.entrar.baixa .marca-nome { font-size: 40px; }
+.menina-box { background: var(--s); border-radius: 30px; margin: 12px auto 14px; }
+.entrar-data { color: var(--ink-2); }
+.entrar-frase { display: none; }
+.entrar-cartao { background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(59, 40, 45, .08); border-radius: 26px; }
+.entrar .inp { background: var(--p); border-color: var(--line); color: var(--ink); border-radius: 16px; }
+.entrar .inp::placeholder { color: var(--ink-3); }
+.entrar .inp:focus { background: #fff; border-color: var(--s3); box-shadow: 0 0 0 4px var(--s2); }
+.entrar .olho { color: var(--ink-2); }
+.entrar .btn-cheio { background: var(--t); color: #fff; box-shadow: none; border-radius: 16px; }
+.entrar-dica { color: var(--ink-2); } .entrar-dica b { color: var(--ink); }
+.entrar-pe { color: var(--ink-2); } .entrar-pe .versao-bt { border-color: var(--line); }
+/* o computador: a tela de entrar em duas partes (a menina de um lado, o cartão do outro); a menina cresce até onde a tela deixa (ajustaEntrar) */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .entrar-caixa { max-width: 1100px; display: grid; grid-template-columns: minmax(0, 1fr) 460px; grid-template-rows: 1fr auto auto 1fr; column-gap: 80px; align-items: center; text-align: left; }
+  .entrar-topo { grid-row: 1 / span 4; align-items: flex-start; }
+  .entrar-cartao { grid-column: 2; grid-row: 2; padding: 22px; } .entrar-pe { grid-column: 2; grid-row: 3; align-self: start; }
+  .entrar-sobre { font-size: 13px; } .marca-nome { font-size: 72px; } .entrar-data { font-size: 20px; }
+  .entrar .inp, .entrar .btn-cheio { height: 62px; font-size: 17px; } .entrar .olho { top: 11px; }
+  .entrar-dica, .entrar-pe { font-size: 15px; }
+  .menina-box { margin-left: 0; }
+  .entrar-frase { display: block; max-width: 420px; margin: 4px 0 0; font: 600 19px/1.45 Nunito, system-ui, sans-serif; color: var(--ink-2); }
+}
+.topo { background: var(--s); color: var(--ink); box-shadow: none; }
+.topo h1 { font-size: 24px; letter-spacing: -.05em; line-height: 1.1; } .topo h1 b { color: var(--ponto); }
+.topo small { color: var(--ink); opacity: .72; }
+.topo-coroa { background: rgba(255, 255, 255, .78); box-shadow: none; }
+.topo-sair { border-color: rgba(59, 59, 59, .2); color: var(--ink); background: rgba(255, 255, 255, .55); }
+.periodo select { background: var(--card); color: var(--ink); border-color: var(--line); }
+.periodo .ic3d { background: var(--s); border: 0; }
+.chip { background: var(--s2); border-color: transparent; color: var(--ink); }
+.chip.on { background: var(--t); border-color: var(--t); color: #fff; }
+.ola { font-size: 25px; line-height: 1.2; letter-spacing: -.02em; }
+.kpi { background: var(--card); border-color: var(--line); border-radius: 20px; }
+.kpi small, .kpi span { color: var(--ink-2); }
+.ic3d { background: var(--s2); }
+.kpi.destaque { background: var(--vd); color: #fff; } .kpi.destaque.ruim { background: var(--vm); }
+.kpi.destaque small, .kpi.destaque span { color: rgba(255, 255, 255, .9); }
+.kpi.destaque .ic3d { background: rgba(255, 255, 255, .92); }
+.selo.alerta { background: rgba(59, 59, 59, .08); color: var(--ink); }
+.cartao { background: var(--card); border-color: var(--line); border-radius: 22px; }
+.cartao h2 { font-size: 19px; }
+.dica { background: var(--s2); }
+.item .barrinha { background: rgba(59, 59, 59, .08); height: 8px; } .item .barrinha i { background: rgba(59, 59, 59, .55); }
+.pdf { background: var(--t); color: #fff; box-shadow: none; }
+.pdf.claro { background: var(--s2); color: var(--ink); border: 0; } .pdf.claro svg { color: var(--ink); }
+.btn-red { box-shadow: none; }
+.btn-claro { color: var(--ink); border-color: var(--line); background: var(--card); }
+.plan-ic { background: var(--s2); color: var(--ink); }
+@media (max-width: 640px) { .topo h1 { font-size: 22px; } .ola { font-size: 21px; } .kpis .kpi b { font-size: 18px; white-space: nowrap; letter-spacing: -.03em; } }
+@media (max-width: 360px) { .kpis .kpi b { font-size: 16px; } }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.21';
+const PS_PAGINA = '4.22';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -208,6 +296,8 @@ const brl = v => (v < -0.004 ? '– ' : '') + 'R$ ' + num(v);
 const pct = v => v == null ? '—' : (v < 0 ? '–' : '') + num(v * 100, 1) + '%';
 const mil = v => (v < -0.004 ? '–' : v > 0.004 ? '+' : '') + num(Math.abs(v) / 1000, 1);
 const cls = v => v > 0.004 ? 'pos' : v < -0.004 ? 'neg' : '';
+/* 4.22: o nome no topo com maiúscula só no começo ("ANA DA SILVA" vira "Ana da Silva") */
+const nomeBonito = s => String(s || '').toLowerCase().replace(/\S+/g, (w, i) => i && /^(da|de|do|das|dos|e)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1));
 let EU = null, D = null, ANO = new Date().getFullYear(), MES = 0, ocupado = false;
 
 async function api(acao, dados) {
@@ -234,9 +324,9 @@ function aviso(t, ms) { let a = $('.aviso'); if (!a) { a = document.createElemen
    dois grupos: as folhas 1 a 3 têm os quadros pares e as 4 a 6, os ímpares. Com o 1º grupo a menina já anda (15 por segundo); quando o
    2º chega, ela fica a 30. Cada folha é aberta uma vez só (createImageBitmap) e fica pronta na memória, para não dar soluço na troca de
    folha; ao sair da tela de entrar, a memória é solta ---------- */
-const ANDA = { fps: 30, n: 282, w: 278, h: 412, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, grupos: [['menina-q1.webp?v=2', 'menina-q2.webp?v=2', 'menina-q3.webp?v=2'], ['menina-q4.webp?v=2', 'menina-q5.webp?v=2', 'menina-q6.webp?v=2']] };
+const ANDA = { fps: 30, n: 282, w: 278, h: 412, ox: 93, oy: 33, cols: 8, por: 48, lado: 486, grupos: [['menina-q1.webp?v=3', 'menina-q2.webp?v=3', 'menina-q3.webp?v=3'], ['menina-q4.webp?v=3', 'menina-q5.webp?v=3', 'menina-q6.webp?v=3']] };
 function menina() {
-  return `<div class="menina-box"><img class="menina" src="menina-0.webp?v=1" width="${ANDA.lado}" height="${ANDA.lado}" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
+  return `<div class="menina-box"><img class="menina" src="menina-0.webp?v=2" width="${ANDA.lado}" height="${ANDA.lado}" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
 }
 let andaGrupos = [null, null];
 const abreFolha = src => new Promise((ok, erro) => { const i = new Image(); i.decoding = 'async';
@@ -300,13 +390,14 @@ const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* 4.21 (o dono: "faz um ícone também de despesas, e depois total, as datas. E renderiza aquela coroa"): ícones em 3D, no jeito da
    menina (feitos na AivanaLabs, desenho original, sem texto): a coroa no alto, o calendário nas datas e um em cada número (o total,
    o faturamento, as despesas e a folga), cada um num quadradinho claro */
-const ICO = n => `<span class="ic3d"><img src="ic-${n}.webp?v=1" alt="" width="256" height="256" decoding="async" draggable="false"></span>`;
+const ICO = n => `<span class="ic3d"><img src="ic-${n}.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span>`;
 const PDF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
 const LUPA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 11h5M11 8.5v5"/></svg>';
 
 /* 4.20: o alto da tela de entrar, nos formatos do ponto da Gama: a marca (o ícone e "duda."), a menina e o dia de hoje */
 const hojeTxt = () => { try { return new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', ''); } catch (e) { return ''; } };
-const topoEntrar = () => `<div class="entrar-topo"><div class="marca"><span class="marca-ic"><img src="icone-192.png?v=menina" alt="" width="52" height="52"></span><h1 class="marca-nome" aria-label="Relatório Duda">duda<b>.</b></h1></div>${menina()}<p class="entrar-data">${esc(hojeTxt())}</p></div>`;
+/* 4.22: em cima, "Relatório da Play Space" e o "duda." (sem o ícone); no computador, uma frase embaixo da menina */
+const topoEntrar = () => `<div class="entrar-topo"><p class="entrar-sobre">Relatório da Play Space</p><div class="marca"><h1 class="marca-nome" aria-label="Relatório Duda">duda<b>.</b></h1></div>${menina()}<p class="entrar-data">${esc(hojeTxt())}</p><p class="entrar-frase">Lucro, despesas e cada unidade, mês a mês. No celular e no computador.</p></div>`;
 const IR = `<span>Entrar e ver o relatório</span>${CHEVRON}`;
 function telaEntrar(msg) {
   document.title = 'Relatório Duda · Play Space';
@@ -333,14 +424,15 @@ function telaEntrar(msg) {
 const toque = () => { try { return matchMedia('(hover: none), (pointer: coarse)').matches; } catch (e) { return false; } };
 const tecladoAberto = () => { const v = window.visualViewport; const a = document.activeElement; return !!(v && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && v.height < innerHeight - 80); };
 function naEntrada(sim) { document.documentElement.classList.toggle('na-entrada', !!sim);
-  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = sim ? '#BF2837' : '#B3202E'; if (sim) window.scrollTo(0, 0); }
+  const t = document.querySelector('meta[name=theme-color]'); if (t) t.content = sim ? '#FFF9F0' : '#F6D6DF'; if (sim) window.scrollTo(0, 0); }
 function ajustaEntrar() {
   const e = $('.entrar'); if (!e || tecladoAberto()) return; const cx = $('.entrar-caixa', e), mb = $('.menina-box', e); if (!cx) return;
   cx.style.transform = ''; e.classList.remove('baixa', 'deitada'); if (mb) mb.style.cssText = '';
   const cs = getComputedStyle(e), H = e.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   if (H < 640) e.classList.add('baixa');
   const deitada = !!mb && W > H * 1.2 && H < 560 && W >= 480; if (deitada) e.classList.add('deitada');
-  if (mb) { let m = deitada ? Math.min(330, H - 100, W - 400) : Math.min(W >= 600 ? 330 : 300, W * .8);
+  const largo = !deitada && matchMedia('(min-width: 1000px) and (min-height: 600px)').matches;   /* 4.22: o computador, em duas partes */
+  if (mb) { let m = deitada ? Math.min(330, H - 100, W - 400) : largo ? Math.min(420, W * .34) : Math.min(W >= 600 ? 330 : 300, W * .8);
     mb.style.width = Math.floor(m) + 'px'; mb.style.maxWidth = 'none';
     { const alvo = deitada ? ($('.entrar-topo', e) || cx) : cx; const sobra = alvo.offsetHeight - H; if (sobra > 0) m -= sobra; }
     mb.style.width = Math.floor(Math.max(m, 110)) + 'px'; }   /* a menina nunca some: na tela muito baixa, tudo diminui junto (abaixo) */
@@ -360,7 +452,7 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=1" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1>Relatório Duda</h1><small>Play Space · ${esc(EU ? EU.nome : '')}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
+  $('#app').innerHTML = `<header class="topo"><div class="topo-in"><span class="topo-coroa"><img src="ic-coroa.webp?v=2" alt="" width="256" height="256" decoding="async" draggable="false"></span><div><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small>Relatório da Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button class="topo-sair" id="sair">Sair</button></div></header><main class="corpo" id="corpo"><div class="carregando">Carregando os números…</div></main>`;
   $('#sair').onclick = async () => { try { await api('duda_sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar(''); };
   await carregar();
 }
@@ -372,19 +464,30 @@ async function carregar(quieto) {
   desenhar();
 }
 
+/* 4.22: o celular ganha uma linha por mês; o computador, as colunas sem texto em cima do mês */
+const milR = v => 'R$ ' + num(Math.abs(v) / 1000, 1) + ' mil';
 function grafico(M, meses, foco) {
-  const W = 640, H = 250, pt = 30, pb = 34, ph = H - pt - pb, n = Math.max(1, meses.length), cw = W / n, bw = Math.min(34, cw * 0.58);
-  const vs = meses.map(m => M[m] && M[m].tem ? M[m].res : 0).concat([0]), topo = Math.max(...vs), fundo = Math.min(...vs), amp = Math.max(1, topo - fundo);
+  const tem = m => M[m] && M[m].tem, vs = meses.filter(tem).map(m => M[m].res), topo = Math.max(0, ...vs), fundo = Math.min(0, ...vs), amp = Math.max(1, topo - fundo);
+  const z = -fundo / amp * 100, ar = (m, v) => `${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}`;
+  const cel = meses.map(m => { const apag = foco && foco !== m ? ' apagada' : '', on = foco === m ? ' on' : '';
+    if (!tem(m)) return `<div class="gm${apag}"><span class="gm-mes">${AB[m - 1]}</span><span class="gm-trilho" style="--z:${z.toFixed(2)}%"></span><span class="gm-v sem">sem números</span></div>`;
+    const v = M[m].res, w = Math.max(Math.abs(v) / amp * 100, .8), c = cls(v) || 'pos';
+    return `<button type="button" class="gm barra${apag}${on}" data-m="${m}" aria-label="${ar(m, v)}"><span class="gm-mes">${AB[m - 1]}</span><span class="gm-trilho" style="--z:${z.toFixed(2)}%"><i class="${c}" style="left:${(v >= 0 ? z : z - w).toFixed(2)}%;width:${w.toFixed(2)}%"></i></span><span class="gm-v"><em class="${c}">${v >= 0 ? '▲' : '▼'}</em>${milR(v)}</span></button>`; }).join('');
+  return `<div class="g-cel">${cel}</div>` + graficoPc(M, meses, foco);
+}
+function graficoPc(M, meses, foco) {
+  const W = 1000, H = 330, tem = m => M[m] && M[m].tem, vs = meses.filter(tem).map(m => M[m].res), topo = Math.max(0, ...vs), fundo = Math.min(0, ...vs), amp = Math.max(1, topo - fundo);
+  const pt = 40, banda = 42, neg = fundo < -0.004 ? 32 : 0, ph = H - pt - banda - neg, n = Math.max(1, meses.length), cw = W / n, bw = Math.min(58, cw * 0.56);
   const Y = v => pt + ph * (topo - v) / amp, z = Y(0);
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro ou prejuízo de cada mês"><line x1="0" x2="${W}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}" stroke="#A39B91" stroke-width="1.2"/>`;
+  let s = `<svg class="g-pc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lucro ou prejuízo de cada mês"><line class="g0" x1="0" x2="${W}" y1="${z.toFixed(1)}" y2="${z.toFixed(1)}"/>`;
   meses.forEach((m, i) => { const c = M[m], cx = cw * i + cw / 2, x0 = cx - bw / 2, apag = foco && foco !== m ? ' apagada' : '';
-    s += `<text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" font-size="15" font-weight="${foco === m ? 800 : 600}" fill="${foco === m ? '#3B3B3B' : '#A39B91'}">${AB[m - 1]}</text>`;
-    if (!c || !c.tem) { s += `<text x="${cx.toFixed(1)}" y="${(z - 5).toFixed(1)}" text-anchor="middle" font-size="13" fill="#A39B91">–</text>`; return; }
-    const v = c.res, h = Math.max(2, Math.abs(Y(v) - z)), r = Math.min(5, bw / 2, h), cor = v > 0.004 ? '#3F8F5E' : v < -0.004 ? '#B8402A' : '#A39B91';
+    s += `<text class="gmes${foco === m ? ' on' : ''}" x="${cx.toFixed(1)}" y="${H - 14}" text-anchor="middle">${AB[m - 1]}</text>`;
+    if (!tem(m)) { s += `<text class="gmes" x="${cx.toFixed(1)}" y="${(z - 8).toFixed(1)}" text-anchor="middle">–</text>`; return; }
+    const v = c.res, h = Math.max(3, Math.abs(Y(v) - z)), r = Math.min(6, bw / 2, h), cor = cls(v) || 'pos';
     const d = v >= 0 ? `M${x0},${z} V${z - h + r} Q${x0},${z - h} ${x0 + r},${z - h} H${x0 + bw - r} Q${x0 + bw},${z - h} ${x0 + bw},${z - h + r} V${z} Z`
                      : `M${x0},${z} V${z + h - r} Q${x0},${z + h} ${x0 + r},${z + h} H${x0 + bw - r} Q${x0 + bw},${z + h} ${x0 + bw},${z + h - r} V${z} Z`;
-    s += `<g class="barra${apag}" data-m="${m}" tabindex="0" role="button" aria-label="${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}"><rect x="${(cx - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H - pb}" fill="transparent"/><path d="${d}" fill="${cor}"/>
-      <text x="${cx.toFixed(1)}" y="${(v >= 0 ? z - h - 7 : z + h + 17).toFixed(1)}" text-anchor="middle" font-size="14.5" font-weight="800" fill="#3B3B3B">${mil(v)}</text></g>`; });
+    s += `<g class="barra${apag}" data-m="${m}" tabindex="0" role="button" aria-label="${MESES[m - 1]}: ${v >= 0 ? 'lucro' : 'prejuízo'} de ${brl(Math.abs(v))}"><rect x="${(cx - cw / 2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${H - banda}" fill="transparent"/><path class="gb ${cor}" d="${d}"/>
+      <text class="gv" x="${cx.toFixed(1)}" y="${(v >= 0 ? z - h - 11 : z + h + 24).toFixed(1)}" text-anchor="middle">${mil(v)} mil</text></g>`; });
   return s + '</svg>';
 }
 function dicaMes(m) {
@@ -402,11 +505,11 @@ function desenhar() {
       <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}<p class="pe">${botaoVersao()}</p>`;
     ligar(); return; }
   const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
-  const lucro = T.res >= 0, maxFat = Math.max(1, ...D.U.map(x => Math.max(x.A.fat, x.A.desp)));
+  const lucro = T.res >= 0, rs = D.U.map(x => x.A.res), uTopo = Math.max(0, ...rs), uFundo = Math.min(0, ...rs), uAmp = Math.max(1, uTopo - uFundo), uz = -uFundo / uAmp * 100;
   const unidades = D.U.map(x => { const A = x.A, [rt, rc] = RISCO[A.risco];
     return `<div class="uni"><div><b>${esc(x.u)}</b><div class="det">faturou ${brl(A.fat)} · gastou ${brl(A.desp)}</div></div><div class="res ${cls(A.res)}">${A.res > 0.004 ? '▲ ' : A.res < -0.004 ? '▼ ' : ''}${brl(A.res)}</div>
       <div class="det">${A.verdes} ${A.verdes === 1 ? 'mês' : 'meses'} no verde · ${A.vermelhos} no vermelho${A.margem != null ? ' · margem ' + pct(A.margem) : ''}</div><div class="rk"><span class="selo ${rc}">${rt}</span></div>
-      <div class="trilha" aria-hidden="true"><i style="width:${(Math.min(A.fat, A.desp) / maxFat * 100).toFixed(1)}%;background:#C9BFB3"></i><i style="width:${(Math.abs(A.fat - A.desp) / maxFat * 100).toFixed(1)}%;background:${A.res >= 0 ? '#3F8F5E' : '#B8402A'}"></i></div></div>`; }).join('');
+      <div class="u-bar" aria-hidden="true"><span class="gm-trilho" style="--z:${uz.toFixed(2)}%"><i class="${cls(A.res) || 'pos'}" style="left:${(A.res >= 0 ? uz : uz - Math.max(Math.abs(A.res) / uAmp * 100, .8)).toFixed(2)}%;width:${Math.max(Math.abs(A.res) / uAmp * 100, .8).toFixed(2)}%"></i></span></div></div>`; }).join('');
   const tops = D.itens.slice(0, 8), maxIt = Math.max(1, ...tops.map(x => x.v));
   const itens = tops.map(x => `<div class="item"><div class="item-l"><b>${esc(x.item)}</b><span>${brl(x.v)}</span></div><small>${esc(x.u)}${x.qv ? ` · ${x.qv.toLocaleString('pt-BR')} vendidos` : ''}</small><div class="barrinha"><i style="width:${(x.v / maxIt * 100).toFixed(1)}%"></i></div></div>`).join('');
   const foco = MES || D.meses[D.meses.length - 1];
@@ -420,7 +523,7 @@ function desenhar() {
       <div class="kpi"><div class="kpi-t">${ICO('folga')}<small>Folga antes do vermelho</small></div><b>${pct(T.folga)}</b><span>quanto a venda pode cair</span></div>
     </div>
     <div class="placar"><span class="selo ok">▲ ${nv} ${nv === 1 ? 'unidade' : 'unidades'} no verde</span><span class="selo ruim">▼ ${nr} no vermelho</span>${T.inv > 0.004 ? `<span class="selo neutro">Investimento à parte: ${brl(T.inv)}</span>` : ''}</div>
-    <section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro; vermelho, prejuízo. O número é o resultado do mês em mil reais. Toque num mês para ver.</p>${grafico(D.TM, D.meses, MES)}<div class="dica" id="dica">${dicaMes(foco)}</div></section>
+    <section class="cartao grafico"><h2>Lucro ou prejuízo, mês a mês</h2><p class="exp">Verde é lucro e vermelho é prejuízo. Toque num mês para ver os detalhes.</p>${grafico(D.TM, D.meses, MES)}<div class="dica" id="dica">${dicaMes(foco)}</div></section>
     <div class="dois">
       <section class="cartao"><h2>Cada unidade</h2><p class="exp">O resultado ${MES ? 'do mês' : 'do período'} e o risco (a folga antes do vermelho e os meses no vermelho).</p>${unidades}</section>
       <section class="cartao"><h2>O que mais vendeu</h2><p class="exp">Os itens do faturamento ${MES ? 'do mês' : 'do período'} (o PDF destrinchado traz todos, e cada produto da loja).</p>${itens || '<div class="vazio">Nada vendido no período.</div>'}</section>
