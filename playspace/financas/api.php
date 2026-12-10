@@ -154,6 +154,13 @@ if ($acao === 'duda_entrar') {
   responder(['usuario' => dudaEu()]);
 }
 if ($acao === 'duda_sair') { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); responder(); }
+/* 4.15 (o dono: "atualizar o da Duda pelo da Duda"): o bilhete para o atualizar.php (a sessão da Duda não chega lá). Uso único, 2 minutos */
+if ($acao === 'duda_atualizar') {
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  $b = bin2hex(random_bytes(24)); $f = pastaDados() . '/atualizar-bilhete.json';
+  if (@file_put_contents($f, json_encode(['h' => hash('sha256', $b), 'id' => (int)$de['id'], 'ate' => time() + 120]), LOCK_EX) === false) falha('Não deu para preparar a atualização agora. Tente de novo.', 500);
+  @chmod($f, 0600); responder(['bilhete' => $b]);
+}
 if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));

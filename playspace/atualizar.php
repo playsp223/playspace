@@ -41,7 +41,18 @@ if (($site !== '' && $site !== 'same-origin') || ($origem !== '' && $origem !== 
 // 1.49 (auditoria): só quem está logado no Play Space atualiza (antes, qualquer um de fora disparava). Se a biblioteca do servidor estiver
 // quebrada (uma atualização que deu errado), a atualização segue liberada: é ela que conserta
 $logado = null; $pastaReg = $aqui;
-try { require_once $aqui . '/api/lib.php'; iniciarSessao(); $logado = eu(); session_write_close(); $pastaReg = pastaDados(); } catch (Throwable $e) { $logado = ['papel' => 'sem-biblioteca']; }
+// 4.15 (o dono: "atualizar o da Duda pelo da Duda"): quem entrou no app da Duda também atualiza. A sessão da Duda é a das Finanças (só
+// na pasta /financas) e não chega aqui; por isso o app pede às Finanças um bilhete (só o gestor com a chave "Abre o app da Duda") e manda
+// no cabeçalho X-Bilhete. O bilhete vale 2 minutos e uma vez só (é apagado no primeiro uso, certo ou errado)
+function logadoDuda(): ?array {
+  $b = (string)($_SERVER['HTTP_X_BILHETE'] ?? ''); if ($b === '') return null;
+  $f = pastaDados() . '/atualizar-bilhete.json'; $j = json_decode((string)@file_get_contents($f), true); @unlink($f);
+  if (!is_array($j) || (int)($j['ate'] ?? 0) < time() || !hash_equals((string)($j['h'] ?? ''), hash('sha256', $b))) return null;
+  $q = db()->prepare('SELECT id, papel, duda FROM usuarios WHERE id = ? AND ativo = 1'); $q->execute([(int)($j['id'] ?? 0)]); $u = $q->fetch() ?: null;
+  if (!$u || (string)$u['papel'] !== 'gestor' || (int)$u['duda'] !== 1) return null;
+  return ['id' => (int)$u['id'], 'papel' => 'gestor', 'app' => 'duda'];
+}
+try { require_once $aqui . '/api/lib.php'; iniciarSessao(); $logado = eu() ?: logadoDuda(); session_write_close(); $pastaReg = pastaDados(); } catch (Throwable $e) { $logado = ['papel' => 'sem-biblioteca']; }
 if (!$logado) sai(['ok' => false, 'erro' => 'Entre no Play Space para atualizar.'], 401);
 if (!$melhor) sai(['ok' => false, 'erro' => 'Não consegui ler a versão nova no GitHub. Tente de novo em instantes.'], 502);
 if (!version_compare($melhor['versao'], $atual, '>')) sai(['ok' => false, 'erro' => 'Você já está na versão mais nova (v' . $atual . ').'], 409);

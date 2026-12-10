@@ -67,6 +67,12 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 .erro { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; margin: 0 0 12px; }
 .entrar-nota { text-align: center; color: var(--ink-3); font-size: 12.5px; margin: 14px 0 0; }
 .entrar-pe { color: rgba(255, 255, 255, .78); font-size: 12.5px; margin-top: 16px; }
+/* 4.15: o número da versão é um botão: toca e atualiza */
+.versao-bt { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px; border: 1.5px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 700; }
+.versao-bt svg { width: 15px; height: 15px; flex: none; }
+.versao-bt.girando svg { animation: gira .9s linear infinite; } .versao-bt[disabled] { opacity: .8; cursor: default; }
+@keyframes gira { to { transform: rotate(360deg); } }
+.pe .versao-bt { border-color: #E0D6CA; color: var(--ink-2); margin-top: 8px; }
 
 /* ---------- a tela da Duda ---------- */
 .topo { position: sticky; top: 0; z-index: 5; background: var(--red); color: #fff; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; box-shadow: 0 2px 12px rgba(80, 10, 20, .25); }
@@ -148,7 +154,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.14';
+const PS_PAGINA = '4.15';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -172,7 +178,7 @@ async function api(acao, dados) {
   if (!r.ok || j.ok === false) throw new Error(j.erro || 'Não deu certo (erro ' + r.status + ').');
   return j;
 }
-function aviso(t) { let a = $('.aviso'); if (!a) { a = document.createElement('div'); a.className = 'aviso'; a.setAttribute('role', 'status'); document.body.appendChild(a); } a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, 3600); }
+function aviso(t, ms) { let a = $('.aviso'); if (!a) { a = document.createElement('div'); a.className = 'aviso'; a.setAttribute('role', 'status'); document.body.appendChild(a); } a.textContent = t; a.hidden = false; clearTimeout(aviso.t); aviso.t = setTimeout(() => { a.hidden = true; }, ms || 3600); }
 
 /* ---------- 4.13 (o dono: "ela se equilibrando, bem atualizada, uma animação de uns 10s que não pareça loop"): a menina na bola da
    tela de entrar, feita na AivanaLabs (a imagem e a animação). O fim emenda no começo, por isso não se vê a volta.
@@ -184,6 +190,40 @@ const calmo = () => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 function menina() {
   return `<div class="menina-box"><img class="menina" src="${calmo() ? 'menina.webp?v=2' : 'menina-anda.webp?v=1'}" width="540" height="540" alt="Uma menina se equilibrando na bola" decoding="async" fetchpriority="high" draggable="false"></div>`;
 }
+/* ---------- 4.15 (o dono: "quero atualizar o da Duda pelo da Duda: se eu clicar no número da versão, ele já atualiza") ----------
+   O número da versão (na tela de entrar e no pé do relatório) é um botão. Um toque confere no GitHub: se há versão nova, o servidor
+   atualiza ali mesmo (o mesmo atualizar.php do Play Space, com um bilhete de uso único que as Finanças dão para quem entrou no app
+   da Duda) e o app abre a versão nova.
+   Se o servidor já está mais novo que esta tela, só abre a versão nova. Sem nada novo, avisa que já está na mais nova */
+const RENOVA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v3.5h3.5"/><path d="M4 13a8 8 0 0 0 14.6 4.5M20 20v-3.5h-3.5"/></svg>';
+const botaoVersao = () => `<button type="button" class="versao-bt" data-versao title="Toque para atualizar o app">${RENOVA}<span>Play Space · ${esc(PS_PAGINA)}</span></button>`;
+const abreVersao = v => { location.replace(location.pathname + '?v=' + encodeURIComponent(v)); };
+async function atualizarDuda() {
+  if (atualizarDuda.indo) return; atualizarDuda.indo = true;
+  const bts = $$('[data-versao]'); bts.forEach(b => { b.disabled = true; b.classList.add('girando'); });
+  const fim = (t, ms) => { atualizarDuda.indo = false; bts.forEach(b => { b.disabled = false; b.classList.remove('girando'); }); if (t) aviso(t, ms); };
+  aviso('Procurando versão nova…', 20000);
+  let j;
+  try { const r = await fetch('../atualizar.php?acao=ver&t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }); j = await r.json(); }
+  catch (e) { return fim('Sem internet agora. Tente de novo em instantes.', 5000); }
+  const noAr = String(j.atual || ''), nova = String(j.nova || '');
+  if (nova && maisNova(nova, noAr)) {
+    if (!EU) return fim('Entre com o seu login e toque de novo no número da versão para atualizar.', 7000);
+    let bilhete = '';
+    try { bilhete = (await api('duda_atualizar')).bilhete || ''; } catch (e) { return fim(EU ? (e.message || 'Não deu para atualizar agora.') : '', 6000); }
+    aviso(`Atualizando para a versão ${nova}… (uns segundos)`, 90000);
+    let r, k = {};
+    try { r = await fetch('../atualizar.php?acao=atualizar', { method: 'POST', credentials: 'same-origin', headers: { 'X-Pedido': 'duda', 'X-Bilhete': bilhete } }); k = await r.json(); }
+    catch (e) { return fim('Não deu para atualizar agora. Tente de novo em instantes.', 6000); }
+    if (k.ok) { aviso(`Pronto: versão ${k.versao}. Abrindo…`, 5000); setTimeout(() => abreVersao(k.versao), 900); return; }
+    if (r.status === 401) return fim('Entre com o seu login e toque de novo no número da versão para atualizar.', 7000);
+    if (r.status === 409) { aviso(`Abrindo a versão ${nova}…`, 4000); setTimeout(() => abreVersao(nova), 600); return; }
+    return fim(k.erro || 'Não deu para atualizar agora. Tente de novo em instantes.', 7000);
+  }
+  if (noAr && maisNova(noAr, PS_PAGINA)) { aviso(`Abrindo a versão ${noAr}…`, 4000); setTimeout(() => abreVersao(noAr), 600); return; }
+  fim(j.ok === false && !nova ? 'Não consegui conferir no GitHub agora. Tente de novo em instantes.' : `O app já está na versão mais nova (${PS_PAGINA}).`, 5000);
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-versao]'); if (b) atualizarDuda(); });
 const OLHO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const COROA = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11l5.5 5L16 7l5.5 9L27 11l-2.4 13H7.4z" fill="#FFE08A" stroke="#F0B43C" stroke-width="1.6" stroke-linejoin="round"/><rect x="7.4" y="24" width="17.2" height="3.4" rx="1.7" fill="#FFE08A"/><circle cx="16" cy="18" r="2" fill="#E0465A"/></svg>';
 const PDF_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
@@ -199,7 +239,7 @@ function telaEntrar(msg) {
       <label class="campo"><span>Senha</span><div class="senha-box"><input class="inp" id="e-senha" name="password" type="password" autocomplete="current-password" required><button type="button" class="olho" id="e-olho" aria-label="Mostrar a senha">${OLHO}</button></div></label>
       <button class="btn btn-red btn-cheio" type="submit" id="e-ir">Entrar</button>
       <p class="entrar-nota">Use o seu login de gestor do Play Space.</p>
-    </form><div class="entrar-pe">Play Space · ${esc(PS_PAGINA)}</div></div></div>`;
+    </form><div class="entrar-pe">${botaoVersao()}</div></div></div>`;
   const f = $('#f-entrar'), er = $('.erro', f);
   $('#e-olho').onclick = () => { const s = $('#e-senha'); const ver = s.type === 'password'; s.type = ver ? 'text' : 'password'; $('#e-olho').setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha'); };
   f.onsubmit = async e => { e.preventDefault(); const l = $('#e-login').value.trim(), s = $('#e-senha').value, b = $('#e-ir');
@@ -221,7 +261,7 @@ async function abrir() {
 async function carregar(quieto) {
   const c = $('#corpo'); if (!c) return; renovadoEm = Date.now();
   try { const d = await api('duda_dados', { ano: ANO, mes: MES }); if (quieto && (lendo || document.querySelector('.janela-fundo'))) return; D = d; }
-  catch (e) { if (quieto) return; if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
+  catch (e) { if (quieto) return; if (EU) c.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" id="denovo">Tentar de novo</button></div><p class="pe">${botaoVersao()}</p>`; const b = $('#denovo'); if (b) b.onclick = carregar; return; }
   if (!D.meses.length && D.anos.length && !D.anos.includes(ANO)) { ANO = D.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
   desenhar();
 }
@@ -253,7 +293,7 @@ function desenhar() {
   const chips = `<button class="chip${MES ? '' : ' on'}" data-mes="0">${D.ano === new Date().getFullYear() ? 'Este ano' : 'Ano todo'}</button>` + comDados.map(m => `<button class="chip${MES === m ? ' on' : ''}" data-mes="${m}">${AB[m - 1]}</button>`).join('');
   if (!D.meses.length || !D.U.length) {
     c.innerHTML = `<div class="periodo"><select id="ano" aria-label="Ano">${anos.map(a => `<option${a === ANO ? ' selected' : ''}>${a}</option>`).join('')}</select><div class="chips">${chips}</div></div>
-      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}`;
+      <div class="cartao vazio"><b>Ainda não tem números de ${ANO}${MES ? ' em ' + MESES[MES - 1] : ''}.</b><br>${D.base ? 'A planilha anexada não tem este período. Depois dela, os números vêm sozinhos do sistema.' : 'Anexe a planilha do financeiro: ela fica só aqui, no app da Duda. Depois dela, os números vêm sozinhos do sistema, todo dia.'}<br><button class="btn btn-red" data-anexar>${PLAN_IC} ${D.base ? 'Trocar a planilha' : 'Anexar a planilha'}</button></div>${cartaoPlan()}<p class="pe">${botaoVersao()}</p>`;
     ligar(); return; }
   const nv = D.U.filter(x => x.A.res > 0.004).length, nr = D.U.filter(x => x.A.res < -0.004).length;
   const lucro = T.res >= 0, maxFat = Math.max(1, ...D.U.map(x => Math.max(x.A.fat, x.A.desp)));
@@ -283,7 +323,7 @@ function desenhar() {
       <div class="pdfs"><button class="pdf" data-pdf="relatorio">${PDF_IC}<div><b>PDF do relatório</b><span>O resultado e o risco de cada unidade, mês a mês (4 páginas)</span></div></button>
         <button class="pdf claro" data-pdf="destrinchado">${LUPA}<div><b>PDF destrinchado</b><span>Tudo do relatório, mais o lucro e o prejuízo, cada produto vendido, para onde foi o dinheiro e cada unidade mês a mês</span></div></button></div></section>
     ${cartaoPlan()}
-    <p class="pe">Atualizado às ${esc(String(D.gerado || '').slice(11, 16))} · Play Space ${esc(PS_PAGINA)}</p>`;
+    <p class="pe">Atualizado às ${esc(String(D.gerado || '').slice(11, 16))}<br>${botaoVersao()}</p>`;
   ligar();
   $$('.barra', c).forEach(g => { const mostra = () => { $('#dica').innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('click', mostra); g.addEventListener('mouseenter', mostra); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostra(); } }); });
   $$('[data-pdf]', c).forEach(b => b.onclick = () => baixarPdf(b));

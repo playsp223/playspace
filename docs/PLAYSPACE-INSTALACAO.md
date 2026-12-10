@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda se atualiza sozinho: toque no número da versão (4.15)
+
+Pedido do dono: "eu quero uma opção de atualizar quando eu baixar no telefone: atualizar o da Duda pelo da Duda. Se eu clicar no número da versão no da Duda, ele já atualiza".
+
+- **Onde:** o número da versão virou um botão (**"Play Space · 4.15"**, com as setinhas de atualizar), na tela de entrar e no pé do relatório (também quando ainda não tem números).
+- **Um toque:**
+  1. confere no GitHub se há versão nova;
+  2. se há, o servidor atualiza ali mesmo (o mesmo atualizar.php do Play Space), aparece "Atualizando para a versão…" e o app abre a versão nova sozinho, sem pedir a senha de novo;
+  3. se o servidor já foi atualizado pelo Play Space e só o app estava velho, ele só abre a versão nova;
+  4. se já está tudo em dia, avisa "O app já está na versão mais nova".
+- **Quem pode:** só quem entrou no app da Duda (o gestor com a chave "Abre o app da Duda"). Na tela de entrar, sem login, o toque pede para entrar antes.
+- **Como o servidor sabe que é a Duda:** o login do app da Duda fica na sessão das Finanças (só na pasta /financas), que não chega no atualizar.php. Então o app pede às Finanças um **bilhete** (ação `duda_atualizar`, só para o gestor com a chave) e manda no cabeçalho `X-Bilhete`. O bilhete vale **2 minutos** e **uma vez só**: é apagado no primeiro uso, certo ou errado. O servidor guarda só o resumo dele (sha256), na pasta de dados (fechada para a internet).
+- O Play Space continua atualizando como antes (o login normal).
+- **A primeira vez:** esta versão (4.15) ainda precisa ser instalada pelo Play Space ("Atualizar agora"). Depois dela, o app da Duda já atualiza sozinho.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A menina da Duda vira imagem animada: anda sozinha, sem botão de play e com a cor da tela (4.14)
 
 Pedido do dono: "a animação tá travada e a cor da animação tá diferente da cor do fundo. E não pode aparecer pra mim dar play: tem uma animação, então tem que ser automático".
