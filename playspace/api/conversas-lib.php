@@ -118,6 +118,29 @@ function cvPublica(array $c): array {
     'tel' => (string)$c['tel'], 'cliente' => $c['ps_id'] !== null, 'ultima' => (string)$c['ultima'], 'ultimaDe' => (string)$c['ultima_de'], 'em' => (string)($c['ultima_em'] ?? $c['criado_em']),
     'naoLidas' => (int)$c['nao_lidas'], 'semResposta' => $c['cliente_em'] !== null && ($c['loja_em'] === null || (string)$c['loja_em'] < (string)$c['cliente_em'])];
 }
+/* 4.40 (o dono: "tem um aguardando 1 hora. Eu quero visualizar quem que é. Eu quero que ele mostre em vermelho, que ele tá aguardando
+   1 hora"): desde quando o cliente espera resposta = a primeira mensagem dele depois da última resposta da loja ('' quando a loja já
+   respondeu). A tela conta o tempo a partir daqui: vermelho com 1 hora ou mais, amarelo antes. */
+function cvComEspera(array $rows): array {
+  $sem = fn($c) => $c['cliente_em'] !== null && ($c['loja_em'] === null || (string)$c['loja_em'] < (string)$c['cliente_em']);
+  $ids = []; foreach ($rows as $c) if ($sem($c)) $ids[] = (int)$c['id'];
+  $desde = [];
+  foreach (array_chunk($ids, 300) as $parte) {
+    $ph = implode(',', array_fill(0, count($parte), '?'));
+    $q = db()->prepare("SELECT m.conversa_id, MIN(m.quando) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.conversa_id IN ($ph) AND m.de = 'cliente' AND (c.loja_em IS NULL OR m.quando > c.loja_em) GROUP BY m.conversa_id");
+    $q->execute($parte); foreach ($q->fetchAll(PDO::FETCH_NUM) as $x) $desde[(int)$x[0]] = (string)$x[1];
+  }
+  return array_map(fn($c) => cvPublica($c) + ['aguarda' => $sem($c) ? ($desde[(int)$c['id']] ?? (string)$c['cliente_em']) : ''], $rows);
+}
+/* 4.40: quem está aguardando resposta agora (o cliente escreveu nos últimos 7 dias e a loja ainda não respondeu), quem espera há mais
+   tempo primeiro. Não depende do período do Painel: quem chamou ontem à noite e ainda espera aparece no "Hoje" também. */
+function cvAguardandoAgora(string $canal): array {
+  cvTabelas();
+  $q = db()->prepare("SELECT * FROM cv_conversas WHERE cliente_em IS NOT NULL AND (loja_em IS NULL OR loja_em < cliente_em) AND cliente_em >= ?" . ($canal !== '' ? ' AND canal = ?' : '') . ' ORDER BY cliente_em DESC LIMIT 300');
+  $q->execute($canal !== '' ? [cvQuando(agoraTs() - 7 * 86400), $canal] : [cvQuando(agoraTs() - 7 * 86400)]);
+  $L = cvComEspera($q->fetchAll()); usort($L, fn($a, $b) => strcmp($a['aguarda'], $b['aguarda']));
+  return $L;
+}
 
 /* 4.31 (o dono: "quando eu conectar, aparecer quem me chamou, tempo de resposta, quantas pessoas chamaram no Instagram, quantas não
    foram respondidas, quantas foram respondidas, e umas bolinhas ... vermelha, verde, amarelo"): o painel do período (hoje, 7 ou 30 dias).
@@ -153,7 +176,7 @@ function cvPainel(string $per, string $canal): array {
   usort($P, fn($a, $b) => $ordem[$a['status']] <=> $ordem[$b['status']] ?: ($a['status'] !== 'ok' ? $b['espera'] <=> $a['espera'] : strcmp($b['chamou'], $a['chamou'])));
   $n = fn($st) => count(array_filter($P, fn($x) => in_array($x['status'], $st, true)));
   sort($tempos); $k = count($tempos);
-  return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora),
+  return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora), 'aguardando' => cvAguardandoAgora($canal),
     'total' => ['chamaram' => count($P), 'respondidas' => $n(['ok']), 'semResposta' => $n(['espera', 'atraso']), 'atrasadas' => $n(['atraso']),
       'tempoMedio' => $k ? (int)round(array_sum($tempos) / $k) : null, 'tempoMeio' => $k ? (int)$tempos[intdiv($k, 2)] : null, 'respostas' => $k],
     'pessoas' => array_slice($P, 0, 400)];
@@ -421,7 +444,8 @@ function zrRetornoUrl(string $estado): string { return urlBase() . '/api/insta-z
 function zrPublico(array $c): array {
   return ['temChave' => $c['chave'] !== '', 'chave' => mascara((string)$c['chave']),
     'contas' => array_map(fn($x) => ['id' => (string)$x['id'], 'usuario' => (string)$x['usuario'], 'nome' => (string)($x['nome'] ?? ''), 'foto' => (string)($x['foto'] ?? ''),
-      'conectadoEm' => (string)($x['conectado_em'] ?? ''), 'sincronizadoEm' => (string)($x['sync_em'] ?? ''), 'erro' => (string)($x['erro'] ?? '')], array_values($c['contas']))];
+      'conectadoEm' => (string)($x['conectado_em'] ?? ''), 'sincronizadoEm' => (string)($x['sync_em'] ?? ''), 'erro' => (string)($x['erro'] ?? ''),
+      'historico' => ['ok' => !empty($x['hist_ok']), 'n' => (int)($x['hist_n'] ?? 0)]], array_values($c['contas']))];   /* 4.40: as conversas antigas */
 }
 /* uma pergunta ao Zernio (GET, com a chave guardada ou a que está sendo conferida) */
 function zrGet(string $caminho, array $q = [], ?string $chave = null, int $tempo = 25): array {
@@ -477,6 +501,7 @@ function zrTrazerDepois(string $id): void {
   cvDepois(function () use ($id) {
     $tf = @fopen(pastaDados() . '/insta-sinc.trava', 'c'); if ($tf) @flock($tf, LOCK_EX);
     try { zrSincronizar($id, false, 30); } catch (Throwable $e) { }
+    try { zrHistorico($id, 25); } catch (Throwable $e) { }   /* 4.40: e as antigas (continua nas próximas conferências) */
     if ($tf) { @flock($tf, LOCK_UN); @fclose($tf); }
   });
 }
@@ -529,6 +554,50 @@ function zrSincronizar(string $id, bool $aovivo = true, int $max = 50, int $porC
   return ['conversas' => $vistas, 'novas' => $novas];
 }
 
+/* 4.40 (o dono: "puxe as conversas também no Instagram ... que tava no Instagram, que tem no Instagram"): as conversas antigas.
+   A conferência de sempre olha só a primeira página da caixa de entrada do Zernio (as conversas mais novas). Aqui o Insta anda página
+   por página (da conversa mais nova para a mais antiga) e traz as últimas mensagens de cada uma, sem aviso no celular e sem marcar como
+   não lida. Cada vez anda no máximo uns 20 segundos e guarda onde parou (a página e a posição nela); a próxima conferência (a cada
+   minuto, com alguém usando o Play Space ou o Insta) continua dali, até o fim da lista ou até 600 conversas. A conversa que já está
+   aqui em dia não é pedida de novo. Se o Zernio falhar 30 vezes seguidas (uma meia hora), para (a conferência de sempre continua). */
+const ZR_HIST_MAX = 600;
+function zrHistorico(string $id, int $segundos = 20): array {
+  $conta = null; foreach (zrCfg()['contas'] as $x) if ((string)$x['id'] === $id) $conta = $x;
+  if (!$conta) throw new RuntimeException('Conta do Instagram não encontrada.');
+  if (!empty($conta['hist_ok'])) return ['ok' => true, 'conversas' => (int)($conta['hist_n'] ?? 0), 'novas' => 0];
+  if (function_exists('set_time_limit')) @set_time_limit($segundos + 90);
+  $fim = microtime(true) + $segundos; $cursor = (string)($conta['hist_cursor'] ?? ''); $pos = (int)($conta['hist_pos'] ?? 0); $n = (int)($conta['hist_n'] ?? 0);
+  $novas = 0; $ok = false; $erro = '';
+  $q = db()->prepare("SELECT ultima_em FROM cv_conversas WHERE canal = 'ig' AND conta = ? AND contato = ?");
+  try {
+    while (microtime(true) < $fim) {
+      $p = ['accountId' => $id, 'platform' => 'instagram', 'limit' => 50]; if ($cursor !== '') $p['cursor'] = $cursor;
+      $j = zrGet('inbox/conversations', $p); $C = array_values(array_filter(zrLista($j, ['data', 'conversations']), 'is_array'));
+      for ($k = $pos; $k < count($C); $k++) {
+        if ($n >= ZR_HIST_MAX) { $ok = true; break 2; }
+        if (microtime(true) >= $fim) { $pos = $k; break 2; }
+        $cv = $C[$k]; $cid = (string)($cv['id'] ?? $cv['_id'] ?? ''); if ($cid === '' || (isset($cv['accountId']) && (string)$cv['accountId'] !== $id)) continue;
+        $n++; $part = (string)($cv['participantId'] ?? ''); $up = cvTsDe($cv['updatedTime'] ?? $cv['updatedAt'] ?? 0);
+        if ($part !== '' && $up > 0) { $q->execute([$id, $part]); $u = $q->fetchColumn(); if (is_string($u) && $u !== '' && (int)strtotime($u) >= $up - 120) continue; }   /* (já está em dia) */
+        $info = ['nome' => (string)($cv['participantName'] ?? ''), 'usuario' => ltrim((string)($cv['participantUsername'] ?? ''), '@'),
+          'foto' => (string)($cv['participantPicture'] ?? $cv['participantProfilePic'] ?? $cv['participantAvatar'] ?? '')];
+        $M = array_values(array_filter(zrLista(zrGet('inbox/conversations/' . rawurlencode($cid) . '/messages', ['accountId' => $id, 'limit' => 25, 'sortOrder' => 'desc']), ['messages', 'data']), 'is_array'));
+        usort($M, fn($a, $b) => cvTsDe($a['createdAt'] ?? 0) <=> cvTsDe($b['createdAt'] ?? 0));
+        foreach ($M as $mm) { $g = zrMsg($mm, $part); if ($g && $g['contato'] !== '' && cvGuardar('ig', $id, $g['contato'], $g['m'], $info, false)) $novas++; }
+      }
+      $pg = is_array($j['pagination'] ?? null) ? $j['pagination'] : $j; $prox = (string)($pg['nextCursor'] ?? $pg['cursor'] ?? '');
+      $mais = array_key_exists('hasMore', $pg) ? !empty($pg['hasMore']) : $prox !== '';
+      if (!$C || !$mais || $prox === '' || $prox === $cursor) { $ok = true; break; }
+      $cursor = $prox; $pos = 0;
+    }
+  } catch (Throwable $e) { $erro = $e->getMessage(); }
+  $c = zrCfg(); foreach ($c['contas'] as $i => $x) if ((string)$x['id'] === $id) {
+    $f = $erro !== '' ? (int)($x['hist_falhas'] ?? 0) + 1 : 0;
+    $c['contas'][$i] = ['hist_cursor' => $cursor, 'hist_pos' => $pos, 'hist_n' => $n, 'hist_ok' => $ok || $f >= 30, 'hist_falhas' => $f, 'hist_erro' => $erro, 'hist_em' => agora()] + $x; }
+  zrGravar($c);
+  return ['ok' => $ok, 'conversas' => $n, 'novas' => $novas, 'erro' => $erro];
+}
+
 /* ==========================================================
    A conferência de tempos em tempos (o Instagram, para o que o webhook não trouxe): roda depois da resposta de quem estiver usando
    o Play Space ou o Insta, no máximo a cada 3 minutos, e não atrasa ninguém
@@ -539,6 +608,7 @@ function cvSincronizarDepois(): void {
   cvDepois(function () { $tf = @fopen(pastaDados() . '/insta-sinc.trava', 'c'); if ($tf && !@flock($tf, LOCK_EX | LOCK_NB)) return;   /* 3.11 */
     foreach (igCfg()['contas'] as $x) { try { igSincronizar((string)$x['id']); } catch (Throwable $e) { } }
     foreach (zrCfg()['contas'] as $x) { try { zrSincronizar((string)$x['id']); } catch (Throwable $e) { } }   /* 3.65 */
+    foreach (zrCfg()['contas'] as $x) if (empty($x['hist_ok'])) { try { zrHistorico((string)$x['id']); } catch (Throwable $e) { } }   /* 4.40: as conversas antigas, um pedaço por vez */
     foreach ($GLOBALS['CV_AVISOS'] as $a) cvAvisar($a); $GLOBALS['CV_AVISOS'] = []; });
 }
 /* ---------- 3.87: a Agenda (a mesma do CRM da Sophi): compromissos e postagens, guardados aqui para todos os gestores verem a mesma ----------

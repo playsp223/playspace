@@ -33,7 +33,7 @@ cvTabelas(); $db = db();
 
 $lista = function (string $onde = '', array $p = [], int $lim = 400) use ($db): array {
   $q = $db->prepare('SELECT * FROM cv_conversas' . ($onde !== '' ? ' WHERE ' . $onde : '') . ' ORDER BY COALESCE(ultima_em, criado_em) DESC, id DESC LIMIT ' . $lim); $q->execute($p);
-  return array_map('cvPublica', $q->fetchAll());
+  return cvComEspera($q->fetchAll());   /* 4.40: com desde quando cada um aguarda resposta */
 };
 $contas = fn() => ['insta' => igPublico(igCfg()), 'zap' => zapPublico(zapCfg()), 'zernio' => zrPublico(zrCfg())];
 
@@ -46,8 +46,8 @@ switch ($acao) {
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca()]);   /* 3.87: e a marca da Agenda */
-    responder(['marca' => $ult, 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
+    if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca(), 'agora' => agora()]);   /* 3.87: e a marca da Agenda */
+    responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
   }
   case 'painel': {   /* 4.31: quem chamou no período, quem foi respondido e em quanto tempo (as bolinhas) */
     $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
@@ -61,7 +61,7 @@ switch ($acao) {
     $M = array_reverse(array_map(fn($x) => ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']], $m->fetchAll()));
     if ((int)$c['nao_lidas'] > 0 && empty($in['naoMarcar'])) { $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]); $c['nao_lidas'] = 0; }
     $ps = null; if ($c['ps_id'] !== null) { $k = $db->prepare('SELECT id, nome, resp FROM criancas WHERE id = ?'); $k->execute([(int)$c['ps_id']]); $x = $k->fetch(); if ($x) $ps = ['id' => (int)$x['id'], 'nome' => (string)$x['nome'], 'resp' => (string)$x['resp']]; }
-    responder(['conversa' => array_merge(cvPublica($c), ['conta' => cvContaNome((string)$c['canal'], (string)$c['conta']), 'contaId' => (string)$c['conta'], 'cadastro' => $ps]), 'mensagens' => $M, 'mais' => count($M) >= 400]);
+    responder(['conversa' => array_merge(cvComEspera([$c])[0], ['conta' => cvContaNome((string)$c['canal'], (string)$c['conta']), 'contaId' => (string)$c['conta'], 'cadastro' => $ps]), 'mensagens' => $M, 'mais' => count($M) >= 400]);
   }
   case 'lida': {   /* marcar como lida ou não lida */
     $id = (int)($in['id'] ?? 0); $db->prepare('UPDATE cv_conversas SET nao_lidas = ? WHERE id = ?')->execute([!empty($in['naoLida']) ? 1 : 0, $id]); responder();

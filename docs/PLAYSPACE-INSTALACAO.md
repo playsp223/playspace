@@ -823,6 +823,31 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Insta traz as conversas antigas do Instagram e mostra em vermelho quem aguarda resposta (4.40)
+
+O dono: "No módulo Instagram, eu quero que você puxe as conversas também ... que tava no Instagram, que tem no Instagram ... tem um
+aguardando 1 hora. Eu quero visualizar quem que é. Eu quero que ele mostre em vermelho, que ele tá aguardando 1 hora."
+
+- As conversas antigas (Instagram pelo Zernio): antes o Insta trazia só a primeira página da caixa de entrada (as conversas mais novas).
+  Agora ele anda página por página na lista do Zernio (com o cursor), da conversa mais nova para a mais antiga, e traz as últimas
+  25 mensagens de cada uma, sem aviso no celular e sem marcar como não lida. Cada vez anda no máximo uns 20 segundos e guarda onde
+  parou; a próxima conferência (a cada minuto, com alguém usando o Play Space ou o Insta) continua dali, até o fim da lista ou até
+  600 conversas. A conversa que já está aqui em dia não é pedida de novo. Começa sozinho nas contas já conectadas.
+  Em Contas, a conta mostra "trazendo as conversas antigas (N até agora)" e, no fim, "conversas antigas trazidas".
+- Quem aguarda resposta: o tempo conta da primeira mensagem do cliente depois da última resposta da loja. Com 1 hora ou mais fica
+  vermelho; antes, amarelo. Vale para quem escreveu há até 7 dias (mais antigo fica só a etiqueta "sem resposta").
+  - Conversas: a linha de quem aguarda fica rosada e diz "Aguardando há 1 h 20 min"; no alto, a faixa vermelha "N pessoas aguardando
+    resposta há 1 hora ou mais · Ver quem é"; o botão "Sem resposta" virou "Aguardando", com o número, e lista quem espera há mais tempo
+    primeiro.
+  - Na conversa aberta, a faixa "Aguardando resposta há ..." embaixo do nome.
+  - Painel: em cima de tudo, "Aguardando resposta agora" (quem espera há mais tempo primeiro), não importa o período escolhido.
+  - Os tempos andam sozinhos na tela (a cada 30 segundos); quando a loja responde no Instagram, o vermelho some na próxima conferência.
+
+No servidor: `zrHistorico` (conversas-lib.php) guarda o progresso na conta do Zernio (`hist_cursor`, `hist_pos`, `hist_n`, `hist_ok`);
+roda no "Usar no Insta" e na conferência de tempos em tempos (`cvSincronizarDepois`) até terminar; para depois de 30 falhas seguidas.
+As conversas vão para a tela com `aguarda` (desde quando o cliente espera; `cvComEspera`), e o Painel ganha `aguardando` (`cvAguardandoAgora`).
+Testado com um Zernio de mentira (130 conversas inventadas em 3 páginas).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os botões do cupom mágico do sistema em dourado clarinho (4.39)
 
 O dono: "deixa os botões do sistema mais fraquinhos também."
