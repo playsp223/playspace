@@ -167,7 +167,7 @@ h1, h2, h3 { font-family: Poppins, Nunito, system-ui, sans-serif; margin: 0; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.17';
+const PS_PAGINA = '4.18';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -187,7 +187,7 @@ async function api(acao, dados) {
   try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Fin': '1' }, body: JSON.stringify(Object.assign({ acao }, dados || {})) }); }
   catch (e) { throw new Error('Sem conexão com o servidor. Confira a internet e tente de novo.'); }
   let j = {}; try { j = await r.json(); } catch (e) { /* resposta vazia */ }
-  if (r.status === 401 && acao !== 'duda_entrar') { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); throw new Error('Entre de novo.'); }
+  if (r.status === 401 && acao !== 'duda_entrar' && acao !== 'duda_atualizar') { EU = null; telaEntrar('Sua sessão terminou. Entre de novo.'); throw new Error('Entre de novo.'); }
   if (!r.ok || j.ok === false) throw new Error(j.erro || 'Não deu certo (erro ' + r.status + ').');
   return j;
 }
@@ -220,15 +220,16 @@ async function atualizarDuda() {
   catch (e) { return fim('Sem internet agora. Tente de novo em instantes.', 5000); }
   const noAr = String(j.atual || ''), nova = String(j.nova || '');
   if (nova && maisNova(nova, noAr)) {
-    if (!EU) return fim('Entre com o seu login e toque de novo no número da versão para atualizar.', 7000);
+    /* 4.18 (o dono: "ele tá pedindo pra entrar com o login pra atualizar a versão ... tire isso"): atualiza sem login. Com login, manda também
+       o bilhete (o servidor de antes da 4.18 ainda pede) */
     let bilhete = '';
-    try { bilhete = (await api('duda_atualizar')).bilhete || ''; } catch (e) { return fim(EU ? (e.message || 'Não deu para atualizar agora.') : '', 6000); }
+    if (EU) { try { bilhete = (await api('duda_atualizar')).bilhete || ''; } catch (e) { /* segue sem o bilhete */ } }
     aviso(`Atualizando para a versão ${nova}… (uns segundos)`, 90000);
     let r, k = {};
-    try { r = await fetch('../atualizar.php?acao=atualizar', { method: 'POST', credentials: 'same-origin', headers: { 'X-Pedido': 'duda', 'X-Bilhete': bilhete } }); k = await r.json(); }
+    try { r = await fetch('../atualizar.php?acao=atualizar', { method: 'POST', credentials: 'same-origin', headers: { 'X-Pedido': 'duda', ...(bilhete ? { 'X-Bilhete': bilhete } : {}) } }); k = await r.json(); }
     catch (e) { return fim('Não deu para atualizar agora. Tente de novo em instantes.', 6000); }
     if (k.ok) { aviso(`Pronto: versão ${k.versao}. Abrindo…`, 5000); setTimeout(() => abreVersao(k.versao), 900); return; }
-    if (r.status === 401) return fim('Entre com o seu login e toque de novo no número da versão para atualizar.', 7000);
+    if (r.status === 401) return fim('O servidor ainda está numa versão antiga: atualize uma vez pelo "Atualizar agora" do Play Space. Depois disso, este botão atualiza sem login.', 9000);
     if (r.status === 409) { aviso(`Abrindo a versão ${nova}…`, 4000); setTimeout(() => abreVersao(nova), 600); return; }
     return fim(k.erro || 'Não deu para atualizar agora. Tente de novo em instantes.', 7000);
   }

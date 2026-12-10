@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O número da versão do app da Duda atualiza sem login (4.18)
+
+Pedido do dono: "ele tá pedindo pra entrar com o login pra atualizar a versão, então eu preciso que você tire isso".
+
+- O botão **"Play Space · 4.18"** do app da Duda (na tela de entrar e no pé do relatório) atualiza **sem entrar com o login**: um toque confere no GitHub e, se há versão nova, o servidor atualiza e o app abre a versão nova sozinho.
+- Continua valendo:
+  - só baixa do repositório fixo do Play Space no GitHub;
+  - só instala uma versão **mais nova** que a do servidor (com tudo em dia, só avisa "O app já está na versão mais nova");
+  - só aceita o pedido de dentro da própria página;
+  - no máximo **uma atualização por minuto**.
+- O **Play Space** continua pedindo o login para atualizar ("Atualizar agora").
+- O registro das atualizações (atualizacoes.log, na pasta de dados) marca "pelo app da Duda, sem login".
+- Com o login, o app ainda manda o bilhete da 4.15, para funcionar também com um servidor mais antigo.
+- **A primeira vez:** esta versão (4.18) ainda precisa ser instalada pelo "Atualizar agora" do Play Space (ou entrando no app da Duda antes de tocar no número). Depois dela, o número atualiza sem login.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O app da Duda: a chave para 2 pessoas e as telas paradas (4.17)
 
 Pedidos do dono: "o login do José e da Duda abre o perfil da Duda. Apenas os dois", "as telas têm que travar no telefone ... no PC também não pode mexer. Tem que ocupar toda a tela", "compatibilidade para todos os iPhones" e "a animação dela tem que estar acontecendo".

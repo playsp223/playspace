@@ -53,6 +53,11 @@ function logadoDuda(): ?array {
   return ['id' => (int)$u['id'], 'papel' => 'gestor', 'app' => 'duda'];
 }
 try { require_once $aqui . '/api/lib.php'; iniciarSessao(); $logado = eu() ?: logadoDuda(); session_write_close(); $pastaReg = pastaDados(); } catch (Throwable $e) { $logado = ['papel' => 'sem-biblioteca']; }
+// 4.18 (o dono: "ele tá pedindo pra entrar com o login pra atualizar a versão ... tire isso"): o botão da versão do app da Duda atualiza sem
+// login. Continua valendo: só deste repositório fixo do GitHub, só para uma versão mais nova que a instalada, só pedido de dentro da página
+// e no máximo um por minuto. O Play Space continua pedindo o login
+$semLogin = false;
+if (!$logado && (string)($_SERVER['HTTP_X_PEDIDO'] ?? '') === 'duda') { $logado = ['papel' => 'app-duda']; $semLogin = true; }
 if (!$logado) sai(['ok' => false, 'erro' => 'Entre no Play Space para atualizar.'], 401);
 if (!$melhor) sai(['ok' => false, 'erro' => 'Não consegui ler a versão nova no GitHub. Tente de novo em instantes.'], 502);
 if (!version_compare($melhor['versao'], $atual, '>')) sai(['ok' => false, 'erro' => 'Você já está na versão mais nova (v' . $atual . ').'], 409);
@@ -91,5 +96,5 @@ foreach ($arquivos as $rel => $conteudo) {
 }
 if (!$n) sai(['ok' => false, 'erro' => 'Nenhum arquivo foi copiado. ' . implode(', ', $falhas)], 500);
 if (isset($arquivos['versao.json'])) { @file_put_contents($aqui . '/versao.json.novo', $arquivos['versao.json']); @rename($aqui . '/versao.json.novo', $aqui . '/versao.json'); }
-@file_put_contents($pastaReg . '/atualizacoes.log', date('Y-m-d H:i') . " · v$atual → v$versaoNova ({$melhor['ramo']}) · $n arquivos" . ($falhas ? ' · falhou: ' . implode(', ', $falhas) : '') . "\n", FILE_APPEND);
+@file_put_contents($pastaReg . '/atualizacoes.log', date('Y-m-d H:i') . " · v$atual → v$versaoNova ({$melhor['ramo']}) · $n arquivos" . ($semLogin ? ' · pelo app da Duda, sem login' : '') . ($falhas ? ' · falhou: ' . implode(', ', $falhas) : '') . "\n", FILE_APPEND);
 sai(['ok' => true, 'versao' => $versaoNova, 'arquivos' => $n, 'falhas' => $falhas]);
