@@ -823,6 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os tipos de venda em cada forma de pagamento do caixa (4.44)
+
+O dono: "quando eu clicar em cada forma de pagamento, visualizar pacotes vendidos no dia, visualizar pacotes, que aí vai aparecer, eu clico
+e vai listar todos os pacotes, visualizar carrinhos, aí eu clico e vai visualizar todos os carrinhos. Enfim, tudo que tiver de venda no dia,
+trinchado ali pra mim poder filtrar só aquilo".
+
+- Em Finalizados do dia, ao tocar numa forma (Crédito, Pix, Dinheiro, Débito, Link), a lista agora tem no alto os **tipos de venda** daquele
+  dia: **Tudo**, **Pacotes**, **Carrinhos**, **Recreação avulsa**, **Festas**, **Produtos**, **Eventos proprietários**, **Eventos
+  externos** e **Outros**. Só aparecem os que tiveram venda naquela forma; cada um mostra quantas vendas e quanto deu.
+- Um toque no tipo mostra só ele: a lista, o título ("Crédito · Pacotes · R$ ...") e o total embaixo ("Total de pacotes no crédito")
+  acompanham. Tocar de novo no mesmo tipo, ou em **Tudo**, volta a lista inteira.
+- O tipo é o mesmo do resumo do caixa (o pacote de horas é Pacotes, o carrinho é Carrinhos...). A devolução ao cliente entra no tipo da
+  venda devolvida (o total do tipo já desconta).
+- Vale também para outro dia (Ontem, Outra data) e para a unidade escolhida. A lixeira do gestor continua em cada linha; depois de excluir,
+  a lista volta no mesmo tipo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Insta responde as mensagens do Instagram (4.43)
 
 O dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir responder".

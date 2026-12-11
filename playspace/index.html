@@ -1215,6 +1215,17 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .cx-formas > .cx-fm:hover { border-color: var(--coral); background: var(--card); }
 .cxf-l .cxf-it { gap: 12px; } .cxf-it .cxf-h { flex: none; min-width: 42px; font-weight: 800; color: var(--tinta-2); font-size: 13px; }
 .cxf-it .txt b small { font-weight: 700; color: var(--tinta-2); } .cxf-it > b.num { flex: none; font-weight: 800; } .cxf-dev > b.num, .cxf-dev .txt span { color: var(--erro); }
+/* 4.44: os tipos de venda na lista de uma forma do caixa (o filtro) */
+.cxf-tp { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 4px 0 12px; }
+.cxf-tp button { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 50px; padding: 6px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--borda); color: var(--tinta); text-align: left; transition: background .25s, color .25s, transform .3s var(--spring); }
+.cxf-tp button:active { transform: scale(.97); }
+.cxf-tp-n { display: flex; align-items: center; gap: 6px; width: 100%; font-family: var(--display); font-weight: 700; font-size: 13.5px; line-height: 1.15; }
+.cxf-tp-n b { margin-left: auto; flex: none; min-width: 22px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--menta); color: var(--tinta); font-size: 11.5px; display: inline-flex; align-items: center; justify-content: center; }
+.cxf-tp small { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+.cxf-tp button[aria-pressed="true"] { background: var(--tinta); color: var(--creme); border-color: var(--tinta); }
+.cxf-tp button[aria-pressed="true"] small { color: var(--creme); opacity: .85; } .cxf-tp button[aria-pressed="true"] .cxf-tp-n b { background: var(--coral); color: #fff; }
+.cxf-tp .cxf-tp-ev-ext { border-left: 4px solid var(--ev-ext); } .cxf-tp .cxf-tp-ev-prop { border-left: 4px solid var(--ev-prop); }
+@media (max-width: 380px) { .cxf-tp { grid-template-columns: 1fr 1fr; } .cxf-tp button { padding: 6px 10px; } .cxf-tp-n { font-size: 12.5px; } }
 /* 3.19 (o dono: "otimiza mais essa tela também, tá muito apertado tudo"): o Pagamento da saída no computador fica largo e em duas colunas:
    à esquerda os detalhes do cliente e os itens; à direita, do "Pagamento" para baixo (pacote ou avulso, as horas, as formas, o desconto e o
    botão). São colunas de texto: o "Pagamento" começa a segunda coluna. No celular, como antes */
@@ -2910,7 +2921,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.43';
+const VERSAO = '4.44';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5631,7 +5642,7 @@ async function excluirCxOk(el) { const X = FXX; if (!X || !gestor()) return; con
   try { let r; if (MODO === 'servidor') { r = await api('caixa_excluir', { venda: X.venda, motivo, senha }); if (r.aviso) XC_MEUS.add(+r.aviso.id); await carregar(); }
     else { if (!quemAutorizaPrevia('desconto', senha)) throw new Error('A senha não confere com a do gestor.'); r = excluirCxPrevia(X.venda, MAI(motivo)); if (r.erro) throw new Error(r.erro); }
     FXX = null; fecharFolha(); desenhar(true); if (LADO) buscarHistorico(); toast(`Excluído do caixa${r.devolver ? ' · devolver ao cliente: ' + r.devolver : ''}`);
-    if (CXF_F) setTimeout(() => folhaCxForma(CXF_F), 450);
+    if (CXF_F) setTimeout(() => folhaCxForma(CXF_F, true), 450);
     if (MODO !== 'servidor' && r.aviso) xcMostra(r.aviso);   /* (prévia: uma tela só; o aviso aparece aqui para ver como fica nas outras) */
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('fxx-senha', e); } }
 function excluirCxPrevia(vid, M) {   /* (prévia) o mesmo que o servidor faz */
@@ -5662,19 +5673,41 @@ function xcMostra(a) { let box = document.getElementById('xc-av'); if (!box) { b
   const it = document.createElement('div'); it.className = 'xc-it'; it.dataset.xc = String(+a.id); it.setAttribute('role', 'alert');
   it.innerHTML = `<div class="xc-cab">${ic(IC.lixo, 18)}<b>Saldo excluído</b><small>${isNaN(+em) ? '' : hora(em)}</small></div><p>${esc(t)}</p><button type="button" class="bt tap xc-ok" data-act="xc-ok" data-id="${+a.id}">OK</button>`;
   box.appendChild(it); try { bipe(); } catch (e) { } }
-async function folhaCxForma(f) {
+/* 4.44 (o dono: "quando eu clicar em cada forma de pagamento, visualizar pacotes vendidos no dia, visualizar pacotes ... visualizar carrinhos,
+   aí eu clico e vai visualizar todos os carrinhos. Enfim, tudo que tiver de venda no dia, trinchado ali pra mim poder filtrar só aquilo"): na lista
+   de cada forma (Crédito, Pix...), os tipos de venda daquele dia, cada um com quantas vendas e quanto deu. Um toque filtra a lista só naquele tipo
+   (o total embaixo e o do título acompanham); Tudo volta a lista inteira. A devolução entra no tipo da venda devolvida */
+const CXF_TIPOS = [['pacotes', 'Pacotes'], ['carrinhos', 'Carrinhos'], ['recreacao', 'Recreação avulsa'], ['festa', 'Festas'], ['produtos', 'Produtos'], ['ev_prop', 'Eventos proprietários'], ['ev_ext', 'Eventos externos'], ['outros', 'Outros']];
+let CXF_G = '', CXF_R = null;
+const cxfTipo = x => CXF_TIPOS.some(t => t[0] === x.g) ? x.g : 'outros';
+async function folhaCxForma(f, manter) {
   const fm = FORMAS.find(x => x[0] === f); if (!fm) return; const dia = S.cxDia && S.cxDia < cxHoje() ? S.cxDia : null, uni = cxUni();
   let r; try { r = MODO === 'servidor' ? await api('caixa_forma', { forma: f, dia: dia || '', uni }) : cxFormaPrevia(f); } catch (e) { toast(e.message); return; }
-  const L = r.itens || [], D = r.dev || [], tot = centavos(L.reduce((t, x) => t + x.v, 0) - D.reduce((t, x) => t + x.v, 0));
+  if (!manter || CXF_F !== f) CXF_G = '';
+  CXF_F = f; CXF_R = { fm, dia, uni, L: r.itens || [], D: r.dev || [] };
+  if (CXF_G && !CXF_R.L.concat(CXF_R.D).some(x => cxfTipo(x) === CXF_G)) CXF_G = '';
+  const [tit, corpo] = cxfMontar(); abrirFolha(tit, `<div id="cxf-c">${corpo}</div>`, fm[1] + ' · pagamentos do caixa');
+}
+function cxfFiltrar(g) { if (!CXF_R) return; CXF_G = g === CXF_G ? '' : g; const c = $('#cxf-c'); if (!c) return; const [tit, corpo] = cxfMontar(); c.innerHTML = corpo;
+  const h = c.closest('.folha') && c.closest('.folha').querySelector('.cab-f h2'); if (h) h.innerHTML = tit;
+  const b = c.querySelector('.cxf-tp [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }
+function cxfMontar() {
+  const { fm, dia, uni, L: L0, D: D0 } = CXF_R, soma = (L, D) => centavos(L.reduce((t, x) => t + x.v, 0) - D.reduce((t, x) => t + x.v, 0));
+  const tp = CXF_TIPOS.map(([g, n]) => { const l = L0.filter(x => cxfTipo(x) === g), d = D0.filter(x => cxfTipo(x) === g); return { g, n, q: l.length, d: d.length, v: soma(l, d) }; }).filter(t => t.q || t.d);
+  const sel = tp.find(t => t.g === CXF_G), L = sel ? L0.filter(x => cxfTipo(x) === CXF_G) : L0, D = sel ? D0.filter(x => cxfTipo(x) === CXF_G) : D0, tot = soma(L, D);
   const onde = uni > 0 ? nomeUni(uni) : uni === -1 ? 'sem unidade' : unidades().length > 1 ? 'todas as unidades' : '', quando = dia ? 'Caixa de ' + nascBR(dia) : 'Caixa de hoje';
   const hr = q => hora(dataDe(q)), quem = x => esc(x.resp || x.nome || 'Cliente') + (x.resp && x.nome ? ` <small>· ${esc(x.nome)}</small>` : '');
   const vend = x => x.vend ? 'vendeu ' + esc(primeiro(x.vend)) : x.por ? 'por ' + esc(primeiro(x.por)) : '';
-  CXF_F = f;
   const linha = x => `<div class="cxf-w"><button type="button" class="it tap cxf-it${/^ev_(ext|prop)$/.test(x.g || '') ? ' ev-' + x.g.slice(3) : ''}" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>${esc(x.oque)}${CXF_GRUPO[x.g] && !new RegExp(CXF_GRUPO[x.g], 'i').test(x.oque) ? ' · ' + CXF_GRUPO[x.g] : ''}${vend(x) ? ' · ' + vend(x) : ''}${uni === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>${cxLixo(x)}</div>`;
   const lin = x => `<div class="it cxf-it cxf-dev"><span class="cxf-h num">${hr(x.q)}</span><div class="txt"><b>${quem(x)}</b><span>devolvido ao cliente${x.oque ? ' · ' + esc(x.oque) : ''}</span></div><b class="num">− ${brl2(x.v)}</b></div>`;
-  abrirFolha(`${fm[1]} · ${brl2(tot)}`, `<p class="explica">${quando}${onde ? ' · ' + esc(onde) : ''} · ${L.length} ${L.length === 1 ? 'pagamento' : 'pagamentos'} ${fm[2]}. Toque no cliente para abrir o histórico.</p>
+  const pg = n => `${n} ${n === 1 ? 'pagamento' : 'pagamentos'}`;
+  const bt = (g, n, q, v) => `<button type="button" class="tap${g ? ' cxf-tp-' + g.replace('_', '-') : ''}" data-act="cxf-tipo" data-g="${g}" aria-pressed="${(CXF_G || '') === g}"><span class="cxf-tp-n">${n}<b>${q}</b></span><small class="num">${brl2(v)}</small></button>`;
+  const chips = tp.length ? `<div class="cxf-tp" role="group" aria-label="Filtrar pelo tipo de venda">${bt('', 'Tudo', L0.length, soma(L0, D0))}${tp.map(t => bt(t.g, t.n, t.q, t.v)).join('')}</div>` : '';
+  const tit = `${fm[1]}${sel ? ' · ' + sel.n : ''} · ${brl2(tot)}`;
+  const corpo = `<p class="explica">${quando}${onde ? ' · ' + esc(onde) : ''} · ${sel ? `${pg(L.length)} de <b>${sel.n.toLowerCase()}</b> ${fm[2]} (de ${L0.length} no total)` : `${pg(L0.length)} ${fm[2]}`}. ${tp.length ? 'Toque no tipo de venda para ver só ele; toque' : 'Toque'} no cliente para abrir o histórico.</p>${chips}
     ${L.length || D.length ? `<div class="grupo cxf-l">${L.map(linha).join('')}${D.map(lin).join('')}</div>` : `<div class="card vazio"><b>Nenhum pagamento ${fm[2]} ${dia ? 'neste dia' : 'hoje'}.</b></div>`}
-    ${L.length || D.length ? `<div class="total"><span>Total ${fm[2]}</span><b class="num">${brl2(tot)}</b></div>` : ''}`);
+    ${L.length || D.length ? `<div class="total"><span>Total${sel ? ' de ' + sel.n.toLowerCase() : ''} ${fm[2]}</span><b class="num">${brl2(tot)}</b></div>` : ''}`;
+  return [tit, corpo];
 }
 function folhaCxAReceber() { const dia = CX_ATIVO || isoDia(agora), L = fiadosLista().filter(x => fdDia(x) === dia), T = L.length ? L : fiadosLista();
   if (T.length === 1) { folhaFiadoReceber(T[0].venda); return; } if (!T.length) { toast('Nada a receber'); return; }
@@ -14752,7 +14785,7 @@ const ACOES = {
   pacotes: () => folhaPacotes(),
   festa: () => folhaParaQuem({ festa: true }),
   vfut: () => folhaParaQuem({ vfut: true }), 'vf-pedir': el => pedirVendaFutura(el), 'vf-pago': el => vfMarcarPago(el.dataset.c),   /* 2.08 */
-  'cx-forma': el => folhaCxForma(el.dataset.f),   /* 3.20 */ 'cx-excluir': el => folhaExcluirCx(el), 'cx-excluir-ok': el => excluirCxOk(el), 'xc-ok': el => { const x = el.closest('.xc-it'); if (x) x.remove(); },   /* 3.54 */
+  'cx-forma': el => folhaCxForma(el.dataset.f),   /* 3.20 */ 'cxf-tipo': el => cxfFiltrar(el.dataset.g),   /* 4.44 */ 'cx-excluir': el => folhaExcluirCx(el), 'cx-excluir-ok': el => excluirCxOk(el), 'xc-ok': el => { const x = el.closest('.xc-it'); if (x) x.remove(); },   /* 3.54 */
   'fiado-receber': el => folhaFiadoReceber(+el.dataset.v), 'fiado-ok': el => fiadoOk(el), 'cx-arec': () => folhaCxAReceber(),   /* 3.05 */
   'vender-pac': () => folhaParaQuem({ venderPac: true }), cortesia: () => folhaParaQuem({ cortesia: true }),   /* 3.26 · 3.56: para todos (o operador pede ao gestor) */
   'cortp-h': el => { hmPor('cortp-h', +el.dataset.h * 60); },   /* 3.39 */ 'cortp-pedir': el => pedirCortesia(el), 'cortp-tirar': el => tirarPedidoCortesia(+el.dataset.id),   /* 3.30 */
