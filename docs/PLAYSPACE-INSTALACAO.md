@@ -823,6 +823,29 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Bater caixa: o gestor autoriza o fechamento quando não bate, e o valor do sistema à vista (4.45)
+
+O dono: "no bater caixa, o gestor ... se o caixa não bater, tem que ter aí tipo essa notificação aparece toda em vermelho para o gestor,
+caixa não bateu e autorizar fechamento. Então, elas podem finalizar o caixa mediante autorização do gestor ... quando elas forem bater o
+caixa, elas podem visualizar o valor ... deixar o valor que tá no sistema para elas digitarem o valor que tá no caixa delas, olhando com o
+que tá no sistema".
+
+- No **Bater caixa**, cada forma (Pix, Dinheiro, Crédito, Débito, Link, A receber) mostra **o valor do sistema** em cima do campo. A
+  atendente escreve o valor da notinha embaixo e vê na hora se **bateu**, se **falta** ou se **sobra** (e o total do sistema e o da
+  notinha). Isto desfaz de propósito o 3.94, que escondia os valores: foi o pedido do dono.
+- Se não bater, a tentativa fica registrada (como antes) e vai para o gestor o pedido **Caixa não bateu**, todo em vermelho: no cartão de
+  autorizações (com o bipe), na janela de pedido em foco, no painel e em Aprovações. Mostra a unidade, quem tentou, e em cada forma a
+  notinha, o sistema e a diferença. Botões: **Autorizar fechamento** e **Não autorizar**.
+- **Autorizado**: aquela tentativa vira o fechamento do dia, com quem autorizou. A loja fecha (só o gestor lança, como no caixa batido) e o
+  registro do dia guarda "Caixa fechado com autorização do gestor", com as diferenças. Nos Finalizados aparece "Caixa fechado com
+  autorização de ..." e a diferença. A atendente recebe o aviso na tela dela.
+- **Não autorizado**: a loja continua aberta; a atendente recebe o aviso e bate de novo.
+- Uma tentativa por unidade espera o gestor: bater de novo troca a anterior; se bater certo, o pedido sai sozinho. Se entrou ou saiu
+  dinheiro depois da tentativa, o gestor não autoriza aquela (o sistema avisa) e a atendente bate de novo. Com criança no espaço ou
+  carrinho fora, também não fecha.
+- O gestor que bate o caixa e não bate autoriza ali mesmo, na pendência. Continuam as 3 tentativas por dia e o "Conferi: liberar novas
+  tentativas" do gestor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os tipos de venda em cada forma de pagamento do caixa (4.44)
 
 O dono: "quando eu clicar em cada forma de pagamento, visualizar pacotes vendidos no dia, visualizar pacotes, que aí vai aparecer, eu clico

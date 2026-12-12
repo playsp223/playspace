@@ -629,6 +629,11 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN duda INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 73');
   }
+  if ($v < 74) { /* 4.45: o caixa que não bateu e fechou com a autorização do gestor (quem autorizou e quando) */
+    try { $pdo->exec("ALTER TABLE caixa_fechado ADD COLUMN autorizado_por TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { }
+    try { $pdo->exec('ALTER TABLE caixa_fechado ADD COLUMN autorizado_em TEXT'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 74');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -1064,7 +1069,7 @@ const PEDIDO_JUNTO_SEG = 120;   // o desconto já usado em parte só completa a 
 function podeDecidir(array $u, string $tipo): bool { return $tipo === 'cancelar_venda' ? podeEstornar($u) : ($tipo === 'valor' ? in_array($u['papel'] ?? '', ['gestor', 'supervisor'], true) : ($u['papel'] ?? '') === 'gestor'); }   // 1.33: a alteração de valor, a supervisora ou o gestor
 function quemDecide(string $tipo): string { return $tipo === 'cancelar_venda' ? quemEstorna() : ($tipo === 'valor' ? 'o supervisor ou o gestor' : 'o gestor'); }
 const PARC_ONDE = ['festa' => 'festa', 'venda' => 'venda', 'saida' => 'saída', 'devolucao' => 'devolução', 'receber' => 'a receber'];   // 1.89: de onde é o pedido do crédito em mais vezes
-const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd', 'produto'];   /* 3.69: e o pedido de PCD */   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
+const PEDIDO_SEM_VENDA = ['desconto', 'valor', 'parcelas', 'venda_futura', 'cortesia', 'duplicado', 'pcd', 'produto', 'caixa'];   /* 4.45: o caixa que não bateu (nasce no Bater caixa, não no pedido_criar) */   /* 3.69: e o pedido de PCD */   // 1.33: os pedidos que nascem antes da venda (os outros são de uma venda que já existe)
 function pedido(int $id): ?array { $q = db()->prepare('SELECT * FROM pedidos WHERE id = ?'); $q->execute([$id]); return $q->fetch() ?: null; }
 function pedidoPublico(array $p): array {
   $d = json_decode((string)$p['dados'], true);
@@ -1259,6 +1264,8 @@ function pedidoDecidir(int $id, array $g, bool $ok, string $como = 'toque', bool
   }
   if ($ok && $tipo === 'valor' && $p['venda_id'] !== null) { $extra['alterada'] = alterarVendaNaSaida($p, $g); $status = 'usado'; $resultado = 'VALOR ALTERADO NA VENDA'; }   // 1.39
   if ($ok && $tipo === 'cortesia') { $extra['cortesia'] = cortesiaLancar($p, $g); $status = 'usado'; $resultado = 'AS HORAS ENTRARAM NO SALDO'; }   /* 3.30 */
+  if ($ok && $tipo === 'caixa') { $extra = cxAutorizar($p, $g); $status = 'usado'; $resultado = 'CAIXA FECHADO COM AUTORIZAÇÃO'; }   /* 4.45 */
+  if (!$ok && $tipo === 'caixa') { $dc = json_decode((string)$p['dados'], true) ?: []; registrar('obs', null, '', 'Bater caixa: o gestor não autorizou o fechamento com a diferença (tentativa de ' . maiusculo(primeiroNome((string)$p['pedido_nome'])) . ' às ' . substr((string)$p['pedido_em'], 11, 5) . ') · ' . maiusculo(primeiroNome((string)$g['nome'])), null, (int)($dc['uni'] ?? 0) ?: null); }
   if ($ok && $tipo === 'produto') { $extra = produtoCTLancar($p, $g); $status = 'usado'; $resultado = !empty($extra['produto_ja']) ? 'O PRODUTO JÁ ESTAVA NO CADASTRO' : 'PRODUTO CADASTRADO NA CASA TOM'; }   /* 4.33 */
   if ($ok && $tipo === 'pcd') { $extra['pcd'] = pcdLancar($p, $g); $status = 'usado'; $resultado = $extra['pcd']['pcd'] ? 'MARCADA COMO CRIANÇA PCD' : 'DESMARCADA (NÃO É MAIS PCD)'; }   /* 3.69 */
   if ($ok && $tipo === 'venda_futura') { $extra['vfut'] = vfutLancar($p, $g); $status = 'usado'; $resultado = !empty($extra['vfut']['fiado']) ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; }   /* 2.08; 3.05: o pacote futuro vira a venda do dia (fiado) */
@@ -2870,7 +2877,7 @@ function cxSomaFormas(int $u, ?string $dia = null): array {
 function caixaFechadoPublico(array $l): array {
   return ['id' => (int)$l['id'], 'dia' => (string)$l['dia'], 'uni' => (int)$l['unidade_id'], 'em' => (string)$l['fechado_em'], 'por' => (string)$l['fechado_por'], 'estado' => (string)$l['estado'],
     'notinha' => json_decode((string)$l['notinha'], true) ?: [], 'sistema' => json_decode((string)$l['sistema'], true) ?: [], 'reaberto_em' => $l['reaberto_em'] ?: null, 'reaberto_por' => (string)$l['reaberto_por'],
-    'ruins' => cxRuins($l)];   /* 3.94: as formas que não bateram (o que a atendente vê, sem os valores) */
+    'ruins' => cxRuins($l), 'aut' => (string)($l['autorizado_por'] ?? ''), 'aut_em' => ($l['autorizado_em'] ?? null) ?: null];   /* 3.94: as formas que não bateram. 4.45: aut = o gestor que autorizou o fechamento com a diferença */
 }
 function cxRuins(array $l): array { $n = json_decode((string)$l['notinha'], true) ?: []; $s = json_decode((string)$l['sistema'], true) ?: []; $o = [];
   foreach (CX_FORMAS as $f => $x) if (abs((float)($s[$f] ?? 0) - (float)($n[$f] ?? 0)) >= 0.01) $o[] = $f; return $o; }
@@ -2881,12 +2888,51 @@ const CX_TENTATIVAS = 3;
 function cxTentativas(int $u, ?string $dia = null): int { $q = db()->prepare("SELECT COUNT(*) FROM caixa_fechado WHERE dia = ? AND unidade_id = ? AND estado = 'pendente' AND reaberto_em IS NULL"); $q->execute([$dia ?: date('Y-m-d'), $u]); return (int)$q->fetchColumn(); }
 function caixasFechados(?string $dia = null, int $so = 0): array {   /* os fechamentos e as tentativas do dia ($so > 0: só a unidade; -2: nada) */
   if ($so < -1) return []; $q = db()->prepare('SELECT * FROM caixa_fechado WHERE dia = ?' . ($so > 0 ? ' AND unidade_id = ' . (int)$so : '') . ' ORDER BY id'); $q->execute([$dia ?: date('Y-m-d')]);
-  $g = (eu()['papel'] ?? '') === 'gestor';
-  return array_map(function ($l) use ($g) { $x = caixaFechadoPublico($l); if (!$g) { $x['notinha'] = []; $x['sistema'] = []; } $x['liberada'] = $x['estado'] === 'pendente' && $x['reaberto_em'] !== null; return $x; }, $q->fetchAll());
+  /* 4.45 (o dono: "era legal deixar o valor que tá no sistema para elas digitarem o valor que tá no caixa delas, olhando com o que tá no
+     sistema"): a atendente volta a ver os valores do sistema e da notinha (o 3.94 escondia); ela continua vendo só a unidade dela ($so) */
+  return array_map(function ($l) { $x = caixaFechadoPublico($l); $x['liberada'] = $x['estado'] === 'pendente' && $x['reaberto_em'] !== null; return $x; }, $q->fetchAll());
 }
 function lojaFechada(int $u, ?string $dia = null): ?array {
   $q = db()->prepare("SELECT * FROM caixa_fechado WHERE dia = ? AND unidade_id = ? AND estado = 'fechado' AND reaberto_em IS NULL ORDER BY id DESC LIMIT 1"); $q->execute([$dia ?: date('Y-m-d'), $u]);
   $l = $q->fetch(); return $l ?: null;
+}
+/* 4.45 (o dono: "se o caixa não bater, tem que ter ... essa notificação aparece toda em vermelho para o gestor, caixa não bateu e autorizar
+   fechamento. Então, elas podem finalizar o caixa mediante autorização do gestor"): a tentativa que não bateu vira o pedido 'caixa' (o mesmo
+   cartão de autorizações do gestor, com o bipe). Uma por unidade: a tentativa nova troca a anterior. Autorizado, a própria tentativa vira o
+   fechamento (estado 'fechado', com quem autorizou) e a loja fecha */
+function cxNomeUni(int $u): string { $q = db()->prepare('SELECT nome FROM unidades WHERE id = ?'); $q->execute([$u]); return (string)($q->fetchColumn() ?: 'UNIDADE ' . $u); }
+function cxPedidosTira(int $u, string $porque): void {
+  $q = db()->prepare("SELECT id, dados FROM pedidos WHERE tipo = 'caixa' AND status = 'pendente'"); $q->execute();
+  foreach ($q->fetchAll() as $x) { $d = json_decode((string)$x['dados'], true); if (is_array($d) && (int)($d['uni'] ?? 0) === $u) db()->prepare("UPDATE pedidos SET status = 'cancelado', resultado = ? WHERE id = ? AND status = 'pendente'")->execute([$porque, (int)$x['id']]); }
+}
+function cxPedido(array $us, int $u, int $cf, array $nt, array $sis, array $pend): array {
+  cxPedidosTira($u, 'TROCADO POR OUTRA TENTATIVA');
+  $dif = 0.0; foreach ($pend as $x) $dif = round($dif + $x['notinha'] - $x['sistema'], 2); $nu = cxNomeUni($u);
+  $dados = ['cf' => $cf, 'uni' => $u, 'dia' => date('Y-m-d'), 'pend' => $pend, 'notinha' => $nt, 'sistema' => $sis, 'dif' => $dif, 'atendente' => maiusculo(primeiroNome((string)$us['nome']))];
+  $texto = 'Caixa não bateu · ' . $nu . ': ' . implode('; ', array_map(fn($x) => CX_FORMAS[$x['f']] . ' (notinha ' . dinheiro($x['notinha']) . ', sistema ' . dinheiro($x['sistema']) . ')', $pend));
+  db()->prepare("INSERT INTO pedidos (tipo, status, crianca_id, venda_id, nome, resp, texto, motivo, valor, dados, pedido_por, pedido_nome, pedido_em, unidade_id) VALUES ('caixa', 'pendente', NULL, NULL, ?, '', ?, '', ?, ?, ?, ?, ?, ?)")
+    ->execute([$nu, $texto, $dif, json_encode($dados, JSON_UNESCAPED_UNICODE), (int)$us['id'], (string)$us['nome'], agora(), $u]);
+  return pedidoPublico(pedido((int)db()->lastInsertId()));
+}
+function cxAutorizar(array $p, array $g): array {
+  $d = json_decode((string)$p['dados'], true) ?: []; $u = (int)($d['uni'] ?? 0); $cf = (int)($d['cf'] ?? 0); $dia = (string)($d['dia'] ?? date('Y-m-d'));
+  $sai = function (string $res, string $msg, int $cod = 409) use ($p) { db()->prepare("UPDATE pedidos SET status = 'cancelado', resultado = ? WHERE id = ? AND status = 'pendente'")->execute([$res, (int)$p['id']]); falha($msg, $cod); };
+  $q = db()->prepare("SELECT * FROM caixa_fechado WHERE id = ? AND unidade_id = ? AND estado = 'pendente'"); $q->execute([$cf, $u]); $l = $q->fetch(); $q->closeCursor();
+  if (!$l) $sai('A TENTATIVA NÃO ESTÁ MAIS PENDENTE', 'Esta tentativa de bater o caixa não está mais pendente. O pedido saiu da lista.');
+  if (lojaFechada($u, $dia)) $sai('A LOJA JÁ ESTAVA FECHADA', 'O caixa desta unidade já foi batido nesse dia: a loja já está fechada.');
+  if ($dia === date('Y-m-d')) {
+    $qd = db()->prepare('SELECT nome FROM criancas WHERE ativo = 1 AND entrou IS NOT NULL AND unidade_id = ? ORDER BY nome'); $qd->execute([$u]); $dentro = $qd->fetchAll(PDO::FETCH_COLUMN);
+    if ($dentro) falha('Ainda tem criança no espaço: ' . implode(', ', $dentro) . '. Dê a saída de todas antes de autorizar o fechamento.', 409);
+    foreach (alugueis() as $a) if ((int)($a['uni'] ?? 0) === $u) falha('Ainda tem carrinho fora da loja (' . mb_strtoupper((string)$a['n']) . '). Registre a devolução antes de autorizar o fechamento.', 409);
+  }
+  $era = json_decode((string)$l['sistema'], true) ?: []; $agora = cxSomaFormas($u, $dia);
+  foreach (CX_FORMAS as $f => $x) if (abs((float)($era[$f] ?? 0) - (float)($agora[$f] ?? 0)) >= 0.01) $sai('O CAIXA MUDOU DEPOIS DA TENTATIVA', 'Depois dessa tentativa o caixa mudou (' . $x . ': era ' . dinheiro((float)($era[$f] ?? 0)) . ', agora ' . dinheiro((float)($agora[$f] ?? 0)) . '). Peça para bater o caixa de novo.');
+  $q = db()->prepare("UPDATE pedidos SET status = 'usado' WHERE id = ? AND status = 'pendente'"); $q->execute([(int)$p['id']]); if (!$q->rowCount()) falha('Este pedido já foi respondido em outro aparelho.', 409);
+  $gn = maiusculo(primeiroNome((string)$g['nome'])); $em = date('Y-m-d H:i:s');
+  db()->prepare("UPDATE caixa_fechado SET estado = 'fechado', autorizado_por = ?, autorizado_em = ? WHERE id = ? AND estado = 'pendente'")->execute([$gn, $em, $cf]);
+  $pend = (array)($d['pend'] ?? []);
+  registrar('obs', null, '', 'Caixa fechado com autorização do gestor: não bateu (' . implode('; ', array_map(fn($x) => (CX_FORMAS[$x['f'] ?? ''] ?? '') . ': notinha ' . dinheiro((float)($x['notinha'] ?? 0)) . ', sistema ' . dinheiro((float)($x['sistema'] ?? 0)), $pend)) . ') · tentativa de ' . (string)$l['fechado_por'] . ' às ' . substr((string)$l['fechado_em'], 11, 5) . ' · autorizado por ' . $gn . ' · a loja fechou', null, $u);
+  return ['fechados' => caixasFechados($dia, 0), 'fechou' => $u];
 }
 /* com a loja fechada, quem não é o gestor não lança nada no dia, na unidade (o que foi feito sem internet antes do fechamento ainda entra) */
 function lojaFechadaBarra(string $acao): void {

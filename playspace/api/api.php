@@ -276,10 +276,11 @@ switch ($acao) {
     if ($car) responder(['fechou' => false, 'criancas' => [], 'carrinhos' => $car, 'pend' => []]);
     $sis = cxSomaFormas($u); $pend = []; foreach (CX_FORMAS as $f => $nome) if (abs($sis[$f] - $nt[$f]) >= 0.01) $pend[] = ['f' => $f, 'notinha' => $nt[$f], 'sistema' => $sis[$f]];
     $quem = maiusculo(primeiroNome((string)$us['nome']));
-    db()->prepare('INSERT INTO caixa_fechado (dia, unidade_id, fechado_em, fechado_por, por_id, estado, notinha, sistema) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([date('Y-m-d'), $u, date('Y-m-d H:i:s'), $quem, (int)($us['id'] ?? 0), $pend ? 'pendente' : 'fechado', json_encode($nt), json_encode($sis)]);
-    registrar('obs', null, '', $pend ? 'Bater caixa: não bateu (' . implode('; ', array_map(fn($x) => CX_FORMAS[$x['f']] . ': notinha ' . dinheiro($x['notinha']) . ', sistema ' . dinheiro($x['sistema']), $pend)) . ') · ' . $quem : 'Caixa batido: tudo bateu e a loja fechou · ' . $quem, null, $u);
-    if ($us['papel'] !== 'gestor') $pend = array_map(fn($x) => ['f' => $x['f']], $pend);   /* 3.94 (C3): sem o valor do sistema para a atendente */
-    responder(['fechou' => !$pend, 'pend' => $pend, 'resta' => $pend ? max(0, CX_TENTATIVAS - cxTentativas($u)) : null, 'fechados' => caixasFechados(null, $us['papel'] === 'gestor' ? 0 : $u)]);
+    db()->prepare('INSERT INTO caixa_fechado (dia, unidade_id, fechado_em, fechado_por, por_id, estado, notinha, sistema) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([date('Y-m-d'), $u, date('Y-m-d H:i:s'), $quem, (int)($us['id'] ?? 0), $pend ? 'pendente' : 'fechado', json_encode($nt), json_encode($sis)]); $cf = (int)db()->lastInsertId();
+    registrar('obs', null, '', $pend ? 'Bater caixa: não bateu (' . implode('; ', array_map(fn($x) => CX_FORMAS[$x['f']] . ': notinha ' . dinheiro($x['notinha']) . ', sistema ' . dinheiro($x['sistema']), $pend)) . ') · ' . $quem . ' · pedido de autorização ao gestor' : 'Caixa batido: tudo bateu e a loja fechou · ' . $quem, null, $u);
+    /* 4.45: não bateu: o pedido "Caixa não bateu" vai para o gestor (ele autoriza o fechamento com a diferença); bateu: um pedido que ainda esperava sai */
+    $ped = $pend ? cxPedido($us, $u, $cf, $nt, $sis, $pend) : null; if (!$pend) cxPedidosTira($u, 'O CAIXA BATEU NUMA NOVA TENTATIVA');
+    responder(['fechou' => !$pend, 'pend' => $pend, 'sistema' => $sis, 'resta' => $pend ? max(0, CX_TENTATIVAS - cxTentativas($u)) : null, 'pedido' => $ped, 'pedidos' => pedidosDaTela($us), 'fechados' => caixasFechados(null, $us['papel'] === 'gestor' ? 0 : $u)]);
   }
   case 'caixa_reabrir': { /* 3.93: o gestor reabre a loja no dia (a atendente volta a lançar). Nada é apagado */
     $us = exigir(['gestor']); $id = (int)($in['id'] ?? 0); $q = db()->prepare("SELECT * FROM caixa_fechado WHERE id = ? AND estado = 'fechado' AND reaberto_em IS NULL"); $q->execute([$id]); $l = $q->fetch();
@@ -293,6 +294,10 @@ switch ($acao) {
     $q = db()->prepare("UPDATE caixa_fechado SET reaberto_em = ?, reaberto_por = ? WHERE dia = ? AND unidade_id = ? AND estado = 'pendente' AND reaberto_em IS NULL"); $q->execute([date('Y-m-d H:i:s'), $quem, date('Y-m-d'), $u]);
     if ($q->rowCount()) registrar('obs', null, '', 'Bater caixa: o gestor conferiu ' . ($q->rowCount() === 1 ? '1 tentativa que não bateu' : $q->rowCount() . ' tentativas que não bateram') . ' e liberou novas tentativas · ' . $quem, null, $u);
     responder(['fechados' => caixasFechados(null, 0)]);
+  }
+  case 'caixa_sistema': { /* 4.45: o caixa do sistema em cada forma (o que a atendente vê ao lado de cada campo do Bater caixa) */
+    $us = exigir(); $u = $us['papel'] === 'gestor' ? (int)($in['uni'] ?? 0) : (int)(unidadeDoPedido() ?? 0); if ($u <= 0) falha('Escolha a unidade do caixa.');
+    responder(['uni' => $u, 'sistema' => cxSomaFormas($u)]);
   }
   case 'painel_periodo': { /* 3.90 (o dono: "eu quero conseguir escolher os dias daquela primeira tela do faturamento"): o painel do gestor em outros dias */
     exigir(['gestor']); [$de, $ate] = periodoDoPedido($in); session_write_close();

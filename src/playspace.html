@@ -1076,8 +1076,19 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .dup-cab { display: flex; align-items: center; gap: 8px; color: var(--erro); } .dup-cab b { font-size: 16px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
 .dup-q { color: #8A2A1A; font-weight: 700; } .dup-b { display: flex; flex-wrap: wrap; gap: 8px; }
 .bt.dup-sim { background: var(--erro); border-color: var(--erro); color: #fff; } .dup-box .aut-senha { margin: 0; }
+/* 4.45: o caixa que não bateu, todo em vermelho (no cartão do gestor, no painel e nas Aprovações) */
+.aut-it.cxp { border: 2px solid var(--erro) !important; background: #FDECEA !important; border-radius: 14px; } .aut-it.cxp .aut-t > b { color: #8A2A1A; } .aut-it.cxp .aut-b .bt.forte { background: var(--erro); }
+#aut .aut-lst .aut-it.cxp { margin: 8px; } .aut-it.cxp .aut-b { flex-wrap: wrap; } .aut-it.cxp .aut-b .bt { flex: 1 1 150px; } #aut .aut-cx.cxv .aut-cab { background: var(--erro); }
+.cxp-l { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fff; font-size: 13px; color: var(--tinta); }
+.cxp-l > span { color: var(--tinta) !important; overflow-wrap: anywhere; } .cxp-l > b { font-size: 13px !important; color: var(--erro); text-align: right; white-space: nowrap; } .cxp-l .cxp-tot { border-top: 1px solid var(--borda-2); padding-top: 4px; margin-top: 2px; font-weight: 800; }
+.aut-cxt { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--erro); color: #fff !important; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.bc .bc-f .bc-sis { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--tinta-2); padding: 6px 8px; border-radius: 10px; background: var(--creme); } .bc .bc-f .bc-sis b { color: var(--tinta); font-size: 13.5px; white-space: nowrap; }
+.bc .bc-f.ruim { border: 2px solid var(--erro); } .bc .bc-f.ruim .bc-sis b { color: var(--erro); }
+.bc .bc-f .bc-dv { font-size: 12px; font-weight: 800; min-height: 15px; } .bc .bc-f .bc-dv.ok { color: var(--ok); } .bc .bc-f .bc-dv.nao { color: var(--erro); }
+.bc-espera { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #FDECEA; border: 2px solid var(--erro); color: #8A2A1A; font-size: 13px; line-height: 1.4; } .bc-espera .bt { margin-left: auto; }
 .aut-it.dup { border: 2px solid var(--erro) !important; background: #FDECEA !important; } .aut-it.dup .aut-t > b { color: #8A2A1A; }
 .aut-it.dup .aut-t > span.aut-dup, .aut-dup { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 3px 10px; border-radius: 999px; background: var(--erro); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+.foco-card.cxf { background: #FDECEA; } .foco-card.cxf .foco-lin { background: #fff; } .foco-card.cxf .foco-cab { background: var(--erro); color: #fff !important; margin: -22px -22px 0; padding: 12px; border-radius: 29px 29px 0 0; }   /* 4.45 */
 .foco-card.dup { border: 3px solid var(--erro); } .foco-card.dup .foco-o { color: var(--erro); } .foco-card.dup .foco-cab { color: var(--erro); }
 /* 3.54: a lixeira do caixa por forma, o aviso "Saldo excluído" em todas as telas e o cancelamento vermelho no histórico */
 .cxf-w { display: flex; align-items: center; gap: 4px; } .cxf-w > .cxf-it { flex: 1; min-width: 0; } .cxf-lx { flex: none; margin-right: 6px; }
@@ -2904,7 +2915,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.44';
+const VERSAO = '4.45';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -9919,24 +9930,44 @@ function htmlBaterCx(u, K) { if (!(u > 0)) return '';
   /* 3.94 (C3): a atendente vê só as formas que não bateram (sem os valores); com CX_TENT tentativas, o gestor confere e libera mais */
   const ruinsDe = x => Array.isArray(x.ruins) ? x.ruins : Object.keys(x.sistema || {}).filter(k => Math.abs((+x.sistema[k] || 0) - (+(x.notinha || {})[k] || 0)) >= 0.01);
   const ult = pend[pend.length - 1], tent = pend.length ? `<small class="bc-tent">${ic(IC.dica, 14)} ${pend.length === 1 ? '1 tentativa' : pend.length + ' tentativas'} de bater o caixa que não ${pend.length === 1 ? 'bateu' : 'bateram'} ${hj} · a última às ${hhDe(ult.em)}, por ${esc(ult.por)}: ${esc(ruinsDe(ult).map(nomeFormaCx).join(', '))}${!gestor() && pend.length >= CX_TENT ? ' · <b>chame o gestor para liberar novas tentativas</b>' : ''}</small>${gestor() && !CX_ATIVO && !f ? `<button type="button" class="bt claro tap" data-act="cx-liberar" data-u="${u}">Conferi: liberar novas tentativas</button>` : ''}` : '';
-  if (f) { const agoraCx = somaCx(K.soma), era = somaCx(f.sistema), vale = gestor() && f.sistema && Object.keys(f.sistema).length;
-    return `<div class="bc-fechado">${ic(IC.cadeado, 20)}<div class="txt"><b>Loja fechada às ${hhDe(f.em)}</b><span>Caixa batido por ${esc(f.por)}: tudo bateu${vale ? ` (${brl2(era)})` : ''}. ${gestor() ? 'Você é o gestor: ainda pode lançar.' : `Só o gestor faz lançamento ${hj}.`}</span>${vale && Math.abs(agoraCx - era) >= 0.01 ? `<span class="bc-mudou">Depois do fechamento o caixa mudou: era ${brl2(era)}, agora ${brl2(agoraCx)}.</span>` : ''}</div>${gestor() && !CX_ATIVO ? `<button type="button" class="bt claro tap" data-act="cx-reabrir" data-id="${f.id}">Reabrir a loja</button>` : ''}</div>${tent}`; }
+  const pc = !f && !CX_ATIVO ? cxPedPend(u) : null, esp = pc ? `<div class="bc-espera" role="status">${ic(IC.caixa, 18)}<span><b>O caixa não bateu: ${gestor() ? 'esperando a sua autorização' : 'esperando a autorização do gestor'}.</b> Tentativa de ${esc(primeiro(pc.por))} às ${hora(pc.em)}${cxDifTxt(pc.dados) ? ' · ' + esc(cxDifTxt(pc.dados)) : ''}. ${gestor() ? '' : 'Quando o gestor autorizar, o caixa fecha. Se achar o erro, bata o caixa de novo.'}</span>${gestor() ? `<button type="button" class="bt forte tap" data-act="ped-ok" data-id="${pc.id}">Autorizar fechamento</button>` : ''}</div>` : '';   /* 4.45 */
+  if (f) { const agoraCx = somaCx(K.soma), era = somaCx(f.sistema), vale = gestor() && f.sistema && Object.keys(f.sistema).length, dt = f.aut ? cxDifTxt({ notinha: f.notinha, sistema: f.sistema }) : '';
+    return `<div class="bc-fechado">${ic(IC.cadeado, 20)}<div class="txt"><b>Loja fechada às ${hhDe(f.aut_em || f.em)}</b><span>${f.aut ? `Caixa fechado com autorização de ${esc(f.aut)} (tentativa de ${esc(f.por)} às ${hhDe(f.em)}): não bateu${dt ? ' · ' + esc(dt) : ''}` : `Caixa batido por ${esc(f.por)}: tudo bateu${vale ? ` (${brl2(era)})` : ''}`}. ${gestor() ? 'Você é o gestor: ainda pode lançar.' : `Só o gestor faz lançamento ${hj}.`}</span>${vale && Math.abs(agoraCx - era) >= 0.01 ? `<span class="bc-mudou">Depois do fechamento o caixa mudou: era ${brl2(era)}, agora ${brl2(agoraCx)}.</span>` : ''}</div>${gestor() && !CX_ATIVO ? `<button type="button" class="bt claro tap" data-act="cx-reabrir" data-id="${f.id}">Reabrir a loja</button>` : ''}</div>${tent}`; }
   if (CX_ATIVO) return tent;
-  return `<button type="button" class="bt bc-bt largo tap" data-act="cx-bater" data-u="${u}" title="Escrever o que está na notinha e fechar a loja">${ic(IC.caixa, 18)} Bater caixa</button>${tent}`; }
+  return `<button type="button" class="bt bc-bt largo tap" data-act="cx-bater" data-u="${u}" title="Escrever o que está na notinha e fechar a loja">${ic(IC.caixa, 18)} Bater caixa</button>${esp}${tent}`; }
+/* 4.45: o pedido "Caixa não bateu" que espera o gestor, nesta unidade; e o resumo das diferenças (Pix: falta R$ 10 · ...) */
+const cxPedPend = u => (S.pedidos || []).filter(p => p.tipo === 'caixa' && p.status === 'pendente' && +(p.dados || {}).uni === +u).sort((a, b) => b.id - a.id)[0] || null;
+const cxDifTxt = d => { d = d || {}; const N = d.notinha || {}, Sx = d.sistema || {}; return FORMAS_CX().map(([f, n]) => { const df = centavos((+N[f] || 0) - (+Sx[f] || 0)); return Math.abs(df) >= 0.01 ? `${n}: ${df > 0 ? 'sobra' : 'falta'} ${brl2(Math.abs(df))}` : ''; }).filter(Boolean).join(' · '); };
 const CX_TENT = 3;   /* 3.94: as tentativas que não batem, por dia, antes de chamar o gestor (o mesmo CX_TENTATIVAS do servidor) */
 let BC = null;   /* a folha do Bater caixa: { u, vals } (o que foi escrito fica, se fechar e abrir de novo) */
 const dentroDe = u => (S.criancas || []).filter(c => c.entrou && +c.uni === +u);
+/* 4.45 (o dono: "era legal deixar o valor que tá no sistema para elas digitarem o valor que tá no caixa delas, olhando com o que tá no
+   sistema"): cada forma mostra o valor do sistema em cima do campo; ao digitar, aparece na hora se bateu, se falta ou se sobra */
+const cxSisDe = u => { const K = contaCaixa(u); return Object.fromEntries(FORMAS_CX().map(([f]) => [f, centavos(+(K.soma || {})[f] || 0)])); };
 function folhaBaterCx(u) { u = +u; if (!(u > 0)) return; if (lojaFechadaEm(u)) { toast('O caixa já foi batido hoje: a loja está fechada'); return; }
-  if (!BC || BC.u !== u) BC = { u, vals: {} }; const D = dentroDe(u);
+  if (!BC || BC.u !== u) BC = { u, vals: {} }; BC.sis = cxSisDe(u); const D = dentroDe(u), pc = cxPedPend(u);
   abrirFolha(`Bater caixa · ${nomeUni(u)}`, `<div class="bc">
-    <p class="explica">Escreva o valor de cada forma que está na <b>notinha</b> (o que foi recebido de fato hoje). Sem valor, deixe em branco. Toque em <b>Finalizar</b>: se tudo bater com o sistema, o caixa fecha e <b>a loja fecha</b>. Depois disso, hoje, só o gestor faz lançamento.</p>
+    <p class="explica">Em cada forma está o valor <b>do sistema</b>. Embaixo, escreva o valor que está na <b>notinha</b> (o que foi recebido de fato hoje); sem valor, deixe em branco. Toque em <b>Finalizar</b>: se tudo bater, o caixa fecha e <b>a loja fecha</b>. Se não bater, o gestor recebe o aviso e pode autorizar o fechamento com a diferença. Depois do fechamento, hoje, só o gestor faz lançamento.</p>
     ${D.length ? `<div class="marca bc-alerta" id="bc-dentro">${ic(IC.dica, 18)}<span><b>Ainda ${D.length === 1 ? 'tem uma criança' : 'tem ' + D.length + ' crianças'} no espaço:</b> ${esc(juntar(D.map(c => c.nome)))}. Dê a saída de todas antes de fechar.</span></div>` : ''}
-    <div class="bc-formas">${FORMAS_CX().map(([f, n]) => `<div class="bc-f" data-f="${f}"><label for="bc-${f}">${n}</label><input id="bc-${f}" inputmode="decimal" autocomplete="off" placeholder="R$ 0,00" value="${esc(BC.vals[f] || '')}"></div>`).join('')}</div>
+    ${pc ? `<div class="bc-espera">${ic(IC.caixa, 18)}<span><b>A tentativa de ${esc(primeiro(pc.por))} às ${hora(pc.em)} não bateu e ${gestor() ? 'espera a sua autorização' : 'espera a autorização do gestor'}.</b> ${esc(cxDifTxt(pc.dados))}. Se bater o caixa de novo, esta tentativa é trocada pela nova.</span></div>` : ''}
+    <div class="bc-formas">${FORMAS_CX().map(([f, n]) => `<div class="bc-f" data-f="${f}"><label for="bc-${f}">${n}</label><div class="bc-sis"><span>No sistema</span><b class="num" id="bc-s-${f}">${brl2(BC.sis[f] || 0)}</b></div><input id="bc-${f}" inputmode="decimal" autocomplete="off" placeholder="Notinha: R$ 0,00" aria-label="${n}: valor da notinha" value="${esc(BC.vals[f] || '')}"><span class="bc-dv" id="bc-d-${f}" aria-live="polite"></span></div>`).join('')}</div>
+    <div class="cx-sub bc-tots"><span>Total no sistema <b class="num" id="bc-ts">${brl2(somaCx(BC.sis))}</b></span><span>Na notinha <b class="num" id="bc-tn">—</b></span></div>
     <div id="bc-pend" hidden></div>
-    <button type="button" class="bt bc-bt largo tap" id="bc-ok" data-act="cx-bater-ok" data-u="${u}">${ic(IC.check)} Finalizar e fechar a loja</button></div>`); }
-function pendBc(P, resta) { const el = $('#bc-pend'); if (!el) return; $$('.bc-f').forEach(b => b.classList.toggle('ruim', P.some(x => x.f === b.dataset.f)));
-  const comValor = P.some(x => x.sistema != null), rt = resta == null ? '' : resta > 0 ? ` ${resta === 1 ? 'Resta 1 tentativa' : 'Restam ' + resta + ' tentativas'} hoje; depois, só com o gestor.` : ' Não há mais tentativas hoje: chame o gestor para conferir com você.';
-  el.hidden = false; el.innerHTML = `<div class="marca bc-alerta">${ic(IC.dica, 18)}<span><b>Pendência: o caixa não bateu.</b> A loja não fecha. Conte de novo, confira a notinha (e, em Ajustar caixa, se uma forma foi lançada errado) e toque em Finalizar de novo. O gestor vê esta tentativa.${rt}</span></div>
+    <button type="button" class="bt bc-bt largo tap" id="bc-ok" data-act="cx-bater-ok" data-u="${u}">${ic(IC.check)} Finalizar e fechar a loja</button></div>`);
+  bcConfere(); if (MODO === 'servidor') api('caixa_sistema', { uni: u }).then(r => { if (BC && BC.u === u && r && r.sistema) { BC.sis = Object.fromEntries(FORMAS_CX().map(([f]) => [f, centavos(+r.sistema[f] || 0)])); bcConfere(); } }).catch(() => { }); }
+/* o valor do sistema e a conferência de cada campo, na hora em que ela digita */
+function bcConfere() { if (!BC || !$('.bc')) return; let tn = 0, algum = false;
+  for (const [f] of FORMAS_CX()) { const s0 = $('#bc-s-' + f); if (s0) s0.textContent = brl2(BC.sis[f] || 0); const i = $('#bc-' + f), d = $('#bc-d-' + f); if (!i || !d) continue;
+    const t = i.value.trim(), v = t === '' ? 0 : numero(t); if (t !== '') algum = true; if (!(v >= 0) || !isFinite(v)) { d.className = 'bc-dv nao'; d.textContent = 'confira o valor'; continue; } tn = centavos(tn + v);
+    const df = centavos(v - (BC.sis[f] || 0)); if (t === '' && Math.abs(BC.sis[f] || 0) < 0.01) { d.className = 'bc-dv'; d.textContent = ''; continue; }
+    d.className = 'bc-dv ' + (Math.abs(df) < 0.01 ? 'ok' : 'nao'); d.textContent = t === '' ? 'falta escrever' : Math.abs(df) < 0.01 ? 'bateu' : (df > 0 ? 'sobra ' : 'falta ') + brl2(Math.abs(df)); }
+  const ts = $('#bc-ts'), tnn = $('#bc-tn'); if (ts) ts.textContent = brl2(somaCx(BC.sis)); if (tnn) tnn.textContent = algum ? brl2(tn) : '—'; }
+document.addEventListener('input', e => { if (e.target && /^bc-/.test(e.target.id || '') && e.target.closest('.bc')) bcConfere(); });
+function pendBc(P, resta, ped) { const el = $('#bc-pend'); if (!el) return; $$('.bc-f').forEach(b => b.classList.toggle('ruim', P.some(x => x.f === b.dataset.f)));
+  const comValor = P.some(x => x.sistema != null), rt = resta == null ? '' : resta > 0 ? ` ${resta === 1 ? 'Resta 1 tentativa' : 'Restam ' + resta + ' tentativas'} hoje.` : ' Não há mais tentativas hoje: o gestor confere com você.';
+  /* 4.45: o gestor recebeu o aviso em vermelho e pode autorizar o fechamento com a diferença (o gestor que bateu autoriza aqui mesmo) */
+  el.hidden = false; el.innerHTML = `<div class="marca bc-alerta">${ic(IC.dica, 18)}<span><b>Pendência: o caixa não bateu.</b> A loja ainda não fecha. ${gestor() ? 'Confira e, se estiver certo assim, autorize o fechamento com a diferença.' : '<b>O gestor recebeu o aviso</b> e pode autorizar o fechamento com a diferença: quando ele autorizar, o caixa fecha. Se achar o erro, conte de novo, confira a notinha (e, em Ajustar caixa, se uma forma foi lançada errado) e toque em Finalizar de novo.'}${rt}</span></div>
+    ${ped && gestor() ? `<button type="button" class="bt forte largo tap bc-aut" data-act="ped-ok" data-id="${ped.id}">${ic(IC.check)} Autorizar o fechamento com a diferença</button>` : ''}
     <div class="grupo bc-pl">${P.map(x => { if (!comValor) return `<div class="it"><div class="txt"><b>${nomeFormaCx(x.f)}</b><span>não bateu com o sistema</span></div></div>`; const d = centavos(x.notinha - x.sistema); return `<div class="it"><div class="txt"><b>${nomeFormaCx(x.f)}</b><span>notinha ${brl2(x.notinha)} · sistema ${brl2(x.sistema)}</span></div><b class="num bc-dif">${d > 0 ? 'sobra ' : 'falta '}${brl2(Math.abs(d))}</b></div>`; }).join('')}</div>`;
   el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 async function baterCx(el) { const u = +el.dataset.u; if (!(u > 0) || !BC) return; const N = {}, ruim = [];
@@ -9947,12 +9978,15 @@ async function baterCx(el) { const u = +el.dataset.u; if (!(u > 0) || !BC) retur
   try { let r;
     if (MODO === 'servidor') r = await api('caixa_bater', { uni: u, notinha: N });
     else { const K = contaCaixa(u), sis = Object.fromEntries(FORMAS_CX().map(([f]) => [f, centavos(K.soma[f] || 0)])), pend = FORMAS_CX().filter(([f]) => Math.abs(sis[f] - N[f]) >= 0.01).map(([f]) => ({ f, notinha: N[f], sistema: sis[f] }));
-      (S.cxFechado = S.cxFechado || []).push({ id: novoId(), dia: isoDia(agora), uni: u, em: isoDia(agora) + ' ' + hora(agora) + ':00', por: MAI(EU.nome), estado: pend.length ? 'pendente' : 'fechado', notinha: N, sistema: sis, reaberto_em: null, reaberto_por: '' });
-      registrar('obs', nomeUni(u), pend.length ? `Bater caixa: não bateu (${pend.map(x => nomeFormaCx(x.f) + ': notinha ' + brl2(x.notinha) + ', sistema ' + brl2(x.sistema)).join('; ')}) · ${EU.nome}` : `Caixa batido: tudo bateu e a loja fechou · ${EU.nome}`); r = { fechou: !pend.length, pend }; }
-    if (Array.isArray(r.fechados)) S.cxFechado = r.fechados;
+      const cf = { id: novoId(), dia: isoDia(agora), uni: u, em: isoDia(agora) + ' ' + hora(agora) + ':00', por: MAI(EU.nome), estado: pend.length ? 'pendente' : 'fechado', notinha: N, sistema: sis, reaberto_em: null, reaberto_por: '' }; (S.cxFechado = S.cxFechado || []).push(cf);
+      registrar('obs', nomeUni(u), pend.length ? `Bater caixa: não bateu (${pend.map(x => nomeFormaCx(x.f) + ': notinha ' + brl2(x.notinha) + ', sistema ' + brl2(x.sistema)).join('; ')}) · ${EU.nome} · pedido de autorização ao gestor` : `Caixa batido: tudo bateu e a loja fechou · ${EU.nome}`);
+      r = { fechou: !pend.length, pend, sistema: sis, pedido: cxPedidoPrevia(u, cf, N, sis, pend) }; }
+    if (Array.isArray(r.fechados)) S.cxFechado = r.fechados; if (r.sistema && BC) { BC.sis = Object.fromEntries(FORMAS_CX().map(([f]) => [f, centavos(+r.sistema[f] || 0)])); bcConfere(); }   /* 4.45 */
+    if (r.pedido && gestor()) { foco().fora.add(+r.pedido.id); AUT_VISTOS.add(+r.pedido.id); }   /* o gestor que bateu já está vendo a pendência: sem a janela por cima e sem o bipe */
+    if (MODO === 'servidor' && Array.isArray(r.pedidos)) pedidosChegaram(r.pedidos, true); else if (MODO !== 'servidor') pedidosMudaramPrevia(true);
     if (r.criancas && r.criancas.length) { toast(`Ainda tem criança no espaço: ${juntar(r.criancas)}. Dê a saída de todas antes de fechar.`); el.disabled = false; return; }
     if (r.carrinhos && r.carrinhos.length) { toast(`Ainda tem carrinho fora da loja: ${juntar(r.carrinhos)}. Registre a devolução antes de fechar.`); el.disabled = false; return; }   /* 3.94 */
-    if (!r.fechou) { pendBc(r.pend || [], r.resta); if (MODO === 'servidor') desenhar(true); el.disabled = false; return; }
+    if (!r.fechou) { pendBc(r.pend || [], r.resta, r.pedido); desenhar(true); el.disabled = false; return; }
     if (MODO === 'servidor') await carregar(); BC = null; fecharFolha(); desenhar(true); deuCerto(`Caixa batido: tudo bateu. A loja está fechada hoje${gestor() ? '' : ' e só o gestor faz lançamento'}.`); }
   catch (e) { toast(e.message); el.disabled = false; } }
 async function liberarCx(el) { if (!gestor()) return; const u = +el.dataset.u; el.disabled = true;   /* 3.94 */
@@ -9965,6 +9999,29 @@ async function reabrirCx(el) { if (!gestor()) return; const id = +el.dataset.id;
     else { const f = (S.cxFechado || []).find(x => +x.id === id); if (f) { f.reaberto_em = isoDia(agora) + ' ' + hora(agora) + ':00'; f.reaberto_por = MAI(EU.nome); } }
     desenhar(true); deuCerto('Loja reaberta: a atendente volta a lançar hoje'); }
   catch (e) { toast(e.message); el.disabled = false; } }
+/* 4.45 (prévia): o pedido "Caixa não bateu", como no servidor (uma tentativa por unidade: a nova troca a anterior) */
+function cxPedidoPrevia(u, cf, N, sis, pend) {
+  for (const p of S.pedidos || []) if (p.tipo === 'caixa' && p.status === 'pendente' && +(p.dados || {}).uni === +u) { p.status = 'cancelado'; p.resultado = pend.length ? 'TROCADO POR OUTRA TENTATIVA' : 'O CAIXA BATEU NUMA NOVA TENTATIVA'; }
+  if (!pend.length) return null; const dif = centavos(pend.reduce((t, x) => t + x.notinha - x.sistema, 0));
+  const p = { id: novoId(), tipo: 'caixa', status: 'pendente', crianca: null, venda: null, nome: nomeUni(u), resp: '', texto: `Caixa não bateu · ${nomeUni(u)}: ${pend.map(x => nomeFormaCx(x.f) + ' (notinha ' + brl2(x.notinha) + ', sistema ' + brl2(x.sistema) + ')').join('; ')}`, motivo: '', valor: dif, usado: 0,
+    dados: { cf: cf.id, uni: u, dia: cf.dia, pend, notinha: N, sistema: sis, dif, atendente: MAI(primeiro(EU.nome)) }, por: EU.nomeCompleto || EU.nome, por_id: euId(), em: new Date(), dec: '', dec_em: null, como: '', feito_por: '', feito_em: null, numero: '', resultado: '', uni: u };
+  (S.pedidos = S.pedidos || []).unshift(p); return p; }
+function cxAutorizarPrevia(p, quem) { const d = p.dados || {}, u = +d.uni, f = (S.cxFechado || []).find(x => +x.id === +d.cf && x.estado === 'pendente');
+  const sai = (r, erro) => { p.status = 'cancelado'; p.resultado = r; return { erro }; };
+  if (!f) return sai('A TENTATIVA NÃO ESTÁ MAIS PENDENTE', 'Esta tentativa de bater o caixa não está mais pendente. O pedido saiu da lista.');
+  if (lojaFechadaEm(u)) return sai('A LOJA JÁ ESTAVA FECHADA', 'O caixa desta unidade já foi batido hoje: a loja já está fechada.');
+  const D = dentroDe(u); if (D.length) return { erro: `Ainda tem criança no espaço: ${juntar(D.map(c => c.nome))}. Dê a saída de todas antes de autorizar o fechamento.` };
+  const ag = cxSisDe(u); for (const [k, n] of FORMAS_CX()) if (Math.abs((+(f.sistema || {})[k] || 0) - (ag[k] || 0)) >= 0.01) return sai('O CAIXA MUDOU DEPOIS DA TENTATIVA', `Depois dessa tentativa o caixa mudou (${n}: era ${brl2(+(f.sistema || {})[k] || 0)}, agora ${brl2(ag[k] || 0)}). Peça para bater o caixa de novo.`);
+  const gn = MAI(primeiro(quem.nomeCompleto || quem.nome)); f.estado = 'fechado'; f.aut = gn; f.aut_em = isoDia(agora) + ' ' + hora(agora) + ':00';
+  registrar('obs', nomeUni(u), `Caixa fechado com autorização do gestor: não bateu (${(d.pend || []).map(x => nomeFormaCx(x.f) + ': notinha ' + brl2(x.notinha) + ', sistema ' + brl2(x.sistema)).join('; ')}) · tentativa de ${f.por} às ${hhDe(f.em)} · autorizado por ${gn} · a loja fechou`);
+  return { ok: true }; }
+/* 4.45: (na tela de quem bateu) a resposta do gestor ao caixa que não bateu */
+function cxRespondido(p, quem) { const nu = (p.dados || {}).uni, aberta = !!$('#bc-pend') && BC && +BC.u === +nu;
+  if (p.status === 'cancelado') { if (p.resultado === 'O CAIXA MUDOU DEPOIS DA TENTATIVA') avisar('O gestor foi autorizar, mas o caixa mudou depois da tentativa: bata o caixa de novo.'); return; }
+  if (aberta) { BC = null; fecharFolha(); }
+  if (p.status === 'usado') avisar(`${quem} autorizou o fechamento do caixa com a diferença: a loja fechou. Hoje, só o gestor faz lançamento.`);
+  else if (p.status === 'negado') avisar(`${quem} não autorizou o fechamento do caixa. Conte de novo, confira a notinha e toque em Bater caixa.`);
+  if (MODO === 'servidor') carregar().then(() => desenhar(true)).catch(() => { }); else desenhar(true); }
 /* 3.89: a linha de cada tipo de evento no caixa: um toque abre a lista. 4.36: azul o proprietário, roxo o externo; entra no caixa (nas formas e
    no total), mas no centro de custo dele, à parte do Play */
 function htmlEvCx(ev, hj) { if (!ev) return ''; return ['ext', 'prop'].filter(k => ev[k] && (ev[k].n || Math.abs(+ev[k].total || 0) > 0.004)).map(k => { const g = ev[k];
@@ -11520,7 +11577,7 @@ const htmlAviso = x => !x.troca ? htmlAvisoCanc(x) : `<div class="aut-it aviso t
 const euId = () => EU.id || (S.equipe.find(x => x.login === EU.login) || {}).id || 1;
 const podeDecidirTipo = t => t === 'cancelar_venda' ? podeEstornar() : t === 'valor' ? supervisorOuMais() : gestor();   // 1.33: a alteração de valor, a supervisora ou o gestor
 const PARC_ONDE = { festa: 'festa', venda: 'venda', saida: 'saída', devolucao: 'devolução', receber: 'a receber' };   // 1.89: de onde é o pedido do crédito em mais vezes
-const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado' || t === 'pcd' || t === 'produto';   /* 4.33 */   /* 3.69 */   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
+const semVendaTipo = t => t === 'desconto' || t === 'valor' || t === 'parcelas' || t === 'venda_futura' || t === 'cortesia' || t === 'duplicado' || t === 'pcd' || t === 'produto' || t === 'caixa';   /* 4.45 */   /* 4.33 */   /* 3.69 */   /* 3.52 */   /* 3.30 */   /* 2.08 */   // 1.33: os pedidos que nascem antes da venda
 const pedidoDe = p => ({ ...p, em: dataDe(p.em), dec_em: p.dec_em ? dataDe(p.dec_em) : null, feito_em: p.feito_em ? dataDe(p.feito_em) : null, vale: p.vale ? dataDe(p.vale) : null, dados: p.dados || {} });
 const pedidoPorId = id => (S.pedidos || []).find(p => p.id === +id) || null;
 /* 1.69 (o dono: "quando um pedido ficar aguardando a aprovação do gestor, elas podem fechar esse pedido, porém ele vai ficar destacado lá em
@@ -11533,6 +11590,7 @@ function pedVisto(id) { const s = pedVistos(); s.add(+id); guardar('ps-ped-visto
 function mpEstado(p) {
   const quem = primeiro(p.dec || '') || (p.tipo === 'valor' ? 'a supervisora' : 'o gestor');
   if (p.status === 'pendente') return { cls: 'esp', txt: p.tipo === 'valor' ? 'Aguardando a aprovação da supervisora ou do gestor' : 'Aguardando a aprovação do gestor', sai: false };
+  if (p.tipo === 'caixa') return p.status === 'negado' ? { cls: 'neg', txt: `${quem} não autorizou o fechamento · toque para fechar`, sai: true } : { cls: 'ok', txt: `Fechamento autorizado por ${quem}: a loja fechou · toque para fechar`, sai: true };   /* 4.45 */
   if (p.status === 'negado') return { cls: 'neg', txt: `Não aprovado por ${quem} · toque para ver`, sai: true };
   if (PED_FINALIZA.includes(p.tipo)) return p.vale && agora >= p.vale ? { cls: 'venc', txt: 'A aprovação venceu · toque para ver', sai: true } : { cls: 'ok', txt: `Aprovado por ${quem} · toque para finalizar`, sai: false };
   return { cls: 'ok', txt: p.tipo === 'cancelar_venda' ? `Cancelamento feito por ${quem} · toque para fechar` : p.tipo === 'venda_futura' ? `Aprovado por ${quem} · toque para fechar` : p.tipo === 'cortesia' ? `Cortesia de ${hm((p.dados || {}).min || 0)} liberada por ${quem} · toque para fechar` : p.tipo === 'pcd' ? `${(p.dados || {}).pcd ? 'Marcada como PCD' : 'Desmarcada como PCD'} por ${quem} · toque para fechar` : p.tipo === 'produto' ? `Produto cadastrado por ${quem} · toque para fechar` : `Nota autorizada por ${quem} · toque para fechar`, sai: true };   /* 3.05: o pacote futuro não é nota */
@@ -11541,17 +11599,19 @@ function meusPedidosAbertos() {
   const v = pedVistos(), u = typeof minhaUni === 'function' ? minhaUni() : null;
   return (S.pedidos || []).filter(p => pedMeu(p) && !v.has(p.id) && (!u || !p.uni || p.uni === u) && agora - p.em < 12 * 3600000 && p.status !== 'cancelado'
     && (p.status === 'pendente' || (PED_FINALIZA.includes(p.tipo) ? p.status === 'liberado' || p.status === 'negado' : true))
-    && !(p.tipo === 'produto' && p.status !== 'pendente' && !(p.dec_em && Date.now() - p.dec_em < 15 * 60000))).sort((a, b) => a.id - b.id);   /* 4.33: o produto respondido já está no cadastro: só o aviso dos últimos 15 min */
+    && !((p.tipo === 'produto' || p.tipo === 'caixa') && p.status !== 'pendente' && !(p.dec_em && Date.now() - p.dec_em < 15 * 60000))
+    && !(p.tipo === 'caixa' && (S.pedidos || []).some(q => q.tipo === 'caixa' && q.id > p.id && pedMeu(q) && q.status !== 'cancelado'))).sort((a, b) => a.id - b.id);   /* 4.45: do caixa, só o último (o respondido fica 15 min) */   /* 4.33: o produto respondido já está no cadastro: só o aviso dos últimos 15 min */
 }
 function desenharMeusPed() {
   const a = $('#meus-ped'); if (!a) return; const L = document.body.classList.contains('so') ? [] : meusPedidosAbertos();
-  const html = L.map(p => { const e = mpEstado(p); const bt = `<button type="button" class="mp-it mp-${e.cls} tap" data-act="ped-meu" data-id="${p.id}"><i aria-hidden="true"></i><b>${esc(p.tipo === 'produto' ? 'Produto novo' : p.resp || p.nome || 'Cliente')}</b><span class="mp-o">${esc(p.texto || '')}</span><span class="mp-st">${esc(e.txt)}</span></button>`;
+  const html = L.map(p => { const e = mpEstado(p); const bt = `<button type="button" class="mp-it mp-${e.cls} tap" data-act="ped-meu" data-id="${p.id}"><i aria-hidden="true"></i><b>${esc(p.tipo === 'produto' ? 'Produto novo' : p.tipo === 'caixa' ? 'Bater caixa' : p.resp || p.nome || 'Cliente')}</b><span class="mp-o">${esc(p.texto || '')}</span><span class="mp-st">${esc(e.txt)}</span></button>`;
     return gestor() ? `<div class="mp-w">${bt}<button type="button" class="mp-x tap" data-act="ped-meu-x" data-id="${p.id}" title="Tirar da tela (o pedido continua valendo)" aria-label="Tirar da tela o pedido de ${esc(p.resp || p.nome || 'cliente')}">${ic(IC.x, 16, 2.6)}</button></div>` : bt; }).join('');   /* 3.19: o X do gestor */
   if (a.innerHTML !== html) a.innerHTML = html; a.hidden = !L.length;
 }
 function abrirMeuPedido(id) {
   const p = pedidoPorId(id); if (!p) { desenharMeusPed(); return; }
   if (mpEstado(p).sai) pedVisto(p.id);
+  if (p.tipo === 'caixa') { if (p.status !== 'pendente') pedVisto(p.id); desenharMeusPed(); if (p.status === 'pendente' || S.tela !== 'horas') { S.espFiltro = 'fim'; trocarTela('horas'); } return; }   /* 4.45: o Bater caixa fica nos Finalizados do dia */
   desenharMeusPed(); if (p.tipo === 'produto') { if (p.status !== 'pendente') pedVisto(p.id); desenharMeusPed(); if (S.tela !== 'ct' && abasCT().length) trocarTela('ct', false); return; }   /* 4.33 */
   const c = p.crianca ? crianca(p.crianca) : null;
   if (!c) { pedVisto(p.id); desenharMeusPed(); toast('O cliente deste pedido não está mais na lista.'); return; }
@@ -11585,6 +11645,7 @@ function pedidoRespondido(p) { // (na tela de quem pediu) chegou a resposta de q
   if (p.tipo === 'cortesia') { const h = hm((p.dados || {}).min || 0); if (p.status === 'usado') avisar(`${quem} liberou a cortesia de ${h} para ${cliente}: as horas já estão no saldo.`); else if (p.status === 'negado') avisar(`${quem} não liberou a cortesia de ${h} para ${cliente}.`);   /* 3.30 */
     cortRedesenha(); return; }
   if (p.tipo === 'produto') { ctProdutoRespondido(p, quem); return; }   /* 4.33 */
+  if (p.tipo === 'caixa') { cxRespondido(p, quem); return; }   /* 4.45 */
   if (p.tipo === 'pcd') { const m = !!(p.dados || {}).pcd; if (p.status === 'usado') avisar(`${quem} ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD${m ? `: ${pcdDesc()}% de desconto na recreação` : ''}.`); else if (p.status === 'negado') avisar(`${quem} não ${m ? 'marcou' : 'desmarcou'} ${p.nome} como criança PCD.`);   /* 3.69 */
     if (p.status === 'usado' && MODO === 'servidor') setTimeout(() => carregar().then(() => desenhar(true)).catch(() => { }), 60); return; }
   if (p.tipo === 'valor') { if (ALTP && ALTP.ped === p.id && $('#pg-altp-box')) { altpResposta(p); return; }   /* 2.73 */
@@ -11627,7 +11688,13 @@ function htmlSom() { const L = somVol();
 document.addEventListener('input', e => { if (e.target && e.target.id === 'som-r') { const L = Math.max(0, Math.min(10, +e.target.value || 0)); guardar(SOM_K, L); document.querySelectorAll('#som-n').forEach(n => n.textContent = `${L} · ${somRotulo(L)}`); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'som-r') bipe(true); });
 const quemPede = p => { const a = MAI((p.dados || {}).atendente || ''), l = primeiro(p.por); return a && a !== MAI(l) ? `${a} (login ${l})` : l; };   // 1.25: o nome da atendente que pediu
-const htmlPedido = p => `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b>${p.tipo === 'produto' ? '' : `<span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>`}${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
+/* 4.45: o cartão do caixa que não bateu: cada forma com a notinha, o sistema e a diferença */
+const htmlPedidoCx = p => { const d = p.dados || {}, P = Array.isArray(d.pend) ? d.pend : [], dif = centavos(+d.dif || 0);
+  return `<div class="aut-it cxp" data-ped="${p.id}"><div class="aut-t"><span class="aut-cxt">${ic(IC.caixa, 13, 2.6)} Caixa não bateu</span><small>${esc(quemPede(p))} tentou bater o caixa · ${hora(p.em)}${p.nome ? ' · ' + esc(p.nome) : ''}</small><b>Autorizar o fechamento com a diferença?</b>
+    <div class="cxp-l">${P.map(x => { const df = centavos((+x.notinha || 0) - (+x.sistema || 0)); return `<span>${esc(nomeFormaCx(x.f))}: notinha ${brl2(+x.notinha || 0)} · sistema ${brl2(+x.sistema || 0)}</span><b>${df > 0 ? 'sobra ' : 'falta '}${brl2(Math.abs(df))}</b>`; }).join('')}${P.length > 1 ? `<span class="cxp-tot">Diferença no total</span><b class="cxp-tot">${dif > 0 ? 'sobra ' : dif < 0 ? 'falta ' : ''}${brl2(Math.abs(dif))}</b>` : ''}</div>
+    <span>Autorizado, o caixa fecha assim e a loja fecha hoje (só o gestor lança). Fica no registro do dia.</span></div>
+  <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} Autorizar fechamento</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Não autorizar</button></div></div>`; };
+const htmlPedido = p => p.tipo === 'caixa' ? htmlPedidoCx(p) : `<div class="aut-it${p.tipo === 'duplicado' ? ' dup' : ''}" data-ped="${p.id}"><div class="aut-t">${p.tipo === 'duplicado' ? `<span class="aut-dup">${ic(IC.copia, 13, 2.6)} Pedido duplicado</span>` : ''}<small>${esc(quemPede(p))} pede · ${hora(p.em)}${p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + esc(nomeUni(p.uni)) : ''}</small><b>${esc(p.texto)}</b>${p.tipo === 'produto' ? '' : `<span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}</span>`}${p.motivo ? `<span class="aut-mot">Motivo: <b>${esc(p.motivo)}</b></span>` : ''}</div>
   <div class="aut-b"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 18, 2.6)} ${p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'venda_futura' ? 'Aprovar a venda futura' : p.tipo === 'cortesia' ? 'Liberar a cortesia' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : p.tipo === 'produto' ? 'Cadastrar o produto' : 'Liberar'}</button><button type="button" class="bt nao tap" data-act="ped-nao" data-id="${p.id}">Negar</button></div></div>`;
 function desenharPedidos() { // o cartão fica por cima de tudo (folha aberta, histórico): quem autoriza vê na hora, onde estiver
   desenharMeusPed();   /* 1.69: os pedidos de quem pediu, no alto da tela */
@@ -11641,19 +11708,23 @@ function desenharPedidos() { // o cartão fica por cima de tudo (folha aberta, h
   const ap = $('#ap-lista'); if (ap) { ap.innerHTML = htmlAprovarTela(); const s = $('#miolo .faixa .tit small'); if (s) s.textContent = aprovarSub(); }   // 1.25: o painel da gestora mostra os mesmos, na própria tela
   if (typeof nav === 'function' && $('#nav-lado')) nav();   // (o número na aba do painel)
   if ((!L.length && !A.length) || ((S.tela === 'painel' || S.tela === 'aprovar') && !$('#folha .folha-fundo:not(.saindo)') && !LADO)) { a.hidden = true; a.innerHTML = ''; return; }   // (no painel à vista, o cartão não aparece: está tudo ali)
-  a.hidden = false; const tit = [L.length ? (L.length === 1 ? '1 pedido de autorização' : L.length + ' pedidos de autorização') : '', A.filter(x => !x.troca).length ? (A.filter(x => !x.troca).length === 1 ? '1 cancelamento' : A.filter(x => !x.troca).length + ' cancelamentos') : '', A.filter(x => x.troca).length ? (A.filter(x => x.troca).length === 1 ? '1 troca de pagamento' : A.filter(x => x.troca).length + ' trocas de pagamento') : ''].filter(Boolean).join(' · ');
-  a.innerHTML = `<div class="aut-cx${novos.length ? ' chegou' : ''}" role="region" aria-label="${A.length && !L.length ? 'Cancelamentos' : 'Pedidos de autorização'}" aria-live="polite"><button type="button" class="aut-cab tap" data-act="aut-min" aria-expanded="${!AUT_MIN}">${ic(IC.sino, 18)}<b>${tit}</b><span>${AUT_MIN ? 'Abrir' : 'Recolher'}</span></button>${AUT_MIN ? '' : `<div class="aut-lst">${L.map(htmlPedido).join('')}${A.map(htmlAviso).join('')}</div>`}</div>`;
+  const nCx = L.filter(p => p.tipo === 'caixa').length, nOut = L.length - nCx;   /* 4.45: o caixa que não bateu, em vermelho */
+  a.hidden = false; const tit = [nCx ? (nCx === 1 ? 'Caixa não bateu' : nCx + ' caixas não bateram') : '', nOut ? (nOut === 1 ? '1 pedido de autorização' : nOut + ' pedidos de autorização') : '', A.filter(x => !x.troca).length ? (A.filter(x => !x.troca).length === 1 ? '1 cancelamento' : A.filter(x => !x.troca).length + ' cancelamentos') : '', A.filter(x => x.troca).length ? (A.filter(x => x.troca).length === 1 ? '1 troca de pagamento' : A.filter(x => x.troca).length + ' trocas de pagamento') : ''].filter(Boolean).join(' · ');
+  a.innerHTML = `<div class="aut-cx${novos.length ? ' chegou' : ''}${nCx ? ' cxv' : ''}" role="region" aria-label="${A.length && !L.length ? 'Cancelamentos' : 'Pedidos de autorização'}" aria-live="polite"><button type="button" class="aut-cab tap" data-act="aut-min" aria-expanded="${!AUT_MIN}">${ic(IC.sino, 18)}<b>${tit}</b><span>${AUT_MIN ? 'Abrir' : 'Recolher'}</span></button>${AUT_MIN ? '' : `<div class="aut-lst">${L.map(htmlPedido).join('')}${A.map(htmlAviso).join('')}</div>`}</div>`;
 }
 async function decidirPedido(id, ok, el) { // liberar ou negar, com um toque
   const p = pedidoPorId(id) || (AUT_LISTA || []).find(x => x.id === +id); if (!p) { desenharPedidos(); return; }
   if (el) el.disabled = true;
   try {
-    if (MODO === 'servidor') { const r = await api('pedido_decidir', { id: p.id, ok }); if (Array.isArray(r.produtos)) S.produtos = r.produtos;   /* 4.33 */ pedidosChegaram(r.pedidos, true); if (ok) okSenha({ status: 'liberado', dec: EU.nome });   /* 1.94 */
+    if (MODO === 'servidor') { const r = await api('pedido_decidir', { id: p.id, ok }); if (Array.isArray(r.produtos)) S.produtos = r.produtos;   /* 4.33 */ if (Array.isArray(r.fechados)) S.cxFechado = r.fechados;   /* 4.45 */ pedidosChegaram(r.pedidos, true); if (ok) okSenha({ status: 'liberado', dec: EU.nome });   /* 1.94 */
       await depoisDeDecidir(r.pedido ? pedidoDe(r.pedido) : p, ok, r.cancelada); }
     else { const r = decidirPedidoPrevia(p, ok, 'toque', EU); if (r.erro) throw new Error(r.erro); pedidosMudaramPrevia(true); if (ok) okSenha({ status: 'liberado', dec: EU.nome }); await depoisDeDecidir(p, ok, r.cancelada); }
   } catch (e) { toast(e.message); if (MODO === 'servidor') { try { pedidosChegaram((await api('pulso')).ped, true); } catch (e2) { } } desenharPedidos(); if (el) el.disabled = false; if ($('#aut-corpo')) carregarAutorizacoes(); }
 }
 async function depoisDeDecidir(p, ok, canc) { // (na tela de quem decidiu) o que mudou aparece: a venda cancelada, a nota autorizada
+  if (p.tipo === 'caixa') { const nu = (p.dados || {}).uni; let saiu = false; if ($('#bc-pend') && BC && +BC.u === +nu) { BC = null; fecharFolha(); saiu = true; }   /* 4.45 */
+    if (ok) deuCerto(`Fechamento autorizado: o caixa ${p.nome ? 'de ' + p.nome + ' ' : ''}fechou com a diferença e a loja está fechada hoje.`); else toast('Fechamento não autorizado: a atendente confere e bate o caixa de novo');
+    if (saiu || !$('#folha .folha-fundo')) desenhar(true); }
   if (p.tipo === 'produto' && ok) { const d = p.dados || {}; toast(`Produto cadastrado na Casa Tom: ${d.n || ''} · ${brl(+d.v || 0)}`); if (S.tela === 'ctprod' || S.tela === 'ct') desenhar(true); }   /* 4.33 */
   if (p.tipo === 'cancelar_venda' && ok) { toast(`Venda cancelada${canc && canc.devolver ? ' · devolver ao cliente: ' + canc.devolver : ''}${canc && canc.nf != null ? ' · tem nota fiscal emitida: cancele a nota também' : ''}`);
     if (MODO === 'servidor') { try { await carregar(); } catch (e) { } } if (!$('#folha .folha-fundo')) desenhar(true); }
@@ -13085,12 +13156,12 @@ async function carregarAutorizacoes() {
   catch (e) { AUT_LISTA = null; const a = $('#aut-corpo'); if (a) a.innerHTML = `<p class="explica">${esc(e.message)}</p>`; return; }
   const a = $('#aut-corpo'); if (a) a.innerHTML = htmlAutorizacoes();
 }
-const estadoPedido = p => p.status === 'pendente' ? ['p-aviso', 'esperando'] : p.tipo === 'valor' && (p.status === 'liberado' || p.status === 'usado') ? ['p-ok', p.status === 'usado' ? 'valor alterado' : 'aprovado'] : p.status === 'liberado' ? (p.tipo === 'nf' ? ['p-ok', 'autorizada · falta emitir'] : ['p-ok', 'liberado' + (p.usado > 0 ? ' · usado ' + brl(p.usado) : '')]) : p.status === 'usado' ? ['p-ok', p.tipo === 'nf' ? 'emitida' + (p.numero ? ' · nº ' + p.numero : '') : p.tipo === 'cancelar_venda' ? 'venda cancelada' : p.tipo === 'venda_futura' ? 'aprovada · no calendário' : p.tipo === 'cortesia' ? 'liberada · horas no saldo' : 'usado'] : p.status === 'negado' ? ['p-erro', 'negado'] : ['p-neutro', 'cancelado'];
+const estadoPedido = p => p.status === 'pendente' ? ['p-aviso', 'esperando'] : p.tipo === 'valor' && (p.status === 'liberado' || p.status === 'usado') ? ['p-ok', p.status === 'usado' ? 'valor alterado' : 'aprovado'] : p.status === 'liberado' ? (p.tipo === 'nf' ? ['p-ok', 'autorizada · falta emitir'] : ['p-ok', 'liberado' + (p.usado > 0 ? ' · usado ' + brl(p.usado) : '')]) : p.status === 'usado' ? ['p-ok', p.tipo === 'nf' ? 'emitida' + (p.numero ? ' · nº ' + p.numero : '') : p.tipo === 'cancelar_venda' ? 'venda cancelada' : p.tipo === 'venda_futura' ? 'aprovada · no calendário' : p.tipo === 'cortesia' ? 'liberada · horas no saldo' : p.tipo === 'caixa' ? 'caixa fechado com autorização' : 'usado'] : p.status === 'negado' ? ['p-erro', 'negado'] : ['p-neutro', 'cancelado'];
 function htmlAutorizacoes() {
   const L = AUT_LISTA || [], esp = L.filter(p => p.status === 'pendente' && !p.sem_venda), nfs = L.filter(p => p.tipo === 'nf' && p.status === 'liberado' && !p.sem_venda), resto = L.filter(p => !esp.includes(p) && !nfs.includes(p)).slice(0, 80);
   const linha = p => { const [cls, txt] = estadoPedido(p), decide = p.status === 'pendente' && !p.sem_venda && podeDecidirTipo(p.tipo);
     return `<div class="it aut-l"><div class="txt"><b>${esc(p.texto)}</b><span>${esc(p.resp ? p.resp + ' · ' + p.nome : p.nome)}${p.motivo ? ' · Motivo: ' + esc(p.motivo) : ''}</span><span>pedido por ${esc(primeiro(p.por))}, ${dataPedido(p.em)}${p.dec ? ` · ${p.status === 'negado' ? 'negado' : p.como === 'proprio' ? 'feito' : 'liberado'} por ${esc(primeiro(p.dec))}${p.como === 'senha' ? ' (senha)' : p.como === 'toque' ? ' (toque)' : ''}` : ''}${p.sem_venda && p.tipo === 'nf' && p.status === 'usado' ? ' · <b class="np">A VENDA FOI CANCELADA: CANCELAR A NOTA</b>' : ''}</span>
-      ${decide ? `<span class="it-ac"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 16, 2.6)} ${p.tipo === 'nf' ? 'Autorizar' : p.tipo === 'valor' ? 'Aprovar' : 'Liberar'}</button><button type="button" class="bt tap" data-act="ped-nao" data-id="${p.id}">Negar</button></span>` : p.tipo === 'nf' && p.status === 'liberado' && !p.sem_venda && crianca(p.crianca) ? `<button type="button" class="link tap canc-v" data-act="aut-cliente" data-id="${p.crianca}">Abrir o histórico do cliente para marcar o número</button>` : ''}</div><span class="pill ${cls}">${esc(txt)}</span></div>`; };
+      ${decide ? `<span class="it-ac"><button type="button" class="bt forte tap" data-act="ped-ok" data-id="${p.id}">${ic(IC.check, 16, 2.6)} ${p.tipo === 'nf' ? 'Autorizar' : p.tipo === 'valor' ? 'Aprovar' : p.tipo === 'caixa' ? 'Autorizar fechamento' : 'Liberar'}</button><button type="button" class="bt tap" data-act="ped-nao" data-id="${p.id}">${p.tipo === 'caixa' ? 'Não autorizar' : 'Negar'}</button></span>` : p.tipo === 'nf' && p.status === 'liberado' && !p.sem_venda && crianca(p.crianca) ? `<button type="button" class="link tap canc-v" data-act="aut-cliente" data-id="${p.crianca}">Abrir o histórico do cliente para marcar o número</button>` : ''}</div><span class="pill ${cls}">${esc(txt)}</span></div>`; };
   const sec = (tit, lista, pill) => lista.length ? `<div class="sec"><div class="sec-cab"><h2 style="font-size:16px">${tit}</h2>${pill ? `<span class="pill ${pill}">${lista.length}</span>` : ''}</div><div class="grupo">${lista.map(linha).join('')}</div></div>` : '';
   return (supervisorOuMais() ? `<button type="button" class="bt tap" data-act="hist-aut">${ic(IC.historico, 18)} Histórico de autorizações (por data)</button>` : '') + sec('Esperando resposta', esp, 'p-aviso') + sec('Notas fiscais a emitir', nfs, 'p-ok') + (resto.length ? sec('Últimos pedidos', resto, '') : esp.length || nfs.length ? '' : `<p class="explica">Nenhum pedido ainda. Quando alguém pede um desconto, uma alteração de valor, o cancelamento de uma venda ou uma nota fiscal, fica guardado aqui: quem pediu, quem liberou e como (com um toque na tela, ou com a senha).</p>`);
 }
@@ -13170,6 +13241,7 @@ function decidirPedidoPrevia(p, ok, como, quem, senha) { // quem = quem decide; 
     if (x) { if (!lojasDe(x).includes('ct')) x.l = [...lojasDe(x), 'ct'].join(','); }
     else { x = { id: novoId(), n: d.n, v: d.v, est: null, l: 'ct', cat: d.cat || '' }; S.produtos.push(x); S.produtos.sort(ordProd); registrar('est', d.n, `Produto novo da Casa Tom · ${brl(d.v)}${d.cat ? ' · ' + d.cat : ''} · cadastrado na venda${outro ? ' · pedido de ' + MAI(primeiro(p.por)) + ' · liberado por ' : ' por '}${primeiro(nome)}`); }
     p.dados = { ...d, id: x.id }; status = 'usado'; resultado = 'PRODUTO CADASTRADO NA CASA TOM'; p.feito_por = nome; p.feito_em = new Date(); }
+  if (ok && p.tipo === 'caixa') { const r = cxAutorizarPrevia(p, quem); if (r.erro) return r; status = 'usado'; resultado = 'CAIXA FECHADO COM AUTORIZAÇÃO'; p.feito_por = nome; p.feito_em = new Date(); }   /* 4.45 */
   if (ok && p.tipo === 'venda_futura') { vfLancarPrevia(p, quem); status = 'usado'; resultado = (p.dados || {}).fiado ? 'VENDA NO CAIXA DE HOJE · A RECEBER' : 'LEMBRETES NO CALENDÁRIO'; p.feito_por = nome; p.feito_em = new Date(); }   /* 2.08 */
   if (ok && p.tipo === 'valor' && p.venda) { const r = alterarCompraPrevia(p, quem); if (r.erro) return r; status = 'usado'; resultado = 'VALOR ALTERADO NA VENDA'; p.usado = p.valor; p.feito_por = nome; p.feito_em = new Date(); }   // 1.39
   p.status = status; p.dec = nome; p.dec_em = new Date(); p.como = como; p.resultado = resultado; if (status === 'liberado' && semVendaTipo(p.tipo)) p.vale = new Date(Date.now() + PEDIDO_VALE_MIN * 60000);
@@ -15292,7 +15364,7 @@ function fecharFoco() { const f = document.getElementById('foco'); if (f) f.remo
 /* 2.91 (o dono, com a foto da janela: "deixe mais organizadas as informações"): o pedido em partes. O título é o começo do texto
    ("Alterar o pacote", "Nota fiscal"...); o resto vira linhas (separadas por " · "). No pedido de alterar o pacote ou o valor, os dados do
    pedido montam o antes e o depois (horas e valor) e a diferença */
-const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado', pcd: 'Criança PCD', produto: 'Cadastrar produto' };   /* 4.33 */   /* 3.69 */
+const PED_TIT = { desconto: 'Desconto', cancelar_venda: 'Cancelar a venda', nf: 'Nota fiscal', valor: 'Alterar o valor', parcelas: 'Crédito parcelado', venda_futura: 'Venda futura', cortesia: 'Cortesia', duplicado: 'Pedido duplicado', pcd: 'Criança PCD', produto: 'Cadastrar produto', caixa: 'Caixa não bateu' };   /* 4.45 */   /* 4.33 */   /* 3.69 */
 function pedPartes(p) {
   const d = p.dados || {}, t = String(p.texto || ''), i = t.indexOf(': '); let tit = PED_TIT[p.tipo] || 'Pedido', resto = t;
   if (i > 0 && i <= 32) { tit = t.slice(0, i); resto = t.slice(i + 2); }
@@ -15315,16 +15387,17 @@ function desenharFoco(L) {
       const ainda = pedidosParaMim().some(x => x.id === id); if (ainda) { f.querySelectorAll('[data-foco]').forEach(x => { x.disabled = false; }); return; }   /* não foi (sem internet, já respondido): fica */
       toast(b.dataset.foco === 'sim' ? 'Autorizado ✓' : 'Negado'); foco().id = 0; focoPedidos(false); }); }
   foco().id = p.id; const cli = p.resp ? p.resp + ' · ' + p.nome : (p.nome || ''), uni = p.uni && S.unidades.length > 1 && nomeUni(p.uni) ? ' · ' + nomeUni(p.uni) : '';
-  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : p.tipo === 'produto' ? 'Cadastrar o produto' : 'Autorizar';   /* 3.69 */
-  const P = pedPartes(p), A = P.ad, dif = A && Math.abs(A.dif) >= 0.005 ? `<b>${A.dif > 0 ? '+' : '−'} ${brl(Math.abs(A.dif)).replace(/^− /, '')}</b> ${A.dif > 0 ? 'a mais' : 'a menos'}` : A ? 'mesmo valor' : '';
+  const sim = p.tipo === 'nf' ? 'Autorizar a nota' : p.tipo === 'cancelar_venda' ? 'Liberar o cancelamento' : p.tipo === 'valor' ? 'Aprovar o valor' : p.tipo === 'duplicado' ? 'Liberar a venda repetida' : p.tipo === 'pcd' ? ((p.dados || {}).pcd ? 'Marcar PCD' : 'Desmarcar PCD') : p.tipo === 'produto' ? 'Cadastrar o produto' : p.tipo === 'caixa' ? 'Autorizar o fechamento do caixa' : 'Autorizar';   /* 3.69 */
+  const cx = p.tipo === 'caixa', dc = p.dados || {};   /* 4.45: o caixa que não bateu, em vermelho: cada forma com a notinha, o sistema e a diferença */
+  const P = cx ? { tit: 'Caixa não bateu', linhas: (dc.pend || []).map(x => { const df = centavos((+x.notinha || 0) - (+x.sistema || 0)); return `${nomeFormaCx(x.f)}: notinha ${brl2(+x.notinha || 0)} · sistema ${brl2(+x.sistema || 0)} · ${df > 0 ? 'sobra' : 'falta'} ${brl2(Math.abs(df))}`; }), ad: null } : pedPartes(p), A = P.ad, dif = A && Math.abs(A.dif) >= 0.005 ? `<b>${A.dif > 0 ? '+' : '−'} ${brl(Math.abs(A.dif)).replace(/^− /, '')}</b> ${A.dif > 0 ? 'a mais' : 'a menos'}` : A ? 'mesmo valor' : '';
   const corpo = A ? `${A.nome ? `<p class="foco-cli">${esc(A.nome)}</p>` : ''}<div class="foco-ad"><div><small>Antes</small><b>${esc(A.antes.v)}</b>${A.antes.h ? `<span>${esc(A.antes.h)}</span>` : ''}</div><i aria-hidden="true">→</i><div class="novo"><small>Depois</small><b>${esc(A.depois.v)}</b>${A.depois.h ? `<span${A.hMuda ? ' class="muda"' : ''}>${esc(A.depois.h)}</span>` : ''}${A.prod ? `<em>${esc(A.prod)}</em>` : ''}</div></div><p class="foco-dif">${dif}${A.onde ? ' · ' + A.onde : ''}</p>`
     : P.linhas.length ? `<ul class="foco-lin">${P.linhas.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
   const quem = p.resp && p.nome && p.resp !== p.nome ? `<b>${esc(p.resp)}</b><small>criança: ${esc(p.nome)}</small>` : esc(p.resp || p.nome || '');
-  f.innerHTML = `<div class="foco-card${p.tipo === 'duplicado' ? ' dup' : ''}"><div class="foco-cab">${ic(IC.sino, 18)}<span>Pedido de autorização</span>${L.length > 1 ? `<span class="foco-n">1 de ${L.length}</span>` : ''}</div>
+  f.innerHTML = `<div class="foco-card${p.tipo === 'duplicado' || cx ? ' dup' : ''}${cx ? ' cxf' : ''}"><div class="foco-cab">${ic(cx ? IC.caixa : IC.sino, 18)}<span>${cx ? 'Autorizar fechamento do caixa' : 'Pedido de autorização'}</span>${L.length > 1 ? `<span class="foco-n">1 de ${L.length}</span>` : ''}</div>
     <h2 class="foco-o">${esc(P.tit)}</h2>${corpo}
-    <dl class="foco-dl">${cli && p.tipo !== 'produto' ? `<div><dt>Cliente</dt><dd>${quem}</dd></div>` : ''}${p.motivo ? `<div><dt>Motivo</dt><dd>${esc(p.motivo)}</dd></div>` : ''}<div><dt>Quem pede</dt><dd>${esc(quemPede(p))}<small>${hora(p.em)}${esc(uni)}</small></dd></div></dl>
+    <dl class="foco-dl">${cx ? `<div><dt>Unidade</dt><dd>${esc(p.nome || '')}</dd></div>` : cli && p.tipo !== 'produto' ? `<div><dt>Cliente</dt><dd>${quem}</dd></div>` : ''}${p.motivo ? `<div><dt>Motivo</dt><dd>${esc(p.motivo)}</dd></div>` : ''}<div><dt>Quem pede</dt><dd>${esc(quemPede(p))}<small>${hora(p.em)}${esc(uni)}</small></dd></div></dl>
     <div class="foco-bts"><button type="button" class="foco-b nao tap" data-foco="nao" data-id="${p.id}" aria-label="Negar" title="Negar">${ic(IC.x, 46, 3.2)}</button><button type="button" class="foco-b sim tap" data-foco="sim" data-id="${p.id}" aria-label="${sim}" title="${sim}">${ic(IC.check, 46, 3.2)}</button></div>
-    <div class="foco-rot" aria-hidden="true"><span>Negar</span><span>${p.tipo === 'valor' ? 'Aprovar' : p.tipo === 'produto' ? 'Cadastrar' : 'Autorizar'}</span></div>
+    <div class="foco-rot" aria-hidden="true"><span>${cx ? 'Não autorizar' : 'Negar'}</span><span>${p.tipo === 'valor' ? 'Aprovar' : p.tipo === 'produto' ? 'Cadastrar' : cx ? 'Autorizar fechamento' : 'Autorizar'}</span></div>
     <button type="button" class="foco-depois tap" data-foco="depois" data-id="${p.id}">Ver depois</button></div>`;
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { foco().escondido = Date.now(); return; } if (foco().escondido && Date.now() - foco().escondido > 20000) focoPedidos(false); });   /* voltou para o app */
