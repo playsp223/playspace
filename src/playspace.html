@@ -2915,7 +2915,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.45';
+const VERSAO = '4.46';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4615,8 +4615,18 @@ function sapTravada() { const fp = $('#folha .folha-fundo.sap-trava:not(.saindo)
   if (!c || !c.entrou || c.sapateira) return false; toast('Escolha a sapateira para continuar: na recreação ela é obrigatória'); return true; }
 /* 3.94 (a regressão I1: "a sapateira obrigatória sumia ao recarregar a página"): de tempos em tempos, sem nenhuma folha aberta, a criança da
    recreação desta unidade que está no espaço sem sapateira faz a pergunta voltar (depois de recarregar, noutro computador, ou se o app fechou) */
+/* 4.46 (o dono: "quando eu dou entrada numa criança, a sapateira aparece em todas as telas de todos os computadores. É para aparecer só na
+   tela em que eu estou dando entrada"): a pergunta volta sozinha só no computador que deu a entrada. Cada computador guarda as entradas
+   que deu (a criança e a hora da entrada, por um dia); depois de recarregar ou de o app fechar, a pergunta volta só nele */
+const SAP_MEU_K = 'ps-sap-minhas';
+const sapMinhas = () => { const L = lido(SAP_MEU_K, []); return Array.isArray(L) ? L.filter(x => x && +x.t > Date.now() - 864e5) : []; };
+const sapMesma = (x, c) => +x.id === +c.id && Math.abs(+x.t - +dataDe(c.entrou)) < 12e4;
+function sapMarcar(ids) { const L = sapMinhas();
+  for (const id of [].concat(ids)) { const c = crianca(id); if (c && c.entrou && !L.some(x => sapMesma(x, c))) L.push({ id: +c.id, t: +dataDe(c.entrou) }); }
+  guardar(SAP_MEU_K, L.slice(-80)); }
+const sapEhMinha = c => !!c && !!c.entrou && sapMinhas().some(x => sapMesma(x, c));
 const semSapateira = () => { const u = minhaUni(); if (!u) return null;
-  return (S.criancas || []).filter(c => c.entrou && !c.sapateira && !c.festa && !c.outra_uni && +c.uni === +u && +c.id > 0).sort((a, b) => dataDe(a.entrou) - dataDe(b.entrou))[0] || null; };
+  return (S.criancas || []).filter(c => c.entrou && !c.sapateira && !c.festa && !c.outra_uni && +c.uni === +u && +c.id > 0 && sapEhMinha(c)).sort((a, b) => dataDe(a.entrou) - dataDe(b.entrou))[0] || null; };
 setInterval(() => { try { if (!EU || document.hidden || $('#folha .folha-fundo') || CARREGANDO) return; const c = semSapateira(); if (c) pedirSapateira(c.id, null); } catch (e) { } }, 4000);
 /* 3.94 (regressão I4): o PIN de autorização, na Conta de quem libera (gestor e supervisor) */
 const htmlPin = () => MODO !== 'servidor' || !supervisorOuMais() ? '' : `<div class="campo"><label for="pin-novo">PIN de autorização ${EU.pin ? '· <b>ligado</b>' : '· desligado'}</label>
@@ -4626,6 +4636,7 @@ const htmlPin = () => MODO !== 'servidor' || !supervisorOuMais() ? '' : `<div cl
 function pedirSapateira(id, depois) { // depois(quieto): o que vem em seguida (o cupom). quieto = outra folha tomou o lugar da pergunta: o cupom só fica guardado
   const c = crianca(id);
   if (!c || !c.entrou || c.sapateira) { if (depois && c && c.entrou) depois(false); return; }   // quem já está com uma (a visita foi reaberta) não é perguntado de novo
+  if (depois) sapMarcar(c.id);   /* 4.46: a entrada foi dada neste computador */
   SAP_TODAS = false; SAP_VOLTA = 0; const obriga = !c.festa;   /* 3.79 (o dono: "não pode prosseguir sem escolher a sapateira"): na recreação a pergunta só fecha com um número; na festa continua o "Sem sapateira" */
   abrirFolha('Sapateira', `<div class="linha" id="sap-ent" data-id="${c.id}">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b><span style="white-space:normal">${pontos(nomeCri(c), 'entrou às ' + hora(c.entrou))}</span></div></div>
     <p class="explica">${obriga ? '<b>Escolha a sapateira para continuar.</b> Na recreação ela é obrigatória. ' : ''}Toque no número onde ficou o sapato. As hachuradas já estão em uso.</p>
@@ -11252,7 +11263,7 @@ async function entrarOutras(outras, vend) {
   return { D, undo: ok ? async () => { for (const r of R.slice().reverse()) await r.f(); } : null, sync: ok ? () => { for (const r of R.slice().reverse()) r.f(); } : null };   /* sync: na prévia, antes de a venda voltar */
 }
 const entrouTambem = D => D && D.length ? ` · ${D.length === 1 ? 'entrou também' : 'entraram também'} ${juntar(D.map(x => x.nome))}` : '';
-function sapateirasJunto(ids, fim) { const seq = i => pedirSapateira(ids[i], q => { if (!q && i + 1 < ids.length) setTimeout(() => seq(i + 1), 380); else fim(q); }); seq(0); }
+function sapateirasJunto(ids, fim) { sapMarcar(ids); const seq = i => pedirSapateira(ids[i], q => { if (!q && i + 1 < ids.length) setTimeout(() => seq(i + 1), 380); else fim(q); }); seq(0); }
 async function entrarLote(L, vend) {   // uma mensagem, um Desfazer, a sapateira de cada uma em seguida e um cupom de entrada só
   ENT_LOTE = { L: [] }; fecharFolha(); let R = [];
   try { for (const x of L) { const k = crianca(x.id); if (!k || k.entrou) continue; if (MODO === 'servidor') await entradaServidor(k, vend, VOU_ENT.has(k.id)); else entrada(k, 'mão', vend, VOU_ENT.has(k.id)); } }
@@ -11262,7 +11273,7 @@ async function entrarLote(L, vend) {   // uma mensagem, um Desfazer, a sapateira
   if (F && R.some(r => r.f.atd)) F.atd = 'Desfazer a entrada de ' + juntar(D.map(x => x.nome));
   deuCerto(`${juntar(D.map(x => x.nome))} ${D.length === 1 ? 'entrou' : 'entraram'}`, F);
   const ids = D.map(x => x.id), seq = i => pedirSapateira(ids[i], q => { if (!q && i + 1 < ids.length) setTimeout(() => seq(i + 1), 380); else papelDaEntrada(ids[ids.length - 1], q); });
-  setTimeout(() => seq(0), 420);
+  sapMarcar(ids); setTimeout(() => seq(0), 420);
 }
 function comQuemAbre(c, fazer) {
   if (!c || c.entrou) return fazer('');

@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Sapateira: a pergunta abre só no computador que deu a entrada (4.46)
+
+O dono: "quando eu estou dando entrada numa criança, ele está aparecendo na sapateira em todas as telas de todos os computadores. É para
+aparecer só na tela que eu estou dando entrada ... Não precisa aparecer em todas".
+
+- A pergunta da sapateira abre **só no computador (ou celular) que deu a entrada**. Os outros computadores da unidade não abrem mais a
+  pergunta daquela criança.
+- A causa: desde a 3.94, de 4 em 4 segundos, todo computador da unidade abria de novo a pergunta de qualquer criança da recreação que
+  estivesse no espaço sem sapateira. Isso foi feito para a pergunta não sumir ao recarregar a página, mas fazia ela aparecer em todas as
+  telas.
+- Agora cada computador guarda as entradas que ele mesmo deu (a criança e a hora da entrada, por um dia). Se a página recarregar ou o
+  app fechar antes de escolher o número, a pergunta volta **só nele**.
+- Na entrada de várias crianças juntas, todas ficam marcadas no computador que deu a entrada e as perguntas vêm uma depois da outra, como
+  antes. Se for preciso trocar ou pôr a sapateira em outro computador, continua pela ficha da criança (Sapateira).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Bater caixa: o gestor autoriza o fechamento quando não bate, e o valor do sistema à vista (4.45)
 
 O dono: "no bater caixa, o gestor ... se o caixa não bater, tem que ter aí tipo essa notificação aparece toda em vermelho para o gestor,
