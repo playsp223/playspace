@@ -14,7 +14,7 @@ Os dados ficam fora da pasta pública, em `~/playspace-dados/` (criada sozinha n
 
 1. No cPanel → Gerenciador de Arquivos, envie a pasta `playspace/` inteira do repositório (index.html, manifest.json, versao.json, atualizar.php, `img/`, `api/`, `ponte/`).
 2. Abra `https://seusite.com.br/playspace/`. Como ainda não há ninguém cadastrado, aparece **"Bem-vinda ao Play Space"**: crie a conta da gestora (nome, login curto, senha de 6+ caracteres). Pronto, está dentro.
-3. Dali em diante, **Atualizar** no topo da tela baixa as versões novas direto do GitHub. Só a gestora ou a supervisora veem o botão.
+3. Dali em diante, **Atualizar** no topo da tela baixa as versões novas direto do GitHub. Desde a 4.48 qualquer login vê o botão, e a tela também se atualiza sozinha.
 
 ## 2b. Teste com 10 crianças (botão no rodapé)
 
@@ -822,6 +822,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 **Abrir em planilha:** baixa um arquivo `relatorio-nome-do-responsavel-AAAA-MM-DD.csv`, que o Excel abre com dois cliques: o resumo em cima e uma linha por movimento (data, hora, movimento, detalhe, criança, unidade, valor, pagamento, horas e saldo, estes dois em número).
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
+
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Qualquer login atualiza: a tela confere a versão sozinha e se atualiza (4.48)
+
+> "O operador não consegue atualizar a máquina. Tipo, tem que logar num login de gestor para atualizar."
+
+- O servidor sempre aceitou a atualização de qualquer login (operador, "Login Anália", supervisor, gestor). O que faltava era a tela ficar sabendo: ela só perguntava ao GitHub na hora de entrar. O computador da loja fica logado dias seguidos e continuava mostrando só o número da versão no rodapé; quem entrava de novo (o gestor) via o botão vermelho "Atualizar para…".
+- Agora toda tela logada, de qualquer login, confere a cada 10 minutos. Quando há versão nova, o botão vermelho **Atualizar para…** aparece no alto para todos, e qualquer um pode tocar.
+- Se ninguém tocar, 5 a 7 minutos depois a tela atualiza sozinha, no primeiro momento livre (sem folha aberta, nada escrito num campo, 20 s sem mexer, como a 2.61). Os outros computadores recarregam sozinhos pela 2.61.
+- O servidor guarda a resposta do GitHub por 3 minutos (arquivo `.versao-github` na pasta do site), para os computadores não perguntarem ao GitHub ao mesmo tempo. O toque no número da versão e a atualização de verdade continuam perguntando na hora. A trava de uma atualização por minuto continua.
+- Se der errado (sem internet, GitHub fora), tenta de novo em 10 minutos, sem aviso; o botão vermelho continua lá.
+- A primeira vez (sair da 4.45, 4.46 ou 4.47 para a 4.48) ainda é no toque: qualquer login, até o do computador da loja, toca no número da versão no rodapé (fim da tela) e depois em **Atualizar agora**.
 
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Lista de convidados do evento (só dar a entrada) e o cupom mágico com a criança já no espaço (4.47)
 

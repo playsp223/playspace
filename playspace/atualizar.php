@@ -32,14 +32,21 @@ function shaDoRamo($ramo) {
   $r = baixa('https://github.com/' . REPO . '.git/info/refs?service=git-upload-pack', 15);
   return ($r && preg_match('#([0-9a-f]{40}) refs/heads/' . preg_quote($ramo, '#') . '(?=[\n\x00])#', $r, $m)) ? $m[1] : '';
 }
-foreach (RAMOS as $ramo) {
+$acao = isset($_GET['acao']) ? $_GET['acao'] : 'ver';
+// 4.48: as telas abertas (de qualquer login) conferem sozinhas a cada 10 minutos ("ver" com auto=1). Para não perguntar ao GitHub a cada
+// computador, a resposta fica guardada 3 minutos. O toque no número da versão e a atualização de verdade continuam perguntando na hora
+$guardada = $aqui . '/.versao-github'; $daGuardada = false;
+if ($acao === 'ver' && !empty($_GET['auto']) && is_file($guardada) && time() - filemtime($guardada) < 180) {
+  $g = json_decode((string)@file_get_contents($guardada), true); if (is_array($g) && array_key_exists('m', $g)) { $melhor = is_array($g['m']) ? $g['m'] : null; $daGuardada = true; }
+}
+if (!$daGuardada) foreach (RAMOS as $ramo) {
   $sha = shaDoRamo($ramo); $j = null;
   if ($sha !== '') $j = json_decode((string)baixa('https://raw.githubusercontent.com/' . REPO . '/' . $sha . '/playspace/versao.json', 20), true);
   if (!is_array($j) || empty($j['versao'])) $j = json_decode((string)baixa('https://raw.githubusercontent.com/' . REPO . '/' . $ramo . '/playspace/versao.json?t=' . time(), 20), true);
   if (!is_array($j) || empty($j['versao'])) continue;
   if ($melhor === null || version_compare((string)$j['versao'], (string)$melhor['versao'], '>')) $melhor = ['versao' => (string)$j['versao'], 'ramo' => $ramo];
 }
-$acao = isset($_GET['acao']) ? $_GET['acao'] : 'ver';
+if ($acao === 'ver' && !$daGuardada) @file_put_contents($guardada, json_encode(['m' => $melhor]));
 if ($acao === 'ver') sai(['ok' => true, 'atual' => $atual, 'nova' => $melhor ? $melhor['versao'] : '', 'ramo' => $melhor ? $melhor['ramo'] : '', 'erro' => $melhor ? '' : 'Não consegui ler a versão no GitHub.']);
 if ($acao !== 'atualizar' || $_SERVER['REQUEST_METHOD'] !== 'POST') sai(['ok' => false, 'erro' => 'Pedido inválido.'], 400);
 // só a própria página pede a atualização (não um link de fora)

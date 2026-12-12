@@ -2939,7 +2939,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.47';
+const VERSAO = '4.48';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -4100,6 +4100,33 @@ async function versaoAuto() {
   toast('Atualizando o Play Space para a v' + v + '…'); setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(v) + location.hash), 1500);
 }
 setInterval(versaoAuto, 5000);
+/* 4.48 (o dono: "o operador não consegue atualizar a máquina. Tipo, tem que logar num login de gestor para atualizar"): o servidor sempre
+   aceitou a atualização de qualquer login, mas a tela só procurava versão nova no GitHub na hora de entrar. O computador da loja fica
+   logado dias seguidos e nunca ficava sabendo; quem entrava de novo (o gestor) via o botão vermelho. Agora toda tela logada, de qualquer
+   login, confere o GitHub a cada 10 minutos (o servidor guarda a resposta por 3 minutos): o botão vermelho "Atualizar para…" aparece no
+   alto para todos e, 5 minutos depois (mais um pouco, sorteado, para os computadores não pedirem juntos), a tela livre atualiza sozinha.
+   Livre = como a 2.61 (sem folha aberta, nada escrito, 20 s sem mexer). Os outros computadores recarregam pela 2.61. Se der errado,
+   tenta de novo em 10 minutos, sem aviso; o botão vermelho continua lá */
+let ATU_AUTO_EM = Date.now() - 540000, ATU_VISTA = { v: '', ate: 0 }, ATU_TENTANDO = false, ATU_DESENHA = false;
+async function atualizacaoAuto() {
+  if (!ATU.podeAqui || MODO !== 'servidor' || !EU || ABRINDO || ATU_TENTANDO || document.body.classList.contains('so')) return;
+  if (Date.now() - ATU_AUTO_EM >= 600000) { ATU_AUTO_EM = Date.now();
+    try { const j = await (await fetch('atualizar.php?acao=ver&auto=1&t=' + Date.now(), { cache: 'no-store' })).json();
+      if (j && j.ok) { const nova = j.nova && versaoMaior(j.nova, VERSAO) ? String(j.nova) : ''; if (nova !== ATU.nova) { ATU.nova = nova; ATU.ramo = j.ramo || ''; ATU_DESENHA = true;
+        $$('#rodape-global .versao[data-act="atualizar"]').forEach(b => { b.outerHTML = botaoVersao(); }); } } } catch (e) { /* sem internet: confere na próxima */ } }
+  if (ATU_DESENHA && versaoLivre()) { ATU_DESENHA = false; desenhar(true); }   /* (o botão vermelho do alto: no primeiro momento livre; o do rodapé já trocou) */
+  if (!ATU.nova) return;
+  if (ATU_VISTA.v !== ATU.nova) ATU_VISTA = { v: ATU.nova, ate: Date.now() + 300000 + Math.floor(Math.random() * 120000) };
+  if (Date.now() < ATU_VISTA.ate || !versaoLivre()) return;
+  ATU_TENTANDO = true; const v = ATU.nova;
+  try {
+    const r = await fetch('atualizar.php?acao=atualizar', { method: 'POST', headers: { 'X-Pedido': 'playspace' } }); const j = await r.json();
+    if (j && j.ok) { try { sessionStorage.setItem('ps-recarregou', String(j.versao)); } catch (e) { } toast('Atualizando o Play Space para a v' + j.versao + '…'); setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(j.versao) + location.hash), 1500); return; }
+    ATU_VISTA = { v, ate: Date.now() + 600000 }; VER_AUTO_EM = 0;   /* (outro computador atualizou antes: a 2.61 recarrega esta tela) */
+  } catch (e) { ATU_VISTA = { v, ate: Date.now() + 600000 }; VER_AUTO_EM = 0; }
+  ATU_TENTANDO = false;
+}
+setInterval(atualizacaoAuto, 15000);
 /* 2.63 (o dono: "melhore o campo de todas as datas. Não tá conversando com o sistema. A data, ela tem que ser na mesma dinâmica. Tipo,
    bonitinho, meio abaulado"): o calendário do Play Space (o mesmo no Play Space e nas Finanças). Todo campo de data (input type=date)
    ganha um botão com a cara do sistema (abaulado, a data escrita dd/mm/aaaa e o ícone do calendário) e, no toque, o calendário próprio
