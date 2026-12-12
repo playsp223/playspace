@@ -634,6 +634,15 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE caixa_fechado ADD COLUMN autorizado_em TEXT'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 74');
   }
+  if ($v < 75) { /* 4.47: a lista de convidados de um evento (os pais compraram o convite fora do sistema; na porta, só a entrada) */
+    $pdo->exec("CREATE TABLE IF NOT EXISTS evento_lista (id INTEGER PRIMARY KEY AUTOINCREMENT, evento TEXT NOT NULL, unidade_id INTEGER, min INTEGER NOT NULL DEFAULT 120,
+      dia_venda TEXT NOT NULL DEFAULT '', vendedora TEXT NOT NULL DEFAULT '', resp TEXT NOT NULL DEFAULT '', cpf TEXT NOT NULL DEFAULT '', crianca TEXT NOT NULL DEFAULT '',
+      forma TEXT NOT NULL DEFAULT '', bruto REAL, liquido REAL, sistema INTEGER NOT NULL DEFAULT 0, debito_min INTEGER NOT NULL DEFAULT 0, debito_txt TEXT NOT NULL DEFAULT '',
+      crianca_id INTEGER, entrou_em TEXT, entrou_por TEXT NOT NULL DEFAULT '', venda_id INTEGER, criado_em TEXT NOT NULL, criado_por TEXT NOT NULL DEFAULT '',
+      ativo INTEGER NOT NULL DEFAULT 1, tirado_em TEXT, tirado_por TEXT NOT NULL DEFAULT '')");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS evento_lista_ev ON evento_lista (ativo, unidade_id, evento)');
+    $pdo->exec('PRAGMA user_version = 75');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2238,7 +2247,10 @@ function cupomAlertas(array $u): array {
     'uni' => cupomUniNome($a['unidade_id'] ?? null), 'codigo' => (string)$a['codigo'], 'usado_em' => (string)($a['k_usado'] ?? ''), 'usado_nome' => (string)$a['k_nome']], $q->fetchAll());
 }
 /* o uso: tudo dentro de uma trava (BEGIN IMMEDIATE), para dois aparelhos não usarem o mesmo cupom ao mesmo tempo */
-function usarCupom(array $c, array $u, $codigo, string $quem = ''): array {
+/* 4.47 (o dono: "Naquela tela onde depois que o cliente entrou, eu clico no cliente, aí vai aparecer cupom mágico, eu clico e posso colocar
+   o código ... ele vai aparecer lá no pagamento, que foi utilizado um cupom mágico"): $dentro = o cupom usado com a criança já no espaço
+   (pela ficha). O código válido é a autorização. O tempo entra no saldo da visita e a recreação avulsa que ele cobre sai da conta da saída */
+function usarCupom(array $c, array $u, $codigo, string $quem = '', bool $dentro = false): array {
   $st = servicoTempo(); if (!$st) falha('Não há serviço de tempo de recreação para usar o cupom.');
   $k = cupomNorm($codigo); if ($k === '') falha('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
   $db = db(); $db->exec('BEGIN IMMEDIATE'); $alerta = null; $erro = '';
@@ -2249,18 +2261,29 @@ function usarCupom(array $c, array $u, $codigo, string $quem = ''): array {
     elseif ($e === 'cancelado') $erro = 'Este cupom mágico (' . $k . ') foi cancelado. Não libere a entrada.';
     elseif ($e === 'vencido') $erro = 'Este cupom mágico (' . $k . ') venceu em ' . date('d/m/Y', strtotime((string)$cup['vale_ate'])) . '.';
     elseif (!$c || !$c['ativo']) $erro = 'Criança não encontrada.';
-    elseif ($c['entrou']) $erro = $c['nome'] . ' já está no espaço. O cupom é usado na entrada.';
+    elseif ($c['entrou'] && !$dentro) $erro = $c['nome'] . ' já está no espaço. Toque no nome dela e use o Cupom mágico da ficha.';
+    elseif ($dentro && !$c['entrou']) $erro = $c['nome'] . ' não está no espaço. O cupom é usado na entrada.';
+    elseif ($dentro && ($uq = unidadeDoPedido()) !== null && $c['unidade_id'] !== null && (int)$c['unidade_id'] !== (int)$uq) $erro = $c['nome'] . ' está em outra unidade agora. O cupom é usado lá.';
     if ($erro !== '') { $db->exec('ROLLBACK'); if ($alerta) cupomAlerta($alerta, $u, $c ?: null); falha($erro, $alerta ? 409 : 400); }
     $min = (int)$cup['minutos']; $p = periodo();
-    $x = fazerVenda($c, $min, 0.0, (int)$u['id'], 'cupom mágico ' . $k . ' · ' . dur($min), (string)$st['n'], false, '', ['voucher' => 'cupom', 'cheio' => round($min / $p * (float)$st['v'], 2)]);
+    $x = fazerVenda($c, $min, 0.0, (int)$u['id'], 'cupom mágico ' . $k . ' · ' . dur($min) . ($dentro ? ' · com a criança no espaço' : ''), (string)$st['n'], false, '', ['voucher' => 'cupom', 'cheio' => round($min / $p * (float)$st['v'], 2)]);
     $up = $db->prepare('UPDATE cupons_magicos SET usado_em = ?, usado_venda = ?, usado_crianca = ?, usado_nome = ?, usado_por = ?, usado_uni = ? WHERE id = ? AND usado_em IS NULL AND cancelado_em IS NULL');
     $up->execute([agora(), (int)$x['venda'], (int)$c['id'], (string)$c['nome'], (string)$u['nome'], unidadeDoPedido(), (int)$cup['id']]);
     if ($up->rowCount() !== 1) throw new RuntimeException('o cupom mudou no meio');
-    $obs = mb_substr('CUPOM MÁGICO ' . $k . ' · ' . dur($min) . ' · DE ' . maiusculo((string)$cup['criado_por']) . ((string)$cup['para'] !== '' ? ' · PARA ' . maiusculo((string)$cup['para']) : ''), 0, 240);
+    $obs = mb_substr('CUPOM MÁGICO ' . $k . ' · ' . dur($min) . ' · DE ' . maiusculo((string)$cup['criado_por']) . ((string)$cup['para'] !== '' ? ' · PARA ' . maiusculo((string)$cup['para']) : '') . ($dentro ? ' · USADO COM A CRIANÇA NO ESPAÇO' : ''), 0, 240);
     $db->prepare('UPDATE vendas SET voucher_por = ?, voucher_obs = ? WHERE id = ?')->execute([$quem !== '' ? $quem : maiusculo(primeiroNome((string)$u['nome'])), $obs, (int)$x['venda']]);
     $db->exec('COMMIT');
   } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } if ($e->getMessage() === 'o cupom mudou no meio') { $cup = cupomAchar($k); if ($cup && cupomEstado($cup) === 'usado') { cupomAlerta($cup, $u, $c); falha(cupomUsadoTxt($cup), 409); } falha('O cupom não pôde ser usado agora. Tente de novo.'); } throw $e; }
-  return ['venda' => (int)$x['venda'], 'registro' => (int)$x['registro'], 'min' => $min, 'codigo' => $k];
+  $des = ['n' => 0, 'valor' => 0.0];
+  if ($dentro) { $c2 = crianca((int)$c['id']); if ($c2 && $c2['entrou']) $des = desfazerCobrancasSobrando($c2); }   /* a recreação avulsa que o cupom cobre sai da conta */
+  return ['venda' => (int)$x['venda'], 'registro' => (int)$x['registro'], 'min' => $min, 'codigo' => $k, 'desfeitas' => $des];
+}
+/* 4.47: os cupons mágicos usados na visita em curso (ou guardados para a próxima entrada): o pagamento da saída e a ficha mostram */
+function cupomDasVisitas(): array {
+  $q = db()->prepare("SELECT v.crianca_id, v.minutos, k.codigo FROM vendas v JOIN cupons_magicos k ON k.usado_venda = v.id WHERE v.voucher = 'cupom' AND v.quando >= ? AND v.quando > COALESCE((SELECT MAX(x.saiu) FROM visitas x WHERE x.crianca_id = v.crianca_id), '') ORDER BY v.id");
+  $q->execute([date('Y-m-d') . ' 00:00:00']); $o = [];
+  foreach ($q->fetchAll() as $l) $o[(int)$l['crianca_id']][] = ['k' => (string)$l['codigo'], 'min' => (int)$l['minutos']];
+  return $o;
 }
 function vouchersDoPeriodo(string $de, string $ate): array {
   /* 3.91 (o dono: "os vouchers que foram utilizados esse mês ... e quem utilizou"): o voucher sem a atendente marcada (os de antes da 3.90)
@@ -2865,7 +2888,7 @@ function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer fai
    finalizar ... quando eu clicar em finalizar, eu já encerro tudo do dia ... é para fechar a loja"; "só o gestor pode fazer lançamento caso
    necessário"): o caixa de cada forma (o mesmo dos Finalizados do dia, com o devolvido já tirado) e a loja fechada no dia, na unidade */
 const CX_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link', 'areceber' => 'A receber'];
-const CX_BLOQ = ['entrada', 'festa_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'venda_vezes', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
+const CX_BLOQ = ['entrada', 'festa_entrada', 'evento_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'venda_vezes', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
 function cxSomaFormas(int $u, ?string $dia = null): array {
   $s = array_fill_keys(array_keys(CX_FORMAS), 0.0);
   foreach (caixaDoDia($u, $dia)['unidades'] as $x) {
@@ -2933,6 +2956,39 @@ function cxAutorizar(array $p, array $g): array {
   $pend = (array)($d['pend'] ?? []);
   registrar('obs', null, '', 'Caixa fechado com autorização do gestor: não bateu (' . implode('; ', array_map(fn($x) => (CX_FORMAS[$x['f'] ?? ''] ?? '') . ': notinha ' . dinheiro((float)($x['notinha'] ?? 0)) . ', sistema ' . dinheiro((float)($x['sistema'] ?? 0)), $pend)) . ') · tentativa de ' . (string)$l['fechado_por'] . ' às ' . substr((string)$l['fechado_em'], 11, 5) . ' · autorizado por ' . $gn . ' · a loja fechou', null, $u);
   return ['fechados' => caixasFechados($dia, 0), 'fechou' => $u];
+}
+/* ---------- 4.47: a lista de convidados do evento ----------
+   O dono: "faça um botão evento ... esses pais compraram o pacote de hora de 2 horas para esse evento. Então tem que estar todos esses na
+   lista e a opção só dar entrada lá. Esses que estão em amarelo, as meninas lançaram por dentro do sistema, o que não é correto. Então eu
+   preciso que você debite 2 horas deles ... Isso é só para o Anália". O gestor cola a planilha (cada criança vira um convidado), marca as
+   linhas que foram lançadas por dentro do sistema (as 2 horas saem do saldo do CPF) e escolhe a unidade. Na porta, a equipe toca em "Dar
+   entrada": as horas do convite entram como evento proprietário de R$ 0 (o valor foi pago fora do sistema) e a criança entra. */
+function evNome(string $s): string { return mb_substr(maiusculo($s), 0, 40); }
+function evNorm(string $s): string { $t = maiusculo($s); $a = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $t); return trim((string)preg_replace('/[^A-Z0-9]+/', ' ', strtoupper($a !== false && $a !== '' ? $a : $t))); }
+function evLinhaPublica(array $r): array {
+  return ['id' => (int)$r['id'], 'ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'min' => (int)$r['min'], 'dia' => (string)$r['dia_venda'],
+    'vend' => (string)$r['vendedora'], 'resp' => (string)$r['resp'], 'cpf' => (string)$r['cpf'], 'cri' => (string)$r['crianca'], 'forma' => (string)$r['forma'],
+    'sis' => (int)$r['sistema'] === 1, 'deb' => (int)$r['debito_min'], 'deb_txt' => (string)$r['debito_txt'], 'cid' => $r['crianca_id'] !== null ? (int)$r['crianca_id'] : null,
+    'entrou' => $r['entrou_em'], 'por' => (string)$r['entrou_por'], 'venda' => $r['venda_id'] !== null ? (int)$r['venda_id'] : null]; }
+/* o resumo que vai na tela (o botão aparece só no aparelho da unidade do evento): os eventos com lista, quantos convidados e quantos entraram */
+function evListasResumo(?array $vis): array {
+  $q = db()->query('SELECT evento, unidade_id, COUNT(*) n, SUM(CASE WHEN entrou_em IS NULL THEN 0 ELSE 1 END) e FROM evento_lista WHERE ativo = 1' . soUniSql($vis, 'unidade_id') . ' GROUP BY evento, unidade_id ORDER BY MIN(id)');
+  return array_map(fn($r) => ['ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'n' => (int)$r['n'], 'e' => (int)$r['e']], $q->fetchAll()); }
+function evCpfDig(string $cpf): string { return strtoupper((string)preg_replace('/[^0-9A-Za-z]/', '', $cpf)); }
+/* as crianças do CPF (com o mesmo documento escrito de qualquer jeito) */
+function evDoCpf(string $cpf): array { $d = evCpfDig($cpf); if (strlen($d) < 5) return [];
+  $q = db()->prepare("SELECT * FROM criancas WHERE ativo = 1 AND lote != 'balcao' AND upper(replace(replace(replace(replace(cpf, '.', ''), '-', ''), ' ', ''), '/', '')) = ? ORDER BY id"); $q->execute([$d]); return $q->fetchAll(); }
+/* as horas de quem foi lançado por dentro do sistema saem do saldo do CPF (a criança com mais horas primeiro, sem passar de zero), como o
+   ajuste do gestor (3.17): o registro é o mesmo "Ajuste do gestor", e o histórico do cliente desfaz se for preciso */
+function evDebitar(string $cpf, int $min, string $motivo, array $u): array {
+  $F = evDoCpf($cpf); if (!$F) return ['min' => 0, 'txt' => 'CPF sem cadastro no sistema: nada foi tirado'];
+  $sal = []; foreach ($F as $x) $sal[(int)$x['id']] = max(0, (int)$x['pacote_min'] - autosDaVisitaMin($x) - (int)$x['usado_min']);
+  usort($F, fn($a, $b) => $sal[(int)$b['id']] <=> $sal[(int)$a['id']]); $resto = $min; $tirou = 0; $quem = [];
+  foreach ($F as $x) { $t = min($sal[(int)$x['id']], $resto); if ($t <= 0) continue;
+    db()->prepare('UPDATE criancas SET pacote_min = pacote_min - ? WHERE id = ?')->execute([$t, (int)$x['id']]); $sal[(int)$x['id']] -= $t;
+    registrar('alt', (int)$x['id'], (string)$x['nome'], 'Ajuste do gestor: −' . dur($t) . ' nas horas · ' . $motivo . ' · por ' . maiusculo(primeiroNome((string)$u['nome'])));
+    $resto -= $t; $tirou += $t; $quem[] = primeiroNome((string)$x['nome']) . ' −' . dur($t); if ($resto <= 0) break; }
+  return ['min' => $tirou, 'txt' => $tirou >= $min ? dur($tirou) . ' tiradas do saldo (' . implode(', ', $quem) . ')' : ($tirou ? 'só tinha ' . dur($tirou) . ' no saldo: tirou ' . dur($tirou) . ' (' . implode(', ', $quem) . ')' : 'o CPF estava sem horas: nada foi tirado')];
 }
 /* com a loja fechada, quem não é o gestor não lança nada no dia, na unidade (o que foi feito sem internet antes do fechamento ainda entra) */
 function lojaFechadaBarra(string $acao): void {

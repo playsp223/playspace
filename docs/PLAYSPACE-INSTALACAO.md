@@ -823,6 +823,44 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Lista de convidados do evento (só dar a entrada) e o cupom mágico com a criança já no espaço (4.47)
+
+O dono: "faça um botão evento ... os pais compraram o pacote de hora de 2 horas ... todos esses na lista e a opção só dar entrada lá ...
+os que estão em amarelo ... debite 2 horas deles ... Isso é só para o Anália. O Morumbi ainda não tem isso".
+
+- **Importar (só o gestor):** Ajustes › Eventos › Lista de convidados › **Importar a lista**. Copie as linhas da planilha do evento no
+  Excel e cole no quadro. Escolha o nome do evento, a unidade (já vem ANÁLIA FRANCO) e as horas de cada convite (2h). **Conferir a lista**
+  mostra cada convidado antes de salvar; "Lucas / Bia" vira dois convidados.
+- **As linhas amarelas da planilha** (as que as meninas já lançaram por dentro do sistema): marque **lançado no sistema** em cada uma. As
+  2h saem do saldo do CPF (a criança com mais horas primeiro, sem passar de zero) e ficam no histórico do cliente como "Ajuste do gestor",
+  que se desfaz por lá, se precisar. A prévia mostra quanto o CPF tem e com quanto fica.
+- O mesmo convidado (mesmo CPF e nome) não entra duas vezes na lista.
+- **O botão azul "Evento NOME"** aparece no alto da tela No espaço agora **só nos aparelhos da unidade do evento**, com quantos ainda
+  faltam entrar. No Morumbi o botão não aparece, e o servidor recusa a entrada de um convite de outra unidade.
+- Na lista há a busca (criança, responsável ou CPF) e cada convidado tem só a entrada: **Dar entrada** (um cadastro no CPF), escolher qual
+  criança (mais de um cadastro no CPF) ou **Cadastrar e dar entrada** (sem cadastro: o Cadastrar abre preenchido com o nome, o
+  responsável e o CPF da planilha). Quem já entrou mostra "Entrou às HH:MM".
+- A entrada pelo convite: as 2h entram no saldo como **evento proprietário de R$ 0** ("CONVITE DA LISTA · nome do evento"), a criança
+  entra e a sapateira é perguntada, como sempre. O mesmo convite não entra duas vezes. O Desfazer (gestor) devolve o convite à lista.
+- O gestor tira um convidado (Tirar) ou **encerra a lista** quando o evento acaba: o botão some e nada é apagado.
+- Na prévia há um evento de exemplo inventado (FESTA DOS DINOS).
+
+O dono: "coloca a opção do cupom mágico naquela tela do cliente ... se colocar o código, esse é do cupom mágico, colocando o código, ele
+vai aparecer lá no pagamento, que foi utilizado um cupom mágico, e ele vai dar a opção de preencher mesmo que o cliente já tenha entrado
+... Naquela tela onde depois que o cliente entrou, eu clico no cliente, aí vai aparecer cupom mágico, eu clico e posso colocar o código".
+
+- Na ficha de quem está no espaço (tocar no nome do cliente) há o botão dourado **Cupom mágico**. Digite o código e toque em
+  **Conferir** (conferir não gasta o cupom); válido, aparece **Usar o cupom agora**.
+- **O código válido é a autorização:** não pede a senha do gestor. Código que não existe, cancelado, vencido ou já usado não libera o tempo
+  (o já usado vira o alerta para o gestor, como na entrada).
+- O tempo do cupom entra agora, grátis, no saldo da visita (uma venda de R$ 0 com o cupom, marcada "com a criança no espaço"). A
+  recreação avulsa já lançada que ele cobre sai da conta, como quando se compra tempo durante a visita.
+- **No pagamento da saída** (e na ficha) aparece "**Cupom mágico usado:** PS-XXXX-XXXX · 1h grátis nesta visita". O cupom usado na entrada
+  também aparece assim (antes aparecia como "Voucher usado").
+- Vale só na unidade em que a criança está. O Desfazer (gestor, até 2 minutos) tira a venda, o cupom volta a valer e a recreação avulsa
+  volta para a conta.
+- Na entrada, o cupom continua no atendimento e no Cadastrar, como antes.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Sapateira: a pergunta abre só no computador que deu a entrada (4.46)
 
 O dono: "quando eu estou dando entrada numa criança, ele está aparecendo na sapateira em todas as telas de todos os computadores. É para
