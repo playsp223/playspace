@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Importar planilha do evento (só o gestor, na Anália) e as crianças do evento destacadas no espaço (4.49)
+
+O dono: "tem que ter uma opção lá dentro só para o gestor, importar planilha ... essa entrada é de 2 horas ... todos esses clientes têm que aparecer lá em uma opção, dar entrada ... eles têm que ficar diferentes lá no espaço ... que eles só têm 2 horas".
+
+- **Botão Importar planilha (só o gestor):** na recepção (tela Horas), ao lado de Vender pacote, Cortesia, Pacote futuro e Festa. Aparece só para o gestor, num computador da Anália Franco ou sem unidade, e só enquanto não há evento com lista. Depois de importar, ele vira o botão azul **Evento NOME**, e o "Importar planilha" fica dentro da lista (para mandar mais convidados). Continua também em Ajustes › Eventos.
+- **Escolher a planilha:** o gestor toca em **Escolher a planilha (Excel)** e pega o arquivo `.xlsx` (também lê `.csv` e `.txt`). Colar as linhas continua possível, em "Ou copie e cole as linhas da planilha…".
+- **O nome do evento vem do título** da planilha (a primeira linha com um texto só): "Vendas de Convite do Evento X" vira "EVENTO X". Pode ser trocado antes de salvar.
+- **Linhas amarelas:** as linhas pintadas de amarelo no Excel já vêm marcadas como "lançado no sistema" (as 2 h saem do saldo do CPF na entrada, como na 4.47). As outras cores (laranja, por exemplo) vêm sem marca; o gestor confere na prévia.
+- **CPF sem o zero da frente:** o Excel apaga o zero do começo quando o CPF é número (fica com 10 dígitos). O sistema põe o zero de volta, na prévia e no servidor, e acha o cadastro.
+- **No espaço:** a criança que entrou pela lista fica com a linha levemente azul e a barrinha azul à esquerda, o nome do evento na coluna SERVIÇO (em azul) e a etiqueta **2h · até HH:MM** ao lado do nome. No celular, ao lado do nome fica só **2h** (para o nome caber inteiro) e o **até HH:MM** azul vai para baixo do relógio. Na ficha da criança aparece "Evento NOME · convite de 2 h de recreação: até HH:MM".
+- **No servidor:** `estado` manda `evv` (evento e minutos) em cada criança que está no espaço e entrou hoje pela lista (`eventoDasVisitas()` em `lib.php`). `evCpfDig()` completa com zero à esquerda o CPF de 9 ou 10 dígitos.
+- Nada disso aparece no Morumbi.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Qualquer login atualiza: a tela confere a versão sozinha e se atualiza (4.48)
 
 > "O operador não consegue atualizar a máquina. Tipo, tem que logar num login de gestor para atualizar."

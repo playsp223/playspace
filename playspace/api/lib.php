@@ -2974,7 +2974,14 @@ function evLinhaPublica(array $r): array {
 function evListasResumo(?array $vis): array {
   $q = db()->query('SELECT evento, unidade_id, COUNT(*) n, SUM(CASE WHEN entrou_em IS NULL THEN 0 ELSE 1 END) e FROM evento_lista WHERE ativo = 1' . soUniSql($vis, 'unidade_id') . ' GROUP BY evento, unidade_id ORDER BY MIN(id)');
   return array_map(fn($r) => ['ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'n' => (int)$r['n'], 'e' => (int)$r['e']], $q->fetchAll()); }
-function evCpfDig(string $cpf): string { return strtoupper((string)preg_replace('/[^0-9A-Za-z]/', '', $cpf)); }
+function evCpfDig(string $cpf): string { $d = strtoupper((string)preg_replace('/[^0-9A-Za-z]/', '', $cpf)); return preg_match('/^\d{9,10}$/', $d) ? str_pad($d, 11, '0', STR_PAD_LEFT) : $d; }   /* 4.49: o CPF guardado como número no Excel perde o zero da frente */
+/* 4.49: quem está no espaço pelo convite da lista do evento (a entrada de hoje, depois da última saída): a lista do espaço mostra a linha azul */
+function eventoDasVisitas(): array {
+  $q = db()->prepare("SELECT l.crianca_id, l.evento, l.min FROM evento_lista l WHERE l.ativo = 1 AND l.crianca_id IS NOT NULL AND l.entrou_em >= ? AND l.entrou_em > COALESCE((SELECT MAX(x.saiu) FROM visitas x WHERE x.crianca_id = l.crianca_id), '') ORDER BY l.id");
+  $q->execute([date('Y-m-d') . ' 00:00:00']); $o = [];
+  foreach ($q->fetchAll() as $l) $o[(int)$l['crianca_id']] = ['ev' => (string)$l['evento'], 'min' => (int)$l['min']];
+  return $o;
+}
 /* as crianças do CPF (com o mesmo documento escrito de qualquer jeito) */
 function evDoCpf(string $cpf): array { $d = evCpfDig($cpf); if (strlen($d) < 5) return [];
   $q = db()->prepare("SELECT * FROM criancas WHERE ativo = 1 AND lote != 'balcao' AND upper(replace(replace(replace(replace(cpf, '.', ''), '-', ''), ' ', ''), '/', '')) = ? ORDER BY id"); $q->execute([$d]); return $q->fetchAll(); }
