@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O telefone de cada loja na notinha (4.57)
+
+O dono: "na notinha do cliente, na via do cliente, tem que ter o número da loja: o do Morumbi na unidade Morumbi e o do Anália na unidade Anália".
+
+- O cupom impresso (entrada, saída, venda, festa, caixa, as duas vias) tira o telefone da loja do **lugar da unidade**: Morumbi (11) 5182-2688 e Anália (11) 2076-0818. Já vêm assim de fábrica (`cupomTelUni` em `REGRA_PADRAO`, `lib.php`).
+- O lugar é a primeira palavra do nome da unidade, sem o "CASA TOM" (`localUni()` na tela): a Casa Tom do mesmo shopping sai com o mesmo número.
+- Para mudar: Ajustes → Cupom impresso. Há um campo de telefone para cada lugar e o telefone geral, que vale para a unidade sem número próprio (`cupomTel`, como antes). No servidor, `regra_salvar` aceita `cupomTelUni` (`{ "MORUMBI": "...", "ANALIA": "..." }`).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cadastro fecha sem telefone (4.56)
 
 O dono: "não fica aparecer tipo erro no cadastro por faltar telefone" (os cadastros pela metade em "Falta finalizar", com "falta um telefone", na Festa do Mickey).

@@ -1874,6 +1874,9 @@ switch ($acao) {
     // 0.94: o que vai escrito no cupom impresso: o nome e o telefone da loja e o aviso do pé
     if (isset($in['cupomLoja'])) { $n = mb_substr(maiusculo((string)$in['cupomLoja']), 0, 40); if ($n === '') falha('Escreva o nome da loja que sai no cupom.'); $r['cupomLoja'] = $n; }
     if (isset($in['cupomTel'])) $r['cupomTel'] = mb_substr(trim((string)preg_replace('/[^0-9()+\-. ]/', '', (string)$in['cupomTel'])), 0, 30);
+    if (isset($in['cupomTelUni']) && is_array($in['cupomTelUni'])) { $m = is_array($r['cupomTelUni'] ?? null) ? $r['cupomTelUni'] : [];   /* 4.57: o telefone de cada loja (pelo lugar da unidade) */
+      foreach (array_slice($in['cupomTelUni'], 0, 12, true) as $k => $t) { $k = substr((string)preg_replace('/[^A-Z0-9]/', '', strtoupper((string)$k)), 0, 20); if ($k !== '') $m[$k] = mb_substr(trim((string)preg_replace('/[^0-9()+\-. ]/', '', (string)$t)), 0, 30); }
+      $r['cupomTelUni'] = $m; }
     if (isset($in['cupomAviso'])) $r['cupomAviso'] = mb_substr(maiusculo((string)$in['cupomAviso']), 0, 300);
     if (isset($in['cupomTam']) && in_array($in['cupomTam'], ['normal', 'compacto', 'economico'], true)) $r['cupomTam'] = $in['cupomTam'];
     if (isset($in['cupomTema']) && in_array($in['cupomTema'], ['normal', 'natal'], true)) $r['cupomTema'] = $in['cupomTema'];   /* 3.42: o modelo do cupom impresso (o Especial de Natal) */
