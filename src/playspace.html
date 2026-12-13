@@ -2023,6 +2023,10 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .evi-it { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1.5px solid var(--borda-2); border-radius: 12px; } .evi-it.sis { background: var(--aviso-bg); border-color: var(--mostarda); } .evi-it.rep { opacity: .55; }
 .evi-it .txt { display: grid; gap: 1px; min-width: 0; } .evi-it .txt span, .evi-it .txt small { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; } .evi-it .txt em { font-size: 12.5px; }
 .evi-ck { display: grid; justify-items: center; gap: 2px; font-size: 10.5px; line-height: 1.1; text-align: center; width: 64px; flex-shrink: 0; color: var(--tinta-2); } .evi-ck input { width: 20px; height: 20px; accent-color: var(--aviso); }
+.evl-fam { display: grid; gap: 6px; padding: 8px; border: 1.5px solid var(--borda-2); border-left: 5px solid var(--ev-prop); border-radius: 16px; background: rgba(37, 99, 235, .04); } .evl-fam.ok { border-left-color: var(--ok); }
+.evl-fam-cab { display: grid; gap: 1px; padding: 2px 4px; } .evl-fam-cab b { font-size: 15.5px; } .evl-fam-cab span { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.evl-fam .evl-it { border-left: 1.5px solid var(--borda-2); padding: 8px 10px; } .evl-fam .evl-it.ok { border-color: var(--ok); }   /* 4.49: o responsável em cima e as crianças dele embaixo */
+.evi-fam { display: grid; gap: 6px; padding: 7px; border: 1.5px dashed var(--borda-2); border-radius: 14px; } .evi-fam-cab { display: grid; gap: 1px; padding: 0 3px; } .evi-fam-cab b { font-size: 14.5px; } .evi-fam-cab span { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; }
 .evl-aj { margin-top: 10px; border-top: 1px dashed var(--borda-2); padding-top: 8px; }
 .trilho .ab.cmag-ab { color: #b07a18; } .trilho .ab.cmag-ab svg { stroke: currentColor; }
 .mi.mi-cmag span { color: #a06a16; font-weight: 800; }
@@ -2949,7 +2953,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.49';
+const VERSAO = '4.50';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5336,7 +5340,8 @@ async function entrarNaFesta(fid, id, papel) {
 let EVL = null;   /* a lista aberta: { ev, uni, linhas, busca } */
 let EVI = null;   /* a importação aberta: { linhas (os convidados lidos da planilha) } */
 const evN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-const evSepara = t => { const L = String(t || '').split(/\s*[\/;+&]\s*|\s+e\s+|\s*,\s*/i).map(x => MAI(x)).filter(x => x.length >= 2); return L.length ? L : (String(t || '').trim() ? [MAI(t)] : []); };
+const evSepara = (t, comE = true) => { const L = String(t || '').split(comE ? /\s*[\/;+&]\s*|\s+e\s+|\s*,\s*/i : /\s*[\/;+&]\s*|\s*,\s*/).map(x => MAI(x)).filter(x => x.length >= 2); return L.length ? L : (String(t || '').trim() ? [MAI(t)] : []); };   /* 4.49: o "e" só separa quando o valor é de dois convites ("Martina e Enrico", R$ 490); "Santos e Silva" de um convite fica inteiro */
+const evValorComum = V => { const n = new Map(); for (const v of V) if (v > 0) n.set(v, (n.get(v) || 0) + 1); let m = 0, k = 0; for (const [v, q] of n) if (q > k || (q === k && v < m)) { m = v; k = q; } return m; };
 const evListas = () => MODO === 'servidor' ? (S.evListas || []) : evResumoPrevia();
 function evResumoPrevia() { const m = new Map(); for (const l of (S.evLinhas || []).filter(x => x.ativo !== false)) { const k = l.ev + '|' + l.uni, o = m.get(k) || { ev: l.ev, uni: l.uni, n: 0, e: 0 }; o.n++; if (l.entrou) o.e++; m.set(k, o); } return [...m.values()]; }
 const evAqui = () => { const u = minhaUni(); return evListas().filter(x => u ? +x.uni === +u : gestor()); };
@@ -5378,7 +5383,13 @@ function htmlEvLinhas() {
   const q = evN(EVL.busca), qd = soDig(EVL.busca), L = EVL.linhas.filter(l => !q || evN(l.cri + ' ' + l.resp).includes(q) || (qd.length >= 3 && soDig(l.cpf).includes(qd)))
     .sort((a, b) => (!!a.entrou - !!b.entrou) || a.cri.localeCompare(b.cri));
   if (!L.length) return `<p class="vazio">${EVL.linhas.length ? 'Ninguém com esse nome ou CPF na lista.' : 'A lista está vazia.'}</p>`;
-  return L.map(l => { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf) : l.cpf;
+  /* 4.49 (o dono: "os que têm 2 crianças, coloque o responsável com 2 crianças"): as crianças do mesmo CPF ficam juntas, embaixo do responsável */
+  const G = [], m = new Map(); for (const l of L) { const d = soDig(evCpfNorm(l.cpf)), k = d.length === 11 ? 'C' + d : l.resp ? 'R' + evN(l.resp) : 'L' + l.id; let x = m.get(k); if (!x) { x = []; m.set(k, x); G.push(x); } x.push(l); }
+  G.sort((a, b) => (a.every(l => l.entrou) - b.every(l => l.entrou)) || (a[0].resp || a[0].cri).localeCompare(b[0].resp || b[0].cri));
+  return G.map(x => { if (x.length < 2) return evlItem(x[0], false); const doc = soDig(x[0].cpf).length === 11 ? cpfFmt(x[0].cpf) : x[0].cpf, e = x.filter(l => l.entrou).length;
+    return `<div class="evl-fam${e === x.length ? ' ok' : ''}"><div class="evl-fam-cab"><b>${esc(x[0].resp || 'SEM RESPONSÁVEL')}</b><span>${[doc ? 'CPF ' + esc(doc) : '', x.length + ' crianças', e ? e + (e === 1 ? ' entrou' : ' entraram') : ''].filter(Boolean).join(' · ')}</span></div>${x.map(l => evlItem(l, true)).join('')}</div>`; }).join('');
+}
+function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf) : l.cpf;
     let ac = '', sub = '';
     if (l.entrou) { const k = l.cid ? crianca(l.cid) : null; ac = `<span class="evl-ok">${ic(IC.check, 14, 2.6)} Entrou às ${hora(dataDe(l.entrou))}</span>`; sub = `${l.por ? 'por ' + esc(l.por) : ''}${k && evN(k.nome) !== evN(l.cri) ? (l.por ? ' · ' : '') + 'como ' + esc(k.nome) : ''}`; }
     else { const m = evAchar(l);
@@ -5386,8 +5397,8 @@ function htmlEvLinhas() {
       else if (m.tipo === 'um') { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="${m.c.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'cadastro: ' + esc(m.c.nome); }
       else if (m.tipo === 'varios') { ac = `<button type="button" class="bt forte tap" data-act="ev-escolher" data-l="${l.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = `${m.L.length} crianças neste CPF: escolha qual`; }
       else { ac = `<button type="button" class="bt tap" data-act="ev-cad" data-l="${l.id}">${ic(IC.mais, 16)} Cadastrar e dar entrada</button>`; sub = 'sem cadastro neste CPF'; } }
-    return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b><span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
-      <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}</div></div>`; }).join('');
+    return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b>${fam ? '' : `<span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>`}${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
+      <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}</div></div>`;
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'evl-busca' && EVL) { EVL.busca = e.target.value; const a = $('#evl-lista'); if (a) a.innerHTML = htmlEvLinhas(); } });
 function folhaEvEscolher(lid) { const l = evLinha(lid); if (!l) return; const m = evAchar(l);
@@ -5442,15 +5453,19 @@ const evDinheiro = t => { const s = String(t || '').replace(/[^\d,.-]/g, ''); if
 const evNomeTitulo = t => MAI(t).replace(/^VENDAS?\s+(DE\s+)?/, '').replace(/^CONVITES?\s+(D[OAE]S?\s+)?/, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 function evLerColado(txt) { return evLerLinhas(String(txt || '').split(/\r?\n/).filter(x => x.trim()).map(raw => { const c = raw.split('\t'); return c.length >= 3 ? c : raw.split(/\s*[;|]\s*/); }), null); }
 function evLerLinhas(rows, am) {
-  let pos = { dia: 0, vend: 1, resp: 2, cpf: 3, cri: 4, forma: 5, bruto: 6, liq: 7, marca: 8 }; const out = []; out.titulo = '';
+  let pos = { dia: 0, vend: 1, resp: 2, cpf: 3, cri: 4, forma: 5, bruto: 6, liq: 7, marca: 8 }; const out = [], lin = []; out.titulo = '';
   for (const [ri, raw] of (rows || []).entries()) { let cols = (raw || []).map(x => String(x == null ? '' : x).trim()); const cheias = cols.filter(Boolean);
-    if (cheias.length === 1 && !out.length && !out.titulo && !/\d{4}/.test(cheias[0])) { out.titulo = cheias[0]; continue; }
+    if (cheias.length === 1 && !lin.length && !out.titulo && !/\d{4}/.test(cheias[0])) { out.titulo = cheias[0]; continue; }
     if (cols.length < 3 || cheias.length < 2) continue;
     const h = cols.map(evN); if (h.some(x => /^RESPONSAVEL/.test(x)) && h.some(x => /^CRIANCA/.test(x))) { const ach = re => h.findIndex(x => re.test(x));
       pos = { dia: ach(/^DATA/), vend: ach(/^VEND/), resp: ach(/^RESPONSAVEL/), cpf: ach(/^CPF|DOCUMENTO/), cri: ach(/^CRIANCA/), forma: ach(/FORMA|PAGAMENTO/), bruto: ach(/BRUTO/), liq: ach(/LIQUIDO/), marca: ach(/SISTEMA|AMARELO|LANCAD/) }; continue; }
     const v = k => pos[k] >= 0 ? cols[pos[k]] || '' : ''; const cri = v('cri'); if (!cri.trim()) continue;
     const ama = !!(am && am[ri]), marca = ama || /^(SIM|S|X|SISTEMA|AMARELO|LANCADO.*)$/.test(evN(v('marca'))), cpf = /^\d{9,10}$/.test(v('cpf')) ? evCpfNorm(v('cpf')) : v('cpf');
-    for (const nome of evSepara(cri)) out.push({ dia: v('dia'), vend: MAI(v('vend')), resp: MAI(v('resp')), cpf, cri: nome, forma: MAI(v('forma')), bruto: evDinheiro(v('bruto')), liq: evDinheiro(v('liq')), sis: marca, am: ama }); }
+    lin.push({ ri, dia: v('dia'), vend: MAI(v('vend')), resp: MAI(v('resp')), cpf, cri, forma: MAI(v('forma')), bruto: evDinheiro(v('bruto')), liq: evDinheiro(v('liq')), sis: marca, am: ama }); }
+  /* 4.49 (o dono: "às vezes tem um valor de 490 porque são duas crianças juntas"): o valor da linha se divide entre as crianças dela */
+  const um = evValorComum(lin.filter(x => !/[\/;+&,]/.test(x.cri)).map(x => x.bruto));
+  for (const x of lin) { const dois = !um || !(x.bruto > 0) || x.bruto >= um * 1.6, N = evSepara(x.cri, dois), parte = q => q == null ? null : Math.round(q / N.length * 100) / 100;
+    for (const nome of N) out.push({ dia: x.dia, vend: x.vend, resp: x.resp, cpf: x.cpf, cri: nome, forma: x.forma, bruto: parte(x.bruto), liq: parte(x.liq), sis: x.sis, am: x.am, ri: x.ri, juntos: N.length, falta2: N.length === 1 && um > 0 && x.bruto >= um * 1.6 }); }
   return out; }
 function evUsarLinhas(L, arq) { const p = $('#evi-prev'); if (!p) return;
   if (!L.length) { EVI = null; p.innerHTML = `<p class="vazio">${arq ? 'Não achei nenhuma criança nessa planilha. Confira se é a planilha do evento (com a coluna Criança).' : 'Não achei nenhuma criança nas linhas coladas. Copie as linhas da planilha com as colunas (a 5ª é a da criança) e cole de novo.'}</p>`; return; }
@@ -5463,16 +5478,18 @@ document.addEventListener('change', async e => { const t = e.target; if (!t || t
   const an = $('#evi-arq-nome'); if (an) an.textContent = 'Lendo ' + f.name + '…';
   try { const M = await lerArquivoImp(f); evUsarLinhas(evLerLinhas(M, M.am || null), f.name); } catch (er) { if (an) an.textContent = ''; toast(er.message || 'Não consegui ler essa planilha'); } });
 function evPrevia() { const p = $('#evi-prev'); if (!p || !EVI) return; const L = EVI.linhas, min = Math.round((+String(val('evi-h')).replace(',', '.') || 2) * 60), usados = new Map();
-  const linha = (g, i) => { let st = '';
+  const linha = (g, i, fam) => { let st = '';
     if (g.sis) { const F = evDoCpf(g.cpf), tem = F.reduce((t, c) => t + saldoMin(c), 0), ja = usados.get(evCpfNorm(g.cpf)) || 0, tira = Math.min(min, Math.max(0, tem - ja)); usados.set(evCpfNorm(g.cpf), ja + tira);
       st = !F.length ? '<em class="evi-av">CPF sem cadastro: nada a tirar</em>' : `<em class="evi-deb">tira ${dur(tira)} do saldo do CPF (tem ${dur(Math.max(0, tem - ja))}, fica ${dur(Math.max(0, tem - ja - tira))})${tira < min ? ' · não tem as ' + dur(min) : ''}</em>`; }
     const F = evDoCpf(g.cpf);
     return `<div class="evi-it${g.rep ? ' rep' : ''}${g.sis ? ' sis' : ''}${g.am ? ' am' : ''}"><label class="evi-ck"><input type="checkbox" data-i="${i}" class="evi-sis"${g.sis ? ' checked' : ''}${g.rep ? ' disabled' : ''}><span>lançado no sistema</span></label>
-      <div class="txt"><b>${esc(g.cri)}</b><span>${[g.resp, g.cpf ? 'CPF ' + g.cpf : 'sem CPF', g.vend ? 'venda ' + g.vend : ''].filter(Boolean).map(esc).join(' · ')}</span><small>${g.rep ? 'repetido na planilha: entra uma vez só' : F.length ? 'cadastro: ' + esc(F.map(c => c.nome).join(', ')) : 'sem cadastro: cadastra na entrada'}</small>${st}</div></div>`; };
+      <div class="txt"><b>${esc(g.cri)}</b><span>${[fam ? '' : g.resp, fam ? '' : g.cpf ? 'CPF ' + g.cpf : 'sem CPF', g.vend ? 'venda ' + g.vend : '', g.juntos > 1 && g.bruto ? brl(g.bruto) + ' (a linha de ' + brl(Math.round(g.bruto * g.juntos * 100) / 100) + ' é de ' + g.juntos + ' crianças)' : ''].filter(Boolean).map(esc).join(' · ')}</span><small>${g.rep ? 'repetido na planilha: entra uma vez só' : F.length ? 'cadastro: ' + esc(F.map(c => c.nome).join(', ')) : 'sem cadastro: cadastra na entrada'}</small>${g.falta2 ? `<em class="evi-av"><b>${esc(brl(g.bruto))} é valor de 2 convites</b>: confira na planilha se falta o nome da outra criança.</em>` : ''}${st}</div></div>`; };
+  const G = []; { const m = new Map(); L.forEach((g, i) => { const d = soDig(evCpfNorm(g.cpf)), k = d.length === 11 ? 'C' + d : g.resp ? 'R' + evN(g.resp) : 'L' + i; let x = m.get(k); if (!x) { x = { k, it: [] }; m.set(k, x); G.push(x); } x.it.push([g, i]); }); }
+  const grupo = x => x.it.length < 2 ? linha(x.it[0][0], x.it[0][1], false) : `<div class="evi-fam"><div class="evi-fam-cab"><b>${esc(x.it[0][0].resp || 'SEM RESPONSÁVEL')}</b><span>${esc([x.it[0][0].cpf ? 'CPF ' + x.it[0][0].cpf : 'sem CPF', x.it.length + ' crianças'].join(' · '))}</span></div>${x.it.map(([g, i]) => linha(g, i, true)).join('')}</div>`;
   const ok = L.filter(g => !g.rep), ns = ok.filter(g => g.sis).length;
   p.innerHTML = `<div class="evi-cab"><b>${ok.length} ${ok.length === 1 ? 'convidado' : 'convidados'}</b>${ns ? ` · <span class="evi-deb">${ns} lançados por dentro do sistema: ${dur(min)} saem do saldo de cada um</span>` : ''}</div>
     <p class="explica">${EVI.arq ? '<b>As linhas amarelas da planilha já vêm marcadas</b> como lançadas no sistema; confira. ' : 'Marque <b>lançado no sistema</b> nas linhas que as meninas lançaram por dentro do sistema (as amarelas da planilha). '}As ${dur(min)} saem do saldo do CPF, a criança com mais horas primeiro, sem passar de zero. O histórico do cliente desfaz, se precisar.</p>
-    <div class="evi-lista">${L.map(linha).join('')}</div>
+    <div class="evi-lista">${G.map(grupo).join('')}</div>
     <button type="button" class="bt forte largo tap" data-act="ev-salvar">${ic(IC.check, 16, 2.6)} Salvar a lista (${ok.length} ${ok.length === 1 ? 'convidado' : 'convidados'})</button>`; }
 document.addEventListener('change', e => { const t = e.target; if (t && t.classList && t.classList.contains('evi-sis') && EVI) { const g = EVI.linhas[+t.dataset.i]; if (g) { g.sis = t.checked; evPrevia(); } } });
 async function evSalvar(el) { if (!EVI || !gestor()) return; const ev = MAI(val('evi-nome')).slice(0, 40), uni = +val('evi-uni'), min = Math.round((+String(val('evi-h')).replace(',', '.') || 0) * 60);

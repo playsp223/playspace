@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: a linha de duas crianças, o responsável com as crianças juntas e as amarelas tiradas na importação (4.50)
+
+O dono: "essa planilha às vezes tem um valor de 490 porque são duas crianças juntas ... quem tá em amarelo já foi lançado no sistema, aí eu tenho que tirar as 2 horas do sistema ... já tire as 2 horas desses clientes que estão em amarelo. E os que têm 2 crianças, coloque o responsável com 2 crianças."
+
+- **Linha com duas crianças:** "Fulano / Ciclano" ou "Fulano e Ciclano" vira dois convites, e o valor da linha se divide entre eles (R$ 490 vira R$ 245 de cada; o líquido também). Assim a soma da lista bate com a planilha. Na prévia aparece "R$ 245 (a linha de R$ 490 é de 2 crianças)".
+- **O "e" no nome:** o "e" só separa quando o valor da linha é de dois convites (1,6 vez o valor mais comum da planilha ou mais). Um sobrenome como "Santos e Silva" num convite só fica inteiro. Barra, vírgula, "+" e "&" separam sempre.
+- **Valor de dois convites com um nome só:** a prévia avisa "R$ 490 é valor de 2 convites: confira na planilha se falta o nome da outra criança".
+- **O responsável com as crianças juntas:** na prévia e na lista do evento, as crianças do mesmo CPF (na mesma linha ou em linhas diferentes da planilha) ficam num quadro só: o responsável e o CPF em cima ("2 crianças", "1 entrou"), e cada criança embaixo com o próprio **Dar entrada**. A lista fica em ordem do nome do responsável; quem já entrou inteiro vai para o fim.
+- **Amarelas:** as 2 h saem do saldo **na hora de salvar a lista**, antes de qualquer entrada (sempre foi assim desde a 4.47), 2 h por criança: a linha amarela de duas crianças tira 4 h da família. A prévia mostra quanto sai de cada uma e quanto fica. O saldo não passa de zero.
+- A linha "Soma" do fim da planilha é ignorada (não tem criança).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Importar planilha do evento (só o gestor, na Anália) e as crianças do evento destacadas no espaço (4.49)
 
 O dono: "tem que ter uma opção lá dentro só para o gestor, importar planilha ... essa entrada é de 2 horas ... todos esses clientes têm que aparecer lá em uma opção, dar entrada ... eles têm que ficar diferentes lá no espaço ... que eles só têm 2 horas".
