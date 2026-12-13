@@ -2953,7 +2953,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.54';
+const VERSAO = '4.55';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5403,7 +5403,7 @@ function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf
       else if (m.tipo === 'varios') { ac = `<button type="button" class="bt forte tap" data-act="ev-escolher" data-l="${l.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = `${m.L.length} crianças neste CPF: escolha qual`; }
       else { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'primeira vez: o cadastro é feito ao entrar'; } }
     return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b>${fam ? '' : `<span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>`}${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
-      <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}</div></div>`;
+      <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}${gestor() && l.entrou ? `<button type="button" class="link tap" data-act="ev-voltar" data-l="${l.id}">Desfazer entrada</button>` : ''}</div></div>`;
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'evl-busca' && EVL) { EVL.busca = e.target.value; const a = $('#evl-lista'); if (a) a.innerHTML = htmlEvLinhas(); } });
 function folhaEvEscolher(lid) { const l = evLinha(lid); if (!l) return; const m = evAchar(l);
@@ -5444,6 +5444,20 @@ async function entrarEvento(lid, cid) {
 async function evTirar(lid) { const l = evLinha(lid); if (!l || !gestor()) return;
   try { if (MODO === 'servidor') { const r = await api('evento_tirar', { lista: l.id }); S.evListas = r.ev_listas || S.evListas; } else l.ativo = false; } catch (e) { toast(e.message); return; }
   EVL.linhas = EVL.linhas.filter(x => x.id !== l.id); desenharEvento(false); desenhar(); deuCerto(`${l.cri} saiu da lista do evento ${l.ev}${l.deb ? ' (as ' + dur(l.deb) + ' tiradas do saldo continuam tiradas)' : ''}`); }
+/* 4.55 (o dono: "dei entrada sem querer, tem que ter uma opção de voltar, só pro gestor, como se não tivesse dado entrada"): a criança volta para a lista */
+function evVoltarPergunta(lid) { const l = evLinha(lid); if (!l || !l.entrou || !gestor()) return; const c = l.cid ? crianca(l.cid) : null, dentro = !!(c && c.entrou);
+  abrirFolha('Desfazer a entrada', `<p class="explica"><b>${esc(l.cri)}</b> volta para a lista do evento ${esc(l.ev)}, como se não tivesse entrado: ${dentro ? 'a entrada é cancelada sem cobrar nada, ' : ''}as ${dur(l.min)} do convite saem do saldo e o convite volta a valer (o botão <b>Dar entrada</b> aparece de novo). O cadastro continua. Fica anotado no histórico, com o seu nome.</p>
+    <div class="acoes"><button type="button" class="bt claro tap" data-act="ev-lista" data-ev="${esc(l.ev)}" data-uni="${EVL && EVL.uni ? EVL.uni : ''}">Não</button><button type="button" class="bt perigo tap" data-act="ev-voltar-ok" data-l="${l.id}">Desfazer a entrada</button></div>`); }
+async function evVoltar(lid, el) { const l = evLinha(lid); if (!l || !gestor()) return; const ev = l.ev, uni = EVL && EVL.uni ? EVL.uni : null, cri = l.cri, cid = l.cid; if (el) el.disabled = true; let r = {};
+  try { if (MODO === 'servidor') { r = await api('evento_voltar', { lista: l.id }); evTrocaLinha(r.linha); largarSapEntrada(cid); await carregar(); }
+    else { const c = cid ? crianca(cid) : null, compra = c && S.compras.find(v => v.crianca === c.id && v.itens === 'CONVITE DA LISTA · ' + ev);   /* (prévia) a mesma conta */
+      if (c && c.entrou) { r.sapateira = c.sapateira || null; S.cancelamentos.unshift({ id: novoId(), crianca: c.id, nome: c.nome, resp: c.resp, entrou: c.entrou, quando: new Date(), min: Math.floor(segDentro(c) / 60), valor: 0, itens: compra ? [{ n: nomeVendaTxt(compra), m: l.min, v: 0 }] : [], motivo: `ENTRADA DADA SEM QUERER PELA LISTA DO EVENTO ${MAI(ev)}: VOLTOU PARA A LISTA`, por: EU.nomeCompleto || EU.nome, papel: EU.papel, fora: false, visto_por: '', visto_em: null, tipo: '', atendente: '', uni: minhaUni() || null });
+        largarSapEntrada(c.id); c.entrou = null; c.sapateira = null; c.atraso = null; c.evv = null; }
+      if (compra) { S.compras = S.compras.filter(v => v !== compra); c.pacote = Math.max(0, c.pacote - l.min / 60); r.horas = l.min; }
+      registrar('alt', c ? c.nome : cri, `Entrada pelo convite do evento ${ev} desfeita (foi dada sem querer): voltou para a lista`); Object.assign(l, { entrou: null, por: '', cid: null }); } }
+  catch (e) { toast(e.message); if (el) el.disabled = false; return; }
+  desenhar(); await folhaEvLista(ev, uni);
+  deuCerto(`${cri} voltou para a lista do evento ${ev} · entrada desfeita${r.horas ? ' · as ' + dur(r.horas) + ' do convite saíram do saldo' : ''}${r.sapateira ? ' · sapateira ' + r.sapateira + ' livre' : ''}${+r.ficou > 0.004 ? ' · ficou a receber ' + brl(+r.ficou) : ''}`); }
 function evEncerrarPergunta() { if (!EVL || !gestor()) return; const n = EVL.linhas.length, e = EVL.linhas.filter(l => l.entrou).length;
   abrirFolha('Encerrar a lista', `<p class="explica">A lista do evento <b>${esc(EVL.ev)}</b> sai da tela e o botão some. ${e} de ${n} convidados entraram; ${n - e === 1 ? 'o que não entrou perde' : 'os que não entraram perdem'} o convite pela lista. Nada é apagado: o histórico de cada criança continua.</p>
     <div class="acoes"><button type="button" class="bt claro tap" data-act="ev-lista" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">Voltar</button><button type="button" class="bt perigo tap" data-act="ev-encerrar-ok">Encerrar a lista</button></div>`); }
@@ -15235,6 +15249,8 @@ const ACOES = {
   'ev-escolher': el => folhaEvEscolher(+el.dataset.l),
   'ev-cad': el => evCadastrar(+el.dataset.l),
   'ev-tirar': el => evTirar(+el.dataset.l),
+  'ev-voltar': el => evVoltarPergunta(+el.dataset.l),   /* 4.55 */
+  'ev-voltar-ok': el => evVoltar(+el.dataset.l, el),
   'ev-importar': el => folhaEvImportar(el.dataset.ev || '', el.dataset.uni ? +el.dataset.uni : null),
   'ev-conferir': () => evConferir(),
   'ev-salvar': el => evSalvar(el),

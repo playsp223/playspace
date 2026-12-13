@@ -946,6 +946,26 @@ switch ($acao) {
       $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = NULL, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]); }
     $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]); responder(['linha' => evLinhaPublica($q->fetch())]);
   }
+  case 'evento_voltar': {   /* 4.55 (o dono: "dei entrada sem querer, tem que ter uma opção de voltar, só pro gestor, como se não tivesse dado entrada"): a qualquer hora,
+       o gestor desfaz a entrada pelo convite. A entrada é cancelada sem cobrar (fica na lista dos cancelamentos, com o motivo e o nome do gestor), as horas
+       do convite saem do saldo e o convite volta a valer (o Dar entrada aparece de novo). O cadastro continua. Quem já entrou e saiu não volta: a visita aconteceu */
+    $us = exigir(['gestor']); $g = maiusculo(primeiroNome((string)$us['nome']));
+    $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ? AND ativo = 1'); $q->execute([(int)($in['lista'] ?? 0)]); $l = $q->fetch(); $q->closeCursor();
+    if (!$l) falha('Este convidado não está mais na lista.', 404);
+    if (!$l['entrou_em']) responder(['linha' => evLinhaPublica($l), 'ja' => true]);   /* (outro computador já desfez) */
+    $c = $l['crianca_id'] ? crianca((int)$l['crianca_id']) : null; $motivo = 'ENTRADA DADA SEM QUERER PELA LISTA DO EVENTO ' . $l['evento'] . ': VOLTOU PARA A LISTA';
+    $vid = (int)($l['venda_id'] ?? 0); $temVenda = false; if ($vid) { $qv = $db->prepare('SELECT 1 FROM vendas WHERE id = ?'); $qv->execute([$vid]); $temVenda = (bool)$qv->fetchColumn(); $qv->closeCursor(); }
+    $dentro = $c && $c['entrou'] && strtotime((string)$c['entrou']) >= strtotime((string)$l['entrou_em']) - 5; $k = null;
+    if (!$dentro && $c) { $qs = $db->prepare('SELECT saiu FROM visitas WHERE crianca_id = ? AND entrou >= ? ORDER BY saiu DESC LIMIT 1'); $qs->execute([(int)$c['id'], date('Y-m-d H:i:s', strtotime((string)$l['entrou_em']) - 5)]); $s = $qs->fetchColumn(); $qs->closeCursor();
+      if ($s) falha($c['nome'] . ' já entrou e saiu do espaço (saiu às ' . substr((string)$s, 11, 5) . '): a visita aconteceu e as horas do convite foram usadas. Não dá para voltar para a lista.'); }
+    if ($dentro) $k = cancelarEntrada($c, $us, $motivo, $temVenda ? [$vid] : []);   /* a entrada sai sem cobrar e a venda de R$ 0 do convite sai junto */
+    elseif ($temVenda) cancelarVenda($vid, $us, $motivo, null, '', true);   /* (com o iDFace: as horas foram postas e a criança ainda não tinha entrado pelo rosto) */
+    $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = NULL, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]);
+    registrar('alt', $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : (string)$l['crianca'], 'Entrada pelo convite do evento ' . $l['evento'] . ' desfeita (foi dada sem querer): ' . $l['crianca'] . ' voltou para a lista · '
+      . ($dentro ? 'a entrada foi cancelada sem cobrar' : 'não estava no espaço') . ($temVenda ? ' · as ' . dur((int)$l['min']) . ' do convite saíram do saldo' : '') . ' · o convite volta a valer · por ' . $g, null, $l['unidade_id'] !== null ? (int)$l['unidade_id'] : null);
+    $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]);
+    responder(['linha' => evLinhaPublica($q->fetch()), 'dentro' => $dentro, 'sapateira' => $k ? $k['sapateira'] : null, 'ficou' => $k ? (float)$k['ficou'] : 0, 'horas' => $temVenda ? (int)$l['min'] : 0]);
+  }
   case 'evento_tirar': {   /* o gestor tira um convidado (que ainda não entrou) ou encerra a lista do evento (some da tela; nada é apagado) */
     $u = exigir(['gestor']); $g = maiusculo(primeiroNome((string)$u['nome']));
     if (!empty($in['encerrar'])) { $ev = evNome((string)($in['evento'] ?? '')); $un = (int)($in['unidade'] ?? 0);

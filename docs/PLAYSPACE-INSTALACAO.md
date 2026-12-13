@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: o gestor desfaz a entrada pelo convite (4.55)
+
+O dono: "só pro gestor: eu dei entrada sem querer, tem que ter uma opção de voltar. Como se não tivesse dado entrada".
+
+- Na lista do evento, a criança que já entrou mostra, **só para o gestor**, o link **Desfazer entrada** (embaixo do "Entrou às"). Ele abre a confirmação; o gestor toca em **Desfazer a entrada**.
+- Vale a qualquer hora (o Desfazer do aviso só vale nos primeiros instantes). No servidor é a ação `evento_voltar` (só gestor):
+  - a criança ainda está no espaço: a entrada é cancelada sem cobrar (`cancelarEntrada()`, com o motivo "ENTRADA DADA SEM QUERER PELA LISTA DO EVENTO ...: VOLTOU PARA A LISTA"), e a venda de R$ 0 das horas do convite sai junto. Fica na lista dos cancelamentos, com o nome do gestor; a sapateira fica livre;
+  - a criança ainda não tinha entrado (com o iDFace, as horas foram postas e ela entraria pelo rosto): só a venda de R$ 0 é cancelada (`cancelarVenda()`);
+  - a criança já entrou e saiu: não volta (a visita aconteceu e as horas foram usadas); o aviso diz isso.
+- A linha da lista volta a ficar sem entrada (`entrou_em`, `crianca_id` e `venda_id` vazios): o botão **Dar entrada** aparece de novo e o convite volta a valer. O cadastro continua (inclusive o feito sozinho na entrada, que a lista acha de novo pelo nome e CPF).
+- Na linha do dia fica anotado: "Entrada pelo convite do evento ... desfeita (foi dada sem querer) ... por" o gestor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: a linha da Soma da planilha não é convidado (4.54)
 
 O dono: "na planilha tem 40, você está acusando 41 no sistema".
