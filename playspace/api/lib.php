@@ -650,6 +650,11 @@ function db(): PDO {
     convSemear($pdo);
     $pdo->exec('PRAGMA user_version = 76');
   }
+  if ($v < 77) { /* 4.59: o horário da festa (as horas do convite só valem nele) e, na lista, o acerto do convite (quanto ficou e quando) */
+    foreach (['ALTER TABLE convites ADD COLUMN hora_ini TEXT', 'ALTER TABLE convites ADD COLUMN hora_fim TEXT', 'ALTER TABLE evento_lista ADD COLUMN conv_ok TEXT',
+      'ALTER TABLE evento_lista ADD COLUMN conv_m0 INTEGER', 'ALTER TABLE evento_lista ADD COLUMN conv_m1 INTEGER'] as $sq) { try { $pdo->exec($sq); } catch (Throwable $e) { } }
+    $pdo->exec('PRAGMA user_version = 77');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -1964,6 +1969,7 @@ function desfazerHorasDaFamilia(array $c, string $desde, string $tipo = 'sai'): 
 function fazerSaida(array $c, string $origem = 'iDFace', ?string $quando = null, bool $avulso = false): array {   // $avulso (1.11): a visita acabou de ser vendida avulsa (venderVisitaAvulsa)
   $db = db(); $quando = $quando ?: agora();
   if (!empty($c['festa_id'])) return saidaDaFesta($c, $origem, $quando);   // 1.29: a visita da festa: sai sem debitar e sem cobrar
+  try { if (convAcertarSaida($c, $quando)) $c = crianca((int)$c['id']); } catch (Throwable $e) { registrarErro('convite na saída: ' . $e->getMessage()); }   /* 4.59: as horas do convite só valem no horário da festa */
   $plano = planoDaCrianca($c);   // 1.15: antes de debitar: recreação avulsa, ou pacote (para a linha da saída dizer o que é o valor a receber)
   if (acertarCobrancas($c, $quando)) $c = crianca((int)$c['id']);   // o que a visita precisa até a hora da saída e ainda não tinha sido lançado nasce agora
   if (!$avulso && desfazerCobrancasSobrando($c, $quando)['n']) $c = crianca((int)$c['id']);   // 1.00: o que o cliente comprou durante a visita cobre o tempo: a cobrança por atraso que sobrou é desfeita
@@ -2037,6 +2043,7 @@ function reabrirVisita(array $c, array $u): array {
   try {
     $db->prepare('UPDATE criancas SET entrou = ?, usado_min = MAX(0, usado_min - ?), sapateira = ?, festa_id = ? WHERE id = ?')->execute([$v['entrou'], (int)$v['debitado_min'], $sap ?: null, $v['festa_id'] ?? null, $c['id']]);   // 1.29: a visita da festa volta a ser da festa
     $db->prepare('DELETE FROM visitas WHERE id = ?')->execute([$v['id']]);
+    convDesacertar((int)$c['id'], (string)$v['saiu']);   /* 4.59 */
     if ($linha) $db->prepare('UPDATE registros SET texto = texto || ? WHERE id = ?')->execute([' · visita reaberta às ' . substr($agora, 11, 5), $linha['id']]);
     $reg = registrar('reab', (int)$c['id'], $c['nome'], 'Visita reaberta: a saída das ' . substr((string)$v['saiu'], 11, 5) . ' foi desfeita (' . ($min < 1 ? 'menos de 1 min' : $min . ' min') . ' fora) · o tempo continua desde a entrada das ' . substr((string)$v['entrou'], 11, 5) . ' · por ' . primeiroNome($u['nome']) . ($foraPrazo ? ' · REABERTA FORA DO PRAZO (' . $lim . ' MIN), PELO GESTOR' : ''), $agora);
     $db->commit();
@@ -3019,7 +3026,7 @@ function convSemear(PDO $pdo): void {
   if (!isset($tem['FESTA K-POP'])) $ins->execute(['FESTA K-POP', null, $ana, 120, $agora]);   /* ("depois eu vou colocar a data") */
 }
 function conviteLinha(array $r): array { return ['id' => (int)$r['id'], 'nome' => (string)$r['nome'], 'data' => (string)($r['data'] ?? '') !== '' ? (string)$r['data'] : null, 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null,
-  'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'min' => (int)$r['min']]; }
+  'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'min' => (int)$r['min'], 'ini' => (string)($r['hora_ini'] ?? '') !== '' ? (string)$r['hora_ini'] : null, 'fim' => (string)($r['hora_fim'] ?? '') !== '' ? (string)$r['hora_fim'] : null]; }
 function convites(): array { return array_map('conviteLinha', db()->query("SELECT * FROM convites WHERE ativo = 1 ORDER BY (COALESCE(data, '') = ''), data, id")->fetchAll()); }
 function convite(int $id): ?array { $q = db()->prepare('SELECT * FROM convites WHERE id = ?'); $q->execute([$id]); $r = $q->fetch(); $q->closeCursor(); return $r ?: null; }
 function convDataTxt(?string $d): string { return $d ? substr($d, 8, 2) . '/' . substr($d, 5, 2) : 'data a definir'; }
@@ -3027,6 +3034,65 @@ function convDataTxt(?string $d): string { return $d ? substr($d, 8, 2) . '/' . 
 function evTirarCancelados(): void { $w = 'ativo = 1 AND entrou_em IS NULL AND conv_venda IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vendas v WHERE v.id = evento_lista.conv_venda)';
   if (!(int)db()->query('SELECT COUNT(*) FROM evento_lista WHERE ' . $w)->fetchColumn()) return;
   db()->prepare("UPDATE evento_lista SET ativo = 0, tirado_em = ?, tirado_por = 'VENDA CANCELADA' WHERE " . $w)->execute([agora()]); }
+/* 4.59 (o dono: "esse convite, essas horas só podem ser usadas no horário desse evento, que a gestora vai predefinir no sistema"): a festa tem o
+   horário (hora_ini e hora_fim, no dia da festa). O Dar entrada só vale dentro dele e põe no saldo o tempo até o fim da festa. Na saída (ou no fim
+   da festa, para quem ainda está no espaço ou nem entrou pelo rosto), o convite fica só com o tempo brincado dentro do horário: o que sobrou vence
+   (sai do saldo) e o tempo fora do horário é cobrado como sempre (sai do pacote da criança ou vira a recreação a receber na saída). A festa sem
+   horário (as de antes) continua como era: as horas do convite ficam no saldo */
+function convDaLinha(array $l): ?array { $q = db()->prepare('SELECT * FROM convites WHERE nome = ? AND unidade_id IS ? ORDER BY ativo DESC, id DESC LIMIT 1');
+  $q->execute([(string)$l['evento'], $l['unidade_id'] !== null ? (int)$l['unidade_id'] : null]); $r = $q->fetch(); $q->closeCursor(); return $r ?: null; }
+function convJanela(?array $x): ?array { if (!$x || (string)($x['data'] ?? '') === '' || (string)($x['hora_ini'] ?? '') === '' || (string)($x['hora_fim'] ?? '') === '') return null;
+  $a = strtotime($x['data'] . ' ' . $x['hora_ini'] . ':00'); $b = strtotime($x['data'] . ' ' . $x['hora_fim'] . ':00'); return $a && $b && $b > $a ? [$a, $b] : null; }
+function convHorTxt(?array $x): string { return $x && (string)($x['hora_ini'] ?? '') !== '' && (string)($x['hora_fim'] ?? '') !== '' ? 'das ' . $x['hora_ini'] . ' às ' . $x['hora_fim'] : ''; }
+function convDaDo(string $ev): string { return preg_match('/^FESTA\b/u', mb_strtoupper(trim($ev))) ? 'da ' . $ev : 'do ' . $ev; }
+/* os minutos que a criança ficou no espaço dentro do horário da festa, desde a entrada pelo convite (até $ate) */
+function convDentroMin(array $l, array $c, array $j, int $ate): float {
+  $desde = strtotime((string)$l['entrou_em']) - 60; $ate = min($ate, $j[1]); $t = 0; $sob = fn(int $a, int $b) => max(0, min($b, $ate) - max($a, $j[0]));
+  $q = db()->prepare('SELECT entrou, saiu FROM visitas WHERE crianca_id = ? AND entrou >= ? AND entrou < ?'); $q->execute([(int)$c['id'], date('Y-m-d H:i:s', $desde), date('Y-m-d H:i:s', $j[1])]);
+  foreach ($q->fetchAll() as $v) $t += $sob(strtotime((string)$v['entrou']), strtotime((string)$v['saiu']));
+  if (!empty($c['entrou']) && strtotime((string)$c['entrou']) >= $desde) $t += $sob(strtotime((string)$c['entrou']), $ate);
+  return $t / 60; }
+/* o acerto de um convite: a venda de R$ 0 fica com o tempo brincado no horário (na conta dos períodos, como a saída); o resto sai do saldo */
+function convAcertar(array $l, int $ate, string $quando): ?array {
+  if ((string)($l['conv_ok'] ?? '') !== '' || !$l['venda_id'] || !$l['crianca_id']) return null;
+  $x = convDaLinha($l); $j = convJanela($x); if (!$j) return null; $db = db();
+  if (substr((string)$l['entrou_em'], 0, 10) !== (string)$x['data']) { $db->prepare('UPDATE evento_lista SET conv_ok = ? WHERE id = ?')->execute([$quando, (int)$l['id']]); return null; }   /* (uma festa antiga com o mesmo nome) */
+  $q = $db->prepare('SELECT * FROM vendas WHERE id = ?'); $q->execute([(int)$l['venda_id']]); $v = $q->fetch(); $q->closeCursor(); if (!$v) return null;
+  $c = crianca((int)$l['crianca_id']); if (!$c) return null;
+  $m0 = (int)$v['minutos']; $den = convDentroMin($l, $c, $j, $ate); $m1 = $den > 0 ? min(cobrar($den), max($m0, cobrar(($j[1] - $j[0]) / 60))) : 0;
+  $novo = max((int)$c['usado_min'], (int)$c['pacote_min'] + $m1 - $m0); $m1 = $m0 + $novo - (int)$c['pacote_min'];   /* (o saldo nunca fica negativo) */
+  $tx = !$db->inTransaction(); if ($tx) $db->exec('BEGIN IMMEDIATE');
+  try {
+    $q = $db->prepare('UPDATE evento_lista SET conv_ok = ?, conv_m0 = ?, conv_m1 = ? WHERE id = ? AND conv_ok IS NULL'); $q->execute([$quando, $m0, $m1, (int)$l['id']]);
+    if ($q->rowCount() !== 1) { if ($tx) $db->exec('ROLLBACK'); return null; }   /* (outro aparelho acertou no mesmo instante) */
+    if ($m1 !== $m0) { $db->prepare('UPDATE vendas SET minutos = ? WHERE id = ?')->execute([$m1, (int)$v['id']]); $db->prepare('UPDATE criancas SET pacote_min = pacote_min + ? WHERE id = ?')->execute([$m1 - $m0, (int)$c['id']]); }
+    if ($m1 < $m0) registrar('alt', (int)$c['id'], (string)$c['nome'], 'Convite ' . convDaDo((string)$l['evento']) . ' (' . convHorTxt($x) . '): '
+      . ($m1 > 0 ? dur($m1) . ' usadas no horário da festa · ' . dur($m0 - $m1) . ' que sobraram venceram' : 'não foi usado no horário da festa · as ' . dur($m0) . ' venceram') . ' (o convite só vale no horário da festa)', null, $l['unidade_id'] !== null ? (int)$l['unidade_id'] : null);
+    if ($tx) $db->exec('COMMIT');
+  } catch (Throwable $e) { if ($tx) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } } throw $e; }
+  $c = crianca((int)$c['id']);
+  if ($c && !$c['entrou'] && restante($c) < periodo() && regra()['bloqueioAuto'] === 'sim' && (!isset($c['liberado']) || (int)$c['liberado'])) bloquearAcesso($c, false);   /* (com o iDFace: sem saldo, o rosto não passa) */
+  return ['m0' => $m0, 'm1' => $m1]; }
+/* na saída: o convite desta visita é acertado antes da conta (o tempo fora do horário vira cobrança, como sempre) */
+function convAcertarSaida(array $c, string $quando): bool {
+  if (empty($c['entrou'])) return false; $ok = false;
+  $q = db()->prepare('SELECT * FROM evento_lista WHERE crianca_id = ? AND entrou_em IS NOT NULL AND venda_id IS NOT NULL AND conv_ok IS NULL AND entrou_em <= ? AND entrou_em >= ?');
+  $q->execute([(int)$c['id'], date('Y-m-d H:i:s', strtotime((string)$c['entrou']) + 60), date('Y-m-d', strtotime((string)$c['entrou'])) . ' 00:00:00']);
+  foreach ($q->fetchAll() as $l) if (convAcertar($l, strtotime($quando), $quando)) $ok = true;
+  return $ok; }
+/* no fim da festa (a cada pulso): quem ainda está no espaço fica com o convite até o fim do horário (o tempo depois é cobrado como sempre), e quem
+   pôs as horas e não entrou perde as horas do convite */
+function convVencer(): int {
+  $q = db()->prepare("SELECT DISTINCT l.* FROM evento_lista l JOIN convites x ON x.nome = l.evento AND x.unidade_id IS l.unidade_id WHERE l.entrou_em IS NOT NULL AND l.venda_id IS NOT NULL
+    AND l.conv_ok IS NULL AND x.data IS NOT NULL AND x.hora_ini IS NOT NULL AND x.hora_fim IS NOT NULL AND (x.data || ' ' || x.hora_fim || ':00') <= ?"); $q->execute([agora()]); $n = 0;
+  foreach ($q->fetchAll() as $l) { $j = convJanela(convDaLinha($l)); if (!$j || $j[1] > agoraTs()) continue; if (convAcertar($l, $j[1], date('Y-m-d H:i:s', $j[1]))) $n++; }
+  return $n; }
+/* a visita reaberta (saiu sem querer): o acerto feito naquela saída é desfeito (o convite volta a valer até o fim da festa) */
+function convDesacertar(int $criancaId, string $saiu): void {
+  $db = db(); $q = $db->prepare('SELECT * FROM evento_lista WHERE crianca_id = ? AND conv_ok = ? AND conv_m0 IS NOT NULL'); $q->execute([$criancaId, $saiu]);
+  foreach ($q->fetchAll() as $l) { $dif = (int)$l['conv_m0'] - (int)$l['conv_m1'];
+    if ($dif && $l['venda_id']) { $db->prepare('UPDATE vendas SET minutos = ? WHERE id = ?')->execute([(int)$l['conv_m0'], (int)$l['venda_id']]); $db->prepare('UPDATE criancas SET pacote_min = pacote_min + ? WHERE id = ?')->execute([$dif, $criancaId]); }
+    $db->prepare('UPDATE evento_lista SET conv_ok = NULL, conv_m0 = NULL, conv_m1 = NULL WHERE id = ?')->execute([(int)$l['id']]); } }
 function evCpfDig(string $cpf): string { $d = strtoupper((string)preg_replace('/[^0-9A-Za-z]/', '', $cpf)); return preg_match('/^\d{9,10}$/', $d) ? str_pad($d, 11, '0', STR_PAD_LEFT) : $d; }   /* 4.49: o CPF guardado como número no Excel perde o zero da frente */
 /* 4.49: quem está no espaço pelo convite da lista do evento (a entrada de hoje, depois da última saída): a lista do espaço mostra a linha azul */
 function eventoDasVisitas(): array {

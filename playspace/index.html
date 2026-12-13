@@ -2040,6 +2040,9 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 .evl-ac { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; } .evl-ac .bt { white-space: nowrap; }
 .evl-ok { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; color: var(--ok); font-size: 13.5px; white-space: nowrap; } .evl-ok svg { stroke: currentColor; }
 .evl-dentro { font-size: 13px; font-weight: 800; color: var(--tinta-2); white-space: nowrap; }
+.evl-espera { font-size: 12.5px; font-weight: 800; color: var(--ev-conv); background: color-mix(in srgb, var(--ev-conv) 10%, transparent); border-radius: 999px; padding: 5px 10px; white-space: nowrap; }
+.cv-hor { display: block; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ev-conv) 9%, transparent); color: var(--tinta); font-size: 14px; line-height: 1.4; }
+.cv-hor b { color: var(--ev-conv); }
 .evl-gestor { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .evl-gestor .bt { flex: 1 1 160px; }
 @media (max-width: 560px) { .evl-it { flex-wrap: wrap; } .evl-ac { flex-direction: row; width: 100%; justify-content: space-between; align-items: center; } .evl-ac .bt { flex: 1; } }
 .evi-cab { margin: 14px 0 4px; font-size: 15px; } .evi-deb { color: var(--aviso); font-weight: 800; font-style: normal; } .evi-av { color: var(--tinta-2); font-style: normal; font-size: 12.5px; }
@@ -2979,7 +2982,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.58';
+const VERSAO = '4.59';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3098,7 +3101,8 @@ for (const c of S.criancas) if (c.entrou) c.uni = 1; for (const v of S.compras) 
 /* 4.47 (prévia): a lista de convidados de um evento de exemplo (nomes inventados) na unidade 1 */
 (function semearEvento() { const L = [[4, 'MIGUEL', false], [5, 'LAURA', true], [6, 'DAVI', false], [6, 'MANU', false], [3, 'ALICE', false], [0, 'BENTO', false]];
   S.evLinhas = L.map(([cid, cri, sis], i) => { const c = S.criancas.find(x => x.id === cid); return { id: 9100 + i, ev: 'FESTA DOS DINOS', uni: 1, min: 120, dia: '28/11', vend: 'BIA', resp: c ? MAI(c.resp) : 'RICARDO NUNES', cpf: c ? c.cpf : '861.774.230-06', cri, forma: 'PIX', sis, deb: sis ? 120 : 0, deb_txt: sis ? '2h tiradas do saldo' : '', cid: null, entrou: null, por: '', ativo: true }; });
-  S.convites = [{ id: 9201, nome: 'FESTA DOS DINOS', data: isoDia(agora), uni: 1, v: 120, min: 120 }, { id: 9202, nome: 'FESTA DAS FADAS', data: null, uni: 1, v: 95, min: 120 }];   /* 4.58 (prévia): as festas com convite */ })();
+  const hIni = Math.max(0, Math.min(20, agora.getHours() - 1)), hh = n => String(n).padStart(2, '0') + ':00';   /* 4.59 (prévia): o horário em volta da hora de agora */
+  S.convites = [{ id: 9201, nome: 'FESTA DOS DINOS', data: isoDia(agora), uni: 1, v: 120, min: 180, ini: hh(hIni), fim: hh(hIni + 3) }, { id: 9202, nome: 'FESTA DAS FADAS', data: null, uni: 1, v: 95, min: 120, ini: null, fim: null }];   /* 4.58 (prévia): as festas com convite */ })();
 (function semearFestas() {
   S.festasP = []; S.festaPres = [];
   const dia = k => isoDia(new Date(agora.getTime() + k * 864e5)), fds = iso => new Date(iso + 'T12:00').getDay() % 6 === 0, br = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
@@ -5401,6 +5405,13 @@ const convPorId = id => (S.convites || []).find(x => +x.id === +id) || null;
 const convDiaTxt = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : 'data a definir';
 const convHojeE = x => !!(x && x.data) && x.data === isoDia(agora);
 const convDoEv = (ev, uni) => (S.convites || []).find(x => x.nome === ev && (uni == null || +x.uni === +uni)) || null;
+/* 4.59 (o dono: "essas horas só podem ser usadas no horário desse evento, que a gestora vai predefinir no sistema"): o horário da festa */
+const convHorTxt = x => x && x.ini && x.fim ? `das ${x.ini} às ${x.fim}` : '';
+const convJan = x => { if (!x || !x.data || !x.ini || !x.fim) return null; const a = new Date(`${x.data}T${x.ini}:00`), b = new Date(`${x.data}T${x.fim}:00`); return +b > +a ? [a, b] : null; };
+const convFase = x => { const j = convJan(x); if (!j || !convHojeE(x)) return ''; return +agora < +j[0] ? 'antes' : +agora >= +j[1] ? 'acabou' : 'aberta'; };
+/* por que o convite ainda não dá a entrada (vazio = dá): o dia e o horário da festa */
+const convNaoEntra = x => { if (!x) return ''; if (!x.data) return 'Festa sem data'; if (!convHojeE(x)) return x.data > isoDia(agora) ? 'Entrada no dia ' + convDiaTxt(x.data) : 'A festa já passou';
+  const f = convFase(x); return f === 'antes' ? 'Entrada abre às ' + x.ini : f === 'acabou' ? 'A festa acabou às ' + x.fim : ''; };
 const convAqui = () => { const u = minhaUni(), h = isoDia(agora); return (S.convites || []).filter(x => (!x.data || x.data >= h) && (u ? +x.uni === +u : gestor())); };
 const convResumo = x => evListas().find(l => l.ev === x.nome && +l.uni === +x.uni) || { n: 0, e: 0 };
 const evSoltas = () => evAqui().filter(l => !convDoEv(l.ev, l.uni));   /* uma lista antiga, sem festa criada: continua com o Dar entrada */
@@ -5412,19 +5423,20 @@ function folhaConvites() { const C = convAqui(), V = evSoltas();
   if (!C.length && !V.length) { toast('Nenhuma festa com convite nesta unidade'); return; }
   if (!V.length && C.length === 1 && convHojeE(C[0]) && !podeEstornar()) { folhaEvLista(C[0].nome, C[0].uni); return; }   /* no dia da festa, direto na lista */
   const it = x => { const r = convResumo(x), hj = convHojeE(x), pode = x.v != null && +x.v > 0;
-    return `<div class="evl-it cv-it${hj ? ' hoje' : ''}"><div class="txt"><b>${esc(evRotulo(x.nome))}</b><span>${hj ? '<b>hoje</b>' : esc(convDiaTxt(x.data))}${pode ? ' · convite ' + brl(x.v) : ''} · ${dur(x.min)} de recreação no dia${!minhaUni() ? ' · ' + esc(nomeUni(x.uni)) : ''}</span><small>${r.n ? `${r.n} ${r.n === 1 ? 'convidado' : 'convidados'} na lista${hj || r.e ? ' · ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}` : 'ninguém na lista ainda'}${pode || hj ? '' : ' · o gestor ainda não pôs o valor do convite'}</small>${hj ? '<em class="cv-tag">Hoje é a festa: só dar a entrada</em>' : ''}</div>
+    return `<div class="evl-it cv-it${hj ? ' hoje' : ''}"><div class="txt"><b>${esc(evRotulo(x.nome))}</b><span>${hj ? '<b>hoje</b>' : esc(convDiaTxt(x.data))}${pode ? ' · convite ' + brl(x.v) : ''} · ${x.ini ? esc(convHorTxt(x)) : dur(x.min) + ' de recreação no dia'}${!minhaUni() ? ' · ' + esc(nomeUni(x.uni)) : ''}</span><small>${r.n ? `${r.n} ${r.n === 1 ? 'convidado' : 'convidados'} na lista${hj || r.e ? ' · ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}` : 'ninguém na lista ainda'}${pode || hj ? '' : ' · o gestor ainda não pôs o valor do convite'}</small>${hj ? `<em class="cv-tag">${convFase(x) === 'antes' ? 'Hoje é a festa: a entrada abre às ' + esc(x.ini) : convFase(x) === 'acabou' ? 'A festa acabou às ' + esc(x.fim) : 'Hoje é a festa: só dar a entrada'}</em>` : ''}</div>
       <div class="evl-ac">${hj ? `<button type="button" class="bt forte tap" data-act="cv-lista" data-id="${x.id}">${ic(IC.entrar, 16)} Dar entrada</button>${podeEstornar() && pode ? `<button type="button" class="link tap" data-act="cv-vender" data-id="${x.id}">Vender convite</button>` : ''}`
         : `<button type="button" class="bt forte tap" data-act="cv-vender" data-id="${x.id}"${pode ? '' : ' disabled'}>${ic(IC.sacola, 16)} Vender convite</button><button type="button" class="link tap" data-act="cv-lista" data-id="${x.id}">Ver a lista${r.n ? ' (' + r.n + ')' : ''}</button>`}</div></div>`; };
   const so = x => `<div class="evl-it"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}</span></div><div class="evl-ac"><button type="button" class="bt forte tap" data-act="ev-abrir" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}">${ic(IC.entrar, 16)} Dar entrada</button></div></div>`;
-  abrirFolha('Convites', `<p class="explica">Antes do dia da festa, toque em <b>Vender convite</b>: escolha a criança e receba na hora (não é pacote). Ela entra na lista da festa. <b>No dia</b>, é só dar a entrada pela lista: as horas do convite entram e a criança entra.</p>
+  abrirFolha('Convites', `<p class="explica">Antes do dia da festa, toque em <b>Vender convite</b>: escolha a criança e receba na hora (não é pacote). Ela entra na lista da festa. <b>No dia</b>, é só dar a entrada pela lista, no horário da festa: o convite vale só nele.</p>
     <div class="evl-lista">${C.map(it).join('')}${V.map(so).join('')}</div>${gestor() ? `<button type="button" class="bt claro largo tap" data-act="cv-ajustes" style="margin-top:12px">${ic(IC.agenda, 16)} Criar ou mudar as festas (Ajustes)</button>` : ''}`); }
 function convVender(id) { const x = convPorId(id); if (!x) { toast('Esta festa não está mais aberta'); return; }
   if (!(+x.v > 0)) { toast('O gestor ainda não pôs o valor deste convite (Ajustes, Convites das festas)'); return; }
   if (convHojeE(x) && !podeEstornar()) { toast('Hoje é o dia da festa: o convite não é mais vendido. É só dar a entrada pela lista.'); return; }
+  if (convFase(x) === 'acabou') { toast(`A festa acabou às ${x.fim}: o convite não é mais vendido`); return; }
   fecharFolha(); setTimeout(() => folhaParaQuem({ conv: x.id }), 260); }
 /* o convite na venda (pago na hora): uma linha com o Tirar */
 function convNoAtendimento() { const L = (CARRINHO && CARRINHO.cv || []).map(convPorId).filter(Boolean); if (!L.length) return '';
-  return L.map(x => `<div class="cv-at">${ic(IC.agenda, 20)}<div class="txt"><b>Convite · ${esc(evRotulo(x.nome))}</b><span>${esc(convDiaTxt(x.data))} · no dia, ${dur(x.min)} de recreação · pago agora, à parte da Play</span></div><b class="num">${brl(x.v)}</b><button type="button" class="link tap" data-act="cv-tirar" data-id="${x.id}">Tirar</button></div>`).join(''); }
+  return L.map(x => `<div class="cv-at">${ic(IC.agenda, 20)}<div class="txt"><b>Convite · ${esc(evRotulo(x.nome))}</b><span>${esc(convDiaTxt(x.data))} · ${x.ini ? 'vale ' + esc(convHorTxt(x)) : 'no dia, ' + dur(x.min) + ' de recreação'} · pago agora, à parte da Play</span></div><b class="num">${brl(x.v)}</b><button type="button" class="link tap" data-act="cv-tirar" data-id="${x.id}">Tirar</button></div>`).join(''); }
 /* o evento proprietário com o nome de uma festa (ex.: FESTA DO MICKEY 2H) sai do atendimento: a festa é vendida pelo botão Convite */
 const convChave = t => evN(t).split(' ').filter(w => w && !/^(FESTA|EVENTO|DO|DA|DE|DOS|DAS|COM|CAFE|MANHA|NO|NA|E|O|A)$/.test(w)).join('');
 const evViraConvite = x => { if (!x || evTipo(x) !== 'prop') return false; const d = evN(x.desc).replace(/ /g, ''); return (S.convites || []).some(c => { const k = convChave(c.nome); return k.length >= 3 && d.includes(k); }); };
@@ -5452,9 +5464,10 @@ const evNums = () => { const n = EVL.linhas.length, e = EVL.linhas.filter(l => l
 function desenharEvento(abrir) {
   if (!EVL) return; const min = EVL.linhas.length ? EVL.linhas[0].min : 120, cv = convDoEv(EVL.ev, EVL.uni);   /* 4.58: a lista de uma festa com convite */
   if (!abrir) { const a = $('#evl-lista'), b = $('#evl-nums'); if (a) a.innerHTML = htmlEvLinhas(); if (b) b.outerHTML = evNums(); return; }
-  abrirFolha(esc(evRotulo(EVL.ev)) + (cv ? ' · ' + esc(convHojeE(cv) ? 'hoje' : convDiaTxt(cv.data)) : ''), `${EVL.fixo ? '' : `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>`}
+  const fase = convFase(cv), nao = convNaoEntra(cv);
+  abrirFolha(esc(evRotulo(EVL.ev)) + (cv ? ' · ' + esc(convHojeE(cv) ? 'hoje' : convDiaTxt(cv.data)) + (cv.ini ? ' · ' + esc(cv.ini + ' às ' + cv.fim) : '') : ''), `${cv && cv.ini ? `<p class="cv-hor">${fase === 'acabou' ? `<b>A festa acabou às ${esc(cv.fim)}.</b> O convite valia só no horário da festa (${esc(convHorTxt(cv))}).` : `O convite vale só no horário da festa: <b>${esc(convHorTxt(cv))}</b>.${fase === 'antes' ? ` A entrada abre às ${esc(cv.ini)}.` : nao && fase !== 'aberta' ? ' ' + esc(nao) + '.' : ''}`}</p>` : ''}${EVL.fixo ? '' : `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>`}
     <div id="evl-lista" class="evl-lista">${htmlEvLinhas()}</div>
-    <p class="explica">Cada convite vale <b>${dur(cv ? cv.min : min)}</b> de recreação, já pago (fora do sistema ou pelo botão Convite): as horas entram no saldo como <b class="ev-tx-conv">convite</b> de R$ 0 e a criança entra. ${EVL.uni ? 'Só na unidade ' + esc(nomeUni(EVL.uni)) + '.' : ''}${cv ? ` Festa: <b>${esc(convDiaTxt(cv.data))}</b>.` : ''}</p>
+    <p class="explica">${cv && cv.ini ? `Cada convite vale a recreação no horário da festa (${esc(convHorTxt(cv))}), já paga (fora do sistema ou pelo botão Convite). Ao dar a entrada, o tempo até as ${esc(cv.fim)} entra no saldo como <b class="ev-tx-conv">convite</b> de R$ 0. O tempo depois das ${esc(cv.fim)} é cobrado como sempre (sai do pacote da criança ou fica a receber na saída), e o que sobrar do convite não fica no saldo.` : `Cada convite vale <b>${dur(cv ? cv.min : min)}</b> de recreação, já pago (fora do sistema ou pelo botão Convite): as horas entram no saldo como <b class="ev-tx-conv">convite</b> de R$ 0 e a criança entra.`} ${EVL.uni ? 'Só na unidade ' + esc(nomeUni(EVL.uni)) + '.' : ''}${cv ? ` Festa: <b>${esc(convDiaTxt(cv.data))}</b>.` : ''}</p>
     ${cv && !convHojeE(cv) && +cv.v > 0 && !gestor() ? `<button type="button" class="bt claro largo tap" data-act="cv-vender" data-id="${cv.id}">${ic(IC.sacola, 16)} Vender convite</button>` : ''}
     ${gestor() ? `<div class="evl-gestor">${cv && +cv.v > 0 ? `<button type="button" class="bt claro tap" data-act="cv-vender" data-id="${cv.id}">${ic(IC.sacola, 16)} Vender convite</button>` : ''}<button type="button" class="bt ${EVL.linhas.length ? 'claro' : 'forte'} tap" data-act="ev-importar" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">${ic(IC.subir, 16)} Importar planilha</button>${cv ? `<button type="button" class="bt claro tap" data-act="convite-editar" data-id="${cv.id}">Mudar a festa</button>` : EVL.linhas.length ? '<button type="button" class="bt claro tap" data-act="ev-encerrar">Encerrar a lista</button>' : ''}</div>` : ''}`);
 }
@@ -5468,14 +5481,15 @@ function htmlEvLinhas() {
   return G.map(x => { if (x.length < 2) return evlItem(x[0], false); const doc = soDig(x[0].cpf).length === 11 ? cpfFmt(x[0].cpf) : x[0].cpf, e = x.filter(l => l.entrou).length;
     return `<div class="evl-fam${e === x.length ? ' ok' : ''}"><div class="evl-fam-cab"><b>${esc(x[0].resp || 'SEM RESPONSÁVEL')}</b><span>${[doc ? 'CPF ' + esc(doc) : '', x.length + ' crianças', e ? e + (e === 1 ? ' entrou' : ' entraram') : ''].filter(Boolean).join(' · ')}</span></div>${x.map(l => evlItem(l, true)).join('')}</div>`; }).join('');
 }
-function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf) : l.cpf;
+function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf) : l.cpf, nao = convNaoEntra(EVL ? convDoEv(EVL.ev, EVL.uni) : null);   /* 4.59 */
     let ac = '', sub = '';
     if (l.entrou) { const k = l.cid ? crianca(l.cid) : null; ac = `<span class="evl-ok">${ic(IC.check, 14, 2.6)} Entrou às ${hora(dataDe(l.entrou))}</span>`; sub = `${l.por ? 'por ' + esc(l.por) : ''}${k && evN(k.nome) !== evN(l.cri) ? (l.por ? ' · ' : '') + 'como ' + esc(k.nome) : ''}`; }
     else { const m = evAchar(l);
       if (m.tipo === 'um' && m.c.entrou) { ac = `<span class="evl-dentro">Já está no espaço</span>`; sub = 'cadastro: ' + esc(m.c.nome); }
       else if (m.tipo === 'um') { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="${m.c.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'cadastro: ' + esc(m.c.nome) + (l.cv ? ' · convite vendido no sistema' : ''); }
       else if (m.tipo === 'varios') { ac = `<button type="button" class="bt forte tap" data-act="ev-escolher" data-l="${l.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = `${m.L.length} crianças neste CPF: escolha qual`; }
-      else { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'primeira vez: o cadastro é feito ao entrar'; } }
+      else { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'primeira vez: o cadastro é feito ao entrar'; }
+      if (nao && !(m.tipo === 'um' && m.c.entrou)) ac = `<span class="evl-espera">${esc(nao)}</span>`; }
     return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b>${fam ? '' : `<span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>`}${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
       <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}${gestor() && l.entrou ? `<button type="button" class="link tap" data-act="ev-voltar" data-l="${l.id}">Desfazer entrada</button>` : ''}</div></div>`;
 }
@@ -5495,24 +5509,28 @@ function evCadPrevia(l) { const ir = evDoCpf(l.cpf)[0] || null, resp = MAI(l.res
   S.criancas.push(c); registrar('cad', c.nome, `Cadastro feito na entrada pela lista do evento ${l.ev} (incompleto)`); return c; }
 async function entrarEvento(lid, cid) {
   const novo = cid === 'novo', l = evLinha(lid) || { id: +lid, ev: 'do evento', min: 120 }; let c = novo ? null : crianca(cid); if (!novo && !c) return; if (c && c.entrou) { toast(`${c.nome} já está no espaço`); return; }
+  const cvE = convDoEv(l.ev, l.uni), naoE = convNaoEntra(cvE), jE = convJan(cvE);   /* 4.59: o convite só vale no dia e no horário da festa */
+  if (naoE) { toast(`${evRotulo(l.ev)}: ${naoE.charAt(0).toLowerCase() + naoE.slice(1)}. O convite só vale no ${cvE && cvE.ini ? 'horário da festa (' + convHorTxt(cvE) + ')' : 'dia da festa'}.`); return; }
+  const lm = jE ? Math.max(30, Math.ceil((+jE[1] - +agora) / 60000 / 30) * 30) : l.min, ateTx = jE ? ` (até as ${cvE.fim})` : '';
   fecharFolha();
   if (MODO === 'servidor') {
     try { const r = await api('evento_entrada', novo ? { lista: l.id, novo: 1 } : { lista: l.id, id: c.id }); evTrocaLinha(r.linha); await carregar(); desenhar(); if (novo) c = crianca(+r.crianca) || { id: +r.crianca, nome: MAI(l.cri) }; const x = crianca(c.id);
       const desfaz = marcaAtd(async () => { largarSapEntrada(c.id);
         try { if (!r.so_tempo) await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); if (r.venda) await api('desfazer_venda', { vendas: [r.venda.venda], registros: [r.venda.registro] }); const s = await api('evento_soltar', { lista: l.id }); evTrocaLinha(s.linha); await carregar(); }
         catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`);
-      if (r.so_tempo) { deuCerto(`Convite do evento ${l.ev}: ${dur(l.min)} no saldo de ${c.nome}. Agora é só entrar pelo reconhecimento facial.`, desfaz); return; }
-      deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(l.min)} do convite${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}${r.cad_novo ? ' · cadastro feito (incompleto, com OBS)' : ''}`, desfaz);
+      const rm = +r.min || l.min, ate = r.ate ? ` (até as ${r.ate})` : '';
+      if (r.so_tempo) { deuCerto(`Convite do evento ${l.ev}: ${dur(rm)}${ate} no saldo de ${c.nome}. Agora é só entrar pelo reconhecimento facial.`, desfaz); return; }
+      deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(rm)} do convite${ate}${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}${r.cad_novo ? ' · cadastro feito (incompleto, com OBS)' : ''}`, desfaz);
       if (x && x.entrou) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); }
     catch (e) { toast(e.message); }
     return; }
   /* (prévia) a mesma conta: as horas do convite de R$ 0 (4.58: como convite) e a entrada */
   if (novo) c = evCadPrevia(l);
-  const compra = { id: novoId(), crianca: c.id, h: l.min / 60, m: l.min, v: 0, servico: CONV_SERV, itens: 'CONVITE DA LISTA · ' + l.ev, quando: new Date(), por: EU.nome };   /* 4.58: como convite */
-  S.compras.unshift(compra); c.pacote += l.min / 60; c.liberado = true; registrar('venda', c.nome, `${CONV_SERV} · ${dur(l.min)} · CONVITE DA LISTA · ${l.ev} · ${brl(0)}`); const rv = S.registros[0];
-  c.entrou = new Date(); c.uni = minhaUni() || null; c.atraso = null; c.festa = null; c.festaPapel = null; c.evv = { ev: l.ev, min: l.min, em: c.entrou }; registrar('ent', c.nome, `Entrada registrada à mão · convite do evento ${l.ev}`); const re = S.registros[0];
+  const compra = { id: novoId(), crianca: c.id, h: lm / 60, m: lm, v: 0, servico: CONV_SERV, itens: 'CONVITE DA LISTA · ' + l.ev, quando: new Date(), por: EU.nome };   /* 4.58: como convite */
+  S.compras.unshift(compra); c.pacote += lm / 60; c.liberado = true; registrar('venda', c.nome, `${CONV_SERV} · ${dur(lm)} · CONVITE DA LISTA · ${l.ev} · ${brl(0)}`); const rv = S.registros[0];
+  c.entrou = new Date(); c.uni = minhaUni() || null; c.atraso = null; c.festa = null; c.festaPapel = null; c.evv = { ev: l.ev, min: lm, em: c.entrou }; registrar('ent', c.nome, `Entrada registrada à mão · convite do evento ${l.ev}`); const re = S.registros[0];
   Object.assign(l, { entrou: new Date(), por: MAI(primeiro(EU.nome)), cid: c.id }); desenhar();
-  deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(l.min)} do convite · ${entrouTxt(c, true)}`, () => { largarSapEntrada(c.id); S.compras = S.compras.filter(v => v !== compra); c.pacote = Math.max(0, c.pacote - l.min / 60); c.entrou = null; c.sapateira = null; c.evv = null; S.registros = S.registros.filter(r => r !== rv && r !== re); Object.assign(l, { entrou: null, por: '', cid: null }); desenhar(); });
+  deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(lm)} do convite${ateTx} · ${entrouTxt(c, true)}`, () => { largarSapEntrada(c.id); S.compras = S.compras.filter(v => v !== compra); c.pacote = Math.max(0, c.pacote - lm / 60); c.entrou = null; c.sapateira = null; c.evv = null; S.registros = S.registros.filter(r => r !== rv && r !== re); Object.assign(l, { entrou: null, por: '', cid: null }); desenhar(); });
   setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420);
 }
 async function evTirar(lid) { const l = evLinha(lid); if (!l || !gestor()) return;
@@ -5621,36 +5639,40 @@ const evListasAjustes = () => { const L = evListas(); return `<div class="evl-aj
 /* 4.58: o quadro Convites das festas (Ajustes, só o gestor) */
 const convAjustes = () => { const C = (S.convites || []), V = evListas().filter(l => !convDoEv(l.ev, l.uni)), h = isoDia(agora);
   return `<div class="card" id="aj-convites"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.agenda, 20)} Convites das festas</h2><button class="link tap" data-act="convite-novo">Criar festa</button></div>
-    ${C.length ? `<div class="grupo">${C.map(x => { const r = convResumo(x), pas = x.data && x.data < h; return `<button class="it tap ev-it ev-conv" data-act="convite-editar" data-id="${x.id}"><div class="txt"><b>${esc(evRotulo(x.nome))} · ${convHojeE(x) ? 'hoje' : esc(convDiaTxt(x.data))}</b><span>${esc(nomeUni(x.uni))} · ${+x.v > 0 ? 'convite ' + brl(x.v) : '<b class="ev-tx-conv">sem valor ainda</b>'} · ${dur(x.min)} · ${r.n} na lista${r.e ? ', ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}${pas ? ' · a festa já passou: encerre quando quiser' : ''}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>` : ''}
+    ${C.length ? `<div class="grupo">${C.map(x => { const r = convResumo(x), pas = x.data && x.data < h; return `<button class="it tap ev-it ev-conv" data-act="convite-editar" data-id="${x.id}"><div class="txt"><b>${esc(evRotulo(x.nome))} · ${convHojeE(x) ? 'hoje' : esc(convDiaTxt(x.data))}</b><span>${esc(nomeUni(x.uni))} · ${+x.v > 0 ? 'convite ' + brl(x.v) : '<b class="ev-tx-conv">sem valor ainda</b>'} · ${x.ini ? esc(x.ini + ' às ' + x.fim) : x.data ? '<b class="ev-tx-conv">sem horário</b>' : 'horário a definir'} · ${r.n} na lista${r.e ? ', ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}${pas ? ' · a festa já passou: encerre quando quiser' : ''}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>` : ''}
     ${V.length ? `<div class="grupo" style="margin-top:8px">${V.map(x => `<button class="it tap ev-it ev-prop" data-act="ev-lista" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>lista sem festa criada · ${esc(nomeUni(x.uni))} · ${x.n} convidados · ${x.e} entraram</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
-    <p class="explica">Só o gestor cria e muda. Cada festa tem o nome, a data (pode ficar para depois), a unidade, o valor do convite e as horas. A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, só nos aparelhos da unidade da festa: o convite é pago na hora e <b>não é pacote</b>. No dia da festa o botão mostra só a lista, para dar a entrada. Quem comprou fora do sistema entra pela planilha: toque na festa e em <b>Importar planilha</b>. No caixa e nas Finanças os convites ficam à parte da Play, em verde.${C.length ? '' : ' Nenhuma festa criada por enquanto.'}</p></div>`; };
+    <p class="explica">Só o gestor cria e muda. Cada festa tem o nome, a data (pode ficar para depois), o horário (o convite só vale nele), a unidade e o valor do convite. A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, só nos aparelhos da unidade da festa: o convite é pago na hora e <b>não é pacote</b>. No dia da festa o botão mostra só a lista, para dar a entrada. Quem comprou fora do sistema entra pela planilha: toque na festa e em <b>Importar planilha</b>. No caixa e nas Finanças os convites ficam à parte da Play, em verde.${C.length ? '' : ' Nenhuma festa criada por enquanto.'}</p></div>`; };
 function folhaConvite(id) { if (!gestor()) return; const x = id ? convPorId(id) : null; if (id && !x) { toast('Esta festa não está mais aberta'); return; }
   const U = (S.unidades || []).filter(u => u.ativo !== false && !ehCasaTom(u.id)), su = x ? x.uni : evUniPadrao(), r = x ? convResumo(x) : { n: 0, e: 0 }, hr = m => String(m / 60).replace('.', ',');
   abrirFolha(x ? esc(evRotulo(x.nome)) : 'Criar festa', `<div class="campo"><label for="cv-nome">Nome da festa <span class="leve">· aparece no botão Convite</span></label><input id="cv-nome" maxlength="40" placeholder="Ex.: FESTA K-POP" value="${esc(x ? x.nome : '')}" autocomplete="off"></div>
     <div class="dois"><div class="campo"><label for="cv-data">Data da festa <span class="leve">· pode ficar para depois</span></label><input id="cv-data" type="date" value="${x && x.data ? x.data : ''}"></div>
       <div class="campo"><label for="cv-uni">Unidade</label><select id="cv-uni">${U.map(u => `<option value="${u.id}"${+u.id === +su ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div></div>
-    <div class="dois"><div class="campo"><label for="cv-v">Valor do convite <span class="leve">· R$, pode ficar para depois</span></label><input id="cv-v" inputmode="decimal" placeholder="Ex.: 120,00" value="${x && x.v != null ? brl2(x.v).replace(/^R\$\s*/, '') : ''}" autocomplete="off"></div>
-      <div class="campo"><label for="cv-h">Horas de recreação no dia</label><input id="cv-h" inputmode="decimal" value="${x ? hr(x.min) : '2'}" autocomplete="off"></div></div>
-    <p class="explica">A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, nos aparelhos da unidade da festa: escolhe a criança e recebe na hora (à parte da Play; não é pacote). Sem o valor, o convite ainda não é vendido; sem a data, é vendido como "data a definir". No dia da festa, o botão mostra só a lista para dar a entrada: as horas entram no saldo e a criança entra.</p>
+    <div class="dois"><div class="campo"><label for="cv-ini">A festa começa às</label><input id="cv-ini" type="time" value="${x && x.ini ? x.ini : ''}"></div>
+      <div class="campo"><label for="cv-fim">e termina às</label><input id="cv-fim" type="time" value="${x && x.fim ? x.fim : ''}"></div></div>
+    <p class="explica" style="margin-top:-4px">O convite só vale nesse horário: a entrada pelo convite abre na hora do começo, e o tempo depois do fim é cobrado como sempre. Com a data, o horário é preciso.</p>
+    <div class="campo"><label for="cv-v">Valor do convite <span class="leve">· R$, pode ficar para depois</span></label><input id="cv-v" inputmode="decimal" placeholder="Ex.: 120,00" value="${x && x.v != null ? brl2(x.v).replace(/^R\$\s*/, '') : ''}" autocomplete="off"></div>
+    <p class="explica">A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, nos aparelhos da unidade da festa: escolhe a criança e recebe na hora (à parte da Play; não é pacote). Sem o valor, o convite ainda não é vendido; sem a data, é vendido como "data a definir". No dia da festa, o botão mostra só a lista para dar a entrada, no horário da festa: o que sobrar do convite não fica no saldo.</p>
     <button type="button" class="bt forte largo tap" data-act="convite-salvar" data-id="${x ? x.id : ''}">${ic(IC.check, 16, 2.6)} ${x ? 'Salvar' : 'Criar a festa'}</button>
     ${x ? `<div class="evl-gestor"><button type="button" class="bt claro tap" data-act="ev-lista" data-ev="${esc(x.nome)}" data-uni="${x.uni}">Ver a lista (${r.n})</button><button type="button" class="bt claro tap" data-act="ev-importar" data-ev="${esc(x.nome)}" data-uni="${x.uni}">${ic(IC.subir, 16)} Importar planilha</button><button type="button" class="bt claro tap" data-act="convite-encerrar" data-id="${x.id}">Encerrar a festa</button></div>` : ''}`);
   if (!x) setTimeout(() => { const i = $('#cv-nome'); if (i) i.focus(); }, 380); }
 const convOrdem = (a, b) => (!a.data - !b.data) || String(a.data || '').localeCompare(String(b.data || '')) || a.nome.localeCompare(b.nome);
 async function convSalvar(el, id) { if (!gestor()) return; const x = id ? convPorId(id) : null;
-  const nome = MAI(val('cv-nome')).replace(/\s+/g, ' ').trim().slice(0, 40), data = val('cv-data') || null, uni = +val('cv-uni'), vs = String(val('cv-v')).trim(), v = vs ? centavos(numero(vs)) : null, min = Math.round((+String(val('cv-h')).replace(',', '.') || 0) * 60);
+  const nome = MAI(val('cv-nome')).replace(/\s+/g, ' ').trim().slice(0, 40), data = val('cv-data') || null, uni = +val('cv-uni'), vs = String(val('cv-v')).trim(), v = vs ? centavos(numero(vs)) : null, ini = val('cv-ini') || null, fim = val('cv-fim') || null, hm2 = h => +h.slice(0, 2) * 60 + +h.slice(3, 5), min = ini && fim ? hm2(fim) - hm2(ini) : x ? x.min : 120;
   const foco = i => { const e = $('#' + i); if (e) e.focus(); };
   if (nome.length < 3) { toast('Escreva o nome da festa (ex.: FESTA K-POP)'); foco('cv-nome'); return; }
   if (vs && !(v > 0 && v <= 50000)) { toast('Confira o valor do convite'); foco('cv-v'); return; }
-  if (min < 30 || min > 600) { toast('As horas vão de 0h30 a 10h'); foco('cv-h'); return; }
+  if ((data && !ini) || (!ini !== !fim)) { toast('Escreva o horário da festa: a hora em que começa e a hora em que termina'); foco(ini ? 'cv-fim' : 'cv-ini'); return; }   /* 4.59 */
+  if (ini && fim && min <= 0) { toast('A festa tem que terminar depois de começar. Confira o horário.'); foco('cv-fim'); return; }
+  if (ini && fim && (min < 30 || min > 720)) { toast('O horário da festa vai de 30 minutos a 12 horas'); foco('cv-fim'); return; }
   if (data && data < isoDia(agora) && !(x && x.data === data)) { toast('Essa data já passou. Confira a data da festa.'); foco('cv-data'); return; }
   if ((S.convites || []).some(c => c.nome === nome && (!x || +c.id !== +x.id))) { toast('Já existe uma festa com esse nome'); foco('cv-nome'); return; }
   if (el) el.disabled = true;
-  try { if (MODO === 'servidor') { const r = await api('convite_salvar', { ...(x ? { id: x.id } : {}), nome, data: data || '', unidade: uni, valor: v, min }); S.convites = r.convites || S.convites; S.evListas = r.ev_listas || S.evListas; S.evFeitos = r.ev_feitos || S.evFeitos; }
-    else { if (x) { for (const l of S.evLinhas || []) if (l.ativo !== false && l.ev === x.nome && +l.uni === +x.uni) { l.ev = nome; l.uni = uni; if (!l.entrou) l.min = min; } Object.assign(x, { nome, data, uni, v, min }); }   /* (prévia) a mesma conta */
-      else (S.convites = S.convites || []).push({ id: novoId(), nome, data, uni, v, min }); S.convites.sort(convOrdem);
-      registrar('alt', null, `${x ? 'Festa com convite mudada' : 'Festa com convite criada'}: ${nome} · ${convDiaTxt(data)} · ${v != null ? brl(v) : 'sem valor'} · ${dur(min)}`); } }
+  try { if (MODO === 'servidor') { const r = await api('convite_salvar', { ...(x ? { id: x.id } : {}), nome, data: data || '', unidade: uni, valor: v, min, ini: ini || '', fim: fim || '' }); S.convites = r.convites || S.convites; S.evListas = r.ev_listas || S.evListas; S.evFeitos = r.ev_feitos || S.evFeitos; }
+    else { if (x) { for (const l of S.evLinhas || []) if (l.ativo !== false && l.ev === x.nome && +l.uni === +x.uni) { l.ev = nome; l.uni = uni; if (!l.entrou) l.min = min; } Object.assign(x, { nome, data, uni, v, min, ini, fim }); }   /* (prévia) a mesma conta */
+      else (S.convites = S.convites || []).push({ id: novoId(), nome, data, uni, v, min, ini, fim }); S.convites.sort(convOrdem);
+      registrar('alt', null, `${x ? 'Festa com convite mudada' : 'Festa com convite criada'}: ${nome} · ${convDiaTxt(data)} · ${ini ? convHorTxt({ ini, fim }) : dur(min)} · ${v != null ? brl(v) : 'sem valor'}`); } }
   catch (e) { toast(e.message); if (el) el.disabled = false; return; }
-  fecharFolha(); desenhar(); deuCerto(`${evRotulo(nome)} · ${convDiaTxt(data)} · ${v != null ? 'convite ' + brl(v) : 'sem valor ainda'} · ${dur(min)}${x ? ' · salvo' : ' · já aparece no botão Convite' + (v != null ? '' : ' (vende quando tiver o valor)')}`); }
+  fecharFolha(); desenhar(); deuCerto(`${evRotulo(nome)} · ${convDiaTxt(data)}${ini ? ' · ' + convHorTxt({ ini, fim }) : ''} · ${v != null ? 'convite ' + brl(v) : 'sem valor ainda'}${x ? ' · salvo' : ' · já aparece no botão Convite' + (v != null ? '' : ' (vende quando tiver o valor)')}`); }
 function convEncerrarPergunta(id) { const x = convPorId(id); if (!x || !gestor()) return; const r = convResumo(x);
   abrirFolha('Encerrar a festa', `<p class="explica">A <b>${esc(evRotulo(x.nome))}</b> sai do botão Convite e a lista é encerrada. ${r.n ? `${r.e} de ${r.n} convidados entraram; ${r.n - r.e === 1 ? 'o que não entrou perde' : 'os que não entraram perdem'} o convite pela lista. ` : ''}Nada é apagado: o caixa, os relatórios e o histórico de cada criança continuam.</p>
     <div class="acoes"><button type="button" class="bt claro tap" data-act="convite-editar" data-id="${x.id}">Voltar</button><button type="button" class="bt perigo tap" data-act="convite-encerrar-ok" data-id="${x.id}">Encerrar a festa</button></div>`); }

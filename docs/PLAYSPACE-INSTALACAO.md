@@ -823,6 +823,28 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O convite só vale no horário da festa (4.59)
+
+O dono: "esse convite, essas horas só podem ser usadas no horário desse evento, que a gestora vai predefinir no sistema".
+
+**O horário da festa** (Ajustes → Convites das festas, só o gestor):
+- No lugar das "horas de recreação", a festa tem o **horário**: "A festa começa às" e "e termina às". Com a data, o horário é preciso (sem ele, não salva). As horas do convite passam a ser o horário (das 14:00 às 16:00 = 2h).
+- O quadro mostra o horário de cada festa; a festa com data e sem horário aparece com "sem horário".
+- No servidor: as colunas `hora_ini` e `hora_fim` em `convites` (migração 77); `convite_salvar` recebe `ini` e `fim` (HH:MM).
+
+**A entrada** (o botão Convite → a lista):
+- A lista mostra o horário no alto ("O convite vale só no horário da festa: das 14:00 às 16:00").
+- **Antes do começo**, no lugar do Dar entrada aparece "Entrada abre às 14:00". **Depois do fim**, "A festa acabou às 16:00". Fora do dia da festa, "Entrada no dia 20/12"; a festa sem data não dá entrada. O servidor recusa do mesmo jeito (`evento_entrada`).
+- Ao dar a entrada, o convite põe no saldo **o tempo até o fim da festa** (na conta dos períodos): quem entra às 15:30 numa festa até as 16:00 recebe 0h30, não 2h. O aviso diz "até as 16:00".
+- Depois do fim, o convite também não é mais vendido.
+
+**O que sobra vence, e o tempo fora do horário é cobrado** (`convAcertar()` em `lib.php`):
+- **Na saída** (antes da conta), o convite fica só com o tempo que a criança brincou dentro do horário; o resto sai do saldo. A venda de R$ 0 do convite passa a ter esses minutos, e o histórico da criança diz "0h30 usadas no horário da festa · 1h30 que sobraram venceram".
+- **No fim da festa** (a cada pulso, `convVencer()`): quem ainda está no espaço fica com o convite até o fim do horário; o tempo depois do fim é cobrado como sempre (sai do pacote da criança ou vira a recreação a receber na saída). Quem pôs as horas e não entrou (com o iDFace) perde as horas do convite: "não foi usado no horário da festa".
+- A visita reaberta (saiu sem querer) desfaz o acerto daquela saída: o convite volta a valer até o fim da festa (`convDesacertar()`).
+- Na lista, cada convite guarda o acerto: `conv_ok` (quando), `conv_m0` (os minutos postos na entrada) e `conv_m1` (os que ficaram).
+- A festa sem horário (as de antes da 4.59, como a Festa do Mickey de 13/12) continua como era: as horas do convite ficam no saldo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Convites das festas: o gestor cria, a equipe vende pelo botão Convite (4.58)
 
 O dono: "quero poder criar um [evento] igual esse [o do Mickey], só que por configurações ... quem for gestor consiga criar, e não quero que chame tipo pacote, nem fique como pacote ... no relatório, convites ... vai ficar à parte ... toda vez que for lançar, vai ter que lançar por esse botão Convite ... na tela das atendentes ... dentro de configurações, o gestor vai poder lançar essas festas, importar uma planilha de quem comprou esse evento, para que apareça no dia do evento só aquela parte dar entrada no evento".

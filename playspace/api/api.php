@@ -91,6 +91,7 @@ function criancaPublica(array $c): array {
 function dados(array $eu): array {
   $db = db(); $vis = unisQueVe($eu);   /* 3.35: quem não é o gestor recebe só o movimento da unidade dele */ $hojeMenos = date('Y-m-d') . ' 00:00:00';   // 1.45 (auditoria): "hoje" é o dia, desde a meia-noite (era as últimas 24 h), como o Caixa do dia e o painel
   try { baixaAutomatica(); } catch (Throwable $e) { registrarErro('baixa automática: ' . $e->getMessage()); }   // 1.90: quem ficou sem saída de um dia para o outro
+  try { convVencer(); } catch (Throwable $e) { registrarErro('convite no fim da festa: ' . $e->getMessage()); }   /* 4.59: as horas do convite só valem no horário da festa */
   acertarTodas();   // quem passou do tempo comprado mais a tolerância já aparece com a nova cobrança
   acertarCupons();   // 0.93: venda desfeita ou cancelada: o cupom fiscal dela acompanha
   try { vfutFiadoLegado(); } catch (Throwable $e) { registrarErro('pacote futuro (fiado): ' . $e->getMessage()); }   /* 3.05: os pacotes futuros de 27/11 em diante viram a venda do dia (uma vez só) */
@@ -614,7 +615,7 @@ switch ($acao) {
     try { require_once __DIR__ . '/../financas/resumo.php'; if (finEmailDevido()) { require_once __DIR__ . '/push-lib.php'; pushDepois(function () { finEmailAuto(); }); } } catch (Throwable $e) { registrarErro('e-mail do resumo do dia: ' . $e->getMessage()); }   // 1.54: o resumo do dia por e-mail, uma vez por dia, quando a loja fecha   // 1.51: a cada 7 dias, a cópia de segurança (antes de qualquer consulta; nunca derruba o pulso)
     try { metaDoDia(null); } catch (Throwable $e) { registrarErro('meta do dia: ' . $e->getMessage()); }   /* 1.81: a meta (e o aviso no celular) também sem esperar uma tela recarregar; 1.87: as metas do mês de cada unidade */
     try { baixaAutomatica(); } catch (Throwable $e) { registrarErro('baixa automática: ' . $e->getMessage()); }   // 1.90
-    if (aCada('acertar', 1)) { acertarTodas(); acertarCupons(); }   /* passou da tolerância, nasce a nova cobrança (e o pulso muda, então todas as telas mostram). 2.66: uma vez por segundo para todas as telas juntas (era a cada pulso de cada tela) */
+    if (aCada('acertar', 1)) { try { convVencer(); } catch (Throwable $e) { registrarErro('convite no fim da festa: ' . $e->getMessage()); } acertarTodas(); acertarCupons(); }   /* passou da tolerância, nasce a nova cobrança (e o pulso muda, então todas as telas mostram). 2.66: uma vez por segundo para todas as telas juntas (era a cada pulso de cada tela) */
     if (mudancas() > $tc0) bancoMudou();   /* 2.66: as tarefas gravaram (nasceu uma cobrança): o pulso é refeito agora */
     $p = cacheCurto('pulso', 1.5, function () use ($db) {
     $a = $db->query("SELECT COALESCE(MAX(id), 0) || ':' || COUNT(*) FROM registros")->fetchColumn();
@@ -889,18 +890,24 @@ switch ($acao) {
     if ($data !== '' && $data < date('Y-m-d') && (!$a || (string)$a['data'] !== $data)) falha('Essa data já passou. Confira a data do evento.');
     $un = (int)($in['unidade'] ?? 0); $nu = ''; foreach (unidades() as $x) if ($x['id'] === $un && $x['ativo']) $nu = $x['nome']; if ($nu === '') falha('Escolha a unidade do evento.');
     $val = $in['valor'] ?? null; $val = $val === null || trim((string)$val) === '' ? null : round((float)$val, 2); if ($val !== null && ($val <= 0 || $val > 50000)) falha('Confira o valor do convite.');
-    $min = (int)($in['min'] ?? 120); if ($min < 30 || $min > 600) falha('As horas do convite vão de 0h30 a 10h.');
+    /* 4.59: o horário da festa (das HH:MM às HH:MM). Com a data, o horário é preciso; as horas do convite são o horário */
+    $hi = trim((string)($in['ini'] ?? '')); $hf = trim((string)($in['fim'] ?? '')); $hOk = fn(string $h) => (bool)preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $h);
+    if (($hi !== '' && !$hOk($hi)) || ($hf !== '' && !$hOk($hf))) falha('Confira o horário da festa.');
+    if (($hi === '') !== ($hf === '') || ($data !== '' && $hi === '')) falha('Escreva o horário da festa: a hora em que começa e a hora em que termina.');
+    if ($hi !== '') { $min = (int)((strtotime('2000-01-01 ' . $hf) - strtotime('2000-01-01 ' . $hi)) / 60); if ($min <= 0) falha('A festa tem que terminar depois de começar. Confira o horário.'); if ($min < 30 || $min > 720) falha('O horário da festa vai de 30 minutos a 12 horas.'); }
+    else { $min = $a ? (int)$a['min'] : (int)($in['min'] ?? 120); if ($min < 30 || $min > 600) $min = 120; }
     $q = $db->prepare('SELECT 1 FROM convites WHERE ativo = 1 AND nome = ? AND id != ?'); $q->execute([$nome, $id]); if ($q->fetchColumn()) falha('Já existe um evento com esse nome.');
     $db->exec('BEGIN IMMEDIATE');
     try {
-      if ($a) { $db->prepare('UPDATE convites SET nome = ?, data = ?, unidade_id = ?, valor = ?, min = ?, mudado_em = ?, mudado_por = ? WHERE id = ?')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, agora(), $g, $id]);
+      if ($a) { $db->prepare('UPDATE convites SET nome = ?, data = ?, unidade_id = ?, valor = ?, min = ?, hora_ini = ?, hora_fim = ?, mudado_em = ?, mudado_por = ? WHERE id = ?')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, $hi !== '' ? $hi : null, $hf !== '' ? $hf : null, agora(), $g, $id]);
         $db->prepare('UPDATE evento_lista SET evento = ?, unidade_id = ? WHERE evento = ? AND unidade_id IS ?')->execute([$nome, $un, (string)$a['nome'], $a['unidade_id'] !== null ? (int)$a['unidade_id'] : null]);
         if ((int)$a['min'] !== $min) $db->prepare('UPDATE evento_lista SET min = ? WHERE ativo = 1 AND entrou_em IS NULL AND evento = ? AND unidade_id = ?')->execute([$min, $nome, $un]);
         $mud = []; if ($a['nome'] !== $nome) $mud[] = 'nome ' . $a['nome'] . ' → ' . $nome; if ((string)($a['data'] ?? '') !== $data) $mud[] = 'data ' . convDataTxt($data !== '' ? $data : null);
-        if ((int)$a['unidade_id'] !== $un) $mud[] = 'unidade ' . $nu; if (($a['valor'] === null ? null : round((float)$a['valor'], 2)) !== $val) $mud[] = 'convite ' . ($val === null ? 'sem valor' : dinheiro($val)); if ((int)$a['min'] !== $min) $mud[] = dur($min) . ' por convite';
+        if ((string)($a['hora_ini'] ?? '') !== $hi || (string)($a['hora_fim'] ?? '') !== $hf) $mud[] = $hi !== '' ? 'horário das ' . $hi . ' às ' . $hf : 'sem horário';
+        if ((int)$a['unidade_id'] !== $un) $mud[] = 'unidade ' . $nu; if (($a['valor'] === null ? null : round((float)$a['valor'], 2)) !== $val) $mud[] = 'convite ' . ($val === null ? 'sem valor' : dinheiro($val)); if ((int)$a['min'] !== $min && $hi === '') $mud[] = dur($min) . ' por convite';
         if ($mud) registrar('alt', null, 'Convite ' . $nome, 'Evento com convite ' . $nome . ' mudou: ' . implode(' · ', $mud) . ' · por ' . $g, null, $un); }
-      else { $db->prepare('INSERT INTO convites (nome, data, unidade_id, valor, min, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, agora(), $g]); $id = (int)$db->lastInsertId();
-        registrar('alt', null, 'Convite ' . $nome, 'Evento com convite criado: ' . $nome . ' · ' . convDataTxt($data !== '' ? $data : null) . ' · ' . $nu . ' · ' . ($val === null ? 'convite sem valor' : 'convite ' . dinheiro($val)) . ' · ' . dur($min) . ' · por ' . $g, null, $un); }
+      else { $db->prepare('INSERT INTO convites (nome, data, unidade_id, valor, min, hora_ini, hora_fim, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, $hi !== '' ? $hi : null, $hf !== '' ? $hf : null, agora(), $g]); $id = (int)$db->lastInsertId();
+        registrar('alt', null, 'Convite ' . $nome, 'Evento com convite criado: ' . $nome . ' · ' . convDataTxt($data !== '' ? $data : null) . ($hi !== '' ? ' · das ' . $hi . ' às ' . $hf : '') . ' · ' . $nu . ' · ' . ($val === null ? 'convite sem valor' : 'convite ' . dinheiro($val)) . ($hi !== '' ? '' : ' · ' . dur($min)) . ' · por ' . $g, null, $un); }
       $db->exec('COMMIT');
     } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } throw $e; }
     responder(['id' => $id, 'convites' => convites(), 'ev_listas' => evListasResumo(null), 'ev_feitos' => evFeitos()]);
@@ -951,6 +958,12 @@ switch ($acao) {
     $un = unidadeDoPedido(); $nomeU = function ($id) { foreach (unidades() as $x) if ($x['id'] === (int)$id) return $x['nome']; return ''; };
     if ($un === null) falha('Este aparelho está sem unidade. Escolha a unidade no alto da tela para dar a entrada.');
     if ($l['unidade_id'] !== null && (int)$l['unidade_id'] !== $un) falha('O evento ' . $l['evento'] . ' é na unidade ' . $nomeU($l['unidade_id']) . '. A entrada é dada lá.');
+    /* 4.59: a festa com data só dá a entrada no dia; com o horário, só dentro dele, e o convite põe no saldo o tempo até o fim da festa */
+    $cvx = convDaLinha($l); $cvj = convJanela($cvx); $hoje = date('Y-m-d', agoraTs());
+    if ($cvx && (string)($cvx['data'] ?? '') === '') falha('A ' . $l['evento'] . ' ainda não tem data: o convite só dá a entrada no dia da festa. O gestor põe a data em Ajustes, em Convites das festas.');
+    if ($cvx && (string)($cvx['data'] ?? '') !== '' && (string)$cvx['data'] !== $hoje) falha('A ' . $l['evento'] . ' ' . ((string)$cvx['data'] > $hoje ? 'é' : 'foi') . ' no dia ' . convDataTxt((string)$cvx['data']) . ': o convite só dá a entrada no dia da festa.');
+    if ($cvj && agoraTs() < $cvj[0]) falha('A entrada da ' . $l['evento'] . ' abre às ' . $cvx['hora_ini'] . ': o convite só vale no horário da festa (' . convHorTxt($cvx) . ').');
+    if ($cvj && agoraTs() >= $cvj[1]) falha('A ' . $l['evento'] . ' acabou às ' . $cvx['hora_fim'] . ': o convite só valia no horário da festa (' . convHorTxt($cvx) . ').');
     /* 4.53: novo = o convidado sem cadastro (ou "é outra criança" do mesmo CPF): o cadastro é feito aqui, com a observação do que falta */
     $c = (int)($in['id'] ?? 0) ? crianca((int)$in['id']) : (!empty($in['novo']) ? evMesmoNome($l) : null); $criar = !$c && !empty($in['novo']);
     if (!$criar) { if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
@@ -958,7 +971,7 @@ switch ($acao) {
     if ($c['entrou']) falha($c['nome'] . ' já está no espaço.');
     $q = $db->prepare('SELECT crianca, entrou_em FROM evento_lista WHERE ativo = 1 AND evento = ? AND crianca_id = ? AND entrou_em IS NOT NULL AND id != ? AND substr(entrou_em, 1, 10) = ?'); $q->execute([$l['evento'], (int)$c['id'], (int)$l['id'], date('Y-m-d')]);
     if ($o = $q->fetch()) falha($c['nome'] . ' já entrou hoje neste evento pelo convite de ' . $o['crianca'] . ' (às ' . substr((string)$o['entrou_em'], 11, 5) . '). Confira se é a criança certa.', 409); }
-    $vend = vendedoraDoPedido($in['vendedora'] ?? ''); $GLOBALS['PS_ENTRA_AQUI'] = true; $min = (int)$l['min']; $quem = maiusculo(primeiroNome((string)$us['nome']));
+    $vend = vendedoraDoPedido($in['vendedora'] ?? ''); $GLOBALS['PS_ENTRA_AQUI'] = true; $min = $cvj ? cobrar(($cvj[1] - agoraTs()) / 60) : (int)$l['min']; $quem = maiusculo(primeiroNome((string)$us['nome']));   /* 4.59: até o fim da festa */
     $db->exec('BEGIN IMMEDIATE');
     try {
       if ($criar) $c = crianca(evCadastroDaLista($l, $us, $un));   /* (dentro da transação: o convite usado noutro computador desfaz o cadastro também) */
@@ -971,7 +984,7 @@ switch ($acao) {
     $c = crianca((int)$c['id']);
     $r = modoManual() || $criar || in_array($us['papel'], ['gestor', 'supervisor'], true) ? fazerEntrada($c, 'mão', null, null, $vend) : ['so_tempo' => true];   /* com o iDFace ligado, a atendente põe as horas e a criança entra pelo rosto (como o cupom). 4.53: o cadastro novo ainda não tem rosto: entra à mão */
     $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]);
-    $r['linha'] = evLinhaPublica($q->fetch()); $r['venda'] = $x; $r['crianca'] = (int)$c['id']; $r['cad_novo'] = $criar; responder($r);
+    $r['linha'] = evLinhaPublica($q->fetch()); $r['venda'] = $x; $r['crianca'] = (int)$c['id']; $r['cad_novo'] = $criar; $r['min'] = $min; $r['ate'] = $cvj ? (string)$cvx['hora_fim'] : null; responder($r);
   }
   case 'evento_soltar': {   /* o Desfazer da entrada pelo convite (depois de desfeitas a entrada e a venda de R$ 0): o convite volta a valer */
     exigir(); $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ? AND ativo = 1'); $q->execute([(int)($in['lista'] ?? 0)]); $l = $q->fetch(); $q->closeCursor();
@@ -1319,6 +1332,7 @@ switch ($acao) {
       if (abs((float)$cv['valor'] - round((float)($cvIn['v'] ?? -1), 2)) >= 0.005) falha('O valor do convite do evento ' . $cv['nome'] . ' mudou para ' . dinheiro((float)$cv['valor']) . '. Feche e abra o atendimento de novo.');
       if ((string)($cv['data'] ?? '') !== '' && (string)$cv['data'] < date('Y-m-d')) falha('O evento ' . $cv['nome'] . ' já passou: o convite não é mais vendido.');
       if ((string)($cv['data'] ?? '') === date('Y-m-d') && !podeEstornar($u)) falha('O evento ' . $cv['nome'] . ' é hoje: no dia do evento é só dar a entrada pela lista.');
+      if (($cvj = convJanela($cv)) && agoraTs() >= $cvj[1]) falha('O evento ' . $cv['nome'] . ' já acabou (' . convHorTxt($cv) . '): o convite não é mais vendido.');   /* 4.59 */
       $qj = $db->prepare('SELECT crianca, cpf, crianca_id FROM evento_lista WHERE ativo = 1 AND evento = ?'); $qj->execute([(string)$cv['nome']]);
       foreach ($qj->fetchAll() as $j) if ((int)($j['crianca_id'] ?? 0) === (int)$c['id'] || (evNorm((string)$j['crianca']) === evNorm((string)$c['nome']) && evCpfDig((string)$j['cpf']) !== '' && evCpfDig((string)$j['cpf']) === evCpfDig((string)$c['cpf'])))
         falha($c['nome'] . ' já está na lista do evento ' . $cv['nome'] . ' (já tem o convite).', 409);
