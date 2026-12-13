@@ -2971,6 +2971,12 @@ function evLinhaPublica(array $r): array {
     'sis' => (int)$r['sistema'] === 1, 'deb' => (int)$r['debito_min'], 'deb_txt' => (string)$r['debito_txt'], 'cid' => $r['crianca_id'] !== null ? (int)$r['crianca_id'] : null,
     'entrou' => $r['entrou_em'], 'por' => (string)$r['entrou_por'], 'venda' => $r['venda_id'] !== null ? (int)$r['venda_id'] : null]; }
 /* o resumo que vai na tela (o botão aparece só no aparelho da unidade do evento): os eventos com lista, quantos convidados e quantos entraram */
+/* 4.54 (o dono: "na planilha tem 40, você está acusando 41"): a linha do total da planilha ("Soma" na coluna da criança, sem responsável e sem CPF)
+   não é convidado. A que já entrou numa lista sai dela sozinha (como o Tirar do gestor: nada é apagado) */
+function evLinhaTotal(string $cri, string $cpf, string $resp): bool { return (bool)preg_match('/^(SOMA|SOMAS|TOTAL|TOTAIS|SUBTOTAL|SUB TOTAL|TOTAL GERAL)$/', evNorm($cri)) && preg_replace('/\D/', '', $cpf) === '' && trim($resp) === ''; }
+function evTirarTotais(): void { $w = "ativo = 1 AND entrou_em IS NULL AND trim(cpf) = '' AND trim(resp) = '' AND upper(trim(crianca)) IN ('SOMA', 'SOMAS', 'TOTAL', 'TOTAIS', 'SUBTOTAL', 'SUB TOTAL', 'TOTAL GERAL')";
+  if (!(int)db()->query('SELECT COUNT(*) FROM evento_lista WHERE ' . $w)->fetchColumn()) return;
+  db()->prepare("UPDATE evento_lista SET ativo = 0, tirado_em = ?, tirado_por = 'SISTEMA' WHERE " . $w)->execute([agora()]); }
 function evFeitos(): array { return array_map('strval', db()->query('SELECT DISTINCT evento FROM evento_lista')->fetchAll(PDO::FETCH_COLUMN)); }   /* 4.52: os eventos que já tiveram lista (aberta ou encerrada): a lista pronta da foto não aparece de novo */
 function evListasResumo(?array $vis): array {
   $q = db()->query('SELECT evento, unidade_id, COUNT(*) n, SUM(CASE WHEN entrou_em IS NULL THEN 0 ELSE 1 END) e FROM evento_lista WHERE ativo = 1' . soUniSql($vis, 'unidade_id') . ' GROUP BY evento, unidade_id ORDER BY MIN(id)');

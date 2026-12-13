@@ -497,7 +497,7 @@ switch ($acao) {
   }
 
   /* ---------- tudo que a tela mostra ---------- */
-  case 'dados': { $u = exigir(); session_write_close(); $d = dados($u);
+  case 'dados': { $u = exigir(); session_write_close(); try { evTirarTotais(); } catch (Throwable $e) { error_log('evTirarTotais: ' . $e->getMessage()); }   /* 4.54 */ $d = dados($u);
     if (!empty($in['enx'])) {   /* 2.60: a lista leve e a assinatura (o que muda sozinho no iDFace a cada contato não conta) */
       $idf = is_array($d['idface'] ?? null) ? $d['idface'] : []; $fixo = $idf;
       foreach (['segundos', 'ultimo_contato', 'ultima_batida', 'periodo', 'erro', 'fila'] as $k) unset($fixo[$k]);
@@ -890,6 +890,7 @@ switch ($acao) {
     $num = fn($v) => is_numeric($v) ? round((float)$v, 2) : null; $tx = fn($v, $n) => mb_substr(maiusculo((string)$v), 0, $n);
     $novos = []; $repet = 0;
     foreach ($L as $l) { $cri = $tx($l['cri'] ?? '', 80); if (mb_strlen($cri) < 2) continue; $cpf = mb_substr(trim((string)($l['cpf'] ?? '')), 0, 20);
+      if (evLinhaTotal($cri, $cpf, (string)($l['resp'] ?? ''))) continue;   /* 4.54: a linha da soma não é convidado */
       $k = evCpfDig($cpf) . '|' . evNorm($cri); if (isset($ja[$k])) { $repet++; continue; } $ja[$k] = 1;
       $novos[] = ['dia' => mb_substr(trim((string)($l['dia'] ?? '')), 0, 12), 'vend' => $tx($l['vend'] ?? '', 40), 'resp' => $tx($l['resp'] ?? '', 80), 'cpf' => $cpf, 'cri' => $cri, 'forma' => $tx($l['forma'] ?? '', 30), 'bruto' => $num($l['bruto'] ?? null), 'liq' => $num($l['liq'] ?? null), 'sis' => !empty($l['sis'])]; }
     if (!$novos) falha($repet ? 'Todos esses convidados já estão na lista deste evento.' : 'Nenhuma criança nas linhas coladas. Confira a coluna da criança.');

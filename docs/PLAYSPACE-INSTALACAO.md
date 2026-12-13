@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: a linha da Soma da planilha não é convidado (4.54)
+
+O dono: "na planilha tem 40, você está acusando 41 no sistema".
+
+- Na planilha do evento, a linha do total no fim tinha "Soma" escrito **na coluna da criança** (com as fórmulas de soma nos valores). O sistema lia essa linha como uma criança chamada SOMA e contava um convidado a mais.
+- Agora a importação pula a linha em que a criança é SOMA, TOTAL, TOTAIS ou SUBTOTAL **sem responsável e sem CPF** (na tela, `evTotal()`; no servidor, `evLinhaTotal()` em `lib.php`).
+- Se uma lista já foi salva com a linha SOMA, ela sai da lista sozinha no próximo carregar dos dados (`evTirarTotais()`, como o Tirar do gestor: a linha fica guardada com `ativo = 0` e "SISTEMA" em quem tirou).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: só "Dar entrada", e o cadastro incompleto com observação (4.53)
 
 O dono: "tira o cadastrar, coloca só dar entrada na criança" e "coloca uma obs em todos desse cadastro que veio da festa ... para ficarmos ciente de porque está incompleto".

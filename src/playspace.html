@@ -2953,7 +2953,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.53';
+const VERSAO = '4.54';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5466,6 +5466,9 @@ const evDinheiro = t => { const s = String(t || '').replace(/[^\d,.-]/g, ''); if
    da planilha: vira o nome do evento ("Vendas de convite X" → X) */
 const evNomeTitulo = t => MAI(t).replace(/^VENDAS?\s+(DE\s+)?/, '').replace(/^CONVITES?\s+(D[OAE]S?\s+)?/, '').replace(/\s+/g, ' ').trim().slice(0, 40);
 function evLerColado(txt) { return evLerLinhas(String(txt || '').split(/\r?\n/).filter(x => x.trim()).map(raw => { const c = raw.split('\t'); return c.length >= 3 ? c : raw.split(/\s*[;|]\s*/); }), null); }
+/* 4.54 (o dono: "na planilha tem 40, você está acusando 41"): a linha do total no fim da planilha ("Soma" escrito na coluna da criança, sem
+   responsável e sem CPF) era lida como uma criança chamada SOMA */
+const evTotal = (cri, cpf, resp) => /^(SOMA|SOMAS|TOTAL|TOTAIS|SUBTOTAL|SUB TOTAL|TOTAL GERAL)$/.test(evN(cri)) && !soDig(cpf) && !String(resp || '').trim();
 function evLerLinhas(rows, am) {
   let pos = { dia: 0, vend: 1, resp: 2, cpf: 3, cri: 4, forma: 5, bruto: 6, liq: 7, marca: 8 }; const out = [], lin = []; out.titulo = '';
   for (const [ri, raw] of (rows || []).entries()) { let cols = (raw || []).map(x => String(x == null ? '' : x).trim()); const cheias = cols.filter(Boolean);
@@ -5474,6 +5477,7 @@ function evLerLinhas(rows, am) {
     const h = cols.map(evN); if (h.some(x => /^RESPONSAVEL/.test(x)) && h.some(x => /^CRIANCA/.test(x))) { const ach = re => h.findIndex(x => re.test(x));
       pos = { dia: ach(/^DATA/), vend: ach(/^VEND/), resp: ach(/^RESPONSAVEL/), cpf: ach(/^CPF|DOCUMENTO/), cri: ach(/^CRIANCA/), forma: ach(/FORMA|PAGAMENTO/), bruto: ach(/BRUTO/), liq: ach(/LIQUIDO/), marca: ach(/SISTEMA|AMARELO|LANCAD/) }; continue; }
     const v = k => pos[k] >= 0 ? cols[pos[k]] || '' : ''; const cri = v('cri'); if (!cri.trim()) continue;
+    if (evTotal(cri, v('cpf'), v('resp'))) continue;   /* 4.54: a linha da soma, com "Soma" na coluna da criança, não é convidado */
     const ama = !!(am && am[ri]), marca = ama || /^(SIM|S|X|SISTEMA|AMARELO|LANCADO.*)$/.test(evN(v('marca'))), cpf = /^\d{9,10}$/.test(v('cpf')) ? evCpfNorm(v('cpf')) : v('cpf');
     lin.push({ ri, dia: v('dia'), vend: MAI(v('vend')), resp: MAI(v('resp')), cpf, cri, forma: MAI(v('forma')), bruto: evDinheiro(v('bruto')), liq: evDinheiro(v('liq')), sis: marca, am: ama }); }
   /* 4.49 (o dono: "às vezes tem um valor de 490 porque são duas crianças juntas"): o valor da linha se divide entre as crianças dela */
