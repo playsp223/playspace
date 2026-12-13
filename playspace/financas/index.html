@@ -226,7 +226,8 @@ table.pl-mini { font-size: 12.5px; } table.pl-mini td, table.pl-mini th { paddin
 .kpi.devido .val { color: var(--warn); }
 /* 3.89: os eventos, à parte do faturado. 4.36: proprietário azul, externo roxo */
 .ev-tx-ext { color: #7c3aed; } .ev-tx-prop { color: #2563eb; } .kpi.ev { border-left: 5px solid #2563eb; } .kpi.ev .val { color: #2563eb; }
-tr.ev-ext td:first-child { box-shadow: inset 4px 0 #7c3aed; } tr.ev-prop td:first-child { box-shadow: inset 4px 0 #2563eb; }
+tr.ev-ext td:first-child { box-shadow: inset 4px 0 #7c3aed; } tr.ev-prop td:first-child { box-shadow: inset 4px 0 #2563eb; } tr.ev-conv td:first-child { box-shadow: inset 4px 0 #0f766e; }
+.ev-tx-conv { color: #0f766e; } .kpi.cv { border-left: 5px solid #0f766e; } .kpi.cv .val { color: #0f766e; } .cx-dg.ev-conv { border-left: 5px solid #0f766e; background: rgba(15, 118, 110, .08); }   /* 4.58: os convites */
 .cx-dg.ev-ext { border-left: 5px solid #7c3aed; background: rgba(124, 58, 237, .08); } .cx-dg.ev-prop { border-left: 5px solid #2563eb; background: rgba(37, 99, 235, .08); }
 .g-devido { font-weight: 800; color: var(--warn); } .g-devido.atraso { color: var(--bad); } .g-devido.zero { font-weight: 600; color: var(--ink-3); }
 tr.g-dia.atraso td { background: var(--bad-bg); color: var(--bad); } tr.g-dia.atraso td span { color: var(--bad); }
@@ -845,22 +846,22 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.57"></script>
-<script src="gestao2.js?v=4.57"></script>
-<script src="planilhas.js?v=4.57"></script>
-<script src="caixa.js?v=4.57"></script>
-<script src="festas.js?v=4.57"></script>
-<script src="freelas.js?v=4.57"></script>
-<script src="adiant.js?v=4.57"></script>
-<script src="comissoes.js?v=4.57"></script>
-<script src="clientes.js?v=4.57"></script>
-<script src="comprovantes.js?v=4.57"></script>
-<script src="contas.js?v=4.57"></script>
-<script src="animacoes.js?v=4.57"></script>
-<script src="menu.js?v=4.57"></script>
-<script src="meta.js?v=4.57"></script>
-<script src="vivo.js?v=4.57"></script>
-<script src="datas.js?v=4.57"></script>
+<script src="gestao.js?v=4.58"></script>
+<script src="gestao2.js?v=4.58"></script>
+<script src="planilhas.js?v=4.58"></script>
+<script src="caixa.js?v=4.58"></script>
+<script src="festas.js?v=4.58"></script>
+<script src="freelas.js?v=4.58"></script>
+<script src="adiant.js?v=4.58"></script>
+<script src="comissoes.js?v=4.58"></script>
+<script src="clientes.js?v=4.58"></script>
+<script src="comprovantes.js?v=4.58"></script>
+<script src="contas.js?v=4.58"></script>
+<script src="animacoes.js?v=4.58"></script>
+<script src="menu.js?v=4.58"></script>
+<script src="meta.js?v=4.58"></script>
+<script src="vivo.js?v=4.58"></script>
+<script src="datas.js?v=4.58"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -1009,14 +1010,14 @@ function unisComDados() {   /* as unidades ativas, e as outras (sem unidade, ina
 }
 function somaUni() {
   const L = (D ? D.porUnidade : []).filter(naUni), s = {}; for (const x of L) for (const [k, v] of Object.entries(x)) if (k !== 'u') s[k] = (s[k] || 0) + v;
-  for (const k of ['faturado', 'recebido', 'devolvido', 'aberto', 'cancV', 'descV', 'pcdV', 'pacV', 'nfV', 'nfCV', 'evExtV', 'evPropV']) s[k] = Math.round((s[k] || 0) * 100) / 100;
+  for (const k of ['faturado', 'recebido', 'devolvido', 'aberto', 'cancV', 'descV', 'pcdV', 'pacV', 'nfV', 'nfCV', 'evExtV', 'evPropV', 'evConvV']) s[k] = Math.round((s[k] || 0) * 100) / 100;
   return s;
 }
 
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.57';
+const PS_PAGINA = '4.58';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
@@ -1134,10 +1135,10 @@ function telaGeral() { return telaGeral0() + cartaoEventos() + cartaoCasaTom(); 
 /* 3.89 (o dono: "esses eventos ... não podem entrar como faturamento do Play ... com a cor ... roxo e azul ... quando eu clicar em cima, eu
    quero ver o que foi vendido e para quem"): cada evento do período, fora do faturado, com quem comprou */
 function cartaoEventos() { const E = ((D && D.eventos || {}).lista || []).filter(naUni); if (!E.length) return '';
-  const tp = x => x.t === 'prop' ? 'prop' : 'ext';
-  return `<div class="cartao" id="cartao-eventos"><div class="cab-cartao"><div><h2>Eventos <small style="font-weight:600;color:var(--ink-3)">· à parte</small></h2><p class="expl">Fora do faturado da Play: <b class="ev-tx-ext">externos em azul</b>, <b class="ev-tx-prop">proprietários em roxo</b>. ${int(E.length)} na lista.</p></div></div>
+  const tp = x => x.t === 'prop' ? 'prop' : x.t === 'conv' ? 'conv' : 'ext';
+  return `<div class="cartao" id="cartao-eventos"><div class="cab-cartao"><div><h2>Eventos <small style="font-weight:600;color:var(--ink-3)">· à parte</small></h2><p class="expl">Fora do faturado da Play: <b class="ev-tx-ext">externos em azul</b>, <b class="ev-tx-prop">proprietários em roxo</b>, <b class="ev-tx-conv">convites em verde</b>. ${int(E.length)} na lista.</p></div></div>
     <div class="rolar"><table><thead><tr><th>Quando</th><th>Evento</th><th>Responsável · criança</th><th>Vendeu</th><th class="v">Valor</th></tr></thead><tbody>
-    ${E.map(x => `<tr class="ev-${tp(x)}"><td class="num q">${quandoBR(x.quando)}<small><span class="uni-dot" style="background:${corUni(x.u)}"></span>${esc(nomeUni(x.u))}</small></td><td><b class="ev-tx-${tp(x)}">${tp(x) === 'prop' ? 'Proprietário' : 'Externo'}</b><small>${esc(x.desc)} · ${hrsF(x.min)}</small></td><td>${esc(x.resp || x.crianca || '—')}<small>${esc(x.resp ? x.crianca : '')}</small></td><td>${esc(x.vend || '—')}</td><td class="v"><b>${brl(x.v)}</b>${Math.abs(x.v - x.pago) > 0.004 ? `<small>pago ${brl(x.pago)}</small>` : ''}</td></tr>`).join('')}
+    ${E.map(x => `<tr class="ev-${tp(x)}"><td class="num q">${quandoBR(x.quando)}<small><span class="uni-dot" style="background:${corUni(x.u)}"></span>${esc(nomeUni(x.u))}</small></td><td><b class="ev-tx-${tp(x)}">${tp(x) === 'prop' ? 'Proprietário' : tp(x) === 'conv' ? 'Convite' : 'Externo'}</b><small>${esc(x.desc)} · ${hrsF(x.min)}</small></td><td>${esc(x.resp || x.crianca || '—')}<small>${esc(x.resp ? x.crianca : '')}</small></td><td>${esc(x.vend || '—')}</td><td class="v"><b>${brl(x.v)}</b>${Math.abs(x.v - x.pago) > 0.004 ? `<small>pago ${brl(x.pago)}</small>` : ''}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4">Total dos eventos</td><td class="v">${brl(E.reduce((t, x) => t + x.v, 0))}</td></tr></tfoot></table></div></div>`; }
 function telaGeral0() {
   const s = somaUni(), cancAlerta = (s.cancN || 0) > 0, us = unisComDados(), hoje = D.hoje >= D.de && D.hoje <= D.ate;
@@ -1151,6 +1152,7 @@ function telaGeral0() {
     ${kpi('Pacotes vendidos', int(s.pacN), `${brl(s.pacV)} · <button class="link" style="display:inline;padding:0" data-ir="vendas">por pacote</button>`)}
     ${kpi('Cortesias', hrsF(s.cortMin), `${int(s.cortN)} ${s.cortN === 1 ? 'cortesia' : 'cortesias'} · horas de presente, sem valor · <button class="link" style="display:inline;padding:0" data-ir="desc">ver</button>`)}
     ${(s.evExtN || s.evPropN) ? kpi('Eventos (à parte)', brl((s.evExtV || 0) + (s.evPropV || 0)), `fora do faturado da Play · <b class="ev-tx-ext">${int(s.evExtN || 0)} ${s.evExtN === 1 ? 'externo' : 'externos'} ${brl(s.evExtV || 0)}</b> · <b class="ev-tx-prop">${int(s.evPropN || 0)} ${s.evPropN === 1 ? 'proprietário' : 'proprietários'} ${brl(s.evPropV || 0)}</b> · <a class="link" style="display:inline;padding:0" href="#cartao-eventos">ver</a>`, 'ev') : ''}
+    ${s.evConvN ? kpi('Convites (à parte)', brl(s.evConvV || 0), `${int(s.evConvN)} ${s.evConvN === 1 ? 'convite vendido' : 'convites vendidos'} · fora do faturado da Play e dos pacotes de horas · <a class="link" style="display:inline;padding:0" href="#cartao-eventos">ver</a>`, 'cv') : ''}
     ${kpi('Festas', int(s.festas), `marcadas para o período${s.festaVisitas ? ` · ${int(s.festaVisitas)} crianças vieram em festas` : ''}`)}
   </div>`;
   /* 1.55: as notas fiscais do período ao lado do caixa */

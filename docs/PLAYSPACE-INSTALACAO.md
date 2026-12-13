@@ -823,6 +823,29 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Convites das festas: o gestor cria, a equipe vende pelo botão Convite (4.58)
+
+O dono: "quero poder criar um [evento] igual esse [o do Mickey], só que por configurações ... quem for gestor consiga criar, e não quero que chame tipo pacote, nem fique como pacote ... no relatório, convites ... vai ficar à parte ... toda vez que for lançar, vai ter que lançar por esse botão Convite ... na tela das atendentes ... dentro de configurações, o gestor vai poder lançar essas festas, importar uma planilha de quem comprou esse evento, para que apareça no dia do evento só aquela parte dar entrada no evento".
+
+**Ajustes → Convites das festas** (só o gestor):
+- **Criar festa**: o nome, a data (pode ficar sem: aparece "data a definir"), a unidade (as da Casa Tom não entram), o valor do convite (sem valor, o convite ainda não é vendido) e as horas que o convite dá na entrada (2 h, se nada for escrito). O mesmo nome em outra unidade não é aceito.
+- Tocar numa festa abre os dados para mudar e os botões **Ver a lista**, **Importar planilha** (a importação de sempre, com o nome, a unidade e as horas já presos na festa) e **Encerrar a festa** (a festa sai do botão Convite; nada é apagado).
+- Já vêm duas: a **FESTA DO MICKEY** (a lista que já existia, com a data de 13/12/2026) e a **FESTA K-POP** (sem data), as duas no Anália e **sem valor**: o gestor põe o valor e a data da K-pop antes de vender.
+- No servidor: a tabela `convites` (migração 76), as ações `convite_salvar` (id, nome, data, unidade, valor, min) e `convite_encerrar` (id), só gestor; o `dados` manda `convites`.
+
+**O botão Convite** (verde-azulado, na barra do operador, no lugar do antigo botão da Festa do Mickey):
+- Aparece só nos computadores da unidade da festa (o gestor sem unidade vê todas). No Morumbi não aparece enquanto não houver festa de lá; na Casa Tom, não aparece.
+- Mostra as festas ativas de hoje em diante e as sem data. O número no botão é quantas crianças ainda faltam entrar na festa de hoje.
+- **Antes do dia da festa:** "Vender convite" → escolher a criança → o atendimento abre com o convite no carrinho. O convite é **pago na hora** (não tem "Paga na saída"), e com só o convite no carrinho não aparecem o "Quem vai entrar?" nem o "Dar entrada agora". A criança vai para a lista da festa, marcada "convite vendido no sistema". A mesma criança duas vezes na mesma festa não é aceita.
+- **No dia da festa:** só o **Dar entrada** (a lista, como no evento do Mickey). Vender no dia, só o gestor; a atendente recebe o aviso do servidor.
+- A venda é o serviço `CONVITE DE EVENTO` (`SERV_CONVITE`, `atender` com `convites: [{id, v}]`): **não põe horas no saldo**. As horas entram no dia, no Dar entrada, como uma venda de R$ 0 do mesmo serviço.
+- Se a venda do convite for cancelada e a criança ainda não entrou, ela sai da lista sozinha (`evTirarCancelados()`). O Desfazer entrada do gestor (4.55) mantém a criança na lista quando o convite foi vendido no sistema.
+
+**À parte, como os eventos:** o convite não é pacote de horas nem faturamento da Play.
+- Caixa: a linha **Convites** (verde-azulado), junto com os eventos. Painel do dia: "convites à parte". Finalizados: o tipo Convites (`ev_conv`).
+- Finanças (e a Duda): os convites vendidos ficam separados (`evConvN`, `evConvV`), fora da Play e dos pacotes.
+- No atendimento, os itens do evento próprio com o nome de uma festa de convite (MICKEY, K-POP) ficam escondidos: o convite se vende só pelo botão Convite.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O telefone de cada loja na notinha (4.57)
 
 O dono: "na notinha do cliente, na via do cliente, tem que ter o número da loja: o do Morumbi na unidade Morumbi e o do Anália na unidade Anália".

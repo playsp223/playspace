@@ -643,6 +643,13 @@ function db(): PDO {
     $pdo->exec('CREATE INDEX IF NOT EXISTS evento_lista_ev ON evento_lista (ativo, unidade_id, evento)');
     $pdo->exec('PRAGMA user_version = 75');
   }
+  if ($v < 76) { /* 4.58: os eventos com convite (o gestor cria nas Configurações; a equipe vende pelo botão Convite) e, na lista, a venda do convite */
+    $pdo->exec("CREATE TABLE IF NOT EXISTS convites (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, data TEXT, unidade_id INTEGER, valor REAL, min INTEGER NOT NULL DEFAULT 120,
+      ativo INTEGER NOT NULL DEFAULT 1, criado_em TEXT NOT NULL, criado_por TEXT NOT NULL DEFAULT '', mudado_em TEXT, mudado_por TEXT NOT NULL DEFAULT '')");
+    try { $pdo->exec('ALTER TABLE evento_lista ADD COLUMN conv_venda INTEGER'); } catch (Throwable $e) { }
+    convSemear($pdo);
+    $pdo->exec('PRAGMA user_version = 76');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2114,7 +2121,11 @@ const SERV_CORTESIA = 'PACOTE CORTESIA';   /* 3.26: a cortesia de horas do gesto
 /* 3.89: os eventos (externo em azul, proprietário em roxo): só as horas, da tabela do gestor; fora do faturamento da Play (no caixa, no
    painel, na meta e nas Finanças ficam à parte, com quem comprou) */
 const SERV_EV_EXT = 'EVENTO EXTERNO'; const SERV_EV_PROP = 'EVENTO PROPRIETÁRIO';
-function eventoDoServico(string $s): string { $n = mb_strtoupper(trim($s)); return $n === SERV_EV_EXT ? 'ext' : ($n === SERV_EV_PROP ? 'prop' : ''); }
+/* 4.58 (o dono: "não quero que chame tipo pacote, nem fique como pacote ... no relatório, convites ... ele vai ficar à parte"): o convite do
+   evento com convite (a FESTA DO MICKEY, a FESTA K-POP), vendido só pelo botão Convite. Entra no caixa, mas à parte, como os eventos: fora do
+   faturamento da Play e dos pacotes de horas. A venda não põe horas no saldo: as horas do convite entram no dia do evento, no Dar entrada */
+const SERV_CONVITE = 'CONVITE DE EVENTO';
+function eventoDoServico(string $s): string { $n = mb_strtoupper(trim($s)); return $n === SERV_EV_EXT ? 'ext' : ($n === SERV_EV_PROP ? 'prop' : ($n === SERV_CONVITE ? 'conv' : '')); }
 const SERV_IMPORTADO = 'PACOTE DO SISTEMA ANTERIOR';   // 1.01: as horas que vieram na importação entram como um pacote de valor zero com este nome
 function dinheiro(float $v): string { return 'R$ ' . number_format($v, fmod($v, 1) ? 2 : 0, ',', '.'); }
 /* ---------- voucher do shopping: 30 min de recreação grátis, um por visita, sem código ---------- */
@@ -2626,7 +2637,7 @@ function pendItensDeTodos(): array {
 }
 // o que entrou por cada forma desde $desde (a tela mostra em Hoje na recepção)
 function pagamentosDesde(string $desde, ?array $vis = null): array {   /* 3.35: $vis = só destas unidades */
-  $o = array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0); $q = db()->prepare('SELECT forma, SUM(valor) t FROM pagamentos WHERE quando > ? AND NOT EXISTS (SELECT 1 FROM vendas ev WHERE ev.id = pagamentos.venda_id AND ev.servico IN (?, ?))' . soUniSql($vis, 'unidade_id') . ' GROUP BY forma'); $q->execute([$desde, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */
+  $o = array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0); $q = db()->prepare('SELECT forma, SUM(valor) t FROM pagamentos WHERE quando > ? AND NOT EXISTS (SELECT 1 FROM vendas ev WHERE ev.id = pagamentos.venda_id AND ev.servico IN (?, ?, ?))' . soUniSql($vis, 'unidade_id') . ' GROUP BY forma'); $q->execute([$desde, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89: sem os eventos */
   foreach ($q->fetchAll() as $l) $o[(string)$l['forma']] = round((float)$l['t'], 2);
   return $o;
 }
@@ -2696,13 +2707,13 @@ function metaAlertasLista(): array {
 function metaAlertas(float $m): array { return array_values(array_filter(metaAlertasLista(), fn($a) => $a < $m - 0.004)); }   /* os que valem para uma meta (só os menores que ela) */
 function metaMesSeguinte(string $mes): string { return date('Y-m', mktime(12, 0, 0, (int)substr($mes, 5, 2) + 1, 1, (int)substr($mes, 0, 4))); }
 function metaFatMes(string $mes): array {   /* o faturado de cada unidade em cada dia do mês: [unidade][dia] */
-  $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u, d');   /* 3.89: sem os eventos */
-  $q->execute([$mes . '-01 00:00:00', metaMesSeguinte($mes) . '-01 00:00:00', SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); $o = [];
+  $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) GROUP BY u, d');   /* 3.89: sem os eventos */
+  $q->execute([$mes . '-01 00:00:00', metaMesSeguinte($mes) . '-01 00:00:00', SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); $o = [];
   foreach ($q->fetchAll() as $l) $o[(int)$l['u']][(string)$l['d']] = round((float)$l['v'], 2);
   return $o;
 }
 function metaHoraQuePassou(string $d0, float $alvo, int $uni): string {   /* a hora da venda da unidade que fez o faturado (desde $d0) chegar a $alvo */
-  $t = 0.0; $q = db()->prepare('SELECT valor, quando FROM vendas WHERE quando >= ? AND unidade_id = ? AND servico NOT IN (?, ?, ?) ORDER BY quando, id'); $q->execute([$d0, $uni, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */
+  $t = 0.0; $q = db()->prepare('SELECT valor, quando FROM vendas WHERE quando >= ? AND unidade_id = ? AND servico NOT IN (?, ?, ?, ?) ORDER BY quando, id'); $q->execute([$d0, $uni, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89 */
   foreach ($q->fetchAll() as $l) { $t = round($t + (float)$l['valor'], 2); if ($t >= $alvo - 0.004) return (string)$l['quando']; }
   return agora();
 }
@@ -2800,11 +2811,11 @@ function horasConsumidas(string $d0, string $d1): array {
    que já tem (as entradas por hora, as últimas entradas e saídas, os cancelamentos e o faturado de cada dia) */
 function painelDoDia(?string $de = null, ?string $ate = null, bool $extra = false): array {
   $db = db(); [$hoje, $fim] = $de === null ? diaDoCaixa(null) : faixaDeDatas($de, $ate ?? $de); $o = [];
-  $um = function (int $u) use (&$o, $extra) { if (!isset($o[$u])) { $o[$u] = ['uni' => $u, 'faturado' => 0.0, 'vendas' => 0, 'desc' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'formas' => array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0), 'cancelados' => 0, 'cancelado' => 0.0, 'servicos' => [], 'notas' => 0, 'notas_v' => 0.0, 'notas_c' => 0, 'ev' => 0.0, 'evN' => 0, 'hv' => 0, 'hvN' => 0, 'hc' => 0];
+  $um = function (int $u) use (&$o, $extra) { if (!isset($o[$u])) { $o[$u] = ['uni' => $u, 'faturado' => 0.0, 'vendas' => 0, 'desc' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'formas' => array_fill_keys(array_keys(FORMAS_PAGAMENTO), 0.0), 'cancelados' => 0, 'cancelado' => 0.0, 'servicos' => [], 'notas' => 0, 'notas_v' => 0.0, 'notas_c' => 0, 'ev' => 0.0, 'evN' => 0, 'cv' => 0.0, 'cvN' => 0, 'hv' => 0, 'hvN' => 0, 'hc' => 0];
     if ($extra) $o[$u] += ['dias' => [], 'entradas' => 0, 'saidas' => 0, 'horas' => array_fill(0, 24, 0), 'mov' => [], 'canc' => []]; } };
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v, COALESCE(SUM(desc_valor), 0) d FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v, COALESCE(SUM(desc_valor), 0) d FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) GROUP BY u'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89: sem os eventos */
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['faturado'] = round((float)$l['v'], 2); $o[$u]['vendas'] = (int)$l['n']; $o[$u]['desc'] = round((float)$l['d'], 2); }
-  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND p.quando < ? AND v.servico NOT IN (?, ?) GROUP BY u, p.forma'); $q->execute([$hoje, $fim, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */   // 1.31: a unidade em que o dinheiro entrou
+  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND p.quando < ? AND v.servico NOT IN (?, ?, ?) GROUP BY u, p.forma'); $q->execute([$hoje, $fim, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89 */   // 1.31: a unidade em que o dinheiro entrou
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $f = (string)$l['f']; $o[$u]['formas'][$f] = round(($o[$u]['formas'][$f] ?? 0) + (float)$l['t'], 2); $o[$u]['recebido'] = round($o[$u]['recebido'] + (float)$l['t'], 2); }
   foreach (devolvidoEntre($hoje, $fim) as $u => $d) { $um($u); $o[$u]['devolvido'] = $d['total']; $o[$u]['recebido'] = round($o[$u]['recebido'] - $d['total'], 2); foreach ($d['formas'] as $f => $v) $o[$u]['formas'][$f] = round(($o[$u]['formas'][$f] ?? 0) - $v, 2); }   // 1.31: a venda de outro dia devolvida hoje
   $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM cancelamentos WHERE quando >= ? AND quando < ? AND tipo != 'desfeita' GROUP BY u"); $q->execute([$hoje, $fim]);
@@ -2812,7 +2823,7 @@ function painelDoDia(?string $de = null, ?string $ate = null, bool $extra = fals
   // 1.27: o faturado por serviço (o gráfico do painel). Os produtos da loja num grupo, as festas em outro, o serviço pelo nome (a
   // recreação, cada carrinho) e os pacotes de horas num grupo só. Só o que tem valor; anda pelo índice da hora da venda, como as contas de cima.
   // O grupo sai da própria venda: trocar o nome de um serviço em Ajustes no meio do dia não muda onde as vendas já feitas aparecem
-  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, servico s, (COALESCE(produto_id, 0) > 0) p, (alug != '') a, (minutos > 0 AND auto = 0 AND voucher = '') m, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) AND valor > 0 GROUP BY u, s, p, a, m"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89 */
+  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, servico s, (COALESCE(produto_id, 0) > 0) p, (alug != '') a, (minutos > 0 AND auto = 0 AND voucher = '') m, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) AND valor > 0 GROUP BY u, s, p, a, m"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89 */
   $sv = []; foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $n = mb_strtoupper(trim((string)$l['s']));
     $g = $l['p'] ? 'PRODUTOS' : (!$l['a'] && $l['m'] && ($n === '' || preg_match('/^PACOTE\b/u', $n)) ? 'PACOTES DE HORAS' : (mb_strpos($n, 'FESTA') !== false ? 'FESTA' : ($n !== '' ? $n : 'OUTROS')));   // (o pacote é a venda de horas sem nome de serviço ou com o nome começando por PACOTE; o resto fica com o nome que tinha na hora da venda)
     if (!isset($sv[$u][$g])) $sv[$u][$g] = ['n' => $g, 'q' => 0, 'v' => 0.0]; $sv[$u][$g]['q'] += (int)$l['n']; $sv[$u][$g]['v'] = round($sv[$u][$g]['v'] + (float)$l['v'], 2); }
@@ -2820,8 +2831,11 @@ function painelDoDia(?string $de = null, ?string $ate = null, bool $extra = fals
   /* 3.89: os eventos, à parte (fora do faturado): quantos e quanto */
   $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico IN (?, ?) GROUP BY u'); $q->execute([$hoje, $fim, SERV_EV_EXT, SERV_EV_PROP]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['ev'] = round((float)$l['v'], 2); $o[$u]['evN'] = (int)$l['n']; }
+  /* 4.58: os convites, à parte (fora do faturado e dos pacotes de horas): os vendidos (a entrada de R$ 0 na porta não conta) */
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico = ? AND valor > 0.004 GROUP BY u'); $q->execute([$hoje, $fim, SERV_CONVITE]);
+  foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['cv'] = round((float)$l['v'], 2); $o[$u]['cvN'] = (int)$l['n']; }
   /* 3.90: as horas de pacote vendidas (sem a cortesia, o voucher, o evento e o que veio do sistema antigo) e as usadas nas saídas */
-  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, minutos, auto, voucher, servico, itens FROM vendas WHERE quando >= ? AND quando < ? AND minutos > 0 AND auto = 0 AND voucher = '' AND alug = '' AND servico NOT IN (?, ?, ?, ?)"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CORTESIA]);
+  $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, minutos, auto, voucher, servico, itens FROM vendas WHERE quando >= ? AND quando < ? AND minutos > 0 AND auto = 0 AND voucher = '' AND alug = '' AND servico NOT IN (?, ?, ?, ?, ?)"); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE, SERV_CORTESIA]);
   foreach ($q->fetchAll() as $l) { if (!ehVendaDePacote($l)) continue; $u = (int)$l['u']; $um($u); $o[$u]['hv'] += (int)$l['minutos']; $o[$u]['hvN']++; }
   foreach (horasConsumidas($hoje, $fim) as $u => $m) { $um((int)$u); $o[(int)$u]['hc'] = (int)$m; }
   // 1.55: as notas fiscais emitidas (na unidade do aparelho em que foram abertas): o faturamento em notas, ao lado do caixa. As canceladas vêm
@@ -2832,7 +2846,7 @@ function painelDoDia(?string $de = null, ?string $ate = null, bool $extra = fals
     if (count($nf) < $max) $nf[] = $n; }
   if ($extra) {
     $fim2 = date('Y-m-d', strtotime(substr($fim, 0, 10) . ' 12:00:00') + 86400) . ' 00:00:00';   /* (a visita que entrou no último dia e saiu depois da meia-noite) */
-    $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u, d'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);
+    $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) GROUP BY u, d'); $q->execute([$hoje, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);
     foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $um($u); $o[$u]['dias'][(string)$l['d']] = round((float)$l['v'], 2); }
     $q1 = $db->prepare('SELECT COALESCE(unidade_id, 0) u, CAST(substr(entrou, 12, 2) AS INTEGER) h, COUNT(*) n FROM visitas WHERE saiu >= ? AND saiu < ? AND entrou >= ? AND entrou < ? GROUP BY u, h'); $q1->execute([$hoje, $fim2, $hoje, $fim]);
     $q2 = $db->prepare('SELECT COALESCE(unidade_id, 0) u, CAST(substr(entrou, 12, 2) AS INTEGER) h, COUNT(*) n FROM criancas WHERE entrou IS NOT NULL AND entrou >= ? AND entrou < ? GROUP BY u, h'); $q2->execute([$hoje, $fim]);
@@ -2886,7 +2900,7 @@ function estornarPagosAntes(array $vendas): void {
 function diaDoCaixa(?string $dia = null): array { $d = $dia !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $dia) ? $dia : date('Y-m-d'); return [$d . ' 00:00:00', date('Y-m-d', strtotime($d . ' 12:00:00') + 86400) . ' 00:00:00']; }
 function devolvidoHoje(?string $dia = null): array { [$d0, $d1] = diaDoCaixa($dia); return devolvidoEntre($d0, $d1); }
 function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer faixa de dias (o painel do gestor) */
-  $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo, item, venda_id FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?) ORDER BY id'); $q->execute([$d0, $d1, 'ev_ext', 'ev_prop']); $o = [];   /* 3.89: sem os eventos */
+  $q = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo, item, venda_id FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?, ?) ORDER BY id'); $q->execute([$d0, $d1, 'ev_ext', 'ev_prop', 'ev_conv']); $o = [];   /* 3.89: sem os eventos */
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $v = round((float)$l['valor'], 2); if (!isset($o[$u])) $o[$u] = ['total' => 0.0, 'formas' => [], 'grupos' => [], 'itens' => [], 'n' => 0, 'vendas' => []];
     $o[$u]['total'] = round($o[$u]['total'] + $v, 2); $o[$u]['formas'][$l['forma']] = round(($o[$u]['formas'][$l['forma']] ?? 0) + $v, 2); $o[$u]['grupos'][$l['grupo']] = round(($o[$u]['grupos'][$l['grupo']] ?? 0) + $v, 2); $o[$u]['vendas'][(int)$l['venda_id']] = 1; $o[$u]['n'] = count($o[$u]['vendas']);   // n: quantas vendas devolvidas
     if ((string)$l['item'] !== '') $o[$u]['itens'][$l['item']] = round(($o[$u]['itens'][$l['item']] ?? 0) + $v, 2); }
@@ -2978,7 +2992,7 @@ function evLinhaPublica(array $r): array {
   return ['id' => (int)$r['id'], 'ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'min' => (int)$r['min'], 'dia' => (string)$r['dia_venda'],
     'vend' => (string)$r['vendedora'], 'resp' => (string)$r['resp'], 'cpf' => (string)$r['cpf'], 'cri' => (string)$r['crianca'], 'forma' => (string)$r['forma'],
     'sis' => (int)$r['sistema'] === 1, 'deb' => (int)$r['debito_min'], 'deb_txt' => (string)$r['debito_txt'], 'cid' => $r['crianca_id'] !== null ? (int)$r['crianca_id'] : null,
-    'entrou' => $r['entrou_em'], 'por' => (string)$r['entrou_por'], 'venda' => $r['venda_id'] !== null ? (int)$r['venda_id'] : null]; }
+    'entrou' => $r['entrou_em'], 'por' => (string)$r['entrou_por'], 'venda' => $r['venda_id'] !== null ? (int)$r['venda_id'] : null, 'cv' => isset($r['conv_venda']) && $r['conv_venda'] !== null ? (int)$r['conv_venda'] : null]; }   /* 4.58: cv = a venda do convite (vendido pelo botão Convite) */
 /* o resumo que vai na tela (o botão aparece só no aparelho da unidade do evento): os eventos com lista, quantos convidados e quantos entraram */
 /* 4.54 (o dono: "na planilha tem 40, você está acusando 41"): a linha do total da planilha ("Soma" na coluna da criança, sem responsável e sem CPF)
    não é convidado. A que já entrou numa lista sai dela sozinha (como o Tirar do gestor: nada é apagado) */
@@ -2990,6 +3004,29 @@ function evFeitos(): array { return array_map('strval', db()->query('SELECT DIST
 function evListasResumo(?array $vis): array {
   $q = db()->query('SELECT evento, unidade_id, COUNT(*) n, SUM(CASE WHEN entrou_em IS NULL THEN 0 ELSE 1 END) e FROM evento_lista WHERE ativo = 1' . soUniSql($vis, 'unidade_id') . ' GROUP BY evento, unidade_id ORDER BY MIN(id)');
   return array_map(fn($r) => ['ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'n' => (int)$r['n'], 'e' => (int)$r['e']], $q->fetchAll()); }
+/* 4.58: os eventos com convite. O dono: "dentro de configurações, o gestor vai poder lançar essas festas, importar uma planilha de quem comprou
+   esse evento, para que apareça no dia do evento só aquela parte dar entrada no evento" e "a festa do Mickey foi hoje ... a festa da K-pop,
+   depois eu vou colocar a data". A lista de convidados do evento é a de sempre (evento_lista, pelo nome e a unidade): a planilha importada e
+   cada convite vendido pelo botão Convite entram nela */
+function convSemear(PDO $pdo): void {
+  $agora = date('Y-m-d H:i:s'); $ana = null;
+  foreach ($pdo->query('SELECT id, nome FROM unidades WHERE ativo = 1 ORDER BY id')->fetchAll() as $u) if (uniLocal((string)$u['nome']) === 'ANALIA' && !preg_match('/CASA\s*TO[MN]\b/', uniNorm((string)$u['nome']))) { $ana = (int)$u['id']; break; }
+  $ins = $pdo->prepare("INSERT INTO convites (nome, data, unidade_id, valor, min, criado_em, criado_por) VALUES (?, ?, ?, NULL, ?, ?, 'SISTEMA')"); $tem = []; $mickey = false;
+  foreach ($pdo->query('SELECT evento, unidade_id, MAX(min) m FROM evento_lista WHERE ativo = 1 GROUP BY evento, unidade_id ORDER BY MIN(id)')->fetchAll() as $l) {   /* a lista que já existe (a do Mickey) vira um evento com convite */
+    $n = (string)$l['evento']; $mk = strpos(evNorm($n), 'MICKEY') !== false; $mickey = $mickey || $mk; $tem[$n] = 1;
+    $ins->execute([$n, $mk ? '2026-12-13' : null, $l['unidade_id'] !== null ? (int)$l['unidade_id'] : $ana, max(30, (int)$l['m']), $agora]); }
+  if (!$mickey && !isset($tem['FESTA DO MICKEY'])) $ins->execute(['FESTA DO MICKEY', '2026-12-13', $ana, 120, $agora]);   /* (o dono: "a festa do Mickey foi hoje") */
+  if (!isset($tem['FESTA K-POP'])) $ins->execute(['FESTA K-POP', null, $ana, 120, $agora]);   /* ("depois eu vou colocar a data") */
+}
+function conviteLinha(array $r): array { return ['id' => (int)$r['id'], 'nome' => (string)$r['nome'], 'data' => (string)($r['data'] ?? '') !== '' ? (string)$r['data'] : null, 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null,
+  'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'min' => (int)$r['min']]; }
+function convites(): array { return array_map('conviteLinha', db()->query("SELECT * FROM convites WHERE ativo = 1 ORDER BY (COALESCE(data, '') = ''), data, id")->fetchAll()); }
+function convite(int $id): ?array { $q = db()->prepare('SELECT * FROM convites WHERE id = ?'); $q->execute([$id]); $r = $q->fetch(); $q->closeCursor(); return $r ?: null; }
+function convDataTxt(?string $d): string { return $d ? substr($d, 8, 2) . '/' . substr($d, 5, 2) : 'data a definir'; }
+/* o convite vendido e depois cancelado (a venda saiu) sai da lista, se a criança ainda não entrou (nada é apagado) */
+function evTirarCancelados(): void { $w = 'ativo = 1 AND entrou_em IS NULL AND conv_venda IS NOT NULL AND NOT EXISTS (SELECT 1 FROM vendas v WHERE v.id = evento_lista.conv_venda)';
+  if (!(int)db()->query('SELECT COUNT(*) FROM evento_lista WHERE ' . $w)->fetchColumn()) return;
+  db()->prepare("UPDATE evento_lista SET ativo = 0, tirado_em = ?, tirado_por = 'VENDA CANCELADA' WHERE " . $w)->execute([agora()]); }
 function evCpfDig(string $cpf): string { $d = strtoupper((string)preg_replace('/[^0-9A-Za-z]/', '', $cpf)); return preg_match('/^\d{9,10}$/', $d) ? str_pad($d, 11, '0', STR_PAD_LEFT) : $d; }   /* 4.49: o CPF guardado como número no Excel perde o zero da frente */
 /* 4.49: quem está no espaço pelo convite da lista do evento (a entrada de hoje, depois da última saída): a lista do espaço mostra a linha azul */
 function eventoDasVisitas(): array {
@@ -3082,7 +3119,7 @@ function caixaDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: $so = 
   foreach ($o as &$x) foreach ($x['grupos'] as &$g) $g['vendas'] = count($g['vendas']); unset($x, $g);
   /* 4.36 (o dono: "se elas lançarem, entra no caixa, mas ... com a discriminação que é um evento proprietário, que ele vai pro centro de custo
      do evento proprietário em azul"): o evento de outro dia devolvido hoje sai do caixa de hoje, na linha do evento */
-  $qe = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo FROM estornos WHERE quando >= ? AND quando < ? AND grupo IN (?, ?) ORDER BY id'); $qe->execute([$d0, $d1, 'ev_ext', 'ev_prop']);
+  $qe = db()->prepare('SELECT COALESCE(unidade_id, 0) u, forma, valor, grupo FROM estornos WHERE quando >= ? AND quando < ? AND grupo IN (?, ?, ?) ORDER BY id'); $qe->execute([$d0, $d1, 'ev_ext', 'ev_prop', 'ev_conv']);
   foreach ($qe->fetchAll() as $l) { $u = (int)$l['u']; $k = substr((string)$l['grupo'], 3); $f = (string)$l['forma']; $v = round((float)$l['valor'], 2); if (!isset($o[$u])) $o[$u] = ['uni' => $u, 'grupos' => []];
     if (!isset($o[$u]['eventos'][$k])) $o[$u]['eventos'][$k] = ['total' => 0.0, 'formas' => [], 'lista' => []]; $e = &$o[$u]['eventos'][$k];
     $e['total'] = round($e['total'] - $v, 2); $e['formas'][$f] = round(($e['formas'][$f] ?? 0) - $v, 2); $e['dev'] = round(($e['dev'] ?? 0) + $v, 2); unset($e); }

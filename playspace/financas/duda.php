@@ -128,6 +128,7 @@ function dudaVendas(string $vde, int $ano): array {
     $g = grupoDoCaixa(['s' => (string)$l['s'], 'pr' => (int)$l['pr'], 'a' => (string)$l['a'], 'm' => (int)$l['mi'], 'au' => (int)$l['au'], 'vo' => (string)$l['vo']]);
     if ($g === 'ev_ext') { $f = $sg = 'Evento Externo'; $d = 'Evento'; }
     elseif ($g === 'ev_prop') { $f = $sg = 'Eventos Proprietário'; $d = 'Evento'; }
+    elseif ($g === 'ev_conv') { $f = $sg = 'Convites'; $d = 'Convite'; }   /* 4.58 */
     else { $u = (int)$l['u']; [$f, $sg] = dudaUniLoja($nomes[$u] ?? ($nomes ? reset($nomes) : '')); $d = DUDA_ITEM[$g] ?? 'Outros'; }
     $k = (int)$l['mes'] . '|' . (int)$l['dia'] . '|' . $f . '|' . $sg . '|' . $d; if (!isset($S[$k])) $S[$k] = ['tipo' => 'receita', 'm' => (int)$l['mes'], 'dia' => (int)$l['dia'], 'filial' => $f, 'segmento' => $sg, 'd' => $d, 'grupo' => '', 'centro' => '', 'v' => 0.0, 'n' => 0, 'qv' => 0, 'qc' => 0];
     $S[$k]['v'] += $v; $S[$k]['n'] += (int)$l['n']; $S[$k]['qv'] += (int)$l['nr']; }

@@ -142,7 +142,7 @@ function dados(array $eu): array {
     if ($m['de'] === 'ela' && empty($m['lida'])) $conversas[$cid]['lidas'] = false;
   }
   $compromissos = array_map(fn($x) => ['id' => (int)$x['id'], 'dia' => $x['dia'], 'hora' => $x['hora'], 'titulo' => $x['titulo'], 'tipo' => $x['tipo'], 'sub' => $x['sub'], 'obs' => $x['obs'], 'feito' => !empty($x['feito']), 'uni' => ($x['unidade_id'] ?? null) === null ? null : (int)$x['unidade_id']], $db->query('SELECT * FROM compromissos WHERE 1' . soUniSql($vis, 'unidade_id') . ' ORDER BY dia, hora')->fetchAll());
-  $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?)' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */ $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
+  $vendasHoje = $db->prepare('SELECT COUNT(*) n, COALESCE(SUM(minutos),0) m, COALESCE(SUM(valor),0) v FROM vendas WHERE quando >= ? AND servico NOT IN (?, ?, ?, ?)' . soUniSql($vis, 'unidade_id')); $vendasHoje->execute([$hojeMenos, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89: sem os eventos */ $vh = $vendasHoje->fetch();   // tudo o que foi vendido nas últimas 24 h; m = minutos de brincar
   $equipe = $eu['papel'] === 'atendente' ? [] : array_map(fn($u) => ['id' => (int)$u['id'], 'nome' => $u['nome'], 'login' => $u['login'], 'papel' => $u['papel'], 'uni' => (int)($u['unidade_id'] ?? 0), 'vende' => usuarioVende($u), 'sem_expirar' => (int)($u['sem_expirar'] ?? 0) === 1, 'cupom' => (int)($u['cupom'] ?? 0) === 1, 'duda' => (int)($u['duda'] ?? 0) === 1, 'bio' => (int)($u['bio'] ?? 0)], $db->query('SELECT id, nome, login, papel, unidade_id, vende, sem_expirar, cupom, duda, (SELECT COUNT(*) FROM bio_chaves b WHERE b.usuario_id = usuarios.id AND b.ativo = 1) AS bio FROM usuarios WHERE ativo = 1 AND loja = 0' . ($vis === null ? '' : ' AND (COALESCE(unidade_id, 0) = 0 OR unidade_id IN (' . implode(',', $vis ?: [0]) . '))') . ' ORDER BY nome')->fetchAll());   /* 2.22: vende */   /* 2.10: sem a "loja" (o computador do balcão) */   // 2.02: e a unidade
   $q = $db->prepare("SELECT COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE auto = 1 AND quando >= ? AND itens NOT LIKE 'avulsa%'" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $ah = $q->fetch(); $atrasoHoje = ['n' => (int)$ah['n'], 'valor' => (float)$ah['v']];   // 1.15: o tempo além do pacote nas últimas 24 h (a recreação avulsa é venda comum, acertada na saída)
   $q = $db->prepare("SELECT COALESCE(SUM(voucher != ''), 0) nv, COALESCE(SUM(CASE WHEN voucher != '' THEN cheio ELSE 0 END), 0) vv, COALESCE(SUM(pcd = 1), 0) np, COALESCE(SUM(CASE WHEN pcd = 1 THEN cheio - valor - desc_valor ELSE 0 END), 0) vp, COALESCE(SUM(desc_valor), 0) vd FROM vendas WHERE quando > ?" . soUniSql($vis, 'unidade_id')); $q->execute([$hojeMenos]); $dh = $q->fetch();
@@ -157,7 +157,7 @@ function dados(array $eu): array {
     AND NOT EXISTS (SELECT 1 FROM visitas x WHERE x.crianca_id = c.id) AND NOT EXISTS (SELECT 1 FROM cancelamentos k WHERE k.crianca_id = c.id AND k.tipo != \'desfeita\') ORDER BY c.criado_em, c.id');
   $q->execute([date('Y-m-d') . ' 00:00:00']); $fora = pendFora();   // quem a equipe tirou da lista hoje ("não vai fazer agora") não volta
   $pend = array_values(array_filter(array_map(fn($p) => ['id' => (int)$p['id'], 'em' => $p['criado_em']], $q->fetchAll()), fn($p) => !isset($fora[$p['id']])));
-  return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'ev_listas' => $eu['papel'] === 'gestor' ? evListasResumo(null) : (($evU = unidadeDoPedido()) !== null ? evListasResumo([$evU]) : []),   /* 4.47 */ 'ev_feitos' => evFeitos(),   /* 4.52 */ 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
+  return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'ev_listas' => $eu['papel'] === 'gestor' ? evListasResumo(null) : (($evU = unidadeDoPedido()) !== null ? evListasResumo([$evU]) : []),   /* 4.47 */ 'ev_feitos' => evFeitos(),   /* 4.52 */ 'convites' => convites(),   /* 4.58 */ 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
     'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu + ['pin' => cfg('pin_' . (int)$eu['id'], null) !== null],   /* 3.94: tem PIN de autorização */ 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */ 'caixa_fechado' => caixasFechados(null, $eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 3.93 */
     'idface' => (function (array $x) use ($eu) { if ($eu['papel'] !== 'gestor') unset($x['chave'], $x['push_url'], $x['url_ponte']); return $x; })(idfaceEstado()),   /* 1.49: a chave da ponte só para o gestor */ 'whats' => whatsResumo(), 'agora' => agora(), 'exemplo' => ($ex = cfg('exemplo', null)) && is_array($ex) ? count($ex['criancas'] ?? []) : 0,
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
@@ -498,7 +498,7 @@ switch ($acao) {
   }
 
   /* ---------- tudo que a tela mostra ---------- */
-  case 'dados': { $u = exigir(); session_write_close(); try { evTirarTotais(); } catch (Throwable $e) { error_log('evTirarTotais: ' . $e->getMessage()); }   /* 4.54 */ $d = dados($u);
+  case 'dados': { $u = exigir(); session_write_close(); try { evTirarTotais(); evTirarCancelados(); } catch (Throwable $e) { error_log('evTirarTotais: ' . $e->getMessage()); }   /* 4.54. 4.58: o convite cancelado */ $d = dados($u);
     if (!empty($in['enx'])) {   /* 2.60: a lista leve e a assinatura (o que muda sozinho no iDFace a cada contato não conta) */
       $idf = is_array($d['idface'] ?? null) ? $d['idface'] : []; $fixo = $idf;
       foreach (['segundos', 'ultimo_contato', 'ultima_batida', 'periodo', 'erro', 'fila'] as $k) unset($fixo[$k]);
@@ -879,8 +879,41 @@ switch ($acao) {
     responder(festaEntrada($f, $c, ($in['papel'] ?? '') === 'aniversariante' ? 'aniversariante' : 'convidado', $u));
   }
   /* ---------- 4.47: a lista de convidados do evento (ver evNome/evDebitar na lib) ---------- */
+  /* 4.58: o gestor cria e muda o evento com convite (nas Configurações): o nome (o mesmo da lista de convidados), a data (pode ficar para
+     depois), a unidade, o valor do convite e as horas que ele dá no dia. Mudar o nome, a unidade ou as horas muda a lista junto */
+  case 'convite_salvar': {
+    $u = exigir(['gestor']); $g = maiusculo(primeiroNome((string)$u['nome'])); $id = (int)($in['id'] ?? 0); $a = null;
+    if ($id) { $a = convite($id); if (!$a || !(int)$a['ativo']) falha('Este evento não está mais na lista.', 404); }
+    $nome = evNome((string)($in['nome'] ?? '')); if (mb_strlen($nome) < 3) falha('Escreva o nome do evento (ex.: FESTA K-POP).');
+    $data = trim((string)($in['data'] ?? '')); if ($data !== '' && (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $data, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1]))) falha('Confira a data do evento.');
+    if ($data !== '' && $data < date('Y-m-d') && (!$a || (string)$a['data'] !== $data)) falha('Essa data já passou. Confira a data do evento.');
+    $un = (int)($in['unidade'] ?? 0); $nu = ''; foreach (unidades() as $x) if ($x['id'] === $un && $x['ativo']) $nu = $x['nome']; if ($nu === '') falha('Escolha a unidade do evento.');
+    $val = $in['valor'] ?? null; $val = $val === null || trim((string)$val) === '' ? null : round((float)$val, 2); if ($val !== null && ($val <= 0 || $val > 50000)) falha('Confira o valor do convite.');
+    $min = (int)($in['min'] ?? 120); if ($min < 30 || $min > 600) falha('As horas do convite vão de 0h30 a 10h.');
+    $q = $db->prepare('SELECT 1 FROM convites WHERE ativo = 1 AND nome = ? AND id != ?'); $q->execute([$nome, $id]); if ($q->fetchColumn()) falha('Já existe um evento com esse nome.');
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+      if ($a) { $db->prepare('UPDATE convites SET nome = ?, data = ?, unidade_id = ?, valor = ?, min = ?, mudado_em = ?, mudado_por = ? WHERE id = ?')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, agora(), $g, $id]);
+        $db->prepare('UPDATE evento_lista SET evento = ?, unidade_id = ? WHERE evento = ? AND unidade_id IS ?')->execute([$nome, $un, (string)$a['nome'], $a['unidade_id'] !== null ? (int)$a['unidade_id'] : null]);
+        if ((int)$a['min'] !== $min) $db->prepare('UPDATE evento_lista SET min = ? WHERE ativo = 1 AND entrou_em IS NULL AND evento = ? AND unidade_id = ?')->execute([$min, $nome, $un]);
+        $mud = []; if ($a['nome'] !== $nome) $mud[] = 'nome ' . $a['nome'] . ' → ' . $nome; if ((string)($a['data'] ?? '') !== $data) $mud[] = 'data ' . convDataTxt($data !== '' ? $data : null);
+        if ((int)$a['unidade_id'] !== $un) $mud[] = 'unidade ' . $nu; if (($a['valor'] === null ? null : round((float)$a['valor'], 2)) !== $val) $mud[] = 'convite ' . ($val === null ? 'sem valor' : dinheiro($val)); if ((int)$a['min'] !== $min) $mud[] = dur($min) . ' por convite';
+        if ($mud) registrar('alt', null, 'Convite ' . $nome, 'Evento com convite ' . $nome . ' mudou: ' . implode(' · ', $mud) . ' · por ' . $g, null, $un); }
+      else { $db->prepare('INSERT INTO convites (nome, data, unidade_id, valor, min, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$nome, $data !== '' ? $data : null, $un, $val, $min, agora(), $g]); $id = (int)$db->lastInsertId();
+        registrar('alt', null, 'Convite ' . $nome, 'Evento com convite criado: ' . $nome . ' · ' . convDataTxt($data !== '' ? $data : null) . ' · ' . $nu . ' · ' . ($val === null ? 'convite sem valor' : 'convite ' . dinheiro($val)) . ' · ' . dur($min) . ' · por ' . $g, null, $un); }
+      $db->exec('COMMIT');
+    } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } throw $e; }
+    responder(['id' => $id, 'convites' => convites(), 'ev_listas' => evListasResumo(null), 'ev_feitos' => evFeitos()]);
+  }
+  case 'convite_encerrar': {   /* 4.58: o evento sai do botão Convite e a lista dele é encerrada (nada é apagado) */
+    $u = exigir(['gestor']); $g = maiusculo(primeiroNome((string)$u['nome'])); $a = convite((int)($in['id'] ?? 0)); if (!$a || !(int)$a['ativo']) falha('Este evento já foi encerrado.', 404);
+    $db->prepare('UPDATE convites SET ativo = 0, mudado_em = ?, mudado_por = ? WHERE id = ?')->execute([agora(), $g, (int)$a['id']]);
+    $q = $db->prepare('UPDATE evento_lista SET ativo = 0, tirado_em = ?, tirado_por = ? WHERE ativo = 1 AND evento = ? AND unidade_id IS ?'); $q->execute([agora(), $g, (string)$a['nome'], $a['unidade_id'] !== null ? (int)$a['unidade_id'] : null]);
+    registrar('alt', null, 'Convite ' . $a['nome'], 'Evento com convite encerrado: ' . $a['nome'] . ($q->rowCount() ? ' · a lista (' . $q->rowCount() . ' convidados) foi encerrada junto' : '') . ' · por ' . $g, null, $a['unidade_id'] !== null ? (int)$a['unidade_id'] : null);
+    responder(['convites' => convites(), 'ev_listas' => evListasResumo(null)]);
+  }
   case 'evento_lista': {
-    $u = exigir(); $ev = evNome((string)($in['evento'] ?? '')); $sql = 'SELECT * FROM evento_lista WHERE ativo = 1'; $p = [];
+    $u = exigir(); try { evTirarCancelados(); } catch (Throwable $e) { }   /* 4.58 */ $ev = evNome((string)($in['evento'] ?? '')); $sql = 'SELECT * FROM evento_lista WHERE ativo = 1'; $p = [];
     if ($ev !== '') { $sql .= ' AND evento = ?'; $p[] = $ev; }
     if ($u['papel'] !== 'gestor') { $un = unidadeDoPedido(); if ($un === null) responder(['linhas' => []]); $sql .= ' AND unidade_id = ' . (int)$un; }   /* a equipe vê só a lista da unidade do aparelho */
     $q = $db->prepare($sql . ' ORDER BY crianca, id'); $q->execute($p); responder(['linhas' => array_map('evLinhaPublica', $q->fetchAll())]);
@@ -911,7 +944,7 @@ switch ($acao) {
     $q = $db->prepare('SELECT * FROM evento_lista WHERE ativo = 1 AND evento = ? AND unidade_id = ? ORDER BY crianca, id'); $q->execute([$ev, $un]);
     responder(['n' => count($novos), 'repetidos' => $repet, 'debitado' => $deb, 'n_deb' => $nDeb, 'evento' => $ev, 'linhas' => array_map('evLinhaPublica', $q->fetchAll()), 'ev_listas' => evListasResumo(null), 'ev_feitos' => evFeitos()]);
   }
-  case 'evento_entrada': {   /* na porta: as horas do convite entram (evento proprietário de R$ 0: foi pago fora do sistema) e a criança entra */
+  case 'evento_entrada': {   /* na porta: as horas do convite entram (R$ 0: o convite já foi pago, fora do sistema ou pelo botão Convite) e a criança entra. 4.58: como convite, não evento proprietário */
     $us = exigir(); $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ? AND ativo = 1'); $q->execute([(int)($in['lista'] ?? 0)]); $l = $q->fetch(); $q->closeCursor();
     if (!$l) falha('Este convidado não está mais na lista.', 404);
     if ($l['entrou_em']) falha($l['crianca'] . ' já entrou pelo convite às ' . substr((string)$l['entrou_em'], 11, 5) . ($l['entrou_por'] !== '' ? ' (' . $l['entrou_por'] . ')' : '') . '.', 409);
@@ -931,7 +964,7 @@ switch ($acao) {
       if ($criar) $c = crianca(evCadastroDaLista($l, $us, $un));   /* (dentro da transação: o convite usado noutro computador desfaz o cadastro também) */
       $up = $db->prepare('UPDATE evento_lista SET entrou_em = ?, entrou_por = ?, crianca_id = ? WHERE id = ? AND ativo = 1 AND entrou_em IS NULL'); $up->execute([agora(), $quem, (int)$c['id'], (int)$l['id']]);
       if ($up->rowCount() !== 1) throw new RuntimeException('convite usado');
-      $x = fazerVenda($c, $min, 0.0, (int)$us['id'], 'CONVITE DA LISTA · ' . $l['evento'], SERV_EV_PROP);
+      $x = fazerVenda($c, $min, 0.0, (int)$us['id'], 'CONVITE DA LISTA · ' . $l['evento'], SERV_CONVITE);
       $db->prepare('UPDATE evento_lista SET venda_id = ? WHERE id = ?')->execute([(int)$x['venda'], (int)$l['id']]);
       $db->exec('COMMIT');
     } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } if ($e->getMessage() === 'convite usado') falha('Este convite acabou de ser usado em outro computador.', 409); throw $e; }
@@ -947,7 +980,7 @@ switch ($acao) {
       if (time() - strtotime((string)$l['entrou_em']) > 900) falha('O tempo de desfazer já passou. Fale com o gestor.');
       if ($l['venda_id']) { $q = $db->prepare('SELECT 1 FROM vendas WHERE id = ?'); $q->execute([(int)$l['venda_id']]); if ($q->fetchColumn()) falha('As horas do convite ainda estão no saldo: o convite continua usado.'); }
       $c = $l['crianca_id'] ? crianca((int)$l['crianca_id']) : null; if ($c && $c['entrou'] && strtotime((string)$c['entrou']) >= strtotime((string)$l['entrou_em']) - 5) falha($c['nome'] . ' ainda está no espaço: o convite continua usado.');
-      $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = NULL, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]); }
+      $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = CASE WHEN conv_venda IS NULL THEN NULL ELSE crianca_id END, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]); }
     $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]); responder(['linha' => evLinhaPublica($q->fetch())]);
   }
   case 'evento_voltar': {   /* 4.55 (o dono: "dei entrada sem querer, tem que ter uma opção de voltar, só pro gestor, como se não tivesse dado entrada"): a qualquer hora,
@@ -964,7 +997,7 @@ switch ($acao) {
       if ($s) falha($c['nome'] . ' já entrou e saiu do espaço (saiu às ' . substr((string)$s, 11, 5) . '): a visita aconteceu e as horas do convite foram usadas. Não dá para voltar para a lista.'); }
     if ($dentro) $k = cancelarEntrada($c, $us, $motivo, $temVenda ? [$vid] : []);   /* a entrada sai sem cobrar e a venda de R$ 0 do convite sai junto */
     elseif ($temVenda) cancelarVenda($vid, $us, $motivo, null, '', true);   /* (com o iDFace: as horas foram postas e a criança ainda não tinha entrado pelo rosto) */
-    $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = NULL, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]);
+    $db->prepare("UPDATE evento_lista SET entrou_em = NULL, entrou_por = '', crianca_id = CASE WHEN conv_venda IS NULL THEN NULL ELSE crianca_id END, venda_id = NULL WHERE id = ?")->execute([(int)$l['id']]);
     registrar('alt', $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : (string)$l['crianca'], 'Entrada pelo convite do evento ' . $l['evento'] . ' desfeita (foi dada sem querer): ' . $l['crianca'] . ' voltou para a lista · '
       . ($dentro ? 'a entrada foi cancelada sem cobrar' : 'não estava no espaço') . ($temVenda ? ' · as ' . dur((int)$l['min']) . ' do convite saíram do saldo' : '') . ' · o convite volta a valer · por ' . $g, null, $l['unidade_id'] !== null ? (int)$l['unidade_id'] : null);
     $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]);
@@ -1276,6 +1309,20 @@ switch ($acao) {
       $evOnde = (string)($evX['onde'] ?? 'ambas'); $evU = unidadeDoPedido();
       if ($evOnde !== 'ambas' && $evU) { $qn = $db->prepare('SELECT nome FROM unidades WHERE id = ?'); $qn->execute([$evU]); $nu = $qn->fetchColumn(); if ($nu !== false && uniLocal((string)$nu) !== $evOnde) falha('Este evento não é vendido nesta unidade.'); }
       $linhas[] = ['servico' => $evT === 'prop' ? SERV_EV_PROP : SERV_EV_EXT, 'min' => $evH * 60, 'valor' => (float)$evX['v'], 'itens' => (string)$evX['desc'], 'ck' => 'evento']; }
+    /* 4.58 (o dono: "toda vez que for lançar, vai ter que lançar por esse botão convite"): o convite do evento. O valor sai da tabela do gestor;
+       não põe horas no saldo (as horas entram no dia do evento, no Dar entrada) e a criança entra na lista de convidados do evento */
+    $cvVis = [];
+    foreach ((array)($in['convites'] ?? []) as $cvIn) { if (!is_array($cvIn)) continue;
+      $cv = convite((int)($cvIn['id'] ?? 0)); if (!$cv || !(int)$cv['ativo']) falha('Este evento saiu da lista de convites. Feche e abra o atendimento de novo.');
+      if (isset($cvVis[(int)$cv['id']])) continue; $cvVis[(int)$cv['id']] = 1;
+      if ($cv['valor'] === null) falha('O convite do evento ' . $cv['nome'] . ' está sem valor. O gestor põe o valor nas Configurações, em Convites.');
+      if (abs((float)$cv['valor'] - round((float)($cvIn['v'] ?? -1), 2)) >= 0.005) falha('O valor do convite do evento ' . $cv['nome'] . ' mudou para ' . dinheiro((float)$cv['valor']) . '. Feche e abra o atendimento de novo.');
+      if ((string)($cv['data'] ?? '') !== '' && (string)$cv['data'] < date('Y-m-d')) falha('O evento ' . $cv['nome'] . ' já passou: o convite não é mais vendido.');
+      if ((string)($cv['data'] ?? '') === date('Y-m-d') && !podeEstornar($u)) falha('O evento ' . $cv['nome'] . ' é hoje: no dia do evento é só dar a entrada pela lista.');
+      $qj = $db->prepare('SELECT crianca, cpf, crianca_id FROM evento_lista WHERE ativo = 1 AND evento = ?'); $qj->execute([(string)$cv['nome']]);
+      foreach ($qj->fetchAll() as $j) if ((int)($j['crianca_id'] ?? 0) === (int)$c['id'] || (evNorm((string)$j['crianca']) === evNorm((string)$c['nome']) && evCpfDig((string)$j['cpf']) !== '' && evCpfDig((string)$j['cpf']) === evCpfDig((string)$c['cpf'])))
+        falha($c['nome'] . ' já está na lista do evento ' . $cv['nome'] . ' (já tem o convite).', 409);
+      $linhas[] = ['servico' => SERV_CONVITE, 'min' => 0, 'valor' => round((float)$cv['valor'], 2), 'itens' => $cv['nome'] . ' · ' . convDataTxt($cv['data'] ?: null), 'ck' => 'convite', 'conv' => (int)$cv['id']]; }
     // produtos: a tela manda o produto, a quantidade e o valor que mostrou. Se o valor mudou no meio do atendimento, avisa em vez de cobrar outro
     foreach ((array)($in['produtos'] ?? []) as $l) {
       if (!is_array($l)) continue; $q = min(99, (int)($l['q'] ?? 0)); if ($q < 1) continue;
@@ -1349,6 +1396,7 @@ switch ($acao) {
       foreach ($linhas as $l) if ((float)$l['valor'] > 0.004 && empty($l['mais']['alug'])) { $soVolta = false; break; }
       if (!$naSaida && !$soVolta) falha('Escolha a forma de pagamento. Sem a criança no espaço, só ' . quemEstorna() . ' deixa uma venda a receber.', 403);
     }
+    if ($cvVis && !$pg && $aPagar > 0.004) falha('O convite é pago na hora: escolha a forma de pagamento.');   /* 4.58 */
     /* 1.65: o crédito até 4x é livre; de 5x a 12x, só o gestor (ou com a liberação dele, pedida antes). 1.89: em toda venda, não só na festa */
     $parc = $pg ? lerParcelas($in, $pg, $u, $c) : PARC_NADA;
     $vendas = []; $regs = []; $total = 0; $min = 0;
@@ -1359,6 +1407,11 @@ switch ($acao) {
     /* 1.67: para a comissão: o que cada linha é (pacote, pacote com produto, produto), quem vendeu e o atendimento (a primeira venda dele) */
     $qk = $db->prepare('UPDATE vendas SET vend_k = ?, vendedora = ?, vend_g = ? WHERE id = ?');
     foreach ($linhas as $i => $l) if (!empty($l['ck']) || $vend !== '') $qk->execute([(string)($l['ck'] ?? ''), $vend, (int)$vendas[0], (int)$vendas[$i]]);
+    /* 4.58: cada convite vendido entra na lista de convidados do evento (com a venda; se a venda for cancelada, sai da lista) */
+    if ($cvVis) { $cvIns = $db->prepare("INSERT INTO evento_lista (evento, unidade_id, min, dia_venda, vendedora, resp, cpf, crianca, forma, bruto, liquido, sistema, debito_min, debito_txt, crianca_id, conv_venda, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, 0, '', ?, ?, ?, ?)");
+      foreach ($linhas as $i => $l) { if (empty($l['conv'])) continue; $cv = convite((int)$l['conv']);
+        $cvIns->execute([(string)$cv['nome'], $cv['unidade_id'] !== null ? (int)$cv['unidade_id'] : null, (int)$cv['min'], date('d/m/Y'), mb_substr($vend, 0, 40), mb_substr(maiusculo((string)$c['resp']), 0, 80), mb_substr(trim((string)$c['cpf']), 0, 20), mb_substr(maiusculo((string)$c['nome']), 0, 80),
+          mb_substr(maiusculo($pg ? implode(' + ', array_keys($pg)) : 'A RECEBER'), 0, 30), (float)$l['valor'], (int)$c['id'], (int)$vendas[$i], agora(), maiusculo(primeiroNome((string)$u['nome']))]); } }
     $festaId = $festa ? gravarFesta($linhas, $vendas, $u) : 0;   // 1.29: a festa nova nasce; o upgrade e o adicional ficam com a festa deles
     /* 1.62: em quantas vezes a festa foi no crédito (as Finanças mostram) */
     if ($festa && $parc['n']) $db->prepare('UPDATE vendas SET parcelas = ? WHERE id IN (' . implode(',', array_map('intval', $vendas)) . ')')->execute([$parc['n']]);   // (a festa toda: as Finanças mostram por festa)

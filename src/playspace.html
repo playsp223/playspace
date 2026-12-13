@@ -146,6 +146,15 @@ button.chip.cort-bt { background: #FDE8EF; border-color: #F2B3C7; color: #B0305A
 .lista-ev > summary > svg { color: var(--ev-prop); }
 .pac-ev { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--borda); } .pac-ev .bt.pac-ev-bt { justify-content: center; border: 0; background: var(--ev-prop); color: #fff; font-weight: 800; } .pac-ev .bt.pac-ev-bt svg { color: #fff; }   /* 4.36: o ícone dos eventos em azul */ .pn-ev { font-style: normal; font-weight: 700; color: var(--ev-prop); }
 .fim-it.ev-ext { box-shadow: inset 5px 0 var(--ev-ext); } .fim-it.ev-prop { box-shadow: inset 5px 0 var(--ev-prop); }
+/* 4.58: o convite das festas (verde-água): o botão Convite, o caixa à parte, os Finalizados e o card de Ajustes */
+:root { --ev-conv: #0f766e; }
+.cx-g.cx-ev.ev-conv { border-left-color: var(--ev-conv); background: rgba(15, 118, 110, .08); } .cx-g.cx-ev.ev-conv .cx-l b, .cx-g.cx-ev.ev-conv .cx-l .num { color: var(--ev-conv); }
+.cxf-it.ev-conv { border-left: 4px solid var(--ev-conv); } .cx-cc-l.ev-conv, .cx-cc-l.ev-conv i { color: var(--ev-conv); } .cx-cc-l.ev-conv svg { display: inline-block; vertical-align: -2px; margin-right: 2px; }
+.fim-it.ev-conv { box-shadow: inset 5px 0 var(--ev-conv); } .ev-tx-conv { color: var(--ev-conv); } .ev-it.ev-conv { border-left: 5px solid var(--ev-conv); }
+.fx2-ac .chip.evl-bt.cv-bt, .chip.evl-bt.cv-bt { background: var(--ev-conv); border-color: var(--ev-conv); } .chip.evl-bt.cv-bt .evl-n { color: var(--ev-conv); }
+.evl-it.cv-it { border-left-color: var(--ev-conv); } .cv-it .txt b { color: var(--ev-conv); } .evl-it.cv-it.hoje { background: rgba(15, 118, 110, .07); } .cv-it .cv-tag { font-style: normal; font-size: 11.5px; font-weight: 800; color: #fff; background: var(--ev-conv); border-radius: 999px; padding: 1px 8px; justify-self: start; }
+.cv-at { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 12px; border: 1.5px solid var(--ev-conv); border-radius: 14px; background: rgba(15, 118, 110, .07); } .cv-at svg { color: var(--ev-conv); flex-shrink: 0; } .cv-at .txt { flex: 1; min-width: 0; display: grid; gap: 1px; } .cv-at .txt b { color: var(--ev-conv); } .cv-at .txt span { font-size: 12.5px; color: var(--tinta-2); } .cv-at .num { font-weight: 800; white-space: nowrap; }
+.cxf-tp .cxf-tp-ev-conv { border-left: 4px solid var(--ev-conv); }
 .cort-h .seg { flex-wrap: wrap; } #cort-fica { font-weight: 700; }
 /* 3.39: as horas em duas caixinhas, horas : minutos */
 .hm { position: relative; display: inline-flex; align-items: flex-start; gap: 7px; }
@@ -2953,7 +2962,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.57';
+const VERSAO = '4.58';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3071,7 +3080,8 @@ for (const c of S.criancas) if (c.entrou) c.uni = 1; for (const v of S.compras) 
 // outras (uma delas também repetida), e uma festa de 5 dias atrás com quem veio, para o relatório. As de exemplo guardam o combinado nelas (n0)
 /* 4.47 (prévia): a lista de convidados de um evento de exemplo (nomes inventados) na unidade 1 */
 (function semearEvento() { const L = [[4, 'MIGUEL', false], [5, 'LAURA', true], [6, 'DAVI', false], [6, 'MANU', false], [3, 'ALICE', false], [0, 'BENTO', false]];
-  S.evLinhas = L.map(([cid, cri, sis], i) => { const c = S.criancas.find(x => x.id === cid); return { id: 9100 + i, ev: 'FESTA DOS DINOS', uni: 1, min: 120, dia: '28/11', vend: 'BIA', resp: c ? MAI(c.resp) : 'RICARDO NUNES', cpf: c ? c.cpf : '861.774.230-06', cri, forma: 'PIX', sis, deb: sis ? 120 : 0, deb_txt: sis ? '2h tiradas do saldo' : '', cid: null, entrou: null, por: '', ativo: true }; }); })();
+  S.evLinhas = L.map(([cid, cri, sis], i) => { const c = S.criancas.find(x => x.id === cid); return { id: 9100 + i, ev: 'FESTA DOS DINOS', uni: 1, min: 120, dia: '28/11', vend: 'BIA', resp: c ? MAI(c.resp) : 'RICARDO NUNES', cpf: c ? c.cpf : '861.774.230-06', cri, forma: 'PIX', sis, deb: sis ? 120 : 0, deb_txt: sis ? '2h tiradas do saldo' : '', cid: null, entrou: null, por: '', ativo: true }; });
+  S.convites = [{ id: 9201, nome: 'FESTA DOS DINOS', data: isoDia(agora), uni: 1, v: 120, min: 120 }, { id: 9202, nome: 'FESTA DAS FADAS', data: null, uni: 1, v: 95, min: 120 }];   /* 4.58 (prévia): as festas com convite */ })();
 (function semearFestas() {
   S.festasP = []; S.festaPres = [];
   const dia = k => isoDia(new Date(agora.getTime() + k * 864e5)), fds = iso => new Date(iso + 'T12:00').getDay() % 6 === 0, br = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
@@ -3091,9 +3101,13 @@ const tipoPac = p => (p.tipo || (p.com ? 'produto' : 'seco')) === 'produto' ? 'p
    trata esse evento, valor ... não pode ser alterado pelas meninas, só na opção de desconto ... é só pacote, não tem produto incluso ... para
    o Anália e para o Morumbi, ou para ambas"; e "não podem entrar como faturamento do Play ... quando eu clicar em cima, eu quero ver o que
    foi vendido e para quem"): o evento é uma venda de horas da tabela do gestor, com o nome EVENTO EXTERNO ou EVENTO PROPRIETÁRIO */
-const EV_SERV = { ext: 'EVENTO EXTERNO', prop: 'EVENTO PROPRIETÁRIO' }, EV_NOME = { ext: 'Evento externo', prop: 'Evento proprietário' };
+const EV_SERV = { ext: 'EVENTO EXTERNO', prop: 'EVENTO PROPRIETÁRIO', conv: 'CONVITE DE EVENTO' }, EV_NOME = { ext: 'Evento externo', prop: 'Evento proprietário', conv: 'Convite' };
+/* 4.58: o convite de uma festa (Festa do Mickey, Festa K-pop...) criada pelo gestor em Ajustes: vendido pelo botão Convite, pago na hora, fica
+   à parte da Play (como os eventos), na cor verde-água; no dia da festa a criança entra pela lista e ganha as horas do convite */
+const CONV_SERV = EV_SERV.conv;
+const EV_CX = { ext: 'Eventos externos', prop: 'Eventos proprietários', conv: 'Convites' }, EV_CC = { ext: 'Evento externo', prop: 'Evento proprietário', conv: 'Convites' }, EV_KS = ['prop', 'ext', 'conv'];
 const evTipo = e => e && e.t === 'prop' ? 'prop' : 'ext';
-const evDoServ = s => { const n = String(s || '').trim().toUpperCase(); return n === EV_SERV.ext ? 'ext' : n === EV_SERV.prop ? 'prop' : ''; };
+const evDoServ = s => { const n = String(s || '').trim().toUpperCase(); return n === EV_SERV.ext ? 'ext' : n === EV_SERV.prop ? 'prop' : n === EV_SERV.conv ? 'conv' : ''; };
 const evDoItem = x => evDoServ(String((x && x.item) || '').split(' · ')[0]);   /* a linha dos Finalizados (o item começa pelo nome da venda) */
 const evNoLocal = e => { const o = (e && e.onde) || 'ambas'; if (o === 'ambas') return true; const u = minhaUni(); return !u || localUni(u) === o; };
 const evOndeTxt = e => { const o = (e && e.onde) || 'ambas'; return o === 'ambas' ? (locaisLoja().length > 1 ? locaisLoja().map(x => curtoUni(x.n)).join(' e ') : 'todas as unidades') : curtoUni(nomeLocal(o)); };
@@ -3332,7 +3346,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.cfg = { ...S.cfg, ...d.regra, idface: { ...S.cfg.idface, ...d.idface } };
     S.equipe = d.equipe || [];
     S.produtos = d.produtos || [];
-    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */ S.vouResp = Array.isArray(d.vou_resp) ? d.vou_resp : (S.vouResp || []);   /* 3.92 */ S.cxFechado = Array.isArray(d.caixa_fechado) ? d.caixa_fechado : (S.cxFechado || []);   /* 3.93 */ S.evListas = Array.isArray(d.ev_listas) ? d.ev_listas : (S.evListas || []); S.evFeitos = Array.isArray(d.ev_feitos) ? d.ev_feitos : (S.evFeitos || []);   /* 4.47 */
+    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */ S.vouResp = Array.isArray(d.vou_resp) ? d.vou_resp : (S.vouResp || []);   /* 3.92 */ S.cxFechado = Array.isArray(d.caixa_fechado) ? d.caixa_fechado : (S.cxFechado || []);   /* 3.93 */ S.evListas = Array.isArray(d.ev_listas) ? d.ev_listas : (S.evListas || []); S.evFeitos = Array.isArray(d.ev_feitos) ? d.ev_feitos : (S.evFeitos || []); S.convites = Array.isArray(d.convites) ? d.convites : (S.convites || [])   /* 4.58 */;   /* 4.47 */
     S.unidades = Array.isArray(d.unidades) ? d.unidades : [];   // 1.06: as unidades (as inativas vêm junto, para o nome das antigas)
     S.alugueis = (d.alugueis || []).map(a => ({ ...a, ini: dataDe(a.ini) }));
     S.cupons = (d.cupons || []).map(k => ({ ...k, quando: dataDe(k.quando), em: k.em ? dataDe(k.em) : null }));   // 0.93: o cupom fiscal de cada pagamento
@@ -4858,6 +4872,7 @@ function linhasDoCarrinho(k = CARRINHO, item = val('v-item'), valor = val('v-val
     else L.push({ s: x.id, q, vt: x.v, servico: x.n, min: 0, v: q * x.v, itens: (q > 1 ? q + ' unidades' + (x.obs ? ' · ' : '') : '') + (x.obs || '') }); }
   for (const i of k.pac) { const x = S.cfg.pacotes[i]; if (x) L.push({ pac: i, ph: x.h, ptipo: tipoPac(x), pnome: x.nome || '', servico: servPac(x), min: x.h * 60, v: x.v, itens: itensPac(x) }); }   // pacote de horas não tem o desconto PCD
   for (const i of k.ev || []) { const x = (S.cfg.eventos || [])[i]; if (x) L.push({ ev: i, evt: evTipo(x), eh: x.h, ed: x.desc, servico: EV_SERV[evTipo(x)], min: x.h * 60, v: x.v, itens: x.desc }); }   /* 3.89: o evento (só as horas; sem alterar valor nem divisão) */
+  for (const id of k.cv || []) { const x = convPorId(id); if (x && +x.v > 0) L.push({ cv: x.id, servico: CONV_SERV, min: 0, v: +x.v, itens: x.nome + ' · ' + convDiaTxt(x.data) }); }   /* 4.58: o convite (pago na hora; as horas entram no dia da festa) */
   for (const p of S.produtos || []) { const q = (k.pr || {})[p.id] || 0; if (q) L.push({ prod: p.id, q, pv: p.v, servico: p.n, min: 0, v: centavos(q * p.v), itens: q > 1 ? q + ' unidades' : '' }); }   // produto da loja: valor por unidade, sem o desconto PCD
   if (st && k.vq > 0 && !temVoucher(c)) { const cobre = !!(c && c.entrou && c.atraso && c.atraso.n > 0), vr = !cobre && c && !c.entrou ? vouRespDe(c)[0] || null : null;   // com cobrança por atraso a receber, o voucher cobre essa cobrança em vez de somar tempo
     L.push({ vou: true, q: 1, cobre, vr: !!vr, servico: st.n, min: cobre ? 0 : vr ? vr.min : (st.min || 30), v: 0, itens: (vr ? 'voucher do responsável · ' + dur(vr.min) : 'voucher') + (cobre ? ' · cobriu ' + dur(st.min || 30) + ' de recreação (' + brl(umaCobranca(c)) + ')' : ''), voucher: vr ? 'resp' : 'sim', cheio: vr ? centavos(vr.min / periodo() * st.v) : st.v }); }   /* 3.92: o do responsável */
@@ -4911,6 +4926,7 @@ const itemPre = pre => { if (!pre) return null;
   if (pre.festa) return { festa: true, pac: false, n: 'Festa', sub: '', v: 0, curto: 'a festa' };   /* 1.12: a venda começou no botão Festa */
   if (pre.evLista) return { entra: true, ev: true, pac: false, n: 'Entrada no evento', sub: '', v: 0, curto: 'a entrada no evento ' + (pre.ev || '') };   /* 4.47: o convidado da lista do evento sem cadastro */
   if (pre.festaEntra) { const f = festaPorId(pre.festaEntra); return f ? { entra: true, pac: false, n: 'Entrada na festa', sub: '', v: 0, curto: 'a entrada na festa de ' + f.nome, f } : null; }   /* 1.29: a entrada na festa de hoje */
+  if (pre.conv) { const x = convPorId(pre.conv); return x ? { conv: x.id, pac: false, n: 'Convite · ' + evRotulo(x.nome), sub: convDiaTxt(x.data) + ' · ' + dur(x.min) + ' de recreação no dia da festa', v: +x.v || 0, curto: 'o convite ' + convDaDo(evRotulo(x.nome)) } : null; }   /* 4.58 */
   if (pre.pac != null) { const x = (S.cfg.pacotes || [])[pre.pac]; return x ? { pac: true, n: `${dur(x.h * 60)} de recreação`, sub: [x.nome || '', x.com ? 'com ' + x.com : '', 'sem prazo para usar'].filter(Boolean).join(' · '), v: x.v, curto: `O pacote de ${dur(x.h * 60)} (${brl(x.v)})` } : null; }
   const p = produto(pre.prod); return p ? { pac: false, n: p.n, sub: p.est == null ? 'produto da loja' : estTxt(p), v: p.v, curto: `${p.n} (${brl(p.v)})` } : null; };
 const soNumerosBusca = q => !!soDig(q) && !/[a-zà-ú]/i.test(q);
@@ -4950,9 +4966,9 @@ function listaParaQuem(q) {
 }
 function folhaParaQuem(pre) {
   const it = itemPre(pre); if (!it) return; PQ = pre;
-  abrirFolha(it.cort ? 'Cortesia de horas' : it.pfut ? 'Pacote futuro' : it.vpac ? 'Vender pacote' : it.vfut ? 'Venda futura' : it.festa ? 'Festa' : it.entra ? 'Entrada na festa de ' + esc(it.f.nome) : it.pac ? 'Vender o pacote' : 'Vender o produto', `
-    ${it.festa || it.entra || it.semItem ? '' : `<div class="pq-item"><span class="pq-ic">${ic(it.pac ? IC.presente : IC.sacola, 20)}</span><div class="txt"><b>${esc(it.n)}</b><span>${esc(it.sub)}</span></div><b class="num pq-v">${brl(it.v)}</b><button type="button" class="link tap" data-act="pq-trocar">Trocar</button></div>`}
-    <div class="campo"><label for="pq-busca">${it.cort ? 'A cortesia é para qual cliente?' : it.pfut ? 'O pacote futuro é de qual cliente?' : it.vpac ? 'O pacote é para qual cliente?' : it.vfut ? 'A venda futura é de qual cliente?' : it.festa ? 'A festa é de qual cliente?' : it.entra ? 'Quem vai entrar na festa?' : 'Para qual cliente?'} <span class="leve">· CPF, nome, telefone ou nome da criança</span></label><input id="pq-busca" autocomplete="off" placeholder="CPF, nome, telefone ou nome da criança" aria-label="CPF, nome do responsável, telefone ou nome da criança"></div>
+  abrirFolha(it.cort ? 'Cortesia de horas' : it.pfut ? 'Pacote futuro' : it.vpac ? 'Vender pacote' : it.vfut ? 'Venda futura' : it.festa ? 'Festa' : it.entra ? 'Entrada na festa de ' + esc(it.f.nome) : it.conv ? 'Vender convite' : it.pac ? 'Vender o pacote' : 'Vender o produto', `
+    ${it.festa || it.entra || it.semItem ? '' : `<div class="pq-item"><span class="pq-ic">${ic(it.conv ? IC.agenda : it.pac ? IC.presente : IC.sacola, 20)}</span><div class="txt"><b>${esc(it.n)}</b><span>${esc(it.sub)}</span></div><b class="num pq-v">${brl(it.v)}</b><button type="button" class="link tap" data-act="pq-trocar">Trocar</button></div>`}
+    <div class="campo"><label for="pq-busca">${it.cort ? 'A cortesia é para qual cliente?' : it.pfut ? 'O pacote futuro é de qual cliente?' : it.vpac ? 'O pacote é para qual cliente?' : it.vfut ? 'A venda futura é de qual cliente?' : it.festa ? 'A festa é de qual cliente?' : it.entra ? 'Quem vai entrar na festa?' : it.conv ? 'O convite é para qual criança?' : 'Para qual cliente?'} <span class="leve">· CPF, nome, telefone ou nome da criança</span></label><input id="pq-busca" autocomplete="off" placeholder="CPF, nome, telefone ou nome da criança" aria-label="CPF, nome do responsável, telefone ou nome da criança"></div>
     <div class="pq-lista" id="pq-lista">${listaParaQuem('')}</div>
     <div class="pe-f"><button type="button" class="bt claro largo tap" data-act="pq-cadastrar">${ic(IC.mais, 16)} Cliente novo: cadastrar</button></div>`);
   if (it.cort) { const b = $('#folha [data-act="pq-cadastrar"]'); if (b && b.closest('.pe-f')) b.closest('.pe-f').remove();   /* 3.26: a cortesia é para quem já tem cadastro */
@@ -5344,10 +5360,11 @@ const evN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUppe
 const evSepara = (t, comE = true) => { const L = String(t || '').split(comE ? /\s*[\/;+&]\s*|\s+e\s+|\s*,\s*/i : /\s*[\/;+&]\s*|\s*,\s*/).map(x => MAI(x)).filter(x => x.length >= 2); return L.length ? L : (String(t || '').trim() ? [MAI(t)] : []); };   /* 4.49: o "e" só separa quando o valor é de dois convites ("Martina e Enrico", R$ 490); "Santos e Silva" de um convite fica inteiro */
 const evValorComum = V => { const n = new Map(); for (const v of V) if (v > 0) n.set(v, (n.get(v) || 0) + 1); let m = 0, k = 0; for (const [v, q] of n) if (q > k || (q === k && v < m)) { m = v; k = q; } return m; };
 const evListas = () => MODO === 'servidor' ? (S.evListas || []) : evResumoPrevia();
-function evResumoPrevia() { const m = new Map(); for (const l of (S.evLinhas || []).filter(x => x.ativo !== false)) { const k = l.ev + '|' + l.uni, o = m.get(k) || { ev: l.ev, uni: l.uni, n: 0, e: 0 }; o.n++; if (l.entrou) o.e++; m.set(k, o); } return [...m.values()]; }
+const evVivaPrevia = l => l.ativo !== false && (!l.cv || !!l.entrou || (S.compras || []).some(v => v.id === l.cv));   /* 4.58: o convite desfeito sai da lista */
+function evResumoPrevia() { const m = new Map(); for (const l of (S.evLinhas || []).filter(evVivaPrevia)) { const k = l.ev + '|' + l.uni, o = m.get(k) || { ev: l.ev, uni: l.uni, n: 0, e: 0 }; o.n++; if (l.entrou) o.e++; m.set(k, o); } return [...m.values()]; }
 /* 4.52 (o dono: "por enquanto, coloca só festa do Mickey. E lá dentro uma opção importar planilha que só aparece pro gestor"): o botão do evento
    aparece na Anália antes de ter lista; lá dentro, o gestor importa a planilha. Depois que a lista entra, o botão segue com ela, como qualquer evento */
-const EV_FIXO = { ev: 'FESTA DO MICKEY' };
+const EV_FIXO = { ev: '' };   /* 4.58: a Festa do Mickey virou um convite (Ajustes, Convites das festas): o botão fixo saiu */
 const evFixoFeito = () => MODO === 'servidor' ? (S.evFeitos || []).includes(EV_FIXO.ev) || evListas().some(x => x.ev === EV_FIXO.ev) : (S.evLinhas || []).some(l => l.ev === EV_FIXO.ev);
 const evFixo = () => { if (!EV_FIXO.ev || evFixoFeito()) return null; const u = minhaUni(), a = evUniPadrao(); if (!a || (u ? +u !== +a : !gestor())) return null; return { ev: EV_FIXO.ev, uni: +a, n: 0, e: 0, fixo: true }; };
 const evAqui = () => { const u = minhaUni(), L = evListas().filter(x => u ? +x.uni === +u : gestor()), p = evFixo(); return p ? [p, ...L] : L; };
@@ -5356,6 +5373,45 @@ const evRotulo = t => /^(FESTA|EVENTO)\b/.test(MAI(t)) ? evTit(t) : 'Evento ' + 
 const evCurto = t => { const s = String(t || ''); return s.length > 22 ? s.slice(0, 21).trim() + '…' : s; };
 const evChip = () => { const L = evAqui(); if (!L.length) return ''; const falta = L.reduce((t, x) => t + Math.max(0, x.n - x.e), 0);
   return `<button type="button" class="chip tap evl-bt" data-act="ev-lista" title="${L.length === 1 ? esc(evRotulo(L[0].ev)) + ': a lista de convidados (é só dar a entrada)' : 'Os eventos com lista de convidados'}">${ic(IC.agenda, 16)} <span>${L.length === 1 ? esc(evCurto(evRotulo(L[0].ev))) : 'Eventos'}</span>${falta ? `<b class="evl-n" aria-label="${falta} ainda não entraram">${falta}</b>` : ''}</button>`; };
+/* ---------- 4.58: os convites das festas ----------
+   O dono: "quero poder criar um igual esse [o evento do Mickey], só que por configurações ... quem for gestor consiga criar, e não quero que
+   chame pacote, nem fique como pacote ... no relatório, convites ... vai ficar à parte ... toda vez que for lançar, vai ter que lançar por esse
+   botão convite ... lá vai ter festa do Mickey, festa K-pop e a data ... o gestor vai poder lançar essas festas, importar uma planilha de quem
+   comprou esse evento, para que apareça no dia do evento só aquela parte dar entrada no evento". O gestor cria a festa em Ajustes (nome, data,
+   unidade, valor do convite e horas). Antes do dia, o botão Convite vende (pago na hora; a criança entra na lista da festa); no dia, só a
+   lista com o Dar entrada. O botão aparece nos aparelhos da unidade da festa */
+const convPorId = id => (S.convites || []).find(x => +x.id === +id) || null;
+const convDiaTxt = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : 'data a definir';
+const convHojeE = x => !!(x && x.data) && x.data === isoDia(agora);
+const convDoEv = (ev, uni) => (S.convites || []).find(x => x.nome === ev && (uni == null || +x.uni === +uni)) || null;
+const convAqui = () => { const u = minhaUni(), h = isoDia(agora); return (S.convites || []).filter(x => (!x.data || x.data >= h) && (u ? +x.uni === +u : gestor())); };
+const convResumo = x => evListas().find(l => l.ev === x.nome && +l.uni === +x.uni) || { n: 0, e: 0 };
+const evSoltas = () => evAqui().filter(l => !convDoEv(l.ev, l.uni));   /* uma lista antiga, sem festa criada: continua com o Dar entrada */
+const convDaDo = r => /^Festa\b/.test(r) ? 'da ' + r : 'do ' + r;
+const convChip = () => { const C = convAqui(), V = evSoltas(); if (!C.length && !V.length) return '';
+  const falta = C.filter(convHojeE).reduce((t, x) => { const r = convResumo(x); return t + Math.max(0, r.n - r.e); }, 0) + V.reduce((t, x) => t + Math.max(0, x.n - x.e), 0);
+  return `<button type="button" class="chip tap evl-bt cv-bt" data-act="convites" title="Os convites das festas: antes do dia, vender o convite; no dia, dar a entrada">${ic(IC.agenda, 16)} <span>Convite</span>${falta ? `<b class="evl-n" aria-label="${falta} ainda não entraram">${falta}</b>` : ''}</button>`; };
+function folhaConvites() { const C = convAqui(), V = evSoltas();
+  if (!C.length && !V.length) { toast('Nenhuma festa com convite nesta unidade'); return; }
+  if (!V.length && C.length === 1 && convHojeE(C[0]) && !podeEstornar()) { folhaEvLista(C[0].nome, C[0].uni); return; }   /* no dia da festa, direto na lista */
+  const it = x => { const r = convResumo(x), hj = convHojeE(x), pode = x.v != null && +x.v > 0;
+    return `<div class="evl-it cv-it${hj ? ' hoje' : ''}"><div class="txt"><b>${esc(evRotulo(x.nome))}</b><span>${hj ? '<b>hoje</b>' : esc(convDiaTxt(x.data))}${pode ? ' · convite ' + brl(x.v) : ''} · ${dur(x.min)} de recreação no dia${!minhaUni() ? ' · ' + esc(nomeUni(x.uni)) : ''}</span><small>${r.n ? `${r.n} ${r.n === 1 ? 'convidado' : 'convidados'} na lista${hj || r.e ? ' · ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}` : 'ninguém na lista ainda'}${pode || hj ? '' : ' · o gestor ainda não pôs o valor do convite'}</small>${hj ? '<em class="cv-tag">Hoje é a festa: só dar a entrada</em>' : ''}</div>
+      <div class="evl-ac">${hj ? `<button type="button" class="bt forte tap" data-act="cv-lista" data-id="${x.id}">${ic(IC.entrar, 16)} Dar entrada</button>${podeEstornar() && pode ? `<button type="button" class="link tap" data-act="cv-vender" data-id="${x.id}">Vender convite</button>` : ''}`
+        : `<button type="button" class="bt forte tap" data-act="cv-vender" data-id="${x.id}"${pode ? '' : ' disabled'}>${ic(IC.sacola, 16)} Vender convite</button><button type="button" class="link tap" data-act="cv-lista" data-id="${x.id}">Ver a lista${r.n ? ' (' + r.n + ')' : ''}</button>`}</div></div>`; };
+  const so = x => `<div class="evl-it"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}</span></div><div class="evl-ac"><button type="button" class="bt forte tap" data-act="ev-abrir" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}">${ic(IC.entrar, 16)} Dar entrada</button></div></div>`;
+  abrirFolha('Convites', `<p class="explica">Antes do dia da festa, toque em <b>Vender convite</b>: escolha a criança e receba na hora (não é pacote). Ela entra na lista da festa. <b>No dia</b>, é só dar a entrada pela lista: as horas do convite entram e a criança entra.</p>
+    <div class="evl-lista">${C.map(it).join('')}${V.map(so).join('')}</div>${gestor() ? `<button type="button" class="bt claro largo tap" data-act="cv-ajustes" style="margin-top:12px">${ic(IC.agenda, 16)} Criar ou mudar as festas (Ajustes)</button>` : ''}`); }
+function convVender(id) { const x = convPorId(id); if (!x) { toast('Esta festa não está mais aberta'); return; }
+  if (!(+x.v > 0)) { toast('O gestor ainda não pôs o valor deste convite (Ajustes, Convites das festas)'); return; }
+  if (convHojeE(x) && !podeEstornar()) { toast('Hoje é o dia da festa: o convite não é mais vendido. É só dar a entrada pela lista.'); return; }
+  fecharFolha(); setTimeout(() => folhaParaQuem({ conv: x.id }), 260); }
+/* o convite na venda (pago na hora): uma linha com o Tirar */
+function convNoAtendimento() { const L = (CARRINHO && CARRINHO.cv || []).map(convPorId).filter(Boolean); if (!L.length) return '';
+  return L.map(x => `<div class="cv-at">${ic(IC.agenda, 20)}<div class="txt"><b>Convite · ${esc(evRotulo(x.nome))}</b><span>${esc(convDiaTxt(x.data))} · no dia, ${dur(x.min)} de recreação · pago agora, à parte da Play</span></div><b class="num">${brl(x.v)}</b><button type="button" class="link tap" data-act="cv-tirar" data-id="${x.id}">Tirar</button></div>`).join(''); }
+/* o evento proprietário com o nome de uma festa (ex.: FESTA DO MICKEY 2H) sai do atendimento: a festa é vendida pelo botão Convite */
+const convChave = t => evN(t).split(' ').filter(w => w && !/^(FESTA|EVENTO|DO|DA|DE|DOS|DAS|COM|CAFE|MANHA|NO|NA|E|O|A)$/.test(w)).join('');
+const evViraConvite = x => { if (!x || evTipo(x) !== 'prop') return false; const d = evN(x.desc).replace(/ /g, ''); return (S.convites || []).some(c => { const k = convChave(c.nome); return k.length >= 3 && d.includes(k); }); };
+const evVisivel = x => evNoLocal(x) && !evViraConvite(x);
 /* 4.49: o CPF guardado como número no Excel perde o zero da frente (025... vira 25..., 10 dígitos): volta a ter 11 */
 const evCpfNorm = t => { const d = soDig(t); return /^\d{9,10}$/.test(d) && !/[A-Za-z]/.test(String(t || '')) ? d.padStart(11, '0') : d; };
 const evDoCpf = cpf => { const d = evCpfNorm(cpf); if (d.length < 5) return []; return (S.criancas || []).filter(c => +c.id > 0 && c.ativo !== false && !(S.balcao && c.id === S.balcao.id) && evCpfNorm(c.cpf) === d); };
@@ -5366,7 +5422,7 @@ function evAchar(l) { const L = evDoCpf(l.cpf); if (l.cid && crianca(l.cid)) ret
   return top.length === 1 ? { tipo: 'um', c: top[0][0], L } : { tipo: 'varios', L }; }
 const evLinha = id => (EVL && EVL.linhas.find(l => l.id === +id)) || (S.evLinhas || []).find(l => l.id === +id) || null;
 function evTrocaLinha(n) { if (!n || !EVL) return; const i = EVL.linhas.findIndex(l => l.id === n.id); if (i >= 0) EVL.linhas[i] = n; }
-const evDoEvento = (ev, uni) => (S.evLinhas || []).filter(l => l.ativo !== false && l.ev === ev && +l.uni === +uni);
+const evDoEvento = (ev, uni) => (S.evLinhas || []).filter(l => evVivaPrevia(l) && l.ev === ev && +l.uni === +uni);
 async function folhaEvLista(ev, uni) {
   const L = evAqui(); if (ev == null) { if (L.length === 1) { ev = L[0].ev; uni = L[0].uni; } else if (L.length > 1) { folhaEventos(L); return; } else { toast('Nenhuma lista de convidados nesta unidade'); return; } }
   if (MODO === 'servidor') { try { const r = await api('evento_lista', { evento: ev }); EVL = { ev, uni, linhas: (r.linhas || []).filter(l => uni == null || +l.uni === +uni), busca: '' }; } catch (e) { toast(e.message); return; } }
@@ -5377,12 +5433,13 @@ async function folhaEvLista(ev, uni) {
 function folhaEventos(L) { abrirFolha('Eventos', `<p class="explica">Escolha o evento para abrir a lista de convidados.</p><div class="grupo">${L.map(x => `<button type="button" class="it tap ev-it ev-prop" data-act="ev-abrir" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.fixo ? 'a lista ainda não foi importada' : `${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}`}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>`); }
 const evNums = () => { const n = EVL.linhas.length, e = EVL.linhas.filter(l => l.entrou).length; return `<div class="evl-nums" id="evl-nums"><span><b class="num">${n}</b> ${n === 1 ? 'convidado' : 'convidados'}</span><span class="ok"><b class="num">${e}</b> ${e === 1 ? 'entrou' : 'entraram'}</span><span class="falta"><b class="num">${n - e}</b> ${n - e === 1 ? 'falta' : 'faltam'}</span></div>`; };
 function desenharEvento(abrir) {
-  if (!EVL) return; const min = EVL.linhas.length ? EVL.linhas[0].min : 120;
+  if (!EVL) return; const min = EVL.linhas.length ? EVL.linhas[0].min : 120, cv = convDoEv(EVL.ev, EVL.uni);   /* 4.58: a lista de uma festa com convite */
   if (!abrir) { const a = $('#evl-lista'), b = $('#evl-nums'); if (a) a.innerHTML = htmlEvLinhas(); if (b) b.outerHTML = evNums(); return; }
-  abrirFolha(esc(evRotulo(EVL.ev)), `${EVL.fixo ? '' : `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>`}
+  abrirFolha(esc(evRotulo(EVL.ev)) + (cv ? ' · ' + esc(convHojeE(cv) ? 'hoje' : convDiaTxt(cv.data)) : ''), `${EVL.fixo ? '' : `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>`}
     <div id="evl-lista" class="evl-lista">${htmlEvLinhas()}</div>
-    <p class="explica">Cada convite vale <b>${dur(min)}</b> de recreação, já pago fora do sistema: as horas entram no saldo como <b class="ev-tx-prop">evento proprietário</b> de R$ 0 e a criança entra. ${EVL.uni ? 'Só na unidade ' + esc(nomeUni(EVL.uni)) + '.' : ''}</p>
-    ${gestor() ? `<div class="evl-gestor"><button type="button" class="bt ${EVL.linhas.length ? 'claro' : 'forte'} tap" data-act="ev-importar" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">${ic(IC.subir, 16)} Importar planilha</button>${EVL.linhas.length ? '<button type="button" class="bt claro tap" data-act="ev-encerrar">Encerrar a lista</button>' : ''}</div>` : ''}`);
+    <p class="explica">Cada convite vale <b>${dur(cv ? cv.min : min)}</b> de recreação, já pago (fora do sistema ou pelo botão Convite): as horas entram no saldo como <b class="ev-tx-conv">convite</b> de R$ 0 e a criança entra. ${EVL.uni ? 'Só na unidade ' + esc(nomeUni(EVL.uni)) + '.' : ''}${cv ? ` Festa: <b>${esc(convDiaTxt(cv.data))}</b>.` : ''}</p>
+    ${cv && !convHojeE(cv) && +cv.v > 0 && !gestor() ? `<button type="button" class="bt claro largo tap" data-act="cv-vender" data-id="${cv.id}">${ic(IC.sacola, 16)} Vender convite</button>` : ''}
+    ${gestor() ? `<div class="evl-gestor">${cv && +cv.v > 0 ? `<button type="button" class="bt claro tap" data-act="cv-vender" data-id="${cv.id}">${ic(IC.sacola, 16)} Vender convite</button>` : ''}<button type="button" class="bt ${EVL.linhas.length ? 'claro' : 'forte'} tap" data-act="ev-importar" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">${ic(IC.subir, 16)} Importar planilha</button>${cv ? `<button type="button" class="bt claro tap" data-act="convite-editar" data-id="${cv.id}">Mudar a festa</button>` : EVL.linhas.length ? '<button type="button" class="bt claro tap" data-act="ev-encerrar">Encerrar a lista</button>' : ''}</div>` : ''}`);
 }
 function htmlEvLinhas() {
   const q = evN(EVL.busca), qd = soDig(EVL.busca), L = EVL.linhas.filter(l => !q || evN(l.cri + ' ' + l.resp).includes(q) || (qd.length >= 3 && soDig(l.cpf).includes(qd)))
@@ -5399,7 +5456,7 @@ function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf
     if (l.entrou) { const k = l.cid ? crianca(l.cid) : null; ac = `<span class="evl-ok">${ic(IC.check, 14, 2.6)} Entrou às ${hora(dataDe(l.entrou))}</span>`; sub = `${l.por ? 'por ' + esc(l.por) : ''}${k && evN(k.nome) !== evN(l.cri) ? (l.por ? ' · ' : '') + 'como ' + esc(k.nome) : ''}`; }
     else { const m = evAchar(l);
       if (m.tipo === 'um' && m.c.entrou) { ac = `<span class="evl-dentro">Já está no espaço</span>`; sub = 'cadastro: ' + esc(m.c.nome); }
-      else if (m.tipo === 'um') { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="${m.c.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'cadastro: ' + esc(m.c.nome); }
+      else if (m.tipo === 'um') { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="${m.c.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'cadastro: ' + esc(m.c.nome) + (l.cv ? ' · convite vendido no sistema' : ''); }
       else if (m.tipo === 'varios') { ac = `<button type="button" class="bt forte tap" data-act="ev-escolher" data-l="${l.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = `${m.L.length} crianças neste CPF: escolha qual`; }
       else { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'primeira vez: o cadastro é feito ao entrar'; } }
     return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b>${fam ? '' : `<span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>`}${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
@@ -5432,10 +5489,10 @@ async function entrarEvento(lid, cid) {
       if (x && x.entrou) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); }
     catch (e) { toast(e.message); }
     return; }
-  /* (prévia) a mesma conta: as horas do convite como evento proprietário de R$ 0 e a entrada */
+  /* (prévia) a mesma conta: as horas do convite de R$ 0 (4.58: como convite) e a entrada */
   if (novo) c = evCadPrevia(l);
-  const compra = { id: novoId(), crianca: c.id, h: l.min / 60, m: l.min, v: 0, servico: EV_SERV.prop, itens: 'CONVITE DA LISTA · ' + l.ev, quando: new Date(), por: EU.nome };
-  S.compras.unshift(compra); c.pacote += l.min / 60; c.liberado = true; registrar('venda', c.nome, `${EV_SERV.prop} · ${dur(l.min)} · CONVITE DA LISTA · ${l.ev} · ${brl(0)}`); const rv = S.registros[0];
+  const compra = { id: novoId(), crianca: c.id, h: l.min / 60, m: l.min, v: 0, servico: CONV_SERV, itens: 'CONVITE DA LISTA · ' + l.ev, quando: new Date(), por: EU.nome };   /* 4.58: como convite */
+  S.compras.unshift(compra); c.pacote += l.min / 60; c.liberado = true; registrar('venda', c.nome, `${CONV_SERV} · ${dur(l.min)} · CONVITE DA LISTA · ${l.ev} · ${brl(0)}`); const rv = S.registros[0];
   c.entrou = new Date(); c.uni = minhaUni() || null; c.atraso = null; c.festa = null; c.festaPapel = null; c.evv = { ev: l.ev, min: l.min, em: c.entrou }; registrar('ent', c.nome, `Entrada registrada à mão · convite do evento ${l.ev}`); const re = S.registros[0];
   Object.assign(l, { entrou: new Date(), por: MAI(primeiro(EU.nome)), cid: c.id }); desenhar();
   deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(l.min)} do convite · ${entrouTxt(c, true)}`, () => { largarSapEntrada(c.id); S.compras = S.compras.filter(v => v !== compra); c.pacote = Math.max(0, c.pacote - l.min / 60); c.entrou = null; c.sapateira = null; c.evv = null; S.registros = S.registros.filter(r => r !== rv && r !== re); Object.assign(l, { entrou: null, por: '', cid: null }); desenhar(); });
@@ -5466,12 +5523,12 @@ async function evEncerrar() { if (!EVL || !gestor()) return; const { ev, uni } =
   EVL = null; fecharFolha(); desenhar(); deuCerto(`A lista do evento ${ev} foi encerrada`); }
 /* ---- a importação (o gestor): cola as linhas da planilha ---- */
 const evUniPadrao = () => { const U = (S.unidades || []).filter(u => u.ativo !== false); const a = U.find(u => /ANALIA/.test(evN(u.nome)) && !/CASA TO/.test(evN(u.nome))); return (a || U.find(u => u.id === minhaUni()) || U[0] || {}).id || ''; };
-function folhaEvImportar(ev, uni) { if (!gestor()) return; EVI = null; const U = (S.unidades || []).filter(u => u.ativo !== false), su = uni || evUniPadrao();
+function folhaEvImportar(ev, uni, cv) { if (!gestor()) return; EVI = null; const U = (S.unidades || []).filter(u => u.ativo !== false), su = cv ? cv.uni : uni || evUniPadrao(), trava = cv ? ' disabled' : '';   /* 4.58: a planilha de uma festa entra com o nome, a unidade e as horas da festa */
   abrirFolha('Importar planilha do evento', `<p class="explica">Escolha a planilha do evento (o arquivo do Excel). As colunas: <b>Data, Venda, Responsável, CPF, Criança, Forma de pagamento, Valor bruto e Valor líquido</b>. Cada criança vira um convidado ("Ana / Bia" e "Ana e Bia" são duas). <b>As linhas amarelas</b> (lançadas por dentro do sistema) já vêm marcadas.</p>
     <div class="evi-arq"><label class="bt forte largo tap" for="evi-arq">${ic(IC.subir, 18)} Escolher a planilha (Excel)</label><input id="evi-arq" type="file" accept=".xlsx,.csv,.txt,.tsv,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="explica" id="evi-arq-nome"></span></div>
-    <div class="dois"><div class="campo"><label for="evi-nome">Nome do evento (aparece no botão)</label><input id="evi-nome" maxlength="40" placeholder="Ex.: FESTA JUNINA" value="${esc(ev || '')}" autocomplete="off"></div>
-      <div class="campo"><label for="evi-uni">Unidade do evento</label><select id="evi-uni">${U.map(u => `<option value="${u.id}"${+u.id === +su ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div></div>
-    <div class="campo"><label for="evi-h">Horas de cada convite</label><input id="evi-h" inputmode="decimal" value="2" style="max-width:120px"></div>
+    <div class="dois"><div class="campo"><label for="evi-nome">Nome do evento (aparece no botão)</label><input id="evi-nome" maxlength="40" placeholder="Ex.: FESTA JUNINA" value="${esc(cv ? cv.nome : ev || '')}" autocomplete="off"${trava}></div>
+      <div class="campo"><label for="evi-uni">Unidade do evento</label><select id="evi-uni"${trava}>${U.map(u => `<option value="${u.id}"${+u.id === +su ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div></div>
+    <div class="campo"><label for="evi-h">Horas de cada convite</label><input id="evi-h" inputmode="decimal" value="${cv ? String(cv.min / 60).replace('.', ',') : '2'}" style="max-width:120px"${trava}></div>${cv ? `<p class="explica">A planilha entra na lista da <b>${esc(evRotulo(cv.nome))}</b> (${esc(convDiaTxt(cv.data))}, ${dur(cv.min)} por convite). Para mudar o nome, a data ou as horas, use <b>Mudar a festa</b>.</p>` : ''}
     <details class="evi-colar"><summary class="tap">Ou copie e cole as linhas da planilha</summary><div class="campo"><label for="evi-txt">As linhas da planilha</label><textarea id="evi-txt" rows="6" placeholder="No Excel: selecione as linhas, copie e cole aqui"></textarea></div>
     <button type="button" class="bt claro largo tap" data-act="ev-conferir">Conferir a lista</button></details>
     <div id="evi-prev"></div>`); }
@@ -5527,6 +5584,7 @@ document.addEventListener('change', e => { const t = e.target; if (t && t.classL
 async function evSalvar(el) { if (!EVI || !gestor()) return; const ev = MAI(val('evi-nome')).slice(0, 40), uni = +val('evi-uni'), min = Math.round((+String(val('evi-h')).replace(',', '.') || 0) * 60);
   if (ev.length < 2) { toast('Escreva o nome do evento (ele aparece no botão)'); const i = $('#evi-nome'); if (i) i.focus(); return; }
   if (min < 30 || min > 600) { toast('As horas do convite vão de 0h30 a 10h'); return; }
+  if (!(S.convites || []).some(x => x.nome === ev && +x.uni === uni) && (S.convites || []).some(x => x.nome === ev)) { toast('Já existe uma festa com esse nome em outra unidade'); return; }
   const L = EVI.linhas.filter(g => !g.rep); if (el) el.disabled = true;
   try {
     if (MODO === 'servidor') { const r = await api('evento_importar', { evento: ev, unidade: uni, min, linhas: L.map(g => ({ dia: g.dia, vend: g.vend, resp: g.resp, cpf: g.cpf, cri: g.cri, forma: g.forma, bruto: g.bruto, liq: g.liq, sis: g.sis ? 1 : 0 })) });
@@ -5543,6 +5601,47 @@ async function evSalvar(el) { if (!EVI || !gestor()) return; const ev = MAI(val(
 /* (no Ajustes, no quadro Eventos) as listas que existem */
 const evListasAjustes = () => { const L = evListas(); return `<div class="evl-aj"><div class="sec-cab" style="margin-top:6px"><b>Lista de convidados</b><button class="link tap" data-act="ev-importar">Importar planilha</button></div>${L.length ? `<div class="grupo">${L.map(x => `<button class="it tap ev-it ev-prop" data-act="ev-lista" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.fixo ? 'a lista ainda não foi importada' : `${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}`}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
   <p class="explica">Os pais compraram o convite fora do sistema: cole a planilha do evento e, na porta, a equipe só dá a entrada (as horas do convite entram como evento proprietário de R$ 0). O botão do evento aparece só nos aparelhos da unidade do evento, enquanto a lista estiver aberta.</p></div>`; };
+/* 4.58: o quadro Convites das festas (Ajustes, só o gestor) */
+const convAjustes = () => { const C = (S.convites || []), V = evListas().filter(l => !convDoEv(l.ev, l.uni)), h = isoDia(agora);
+  return `<div class="card" id="aj-convites"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.agenda, 20)} Convites das festas</h2><button class="link tap" data-act="convite-novo">Criar festa</button></div>
+    ${C.length ? `<div class="grupo">${C.map(x => { const r = convResumo(x), pas = x.data && x.data < h; return `<button class="it tap ev-it ev-conv" data-act="convite-editar" data-id="${x.id}"><div class="txt"><b>${esc(evRotulo(x.nome))} · ${convHojeE(x) ? 'hoje' : esc(convDiaTxt(x.data))}</b><span>${esc(nomeUni(x.uni))} · ${+x.v > 0 ? 'convite ' + brl(x.v) : '<b class="ev-tx-conv">sem valor ainda</b>'} · ${dur(x.min)} · ${r.n} na lista${r.e ? ', ' + r.e + (r.e === 1 ? ' entrou' : ' entraram') : ''}${pas ? ' · a festa já passou: encerre quando quiser' : ''}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`; }).join('')}</div>` : ''}
+    ${V.length ? `<div class="grupo" style="margin-top:8px">${V.map(x => `<button class="it tap ev-it ev-prop" data-act="ev-lista" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>lista sem festa criada · ${esc(nomeUni(x.uni))} · ${x.n} convidados · ${x.e} entraram</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
+    <p class="explica">Só o gestor cria e muda. Cada festa tem o nome, a data (pode ficar para depois), a unidade, o valor do convite e as horas. A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, só nos aparelhos da unidade da festa: o convite é pago na hora e <b>não é pacote</b>. No dia da festa o botão mostra só a lista, para dar a entrada. Quem comprou fora do sistema entra pela planilha: toque na festa e em <b>Importar planilha</b>. No caixa e nas Finanças os convites ficam à parte da Play, em verde.${C.length ? '' : ' Nenhuma festa criada por enquanto.'}</p></div>`; };
+function folhaConvite(id) { if (!gestor()) return; const x = id ? convPorId(id) : null; if (id && !x) { toast('Esta festa não está mais aberta'); return; }
+  const U = (S.unidades || []).filter(u => u.ativo !== false && !ehCasaTom(u.id)), su = x ? x.uni : evUniPadrao(), r = x ? convResumo(x) : { n: 0, e: 0 }, hr = m => String(m / 60).replace('.', ',');
+  abrirFolha(x ? esc(evRotulo(x.nome)) : 'Criar festa', `<div class="campo"><label for="cv-nome">Nome da festa <span class="leve">· aparece no botão Convite</span></label><input id="cv-nome" maxlength="40" placeholder="Ex.: FESTA K-POP" value="${esc(x ? x.nome : '')}" autocomplete="off"></div>
+    <div class="dois"><div class="campo"><label for="cv-data">Data da festa <span class="leve">· pode ficar para depois</span></label><input id="cv-data" type="date" value="${x && x.data ? x.data : ''}"></div>
+      <div class="campo"><label for="cv-uni">Unidade</label><select id="cv-uni">${U.map(u => `<option value="${u.id}"${+u.id === +su ? ' selected' : ''}>${esc(u.nome)}</option>`).join('')}</select></div></div>
+    <div class="dois"><div class="campo"><label for="cv-v">Valor do convite <span class="leve">· R$, pode ficar para depois</span></label><input id="cv-v" inputmode="decimal" placeholder="Ex.: 120,00" value="${x && x.v != null ? brl2(x.v).replace(/^R\$\s*/, '') : ''}" autocomplete="off"></div>
+      <div class="campo"><label for="cv-h">Horas de recreação no dia</label><input id="cv-h" inputmode="decimal" value="${x ? hr(x.min) : '2'}" autocomplete="off"></div></div>
+    <p class="explica">A equipe vende pelo botão <b class="ev-tx-conv">Convite</b> da tela inicial, nos aparelhos da unidade da festa: escolhe a criança e recebe na hora (à parte da Play; não é pacote). Sem o valor, o convite ainda não é vendido; sem a data, é vendido como "data a definir". No dia da festa, o botão mostra só a lista para dar a entrada: as horas entram no saldo e a criança entra.</p>
+    <button type="button" class="bt forte largo tap" data-act="convite-salvar" data-id="${x ? x.id : ''}">${ic(IC.check, 16, 2.6)} ${x ? 'Salvar' : 'Criar a festa'}</button>
+    ${x ? `<div class="evl-gestor"><button type="button" class="bt claro tap" data-act="ev-lista" data-ev="${esc(x.nome)}" data-uni="${x.uni}">Ver a lista (${r.n})</button><button type="button" class="bt claro tap" data-act="ev-importar" data-ev="${esc(x.nome)}" data-uni="${x.uni}">${ic(IC.subir, 16)} Importar planilha</button><button type="button" class="bt claro tap" data-act="convite-encerrar" data-id="${x.id}">Encerrar a festa</button></div>` : ''}`);
+  if (!x) setTimeout(() => { const i = $('#cv-nome'); if (i) i.focus(); }, 380); }
+const convOrdem = (a, b) => (!a.data - !b.data) || String(a.data || '').localeCompare(String(b.data || '')) || a.nome.localeCompare(b.nome);
+async function convSalvar(el, id) { if (!gestor()) return; const x = id ? convPorId(id) : null;
+  const nome = MAI(val('cv-nome')).replace(/\s+/g, ' ').trim().slice(0, 40), data = val('cv-data') || null, uni = +val('cv-uni'), vs = String(val('cv-v')).trim(), v = vs ? centavos(numero(vs)) : null, min = Math.round((+String(val('cv-h')).replace(',', '.') || 0) * 60);
+  const foco = i => { const e = $('#' + i); if (e) e.focus(); };
+  if (nome.length < 3) { toast('Escreva o nome da festa (ex.: FESTA K-POP)'); foco('cv-nome'); return; }
+  if (vs && !(v > 0 && v <= 50000)) { toast('Confira o valor do convite'); foco('cv-v'); return; }
+  if (min < 30 || min > 600) { toast('As horas vão de 0h30 a 10h'); foco('cv-h'); return; }
+  if (data && data < isoDia(agora) && !(x && x.data === data)) { toast('Essa data já passou. Confira a data da festa.'); foco('cv-data'); return; }
+  if ((S.convites || []).some(c => c.nome === nome && (!x || +c.id !== +x.id))) { toast('Já existe uma festa com esse nome'); foco('cv-nome'); return; }
+  if (el) el.disabled = true;
+  try { if (MODO === 'servidor') { const r = await api('convite_salvar', { ...(x ? { id: x.id } : {}), nome, data: data || '', unidade: uni, valor: v, min }); S.convites = r.convites || S.convites; S.evListas = r.ev_listas || S.evListas; S.evFeitos = r.ev_feitos || S.evFeitos; }
+    else { if (x) { for (const l of S.evLinhas || []) if (l.ativo !== false && l.ev === x.nome && +l.uni === +x.uni) { l.ev = nome; l.uni = uni; if (!l.entrou) l.min = min; } Object.assign(x, { nome, data, uni, v, min }); }   /* (prévia) a mesma conta */
+      else (S.convites = S.convites || []).push({ id: novoId(), nome, data, uni, v, min }); S.convites.sort(convOrdem);
+      registrar('alt', null, `${x ? 'Festa com convite mudada' : 'Festa com convite criada'}: ${nome} · ${convDiaTxt(data)} · ${v != null ? brl(v) : 'sem valor'} · ${dur(min)}`); } }
+  catch (e) { toast(e.message); if (el) el.disabled = false; return; }
+  fecharFolha(); desenhar(); deuCerto(`${evRotulo(nome)} · ${convDiaTxt(data)} · ${v != null ? 'convite ' + brl(v) : 'sem valor ainda'} · ${dur(min)}${x ? ' · salvo' : ' · já aparece no botão Convite' + (v != null ? '' : ' (vende quando tiver o valor)')}`); }
+function convEncerrarPergunta(id) { const x = convPorId(id); if (!x || !gestor()) return; const r = convResumo(x);
+  abrirFolha('Encerrar a festa', `<p class="explica">A <b>${esc(evRotulo(x.nome))}</b> sai do botão Convite e a lista é encerrada. ${r.n ? `${r.e} de ${r.n} convidados entraram; ${r.n - r.e === 1 ? 'o que não entrou perde' : 'os que não entraram perdem'} o convite pela lista. ` : ''}Nada é apagado: o caixa, os relatórios e o histórico de cada criança continuam.</p>
+    <div class="acoes"><button type="button" class="bt claro tap" data-act="convite-editar" data-id="${x.id}">Voltar</button><button type="button" class="bt perigo tap" data-act="convite-encerrar-ok" data-id="${x.id}">Encerrar a festa</button></div>`); }
+async function convEncerrar(id, el) { const x = convPorId(id); if (!x || !gestor()) return; if (el) el.disabled = true;
+  try { if (MODO === 'servidor') { const r = await api('convite_encerrar', { id: x.id }); S.convites = r.convites || []; S.evListas = r.ev_listas || S.evListas; }
+    else { for (const l of S.evLinhas || []) if (l.ev === x.nome && +l.uni === +x.uni) l.ativo = false; S.convites = S.convites.filter(c => c !== x); registrar('alt', null, `Festa com convite encerrada: ${x.nome}`); } }
+  catch (e) { toast(e.message); if (el) el.disabled = false; return; }
+  EVL = null; fecharFolha(); desenhar(); deuCerto(`A ${evRotulo(x.nome)} foi encerrada`); }
 // a faixa da lista: a festa de hoje nesta unidade (ou nas unidades, no aparelho sem unidade), com quantos vieram e o atalho para a festa
 function bannerFestas() {
   const L = festasHojeAqui(); if (!L.length) return '';
@@ -5914,7 +6013,7 @@ const fdDia = x => typeof x.quando === 'string' ? x.quando.slice(0, 10) : isoDia
 /* 3.20 (o dono: "quando eu clique em Pix, ou dinheiro, ou cartão, ele me apareça quem foi as vendas que eu fiz"): as vendas de uma forma de
    pagamento no caixa do dia que está na tela (o mesmo dia e a mesma unidade). Cada linha: a hora, o responsável e a criança, o que foi, quem
    vendeu e o valor; um toque abre o histórico do cliente. O que foi devolvido no dia (de uma venda de outro dia) aparece em vermelho, a menos */
-const CXF_GRUPO = { recreacao: 'recreação avulsa', pacotes: 'pacote de horas', festa: 'festa', produtos: 'produto', carrinhos: 'carrinho', outros: '', ev_prop: 'evento proprietário', ev_ext: 'evento externo' };
+const CXF_GRUPO = { recreacao: 'recreação avulsa', pacotes: 'pacote de horas', festa: 'festa', produtos: 'produto', carrinhos: 'carrinho', outros: '', ev_prop: 'evento proprietário', ev_ext: 'evento externo', ev_conv: 'convite' };
 function cxFormaPrevia(f) { return cxNoDia(() => { const [d0, d1] = cxIntervalo(), uni = cxUni(), primeira = (unidades()[0] || {}).id || 0, L = [], D = [];
   const bate = x => !uni || (uni === -1 ? !x : x === uni);
   for (const p of S.pagamentos || []) { if (p.f !== f || !(+new Date(p.quando) >= +d0 && +new Date(p.quando) < +d1)) continue; const v = (S.compras || []).find(x => x.id === p.venda); if (!v) continue; const c = crianca(v.crianca) || {};
@@ -5980,7 +6079,7 @@ function xcMostra(a) { let box = document.getElementById('xc-av'); if (!box) { b
    aí eu clico e vai visualizar todos os carrinhos. Enfim, tudo que tiver de venda no dia, trinchado ali pra mim poder filtrar só aquilo"): na lista
    de cada forma (Crédito, Pix...), os tipos de venda daquele dia, cada um com quantas vendas e quanto deu. Um toque filtra a lista só naquele tipo
    (o total embaixo e o do título acompanham); Tudo volta a lista inteira. A devolução entra no tipo da venda devolvida */
-const CXF_TIPOS = [['pacotes', 'Pacotes'], ['carrinhos', 'Carrinhos'], ['recreacao', 'Recreação avulsa'], ['festa', 'Festas'], ['produtos', 'Produtos'], ['ev_prop', 'Eventos proprietários'], ['ev_ext', 'Eventos externos'], ['outros', 'Outros']];
+const CXF_TIPOS = [['pacotes', 'Pacotes'], ['carrinhos', 'Carrinhos'], ['recreacao', 'Recreação avulsa'], ['festa', 'Festas'], ['produtos', 'Produtos'], ['ev_prop', 'Eventos proprietários'], ['ev_ext', 'Eventos externos'], ['ev_conv', 'Convites'], ['outros', 'Outros']];
 let CXF_G = '', CXF_R = null;
 const cxfTipo = x => CXF_TIPOS.some(t => t[0] === x.g) ? x.g : 'outros';
 async function folhaCxForma(f, manter) {
@@ -6230,7 +6329,7 @@ function pacotesNoAtendimento() {
 }
 /* 3.89: a lista de eventos no atendimento (os da unidade do aparelho). 4.36: proprietário em azul, externo em roxo */
 function eventosNoAtendimento() {
-  const E = (S.cfg.eventos || []).map((x, i) => [x, i]).filter(([x]) => evNoLocal(x)); if (!E.length) return '';
+  const E = (S.cfg.eventos || []).map((x, i) => [x, i]).filter(([x]) => evVisivel(x)); if (!E.length) return '';   /* 4.58: sem os que viraram convite */
   const bt = ([x, i]) => `<button type="button" class="opc tap ev-${evTipo(x)}" data-act="ev-marca" data-i="${i}" aria-pressed="false"><b>${dur(x.h * 60)}</b><span>${brl(x.v)}</span><i class="nm">${esc(x.desc)}</i><em>${EV_NOME[evTipo(x)]}${!minhaUni() && (x.onde || 'ambas') !== 'ambas' ? ' · ' + esc(evOndeTxt(x)) : ''}</em></button>`;
   const ext = E.filter(([x]) => evTipo(x) === 'ext'), prop = E.filter(([x]) => evTipo(x) === 'prop'), grupo = (L, rot, cls) => L.length ? `<small class="rot-pac ${cls}">${rot}</small><div class="opcoes">${L.map(bt).join('')}</div>` : '';
   return `<details class="lista-pac lista-ev" id="v-eventos"><summary class="tap">${ic(IC.agenda, 18)}<span class="lp-t">Eventos <small>· à parte do faturamento da Play</small></span><span class="lp-s" id="v-ev-resumo">${E.length} ${E.length === 1 ? 'evento' : 'eventos'}</span><i class="lp-seta" aria-hidden="true">${ic(IC.vai, 16, 2.6)}</i></summary>
@@ -6998,7 +7097,7 @@ function abrirPagamento(id) {
   if (!(mesmo && descVale('venda', id))) descNovo('venda', id); PAG.total = centavos(total - descDe(total, 'venda', id));   /* 1.04: o desconto do gestor (voltou com o mesmo total: o que ele escreveu continua) */   // voltou e veio de novo com o mesmo total: o que já estava marcado continua
   // 1.02: pagar depois só existe quando há uma hora certa para receber: a saída da criança (ela entra agora, ou já está no espaço) ou a devolução do carrinho.
   /* 4.36: o evento é pacote de horas (as horas vão para o saldo): paga na hora, como o pacote (o Mickey e o K-pop eram pacotes) */
-  const saiDaLoja = l => !!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s)), comVolta = L.some(saiDaLoja), pacAgora = L.some(l => (l.pac != null || l.ev != null) && l.v > 0), depois = !festa && !pacAgora && (entrar || !!c.entrou || (comVolta && L.every(l => !(l.v > 0) || saiDaLoja(l))));   // 1.21: a devolução só recebe o que saiu da loja: o resto (um pacote junto) é pago agora   // 1.12: a festa é paga na hora
+  const saiDaLoja = l => !!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s)), comVolta = L.some(saiDaLoja), pacAgora = L.some(l => (l.pac != null || l.ev != null || l.cv != null) && l.v > 0), depois = !festa && !pacAgora && (entrar || !!c.entrou || (comVolta && L.every(l => !(l.v > 0) || saiDaLoja(l))));   // 1.21: a devolução só recebe o que saiu da loja: o resto (um pacote junto) é pago agora   // 1.12: a festa é paga na hora
   if (!depois) PAG.modo = 'agora'; PAG.rotDepois = entrar || c.entrou ? 'Paga na saída' : 'Paga na devolução';
   /* 2.35 (o dono: "tem que dar a opção do carrinho de bebê, que é o dia todo, cobrar na entrada. E ficar marcado a forma de pagamento na saída,
      caso também precise cobrar na saída"): só carrinho de bebê (preço do dia), sem a criança entrar: "Paga agora" (marcado) ou "Cobrar na devolução" */
@@ -7071,13 +7170,14 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   const min = L.reduce((a, l) => a + l.min, 0), nome = c.nome, aviso = soAberto ? `${juntar(abertos.map(nomeQ))} de ${nome}: ${qtdAbertos(L) > 1 ? 'saíram' : 'saiu'} da loja · ${ITENS_ABERTO}` : `Venda registrada para ${nome} · ${brl(total)}${dsc ? ' (desconto de ' + brl(dsc.valor) + ')' : ''}${pag && pag.length ? (pag.length === 1 ? ' ' + naForma(pag[0].f) : ' em ' + pag.length + ' formas') : depois && total > 0 ? ' a receber' : ''}${min ? ' · +' + dur(min) + ' de recreação' : ''}${abertos.length ? ' · ' + juntar(abertos.map(nomeQ)) + ': ' + ITENS_ABERTO : ''}`;
   if (MODO === 'servidor') {
     const bt = $('#v-ok'), bp = $('#p-ok'), bd = $('#p-depois'); if (bt) bt.disabled = true; if (bp) bp.disabled = true; if (bd) bd.disabled = true;
-    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(LUNI ? { uni_l: LUNI } : {}), ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), ...dupEnvio(c), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), eventos: L.filter(l => l.ev != null).map(l => ({ t: l.evt, h: l.eh, d: l.ed, v: l.v })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, ...(vou && CARRINHO && CARRINHO.vobs ? { voucher_obs: CARRINHO.vobs } : {}), entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
+    try { const o = L.find(l => l.outro), r = await (FG ? api : apiOff)('atender', { id, ...(LUNI ? { uni_l: LUNI } : {}), ...(FG ? { festa_g: FG } : {}), ...(precisaVend(L) && CARRINHO.vend ? { vendedora: CARRINHO.vend } : {}), ...(PAG && PAG.id === id ? parcEnvio(pag, 'venda') : {}), ...dupEnvio(c), linhas: L.filter(l => l.s).map(l => ({ s: l.s, q: l.q, vt: l.vt })), pacotes: L.filter(l => l.pac != null).map(l => ({ h: l.ph, tipo: l.ptipo, v: l.vTab != null ? l.vTab : l.v, nome: l.pnome, ...(l.alt ? { alt: l.alt } : {}), ...(l.div ? { div: l.div } : {}) })), produtos: L.filter(l => l.prod && !l.dentro).map(l => ({ p: l.prod, q: l.q, v: l.pv, ...(l.alt ? { alt: l.alt } : {}) })), eventos: L.filter(l => l.ev != null).map(l => ({ t: l.evt, h: l.eh, d: l.ed, v: l.v })), convites: L.filter(l => l.cv != null).map(l => ({ id: l.cv, v: l.v })), outro: o ? { n: o.servico, v: o.v } : null, voucher: vou ? true : null, ...(vou && CARRINHO && CARRINHO.vobs ? { voucher_obs: CARRINHO.vobs } : {}), entrar, visto: (CARRINHO && CARRINHO.visto) || 0, mesmo_assim: !!mesmoAssim, pagamento: pag && pag.length ? pag : null, depois: !!depois && !(pag && pag.length), ...(devL.length ? { carrinho_depois: true } : {}), ...(dsc ? { desconto: dsc } : {}), ...(festa ? { festa: festaEnvio(CARRINHO.festa) } : {}), ...(sinalI ? { sinal: true, sinal_nome: sinalI.nome, sinal_tel: sinalI.tel } : {}) }, { L: L.map(l => ({ n: nomeLinha(l), v: l.v || 0, min: l.min || 0, tempo: !!l.s && (x => !!x && ehTempo(x))(servicoDe(l.s)) })) });   // 1.40: sem internet, fica na fila
       DUP = null; await carregar(); if (r.sinal) CTS.em = 0; const OJ = r.entrada ? await entrarOutras(outras, vendJ) : { D: [], undo: null, sync: null }; if (festa) ETAPA_FEITA = true; else atendimentoFeito(id); fecharFolha(); desenhar(); celebrarPacote(L, c); const k = crianca(id); deuCertoOu(atencaoVoucher(r.voucher, nome), avisoVoucher(r.voucher, nome) + aviso + (r.lanc ? ' · no caixa de ' + nascBR(r.lanc) : '') + (r.entrada ? ' · entrou' + (k && k.entrou ? ', ' + entrouTxt(k) : '') + entrouTambem(OJ.D) : ''), (cheio > 0 && !podeEstornar()) || r.offline ? null : marcaAtd(async () => { voltarRascunho(id, rasc); largarSapEntrada(id); try { if (OJ.undo) await OJ.undo(); if (r.entrada) await api('desfazer_entrada', { id, registro: r.entrada.registro, mensagem: r.entrada.mensagem, atendente: ATD_NOME }); await api('desfazer_venda', { vendas: r.vendas, registros: r.registros, atendente: ATD_NOME }); await carregar(); } catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar() && (!!r.entrada || abertos.length > 0), r.entrada ? `Desfazer a entrada de ${juntar([nome, ...OJ.D.map(x => x.nome)])}` : `Desfazer a saída de ${juntar(abertos.map(nomeQ))}`)); VOLTA_SAIDA = 0;
       const specV = volta && depois && !(pag && pag.length) ? null : { tipo: 'entrada', id, itens: L.map(l => devL.includes(l) ? { ...linhaPapel(l), aberto: true, dev: l.v } : linhaPapel(l)), formas: pag || [], depois: !!depois && !(pag && pag.length), desc: dsc ? dsc.valor : 0, venda: (r.vendas || [])[0] || 0, festa, ped: pedP, vend: vendJ, vendas: r.vendas || [], ...(sinalI ? { sinal: sinalI } : {}) }, cupomV = q => cupomDaVenda(id, r.cupom, specV, volta, q);
       if (r.entrada) sapateirasJunto([id, ...OJ.D.map(x => x.id)], cupomV); else cupomV(false); }   /* 1.16: entrou junto com a venda: primeiro a sapateira, depois o cupom */   // 0.94: registrou, o cupom sai para o responsável assinar
     catch (e) { if (bt) bt.disabled = false; if (bp) bp.disabled = false; if (bd) bd.disabled = false; if (e.status === 409 && e.dup) dupAbre(c, dupDoSrv(e.dup), [id, mesmoAssim, pag, depois]); else if (e.status === 409) toast(e.message, () => registrarAtendimento(id, true, pag, depois), 'Registrar mesmo assim'); else toast(e.message); }   /* 3.52 */   // 409: outro aparelho já registrou uma venda para esta criança
     return;
   }
+  for (const l of L.filter(l => l.cv != null)) { const x = convPorId(l.cv); if (x && evDoEvento(x.nome, x.uni).some(r => r.cid === c.id || (evN(r.cri) === evN(c.nome) && evCpfNorm(r.cpf) === evCpfNorm(c.cpf)))) { toast(`${c.nome} já está na lista da ${evRotulo(x.nome)}.`); return; } }   /* 4.58 (prévia): a mesma conta do servidor */
   const era = { pacote: c.pacote, liberado: c.liberado, venda: c.venda }, novas = [], regs = [];
   const nV = vou ? S.compras.filter(v => v.crianca === c.id && v.voucher && doDia(v.quando)).length + 1 : 0;   // (prévia) o 2º voucher do dia fica marcado, como no servidor
   if (vou && nV > 1) vou.itens = vou.itens.replace(/^voucher/, `voucher (${nV}º de hoje)`);
@@ -7088,7 +7188,8 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
     if (l.min) { c.pacote += l.min / 60; c.liberado = true; c.venda = { h: l.min / 60, m: l.min, v: l.v, servico: l.servico, com: l.itens, quando: new Date() }; }
     registrar('venda', c.nome, l.aberto && servicoDe(l.s) ? linhaAberto(servicoDe(l.s), l.q || 1) : `${nomeLinha(l)} · ${brl(l.v)}`); regs.push(S.registros[0]); compra.reg = S.registros[0];
     if (l.aberto && compra.alug) for (let i = 1; i < (l.q || 1); i++) { const mais = { ...compra, id: novoId(), alug: { ...compra.alug } }; S.compras.unshift(mais); novas.push(mais); }   // 1.22 (prévia): cada fusquinha é uma compra (um pode voltar antes do outro), todos na mesma linha do dia
-    if (l.prod) { const p = produto(l.prod); compra.prod = l.prod; compra.qtd = l.q; if (p && p.est != null) p.est -= l.q; } }   // (prévia) o produto sai do estoque
+    if (l.prod) { const p = produto(l.prod); compra.prod = l.prod; compra.qtd = l.q; if (p && p.est != null) p.est -= l.q; }   // (prévia) o produto sai do estoque
+    if (l.cv != null) { const x = convPorId(l.cv); if (x) (S.evLinhas = S.evLinhas || []).push({ id: novoId(), ev: x.nome, uni: x.uni, min: x.min, dia: new Date().toLocaleDateString('pt-BR'), vend: vendJ, resp: MAI(c.resp || ''), cpf: c.cpf || '', cri: MAI(c.nome), forma: (pag || []).map(q => MAI(q.f)).join(' + ') || 'A RECEBER', sis: false, deb: 0, deb_txt: '', cid: c.id, entrou: null, por: '', ativo: true, cv: compra.id }); } }   /* 4.58 (prévia): o convite vendido põe a criança na lista da festa */
   if (festa) gravarFestaPrevia(L, novas, CARRINHO.festa);
   if (FG && FG.data) { const h = new Date(); for (const v of novas) { const d = new Date(FG.data + 'T12:00'); d.setHours(h.getHours(), h.getMinutes(), h.getSeconds()); v.quando = d; } registrar('alt', c.nome, `Festa lançada no caixa de ${nascBR(FG.data)} · com a senha do gestor`); }   /* 3.04 (prévia) */   // 1.29 (prévia): a festa nova nasce; o upgrade e o adicional ficam com a festa deles
   if (festa && PAG && PAG.parcLib && PAG.parc > parcLivreT() && (pag || []).some(x => x.f === 'credito')) { const pp = pedidoPorId(PAG.parcLib.id); if (pp && pp.status === 'liberado') Object.assign(pp, { status: 'usado', venda: (novas[0] || {}).id || null, feito_por: EU.nomeCompleto || EU.nome, feito_em: new Date(), resultado: `CRÉDITO EM ${PAG.parc}X NA VENDA` }); }   // 1.65 (prévia): a liberação vale uma vez
@@ -10249,7 +10350,7 @@ function centrosCusto(u) {   // [[nome, valor, é o Casa Tom, pela unidade, o ev
   const ids = u ? [u] : U.length ? [...U.map(x => x.id), ...(semUni ? [-1] : [])] : [0], M = new Map(), poe = (n, v, casa, nova) => { const x = M.get(n) || [n, 0, casa, nova]; x[1] = centavos(x[1] + v); x[3] = x[3] || nova; M.set(n, x); };
   const EVC = [];   /* 4.36: o evento no centro de custo dele, depois dos outros */
   for (const id of ids) { const K = contaCaixa(id), casa = centavos((K.G.produtos ? K.G.produtos.total : 0) - (K.dev.grupos.produtos || 0)), nm = id > 0 ? ' ' + curtoUni(nomeUni(id)) : id === -1 ? ' · sem unidade' : '', semEv = centavos(K.total - (K.evT || 0));
-    for (const k of ['prop', 'ext']) { const g = K.ev && K.ev[k]; if (g && (g.n || Math.abs(g.total) > 0.004)) EVC.push([(k === 'prop' ? 'Evento proprietário' : 'Evento externo') + nm, g.total, k]); }
+    for (const k of EV_KS) { const g = K.ev && K.ev[k]; if (g && (g.n || Math.abs(g.total) > 0.004)) EVC.push([EV_CC[k] + nm, g.total, k]); }   /* 4.58: + os convites */
     if (id > 0 && ehCasaTom(id)) { poe('Casa Tom' + nm, semEv, true, true); continue; }
     const ct = id > 0 ? casaTomDe(id) : null, nova = !!ct && hoje >= casaTomDesde(ct);
     if (nova) { poe('Play' + nm, semEv, false, true); if (!u) poe('Casa Tom' + nm, 0, true, true); continue; }
@@ -10386,12 +10487,12 @@ function cxRespondido(p, quem) { const nu = (p.dados || {}).uni, aberta = !!$('#
   if (MODO === 'servidor') carregar().then(() => desenhar(true)).catch(() => { }); else desenhar(true); }
 /* 3.89: a linha de cada tipo de evento no caixa: um toque abre a lista. 4.36: azul o proprietário, roxo o externo; entra no caixa (nas formas e
    no total), mas no centro de custo dele, à parte do Play */
-function htmlEvCx(ev, hj) { if (!ev) return ''; return ['ext', 'prop'].filter(k => ev[k] && (ev[k].n || Math.abs(+ev[k].total || 0) > 0.004)).map(k => { const g = ev[k];
-  return `<button type="button" class="cx-g cx-ev ev-${k} tap" data-act="cx-ev" data-k="${k}" title="Ver o que foi vendido e para quem"><span class="cx-l"><b>${ic(IC.agenda, 15)} ${k === 'prop' ? 'Eventos proprietários' : 'Eventos externos'}</b><span class="num">${brl2(g.total)}</span></span><small>entra no caixa · centro de custo ${k === 'prop' ? 'Evento proprietário' : 'Evento externo'}, à parte do Play · ${esc(formasCx(g.formas))} · ${g.n} ${g.n === 1 ? 'evento' : 'eventos'} ${hj}${g.dev > 0.004 ? ' · devolvido ' + brl2(g.dev) : ''} · toque para ver</small></button>`; }).join(''); }
+function htmlEvCx(ev, hj) { if (!ev) return ''; return ['ext', 'prop', 'conv'].filter(k => ev[k] && (ev[k].n || Math.abs(+ev[k].total || 0) > 0.004)).map(k => { const g = ev[k];
+  return `<button type="button" class="cx-g cx-ev ev-${k} tap" data-act="cx-ev" data-k="${k}" title="Ver o que foi vendido e para quem"><span class="cx-l"><b>${ic(IC.agenda, 15)} ${EV_CX[k]}</b><span class="num">${brl2(g.total)}</span></span><small>entra no caixa · centro de custo ${EV_CC[k]}, à parte do Play · ${esc(formasCx(g.formas))} · ${g.n} ${k === 'conv' ? (g.n === 1 ? 'convite' : 'convites') : g.n === 1 ? 'evento' : 'eventos'} ${hj}${g.dev > 0.004 ? ' · devolvido ' + brl2(g.dev) : ''} · toque para ver</small></button>`; }).join(''); }
 function folhaCxEv(k) { const u = cxUni(), K = contaCaixa(u), g = K.ev && K.ev[k]; if (!g) { toast('Nenhum evento ' + (CX_ATIVO ? 'neste dia' : 'hoje')); return; }
-  const L = [...g.lista].sort((a, b) => String(a.quando).localeCompare(String(b.quando))), nome = k === 'prop' ? 'Eventos proprietários' : 'Eventos externos';
+  const L = [...g.lista].sort((a, b) => String(a.quando).localeCompare(String(b.quando))), nome = EV_CX[k] || EV_CX.ext;
   abrirFolha(`${nome} · ${brl2(g.total)}`, `<p class="explica"><b class="ev-tx-${k}">${nome}</b> · ${CX_ATIVO ? 'caixa de ' + cxDm() : 'caixa de hoje'} · à parte, fora do faturamento da Play. Toque no cliente para abrir o histórico.</p>
-    <div class="grupo cxf-l cxe-l">${L.map(x => `<button type="button" class="it tap cxf-it ev-${k}" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hora(dataDe(x.quando))}</span><div class="txt"><b>${esc(x.nome || 'Cliente')}${x.crianca && x.crianca !== x.nome ? ` <small>· ${esc(x.crianca)}</small>` : ''}</b><span>${esc(x.desc)} · ${dur(x.min)} · ${esc(formasCx(x.formas))}${u === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>`).join('')}</div>
+    <div class="grupo cxf-l cxe-l">${L.map(x => `<button type="button" class="it tap cxf-it ev-${k}" ${x.cid ? `data-act="historico" data-id="${x.cid}"` : 'disabled'}><span class="cxf-h num">${hora(dataDe(x.quando))}</span><div class="txt"><b>${esc(x.nome || 'Cliente')}${x.crianca && x.crianca !== x.nome ? ` <small>· ${esc(x.crianca)}</small>` : ''}</b><span>${esc(x.desc)}${x.min ? ' · ' + dur(x.min) : ''} · ${esc(formasCx(x.formas))}${u === 0 && unidades().length > 1 && x.uni ? ' · ' + esc(curtoUni(nomeUni(x.uni) || '')) : ''}</span></div><b class="num">${brl2(x.v)}</b></button>`).join('')}</div>
     <div class="total"><span>Total dos ${nome.toLowerCase()}</span><b class="num">${brl2(g.total)}</b></div>`); }
 function htmlCaixaDia0() {
   const hj = CX_ATIVO ? 'neste dia' : 'hoje', ontem = cxOntem(), selDia = `<div class="cx-dia" role="group" aria-label="Qual dia"><div class="seg">${[['', 'Hoje'], [ontem, 'Ontem']].map(([v, n]) => `<button type="button" class="tap" data-act="cx-dia" data-v="${v}" aria-pressed="${(CX_ATIVO || '') === v}">${n}</button>`).join('')}</div><label class="cx-data">Outro dia <input type="date" id="cx-data" max="${ontem}" value="${CX_ATIVO && CX_ATIVO !== ontem ? CX_ATIVO : ''}" aria-label="Escolher a data do caixa"></label></div>`;   /* 2.26 */
@@ -10502,7 +10603,7 @@ function papelCaixa0() { const u = cxUni(), K = contaCaixa(u), L = lojaPapel(u >
     <p class="c-cab"><span>Por forma de pagamento</span><span>Valor</span></p>${FORMAS_CX().filter(([f]) => f !== 'areceber' || K.soma.areceber > 0.004).map(([f, n]) => lin(n, brl2(K.soma[f] || 0))).join('')}
     <p class="c-div"></p><p class="c-cab"><span>Pelo que foi pago</span><span>Valor</span></p>
     ${LC.G.map(({ k, n, q, g }) => lin(n + (q == null ? '' : ' · qtd ' + q), brl2(g ? g.total : 0)) + (k === 'festa' && K.G.festa ? Object.entries(K.G.festa.itens || {}).map(([nm, v]) => `<p class="c-sub">${esc(nm)}: ${brl2(v)}</p>`).join('') : '')).join('')}
-    ${['prop', 'ext'].filter(k => K.ev[k] && (K.ev[k].n || Math.abs(K.ev[k].total) > 0.004)).map(k => lin(k === 'prop' ? 'Eventos proprietários' : 'Eventos externos', brl2(K.ev[k].total)) + `<p class="c-sub">à parte do Play · ${K.ev[k].n} ${K.ev[k].n === 1 ? 'evento' : 'eventos'}</p>`).join('')}
+    ${EV_KS.filter(k => K.ev[k] && (K.ev[k].n || Math.abs(K.ev[k].total) > 0.004)).map(k => lin(EV_CX[k], brl2(K.ev[k].total)) + `<p class="c-sub">à parte do Play · ${K.ev[k].n} ${k === 'conv' ? (K.ev[k].n === 1 ? 'convite' : 'convites') : K.ev[k].n === 1 ? 'evento' : 'eventos'}</p>`).join('')}
     ${K.devSem > 0 ? lin(CX_ATIVO ? 'Devolvido neste dia' : 'Devolvido hoje', '− ' + brl2(K.devSem)) + `<p class="c-sub">venda de outro dia cancelada · ${esc(formasCx(K.dev.formas))}</p>` : ''}
     ${LC.C.length ? lin('Sem os carrinhos', brl2(K.semCarr), ' c-total') + LC.C.map(x => lin(esc(x.n) + ' · qtd ' + x.q, brl2(x.v))).join('') + (K.dev.grupos.carrinhos ? `<p class="c-sub">carrinho devolvido: − ${brl2(K.dev.grupos.carrinhos)} (já tirado)</p>` : '') : ''}
     <p class="c-div"></p>${lin('TOTAL DO DIA', brl2(K.total), ' c-total')}${LC.ct && !K.kids ? '' : lin(CX_ATIVO ? 'Crianças no espaço neste dia' : 'Crianças no espaço hoje', String(K.kids))}
@@ -10716,7 +10817,7 @@ function painelDia(a, b) {   /* 3.90: a, b = a faixa de dias (só a prévia; o s
   const d0 = a ? new Date(a + 'T00:00:00') : new Date(agora), d1 = b ? new Date(b + 'T00:00:00') : new Date(agora); d0.setHours(0, 0, 0, 0); d1.setHours(0, 0, 0, 0); d1.setDate(d1.getDate() + 1);
   const den = q => q >= d0 && q < d1, o = new Map(), um = u => { if (!o.has(u)) o.set(u, { uni: u, faturado: 0, vendas: 0, desc: 0, recebido: 0, formas: Object.fromEntries(FORMAS.map(f => [f[0], 0])), cancelados: 0, cancelado: 0, sv: new Map(), hv: 0, hvN: 0, hc: 0, notas_c: 0, dias: {}, entradas: 0, saidas: 0, horas: Array(24).fill(0), mov: [], canc: [] }); return o.get(u); };
   const primeira = (unidades()[0] || {}).id || 0, uniDe = v => v ? v.uni || (crianca(v.crianca) || {}).uni || primeira : primeira;   // (prévia) os exemplos sem unidade ficam na primeira
-  for (const v of S.compras || []) if (!v.imp && den(v.quando)) { const x = um(uniDe(v)); if (evDoServ(v.servico)) { x.ev = centavos((x.ev || 0) + v.v); x.evN = (x.evN || 0) + 1; continue; } x.faturado = centavos(x.faturado + v.v); x.vendas++; x.desc = centavos(x.desc + (v.desc || 0));
+  for (const v of S.compras || []) if (!v.imp && den(v.quando)) { const x = um(uniDe(v)); if (evDoServ(v.servico) === 'conv') { if (v.v > 0.004) { x.cv = centavos((x.cv || 0) + v.v); x.cvN = (x.cvN || 0) + 1; } continue; } if (evDoServ(v.servico)) { x.ev = centavos((x.ev || 0) + v.v); x.evN = (x.evN || 0) + 1; continue; }   /* 4.58: o convite à parte (a entrada de R$ 0 pela lista não conta) */ x.faturado = centavos(x.faturado + v.v); x.vendas++; x.desc = centavos(x.desc + (v.desc || 0));
     const dk = isoDia(v.quando); x.dias[dk] = centavos((x.dias[dk] || 0) + v.v);
     if (ehPacoteVenda(v) && !v.alug && MAI(v.servico || '') !== CORT_SERV) { x.hv += minDe(v); x.hvN++; }   /* 3.90: as horas de pacote vendidas */
     if (v.v > 0) { const n = servDaVenda(v), s = x.sv.get(n) || { n, q: 0, v: 0 }; s.q++; s.v = centavos(s.v + v.v); x.sv.set(n, s); } }
@@ -10769,7 +10870,7 @@ function painelResumo(id, B = painelBase()) {
   return { id, hoje: !!B.hoje, rot: B.rot || 'hoje', dentro: dentro.length, passou: dentro.filter(c => situacaoTempo(c) === 'passou').length, carrinhos: B.A.filter(a => da(a.uni)).reduce((t, a) => t + (a.q || 1), 0), entradas, saidas, horas, mov, canc, dias,
     notas: conta('notas'), notasV: soma('notas_v'), notasC: conta('notas_c'), nfL: (B.N || []).filter(n => da(n.uni)),   /* 1.55 */
     hv: conta('hv'), hvN: conta('hvN'), hc: conta('hc'),   /* 3.90: as horas de pacote vendidas e as usadas (minutos) */
-    faturado: soma('faturado'), ev: soma('ev'), evN: conta('evN'), vendas: conta('vendas'), desc: soma('desc'), recebido: soma('recebido'), formas, cancelados: conta('cancelados'), cancelado: soma('cancelado'),
+    faturado: soma('faturado'), ev: soma('ev'), evN: conta('evN'), cv: soma('cv'), cvN: conta('cvN'), vendas: conta('vendas'), desc: soma('desc'), recebido: soma('recebido'), formas, cancelados: conta('cancelados'), cancelado: soma('cancelado'),
     servicos: [...sv.values()].sort((a, b) => b.v - a.v || b.q - a.q || a.n.localeCompare(b.n)) };
 }
 const painelTemAlgo = r => r.dentro + r.carrinhos + r.entradas + r.saidas + r.vendas + r.cancelados + (r.notas || 0) > 0 || r.faturado > 0 || r.recebido > 0 || r.desc > 0;
@@ -11095,7 +11196,7 @@ function telaPainel() {
   const kpis = tile('heroi', 'No espaço agora', r.dentro, r.passou ? `${r.passou} ${r.passou === 1 ? 'passou' : 'passaram'} do tempo` : r.dentro ? (r.dentro === 1 ? 'criança' : 'crianças') : 'ninguém por enquanto', r.passou ? 'pas' : '')
     + tile('', tit('Entradas', 'Entradas hoje'), r.entradas, r.saidas ? (hj ? `${r.saidas} ${r.saidas === 1 ? 'já saiu' : 'já saíram'}` : `${r.saidas} ${r.saidas === 1 ? 'saída' : 'saídas'}`) : hj ? 'nenhuma saída ainda' : 'nenhuma saída')
     + tile('', 'Carrinhos fora da loja', r.carrinhos, r.carrinhos ? (r.carrinhos === 1 ? 'ainda não voltou' : 'ainda não voltaram') : 'todos na loja')
-    + tile('', tit('Faturado', 'Faturado hoje'), brl(r.faturado), (r.vendas ? `${r.vendas} ${r.vendas === 1 ? 'venda' : 'vendas'}` : 'nenhuma venda') + (hj ? metaSub(id, r) : '') + (r.evN ? ` · <em class="pn-ev">eventos à parte ${brl(r.ev)}</em>` : ''))
+    + tile('', tit('Faturado', 'Faturado hoje'), brl(r.faturado), (r.vendas ? `${r.vendas} ${r.vendas === 1 ? 'venda' : 'vendas'}` : 'nenhuma venda') + (hj ? metaSub(id, r) : '') + (r.evN ? ` · <em class="pn-ev">eventos à parte ${brl(r.ev)}</em>` : '') + (r.cvN ? ` · <em class="pn-ev ev-tx-conv">convites à parte ${brl(r.cv)}</em>` : ''))
     + tile('', tit('Caixa', 'Caixa do dia'), brl(r.recebido), hj ? 'recebido desde a meia-noite' : 'recebido ' + esc(rot))
     + tile('', tit('Descontos', 'Descontos hoje'), brl(r.desc), r.cancelados ? `${r.cancelados} ${r.cancelados === 1 ? 'cancelamento' : 'cancelamentos'}${r.cancelado > 0 ? ' · ' + brl(r.cancelado) + ' não cobrados' : ''}` : 'nenhum cancelamento');
   const onde = id ? nomeDe(id) : varias ? 'todas as unidades' : U[0] ? U[0].nome : '';
@@ -11266,7 +11367,7 @@ function telaAprovar() {
 // No alto: os avisos (quando há), os pacotes e produtos. No pé: os atalhos para o Banco de horas e para o movimento do dia.
 function telaHoras() {
   const dentro = S.criancas.filter(c => c.entrou && veUni(c.uni)), n = dentro.length, passou = dentro.filter(c => situacaoTempo(c) === 'passou').length, fora = alugNaLista().length;   // fora: carrinhos e fusquinhas que saíram e ainda não voltaram
-  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>` + evChip() + cmagChip(), botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + bannerCmag() + htmlPend() + bannerFestas() + bannerFiados() + `
+  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>` + convChip() + cmagChip(), botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + bannerCmag() + htmlPend() + bannerFestas() + bannerFiados() + `
   <section class="espaco">
     <div class="esp-cab${inicioLista() ? ' lst' : ''}">
       <div class="campo"><input id="esp-busca" value="${esc(S.espBusca || '')}" placeholder="Buscar responsável, criança, telefone, CPF ou nº do cadastro" autocomplete="off" aria-label="Buscar responsável, criança, telefone ou CPF"></div>
@@ -11357,7 +11458,8 @@ function carrinhoDe(c, r) {
   const pac = [...new Set((r.pac || []).map(p => (S.cfg.pacotes || []).findIndex(y => y.h === p.h && y.v === p.v && (!p.tipo || tipoPac(y) === p.tipo) && (p.nome == null || (y.nome || '') === p.nome))).filter(i => i >= 0))];
   const pr = {}; for (const x of r.pr || []) { const p = produto(x.id); if (p && p.v === x.v && x.q > 0) pr[p.id] = Math.min(99, +x.q); }   // o produto continua na lista, com o mesmo valor
   const ev = [...new Set((r.ev || []).map(e => (S.cfg.eventos || []).findIndex(y => evTipo(y) === e.t && y.h === e.h && y.v === e.v && y.desc === e.desc)).filter(i => i >= 0))];   /* 3.89 */
-  return { id: c.id, q, pac, pr, ev, vq: servicoTempo() && !temVoucher(c) && !(voucherNaEntrada() && c.entrou) && +r.vq > 0 ? 1 : 0, entrar: r.entrar == null ? null : !!r.entrar };
+  const cv = [...new Set((r.cv || []).filter(id => { const x = convPorId(id); return x && +x.v > 0; }).map(Number))];   /* 4.58 */
+  return { id: c.id, q, pac, pr, ev, cv, vq: servicoTempo() && !temVoucher(c) && !(voucherNaEntrada() && c.entrou) && +r.vq > 0 ? 1 : 0, entrar: r.entrar == null ? null : !!r.entrar };
 }
 const linhasDoRascunho = (c, r) => linhasDoCarrinho(carrinhoDe(c, r), r.item || '', r.valor || '');
 // reg = a última linha do dia que este aparelho conhecia ao guardar; uv = a última venda da criança (vem do servidor).
@@ -11383,9 +11485,9 @@ function textoPend(c) { // em que etapa parou o atendimento desta criança
 function guardarRascunho() {
   const k = CARRINHO, ok = $('#folha #v-ok'); if (ETAPA_FEITA || !k || !ok || +ok.dataset.id !== k.id) return false; const c = crianca(k.id); if (!c) return false;
   const q = {}; for (const x of S.cfg.servicos || []) if (k.q[x.id] > 0) q[x.id] = k.q[x.id];
-  const item = val('v-item'), novo = { n: c.nome, q, pac: k.pac.map(i => (S.cfg.pacotes || [])[i]).filter(Boolean).map(p => ({ h: p.h, v: p.v, tipo: tipoPac(p), nome: p.nome || '' })), pr: (S.produtos || []).filter(p => (k.pr || {})[p.id] > 0).map(p => ({ id: p.id, v: p.v, q: k.pr[p.id] })), ev: (k.ev || []).map(i => (S.cfg.eventos || [])[i]).filter(Boolean).map(e => ({ t: evTipo(e), h: e.h, v: e.v, desc: e.desc })), vq: k.vq ? 1 : 0, item, valor: item ? val('v-valor') : '', entrar: k.entrar == null ? null : !!k.entrar, reg: MODO === 'servidor' ? ULT_REG : null };
+  const item = val('v-item'), novo = { n: c.nome, q, pac: k.pac.map(i => (S.cfg.pacotes || [])[i]).filter(Boolean).map(p => ({ h: p.h, v: p.v, tipo: tipoPac(p), nome: p.nome || '' })), pr: (S.produtos || []).filter(p => (k.pr || {})[p.id] > 0).map(p => ({ id: p.id, v: p.v, q: k.pr[p.id] })), ev: (k.ev || []).map(i => (S.cfg.eventos || [])[i]).filter(Boolean).map(e => ({ t: evTipo(e), h: e.h, v: e.v, desc: e.desc })), cv: (k.cv || []).slice(), vq: k.vq ? 1 : 0, item, valor: item ? val('v-valor') : '', entrar: k.entrar == null ? null : !!k.entrar, reg: MODO === 'servidor' ? ULT_REG : null };
   const velho = RASC[c.id];
-  if (!Object.keys(q).length && !novo.pac.length && !novo.pr.length && !novo.ev.length && !novo.vq && !item) { if (velho) { delete RASC[c.id]; salvarEtapas(); } return false; }
+  if (!Object.keys(q).length && !novo.pac.length && !novo.pr.length && !novo.ev.length && !novo.cv.length && !novo.vq && !item) { if (velho) { delete RASC[c.id]; salvarEtapas(); } return false; }
   if (velho && JSON.stringify({ ...velho, em: 0, reg: 0 }) === JSON.stringify({ ...novo, em: 0, reg: 0 })) return true;   // nada mudou: a hora em que parou continua a mesma
   RASC[c.id] = { ...novo, em: Date.now() }; salvarEtapas(); return true;
 }
@@ -11529,7 +11631,7 @@ const abriuDe = c => c && c.entrou && !c.festa && c.vabriu ? c.vabriu : '';
    carrinho (o que sai da loja e volta: o fusquinha, o de bebê). Venda só de carrinho não dá entrada na recreação */
 const linhaCarro = l => !!l && (!!l.aberto || (!!l.s && (x => !!x && !!x.volta && !ehTempo(x))(servicoDe(l.s))));
 const abreAgora = L => { const cr = CARRINHO && crianca(CARRINHO.id), en = $('#v-entrar-campo'), cb = $('#v-entrar'); return !!cr && !cr.entrou && L.length > 0 && !!en && !en.hidden && !!cb && cb.checked; };
-const precisaVend = L => !(CARRINHO && CARRINHO.festa) && (L.some(l => l.pac != null || !!l.prod || l.ev != null) || abreAgora(L));   /* 3.89: o evento também pede quem vendeu */
+const precisaVend = L => !(CARRINHO && CARRINHO.festa) && (L.some(l => l.pac != null || !!l.prod || l.ev != null || l.cv != null) || abreAgora(L));   /* 3.89: o evento também pede quem vendeu */
 const htmlVend = () => `<div class="vend" id="v-vend" role="radiogroup" aria-label="Quem está atendendo" hidden><p class="vend-t"><span id="v-vend-t">Quem está vendendo?</span><span class="leve" id="v-vend-l"> · toque no seu nome (a cada venda)</span></p><p class="vend-abriu" id="v-vend-abriu" hidden></p><div class="vend-b">${vendedorasLista().map(n => `<button type="button" class="tap" role="radio" aria-checked="false" data-act="vend" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`;
 /* 3.95 (o dono: "quando o gestor for fazer um lançamento, ele tem que escolher para qual unidade ele está lançando. Se é para Anália,
    Morumbi, se ele estiver na Play"; "Esse campo precisa aparecer só para o gestor, porque o operador já fica fixo numa unidade"): na venda
@@ -11647,7 +11749,8 @@ function atualizarCarrinho() { // redesenha as linhas dos serviços e o total a 
   { const rs = $('#v-pac-resumo'), det = $('#v-pacotes'); if (rs && det) { const sel = CARRINHO.pac.map(i => S.cfg.pacotes[i]).filter(Boolean), np = (S.cfg.pacotes || []).length;   // fechada, a lista diz o que foi escolhido
       rs.innerHTML = sel.length ? sel.map(x => `<b>${dur(x.h * 60)} · ${brl(x.v)}</b>${x.nome ? ' ' + esc(x.nome) : ''}`).join(' + ') : `${np} ${np === 1 ? 'pacote' : 'pacotes'}`; det.classList.toggle('tem', !!sel.length); } }
   $$('#v-eventos [data-i]').forEach(b => b.setAttribute('aria-pressed', (CARRINHO.ev || []).includes(+b.dataset.i)));   /* 3.89 */
-  { const rs = $('#v-ev-resumo'), det = $('#v-eventos'); if (rs && det) { const sel = (CARRINHO.ev || []).map(i => (S.cfg.eventos || [])[i]).filter(Boolean), ne = (S.cfg.eventos || []).filter(evNoLocal).length;
+  { const cv = $('#v-conv'); if (cv) cv.innerHTML = convNoAtendimento(); }   /* 4.58 */
+  { const rs = $('#v-ev-resumo'), det = $('#v-eventos'); if (rs && det) { const sel = (CARRINHO.ev || []).map(i => (S.cfg.eventos || [])[i]).filter(Boolean), ne = (S.cfg.eventos || []).filter(evVisivel).length;
       rs.innerHTML = sel.length ? sel.map(x => `<b class="ev-tx-${evTipo(x)}">${dur(x.h * 60)} · ${brl(x.v)}</b> ${esc(x.desc)}`).join(' + ') : `${ne} ${ne === 1 ? 'evento' : 'eventos'}`; det.classList.toggle('tem', !!sel.length); det.dataset.ev = sel.length && sel.every(x => evTipo(x) === 'ext') ? 'ext' : 'prop'; } }
   const pr = $('#v-produtos .prods'); if (pr) pr.innerHTML = prodsDaLoja().map(botaoProduto).join(''); divRedesenha();   /* 3.31 */
   { const es = $('#v-entrar-saldo'); if (es) es.hidden = !!linhasDoCarrinho().length || !!CARRINHO.soVenda; }
@@ -11656,7 +11759,7 @@ function atualizarCarrinho() { // redesenha as linhas dos serviços e o total a 
   const L = linhasDoCarrinho(), total = centavos(L.reduce((t, l) => t + l.v, 0) + divExtra()), min = L.reduce((t, l) => t + l.min, 0), t = $('#v-total'), ok = $('#v-ok');   /* 3.78: + o que passou do pacote */
   if (t) t.textContent = brl(total); if (ok) { ok.disabled = !L.length; ok.innerHTML = !L.length ? `${ic(IC.check)} Escolha o serviço` : total > 0 ? `${VOLTA_SAIDA ? 'Somar na saída' : 'Pagamento'} · ${brl(total)} ${ic(IC.vai, 18, 2.6)}` : L.some(l => l.aberto) ? `${ic(IC.check)} Registrar a saída${qtdAbertos(L) > 1 ? ' de ' + qtdAbertos(L) + ' carrinhos' : ''} · ${ITENS_ABERTO}` : `${ic(IC.check)} Registrar · ${brl(total)}`; }
   const m = $('#v-tempo'), vc = L.find(l => l.cobre); if (m) { m.hidden = !min && !vc; m.textContent = (min ? `Entra ${dur(min)} de recreação no saldo: fica com ${hm(saldoAgora(crianca(CARRINHO.id)) + min)}. ` : '') + (vc ? `O voucher cobre ${porExt(periodo())} desta visita: ${brl(umaCobranca(crianca(CARRINHO.id)))} a menos na saída.` : ''); }
-  const en = $('#v-entrar-campo'), cb = $('#v-entrar'), cr = crianca(CARRINHO.id), soCarros = L.length > 0 && L.every(linhaCarro); if (en) en.hidden = !(L.length && cr) || soCarros;   /* 2.20: só carrinho: a criança não entra (sem sapateira) */
+  const en = $('#v-entrar-campo'), cb = $('#v-entrar'), cr = crianca(CARRINHO.id), soCarros = L.length > 0 && (L.every(linhaCarro) || L.every(l => l.cv != null));   /* 4.58: só o convite também não dá entrada (a entrada é no dia da festa) */ if (en) en.hidden = !(L.length && cr) || soCarros;   /* 2.20: só carrinho: a criança não entra (sem sapateira) */
   { const sl = $('#v-ent-sel'); if (sl) sl.hidden = soCarros; }   // 1.15: a entrada pode ir junto com qualquer venda (sem horas, a criança entra na recreação avulsa)
   if (cb && CARRINHO.entrar == null) cb.checked = min > 0;
   if (cb) { const vou = !!CARRINHO.vq && voucherNaEntrada() && L.some(l => l.vou); if (vou) cb.checked = true; cb.disabled = vou; const nv = $('#v-entrar-vou'); if (nv) nv.hidden = !vou; }   // 1.35: o voucher é dado na entrada   // vem marcada quando a venda tem recreação (pacote, voucher); a venda só de carrinho ou de produto não dá a entrada sozinha (o carrinho é usado fora da loja): quem quiser, marca. Se a pessoa mexer, vale a escolha dela
@@ -11677,7 +11780,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
   if (VOU_CAD.has(c.id)) { VOU_CAD.delete(c.id); if (!c.entrou && !temVoucher(c) && servicoTempo()) CARRINHO.vq = 1; }   /* 2.35: o voucher marcado no cadastro */   // cada atendimento começa sem forma de pagamento escolhida (e sem desconto)
   CARRINHO.visto = MODO === 'servidor' ? ULT_REG : 0;   // a última linha do dia que esta tela conhecia ao abrir: o servidor avisa se a criança ganhou outra venda depois
   const it = itemPre(pre);   // 0.98: a venda começou em "Pacotes e produtos": o pacote (ou o produto) escolhido lá já entra na venda
-  if (it && !it.semItem) { if (pre.pac != null) { if (!CARRINHO.pac.includes(pre.pac)) CARRINHO.pac.push(pre.pac); } else CARRINHO.pr[pre.prod] = Math.max(1, CARRINHO.pr[pre.prod] || 0); }
+  if (it && !it.semItem) { if (pre.conv) { if (!(CARRINHO.cv || []).includes(pre.conv)) CARRINHO.cv = [...(CARRINHO.cv || []), pre.conv]; } else if (pre.pac != null) { if (!CARRINHO.pac.includes(pre.pac)) CARRINHO.pac.push(pre.pac); } else CARRINHO.pr[pre.prod] = Math.max(1, CARRINHO.pr[pre.prod] || 0); }
   const semH = VOLTA_SAIDA && SEMH ? crianca(SEMH) : null; SEMH = 0;
   const notaPre = semH ? `<p class="retoma" id="v-pre">${ic(IC.presente, 16)}<span><b>${esc(semH.nome)} está sem horas no pacote.</b> Escolha o pacote e toque em <b>Somar na saída</b>: o pacote entra na conta e o tempo sai dele.</span></p>` : it && it.vpac ? `<p class="retoma" id="v-pre">${ic(IC.presente, 16)}<span>${pre && pre.cpf ? `<b>Venda do pacote para ${esc(c.resp || c.nome)}, sem entrada.</b> As horas ficam no CPF: qualquer criança dele usa. Escolha o pacote e toque em Pagamento. O comprovante sai como sempre.` : '<b>Venda do pacote, sem entrada.</b> Escolha o pacote e toque em Pagamento: a criança não entra agora. O comprovante sai como sempre.'}</span></p>` : it && it.semItem ? '' : it ? `<p class="retoma" id="v-pre">${ic(it.pac ? IC.presente : IC.sacola, 16)}<span><b>${esc(it.curto)} já está na venda.</b> Confira e toque em Pagamento.</span></p>` : '';
   abrirFolha('Atendimento', `<div id="v-escolha" class="atd"><div class="at-cli">
@@ -11686,7 +11789,7 @@ function folhaVender(id, primeira, pre, voltaSaida) { // primeira: acabou de sai
     ${comSaldoFicha(c) ? `<div class="h-saldo f-saldo" data-ficha-saldo="${c.id}" data-k="${pacMin(c)}|${usadoAgora(c)}" aria-label="Horas do cliente">${saldoFicha(c)}</div>` : ''}
     ${semIdface() && !c.entrou ? htmlEntSel(c) + btEntrar(c) : ''}</div><div class="at-itens">${blocoFestaEntrada(c)}
     ${nota}${notaPre}${VOLTA_SAIDA ? `<p class="retoma" id="v-volta">${ic(IC.sair, 16)}<span><b>Adicionar à saída de ${esc(c.nome)}.</b> Escolha o que o cliente leva: entra no pagamento da saída, que abre de novo em seguida.</span></p>` : ''}<div class="campo">${!servicoTempo() ? '<label>Qual serviço?</label>' : !semIdface() ? '<label>Tempo de recreação <span class="leve">· avulso, de ' + porExt(periodo()) + ' em ' + porExt(periodo()) + '</span></label>' : ''}<div class="servicos" id="v-servicos">${linhasServico('tempo')}</div>${cmagEntHtml(c)}<div class="vch-obs-c" id="v-vou-obs" hidden><label for="v-vou-obs-in">Observação do voucher <span class="leve">· opcional</span></label><input id="v-vou-obs-in" value="${esc((CARRINHO && CARRINHO.vobs) || '')}" maxlength="120" autocomplete="off" autocapitalize="characters" placeholder="EX.: CUPOM DO SHOPPING Nº 1234"></div></div>
-    ${pacotesNoAtendimento()}<div id="v-div">${htmlDivPac()}</div>${eventosNoAtendimento()}
+    <div id="v-conv">${convNoAtendimento()}</div>${pacotesNoAtendimento()}<div id="v-div">${htmlDivPac()}</div>${eventosNoAtendimento()}
     ${outrosServicos().length ? `<div class="campo"><label>Outros serviços</label><div class="servicos" id="v-servicos2">${linhasServico('outros')}</div></div>` : ''}
     ${produtosNoAtendimento()}
     <details class="outro"${r && r.item ? ' open' : ''}><summary>Outro item</summary><div class="outro-item"><input id="v-item" value="${esc(r ? r.item || '' : '')}" placeholder="O que foi" autocomplete="off" maxlength="40" aria-label="O que foi vendido"><input id="v-valor" value="${esc(r ? r.valor || '' : '')}" inputmode="decimal" placeholder="R$" autocomplete="off" aria-label="Valor em reais"></div></details>${ehCasaTom(minhaUni()) ? '' : htmlCortPedido(c)}</div>
@@ -14604,8 +14707,8 @@ function telaAjustes0() {
       ${gestor() ? `<div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.agenda, 20)} Eventos</h2><button class="link tap" data-act="evento-novo">Novo evento</button></div>
         ${(cfg.eventos || []).length ? `<div class="grupo">${cfg.eventos.map((e, i) => `<button class="it tap ev-it ev-${evTipo(e)}" data-act="evento-editar" data-i="${i}"><div class="txt"><b>${esc(e.desc)} · ${dur(e.h * 60)} · ${brl(e.v)}</b><span><b class="ev-tx-${evTipo(e)}">${EV_NOME[evTipo(e)]}</b> · ${esc(evOndeTxt(e))}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
         <p class="explica">Só o gestor cria e muda. <b class="ev-tx-prop">Proprietário em azul</b>, <b class="ev-tx-ext">externo em roxo</b>. É só pacote de horas (sem produto); a atendente não muda o valor, só dá desconto. ${(cfg.eventos || []).length ? 'Aparecem no atendimento, embaixo dos pacotes.' : 'Nenhum evento cadastrado por enquanto.'} Entram no caixa, mas no centro de custo do evento, fora do faturamento da Play: no caixa e nas Finanças aparecem à parte, com quem comprou. Um pacote que na verdade é evento proprietário passa para cá pelo botão azul dentro do pacote.</p>
-        ${evListasAjustes()}
-      </div>` : ''}
+      </div>
+      ${convAjustes()}` : ''}
       <div class="card"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.sacola, 20)} Produtos do pacote</h2><span style="display:flex;gap:14px;flex-wrap:wrap">${gestor() ? '<button class="link tap" data-act="produtos-importar">Importar relação</button>' : ''}<button class="link tap" data-act="produto-novo">Novo produto</button></span></div>
         ${(() => { const so = (S.produtos || []).filter(p => !prodNaLoja(p, 'play')).length; return so ? `<p class="explica" id="aj-prod-ct">${impNum(so)} ${so === 1 ? 'produto é só' : 'produtos são só'} da Casa Tom: ${so === 1 ? 'ele aparece' : 'eles aparecem'} na Casa Tom (Produtos).</p>` : ''; })()}
         ${(S.produtos || []).some(p => prodNaLoja(p, 'play')) ? `<div class="grupo">${(S.produtos || []).filter(p => prodNaLoja(p, 'play')).map(p => `<button class="it tap" data-act="produto-editar" data-id="${p.id}"><div class="txt"><b>${esc(p.n)} · ${brl(p.v)}</b><span${estFalta(p) ? ' style="color:var(--erro);font-weight:800"' : ''}>${p.est == null ? 'sem controle de estoque' : estTxt(p)}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
@@ -14952,7 +15055,7 @@ const ACOES = {
   'serv-menos': el => { if (!CARRINHO) return; CARRINHO.q[el.dataset.s] = Math.max(0, (CARRINHO.q[el.dataset.s] || 0) - 1); atualizarCarrinho(); },
   'ev-marca': el => { if (!CARRINHO) return; const i = +el.dataset.i, E = CARRINHO.ev || []; CARRINHO.ev = E.includes(i) ? E.filter(k => k !== i) : [...E, i]; atualizarCarrinho();   /* 3.89 */
     const d = el.closest('details'); if (d && CARRINHO.ev.includes(i)) d.open = false; },
-  'cx-ev': el => folhaCxEv(el.dataset.k === 'prop' ? 'prop' : 'ext'),   /* 3.89: o que foi vendido e para quem */
+  'cx-ev': el => folhaCxEv(EV_KS.includes(el.dataset.k) ? el.dataset.k : 'ext'),   /* 3.89: o que foi vendido e para quem */
   'evento-novo': () => { if (gestor()) folhaEvento(null); },
   'evento-editar': el => { if (gestor()) folhaEvento(+el.dataset.i); },
   'evento-tipo': el => $$('#ev-tipo button').forEach(b => b.setAttribute('aria-pressed', b === el)),
@@ -15262,11 +15365,21 @@ const ACOES = {
   'ev-tirar': el => evTirar(+el.dataset.l),
   'ev-voltar': el => evVoltarPergunta(+el.dataset.l),   /* 4.55 */
   'ev-voltar-ok': el => evVoltar(+el.dataset.l, el),
-  'ev-importar': el => folhaEvImportar(el.dataset.ev || '', el.dataset.uni ? +el.dataset.uni : null),
+  'ev-importar': el => folhaEvImportar(el.dataset.ev || '', el.dataset.uni ? +el.dataset.uni : null, convDoEv(el.dataset.ev || '', el.dataset.uni ? +el.dataset.uni : null)),
   'ev-conferir': () => evConferir(),
   'ev-salvar': el => evSalvar(el),
   'ev-encerrar': () => evEncerrarPergunta(),
   'ev-encerrar-ok': () => evEncerrar(),
+  'convites': () => folhaConvites(),   /* 4.58 */
+  'cv-lista': el => { const x = convPorId(el.dataset.id); if (x) folhaEvLista(x.nome, x.uni); },
+  'cv-vender': el => convVender(+el.dataset.id),
+  'cv-tirar': el => { if (!CARRINHO) return; CARRINHO.cv = (CARRINHO.cv || []).filter(k => +k !== +el.dataset.id); atualizarCarrinho(); },
+  'cv-ajustes': () => { fecharFolha(); trocarTela('ajustes'); setTimeout(() => ajMostra('#aj-convites'), 350); },
+  'convite-novo': () => folhaConvite(0),
+  'convite-editar': el => folhaConvite(+el.dataset.id),
+  'convite-salvar': el => convSalvar(el, +el.dataset.id || 0),
+  'convite-encerrar': el => convEncerrarPergunta(+el.dataset.id),
+  'convite-encerrar-ok': el => convEncerrar(+el.dataset.id, el),
   'festa-entrar-q': el => { const f = festaPorId(+el.dataset.id); if (!f) return; folhaParaQuem({ festaEntra: f.id }); },
   'fv-uni': el => { $$('#fv-uni [data-v]').forEach(b => b.setAttribute('aria-pressed', b === el)); },
   'fv-salvar': () => salvarFestaVer(),
@@ -15290,7 +15403,7 @@ const ACOES = {
   'festa-menos': () => { const f = CARRINHO && CARRINHO.festa; if (!f) return; f.extra = Math.max(0, (f.extra || 0) - 1); atualizarFesta(); },
   'sap-todas': () => { SAP_TODAS = !SAP_TODAS; redesenharSap(); },
   'pp-vender': el => { const pre = el.dataset.pac != null ? { pac: +el.dataset.pac } : { prod: +el.dataset.prod }; if (itemPre(pre)) folhaParaQuem(pre); },   /* 0.98: um toque no pacote (ou no produto) começa a venda: falta dizer para quem */
-  'pq-trocar': () => folhaPacotes(ABA_PP),
+  'pq-trocar': () => { if (PQ && PQ.conv) { PQ = null; folhaConvites(); return; } folhaPacotes(ABA_PP); },   /* 4.58: o convite volta para a lista das festas */
   'pq-crianca': el => { if (PQ && PQ.cortesia) { PQ = null; folhaCortesia(+el.dataset.id); return; }   /* 3.26 */ const pre = PQ, id = +el.dataset.id; if (!crianca(id)) return; PQ = null; atender(id, false, pre); },
   'pq-resp': el => { if (PQ && PQ.cortesia) { PQ = null; folhaCortesia(+el.dataset.id); return; }   /* 3.26 */ const pre = PQ ? { ...PQ, cpf: true } : null, id = +el.dataset.id; if (!crianca(id) || !pre) return; PQ = null; atender(id, false, pre); },   /* 2.94: a venda pelo responsável */
   'pq-cadastrar': () => { const pre = PQ, q = val('pq-busca'), cpf = soNumerosBusca(q) && (soDig(q).length < 11 || cpfValido(q)) ? cpfFmt(q) : '';   /* 2.25: um telefone não vira CPF */ PQ = null; folhaCrianca(null, null, { pre, cpf }); },

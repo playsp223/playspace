@@ -22,13 +22,13 @@ function finResumo(array $in): array {
   };
   $passa = function (string $g, string $n) use ($prod): bool { if ($prod === '') return true; if (strpos($prod, 'g:') === 0) return substr($prod, 2) === $g; return substr($prod, 2) === $g . '|' . $n; };
   $uni = []; $U = function (int $u) use (&$uni) { if (!isset($uni[$u])) $uni[$u] = ['faturado' => 0.0, 'vendas' => 0, 'recebido' => 0.0, 'devolvido' => 0.0, 'aberto' => 0.0, 'visitas' => 0, 'criancas' => 0, 'festaVisitas' => 0, 'agora' => 0,
-    'cancN' => 0, 'cancV' => 0.0, 'desfN' => 0, 'foraN' => 0, 'nfN' => 0, 'nfV' => 0.0, 'nfCN' => 0, 'nfCV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'descPct' => 0.0, 'pcdN' => 0, 'pcdV' => 0.0, 'voucherN' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0]; };
+    'cancN' => 0, 'cancV' => 0.0, 'desfN' => 0, 'foraN' => 0, 'nfN' => 0, 'nfV' => 0.0, 'nfCN' => 0, 'nfCV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'descPct' => 0.0, 'pcdN' => 0, 'pcdV' => 0.0, 'voucherN' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0, 'evConvN' => 0, 'evConvV' => 0.0]; };
   $nomeUsu = []; foreach ($db->query('SELECT id, nome FROM usuarios')->fetchAll() as $x) $nomeUsu[(int)$x['id']] = (string)$x['nome'];
   // vendas: o faturado, os grupos (recreação, pacotes, festa, produtos, carrinhos), os pacotes por nome, por dia e por atendente
   $grupos = []; $pacotes = []; $porDia = []; $atend = [];
   $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, servico s, (COALESCE(produto_id, 0) > 0) pr, alug a, minutos m, auto au, voucher vo, COUNT(*) n, SUM(valor > 0.004) nv, SUM(valor > 0.004 AND auto = 0) nr, COALESCE(SUM(valor), 0) v
-    FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u, s, pr, a, (minutos > 0), auto, (voucher != ''), (CASE WHEN minutos > 0 THEN minutos ELSE 0 END)");
-  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);
+    FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) GROUP BY u, s, pr, a, (minutos > 0), auto, (voucher != ''), (CASE WHEN minutos > 0 THEN minutos ELSE 0 END)");
+  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $v = round((float)$l['v'], 2); $nv = (int)$l['nv'];
     $uni[$u]['faturado'] = round($uni[$u]['faturado'] + $v, 2); $uni[$u]['vendas'] += (int)$l['nr']; if ((string)$l['vo'] !== '') $uni[$u]['voucherN'] += (int)$l['n'];
     if ($nv < 1 && $v <= 0.004) continue;
@@ -40,15 +40,15 @@ function finResumo(array $in): array {
   /* 2.40 (Finanças 5.5): o produto que foi dentro do pacote (o nome escrito no "Alterar pacote"): o que mais sai */
   $prodPac = []; $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, prod_nome n, COUNT(*) q, COALESCE(SUM(prod_valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND prod_nome != '' GROUP BY u, n");
   $q->execute([$ini, $fim]); foreach ($q->fetchAll() as $l) $prodPac[] = ['u' => (int)$l['u'], 'n' => (string)$l['n'], 'q' => (int)$l['q'], 'v' => round((float)$l['v'], 2)];
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) GROUP BY u, d ORDER BY d');
-  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); foreach ($q->fetchAll() as $l) $porDia[] = ['u' => (int)$l['u'], 'd' => (string)$l['d'], 'v' => round((float)$l['v'], 2)];
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, por, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) AND valor > 0.004 AND auto = 0 GROUP BY u, por');
-  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); foreach ($q->fetchAll() as $l) $atend[] = ['u' => (int)$l['u'], 'nome' => $nomeUsu[(int)$l['por']] ?? 'Sem nome', 'n' => (int)$l['n'], 'v' => round((float)$l['v'], 2)];
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) GROUP BY u, d ORDER BY d');
+  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); foreach ($q->fetchAll() as $l) $porDia[] = ['u' => (int)$l['u'], 'd' => (string)$l['d'], 'v' => round((float)$l['v'], 2)];
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, por, COUNT(*) n, COALESCE(SUM(valor), 0) v FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) AND valor > 0.004 AND auto = 0 GROUP BY u, por');
+  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); foreach ($q->fetchAll() as $l) $atend[] = ['u' => (int)$l['u'], 'nome' => $nomeUsu[(int)$l['por']] ?? 'Sem nome', 'n' => (int)$l['n'], 'v' => round((float)$l['v'], 2)];
   /* 3.32 (o dono: "quem vendeu, a quantidade de produto que vendeu, a quantidade de pacote que vendeu, o nome das meninas"): por unidade e
      por atendente (a vendedora marcada na venda; sem ela, quem lançou): os pacotes (quantos e o valor), os produtos (quantos e o valor) e o
      resto (recreação, festa, carrinho). O que o sistema lançou sozinho e o que não tem valor (cortesia, voucher) não entram */
-  $vds = []; $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, TRIM(COALESCE(vendedora, '')) vd, por, servico s, (COALESCE(produto_id, 0) > 0) pr, alug a, minutos m, auto au, voucher vo, COALESCE(qtd, 0) qt, valor val FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?) AND valor > 0.004 AND auto = 0");
-  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);
+  $vds = []; $q = $db->prepare("SELECT COALESCE(unidade_id, 0) u, TRIM(COALESCE(vendedora, '')) vd, por, servico s, (COALESCE(produto_id, 0) > 0) pr, alug a, minutos m, auto au, voucher vo, COALESCE(qtd, 0) qt, valor val FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?) AND valor > 0.004 AND auto = 0");
+  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $n = (string)$l['vd'] !== '' ? mb_strtoupper((string)$l['vd']) : mb_strtoupper($nomeUsu[(int)$l['por']] ?? 'SEM NOME'); $k = $u . '|' . $n; $v = round((float)$l['val'], 2);
     if (!isset($vds[$k])) $vds[$k] = ['u' => $u, 'n' => $n, 'pacN' => 0, 'pacV' => 0.0, 'proN' => 0, 'proV' => 0.0, 'outV' => 0.0, 'tot' => 0.0];
     $g = grupoDoCaixa(['s' => (string)$l['s'], 'pr' => (int)$l['pr'], 'a' => (string)$l['a'], 'm' => (int)$l['m'], 'au' => (int)$l['au'], 'vo' => (string)$l['vo']]);
@@ -59,20 +59,20 @@ function finResumo(array $in): array {
   usort($vds, fn($a, $b) => ($b['tot'] <=> $a['tot']) ?: strcmp($a['n'], $b['n']));
   // recebido: os pagamentos do período (na unidade em que o dinheiro entrou), menos o devolvido no período
   $formas = [];
-  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND p.quando < ? AND v.servico NOT IN (?, ?) GROUP BY u, f');
-  $q->execute([$ini, $fim, SERV_EV_EXT, SERV_EV_PROP]);   /* 3.89: sem os eventos */ foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] + $t, 2); $formas[$u . '|' . $l['f']] = ['u' => $u, 'f' => (string)$l['f'], 'v' => round(($formas[$u . '|' . $l['f']]['v'] ?? 0) + $t, 2)]; }
-  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, forma f, COALESCE(SUM(valor), 0) t FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?) GROUP BY u, f');
-  $q->execute([$ini, $fim, 'ev_ext', 'ev_prop']); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['devolvido'] = round($uni[$u]['devolvido'] + $t, 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] - $t, 2);
+  $q = $db->prepare('SELECT COALESCE(p.unidade_id, v.unidade_id, 0) u, p.forma f, COALESCE(SUM(p.valor), 0) t FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.quando >= ? AND p.quando < ? AND v.servico NOT IN (?, ?, ?) GROUP BY u, f');
+  $q->execute([$ini, $fim, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);   /* 3.89: sem os eventos */ foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] + $t, 2); $formas[$u . '|' . $l['f']] = ['u' => $u, 'f' => (string)$l['f'], 'v' => round(($formas[$u . '|' . $l['f']]['v'] ?? 0) + $t, 2)]; }
+  $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, forma f, COALESCE(SUM(valor), 0) t FROM estornos WHERE quando >= ? AND quando < ? AND grupo NOT IN (?, ?, ?) GROUP BY u, f');
+  $q->execute([$ini, $fim, 'ev_ext', 'ev_prop', 'ev_conv']); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['devolvido'] = round($uni[$u]['devolvido'] + $t, 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] - $t, 2);
     $formas[$u . '|' . $l['f']] = ['u' => $u, 'f' => (string)$l['f'], 'v' => round(($formas[$u . '|' . $l['f']]['v'] ?? 0) - $t, 2)]; }
   // 1.49 (auditoria): a venda cancelada em outro dia leva junto o pagamento dela (que é apagado) e deixa o estorno com o dia em que tinha sido
   // paga: esse dinheiro volta ao Recebido daquele dia (senão sairia duas vezes: o pagamento apagado e o estorno)
-  $q = $db->prepare('SELECT COALESCE(pago_uni, unidade_id, 0) u, forma f, COALESCE(SUM(valor), 0) t FROM estornos WHERE pago_em >= ? AND pago_em < ? AND grupo NOT IN (?, ?) GROUP BY u, f');   // 1.91: na unidade em que tinha entrado
-  $q->execute([$ini, $fim, 'ev_ext', 'ev_prop']); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] + $t, 2);
+  $q = $db->prepare('SELECT COALESCE(pago_uni, unidade_id, 0) u, forma f, COALESCE(SUM(valor), 0) t FROM estornos WHERE pago_em >= ? AND pago_em < ? AND grupo NOT IN (?, ?, ?) GROUP BY u, f');   // 1.91: na unidade em que tinha entrado
+  $q->execute([$ini, $fim, 'ev_ext', 'ev_prop', 'ev_conv']); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $t = round((float)$l['t'], 2); $uni[$u]['recebido'] = round($uni[$u]['recebido'] + $t, 2);
     $formas[$u . '|' . $l['f']] = ['u' => $u, 'f' => (string)$l['f'], 'v' => round(($formas[$u . '|' . $l['f']]['v'] ?? 0) + $t, 2)]; }
   // em aberto: o vendido no período que ainda não foi pago
   $q = $db->prepare('SELECT COALESCE(v.unidade_id, 0) u, COALESCE(SUM(v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0)), 0) f FROM vendas v
-    WHERE v.quando >= ? AND v.quando < ? AND v.servico NOT IN (?, ?, ?) AND v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) > 0.004 GROUP BY u');
-  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $uni[$u]['aberto'] = round((float)$l['f'], 2); }
+    WHERE v.quando >= ? AND v.quando < ? AND v.servico NOT IN (?, ?, ?, ?) AND v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) > 0.004 GROUP BY u');
+  $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $uni[$u]['aberto'] = round((float)$l['f'], 2); }
   // as crianças: as visitas que terminaram no período (e quantas crianças diferentes), as que estão no espaço agora e as festas marcadas
   $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n, COUNT(DISTINCT crianca_id) c, SUM(festa_id IS NOT NULL) f FROM visitas WHERE saiu >= ? AND saiu < ? GROUP BY u');
   $q->execute([$ini, $fim]); foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $uni[$u]['visitas'] = (int)$l['n']; $uni[$u]['criancas'] = (int)$l['c']; $uni[$u]['festaVisitas'] = (int)$l['f']; }
@@ -81,8 +81,8 @@ function finResumo(array $in): array {
   $q = $db->prepare('SELECT COALESCE(unidade_id, 0) u, COUNT(*) n FROM festas WHERE data >= ? AND data <= ? GROUP BY u'); $q->execute([$de, $ate]);
   foreach ($q->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $uni[$u]['festas'] = (int)$l['n']; }
   // 1.53: cada venda do período, uma a uma: o "produto a produto" (sempre de tudo) e, com o filtro de produto, os números só daquilo
-  $porItem = []; $VQ = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, servico s, COALESCE(produto_id, 0) pr, alug a, minutos m, auto au, voucher vo, valor v, COALESCE(qtd, 1) qtd, por FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?)');
-  $VQ->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); $VL = $VQ->fetchAll();
+  $porItem = []; $VQ = $db->prepare('SELECT COALESCE(unidade_id, 0) u, substr(quando, 1, 10) d, servico s, COALESCE(produto_id, 0) pr, alug a, minutos m, auto au, voucher vo, valor v, COALESCE(qtd, 1) qtd, por FROM vendas WHERE quando >= ? AND quando < ? AND servico NOT IN (?, ?, ?, ?)');
+  $VQ->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); $VL = $VQ->fetchAll();
   foreach ($VL as $r) { [$g, $n] = $cls($r); $v = (float)$r['v']; if ($v <= 0.004) continue; $k = (int)$r['u'] . '|' . $g . '|' . $n;
     if (!isset($porItem[$k])) $porItem[$k] = ['u' => (int)$r['u'], 'g' => $g, 'n' => $n, 'q' => 0, 'v' => 0.0]; $porItem[$k]['q'] += $g === 'produtos' ? max(1, (int)$r['qtd']) : 1; $porItem[$k]['v'] = round($porItem[$k]['v'] + $v, 2); }
   if ($prod !== '') {
@@ -108,8 +108,8 @@ function finResumo(array $in): array {
     $q = $db->prepare($eq . 'pago_em >= ? AND e.pago_em < ?'); $q->execute([$ini, $fim]);
     foreach ($q->fetchAll() as $l) { [$g, $n] = $clsE($l); if ($passa($g, $n)) $soma((int)$l['u'], (string)$l['f'], round((float)$l['t'], 2)); }
     $q = $db->prepare('SELECT COALESCE(v.unidade_id, 0) u, v.servico s, COALESCE(v.produto_id, 0) pr, v.alug a, v.minutos m, v.auto au, v.voucher vo, v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) f FROM vendas v
-      WHERE v.quando >= ? AND v.quando < ? AND v.servico NOT IN (?, ?, ?) AND v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) > 0.004');
-    $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]); foreach ($q->fetchAll() as $l) { [$g, $n] = $cls($l); if (!$passa($g, $n)) continue; $u = (int)$l['u']; $U($u); $uni[$u]['aberto'] = round($uni[$u]['aberto'] + (float)$l['f'], 2); }
+      WHERE v.quando >= ? AND v.quando < ? AND v.servico NOT IN (?, ?, ?, ?) AND v.valor - COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) > 0.004');
+    $q->execute([$ini, $fim, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]); foreach ($q->fetchAll() as $l) { [$g, $n] = $cls($l); if (!$passa($g, $n)) continue; $u = (int)$l['u']; $U($u); $uni[$u]['aberto'] = round($uni[$u]['aberto'] + (float)$l['f'], 2); }
   }
   // 1.53: o catálogo (para o filtro e o produto a produto trazerem todos, mesmo o que não vendeu): os produtos da loja, os pacotes, os serviços e as festas
   $catalogo = []; $poe = function (string $g, string $n) use (&$catalogo) { $n = mb_strtoupper(trim((string)preg_replace('/\s+/u', ' ', $n))); if ($n !== '') $catalogo[$g . '|' . $n] = ['g' => $g, 'n' => $n]; };
@@ -165,9 +165,9 @@ function finResumo(array $in): array {
   /* 3.89 (o dono: "esses eventos ... não podem entrar como faturamento do Play ... quando eu clicar em cima, eu quero ver o que foi vendido e
      para quem"): os eventos do período, à parte (fora do faturado), cada um com quem comprou */
   $evs = []; $qe = $db->prepare("SELECT v.quando, COALESCE(v.unidade_id, 0) u, v.servico s, v.itens it, v.minutos m, v.valor val, TRIM(COALESCE(v.vendedora, '')) vd, v.por, c.nome, c.resp, COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) pago
-    FROM vendas v LEFT JOIN criancas c ON c.id = v.crianca_id WHERE v.servico IN (?, ?) AND v.quando >= ? AND v.quando < ? ORDER BY v.quando DESC, v.id DESC");
-  $qe->execute([SERV_EV_EXT, SERV_EV_PROP, $ini, $fim]);
-  foreach ($qe->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $k = eventoDoServico((string)$l['s']) === 'prop' ? 'prop' : 'ext'; $K = $k === 'prop' ? 'evProp' : 'evExt'; $uni[$u][$K . 'N']++; $uni[$u][$K . 'V'] = round($uni[$u][$K . 'V'] + (float)$l['val'], 2);
+    FROM vendas v LEFT JOIN criancas c ON c.id = v.crianca_id WHERE v.servico IN (?, ?, ?) AND v.quando >= ? AND v.quando < ? ORDER BY v.quando DESC, v.id DESC");
+  $qe->execute([SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE, $ini, $fim]);
+  foreach ($qe->fetchAll() as $l) { $u = (int)$l['u']; $U($u); $k = eventoDoServico((string)$l['s']); if ($k === '') $k = 'ext'; if ($k === 'conv' && (float)$l['val'] <= 0.004) continue;   /* 4.58: o convite (a entrada de R$ 0 na porta não é venda) */ $K = ['prop' => 'evProp', 'ext' => 'evExt', 'conv' => 'evConv'][$k]; $uni[$u][$K . 'N']++; $uni[$u][$K . 'V'] = round($uni[$u][$K . 'V'] + (float)$l['val'], 2);
     if (count($evs) < 1500) $evs[] = ['quando' => (string)$l['quando'], 'u' => $u, 't' => $k, 'desc' => (string)$l['it'], 'min' => (int)$l['m'], 'v' => round((float)$l['val'], 2), 'pago' => round((float)$l['pago'], 2), 'crianca' => (string)$l['nome'], 'resp' => (string)$l['resp'], 'vend' => (string)$l['vd'] !== '' ? (string)$l['vd'] : ($nomeUsu[(int)$l['por']] ?? '')]; }
   // 1.55: as notas fiscais do período (pelo dia em que foram emitidas; as canceladas à parte) e o caixa de cada dia, para comparar:
   // o caixa é o recebido (os pagamentos menos o devolvido), sempre de todos os produtos
@@ -187,8 +187,8 @@ function finResumo(array $in): array {
   foreach (uniCasaTomPares() as $pu => $pa) {
     $x = ['u' => $pu, 'ct' => $pa['ct'], 'desde' => $pa['desde'], 'antes' => 0.0];
     if ($ini < $pa['desde'] . ' 00:00:00') {
-      $q = $db->prepare('SELECT servico s, 1 pr, alug a, minutos m, auto au, voucher vo, valor v FROM vendas WHERE quando >= ? AND quando < ? AND unidade_id = ? AND COALESCE(produto_id, 0) > 0 AND servico NOT IN (?, ?, ?)');
-      $q->execute([$ini, min($fim, $pa['desde'] . ' 00:00:00'), $pu, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP]);
+      $q = $db->prepare('SELECT servico s, 1 pr, alug a, minutos m, auto au, voucher vo, valor v FROM vendas WHERE quando >= ? AND quando < ? AND unidade_id = ? AND COALESCE(produto_id, 0) > 0 AND servico NOT IN (?, ?, ?, ?)');
+      $q->execute([$ini, min($fim, $pa['desde'] . ' 00:00:00'), $pu, SERV_IMPORTADO, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);
       foreach ($q->fetchAll() as $r) { [$g, $n] = $cls($r); if ($g !== 'produtos' || !$passa($g, $n) || (float)$r['v'] <= 0.004) continue; $x['antes'] = round($x['antes'] + (float)$r['v'], 2); }
     }
     $casaTom[] = $x;
@@ -361,7 +361,7 @@ function finDataBR($d) { return substr((string)$d, 8, 2) . '/' . substr((string)
 // os números do resumo para uma unidade (ou todas): os totais, as formas, os tipos, os itens, os cancelamentos e os descontos
 function finResumoUni(array $R, $uni) {
   $na = function ($x) use ($uni) { return $uni === 'todas' || (int)($x['u'] ?? 0) === (int)$uni; };
-  $t = ['faturado' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'aberto' => 0.0, 'vendas' => 0, 'visitas' => 0, 'criancas' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cancN' => 0, 'cancV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'agora' => 0, 'nfN' => 0, 'nfV' => 0.0, 'nfCN' => 0, 'nfCV' => 0.0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0];
+  $t = ['faturado' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'aberto' => 0.0, 'vendas' => 0, 'visitas' => 0, 'criancas' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cancN' => 0, 'cancV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'agora' => 0, 'nfN' => 0, 'nfV' => 0.0, 'nfCN' => 0, 'nfCV' => 0.0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0, 'evConvN' => 0, 'evConvV' => 0.0];
   $U = array_values(array_filter((array)$R['porUnidade'], $na));
   foreach ($U as $x) foreach ($t as $k => $v) $t[$k] = is_float($v) ? round($v + (float)($x[$k] ?? 0), 2) : $v + (int)($x[$k] ?? 0);
   if ($uni === 'todas' && isset($R['criancasTotal'])) $t['criancas'] = (int)$R['criancasTotal'];
@@ -385,8 +385,8 @@ const RD_CORES = [['C9402A', 'EF8C55'], ['27805A', '5DB67E'], ['3F6FD1', '7C9BE8
 function rdDados(array $R, $uni = 'todas'): array {
   $porU = []; foreach ((array)$R['porUnidade'] as $x) $porU[(int)$x['u']] = $x;
   $cad = []; foreach ((array)$R['unidades'] as $u) $cad[(int)$u['id']] = $u;
-  $vazio = ['faturado' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'aberto' => 0.0, 'vendas' => 0, 'visitas' => 0, 'criancas' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cancN' => 0, 'cancV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'nfN' => 0, 'nfV' => 0.0, 'agora' => 0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0];
-  $tem = fn(array $x) => abs((float)($x['faturado'] ?? 0)) > 0.004 || abs((float)($x['recebido'] ?? 0)) > 0.004 || !empty($x['cancN']) || !empty($x['descN']) || !empty($x['visitas']) || !empty($x['cortN']) || !empty($x['evExtN']) || !empty($x['evPropN']);
+  $vazio = ['faturado' => 0.0, 'recebido' => 0.0, 'devolvido' => 0.0, 'aberto' => 0.0, 'vendas' => 0, 'visitas' => 0, 'criancas' => 0, 'pacN' => 0, 'pacV' => 0.0, 'festas' => 0, 'cancN' => 0, 'cancV' => 0.0, 'descN' => 0, 'descV' => 0.0, 'nfN' => 0, 'nfV' => 0.0, 'agora' => 0, 'cortN' => 0, 'cortMin' => 0, 'evExtN' => 0, 'evExtV' => 0.0, 'evPropN' => 0, 'evPropV' => 0.0, 'evConvN' => 0, 'evConvV' => 0.0];
+  $tem = fn(array $x) => abs((float)($x['faturado'] ?? 0)) > 0.004 || abs((float)($x['recebido'] ?? 0)) > 0.004 || !empty($x['cancN']) || !empty($x['descN']) || !empty($x['visitas']) || !empty($x['cortN']) || !empty($x['evExtN']) || !empty($x['evPropN']) || !empty($x['evConvN']);
   $ids = []; foreach ($cad as $id => $u) if (!empty($u['ativo']) || (isset($porU[$id]) && $tem($porU[$id]))) $ids[] = $id;
   if (isset($porU[0]) && $tem($porU[0])) $ids[] = 0;
   if ($uni !== 'todas') $ids = array_values(array_filter($ids, fn($i) => $i === (int)$uni));
@@ -453,9 +453,9 @@ function rdTabela(PdfBonito $b, array $cols, array $linhas, array $op = []): voi
   $b->y += 8;
 }
 const RD_ROSA = 'B0305A';   /* 3.28: a cortesia */
-const RD_AZUL = '2563EB'; const RD_ROXO = '7C3AED';   /* 3.89: o evento externo e o proprietário */
+const RD_AZUL = '2563EB'; const RD_ROXO = '7C3AED'; const RD_CONV = '0F766E';   /* 4.58: o convite */   /* 3.89: o evento externo e o proprietário */
 function rdTomCard(string $cor, bool $fundo): string { if ($cor === PdfBonito::VERM) return $fundo ? PdfBonito::VERM2 : PdfBonito::VERM;
-  $m = [RD_ROSA => ['FBE3EC', RD_ROSA], RD_AZUL => ['DBEAFE', RD_AZUL], RD_ROXO => ['EDE9FE', RD_ROXO]]; return isset($m[$cor]) ? $m[$cor][$fundo ? 0 : 1] : ($fundo ? PdfBonito::MOSTARDA2 : '7A5A12'); }
+  $m = [RD_ROSA => ['FBE3EC', RD_ROSA], RD_AZUL => ['DBEAFE', RD_AZUL], RD_ROXO => ['EDE9FE', RD_ROXO], RD_CONV => ['CCFBF1', RD_CONV]]; return isset($m[$cor]) ? $m[$cor][$fundo ? 0 : 1] : ($fundo ? PdfBonito::MOSTARDA2 : '7A5A12'); }
 function rdHoras($m) { $m = max(0, (int)$m); $h = intdiv($m, 60); $r = $m % 60; return $h . 'h' . ($r ? sprintf('%02d', $r) : ''); }
 function rdV($v) { return abs((float)$v) > 0.004 ? finBrl($v) : '–'; }
 function rdQ($q, $v = null) { if (!(int)$q && ($v === null || abs((float)$v) < 0.005)) return '–'; return finInt($q) . ($v !== null ? ' · ' . finBrl($v) : ''); }
@@ -503,6 +503,7 @@ function rdDetalhe4(PdfBonito $b, array $u, float $x, float $y, float $w): float
     { $pN = array_sum(array_map(fn($a) => (int)$a['proN'], $u['A'])); $pV = array_sum(array_map(fn($a) => (float)$a['proV'], $u['A'])); if ($pN) $L[] = ['Produtos vendidos', finInt($pN) . ' · ' . finBrl($pV), PdfBonito::TINTA]; }   /* 3.32 */ if ($u['x']['festas']) $L[] = ['Festas marcadas', finInt($u['x']['festas']), PdfBonito::TINTA]; if ($u['x']['cortN']) $L[] = ['Cortesias (sem valor)', finInt($u['x']['cortN']) . ' · ' . rdHoras($u['x']['cortMin']), RD_ROSA]; }
   if (!empty($u['x']['evExtN'])) $L[] = ['Eventos externos (à parte)', finInt($u['x']['evExtN']) . ' · ' . finBrl($u['x']['evExtV']), RD_AZUL];   /* 3.89: fora do faturado */
   if (!empty($u['x']['evPropN'])) $L[] = ['Eventos proprietários (à parte)', finInt($u['x']['evPropN']) . ' · ' . finBrl($u['x']['evPropV']), RD_ROXO];
+  if (!empty($u['x']['evConvN'])) $L[] = ['Convites (à parte)', finInt($u['x']['evConvN']) . ' · ' . finBrl($u['x']['evConvV']), RD_CONV];   /* 4.58 */
   foreach ($L as [$r, $v, $c]) { rdLinha4($b, $x, $y, $w, $r, $v, $c, 9.4); $y += 15; }
   $y += 8; $b->rotulo($x, $y, 'Como pagaram', PdfBonito::MUDO, 6.6); $y += 2;
   return rdColunas($b, rdItensF($u['F']), $x, $y, $w, 50, false);   /* 3.07: as colunas */
@@ -636,7 +637,7 @@ function finPdf(array $R, $uni = 'todas'): string {
     foreach ($D['L'] as $l) { $E = []; $vt = 0.0; foreach ($l['us'] as $u) foreach ((array)($u['E'] ?? []) as $x) { $E[] = [$u, $x]; $vt += (float)$x['v']; } if (!$E) continue;
       $b->cabe(70); $p->circulo($b->M + 5, $b->y + 9.5, 5, $l['cor']); $p->texto($b->M + 17, $b->y + 15, $l['titulo'], 14, true, PdfBonito::TINTA);
       $p->texto($b->M + $b->W, $b->y + 15, count($E) . (count($E) === 1 ? ' evento' : ' eventos') . ' (' . finBrl($vt) . ')', 9.2, false, PdfBonito::MUDO, 'D'); $b->y += 26;
-      foreach ($E as [$u, $x]) $card($x['t'] === 'prop' ? 'Evento proprietário' : 'Evento externo', $x['t'] === 'prop' ? RD_ROXO : RD_AZUL, rdHora($x['quando'], $um) . ' · ' . $u['longo'], finBrl($x['v']), trim(($x['resp'] !== '' ? $x['resp'] . ' · ' : '') . $x['crianca']), $x['desc'] . ' · ' . rdHoras($x['min']) . (abs((float)$x['v'] - (float)$x['pago']) > 0.004 ? ' · pago ' . finBrl($x['pago']) : ''), $x['vend'] !== '' ? 'vendeu: ' . $x['vend'] : '');
+      foreach ($E as [$u, $x]) $card($x['t'] === 'prop' ? 'Evento proprietário' : ($x['t'] === 'conv' ? 'Convite' : 'Evento externo'), $x['t'] === 'prop' ? RD_ROXO : ($x['t'] === 'conv' ? RD_CONV : RD_AZUL), rdHora($x['quando'], $um) . ' · ' . $u['longo'], finBrl($x['v']), trim(($x['resp'] !== '' ? $x['resp'] . ' · ' : '') . $x['crianca']), $x['desc'] . ' · ' . rdHoras($x['min']) . (abs((float)$x['v'] - (float)$x['pago']) > 0.004 ? ' · pago ' . finBrl($x['pago']) : ''), $x['vend'] !== '' ? 'vendeu: ' . $x['vend'] : '');
       $b->y += 6; } }
   rdNotas($b, $D, $um);
   return $b->pdf();
@@ -676,7 +677,7 @@ function finEmailHtml(array $R) {
   return '<!doctype html><html><body style="margin:0;background:#FAF3E9;font-family:Arial,Helvetica,sans-serif"><div style="max-width:520px;margin:0 auto;padding:24px 18px">'
     . '<div style="font-size:12px;font-weight:700;color:#E25B3F;letter-spacing:.05em">PLAY SPACE · FINANÇAS</div><h1 style="margin:6px 0 2px;font-size:24px;color:#3B3B3B">Resumo do dia</h1><div style="color:#6b655e;font-size:14px">' . $e(ucfirst(finDiaLongo($R['de']))) . '</div>'
     . '<table style="width:100%;margin-top:16px;border-collapse:collapse;font-size:15px">' . $l('Faturado', finBrl($t['faturado'])) . $l('Recebido', finBrl($t['recebido'])) . $l('Em aberto', finBrl($t['aberto'])) . $l('Crianças (visitas)', finInt($t['visitas']))
-    . $l('Pacotes vendidos', finInt($t['pacN']) . ' · ' . finBrl($t['pacV'])) . $l('Descontos', finInt($t['descN']) . ' · ' . finBrl($t['descV'])) . (!empty($t['cortN']) ? $l('Cortesias (sem valor)', finInt($t['cortN']) . ' · ' . rdHoras($t['cortMin'])) : '') . (!empty($t['evExtN']) ? $l('Eventos externos (à parte)', finInt($t['evExtN']) . ' · ' . finBrl($t['evExtV'])) : '') . (!empty($t['evPropN']) ? $l('Eventos proprietários (à parte)', finInt($t['evPropN']) . ' · ' . finBrl($t['evPropV'])) : '') . $l('Cancelamentos', finInt($t['cancN'])) . $l('Notas fiscais', finInt($t['nfN']) . ' · ' . finBrl($t['nfV']) . ($t['recebido'] - $t['nfV'] > 0.004 ? ' · sem nota ' . finBrl($t['recebido'] - $t['nfV']) : '')) . '</table>'
+    . $l('Pacotes vendidos', finInt($t['pacN']) . ' · ' . finBrl($t['pacV'])) . $l('Descontos', finInt($t['descN']) . ' · ' . finBrl($t['descV'])) . (!empty($t['cortN']) ? $l('Cortesias (sem valor)', finInt($t['cortN']) . ' · ' . rdHoras($t['cortMin'])) : '') . (!empty($t['evExtN']) ? $l('Eventos externos (à parte)', finInt($t['evExtN']) . ' · ' . finBrl($t['evExtV'])) : '') . (!empty($t['evPropN']) ? $l('Eventos proprietários (à parte)', finInt($t['evPropN']) . ' · ' . finBrl($t['evPropV'])) : '') . (!empty($t['evConvN']) ? $l('Convites (à parte)', finInt($t['evConvN']) . ' · ' . finBrl($t['evConvV'])) : '') . $l('Cancelamentos', finInt($t['cancN'])) . $l('Notas fiscais', finInt($t['nfN']) . ' · ' . finBrl($t['nfV']) . ($t['recebido'] - $t['nfV'] > 0.004 ? ' · sem nota ' . finBrl($t['recebido'] - $t['nfV']) : '')) . '</table>'
     . ($f ? '<h2 style="font-size:15px;color:#3B3B3B;margin:18px 0 0">Formas de pagamento</h2><table style="width:100%;border-collapse:collapse;font-size:14px">' . $f . '</table>' : '')
     . ($u ? '<h2 style="font-size:15px;color:#3B3B3B;margin:18px 0 0">Cada unidade</h2><table style="width:100%;border-collapse:collapse;font-size:14px">' . $u . '</table>' : '')
     . (($vd = (array)($R['vendedoras'] ?? [])) ? '<h2 style="font-size:15px;color:#3B3B3B;margin:18px 0 0">Quem vendeu</h2><table style="width:100%;border-collapse:collapse;font-size:14px">' . implode('', array_map(fn($x) => $l(rdNome($x['n']) . (count($Z['U']) > 1 ? ' · ' . rdNome(finNomeUni($x['u'], $R)) : ''), ($x['pacN'] ? finInt($x['pacN']) . ($x['pacN'] == 1 ? ' pacote' : ' pacotes') . ' ' . finBrl($x['pacV']) : '') . ($x['pacN'] && $x['proN'] ? ' · ' : '') . ($x['proN'] ? finInt($x['proN']) . ($x['proN'] == 1 ? ' produto' : ' produtos') . ' ' . finBrl($x['proV']) : '') . (!$x['pacN'] && !$x['proN'] ? finBrl($x['tot']) : ' · total ' . finBrl($x['tot']))), array_slice($vd, 0, 20))) . '</table>' : '')   /* 3.32 */
