@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: só "Dar entrada", e o cadastro incompleto com observação (4.53)
+
+O dono: "tira o cadastrar, coloca só dar entrada na criança" e "coloca uma obs em todos desse cadastro que veio da festa ... para ficarmos ciente de porque está incompleto".
+
+- **Na lista do evento, toda criança tem só "Dar entrada".** Saiu o "Cadastrar e dar entrada" de quem não tem cadastro, e o "É outra criança" (quando o CPF tem outras crianças) também só dá a entrada.
+- **Quem não tem cadastro:** ao tocar em Dar entrada, o servidor (`evento_entrada` com `novo: 1`, função `evCadastroDaLista()` em `lib.php`) faz o cadastro com o que veio na planilha: nome da criança, responsável e CPF. O telefone vem do irmão do mesmo CPF, quando há. Depois a criança entra, à mão (ela ainda não tem rosto no iDFace).
+- **A observação do cadastro** diz de onde ele veio e o que falta, por exemplo: "CADASTRO INCOMPLETO: FEITO SOZINHO NA ENTRADA PELA LISTA DA FESTA DO X EM 13/12/2026, SÓ COM OS DADOS DA PLANILHA. FALTA: TELEFONE E DATA DE NASCIMENTO. COMPLETE QUANDO A CRIANÇA VOLTAR." Com o CPF de números que não batem, ela também pede para conferir o CPF. O OBS vermelho aparece no espaço e na ficha, como toda observação.
+- O cadastro fica no histórico do cliente ("Cadastro feito na entrada pela lista do evento ...") e **não conta nas Comissões de cadastro** (ninguém cadastrou: veio da planilha).
+- Se a entrada for desfeita, o cadastro continua; o próximo toque acha a criança pelo CPF e o nome.
+- O cadastro e a entrada são feitos juntos: se o convite acabou de ser usado noutro computador, o cadastro também não fica.
+- **No espaço,** quando a criança do evento tem OBS, a etiqueta azul ao lado do nome fica só "2h" e o "até HH:MM" vai para baixo do relógio (com o OBS do lado, a etiqueta inteira era cortada).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão do evento antes da lista, e o Importar planilha só dentro dele (4.52)
 
 O dono: "lá na tela ficou tipo importar planilha. Não, tá errado ... coloca só festa do [nome do evento]. E lá dentro uma opção importar planilha que só aparece pro gestor".

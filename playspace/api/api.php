@@ -913,14 +913,17 @@ switch ($acao) {
     $un = unidadeDoPedido(); $nomeU = function ($id) { foreach (unidades() as $x) if ($x['id'] === (int)$id) return $x['nome']; return ''; };
     if ($un === null) falha('Este aparelho está sem unidade. Escolha a unidade no alto da tela para dar a entrada.');
     if ($l['unidade_id'] !== null && (int)$l['unidade_id'] !== $un) falha('O evento ' . $l['evento'] . ' é na unidade ' . $nomeU($l['unidade_id']) . '. A entrada é dada lá.');
-    $c = crianca((int)($in['id'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
+    /* 4.53: novo = o convidado sem cadastro (ou "é outra criança" do mesmo CPF): o cadastro é feito aqui, com a observação do que falta */
+    $c = (int)($in['id'] ?? 0) ? crianca((int)$in['id']) : (!empty($in['novo']) ? evMesmoNome($l) : null); $criar = !$c && !empty($in['novo']);
+    if (!$criar) { if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
     if (($c['lote'] ?? '') === 'balcao') falha('O cliente da loja da Casa Tom não entra no espaço.');
     if ($c['entrou']) falha($c['nome'] . ' já está no espaço.');
     $q = $db->prepare('SELECT crianca, entrou_em FROM evento_lista WHERE ativo = 1 AND evento = ? AND crianca_id = ? AND entrou_em IS NOT NULL AND id != ? AND substr(entrou_em, 1, 10) = ?'); $q->execute([$l['evento'], (int)$c['id'], (int)$l['id'], date('Y-m-d')]);
-    if ($o = $q->fetch()) falha($c['nome'] . ' já entrou hoje neste evento pelo convite de ' . $o['crianca'] . ' (às ' . substr((string)$o['entrou_em'], 11, 5) . '). Confira se é a criança certa.', 409);
+    if ($o = $q->fetch()) falha($c['nome'] . ' já entrou hoje neste evento pelo convite de ' . $o['crianca'] . ' (às ' . substr((string)$o['entrou_em'], 11, 5) . '). Confira se é a criança certa.', 409); }
     $vend = vendedoraDoPedido($in['vendedora'] ?? ''); $GLOBALS['PS_ENTRA_AQUI'] = true; $min = (int)$l['min']; $quem = maiusculo(primeiroNome((string)$us['nome']));
     $db->exec('BEGIN IMMEDIATE');
     try {
+      if ($criar) $c = crianca(evCadastroDaLista($l, $us, $un));   /* (dentro da transação: o convite usado noutro computador desfaz o cadastro também) */
       $up = $db->prepare('UPDATE evento_lista SET entrou_em = ?, entrou_por = ?, crianca_id = ? WHERE id = ? AND ativo = 1 AND entrou_em IS NULL'); $up->execute([agora(), $quem, (int)$c['id'], (int)$l['id']]);
       if ($up->rowCount() !== 1) throw new RuntimeException('convite usado');
       $x = fazerVenda($c, $min, 0.0, (int)$us['id'], 'CONVITE DA LISTA · ' . $l['evento'], SERV_EV_PROP);
@@ -928,9 +931,9 @@ switch ($acao) {
       $db->exec('COMMIT');
     } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } if ($e->getMessage() === 'convite usado') falha('Este convite acabou de ser usado em outro computador.', 409); throw $e; }
     $c = crianca((int)$c['id']);
-    $r = modoManual() || in_array($us['papel'], ['gestor', 'supervisor'], true) ? fazerEntrada($c, 'mão', null, null, $vend) : ['so_tempo' => true];   /* com o iDFace ligado, a atendente põe as horas e a criança entra pelo rosto (como o cupom) */
+    $r = modoManual() || $criar || in_array($us['papel'], ['gestor', 'supervisor'], true) ? fazerEntrada($c, 'mão', null, null, $vend) : ['so_tempo' => true];   /* com o iDFace ligado, a atendente põe as horas e a criança entra pelo rosto (como o cupom). 4.53: o cadastro novo ainda não tem rosto: entra à mão */
     $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ?'); $q->execute([(int)$l['id']]);
-    $r['linha'] = evLinhaPublica($q->fetch()); $r['venda'] = $x; responder($r);
+    $r['linha'] = evLinhaPublica($q->fetch()); $r['venda'] = $x; $r['crianca'] = (int)$c['id']; $r['cad_novo'] = $criar; responder($r);
   }
   case 'evento_soltar': {   /* o Desfazer da entrada pelo convite (depois de desfeitas a entrada e a venda de R$ 0): o convite volta a valer */
     exigir(); $q = $db->prepare('SELECT * FROM evento_lista WHERE id = ? AND ativo = 1'); $q->execute([(int)($in['lista'] ?? 0)]); $l = $q->fetch(); $q->closeCursor();

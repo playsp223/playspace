@@ -135,7 +135,7 @@ button.chip.cort-bt { background: #FDE8EF; border-color: #F2B3C7; color: #B0305A
 .esp-it .l1 .evv-l { flex: none; order: 1; } .esp-it.evv .l1 b { flex: 0 1 auto; min-width: 40px; } .esp-it.evv .l1 .sv-m, .esp-it.evv .l1 .un-m { order: 2; }   /* (a etiqueta logo depois do nome, inteira) */
 .esp-it .evv-at { display: none; margin-top: 1px; text-align: right; font-size: 11px; font-weight: 800; line-height: 1.2; color: var(--ev-prop); white-space: nowrap; } .esp-it .at:not(:empty) + .evv-at { display: none !important; }
 @container (max-width: 590px) { .esp-lst .esp-it.evv .l1 .sv-m { display: none; } .esp-lst .esp-it .evv-l .evv-a { display: none; } .esp-lst .esp-it .evv-at { display: block; } }   /* celular: ao lado do nome só o "2h" (o nome fica inteiro) e o "até 23:40" azul embaixo do relógio */
-.esp-col .esp-it .evv-l .evv-a { display: none; } .esp-col .esp-it .evv-at { display: block; } .esp-lst .esp-it.evv, .esp-col .esp-it.evv { background: rgba(37, 99, 235, .06); }   /* (na lista, a linha do evento fica levemente azul) */
+.esp-col .esp-it .evv-l .evv-a { display: none; } .esp-col .esp-it .evv-at { display: block; } .esp-it.evv-obs .evv-l .evv-a { display: none; } .esp-it.evv-obs .evv-at { display: block; }   /* 4.53: com o OBS ao lado, a etiqueta fica só "2h" e o "até" vai para baixo do relógio */ .esp-lst .esp-it.evv, .esp-col .esp-it.evv { background: rgba(37, 99, 235, .06); }   /* (na lista, a linha do evento fica levemente azul) */
 .marca.evv-m { border-color: var(--ev-prop); background: rgba(37, 99, 235, .07); } .marca.evv-m svg, .marca.evv-m b { color: var(--ev-prop); }
 .chip.evi-bt { border-color: var(--ev-prop); color: var(--ev-prop); } .evi-arq { display: grid; gap: 6px; margin: 4px 0 10px; } .evi-colar { margin: 8px 0 4px; } .evi-colar > summary { cursor: pointer; font-weight: 700; color: var(--tinta-2, inherit); padding: 6px 0; }
 .evi-it.am { box-shadow: inset 4px 0 0 #f5d90a; }
@@ -2953,7 +2953,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.52';
+const VERSAO = '4.53';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5336,7 +5336,8 @@ async function entrarNaFesta(fid, id, papel) {
    Isso é só para o Anália". O gestor cola a planilha do evento (Ajustes, Eventos, Lista de convidados): cada criança vira um convidado e as
    linhas lançadas por dentro do sistema tiram as horas do saldo do CPF. O botão do evento aparece só nos aparelhos da unidade do evento.
    Na porta, um toque em "Dar entrada": as horas do convite entram como evento proprietário de R$ 0 (foi pago fora) e a criança entra.
-   A criança é achada pelo CPF da planilha (e o nome); sem cadastro, o Cadastrar abre preenchido e, ao salvar, a criança entra. */
+   A criança é achada pelo CPF da planilha (e o nome). 4.53 (o dono: "tira o cadastrar, coloca só dar entrada na criança"): sem cadastro, o
+   "Dar entrada" faz o cadastro sozinho com o que veio na planilha, com uma observação do que falta completar, e a criança entra. */
 let EVL = null;   /* a lista aberta: { ev, uni, linhas, busca } */
 let EVI = null;   /* a importação aberta: { linhas (os convidados lidos da planilha) } */
 const evN = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
@@ -5400,7 +5401,7 @@ function evlItem(l, fam) { const doc = soDig(l.cpf).length === 11 ? cpfFmt(l.cpf
       if (m.tipo === 'um' && m.c.entrou) { ac = `<span class="evl-dentro">Já está no espaço</span>`; sub = 'cadastro: ' + esc(m.c.nome); }
       else if (m.tipo === 'um') { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="${m.c.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'cadastro: ' + esc(m.c.nome); }
       else if (m.tipo === 'varios') { ac = `<button type="button" class="bt forte tap" data-act="ev-escolher" data-l="${l.id}">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = `${m.L.length} crianças neste CPF: escolha qual`; }
-      else { ac = `<button type="button" class="bt tap" data-act="ev-cad" data-l="${l.id}">${ic(IC.mais, 16)} Cadastrar e dar entrada</button>`; sub = 'sem cadastro neste CPF'; } }
+      else { ac = `<button type="button" class="bt forte tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} Dar entrada</button>`; sub = 'primeira vez: o cadastro é feito ao entrar'; } }
     return `<div class="evl-it${l.entrou ? ' ok' : ''}" data-l="${l.id}"><div class="txt"><b>${esc(l.cri)}</b>${fam ? '' : `<span>${[l.resp ? esc(l.resp) : '', doc ? 'CPF ' + esc(doc) : ''].filter(Boolean).join(' · ')}</span>`}${sub ? `<small>${sub}</small>` : ''}${l.sis ? `<em class="evl-sis">Lançado por dentro do sistema · ${esc(l.deb_txt || dur(l.deb) + ' tiradas do saldo')}</em>` : ''}</div>
       <div class="evl-ac">${ac}${gestor() && !l.entrou ? `<button type="button" class="link tap" data-act="ev-tirar" data-l="${l.id}">Tirar</button>` : ''}</div></div>`;
 }
@@ -5408,22 +5409,31 @@ document.addEventListener('input', e => { if (e.target && e.target.id === 'evl-b
 function folhaEvEscolher(lid) { const l = evLinha(lid); if (!l) return; const m = evAchar(l);
   abrirFolha(`Convite de ${esc(l.cri)}`, `<p class="explica">Este CPF tem ${m.L.length} crianças. Toque na que está entrando com o convite do evento ${esc(l.ev)}.</p>
     <div class="grupo">${m.L.map(c => `<button type="button" class="it tap" data-act="ev-entrar" data-l="${l.id}" data-c="${c.id}"${c.entrou ? ' disabled' : ''}>${avatar(c)}<div class="txt"><b>${esc(c.nome)}</b><span>${c.entrou ? 'já está no espaço' : nomeResp(c)}</span></div><span class="vai">${ic(IC.entrar, 18)}</span></button>`).join('')}</div>
-    <button type="button" class="bt claro largo tap" data-act="ev-cad" data-l="${l.id}">${ic(IC.mais, 16)} É outra criança: cadastrar e dar entrada</button>`); }
+    <button type="button" class="bt claro largo tap" data-act="ev-entrar" data-l="${l.id}" data-c="novo">${ic(IC.entrar, 16)} É outra criança: dar entrada</button>`); }
 function evCadastrar(lid) { const l = evLinha(lid); if (!l) return; fecharFolha(); setTimeout(() => folhaCrianca(null, null, { pre: { evLista: l.id, ev: l.ev }, cpf: l.cpf, resp: l.resp, nome: l.cri }), 260); }
+/* 4.53: o cadastro que nasce da lista (a prévia faz a mesma conta do servidor) */
+function evObsCad(l, ir, resp) { const d = soDig(evCpfNorm(l.cpf)), f = [];
+  if (!ir || !(soDig(ir.tel) || soDig(ir.tel2))) f.push('TELEFONE'); f.push('DATA DE NASCIMENTO'); if (!resp) f.push('NOME DO RESPONSÁVEL'); if (!d) f.push('CPF');
+  const ev = MAI(l.ev), de = /^FESTA\b/.test(ev) ? 'DA ' + ev : /^EVENTO\b/.test(ev) ? 'DO ' + ev : 'DO EVENTO ' + ev;
+  return `CADASTRO INCOMPLETO: FEITO SOZINHO NA ENTRADA PELA LISTA ${de} EM ${new Date().toLocaleDateString('pt-BR')}, SÓ COM OS DADOS DA PLANILHA. FALTA: ${f.length > 1 ? f.slice(0, -1).join(', ') + ' E ' + f[f.length - 1] : f[0]}.${d.length === 11 && !cpfValido(d) ? ' CONFIRA O CPF: OS NÚMEROS NÃO BATEM.' : ''} COMPLETE QUANDO A CRIANÇA VOLTAR.`; }
+function evCadPrevia(l) { const ir = evDoCpf(l.cpf)[0] || null, resp = MAI(l.resp || (ir ? ir.resp : '')), d = soDig(evCpfNorm(l.cpf));
+  const c = { id: novoId(), nome: MAI(l.cri), idade: 0, nasc: '', resp, rel: 'responsável', tel: ir ? ir.tel || '' : '', tel2: ir ? ir.tel2 || '' : '', doc: 'cpf', cpf: d.length === 11 ? cpfFmt(d) : l.cpf || '', obs: evObsCad(l, ir, resp), obs_em: new Date(), obs_por: primeiro(EU.nome), pcd: false, pacote: 0, usado: 0, entrou: null, rosto: false, foto: '', visitas: [], venda: null, sapateira: null, liberado: S.cfg.bloqueioAuto !== 'sim', criado: new Date(), cad_por: '' };
+  S.criancas.push(c); registrar('cad', c.nome, `Cadastro feito na entrada pela lista do evento ${l.ev} (incompleto)`); return c; }
 async function entrarEvento(lid, cid) {
-  const l = evLinha(lid) || { id: +lid, ev: 'do evento', min: 120 }, c = crianca(cid); if (!c) return; if (c.entrou) { toast(`${c.nome} já está no espaço`); return; }
+  const novo = cid === 'novo', l = evLinha(lid) || { id: +lid, ev: 'do evento', min: 120 }; let c = novo ? null : crianca(cid); if (!novo && !c) return; if (c && c.entrou) { toast(`${c.nome} já está no espaço`); return; }
   fecharFolha();
   if (MODO === 'servidor') {
-    try { const r = await api('evento_entrada', { lista: l.id, id: c.id }); evTrocaLinha(r.linha); await carregar(); desenhar(); const x = crianca(c.id);
+    try { const r = await api('evento_entrada', novo ? { lista: l.id, novo: 1 } : { lista: l.id, id: c.id }); evTrocaLinha(r.linha); await carregar(); desenhar(); if (novo) c = crianca(+r.crianca) || { id: +r.crianca, nome: MAI(l.cri) }; const x = crianca(c.id);
       const desfaz = marcaAtd(async () => { largarSapEntrada(c.id);
         try { if (!r.so_tempo) await api('desfazer_entrada', { id: c.id, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, atendente: ATD_NOME }); if (r.venda) await api('desfazer_venda', { vendas: [r.venda.venda], registros: [r.venda.registro] }); const s = await api('evento_soltar', { lista: l.id }); evTrocaLinha(s.linha); await carregar(); }
         catch (e) { DESFAZ_ERRO = e.message; toast(e.message); } desenhar(); }, !podeEstornar(), `Desfazer a entrada de ${c.nome}`);
       if (r.so_tempo) { deuCerto(`Convite do evento ${l.ev}: ${dur(l.min)} no saldo de ${c.nome}. Agora é só entrar pelo reconhecimento facial.`, desfaz); return; }
-      deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(l.min)} do convite${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}`, desfaz);
+      deuCerto(`${c.nome} entrou · evento ${l.ev} · ${dur(l.min)} do convite${x && x.entrou ? ' · ' + entrouTxt(x, true) : ''}${r.cad_novo ? ' · cadastro feito (incompleto, com OBS)' : ''}`, desfaz);
       if (x && x.entrou) setTimeout(() => pedirSapateira(c.id, q => papelDaEntrada(c.id, q)), 420); }
     catch (e) { toast(e.message); }
     return; }
   /* (prévia) a mesma conta: as horas do convite como evento proprietário de R$ 0 e a entrada */
+  if (novo) c = evCadPrevia(l);
   const compra = { id: novoId(), crianca: c.id, h: l.min / 60, m: l.min, v: 0, servico: EV_SERV.prop, itens: 'CONVITE DA LISTA · ' + l.ev, quando: new Date(), por: EU.nome };
   S.compras.unshift(compra); c.pacote += l.min / 60; c.liberado = true; registrar('venda', c.nome, `${EV_SERV.prop} · ${dur(l.min)} · CONVITE DA LISTA · ${l.ev} · ${brl(0)}`); const rv = S.registros[0];
   c.entrou = new Date(); c.uni = minhaUni() || null; c.atraso = null; c.festa = null; c.festaPapel = null; c.evv = { ev: l.ev, min: l.min, em: c.entrou }; registrar('ent', c.nome, `Entrada registrada à mão · convite do evento ${l.ev}`); const re = S.registros[0];
@@ -9823,7 +9833,7 @@ const evvAte = (c, e) => hora(new Date(new Date(c.entrou).getTime() + e.min * 60
 const evvLinha = c => { const e = evvDe(c); return e ? `<div class="marca evv-m">${ic(IC.agenda, 18)}<span><b>${esc(evRotulo(e.ev))}</b> · convite de ${dur(e.min)} de recreação: até ${evvAte(c, e)}.</span></div>` : ''; };
 function linhaEspaco(c, fam = 1) {
   const ev = evvDe(c), st = situacaoTempo(c), at = !aberta(c) && c.atraso && c.atraso.n ? c.atraso : null, abre = `data-act="ficha" data-id="${c.id}"`, pl = planoRotulo(c), mk = !!prefPlano(c), tg = c.festa ? (c.festaPapel === 'aniversariante' ? 'ANIVERSARIANTE' : 'CONVIDADO') : pl === 'pacote' ? 'PACOTE' : 'AVULSA';   // 1.29: na festa
-  return `<div class="esp-it ${st}${at ? ' cobranca' : ''}${cortDe(c) ? ' cort' : ''}${ev ? ' evv' : ''}${S.chegou === c.id ? ' chegou' : ''}" data-esp="${c.id}">
+  return `<div class="esp-it ${st}${at ? ' cobranca' : ''}${cortDe(c) ? ' cort' : ''}${ev ? ' evv' + (c.obs ? ' evv-obs' : '') : ''}${S.chegou === c.id ? ' chegou' : ''}" data-esp="${c.id}">
     <button class="quem tap" ${abre} aria-label="Abrir a comanda de ${esc(c.resp || c.nome)}${c.resp ? ', criança ' + esc(c.nome) : ''}"></button>
     <i class="pt" aria-hidden="true"></i>
     <span class="l2" ${abre} title="Responsável${fam > 1 ? ' · ' + fam + ' juntos' : ''}"><span class="l2-n">${fam > 1 ? `<i class="elo">${ic(IC.elo, 11, 2.6)}</i>` : ''}${esc(c.resp || 'sem responsável')}</span>${recLista(c)}${cortLista(c)}${notaIc(c)}${nfListaBt(c, c.uni)}</span>
@@ -15217,7 +15227,7 @@ const ACOES = {
   'festa-nao': el => { const f = festaPorId(+el.dataset.id); if (!f) return; const L = lido('ps-festa-nao', []) || []; L.push(festaVistoK(f)); guardar('ps-festa-nao', L.slice(-200)); desenhar(true); deuCerto(`Festa de ${f.nome}: o adicional não vai ser cobrado`); },
   'ev-lista': el => { const ev = el.dataset.ev; folhaEvLista(ev == null ? null : ev, el.dataset.uni ? +el.dataset.uni : null); },   /* 4.47 */
   'ev-abrir': el => folhaEvLista(el.dataset.ev, el.dataset.uni ? +el.dataset.uni : null),
-  'ev-entrar': el => entrarEvento(+el.dataset.l, +el.dataset.c),
+  'ev-entrar': el => entrarEvento(+el.dataset.l, el.dataset.c === 'novo' ? 'novo' : +el.dataset.c),
   'ev-escolher': el => folhaEvEscolher(+el.dataset.l),
   'ev-cad': el => evCadastrar(+el.dataset.l),
   'ev-tirar': el => evTirar(+el.dataset.l),

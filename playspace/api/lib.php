@@ -2986,6 +2986,29 @@ function eventoDasVisitas(): array {
 /* as crianças do CPF (com o mesmo documento escrito de qualquer jeito) */
 function evDoCpf(string $cpf): array { $d = evCpfDig($cpf); if (strlen($d) < 5) return [];
   $q = db()->prepare("SELECT * FROM criancas WHERE ativo = 1 AND lote != 'balcao' AND upper(replace(replace(replace(replace(cpf, '.', ''), '-', ''), ' ', ''), '/', '')) = ? ORDER BY id"); $q->execute([$d]); return $q->fetchAll(); }
+/* 4.53 (o dono: "tira o cadastrar, coloca só dar entrada na criança" e "coloca uma obs em todos desse cadastro que veio da festa ... para ficarmos
+   ciente de porque está incompleto"): o convidado sem cadastro entra com um toque. O cadastro nasce da linha da planilha (criança, responsável e
+   CPF; o telefone vem do irmão do mesmo CPF, quando há) com uma observação dizendo de onde veio e o que falta. Não conta nas Comissões de cadastro */
+function evMesmoNome(array $l): ?array { foreach (evDoCpf((string)$l['cpf']) as $x) if (evNorm((string)$x['nome']) === evNorm((string)$l['crianca'])) return $x; return null; }
+function evCadastroDaLista(array $l, array $u, ?int $un): int {
+  $db = db(); $nome = mb_substr(maiusculo((string)$l['crianca']), 0, 60); if ($nome === '') falha('Este convidado está sem o nome da criança na lista.');
+  $d = evCpfDig((string)$l['cpf']); $ir = evDoCpf((string)$l['cpf'])[0] ?? null;
+  $cpf = preg_match('/^\d{11}$/', $d) ? substr($d, 0, 3) . '.' . substr($d, 3, 3) . '.' . substr($d, 6, 3) . '-' . substr($d, 9, 2) : mb_substr(trim((string)$l['cpf']), 0, 20);
+  $resp = mb_substr(maiusculo((string)$l['resp'] !== '' ? (string)$l['resp'] : (string)($ir['resp'] ?? '')), 0, 80);
+  $tel = $ir ? trim((string)$ir['tel']) : ''; $tel2 = $ir ? trim((string)$ir['tel2']) : '';
+  $falta = []; if ($tel === '' && $tel2 === '') $falta[] = 'TELEFONE'; $falta[] = 'DATA DE NASCIMENTO'; if ($resp === '') $falta[] = 'NOME DO RESPONSÁVEL'; if ($d === '') $falta[] = 'CPF';
+  $ev = (string)$l['evento']; $de = preg_match('/^FESTA\b/u', $ev) ? 'DA ' . $ev : (preg_match('/^EVENTO\b/u', $ev) ? 'DO ' . $ev : 'DO EVENTO ' . $ev);
+  $obs = 'CADASTRO INCOMPLETO: FEITO SOZINHO NA ENTRADA PELA LISTA ' . $de . ' EM ' . date('d/m/Y') . ', SÓ COM OS DADOS DA PLANILHA. FALTA: '
+    . (count($falta) > 1 ? implode(', ', array_slice($falta, 0, -1)) . ' E ' . $falta[count($falta) - 1] : $falta[0]) . '.'
+    . ($d !== '' && preg_match('/^\d{11}$/', $d) && function_exists('cpfValido') && !cpfValido($d) ? ' CONFIRA O CPF: OS NÚMEROS NÃO BATEM.' : '') . ' COMPLETE QUANDO A CRIANÇA VOLTAR.';
+  $quem = maiusculo(primeiroNome((string)$u['nome']));
+  $db->prepare("INSERT INTO criancas (nome, idade, resp, rel, tel, tel2, doc_tipo, cpf, obs, obs_em, obs_por, pacote_min, usado_min, foto, foto_origem, rosto, liberado, criado_em, pcd, nascimento, cad_por, cad_uni) VALUES (?, 0, ?, 'responsável', ?, ?, 'cpf', ?, ?, ?, ?, 0, 0, '', '', 0, ?, ?, 0, NULL, '', ?)")
+    ->execute([$nome, $resp, $tel, $tel2, $cpf, emMaiusculas($obs), agora(), $quem, regra()['bloqueioAuto'] !== 'sim' ? 1 : 0, agora(), $un]);
+  $id = (int)$db->lastInsertId();
+  registrar('cad', $id, $nome, 'Cadastro feito na entrada pela lista do evento ' . $ev . ' (incompleto: falta ' . mb_strtolower(implode(', ', $falta)) . ') · por ' . $quem);
+  gravarCfg('mandar_' . $id, $id);   /* vai para o iDFace, como todo cadastro (o rosto é feito depois) */
+  return $id;
+}
 /* as horas de quem foi lançado por dentro do sistema saem do saldo do CPF (a criança com mais horas primeiro, sem passar de zero), como o
    ajuste do gestor (3.17): o registro é o mesmo "Ajuste do gestor", e o histórico do cliente desfaz se for preciso */
 function evDebitar(string $cpf, int $min, string $motivo, array $u): array {
