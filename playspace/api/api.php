@@ -192,7 +192,8 @@ function cpfJaCliente(string $digitos): bool { // já existe criança ativa com 
   if (strlen($digitos) !== 11) return false;
   $q = db()->prepare("SELECT 1 FROM criancas WHERE ativo = 1 AND doc_tipo != 'rne' AND REPLACE(REPLACE(REPLACE(cpf, '.', ''), '-', ''), ' ', '') = ? LIMIT 1"); $q->execute([$digitos]); return (bool)$q->fetchColumn();
 }
-// O cadastro só fecha com: o documento do responsável (CPF válido, ou RNE), o nome dele, um telefone com DDD e o nome da criança.
+// O cadastro só fecha com: o documento do responsável (CPF válido, ou RNE), o nome dele e o nome da criança. O telefone, quando escrito, precisa ter o DDD;
+// 4.56: sem telefone o cadastro fecha (ganha a OBS de pedir o telefone, OBS_SEM_TEL).
 // Ao editar, o que não foi mexido passa como está (cadastro antigo, de antes desta regra): só o que mudou precisa estar certo, e nada disso pode ser apagado.
 function conferirCadastro(array $d, array $atual = []): void {
   $novo = !$atual; $so = fn(string $t) => preg_replace('/\D/', '', $t); $chave = fn(string $tipo, string $v) => $tipo === 'rne' ? preg_replace('/[^A-Z0-9]/', '', mb_strtoupper($v)) : $so($v);
@@ -206,8 +207,8 @@ function conferirCadastro(array $d, array $atual = []): void {
   if ($novo || $so($d['tel']) !== $so((string)($atual['tel'] ?? '')) || $so($d['tel2']) !== $so((string)($atual['tel2'] ?? ''))) {
     // 1.16: número de fora do Brasil começa com "+" (o código do país): não tem DDD e vale com 8 números ou mais
     $fora = fn(string $t) => strpos(ltrim($t), '+') === 0; $completo = fn(string $t) => strlen($so($t)) >= ($fora($t) ? 8 : 10);
-    if ($so($d['tel']) === '' && $so($d['tel2']) === '') falha('Falta um telefone do responsável.');
-    if (!$completo($d['tel']) && !$completo($d['tel2'])) falha($fora($so($d['tel']) !== '' ? $d['tel'] : $d['tel2']) ? 'Telefone internacional incompleto: coloque o + com o código do país e o número.' : 'Telefone incompleto: coloque o DDD e o número.');
+    if ($so($d['tel']) === '' && $so($d['tel2']) === '') { if (!$novo && ($so((string)($atual['tel'] ?? '')) !== '' || $so((string)($atual['tel2'] ?? '')) !== '')) falha('O telefone não pode ser apagado: escreva o telefone certo.'); }   /* 4.56: sem telefone, fecha */
+    elseif (!$completo($d['tel']) && !$completo($d['tel2'])) falha($fora($so($d['tel']) !== '' ? $d['tel'] : $d['tel2']) ? 'Telefone internacional incompleto: coloque o + com o código do país e o número.' : 'Telefone incompleto: coloque o DDD e o número.');
   }
 }
 
@@ -651,6 +652,7 @@ switch ($acao) {
       if ($u['papel'] !== 'gestor') falha('Só o gestor muda um cadastro (em Ajustes → Cadastros).', 403);   // 1.00: a equipe cadastra e atende; mudar o que já está cadastrado é do administrador
       $c = crianca($id); if (!$c) falha('Criança não encontrada.', 404);
       $d = textoCriancaBasico($in, $c); conferirCadastro($d, $c);
+      if (preg_replace('/\D/', '', $d['tel'] . $d['tel2']) !== '') $d['obs'] = obsSemTel((string)$d['obs'], true);   /* 4.56: o telefone foi escrito: a OBS de pedir o telefone sai */
       marcarObs($c, (string)$d['obs'], $u);   // a observação mudou: a anterior continua guardada, com quem mudou
       $db->prepare('UPDATE criancas SET nome = ?, idade = ?, resp = ?, rel = ?, tel = ?, tel2 = ?, doc_tipo = ?, cpf = ?, obs = ?, pcd = ?, nascimento = ? WHERE id = ?')->execute([$d['nome'], $d['idade'], $d['resp'], $d['rel'], $d['tel'], $d['tel2'], $d['doc'], $d['cpf'], $d['obs'], $d['pcd'], $d['nascimento'] !== '' ? $d['nascimento'] : null, $id]);
       // marcar (ou desmarcar) PCD muda o preço: fica anotado no dia, com quem fez
@@ -662,6 +664,7 @@ switch ($acao) {
     }
     $d = textoCriancaBasico($in); conferirCadastro($d);
     if ($d['tel'] === '' && $d['tel2'] !== '') { $d['tel'] = $d['tel2']; $d['tel2'] = ''; }   // só um telefone: ele é o principal (é para onde vão os avisos)
+    if (preg_replace('/\D/', '', $d['tel'] . $d['tel2']) === '') $d['obs'] = obsSemTel((string)$d['obs'], false);   /* 4.56: sem telefone o cadastro fecha, com a OBS de pedir o telefone */
     $horas = 0;   // 1.45 (auditoria): o cadastro não vende mais horas (o caminho antigo, de antes da 0.98, aceitava qualquer valor, até negativo)
     $foto = (string)($in['foto'] ?? ''); if ($foto !== '' && !preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$#', $foto)) $foto = '';
     if (strlen($foto) > 1500000) falha('A foto ficou grande demais. Tire outra.');
@@ -719,6 +722,7 @@ switch ($acao) {
       if ($c['idface_id'] !== null && $c['nome'] !== $d['nome']) gravarCfg('renomear_' . (int)$c['id'], (int)$c['idface_id']);   // o aparelho recebe o nome novo
       $db->commit();
     } catch (Throwable $t) { $db->rollBack(); throw $t; }
+    if (preg_replace('/\D/', '', $d['tel'] . $d['tel2']) !== '' && strpos((string)$c['obs'], OBS_SEM_TEL) !== false) marcarObs($c, obsSemTel((string)$c['obs'], true), $u);   /* 4.56: o telefone foi escrito: a OBS de pedir o telefone sai */
     responder(['id' => (int)$c['id'], 'mudou' => count($mud), 'irmaos' => count($junto)]);
   }
   case 'obs_salvar': { // a observação escrita (ou mudada) na venda ou na comanda, sem abrir o cadastro inteiro. Vazia apaga; a anterior continua guardada

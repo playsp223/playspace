@@ -2970,7 +2970,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.55';
+const VERSAO = '4.56';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -11461,12 +11461,16 @@ function guardarEtapa(avisa) {
   }
 }
 // a faixa "Falta finalizar" da tela inicial: quem ficou com o cadastro ou o atendimento pela metade, do mais antigo para o mais novo
+/* 4.56: o cadastro pela metade de uma criança que já tem cadastro (foi feito de outro jeito, como na entrada pela lista do evento) não fica em "Falta finalizar" */
+const cadJaFeito = d => !!d.nome && S.criancas.some(c => evN(c.nome) === evN(d.nome) && (((d.doc === 'rne' ? rneLimpo(d.cpf) : soDig(d.cpf)) || '-') === (d.doc === 'rne' ? rneLimpo(c.cpf) : soDig(c.cpf)) || (!!d.resp && evN(primeiro(c.resp || '')) === evN(primeiro(d.resp)))));
 function pendencias() {
+  if (RASC_CAD.some(cadJaFeito)) { RASC_CAD = RASC_CAD.filter(d => !cadJaFeito(d)); salvarEtapas(); }
   const L = RASC_CAD.filter(d => doDia(d.em)).map(d => ({ tipo: 'cad', d, em: d.em }));
   for (const c of S.criancas) { if (rascunhoDe(c.id)) L.push({ tipo: 'rasc', c, em: RASC[c.id].em }); else if (pendNovo(c)) L.push({ tipo: 'novo', c, em: +new Date(pendEm(c)) }); }
   return L.sort((a, b) => a.em - b.em);
 }
-const textoCad = d => (d.nome ? 'cadastro pela metade' : 'pela metade') + ' · ' + (d.falta && d.falta.length ? 'falta ' + juntar(d.falta) : 'falta salvar');   // em que ponto parou o cadastro novo
+const textoCad = d => { const f = (d.falta || []).filter(x => x !== 'um telefone');   /* 4.56: o telefone não falta mais (o cadastro fecha sem ele) */
+  return (d.nome ? 'cadastro pela metade' : 'pela metade') + ' · ' + (f.length ? 'falta ' + juntar(f) : 'falta salvar'); };   // em que ponto parou o cadastro novo
 function htmlPend() {
   const L = pendencias(); if (!L.length) return '';
   return `<section class="pend" id="pend" aria-label="Falta finalizar"><div class="pend-cab"><b>Falta finalizar</b><span class="pill">${L.length}</span><small>toque para continuar de onde parou</small></div>
@@ -11732,7 +11736,7 @@ const campoDoc = (tipo, v) => `<div class="campo"><div class="rot-linha"><label 
 const telFora = t => /^\s*\+/.test(String(t || ''));
 const telCompleto = t => soDig(t).length >= (telFora(t) ? 8 : 10);
 function marcarTelInt() { const i = $('#f-tel2'), b = $('#f-tel2-int'); if (!i || !b) return; const f = telFora(i.value); b.setAttribute('aria-pressed', f); i.placeholder = f ? '+1 305 555 0123' : '(11) 9 0000-0000'; }
-const camposTel = (t1, t2) => `<div class="dois alinha"><div class="campo"><label for="f-tel">Telefone${COM_WHATS ? ' (WhatsApp)' : ''}<span class="obg" aria-hidden="true">*</span></label><input id="f-tel" inputmode="tel" value="${esc(t1 || '')}" placeholder="(11) 9-0000-0000" autocomplete="off"></div>
+const camposTel = (t1, t2) => `<div class="dois alinha"><div class="campo"><label for="f-tel">Telefone${COM_WHATS ? ' (WhatsApp)' : ''}</label><input id="f-tel" inputmode="tel" value="${esc(t1 || '')}" placeholder="(11) 9-0000-0000" autocomplete="off"></div>
         <div class="campo discreto"><div class="rot-linha"><label for="f-tel2">Outro telefone</label><div class="seg mini um"><button type="button" id="f-tel2-int" data-act="tel-int" aria-pressed="${telFora(t2)}" title="Número de fora do Brasil: com o código do país (ex.: +1 305 555 0123)">Internacional</button></div></div><input id="f-tel2" inputmode="tel" value="${esc(t2 || '')}" placeholder="${telFora(t2) ? '+1 305 555 0123' : '(11) 9 0000-0000'}" autocomplete="off"></div></div>`;
 // no cadastro, o CPF (ou RNE) de quem já é cliente traz o que está salvo: o responsável e as crianças dele.
 // Um toque na criança abre o atendimento dela, sem escrever nada de novo; para outra criança do mesmo responsável, é só escrever o nome
@@ -11772,6 +11776,8 @@ function clienteNoCadastro() {
 // Ao editar, o que não foi mexido passa como está (cadastro antigo, de antes desta regra): só o que mudou precisa estar certo, e nada disso pode ser apagado.
 // Devolve [[id do campo, o que falta (curto, para a linha do rodapé), a frase (para baixo do campo)]], na ordem da tela.
 let FALTA_TENTOU = false;   // já tentou salvar faltando algo: os campos ficam marcados e vão se desmarcando enquanto a pessoa completa
+const OBS_SEM_TEL = 'CADASTRO SEM TELEFONE: PEÇA UM TELEFONE DO RESPONSÁVEL QUANDO A CRIANÇA VOLTAR.';   /* 4.56: a mesma do servidor (lib.php) */
+const obsSemTel = obs => { obs = String(obs || '').trim(); return /SEM TELEFONE|FALTA:[^.]*TELEFONE/.test(MAI(obs)) ? obs : (obs + ' ' + OBS_SEM_TEL).trim().slice(0, 500); };
 function faltaNoCadastro(c) {
   const F = [], tipo = docTipo(), doc = val('f-cpf'), v1 = val('f-tel'), v2 = val('f-tel2'), t1 = soDig(v1), t2 = soDig(v2);
   const docIgual = !!c && tipo === (c.doc === 'rne' ? 'rne' : 'cpf') && (tipo === 'rne' ? rneLimpo(doc) === rneLimpo(c.cpf) : soDig(doc) === soDig(c.cpf));
@@ -11784,7 +11790,7 @@ function faltaNoCadastro(c) {
   if (!val('f-resp') && (!c || String(c.resp || '').trim())) F.push(['f-resp', 'o nome do responsável', 'Falta o nome do responsável']);
   if (!(c && t1 === soDig(c.tel) && t2 === soDig(c.tel2))) {
     const fora = telFora(t1.length ? v1 : v2);   // 1.16: número de fora do Brasil (com "+") não tem DDD
-    if (!t1.length && !t2.length) F.push(['f-tel', 'um telefone', 'Falta um telefone do responsável']);
+    if (!t1.length && !t2.length) { if (c && (soDig(c.tel) || soDig(c.tel2))) F.push(['f-tel', 'o telefone', 'O telefone não pode ser apagado: escreva o telefone certo']); }   /* 4.56: sem telefone o cadastro fecha (com a OBS de pedir o telefone) */
     else if (!telCompleto(v1) && !telCompleto(v2)) F.push([t1.length ? 'f-tel' : 'f-tel2', fora ? 'o telefone internacional completo' : 'o telefone com DDD', fora ? 'Telefone internacional incompleto: coloque o + com o código do país e o número' : 'Telefone incompleto: coloque o DDD e o número']);
   }
   if (!val('f-nome')) F.push(['f-nome', 'o nome da criança', 'Falta o nome da criança']);
@@ -11795,7 +11801,7 @@ const criancaDaFolha = () => { const b = $('#folha [data-act="salvar-crianca"]')
 function atualizarFalta() {
   const linha = $('#f-falta'), bt = $('#folha [data-act="salvar-crianca"]'); if (!linha || !bt) return;
   const F = faltaNoCadastro(criancaDaFolha());
-  linha.textContent = F.length ? 'Falta ' + juntar(F.map(x => x[1])) + '.' : ''; linha.classList.toggle('erro', FALTA_TENTOU && F.length > 0); bt.classList.toggle('espera', F.length > 0); { const o = $('#f-outra'); if (o) o.classList.toggle('espera', F.length > 0); }
+  linha.textContent = F.length ? 'Falta ' + juntar(F.map(x => x[1])) + '.' : !criancaDaFolha() && !soDig(val('f-tel')) && !soDig(val('f-tel2')) ? 'Sem telefone: salva assim mesmo, com uma OBS para pedir o telefone depois.' : '';   /* 4.56 */ linha.classList.toggle('erro', FALTA_TENTOU && F.length > 0); bt.classList.toggle('espera', F.length > 0); { const o = $('#f-outra'); if (o) o.classList.toggle('espera', F.length > 0); }
   if (!FALTA_TENTOU) return;
   for (const id of ['f-cpf', 'f-resp', 'f-tel', 'f-tel2', 'f-nome']) {
     const i = $('#' + id); if (!i) continue; const campo = i.closest('.campo'), f = F.find(x => x[0] === id); campo.classList.toggle('falta', !!f);
@@ -15047,7 +15053,7 @@ const ACOES = {
     if (id) { const c = crianca(id); if (!!c.pcd !== pcd) registrar('cad', nome, (pcd ? `Marcada como criança PCD: ${pcdDesc()}% de desconto na recreação` : 'Deixou de estar marcada como criança PCD') + ' · por ' + EU.nome); Object.assign(c, { nome, nasc: nasc.iso, idade: nasc.idade ? nasc.idade.a : +val('f-idade') || c.idade, resp: resp || c.resp, tel, tel2, doc, cpf, obs, pcd }); renomearRascunho(c.id, nome); deuCerto('Cadastro salvo'); }
     else {
       if (pcd) registrar('cad', nome, `Cadastrada como criança PCD: ${pcdDesc()}% de desconto na recreação · por ${EU.nome}`);
-      const c = { id: novoId(), nome, idade: nasc.idade ? nasc.idade.a : 0, nasc: nasc.iso, resp, rel: 'responsável', tel, tel2, doc, cpf, obs, pcd, pacote: 0, usado: 0, entrou: null, rosto: false, foto: '', visitas: [], venda: null, sapateira: null, liberado: S.cfg.bloqueioAuto !== 'sim', criado: new Date(), cad_por: CAD_POR || '' }; S.criancas.push(c);
+      const c = { id: novoId(), nome, idade: nasc.idade ? nasc.idade.a : 0, nasc: nasc.iso, resp, rel: 'responsável', tel, tel2, doc, cpf, obs: soDig(tel + tel2) ? obs : obsSemTel(obs), pcd, pacote: 0, usado: 0, entrou: null, rosto: false, foto: '', visitas: [], venda: null, sapateira: null, liberado: S.cfg.bloqueioAuto !== 'sim', criado: new Date(), cad_por: CAD_POR || '' }; S.criancas.push(c);
       cadastroFeito(); fecharFolha(); desenhar(); depoisDoCadastro(c.id, nome, outra, pre, { doc, cpf, resp, tel, tel2 }); return;
     }
     fecharFolha(); desenhar();

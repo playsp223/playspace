@@ -2375,6 +2375,13 @@ function devolverEstoque(array $venda): void { mexerEstoque((int)($venda['produt
 /* ---------- 0.91: a observação do cliente (só a equipe vê) ---------- */
 // A observação mudou: grava a nova, guarda a anterior (para ninguém perder o que estava escrito) e anota quem mudou e quando.
 // A linha do dia não repete o texto: a tela só mostra a observação a quem toca no OBS
+/* 4.56 (o dono: "não fica aparecer tipo erro no cadastro por faltar telefone"): o cadastro fecha sem telefone. Ele ganha esta observação,
+   que sai sozinha quando o telefone é escrito (na correção da ficha ou no cadastro do gestor) */
+const OBS_SEM_TEL = 'CADASTRO SEM TELEFONE: PEÇA UM TELEFONE DO RESPONSÁVEL QUANDO A CRIANÇA VOLTAR.';
+function obsSemTel(string $obs, bool $temTel): string { $obs = trim($obs);
+  if ($temTel) return trim((string)preg_replace('/\s*' . preg_quote(OBS_SEM_TEL, '/') . '/u', '', $obs));
+  if (strpos($obs, 'SEM TELEFONE') !== false || preg_match('/FALTA:[^.]*TELEFONE/u', $obs)) return $obs;   /* (o cadastro da lista do evento já diz que falta o telefone) */
+  return mb_substr(trim($obs . ' ' . OBS_SEM_TEL), 0, 500); }
 function marcarObs(array $c, string $nova, array $u): bool {
   $velha = (string)$c['obs']; if ($nova === $velha) return false; $quem = primeiroNome((string)$u['nome']);
   db()->prepare("UPDATE criancas SET obs = ?, obs_antes = CASE WHEN ? != '' THEN ? ELSE obs_antes END, obs_em = ?, obs_por = ? WHERE id = ?")->execute([$nova, $velha, $velha, agora(), $quem, (int)$c['id']]);

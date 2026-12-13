@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cadastro fecha sem telefone (4.56)
+
+O dono: "não fica aparecer tipo erro no cadastro por faltar telefone" (os cadastros pela metade em "Falta finalizar", com "falta um telefone", na Festa do Mickey).
+
+- O telefone deixou de ser obrigatório no cadastro novo. Sem telefone, o cadastro salva e ganha a observação `OBS_SEM_TEL`: "CADASTRO SEM TELEFONE: PEÇA UM TELEFONE DO RESPONSÁVEL QUANDO A CRIANÇA VOLTAR." (`obsSemTel()` em `lib.php`; a mesma conta na tela). O cadastro feito pela lista do evento, que já diz "FALTA: TELEFONE", não ganha outra.
+- Na tela de cadastro, o asterisco do telefone saiu e a linha de cima do Salvar diz: "Sem telefone: salva assim mesmo, com uma OBS para pedir o telefone depois."
+- O telefone escrito continua precisando do DDD (o "Telefone incompleto" continua), e o telefone que já existia não pode ser apagado (`conferirCadastro()` no servidor e `faltaNoCadastro()` na tela).
+- Quando o telefone é escrito depois (Corrigir na ficha, ou o gestor no cadastro), a OBS de pedir o telefone sai sozinha (a anterior fica guardada, como em toda mudança de observação).
+- Em "Falta finalizar": o cadastro pela metade guardado antes não diz mais "falta um telefone" (diz "falta salvar"), e o de uma criança que já tem cadastro (feito de outro jeito, como pela lista do evento: mesmo nome da criança e mesmo CPF, ou mesmo primeiro nome do responsável) sai da lista sozinho (`cadJaFeito()`).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: o gestor desfaz a entrada pelo convite (4.55)
 
 O dono: "só pro gestor: eu dei entrada sem querer, tem que ter uma opção de voltar. Como se não tivesse dado entrada".
