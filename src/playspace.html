@@ -2953,7 +2953,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.51';
+const VERSAO = '4.52';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3332,7 +3332,7 @@ function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guard
     S.cfg = { ...S.cfg, ...d.regra, idface: { ...S.cfg.idface, ...d.idface } };
     S.equipe = d.equipe || [];
     S.produtos = d.produtos || [];
-    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */ S.vouResp = Array.isArray(d.vou_resp) ? d.vou_resp : (S.vouResp || []);   /* 3.92 */ S.cxFechado = Array.isArray(d.caixa_fechado) ? d.caixa_fechado : (S.cxFechado || []);   /* 3.93 */ S.evListas = Array.isArray(d.ev_listas) ? d.ev_listas : (S.evListas || []);   /* 4.47 */
+    S.anotacoes = (d.anotacoes || []).map(n => ({ ...n, q: dataDe(n.q) }));   /* 2.12 */ S.vouResp = Array.isArray(d.vou_resp) ? d.vou_resp : (S.vouResp || []);   /* 3.92 */ S.cxFechado = Array.isArray(d.caixa_fechado) ? d.caixa_fechado : (S.cxFechado || []);   /* 3.93 */ S.evListas = Array.isArray(d.ev_listas) ? d.ev_listas : (S.evListas || []); S.evFeitos = Array.isArray(d.ev_feitos) ? d.ev_feitos : (S.evFeitos || []);   /* 4.47 */
     S.unidades = Array.isArray(d.unidades) ? d.unidades : [];   // 1.06: as unidades (as inativas vêm junto, para o nome das antigas)
     S.alugueis = (d.alugueis || []).map(a => ({ ...a, ini: dataDe(a.ini) }));
     S.cupons = (d.cupons || []).map(k => ({ ...k, quando: dataDe(k.quando), em: k.em ? dataDe(k.em) : null }));   // 0.93: o cupom fiscal de cada pagamento
@@ -5344,16 +5344,19 @@ const evSepara = (t, comE = true) => { const L = String(t || '').split(comE ? /\
 const evValorComum = V => { const n = new Map(); for (const v of V) if (v > 0) n.set(v, (n.get(v) || 0) + 1); let m = 0, k = 0; for (const [v, q] of n) if (q > k || (q === k && v < m)) { m = v; k = q; } return m; };
 const evListas = () => MODO === 'servidor' ? (S.evListas || []) : evResumoPrevia();
 function evResumoPrevia() { const m = new Map(); for (const l of (S.evLinhas || []).filter(x => x.ativo !== false)) { const k = l.ev + '|' + l.uni, o = m.get(k) || { ev: l.ev, uni: l.uni, n: 0, e: 0 }; o.n++; if (l.entrou) o.e++; m.set(k, o); } return [...m.values()]; }
-const evAqui = () => { const u = minhaUni(); return evListas().filter(x => u ? +x.uni === +u : gestor()); };
+/* 4.52 (o dono: "por enquanto, coloca só festa do Mickey. E lá dentro uma opção importar planilha que só aparece pro gestor"): o botão do evento
+   aparece na Anália antes de ter lista; lá dentro, o gestor importa a planilha. Depois que a lista entra, o botão segue com ela, como qualquer evento */
+const EV_FIXO = { ev: 'FESTA DO MICKEY' };
+const evFixoFeito = () => MODO === 'servidor' ? (S.evFeitos || []).includes(EV_FIXO.ev) || evListas().some(x => x.ev === EV_FIXO.ev) : (S.evLinhas || []).some(l => l.ev === EV_FIXO.ev);
+const evFixo = () => { if (!EV_FIXO.ev || evFixoFeito()) return null; const u = minhaUni(), a = evUniPadrao(); if (!a || (u ? +u !== +a : !gestor())) return null; return { ev: EV_FIXO.ev, uni: +a, n: 0, e: 0, fixo: true }; };
+const evAqui = () => { const u = minhaUni(), L = evListas().filter(x => u ? +x.uni === +u : gestor()), p = evFixo(); return p ? [p, ...L] : L; };
+const evTit = t => MAI(t).toLowerCase().split(/\s+/).map((w, i) => i && /^(d[aeo]s?|e|com|n[ao]s?)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const evRotulo = t => /^(FESTA|EVENTO)\b/.test(MAI(t)) ? evTit(t) : 'Evento ' + evTit(t);   /* 4.52: "FESTA DO MICKEY" vira "Festa do Mickey" no botão */
 const evCurto = t => { const s = String(t || ''); return s.length > 22 ? s.slice(0, 21).trim() + '…' : s; };
 const evChip = () => { const L = evAqui(); if (!L.length) return ''; const falta = L.reduce((t, x) => t + Math.max(0, x.n - x.e), 0);
-  return `<button type="button" class="chip tap evl-bt" data-act="ev-lista" title="${L.length === 1 ? 'Evento ' + esc(L[0].ev) + ': a lista de convidados (é só dar a entrada)' : 'Os eventos com lista de convidados'}">${ic(IC.agenda, 16)} <span>${L.length === 1 ? 'Evento ' + esc(evCurto(L[0].ev)) : 'Eventos'}</span>${falta ? `<b class="evl-n" aria-label="${falta} ainda não entraram">${falta}</b>` : ''}</button>`; };
+  return `<button type="button" class="chip tap evl-bt" data-act="ev-lista" title="${L.length === 1 ? esc(evRotulo(L[0].ev)) + ': a lista de convidados (é só dar a entrada)' : 'Os eventos com lista de convidados'}">${ic(IC.agenda, 16)} <span>${L.length === 1 ? esc(evCurto(evRotulo(L[0].ev))) : 'Eventos'}</span>${falta ? `<b class="evl-n" aria-label="${falta} ainda não entraram">${falta}</b>` : ''}</button>`; };
 /* 4.49: o CPF guardado como número no Excel perde o zero da frente (025... vira 25..., 10 dígitos): volta a ter 11 */
 const evCpfNorm = t => { const d = soDig(t); return /^\d{9,10}$/.test(d) && !/[A-Za-z]/.test(String(t || '')) ? d.padStart(11, '0') : d; };
-/* 4.49 (o dono: "tem que ter uma opção lá dentro só para o gestor, importar planilha ... só apareça lá na Anália Franco"): o botão Importar
-   planilha na barra da recepção, só para o gestor, no aparelho da Anália (ou sem unidade), enquanto não há lista aberta (depois, fica dentro
-   do evento) */
-const evImpChip = () => !gestor() || evAqui().length || (minhaUni() && +minhaUni() !== +evUniPadrao()) ? '' : `<button type="button" class="chip tap evi-bt" data-act="ev-importar" title="Importar a planilha do evento: os convidados aparecem num botão azul e a equipe só dá a entrada (só o gestor vê)">${ic(IC.subir, 16)} <span>Importar planilha</span></button>`;
 const evDoCpf = cpf => { const d = evCpfNorm(cpf); if (d.length < 5) return []; return (S.criancas || []).filter(c => +c.id > 0 && c.ativo !== false && !(S.balcao && c.id === S.balcao.id) && evCpfNorm(c.cpf) === d); };
 /* a criança da planilha no cadastro: pelo CPF; entre os irmãos, a que tem o nome que mais bate (do começo) */
 function evAchar(l) { const L = evDoCpf(l.cpf); if (l.cid && crianca(l.cid)) return { tipo: 'um', c: crianca(l.cid), L }; if (!L.length) return { tipo: 'nenhum', L };
@@ -5367,22 +5370,23 @@ async function folhaEvLista(ev, uni) {
   const L = evAqui(); if (ev == null) { if (L.length === 1) { ev = L[0].ev; uni = L[0].uni; } else if (L.length > 1) { folhaEventos(L); return; } else { toast('Nenhuma lista de convidados nesta unidade'); return; } }
   if (MODO === 'servidor') { try { const r = await api('evento_lista', { evento: ev }); EVL = { ev, uni, linhas: (r.linhas || []).filter(l => uni == null || +l.uni === +uni), busca: '' }; } catch (e) { toast(e.message); return; } }
   else EVL = { ev, uni, linhas: evDoEvento(ev, uni), busca: '' };
+  EVL.fixo = !EVL.linhas.length && ev === EV_FIXO.ev && !!evFixo();
   desenharEvento(true);
 }
-function folhaEventos(L) { abrirFolha('Eventos', `<p class="explica">Escolha o evento para abrir a lista de convidados.</p><div class="grupo">${L.map(x => `<button type="button" class="it tap ev-it ev-prop" data-act="ev-abrir" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>Evento ${esc(x.ev)}</b><span>${esc(nomeUni(x.uni))} · ${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>`); }
+function folhaEventos(L) { abrirFolha('Eventos', `<p class="explica">Escolha o evento para abrir a lista de convidados.</p><div class="grupo">${L.map(x => `<button type="button" class="it tap ev-it ev-prop" data-act="ev-abrir" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.fixo ? 'a lista ainda não foi importada' : `${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}`}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>`); }
 const evNums = () => { const n = EVL.linhas.length, e = EVL.linhas.filter(l => l.entrou).length; return `<div class="evl-nums" id="evl-nums"><span><b class="num">${n}</b> ${n === 1 ? 'convidado' : 'convidados'}</span><span class="ok"><b class="num">${e}</b> ${e === 1 ? 'entrou' : 'entraram'}</span><span class="falta"><b class="num">${n - e}</b> ${n - e === 1 ? 'falta' : 'faltam'}</span></div>`; };
 function desenharEvento(abrir) {
   if (!EVL) return; const min = EVL.linhas.length ? EVL.linhas[0].min : 120;
   if (!abrir) { const a = $('#evl-lista'), b = $('#evl-nums'); if (a) a.innerHTML = htmlEvLinhas(); if (b) b.outerHTML = evNums(); return; }
-  abrirFolha(`Evento ${esc(EVL.ev)}`, `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>
+  abrirFolha(esc(evRotulo(EVL.ev)), `${EVL.fixo ? '' : `<div class="evl-topo">${evNums()}<div class="campo"><input id="evl-busca" value="${esc(EVL.busca)}" placeholder="Buscar criança, responsável ou CPF" autocomplete="off" aria-label="Buscar na lista de convidados"></div></div>`}
     <div id="evl-lista" class="evl-lista">${htmlEvLinhas()}</div>
     <p class="explica">Cada convite vale <b>${dur(min)}</b> de recreação, já pago fora do sistema: as horas entram no saldo como <b class="ev-tx-prop">evento proprietário</b> de R$ 0 e a criança entra. ${EVL.uni ? 'Só na unidade ' + esc(nomeUni(EVL.uni)) + '.' : ''}</p>
-    ${gestor() ? `<div class="evl-gestor"><button type="button" class="bt claro tap" data-act="ev-importar" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">${ic(IC.subir, 16)} Importar planilha</button><button type="button" class="bt claro tap" data-act="ev-encerrar">Encerrar a lista</button></div>` : ''}`);
+    ${gestor() ? `<div class="evl-gestor"><button type="button" class="bt ${EVL.linhas.length ? 'claro' : 'forte'} tap" data-act="ev-importar" data-ev="${esc(EVL.ev)}" data-uni="${EVL.uni || ''}">${ic(IC.subir, 16)} Importar planilha</button>${EVL.linhas.length ? '<button type="button" class="bt claro tap" data-act="ev-encerrar">Encerrar a lista</button>' : ''}</div>` : ''}`);
 }
 function htmlEvLinhas() {
   const q = evN(EVL.busca), qd = soDig(EVL.busca), L = EVL.linhas.filter(l => !q || evN(l.cri + ' ' + l.resp).includes(q) || (qd.length >= 3 && soDig(l.cpf).includes(qd)))
     .sort((a, b) => (!!a.entrou - !!b.entrou) || a.cri.localeCompare(b.cri));
-  if (!L.length) return `<p class="vazio">${EVL.linhas.length ? 'Ninguém com esse nome ou CPF na lista.' : 'A lista está vazia.'}</p>`;
+  if (!L.length) return `<p class="vazio">${EVL.linhas.length ? 'Ninguém com esse nome ou CPF na lista.' : EVL.fixo ? `A lista da ${esc(evRotulo(EVL.ev))} ainda não foi importada.${gestor() ? ' Toque em <b>Importar planilha</b> aqui embaixo e escolha o arquivo da lista.' : ' Peça ao gestor: ele importa a planilha aqui dentro.'}` : 'A lista está vazia.'}</p>`;
   /* 4.49 (o dono: "os que têm 2 crianças, coloque o responsável com 2 crianças"): as crianças do mesmo CPF ficam juntas, embaixo do responsável */
   const G = [], m = new Map(); for (const l of L) { const d = soDig(evCpfNorm(l.cpf)), k = d.length === 11 ? 'C' + d : l.resp ? 'R' + evN(l.resp) : 'L' + l.id; let x = m.get(k); if (!x) { x = []; m.set(k, x); G.push(x); } x.push(l); }
   G.sort((a, b) => (a.every(l => l.entrou) - b.every(l => l.entrou)) || (a[0].resp || a[0].cri).localeCompare(b[0].resp || b[0].cri));
@@ -5498,7 +5502,7 @@ async function evSalvar(el) { if (!EVI || !gestor()) return; const ev = MAI(val(
   const L = EVI.linhas.filter(g => !g.rep); if (el) el.disabled = true;
   try {
     if (MODO === 'servidor') { const r = await api('evento_importar', { evento: ev, unidade: uni, min, linhas: L.map(g => ({ dia: g.dia, vend: g.vend, resp: g.resp, cpf: g.cpf, cri: g.cri, forma: g.forma, bruto: g.bruto, liq: g.liq, sis: g.sis ? 1 : 0 })) });
-      S.evListas = r.ev_listas || S.evListas; await carregar(); EVI = null; desenhar(); EVL = { ev: r.evento, uni, linhas: r.linhas || [], busca: '' }; desenharEvento(true);
+      S.evListas = r.ev_listas || S.evListas; S.evFeitos = r.ev_feitos || S.evFeitos; await carregar(); EVI = null; desenhar(); EVL = { ev: r.evento, uni, linhas: r.linhas || [], busca: '' }; desenharEvento(true);
       deuCerto(`Lista do evento ${r.evento}: ${r.n} ${r.n === 1 ? 'convidado' : 'convidados'}${r.n_deb ? ` · ${dur(r.debitado)} tiradas de ${r.n_deb} lançados no sistema` : ''}${r.repetidos ? ` · ${r.repetidos} já estavam na lista` : ''}`); return; }
     /* (prévia) */ const ja = new Set(evDoEvento(ev, uni).map(l => evCpfNorm(l.cpf) + '|' + evN(l.cri))); let n = 0, rep = 0, deb = 0, nd = 0; S.evLinhas = S.evLinhas || [];
     for (const g of L) { const k = evCpfNorm(g.cpf) + '|' + evN(g.cri); if (ja.has(k)) { rep++; continue; } ja.add(k); let d = 0, txt = '';
@@ -5509,7 +5513,7 @@ async function evSalvar(el) { if (!EVI || !gestor()) return; const ev = MAI(val(
     deuCerto(`Lista do evento ${ev}: ${n} ${n === 1 ? 'convidado' : 'convidados'}${nd ? ` · ${dur(deb)} tiradas de ${nd} lançados no sistema` : ''}${rep ? ` · ${rep} já estavam na lista` : ''}`); }
   catch (e) { toast(e.message); if (el) el.disabled = false; } }
 /* (no Ajustes, no quadro Eventos) as listas que existem */
-const evListasAjustes = () => { const L = evListas(); return `<div class="evl-aj"><div class="sec-cab" style="margin-top:6px"><b>Lista de convidados</b><button class="link tap" data-act="ev-importar">Importar planilha</button></div>${L.length ? `<div class="grupo">${L.map(x => `<button class="it tap ev-it ev-prop" data-act="ev-lista" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>Evento ${esc(x.ev)}</b><span>${esc(nomeUni(x.uni))} · ${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
+const evListasAjustes = () => { const L = evListas(); return `<div class="evl-aj"><div class="sec-cab" style="margin-top:6px"><b>Lista de convidados</b><button class="link tap" data-act="ev-importar">Importar planilha</button></div>${L.length ? `<div class="grupo">${L.map(x => `<button class="it tap ev-it ev-prop" data-act="ev-lista" data-ev="${esc(x.ev)}" data-uni="${x.uni || ''}"><div class="txt"><b>${esc(evRotulo(x.ev))}</b><span>${esc(nomeUni(x.uni))} · ${x.fixo ? 'a lista ainda não foi importada' : `${x.n} ${x.n === 1 ? 'convidado' : 'convidados'} · ${x.e} ${x.e === 1 ? 'entrou' : 'entraram'}`}</span></div><span class="vai">${ic(IC.vai, 18)}</span></button>`).join('')}</div>` : ''}
   <p class="explica">Os pais compraram o convite fora do sistema: cole a planilha do evento e, na porta, a equipe só dá a entrada (as horas do convite entram como evento proprietário de R$ 0). O botão do evento aparece só nos aparelhos da unidade do evento, enquanto a lista estiver aberta.</p></div>`; };
 // a faixa da lista: a festa de hoje nesta unidade (ou nas unidades, no aparelho sem unidade), com quantos vieram e o atalho para a festa
 function bannerFestas() {
@@ -9816,7 +9820,7 @@ const nfListaBt = (c, uni, vids) => !c || nfUniBloq(uni || c.uni || minhaUni()) 
    quem entrou pelo convite da lista do evento fica com a linha azul, o nome do evento no lugar de RECREAÇÃO e "2h do convite · até 16:30" */
 const evvDe = c => c && c.entrou && c.evv && (!c.evv.em || +new Date(c.evv.em) === +new Date(c.entrou)) ? c.evv : null;
 const evvAte = (c, e) => hora(new Date(new Date(c.entrou).getTime() + e.min * 60000));
-const evvLinha = c => { const e = evvDe(c); return e ? `<div class="marca evv-m">${ic(IC.agenda, 18)}<span><b>Evento ${esc(e.ev)}</b> · convite de ${dur(e.min)} de recreação: até ${evvAte(c, e)}.</span></div>` : ''; };
+const evvLinha = c => { const e = evvDe(c); return e ? `<div class="marca evv-m">${ic(IC.agenda, 18)}<span><b>${esc(evRotulo(e.ev))}</b> · convite de ${dur(e.min)} de recreação: até ${evvAte(c, e)}.</span></div>` : ''; };
 function linhaEspaco(c, fam = 1) {
   const ev = evvDe(c), st = situacaoTempo(c), at = !aberta(c) && c.atraso && c.atraso.n ? c.atraso : null, abre = `data-act="ficha" data-id="${c.id}"`, pl = planoRotulo(c), mk = !!prefPlano(c), tg = c.festa ? (c.festaPapel === 'aniversariante' ? 'ANIVERSARIANTE' : 'CONVIDADO') : pl === 'pacote' ? 'PACOTE' : 'AVULSA';   // 1.29: na festa
   return `<div class="esp-it ${st}${at ? ' cobranca' : ''}${cortDe(c) ? ' cort' : ''}${ev ? ' evv' : ''}${S.chegou === c.id ? ' chegou' : ''}" data-esp="${c.id}">
@@ -11229,7 +11233,7 @@ function telaAprovar() {
 // No alto: os avisos (quando há), os pacotes e produtos. No pé: os atalhos para o Banco de horas e para o movimento do dia.
 function telaHoras() {
   const dentro = S.criancas.filter(c => c.entrou && veUni(c.uni)), n = dentro.length, passou = dentro.filter(c => situacaoTempo(c) === 'passou').length, fora = alugNaLista().length;   // fora: carrinhos e fusquinhas que saíram e ainda não voltaram
-  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>` + evChip() + evImpChip() + cmagChip(), botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + bannerCmag() + htmlPend() + bannerFestas() + bannerFiados() + `
+  return faixaEspaco(n, passou, fora, chipFechada() + chipAvisos() + chipCupons() + chipIdface(), `<button type="button" class="chip tap vp-bt" data-act="vender-pac" title="Vender um pacote sem dar entrada na recreação (ex.: fechado por telefone)">${ic(IC.presente, 16)} <span>Vender pacote</span></button><button type="button" class="chip tap cort-bt" data-act="cortesia" title="${gestor() ? 'Dar horas de cortesia a um cliente: as horas entram no CPF e aparecem no Caixa do dia como cortesia' : 'Cortesia de horas: o gestor libera (peça a ele, ou use a senha do gestor)'} · com o Histórico de cortesias">${ic(IC.coracao, 16)} <span>Cortesia</span></button><button type="button" class="chip tap vf-bt" data-act="pac-futuro" title="Pacote futuro: o cliente fecha o pacote e paga no dia combinado (o gestor aprova)">${ic(IC.agenda, 16)} <span>Pacote futuro</span></button>`   /* 2.16 */ + `<button type="button" class="chip tap fx2-festa" data-act="festa" title="Vender uma festa: escolha o cliente, toque no valor da tabela e receba">${ic(IC.festa, 16)} <span>Festa</span></button>` + evChip() + cmagChip(), botaoUnidade() + botaoParCT())   /* 2.92: a barra em duas linhas */ + bannerCmag() + htmlPend() + bannerFestas() + bannerFiados() + `
   <section class="espaco">
     <div class="esp-cab${inicioLista() ? ' lst' : ''}">
       <div class="campo"><input id="esp-busca" value="${esc(S.espBusca || '')}" placeholder="Buscar responsável, criança, telefone, CPF ou nº do cadastro" autocomplete="off" aria-label="Buscar responsável, criança, telefone ou CPF"></div>

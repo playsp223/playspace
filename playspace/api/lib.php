@@ -2971,6 +2971,7 @@ function evLinhaPublica(array $r): array {
     'sis' => (int)$r['sistema'] === 1, 'deb' => (int)$r['debito_min'], 'deb_txt' => (string)$r['debito_txt'], 'cid' => $r['crianca_id'] !== null ? (int)$r['crianca_id'] : null,
     'entrou' => $r['entrou_em'], 'por' => (string)$r['entrou_por'], 'venda' => $r['venda_id'] !== null ? (int)$r['venda_id'] : null]; }
 /* o resumo que vai na tela (o botão aparece só no aparelho da unidade do evento): os eventos com lista, quantos convidados e quantos entraram */
+function evFeitos(): array { return array_map('strval', db()->query('SELECT DISTINCT evento FROM evento_lista')->fetchAll(PDO::FETCH_COLUMN)); }   /* 4.52: os eventos que já tiveram lista (aberta ou encerrada): a lista pronta da foto não aparece de novo */
 function evListasResumo(?array $vis): array {
   $q = db()->query('SELECT evento, unidade_id, COUNT(*) n, SUM(CASE WHEN entrou_em IS NULL THEN 0 ELSE 1 END) e FROM evento_lista WHERE ativo = 1' . soUniSql($vis, 'unidade_id') . ' GROUP BY evento, unidade_id ORDER BY MIN(id)');
   return array_map(fn($r) => ['ev' => (string)$r['evento'], 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null, 'n' => (int)$r['n'], 'e' => (int)$r['e']], $q->fetchAll()); }

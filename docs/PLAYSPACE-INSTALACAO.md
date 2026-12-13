@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O botão do evento antes da lista, e o Importar planilha só dentro dele (4.52)
+
+O dono: "lá na tela ficou tipo importar planilha. Não, tá errado ... coloca só festa do [nome do evento]. E lá dentro uma opção importar planilha que só aparece pro gestor".
+
+- **Saiu da barra da recepção** o botão "Importar planilha" (era da 4.49).
+- **No lugar, o botão azul do evento** aparece na Anália Franco (num computador da Anália, ou para o gestor num aparelho sem unidade), mesmo antes de ter lista. O nome do evento fica em `EV_FIXO` no `src/playspace.html`. O botão escreve o nome do jeito normal ("FESTA DO X" vira "Festa do X"). Nos outros eventos, o botão continua "Evento Nome".
+- **Dentro do botão, antes de importar:** a atendente vê "A lista ainda não foi importada. Peça ao gestor". O gestor vê o botão **Importar planilha**, que abre a importação com o nome do evento e a Anália já preenchidos. O título da planilha não troca o nome.
+- **Depois de importar:** o botão segue o mesmo, com o número de quem ainda não entrou. Lá dentro ficam a lista (responsável com as crianças juntas, como na 4.50), **Importar planilha** (para mandar mais convidados) e **Encerrar a lista**, só para o gestor.
+- **Depois de encerrar,** o botão não volta vazio. O servidor manda em `estado` os eventos que já tiveram lista (`ev_feitos`, função `evFeitos()` em `lib.php`).
+- A importação também continua em Ajustes › Eventos, para outros eventos.
+- **A lista de clientes não vai dentro do código.** O código fica público no GitHub e a lista tem nomes e CPFs. O gestor importa o arquivo da lista uma vez, de qualquer aparelho logado como gestor (pode ser o celular).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: o centavo da divisão (4.51)
 
 - Quando o valor da linha não divide certo entre as crianças (R$ 487,53 para duas), a primeira fica com a metade arredondada e o centavo que sobra fica com a última. Assim a soma da lista bate até o centavo com a "Soma" da planilha.
