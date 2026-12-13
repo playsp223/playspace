@@ -823,6 +823,10 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: o centavo da divisão (4.51)
+
+- Quando o valor da linha não divide certo entre as crianças (R$ 487,53 para duas), a primeira fica com a metade arredondada e o centavo que sobra fica com a última. Assim a soma da lista bate até o centavo com a "Soma" da planilha.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Evento: a linha de duas crianças, o responsável com as crianças juntas e as amarelas tiradas na importação (4.50)
 
 O dono: "essa planilha às vezes tem um valor de 490 porque são duas crianças juntas ... quem tá em amarelo já foi lançado no sistema, aí eu tenho que tirar as 2 horas do sistema ... já tire as 2 horas desses clientes que estão em amarelo. E os que têm 2 crianças, coloque o responsável com 2 crianças."

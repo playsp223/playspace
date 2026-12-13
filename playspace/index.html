@@ -2970,7 +2970,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.50';
+const VERSAO = '4.51';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -5481,8 +5481,8 @@ function evLerLinhas(rows, am) {
     lin.push({ ri, dia: v('dia'), vend: MAI(v('vend')), resp: MAI(v('resp')), cpf, cri, forma: MAI(v('forma')), bruto: evDinheiro(v('bruto')), liq: evDinheiro(v('liq')), sis: marca, am: ama }); }
   /* 4.49 (o dono: "às vezes tem um valor de 490 porque são duas crianças juntas"): o valor da linha se divide entre as crianças dela */
   const um = evValorComum(lin.filter(x => !/[\/;+&,]/.test(x.cri)).map(x => x.bruto));
-  for (const x of lin) { const dois = !um || !(x.bruto > 0) || x.bruto >= um * 1.6, N = evSepara(x.cri, dois), parte = q => q == null ? null : Math.round(q / N.length * 100) / 100;
-    for (const nome of N) out.push({ dia: x.dia, vend: x.vend, resp: x.resp, cpf: x.cpf, cri: nome, forma: x.forma, bruto: parte(x.bruto), liq: parte(x.liq), sis: x.sis, am: x.am, ri: x.ri, juntos: N.length, falta2: N.length === 1 && um > 0 && x.bruto >= um * 1.6 }); }
+  for (const x of lin) { const dois = !um || !(x.bruto > 0) || x.bruto >= um * 1.6, N = evSepara(x.cri, dois), parte = (q, j) => { if (q == null) return null; const p = Math.round(q / N.length * 100) / 100; return j === N.length - 1 ? Math.round((q - p * (N.length - 1)) * 100) / 100 : p; };   /* (o centavo que sobra fica com a última) */
+    for (const [j, nome] of N.entries()) out.push({ dia: x.dia, vend: x.vend, resp: x.resp, cpf: x.cpf, cri: nome, forma: x.forma, bruto: parte(x.bruto, j), liq: parte(x.liq, j), sis: x.sis, am: x.am, ri: x.ri, juntos: N.length, falta2: N.length === 1 && um > 0 && x.bruto >= um * 1.6 }); }
   return out; }
 function evUsarLinhas(L, arq) { const p = $('#evi-prev'); if (!p) return;
   if (!L.length) { EVI = null; p.innerHTML = `<p class="vazio">${arq ? 'Não achei nenhuma criança nessa planilha. Confira se é a planilha do evento (com a coluna Criança).' : 'Não achei nenhuma criança nas linhas coladas. Copie as linhas da planilha com as colunas (a 5ª é a da criança) e cole de novo.'}</p>`; return; }
