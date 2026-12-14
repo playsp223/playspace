@@ -3348,7 +3348,7 @@ function finalizadosDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: 
     if ($k < 0) foreach ($vis as $i => $x) if (in_array((int)$x['crianca'], $fam, true) && (string)$x['saiu'] < (string)$v['quando'] && ($k < 0 || (string)$x['saiu'] > (string)$vis[$k]['saiu'])) $k = $i;
     $vv = round((float)$v['valor'], 2); $falta = max(0, round($vv - min($vv, (float)$v['pago']), 2));
     if ($k >= 0) { $vis[$k]['vids'][] = (int)$v['id']; $vis[$k]['valor'] = round($vis[$k]['valor'] + $vv, 2); $vis[$k]['falta'] = round($vis[$k]['falta'] + $falta, 2); if (count($vis[$k]['itens']) < 4) $vis[$k]['itens'] = array_values(array_unique(array_merge($vis[$k]['itens'], [nomeDaVenda($v)]))); continue; }
-    $sem[] = ['vids' => [(int)$v['id']], 'id' => (int)$v['id'], 'crianca' => (int)$v['crianca_id'], 'nome' => (string)($c['nome'] ?? ''), 'resp' => (string)($c['resp'] ?? ''), 'quando' => (string)$v['quando'], 'valor' => $vv, 'falta' => $falta, 'item' => nomeDaVenda($v), 'uni' => $v['unidade_id'] === null ? null : (int)$v['unidade_id']]; }
+    $sem[] = ['vids' => [(int)$v['id']], 'id' => (int)$v['id'], 'crianca' => (int)$v['crianca_id'], 'nome' => (string)($c['nome'] ?? ''), 'resp' => (string)($c['resp'] ?? ''), 'quando' => (string)$v['quando'], 'valor' => $vv, 'falta' => $falta, 'item' => nomeDaVenda($v), 'min' => (int)$v['minutos'], 'uni' => $v['unidade_id'] === null ? null : (int)$v['unidade_id']]; }   /* 4.62: min (o aviso da lixeira do pacote já usado) */
   $q = $db->prepare("SELECT v.id, v.crianca_id, v.alug, v.servico, v.qtd, v.alug_min, v.quando, v.voltou, v.valor, v.unidade_id, c.nome, c.resp FROM vendas v JOIN criancas c ON c.id = v.crianca_id WHERE v.alug != '' AND v.voltou IS NOT NULL AND v.voltou >= ? AND v.voltou < ? ORDER BY v.voltou DESC, v.id LIMIT 400"); $q->execute([$hoje, $fim]);
   foreach ($q->fetchAll() as $v) { $k = (int)$v['crianca_id'] . '|' . $v['alug'] . '|' . $v['voltou'];
     if (!isset($dev[$k])) $dev[$k] = ['crianca' => (int)$v['crianca_id'], 'nome' => (string)$v['nome'], 'resp' => (string)$v['resp'], 's' => (string)$v['alug'], 'n' => (string)$v['servico'], 'q' => 0, 'saiu' => (string)$v['quando'], 'voltou' => (string)$v['voltou'], 'valor' => 0.0, 'uni' => $v['unidade_id'] === null ? null : (int)$v['unidade_id']];
@@ -3376,13 +3376,13 @@ function excluirFinalizado(array $in, array $u): array {
   if (($u['papel'] ?? '') !== 'gestor') { if (!array_key_exists('senha', $in)) falha('Só o gestor exclui.', 403); $u = autorizadorPelaSenha('desconto', (string)$in['senha'], $u); }   /* 2.76: no computador da loja, com a senha do gestor (fica no nome dele) */
   $db = db(); $motivo = mb_substr(maiusculo(trim((string)($in['motivo'] ?? ''))), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo: por que está excluindo.');
   $tipo = (string)($in['tipo'] ?? '');
-  if ($tipo === 'venda') { $r = cancelarVenda((int)($in['id'] ?? 0), $u, $motivo, null, '', true); return $r; }
+  if ($tipo === 'venda') { $r = cancelarVenda((int)($in['id'] ?? 0), $u, $motivo, null, '', true, true); return $r; }   /* 4.62: mesmo com as horas já usadas */
   if ($tipo === 'aluguel') {
     $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404); $s = (string)($in['s'] ?? ''); $volt = (string)($in['voltou'] ?? '');
     $q = $db->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND voltou = ? AND (alug = ? OR (alug = '' AND itens LIKE 'tempo a mais%')) ORDER BY id"); $q->execute([(int)$c['id'], $volt, $s]); $V = $q->fetchAll();
     $A = array_values(array_filter($V, fn($v) => (string)$v['alug'] === $s)); if (!$A) falha('Este carrinho não foi encontrado (já foi excluído?).', 404);
     $nome = (string)($A[0]['servico'] ?: 'CARRINHO'); $saiu = (string)min(array_column($A, 'quando'));
-    return excluirVendas($c, $V, $u, $motivo, 'aluguel', $saiu, 'Devolução do ' . $nome . ' (saiu ' . substr($saiu, 11, 5) . ', voltou ' . substr($volt, 11, 5) . ') excluída', null, $nome);
+    return excluirVendas($c, $V, $u, $motivo, 'aluguel', $saiu, 'Devolução do ' . $nome . ' (saiu ' . substr($saiu, 11, 5) . ', voltou ' . substr($volt, 11, 5) . ') excluída', null, $nome, false, true);
   }
   if ($tipo === 'visita') {
     $q = $db->prepare('SELECT * FROM visitas WHERE id = ?'); $q->execute([(int)($in['id'] ?? 0)]); $x = $q->fetch(); $q->closeCursor(); if (!$x) falha('Esta saída não foi encontrada (já foi excluída?).', 404);
@@ -3390,7 +3390,7 @@ function excluirFinalizado(array $in, array $u): array {
     $ini = substr((string)$x['entrou'], 0, 10) . ' 00:00:00'; $deSaida = false;   // a conta da visita (como nos Finalizados): do começo do dia da entrada, ou da saída anterior, até a saída
     $q = $db->prepare('SELECT saiu FROM visitas WHERE crianca_id = ? AND saiu >= ? AND saiu < ? ORDER BY saiu'); $q->execute([(int)$c['id'], $ini, (string)$x['saiu']]); foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $sv) { $ini = (string)$sv; $deSaida = true; }
     $q = $db->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND quando " . ($deSaida ? '>' : '>=') . " ? AND quando <= ? AND servico != ? AND alug = '' AND itens NOT LIKE 'tempo a mais%' ORDER BY id"); $q->execute([(int)$c['id'], $ini, (string)$x['saiu'], SERV_IMPORTADO]);
-    return excluirVendas($c, $q->fetchAll(), $u, $motivo, 'excluida', (string)$x['entrou'], 'Saída das ' . substr((string)$x['saiu'], 11, 5) . ' (entrou ' . substr((string)$x['entrou'], 11, 5) . ') excluída', $x);
+    return excluirVendas($c, $q->fetchAll(), $u, $motivo, 'excluida', (string)$x['entrou'], 'Saída das ' . substr((string)$x['saiu'], 11, 5) . ' (entrou ' . substr((string)$x['entrou'], 11, 5) . ') excluída', $x, '', false, true);
   }
   falha('Escolha o que excluir.');
 }
@@ -3438,7 +3438,7 @@ function excluirDoCaixa(array $in, array $u): array {
     if ($mins > 0 && (int)$c['pacote_min'] - $mins < (int)$c['usado_min'] - $deb) falha('As horas desta visita não batem com o saldo: acerte pelo Banco de horas.', 409);
     if ($deb > 0) { $db->prepare('UPDATE criancas SET usado_min = MAX(0, usado_min - ?) WHERE id = ?')->execute([$deb, (int)$c['id']]); $db->prepare('UPDATE visitas SET debitado_min = MAX(0, debitado_min - ?) WHERE id = ?')->execute([$deb, (int)$vis['id']]); }
     $r = excluirVendas(crianca((int)$c['id']), $V, $g, $motivo, 'venda', (string)$vis['entrou'], 'Recreação da visita (entrou ' . substr((string)$vis['entrou'], 11, 5) . ', saiu ' . substr((string)$vis['saiu'], 11, 5) . ') excluída do caixa', null, '', true);
-  } else $r = cancelarVenda((int)$v['id'], $g, $motivo, null, '', true);
+  } else $r = cancelarVenda((int)$v['id'], $g, $motivo, null, '', true, true);   /* 4.62 */
   if (!empty($r['cancelamento'])) $db->prepare('UPDATE cancelamentos SET caixa = 1 WHERE id = ?')->execute([(int)$r['cancelamento']]);
   $quem = trim((string)($c['resp'] !== '' ? $c['resp'] : $c['nome'])) . ($c['resp'] !== '' && $c['nome'] !== '' ? ' (' . $c['nome'] . ')' : '');
   $texto = 'Saldo excluído · ' . $quem . ' · ' . dinheiro((float)($r['valor'] ?? 0)) . (($r['devolver'] ?? '') !== '' ? ' · ' . $r['devolver'] : '') . ' · por ' . maiusculo(primeiroNome((string)$g['nome'])) . ' · Motivo: ' . $motivo;
@@ -3452,9 +3452,10 @@ function comProdutoDoPacote(array $c, array $V): array {
   $q = db()->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND itens = 'no pacote' AND vend_g IN (" . implode(',', array_keys($gs)) . ') ORDER BY id'); $q->execute([(int)$c['id']]);
   foreach ($q->fetchAll() as $v) if (!isset($ids[(int)$v['id']])) { $V[] = $v; $ids[(int)$v['id']] = 1; } return $V;
 }
-function excluirVendas(array $c, array $V, array $u, string $motivo, string $tipoC, string $desde, string $txt, ?array $vis = null, string $nomeA = '', bool $rec = false): array {   /* 3.53: $rec = a recreação da visita (sem o "saem ... compradas") */
+function excluirVendas(array $c, array $V, array $u, string $motivo, string $tipoC, string $desde, string $txt, ?array $vis = null, string $nomeA = '', bool $rec = false, bool $gestor = false): array {   /* 4.62: $gestor = a lixeira dos Finalizados (sai mesmo com as horas compradas já usadas) */   /* 3.53: $rec = a recreação da visita (sem o "saem ... compradas") */
   $V = comProdutoDoPacote($c, $V);   /* 3.31 */ $db = db(); $agora = agora(); $mins = array_sum(array_map(fn($v) => (int)$v['minutos'], $V)); $deb = $vis ? (int)$vis['debitado_min'] : 0;
-  if ($mins > 0 && (int)$c['pacote_min'] - $mins < (int)$c['usado_min'] - $deb) falha('As horas compradas aqui já foram usadas em outra visita. Exclua aquela primeiro, ou acerte as horas no Banco de horas.');
+  $perdoa = $mins > 0 ? max(0, ((int)$c['usado_min'] - $deb) - ((int)$c['pacote_min'] - $mins)) : 0;
+  if ($perdoa > 0 && !$gestor) falha('As horas compradas aqui já foram usadas em outra visita. Exclua aquela primeiro, ou acerte as horas no Banco de horas.');
   $ids = array_map(fn($v) => (int)$v['id'], $V); $pago = $ids ? pagoPorForma($ids) : []; $valor = round(array_sum(array_map(fn($v) => (float)$v['valor'], $V)), 2);
   $itens = array_map(fn($v) => ['n' => nomeDaVenda($v), 'm' => (int)$v['minutos'], 'v' => round((float)$v['valor'], 2), 'tipo' => $tipoC === 'aluguel' ? 'aluguel' : 'venda'] + (($p = pagoPorForma([(int)$v['id']])) ? ['dev' => textoPagamento($p, true)] : []), $V);
   if ($tipoC === 'aluguel' && $itens) $itens[0]['n'] = $nomeA ?: $itens[0]['n'];
@@ -3468,16 +3469,17 @@ function excluirVendas(array $c, array $V, array $u, string $motivo, string $tip
       if (!empty($v['registro'])) $db->prepare("UPDATE registros SET texto = texto || ' · excluída' WHERE id = ? AND crianca_id = ? AND texto NOT LIKE '% · excluída'")->execute([(int)$v['registro'], (int)$c['id']]); }
     if ($vis) { $db->prepare('UPDATE criancas SET usado_min = MAX(0, usado_min - ?) WHERE id = ?')->execute([$deb, (int)$c['id']]); $db->prepare('DELETE FROM visitas WHERE id = ?')->execute([(int)$vis['id']]);
       $db->prepare("UPDATE registros SET texto = texto || ' · excluída' WHERE crianca_id = ? AND tipo = 'sai' AND quando = ? AND texto NOT LIKE '% · excluída'")->execute([(int)$c['id'], (string)$vis['saiu']]); }
+    if ($perdoa > 0) $db->prepare('UPDATE criancas SET usado_min = MIN(usado_min, pacote_min) WHERE id = ?')->execute([(int)$c['id']]);   /* 4.62: o já usado não é cobrado (o saldo fica zerado) */
     $min = $vis ? max(0, intdiv(strtotime((string)$vis['saiu']) - strtotime((string)$vis['entrou']), 60)) : 0;
     $db->prepare("INSERT INTO cancelamentos (crianca_id, nome, resp, entrou, quando, minutos, valor, itens, motivo, por, por_nome, papel, fora, tipo, atendente, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, '', ?)")
       ->execute([(int)$c['id'], $c['nome'], $c['resp'], $desde, $agora, $min, $valor, json_encode($itens, JSON_UNESCAPED_UNICODE), $motivo, (int)$u['id'], $u['nome'], $u['papel'], $tipoC, $vis && $vis['unidade_id'] !== null ? (int)$vis['unidade_id'] : (($V[0]['unidade_id'] ?? null) !== null ? (int)$V[0]['unidade_id'] : unidadeDoPedido())]);
     $id = (int)$db->lastInsertId();
-    $reg = registrar('canc', (int)$c['id'], $c['nome'], $txt . ($V ? ' · ' . implode(', ', array_map(fn($i) => $i['n'] . ' ' . dinheiro($i['v']), array_slice($itens, 0, 4))) : '') . ($deb > 0 ? ' · ' . hm($deb) . ' voltam ao saldo' : '') . ($mins > 0 && !$rec ? ' · saem ' . hm($mins) . ' compradas' : '')
+    $reg = registrar('canc', (int)$c['id'], $c['nome'], $txt . ($V ? ' · ' . implode(', ', array_map(fn($i) => $i['n'] . ' ' . dinheiro($i['v']), array_slice($itens, 0, 4))) : '') . ($deb > 0 ? ' · ' . hm($deb) . ' voltam ao saldo' : '') . ($mins > 0 && !$rec ? ' · saem ' . hm($mins) . ' compradas' : '') . ($perdoa > 0 ? ' (' . hm($perdoa) . ' já tinham sido usadas: o saldo fica zerado)' : '')
       . ($pago ? ' · devolver ao cliente: ' . textoPagamento($pago, true) : '') . ' · Motivo: ' . $motivo . ' · por ' . primeiroNome((string)$u['nome']) . ' (gestor)', $agora);
     $db->commit();
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
   if ($pago) acertarCupons();
-  return ['cancelamento' => $id, 'registro' => $reg, 'valor' => $valor, 'devolver' => $pago ? textoPagamento($pago, true) : '', 'horas' => $deb, 'saem' => $mins];
+  return ['cancelamento' => $id, 'registro' => $reg, 'valor' => $valor, 'devolver' => $pago ? textoPagamento($pago, true) : '', 'horas' => $deb, 'saem' => $mins, 'usadas' => $perdoa];
 }
 /* ---------- 0.93: o cupom fiscal de cada pagamento ---------- */
 // "Toda vez que o pagamento é feito, precisa sair o cupom fiscal." O sistema ainda não fala com a máquina fiscal (isso depende da máquina e do
@@ -4239,7 +4241,7 @@ function tirarCancelamentoAtendimento(int $id, int $registro, array $u): void { 
 // Vale para o que a equipe vendeu nos últimos dias; o que a visita somou sozinha (a recreação avulsa) é acertado na saída, não por aqui.
 const VENDA_CANCELA_DIAS = 7;
 function vendaCancelavel(array $v): bool { return empty($v['auto']) && (string)($v['servico'] ?? '') !== SERV_IMPORTADO && time() - strtotime((string)$v['quando']) <= VENDA_CANCELA_DIAS * 86400; }
-function cancelarVenda(int $vendaId, array $u, string $motivo, ?string $quem = null, string $ped = '', bool $semPrazo = false): array {   // 1.54: $semPrazo = a festa cancelada pelo gestor (a venda pode ser de semanas antes)   // $ped: o login de quem pediu   // $quem (1.25): o pedido liberado pelo gestor fica no nome da atendente que pediu
+function cancelarVenda(int $vendaId, array $u, string $motivo, ?string $quem = null, string $ped = '', bool $semPrazo = false, bool $gestor = false): array {   /* 4.62: $gestor = a lixeira do gestor: sai mesmo com as horas já usadas (o saldo fica zerado) */   // 1.54: $semPrazo = a festa cancelada pelo gestor (a venda pode ser de semanas antes)   // $ped: o login de quem pediu   // $quem (1.25): o pedido liberado pelo gestor fica no nome da atendente que pediu
   $db = db(); $q = $db->prepare('SELECT * FROM vendas WHERE id = ?'); $q->execute([$vendaId]); $v = $q->fetch();
   if (!$v) falha('Esta venda não existe mais: já foi desfeita ou cancelada.', 404);
   $c = crianca((int)$v['crianca_id']); if (!$c) falha('Cliente não encontrado.', 404);
@@ -4248,7 +4250,10 @@ function cancelarVenda(int $vendaId, array $u, string $motivo, ?string $quem = n
   if (!$semPrazo && time() - strtotime((string)$v['quando']) > VENDA_CANCELA_DIAS * 86400) falha('Só dá para cancelar vendas dos últimos ' . VENDA_CANCELA_DIAS . ' dias.');
   if (mb_strlen($motivo) < 5) falha('Escreva o motivo do cancelamento.');
   $min = (int)$v['minutos']; $resta = restante($c);
-  if ($min > 0 && $resta < $min) falha('As horas desta venda já foram usadas' . ($resta > 0 ? ' em parte: sobram ' . hm($resta) . ' de ' . hm($min) : '') . '. Não dá para cancelar a venda inteira.');
+  if ($min > 0 && $resta < $min && !$gestor) falha('As horas desta venda já foram usadas' . ($resta > 0 ? ' em parte: sobram ' . hm($resta) . ' de ' . hm($min) : '') . '. Não dá para cancelar a venda inteira.');
+  /* 4.62 (o dono, na lixeira do pacote já usado: "Tem que poder"): o gestor exclui assim mesmo. Sai o que sobra no saldo; o que já foi usado
+     não é cobrado: o saldo fica zerado (usado_min não passa do pacote_min), e a linha do dia diz quanto já tinha sido usado */
+  $perdoa = $min > 0 && $gestor ? max(0, $min - $resta) : 0;
   $devolver = pagoPorForma([(int)$v['id']]); $agora = agora(); $nome = nomeDaVenda($v); $valor = round((float)$v['valor'], 2);
   $ha = max(0, intdiv(time() - strtotime((string)$v['quando']), 60)); $outroDia = substr((string)$v['quando'], 0, 10) !== substr($agora, 0, 10);
   $itens = [['n' => $nome, 'm' => $min, 'v' => $valor, 'tipo' => 'venda', 'dev' => $devolver ? textoPagamento($devolver, true) : ''] + ($ped !== '' ? ['ped' => $ped] : [])];   // 1.25: ped = o login de quem pediu (o pedido liberado)   // dev = o que a loja devolve ao cliente (o que ele já tinha pago), por forma
@@ -4262,13 +4267,14 @@ function cancelarVenda(int $vendaId, array $u, string $motivo, ?string $quem = n
     $d = $db->prepare('DELETE FROM vendas WHERE id = ?'); $d->execute([(int)$v['id']]);   // o pagamento dela sai junto (o gatilho da tabela)
     if (!$d->rowCount()) { $db->rollBack(); falha('Esta venda não existe mais: já foi desfeita ou cancelada.', 404); }   // outro aparelho cancelou no mesmo instante
     if ($min > 0) $db->prepare('UPDATE criancas SET pacote_min = MAX(0, pacote_min - ?) WHERE id = ?')->execute([$min, (int)$c['id']]);
+    if ($perdoa > 0) $db->prepare('UPDATE criancas SET usado_min = MIN(usado_min, pacote_min) WHERE id = ?')->execute([(int)$c['id']]);   /* 4.62 */
     devolverEstoque($v);   // era venda de produto: as unidades voltam para o estoque
     if (!empty($v['registro'])) $db->prepare("UPDATE registros SET texto = texto || ' · cancelada' WHERE id = ? AND crianca_id = ? AND tipo = 'venda' AND texto NOT LIKE '% · cancelada'")->execute([(int)$v['registro'], (int)$c['id']]);
     $db->prepare("INSERT INTO cancelamentos (crianca_id, nome, resp, entrou, quando, minutos, valor, itens, motivo, por, por_nome, papel, fora, tipo, atendente, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'venda', ?, ?)")
       ->execute([(int)$c['id'], $c['nome'], $c['resp'], (string)$v['quando'], $agora, $ha, $valor, json_encode($itens, JSON_UNESCAPED_UNICODE), $motivo, (int)$u['id'], $u['nome'], $u['papel'], $quem ?? atendente(), ($v['unidade_id'] ?? null) !== null ? (int)$v['unidade_id'] : unidadeDoPedido()]);   // (a unidade é a da venda) (o pedido liberado: a atendente é quem pediu; por é quem liberou)
     $id = (int)$db->lastInsertId();
     $reg = registrar('canc', (int)$c['id'], $c['nome'], 'Venda das ' . substr((string)$v['quando'], 11, 5) . ($outroDia ? ' de ' . date('d/m', strtotime((string)$v['quando'])) : '') . ' cancelada: ' . $nome . ' (' . dinheiro($valor) . ')'
-      . ($min > 0 ? ' · saem ' . hm($min) . ' do saldo' : '') . ($devolver ? ' · devolver ao cliente: ' . textoPagamento($devolver, true) : ($valor > 0.004 ? ' · não tinha sido paga' : '')) . ($nf !== false ? ' · TEM NOTA FISCAL EMITIDA' . ((string)$nf !== '' ? ' (Nº ' . $nf . ')' : '') . ': CANCELAR A NOTA TAMBÉM' : '') . ' · Motivo: ' . $motivo . ' · por ' . ($quem !== null ? primeiroNome($u['nome']) : porQuem($u)), $agora);
+      . ($min > 0 ? ($perdoa > 0 ? ' · ' . hm($perdoa) . ' já tinham sido usadas: o saldo fica zerado' . ($resta > 0 ? ' (saem ' . hm($resta) . ')' : '') : ' · saem ' . hm($min) . ' do saldo') : '') . ($devolver ? ' · devolver ao cliente: ' . textoPagamento($devolver, true) : ($valor > 0.004 ? ' · não tinha sido paga' : '')) . ($nf !== false ? ' · TEM NOTA FISCAL EMITIDA' . ((string)$nf !== '' ? ' (Nº ' . $nf . ')' : '') . ': CANCELAR A NOTA TAMBÉM' : '') . ' · Motivo: ' . $motivo . ' · por ' . ($quem !== null ? primeiroNome($u['nome']) : porQuem($u)), $agora);
     $db->commit();
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
   $c = crianca((int)$c['id']);
@@ -4276,7 +4282,7 @@ function cancelarVenda(int $vendaId, array $u, string $motivo, ?string $quem = n
     if ($c['entrou']) acertarCobrancas($c);
     elseif (restante($c) < periodo() && regra()['bloqueioAuto'] === 'sim' && (!isset($c['liberado']) || (int)$c['liberado'])) bloquearAcesso($c, false);
   }
-  return ['cancelamento' => $id, 'registro' => $reg, 'valor' => $valor, 'minutos' => $min, 'nome' => $nome, 'devolver' => $devolver ? textoPagamento($devolver, true) : '', 'nf' => $nf === false ? null : (string)$nf];   // nf: a venda tinha nota fiscal emitida (o número, ou '')
+  return ['cancelamento' => $id, 'registro' => $reg, 'valor' => $valor, 'minutos' => $min, 'usadas' => $perdoa, 'nome' => $nome, 'devolver' => $devolver ? textoPagamento($devolver, true) : '', 'nf' => $nf === false ? null : (string)$nf];   // nf: a venda tinha nota fiscal emitida (o número, ou '')
 }
 // guarda a mensagem na conversa e, se o WhatsApp estiver conectado, manda de verdade (texto e, se houver, a foto)
 function mandarMensagem(array $c, string $texto, bool $auto = false, string $foto = '', string $por = ''): array {

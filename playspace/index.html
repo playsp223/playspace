@@ -2982,7 +2982,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.60';
+const VERSAO = '4.61';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -10652,11 +10652,16 @@ let FXC = null;   /* 2.43: o que a lixeira vai excluir */
 /* 2.62 (o dono: "Aqui no histórico, eu também quero uma lixeirazinha para o gestor poder excluir se caso necessário"): a lixeira em cada
    compra do histórico do cliente, só para o gestor. É a mesma dos Finalizados do dia: pede o motivo, a compra sai (o que foi pago sai do
    caixa, para devolver ao cliente; as horas dela saem do saldo) e fica nos cancelamentos e na linha do dia */
-const quemLancou = v => (v && (v.vend || v.vendedora || v.por)) || '';   /* 2.76: a atendente da venda (sem ela, o login) */
+const quemLancou = v => (v && (v.vend || v.vendedora || v.por)) || '';
+/* 4.61 (o dono, na lixeira do pacote já usado: "Tem que poder"): o gestor exclui a venda mesmo com as horas já usadas. O aviso diz o que
+   acontece: o que sobra sai do saldo e o já usado não é cobrado (o saldo fica zerado) */
+const avisoFim = id => { const x = finalizadosHoje().SE.find(y => y.id === id), v = (S.compras || []).find(y => y.id === id), cid = x ? x.crianca : v ? v.crianca : 0;
+  return avisoUsadas(x && x.min != null ? { m: +x.min } : v, crianca(cid)); };   /* a venda sem entrada dos Finalizados (o servidor manda os minutos dela) */
+const avisoUsadas = (v, c) => { const m = v ? minDe(v) : 0, sal = c ? saldoMin(c) : m; return m > 0 && sal < m ? `<p class="explica falta"><b>Das ${hm(m)} desta venda, ${hm(m - sal)} já ${m - sal === 60 ? 'foi usada' : 'foram usadas'}.</b> Excluindo assim mesmo, o saldo fica zerado e o tempo já usado não é cobrado.</p>` : ''; };   /* 2.76: a atendente da venda (sem ela, o login) */
 function folhaExcluirHist(id) { const v = LADO && LADO.dados && LADO.dados.vendas.find(x => x.id === +id), c = v && crianca(v.crianca); if (!v) return;
   FXC = { k: 'venda', id: v.id, c: v.crianca, s: '', vt: '', voltou: 0, saiu: 0, senha: !gestor() };
   abrirFolha('Excluir esta compra', `<div class="marca lz-sai">${ic(IC.lixo, 18)}<span><b>${esc(nomeCompraTxt(v))}</b><br>${c ? nomeResp(c) + (c.resp ? ' · ' + esc(c.nome) : '') + ' · ' : ''}${diaCurto(v.quando)} às ${hora(v.quando)} · <b>${brl2(v.v)}</b>${quemLancou(v) ? ' · lançado por ' + esc(MAI(primeiro(quemLancou(v)))) : ''}</span></div>
-    <p class="explica">Sai a compra; o que foi pago sai do caixa (devolver ao cliente); as horas dela saem do saldo. Fica nos cancelamentos e na linha do dia, com o motivo.</p>
+    <p class="explica">Sai a compra; o que foi pago sai do caixa (devolver ao cliente); as horas dela saem do saldo. Fica nos cancelamentos e na linha do dia, com o motivo.</p>${avisoUsadas(v, c)}
     <div class="campo" id="fx-motivo-campo"><label for="fx-motivo">Motivo<span class="obg" aria-hidden="true">*</span></label><textarea id="fx-motivo" rows="2" maxlength="300" placeholder="Por que está excluindo (ex.: lançado em dobro, cliente errado)"></textarea></div>
     ${gestor() ? '' : `<div class="campo"><label for="fx-senha">Senha do gestor<span class="obg" aria-hidden="true">*</span></label>${campoSenha('fx-senha')}</div>`}
     <div class="pe-f"><button type="button" class="bt perigo largo tap" id="fx-ok" data-act="fim-excluir-ok">${ic(IC.lixo)} Excluir</button></div>`); }
@@ -10665,7 +10670,7 @@ function folhaExcluirFim(el) { if (!gestor()) return; const d = el.dataset, it =
   const oque = d.k === 'visita' ? 'Sai a saída e o que foi vendido nela para esta criança. As horas usadas voltam ao saldo; as horas compradas nela saem; o que foi pago sai do caixa (devolver ao cliente).'
     : d.k === 'aluguel' ? 'Sai a devolução do carrinho e o valor dele; o que foi pago sai do caixa (devolver ao cliente).' : 'Sai a venda; o que foi pago sai do caixa (devolver ao cliente); as horas dela saem do saldo.';
   abrirFolha('Excluir (lançado errado)', `<div class="marca lz-sai">${ic(IC.lixo, 18)}<span><b>${esc(quem)}</b><br>${esc(sub)}${val ? ' · <b>' + esc(val) + '</b>' : ''}</span></div>
-    <p class="explica">${oque} Fica nos cancelamentos e na linha do dia, com o motivo.</p>
+    <p class="explica">${oque} Fica nos cancelamentos e na linha do dia, com o motivo.</p>${d.k === 'venda' ? avisoFim(+d.id) : ''}
     <div class="campo" id="fx-motivo-campo"><label for="fx-motivo">Motivo<span class="obg" aria-hidden="true">*</span></label><textarea id="fx-motivo" rows="2" maxlength="300" placeholder="Por que está excluindo (ex.: lançado em dobro, criança errada)"></textarea></div>
     <div class="pe-f"><button type="button" class="bt perigo largo tap" id="fx-ok" data-act="fim-excluir-ok">${ic(IC.lixo)} Excluir</button></div>`);
 }
@@ -10675,16 +10680,16 @@ async function excluirFimOk(el) { if (!FXC || (!gestor() && !FXC.senha)) return;
   el.disabled = true; const X = FXC;
   try { let r; if (MODO === 'servidor') { r = await api('finalizado_excluir', { tipo: X.k, id: X.id, crianca: X.c, s: X.s, voltou: X.vt, motivo, ...(senha ? { senha } : {}) }); await carregar(); }
     else { if (senha && !quemAutorizaPrevia('desconto', senha)) throw new Error('A senha não confere com a do gestor.'); r = excluirFimPrevia(X, MAI(motivo)); if (r.erro) throw new Error(r.erro); }
-    FXC = null; fecharFolha(); desenhar(true); if (LADO) buscarHistorico(); toast(`Excluído${r.devolver ? ' · devolver ao cliente: ' + r.devolver : ''}`);
+    FXC = null; fecharFolha(); desenhar(true); if (LADO) buscarHistorico(); toast(`Excluído${r.devolver ? ' · devolver ao cliente: ' + r.devolver : ''}${r.usadas > 0 ? ' · o saldo ficou zerado' : ''}`);
   } catch (e) { toast(e.message); el.disabled = false; senhaErrada('fx-senha', e); } }
 function excluirFimPrevia(X, M) {   /* (prévia) o mesmo que o servidor faz */
   const c = crianca(X.c), sai = (V, oque, vis, tipoC) => { const ids = V.map(v => v.id), P = (S.pagamentos || []).filter(p => ids.includes(p.venda)), dv = P.length ? juntaFormas(P).map(([f, v]) => nomeForma(f) + ' ' + brl(v)).join(' + ') : '';
-      const mins = V.reduce((t, v) => t + minDe(v), 0), deb = vis ? +vis.deb || 0 : 0; if (mins > 0 && c && pacMin(c) - mins < c.usado - deb) return { erro: 'As horas compradas aqui já foram usadas em outra visita. Exclua aquela primeiro.' };
+      const mins = V.reduce((t, v) => t + minDe(v), 0), deb = vis ? +vis.deb || 0 : 0, usadas = mins > 0 && c ? Math.max(0, (c.usado - deb) - (pacMin(c) - mins)) : 0;   /* 4.61: o gestor exclui assim mesmo (o saldo fica zerado) */
       S.compras = S.compras.filter(v => !ids.includes(v.id)); S.pagamentos = (S.pagamentos || []).filter(p => !ids.includes(p.venda));
       if (c && mins > 0) { c.pacote = Math.max(0, c.pacote - mins / 60); if (c.pmin != null) c.pmin = Math.max(0, c.pmin - mins); }
-      if (c && vis) { c.visitas = c.visitas.filter(x => x !== vis); c.usado = Math.max(0, c.usado - deb); }
+      if (c && vis) { c.visitas = c.visitas.filter(x => x !== vis); c.usado = Math.max(0, c.usado - deb); } if (c && usadas > 0) c.usado = Math.min(c.usado, pacMin(c));
       const valor = centavos(V.reduce((t, v) => t + v.v, 0)); S.cancelamentos.unshift({ id: novoId(), crianca: X.c, nome: c ? c.nome : '', resp: c ? c.resp : '', entrou: vis ? iniVisita(vis) : (V[0] || {}).quando || new Date(), quando: new Date(), min: 0, valor, itens: V.map(v => ({ n: nomeVendaTxt(v), m: minDe(v), v: v.v, tipo: tipoC === 'aluguel' ? 'aluguel' : 'venda' })), motivo: M, por: EU.nomeCompleto || EU.nome, papel: EU.papel, fora: true, visto_por: '', visto_em: null, tipo: tipoC, atendente: '', uni: minhaUni() || null });
-      registrar('canc', c ? c.nome : '', `${oque}${valor > 0 ? ' · ' + brl(valor) : ''}${dv ? ' · devolver ao cliente: ' + dv : ''} · Motivo: ${M} · por ${MAI(primeiro(EU.nome))} (gestor)`); return { devolver: dv }; };
+      registrar('canc', c ? c.nome : '', `${oque}${valor > 0 ? ' · ' + brl(valor) : ''}${dv ? ' · devolver ao cliente: ' + dv : ''} · Motivo: ${M} · por ${MAI(primeiro(EU.nome))} (gestor)`); return { devolver: dv, usadas }; };
   if (X.k === 'visita') { const vis = c && (c.visitas || []).find(v => +new Date(v.dia) === X.saiu); if (!vis) return { erro: 'Esta saída não foi encontrada.' };
     const row = finalizadosHoje().V.find(x => x.crianca === X.c && +x.saiu === X.saiu), de = row ? row.ini0 : +iniVisita(vis);
     const V = S.compras.filter(x => x.crianca === X.c && !x.imp && !x.alug && !/^tempo a mais/.test(x.itens || '') && +x.quando >= de && +x.quando <= X.saiu + 999);
@@ -13815,7 +13820,7 @@ function folhaCancelarVenda(id) {
     <div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b><span>${c.resp ? esc(c.nome) + ' · ' : ''}venda de ${quandoFoi(v.quando)}${v.por ? ' · por ' + esc(primeiro(v.por)) : ''}</span></div></div>
     <div class="grupo"><div class="it"><div class="txt"><b>${nomeCompra(v)}</b><span>${dev ? 'pago: ' + esc(dev) : v.v > 0 ? 'ainda não foi paga' : 'sem valor'}</span></div><b class="num">${brl(v.v)}</b></div></div>
     <div class="marca canc" id="cv-oque">${ic(IC.sino, 18)}<span>${[pedir ? `<b>A venda só sai quando ${quemEstorna()} liberar:</b> o pedido aparece na tela dele, com o motivo e o seu nome. Se ele liberar:` : '', dev ? (pedir ? `devolva ao cliente ${esc(dev)}.` : `<b>Devolva ao cliente: ${esc(dev)}.</b>`) : '', m > 0 ? `Saem <b>${hm(m)}</b> do saldo de horas.` : '', v.prod ? 'O produto volta para o estoque.' : '', fora ? 'Está fora da loja: sai da lista sem cobrar.' : '', pedir ? '' : 'A venda sai da conta e fica na lista de conferência, com o motivo e o seu nome.'].filter(Boolean).join(' ')}</span></div>
-    <div class="campo" id="cv-motivo-campo"><label for="cv-motivo">Motivo do cancelamento<span class="obg" aria-hidden="true">*</span></label>
+    ${!pedir && gestor() ? avisoUsadas(v, c) : ''}<div class="campo" id="cv-motivo-campo"><label for="cv-motivo">Motivo do cancelamento<span class="obg" aria-hidden="true">*</span></label>
       <textarea id="cv-motivo" rows="2" maxlength="300" placeholder="Escreva o que aconteceu"></textarea>
       <div class="atalhos">${MOTIVOS_VENDA.map(t => `<button type="button" class="tap" data-act="canc-motivo" data-alvo="cv-motivo" data-t="${esc(t)}">${t}</button>`).join('')}</div></div>
     ${htmlAtendente('cv-atd')}
@@ -13848,11 +13853,12 @@ async function confirmarCancelarVenda(el) {
 function estornarPrevia(vendas) { const d0 = new Date(agora); d0.setHours(0, 0, 0, 0); S.estornos = S.estornos || [];
   for (const v of vendas) for (const p of (S.pagamentos || []).filter(x => x.venda === v.id && +new Date(x.quando) < +d0)) { const g = grupoCxPrevia(v); S.estornos.push({ quando: new Date(), venda: v.id, uni: minhaUni() || v.uni || (crianca(v.crianca) || {}).uni || 0, f: p.f, v: centavos(+p.v || 0), g, item: g === 'carrinhos' ? String(v.servico || 'CARRINHO').toUpperCase() : '' }); } }
 function cancelarVendaPrevia(compra, c, M, quem, atd = '', ped = '') {   // ped: o login de quem pediu (o pedido liberado) // (prévia) a mesma conta do servidor; quem = quem cancelou (quem estorna, ou quem liberou o pedido); atd (1.25) = o nome da atendente (quem cancelou, ou quem pediu)
-  const m = minDe(compra); if (m > 0 && saldoMin(c) < m) return { erro: `As horas desta venda já foram usadas${saldoMin(c) > 0 ? ' em parte: sobram ' + hm(saldoMin(c)) + ' de ' + hm(m) : ''}. Não dá para cancelar a venda inteira.` };
+  const m = minDe(compra), usadas = m > 0 && quem && quem.papel === 'gestor' ? Math.max(0, m - saldoMin(c)) : 0;   /* 4.61: o gestor tira assim mesmo (o saldo fica zerado) */
+  if (m > 0 && saldoMin(c) < m && !usadas) return { erro: `As horas desta venda já foram usadas${saldoMin(c) > 0 ? ' em parte: sobram ' + hm(saldoMin(c)) + ' de ' + hm(m) : ''}. Não dá para cancelar a venda inteira.` };
   const dev = devDaCompra(compra), nfE = (S.pedidos || []).find(p => p.tipo === 'nf' && p.venda === compra.id && p.status === 'usado'), nome = nomeVendaTxt(compra), q = compra.quando;
   estornarPrevia([compra]); S.pagamentos = (S.pagamentos || []).filter(p => p.venda !== compra.id); S.compras = S.compras.filter(x => x !== compra); if (compra.reg) compra.reg.txt += ' · cancelada';
   if (compra.prod) { const p = produto(compra.prod); if (p && p.est != null) p.est += compra.qtd; }
-  if (m > 0) { c.pacote = Math.max(0, c.pacote - m / 60); const u = S.compras.filter(x => x.crianca === c.id && minDe(x) > 0).sort((a, b) => b.quando - a.quando)[0]; c.venda = u ? { h: minDe(u) / 60, m: minDe(u), v: u.v, servico: u.servico, com: u.itens, quando: u.quando } : null;
+  if (m > 0) { c.pacote = Math.max(0, c.pacote - m / 60); if (c.pmin != null) c.pmin = Math.max(0, c.pmin - m); if (usadas > 0) c.usado = Math.min(c.usado, pacMin(c)); const u = S.compras.filter(x => x.crianca === c.id && minDe(x) > 0).sort((a, b) => b.quando - a.quando)[0]; c.venda = u ? { h: minDe(u) / 60, m: minDe(u), v: u.v, servico: u.servico, com: u.itens, quando: u.quando } : null;
     if (c.entrou) acertarDemo(c, true); else if (!temPeriodo(c) && S.cfg.bloqueioAuto === 'sim') c.liberado = false; }   // sem as horas, quem está no espaço passa a dever a recreação avulsa
   S.cancelamentos.unshift({ id: novoId(), crianca: c.id, nome: c.nome, resp: c.resp, entrou: q, quando: new Date(), min: Math.max(0, Math.floor((agora - q) / 60000)), valor: compra.v, itens: [{ n: nome, m, v: compra.v, tipo: 'venda', dev, ...(ped ? { ped } : {}) }], motivo: M, por: quem.nomeCompleto || quem.nome, papel: quem.papel, fora: false, visto_por: '', visto_em: null, tipo: 'venda', atendente: atd || '', uni: compra.uni || minhaUni() || null });
   registrar('canc', c.nome, `Venda das ${hora(q)}${doDia(q) ? '' : ' de ' + p2(q.getDate()) + '/' + p2(q.getMonth() + 1)} cancelada: ${nome} (${brl(compra.v)})${m > 0 ? ' · saem ' + hm(m) + ' do saldo' : ''}${dev ? ' · devolver ao cliente: ' + dev : compra.v > 0 ? ' · não tinha sido paga' : ''}${nfE ? ' · TEM NOTA FISCAL EMITIDA' + (nfE.numero ? ' (Nº ' + nfE.numero + ')' : '') + ': CANCELAR A NOTA TAMBÉM' : ''} · Motivo: ${M} · por ${quem === EU ? porQuemTxt(atd) : primeiro(quem.nome)}`);

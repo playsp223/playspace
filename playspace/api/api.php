@@ -1726,7 +1726,7 @@ switch ($acao) {
   case 'venda_cancelar': { // 1.21: quem estorna cancela uma venda registrada, com o motivo (pelo histórico do cliente)
     $u = exigir(); if (!podeEstornar($u)) falha('Só ' . quemEstorna() . ' cancela uma venda.', 403);
     if (mb_strlen(maiusculo((string)($in['motivo'] ?? ''))) >= 5) lerAtendente($in, $u);   // 1.25 (sem o motivo, o erro é o do motivo)
-    responder(cancelarVenda((int)($in['venda'] ?? 0), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300)));
+    responder(cancelarVenda((int)($in['venda'] ?? 0), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300), null, '', false, ($u['papel'] ?? '') === 'gestor'));   /* 4.62: o gestor tira o pacote mesmo com as horas já usadas */
   }
   /* ---------- 1.23: pedidos de autorização (desconto, cancelar uma venda, nota fiscal) ---------- */
   case 'pedido_criar': { // quem não pode fazer, pede: aparece na tela de quem autoriza. Com a senha de quem autoriza, vale na hora

@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O gestor exclui o pacote mesmo com as horas já usadas (4.62)
+
+O dono, na lixeira de um pacote lançado errado que dizia "As horas desta venda já foram usadas. Não dá para cancelar a venda inteira": "Tem que poder".
+
+**O que muda** (só para o gestor, ou com a senha do gestor):
+- A lixeira dos **Finalizados do dia**, a lixeira do **histórico do cliente**, o **Tirar o pacote** do histórico e a lixeira do **caixa** excluem a venda mesmo com as horas dela já usadas (no todo ou em parte).
+- O que sobra no saldo sai. O que já foi usado **não é cobrado**: o saldo fica zerado (`usado_min` não passa de `pacote_min`).
+- Antes de excluir, a folha avisa: "Das 20h desta venda, 20h já foram usadas. Excluindo assim mesmo, o saldo fica zerado e o tempo já usado não é cobrado." Depois, o aviso diz "o saldo ficou zerado".
+- A linha do dia diz quanto já tinha sido usado (ex.: "7h já tinham sido usadas: o saldo fica zerado (saem 3h)"). Fica nos cancelamentos, com o motivo, como sempre.
+- A saída e o carrinho excluídos pela lixeira dos Finalizados seguem a mesma regra (antes: "As horas compradas aqui já foram usadas em outra visita").
+- A atendente continua sem cancelar o pacote já usado (o pedido de cancelamento é recusado); quem decide é o gestor.
+
+No servidor: `cancelarVenda(..., $gestor)` e `excluirVendas(..., $gestor)`; a resposta traz `usadas` (os minutos que já tinham sido usados). Nos Finalizados, a venda sem entrada traz `min`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Dois detalhes da tela dos convites (4.60)
 
 O dono pediu os prints de como criar a festa e vender o convite. Nos prints apareceram dois detalhes, que a 4.60 arruma:
