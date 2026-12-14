@@ -823,6 +823,14 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Dois detalhes da tela dos convites (4.60)
+
+O dono pediu os prints de como criar a festa e vender o convite. Nos prints apareceram dois detalhes, que a 4.60 arruma:
+- No quadro **Convites das festas** (Ajustes), "sem valor ainda" e "sem horário" quebravam a linha no meio do texto. Agora ficam na mesma linha, em verde.
+- Na venda do convite, o alto da folha mostrava "2h de recreação no dia da festa". Agora mostra o horário: "20/12 · recreação das 14:00 às 16:00". A festa antiga sem horário continua como antes.
+
+Quem faz o quê: **criar a festa** é só do gestor (Ajustes → Convites das festas → Criar festa: nome, data, unidade, começa às, termina às, valor). **Vender o convite** é da equipe, pelo botão **Convite** da tela inicial (Vender convite → escolher a criança → Pagamento). No dia, dentro do horário, o mesmo botão mostra a lista com **Dar entrada**.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O convite só vale no horário da festa (4.59)
 
 O dono: "esse convite, essas horas só podem ser usadas no horário desse evento, que a gestora vai predefinir no sistema".
