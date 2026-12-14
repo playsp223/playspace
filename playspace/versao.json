@@ -1,5 +1,5 @@
 {
-  "versao": "4.62",
+  "versao": "4.63",
   "arquivos": [
     "Duda/cupom.js",
     "Duda/ic-coroa.webp",
@@ -76,6 +76,10 @@
     "financas/resumo.php",
     "financas/vivo.js",
     "img/castelo-cupom.png",
+    "img/cupom-1.webp",
+    "img/cupom-2.webp",
+    "img/cupom-3.webp",
+    "img/cupom-tom.webp",
     "img/duda-menina.jpg",
     "img/duda.ico",
     "img/financas-180.png",

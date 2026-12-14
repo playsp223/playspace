@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom do pacote com arte de verdade (4.63)
+
+O dono, vendo os 3 modelos do cupom da 4.61: "tá horroroso … gerar algo mais bem feito". Os fundos foram refeitos com arte pronta (geradas no ImagineArt, castelo e ursinho inventados, sem personagem de marca).
+
+**O que muda:**
+- Cada modelo tem um fundo pronto em `img/`: `cupom-1.webp` (Bilhete Dourado: moldura dourada sob o castelo), `cupom-2.webp` (Cartão VIP: cartão holográfico com o ursinho de coroa), `cupom-3.webp` (Ingresso: cartão branco com canhoto picotado, no parquinho) e `cupom-tom.webp` (Casa Tom: etiqueta de presente com laço, quebra-nozes e brinquedos de madeira).
+- O sistema escreve por cima só os textos: a logo, "Pacote de brincadeira para", o nome da criança, as horas, a loja, a data, o número e o pedido de avaliação com as 5 estrelas. No Cartão VIP os dados vão inclinados em cima do cartão.
+- Na Casa Tom o cupom é sempre o da etiqueta com laço (os 3 modelos são do Play Space). Os Ajustes avisam.
+- Sem a imagem (ex.: a prévia fora do servidor), volta o desenho antigo.
+- Nada muda no envio: o mesmo cupom, a mesma mensagem e o mesmo link de avaliação.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O gestor exclui o pacote mesmo com as horas já usadas (4.62)
 
 O dono, na lixeira de um pacote lançado errado que dizia "As horas desta venda já foram usadas. Não dá para cancelar a venda inteira": "Tem que poder".

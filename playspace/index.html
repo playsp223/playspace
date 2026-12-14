@@ -2982,7 +2982,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.62';
+const VERSAO = '4.63';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -15825,6 +15825,9 @@ const pzBonito = s => String(s || '').toLocaleLowerCase('pt-BR').replace(/(^|\s)
 const pzLojaNome = u => { const n = String((u && u.nome) || ''); return pzEhCt(n) ? 'Casa Tom ' + pzBonito(n.replace(/casa\s*to[mn]\b/i, '').trim()) : 'Play Space ' + pzBonito(n); };
 let PZ_LOGO = null;
 function pzLogo() { if (!PZ_LOGO) PZ_LOGO = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/logo-cupom.png'; }); return PZ_LOGO; }
+/* 4.63: o fundo de cada modelo é uma arte pronta (img/cupom-1, -2, -3 e -tom); sem a imagem, volta o desenho antigo */
+const PZ_ARTE = {};
+function pzArte(k) { return PZ_ARTE[k] || (PZ_ARTE[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete PZ_ARTE[k]; ok(null); }; i.src = `img/cupom-${k}.webp`; })); }
 async function pzCupom(modelo, d) {   /* d: crianca, resp, horas, loja, data, cod, ct */
   try { await Promise.all(['700 60px Fredoka', '600 60px Fredoka', '400 100px "Great Vibes"', '800 30px Nunito', '700 30px Nunito', '700 40px "Zilla Slab"'].map(f => document.fonts.load(f))); } catch (e) { }
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), ct = !!d.ct, logo = ct ? null : await pzLogo();
@@ -15841,6 +15844,62 @@ async function pzCupom(modelo, d) {   /* d: crianca, resp, horas, loja, data, co
       g.fillStyle = c; g.font = `700 ${Math.round(104 * s)}px "Zilla Slab", Georgia, serif`; g.textAlign = 'center'; g.fillText(l, x + w / 2, y + h * 0.74); }); };
   const marca = (cx, y, larg) => { if (ct) tom(cx, y, larg / 400); else if (logo) { const h = larg * logo.height / logo.width; g.drawImage(logo, cx - larg / 2, y, larg, h); } else txt('PLAY SPACE', cx, y + larg * 0.2, '700 #px Fredoka', '#f6d677', larg, 90); };
   const horasT = String(d.horas).replace('.', ','), hrsN = +String(d.horas).replace(',', '.') === 1 ? 'HORA' : 'HORAS', loja = d.loja || (ct ? 'Casa Tom' : 'Play Space'), quem = ct ? 'Casa Tom' : 'Play Space';
+  const arte = await pzArte(ct ? 'tom' : +modelo === 2 || +modelo === 3 ? +modelo : 1);
+  if (arte) {   /* a arte é o fundo; aqui entram só os textos, nos espaços livres dela */
+    g.drawImage(arte, 0, 0, W, H);
+    const sob = (cor, blur, oy, fn) => { g.save(); g.shadowColor = cor; g.shadowBlur = blur; g.shadowOffsetY = oy; fn(); g.restore(); };
+    const horas = (x, y, px, cor) => { const pw = Math.round(px * 0.34); g.textAlign = 'left'; g.font = `700 ${px}px Fredoka`; const a = g.measureText(horasT).width; g.font = `700 ${pw}px Fredoka`; const b = g.measureText(' ' + hrsN).width, x0 = x - (a + b) / 2;
+      g.fillStyle = cor; g.font = `700 ${px}px Fredoka`; g.fillText(horasT, x0, y); g.font = `700 ${pw}px Fredoka`; g.fillText(' ' + hrsN, x0 + a, y - px * 0.03); };
+    if (ct) {   /* Casa Tom: etiqueta de presente com laço */
+      sob('rgba(0,0,0,.35)', 18, 6, () => tom(W / 2, 62, 0.86));
+      txt('PACOTE DE BRINCADEIRA PARA', W / 2, 655, '800 #px Nunito', '#C8202A', 600, 26, 5);
+      txt(d.crianca, W / 2, 745, '700 #px Fredoka', '#1F1F1F', 600, 70);
+      horas(W / 2, 905, 170, '#C8202A');
+      txt(loja, W / 2, 968, '700 #px Nunito', '#6b4a3a', 600, 30);
+      txt(`${d.data} · ${d.cod}`, W / 2, 1010, '700 #px Nunito', '#9a7a68', 600, 24, 2);
+      sob('rgba(0,0,0,.45)', 8, 3, () => txt('Gostou? Avalie a gente!', W / 2, 1290, '700 #px Fredoka', '#fff4e2', W - 160, 40));
+      estrela5(W / 2, 1326, 15, 40, '#FBB94B');
+    } else if (+modelo === 2) {   /* Cartão VIP: os dados vão em cima do cartão, inclinados com ele */
+      sob('rgba(0,0,0,.55)', 22, 4, () => marca(W / 2, 30, 470));
+      const roxo = '#2b0f57';
+      g.save(); g.translate(516, 744); g.rotate(24 * Math.PI / 180); g.textAlign = 'right';   /* o cartão: uns 555 x 370, centro em (516, 744) */
+      g.font = '700 120px Fredoka'; g.lineWidth = 3; g.strokeStyle = 'rgba(201,141,36,.55)'; g.fillStyle = 'rgba(255,255,255,.28)'; g.fillText('VIP', 258, 160); g.strokeText('VIP', 258, 160);
+      g.textAlign = 'left'; g.fillStyle = roxo;
+      g.font = '800 24px Nunito'; try { g.letterSpacing = '6px'; } catch (e) { } g.fillText('CARTÃO VIP', -245, -118); try { g.letterSpacing = '0px'; } catch (e) { }
+      sob('rgba(255,255,255,.65)', 0, 2, () => { g.fillStyle = roxo; fonte('700 #px Fredoka', horasT, 190, 124); g.fillText(horasT, -122, 22); const hw = g.measureText(horasT).width; g.font = '800 40px Nunito'; g.fillText(hrsN, -122 + hw + 14, -20); g.font = '700 26px Nunito'; g.fillText('de brincadeira', -122 + hw + 14, 16); });
+      fonte('800 #px Nunito', MAI(d.crianca), 360, 42); g.fillStyle = roxo; g.fillText(MAI(d.crianca), -245, 92);
+      g.fillStyle = '#4a2a7a'; fonte('700 #px Nunito', MAI(loja), 330, 21); g.fillText(MAI(loja), -245, 128); g.font = '700 21px Nunito'; g.fillText(`${d.data} · ${d.cod}`, -245, 157);
+      g.restore();
+      sob('rgba(0,0,0,.4)', 10, 3, () => txt('Conta pra gente como foi?', W / 2, 1160, '700 #px Fredoka', '#fff', W - 160, 46));
+      estrela5(W / 2, 1224, 28, 74, '#f6c544');
+      txt('Toque no link da mensagem para avaliar', W / 2, 1294, '700 #px Nunito', '#c9b6ef', W - 160, 25);
+    } else if (+modelo === 3) {   /* Ingresso: o cartão branco com o canhoto picotado */
+      sob('rgba(60,30,120,.6)', 22, 5, () => marca(W / 2, 18, 540));
+      txt('INGRESSO DO PACOTE', 541, 574, '700 #px Fredoka', '#7a3ce0', 440, 34, 3);
+      txt('pacote de brincadeira para', 541, 632, '700 #px Nunito', '#9b7cd0', 440, 26);
+      txt(d.crianca, 541, 712, '700 #px Fredoka', '#3b1673', 440, 64);
+      g.save(); g.translate(541, 818); g.rotate(-4 * Math.PI / 180); g.font = '700 96px Fredoka'; const a = g.measureText(horasT).width; g.font = '700 40px Fredoka'; const b = g.measureText(' ' + hrsN).width, bw = Math.min(440, a + b + 90);
+      rr(-bw / 2, -52, bw, 124, 30); g.fillStyle = '#d99a12'; g.fill(); rr(-bw / 2, -62, bw, 124, 30); g.fillStyle = '#f8c62b'; g.fill();
+      g.fillStyle = '#3b1673'; g.textAlign = 'left'; g.font = '700 96px Fredoka'; g.fillText(horasT, -(a + b) / 2, 32); g.font = '700 40px Fredoka'; g.fillText(' ' + hrsN, -(a + b) / 2 + a, 30); g.restore();
+      txt(loja, 541, 942, '700 #px Nunito', '#6b5a86', 440, 26);
+      txt(`${d.data} · ${d.cod}`, 541, 982, '700 #px Nunito', '#9b7cd0', 440, 24, 2);
+      txt('O saldo fica guardado no seu CPF', 541, 1024, '700 #px Nunito', '#b3a0d6', 440, 21);
+      txt('Gostou? Avalie a gente!', 541, 1138, '700 #px Fredoka', '#3b1673', 440, 40);
+      estrela5(541, 1192, 24, 62, '#f8a41b');
+    } else {   /* Bilhete Dourado: moldura dourada sob o castelo */
+      sob('rgba(20,5,50,.75)', 26, 6, () => marca(W / 2, 46, 600));
+      g.save(); g.translate(550, 858); g.rotate(-4.3 * Math.PI / 180);
+      txt('PACOTE DE BRINCADEIRA PARA', 0, -118, '800 #px Nunito', '#8a5a12', 560, 26, 5);
+      txt(d.crianca, 0, -40, '700 #px Fredoka', '#2c1650', 560, 68);
+      horas(0, 98, 150, '#4b1d96');
+      txt(`${loja} · ${d.data}`, 0, 148, '700 #px Nunito', '#7a5a2a', 560, 26);
+      g.restore();
+      sob('rgba(0,0,0,.5)', 12, 3, () => txt(`Gostou da ${quem}? Avalie a gente!`, W / 2, 1210, '700 #px Fredoka', '#ffe9a8', W - 140, 46));
+      estrela5(W / 2, 1260, 24, 64, '#f6c544');
+      txt(`Mostre este bilhete na recepção · ${d.cod}`, W / 2, 1320, '700 #px Nunito', '#e9d8ff', W - 140, 25);
+    }
+    return cv;
+  }
   if (+modelo === 2) {   /* ---------- 2. Cartão VIP ---------- */
     const bg = g.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H * 0.35, H * 0.8); bg.addColorStop(0, ct ? '#3a1416' : '#4a1d8a'); bg.addColorStop(1, ct ? '#141010' : '#0f0820'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     estrelas(220, '#fff', 2.6, 0, H); for (let i = 0; i < 12; i++) brilho(40 + rnd() * (W - 80), 20 + rnd() * 400, 6 + rnd() * 10, '#ffe9a8');
@@ -15934,7 +15993,7 @@ function pzPinta() { const b = $('#pz-box'); if (!b || !PZ) return; const U = un
   b.innerHTML = `${PZ.previa ? '<p class="explica"><b>Na prévia</b> dá para ver os modelos; ligar e mandar é no sistema de verdade.</p>' : ''}
     ${!PZ.previa && !C.length ? `<p class="explica" style="color:#b42318"><b>Nenhum número conectado ainda.</b> Abra o Insta → Contas → "Conectar um número" (um para cada loja: Morumbi, Anália e Casa Tom) e volte aqui.</p>` : ''}
     <p class="vend-t">Envio automático</p>${`<div class="seg" id="pz-lig">${[[1, 'Ligado'], [0, 'Desligado']].map(([v, n]) => `<button type="button" data-act="pz-lig" data-v="${v}" aria-pressed="${!!v === !!PZ.ligado}">${n}</button>`).join('')}</div>`}
-    <p class="vend-t" style="margin-top:12px">Modelo do cupom</p><div class="seg" id="pz-mod">${PZ_MODELOS.map(([v, n]) => `<button type="button" data-act="pz-mod" data-v="${v}" aria-pressed="${v === +PZ.modelo}">${n}</button>`).join('')}</div>
+    <p class="vend-t" style="margin-top:12px">Modelo do cupom</p><div class="seg" id="pz-mod">${PZ_MODELOS.map(([v, n]) => `<button type="button" data-act="pz-mod" data-v="${v}" aria-pressed="${v === +PZ.modelo}">${n}</button>`).join('')}</div>${U.some(u => pzEhCt(u.nome)) ? '<p class="explica" style="font-size:12px">Na Casa Tom o cupom é sempre o da etiqueta com laço de presente.</p>' : ''}
     <div id="pz-prev" style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"></div>
     <p class="vend-t">Cada unidade</p>
     ${U.map(u => { const x = (PZ.unis || {})[u.id] || {}; return `<div class="pz-uni" data-uni="${u.id}" style="border:1px solid var(--linha,#e5e5e5);border-radius:12px;padding:10px;margin:8px 0"><b>${esc(u.nome)}</b>
