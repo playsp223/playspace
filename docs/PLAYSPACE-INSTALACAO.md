@@ -823,6 +823,24 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom do pacote no WhatsApp, um número por loja (4.61)
+
+Pedido do dono (14/12): "Cada loja, a Casa Tom vai ter um WhatsApp, o Morumbi vai ter outro WhatsApp, o Anália vai ter outro WhatsApp ... eles só podem ver a sua unidade ... Toda venda que as meninas fizerem de pacote, o cliente recebe uma mensagem no WhatsApp que ele comprou o pacote e o cupom ... uma foto de um cupom ... você pode me apresentar 3 modelos de cupom. E pedir avaliação para o cliente, um link de avaliação."
+
+Como ficou:
+- **Toda venda de pacote** (no atendimento, com o sistema online) manda sozinha, no WhatsApp do responsável, a **imagem do cupom** e a mensagem com o **link de avaliação** da loja. A atendente não faz nada: depois do aviso da venda aparece "Cupom do pacote enviado no WhatsApp de Carla ✓" (ou o motivo de não ter ido).
+- **Um número por loja.** Cada unidade escolhe o WhatsApp dela; o cupom sai pelo número da **unidade da venda**, nunca pelo de outra. Os números são os do **Insta → Contas** ("Conectar um número", pelo QR Code no celular da loja): Morumbi, Anália e Casa Tom. As duas Casas Tom podem usar o mesmo número.
+- **3 modelos de cupom** (1080 × 1350, bom no celular): **Bilhete Dourado** (o bilhete de ouro, na linha do cupom mágico), **Cartão VIP** (o cartão roxo com chip dourado) e **Ingresso** (branco com a faixa roxa, balões e confete). Na Casa Tom, o mesmo desenho com a logo T O M e as cores da loja. O cupom traz o nome da criança, as horas, a loja, o dia e o número da venda.
+- **Ajustes → Instagram e WhatsApp → Cupom do pacote no WhatsApp** (só o gestor): ligar e desligar, o modelo (com a prévia), para cada unidade o WhatsApp que manda e o link de avaliação do Google, o texto da mensagem (troca sozinho {responsavel}, {crianca}, {pacote}, {horas}, {loja} e {link}; sem link, a linha do link sai) e **Mandar teste** para o seu celular.
+- O mesmo pacote não manda duas vezes. Sem telefone no cadastro, sem número na unidade ou com o número desconectado, a venda segue normal e o aviso diz o motivo. Venda feita sem internet (na fila) não manda o cupom.
+- Começa **desligado**: liga em Ajustes depois de conectar os números e pôr os links.
+
+Como pegar o link de avaliação: no Google Maps (ou no Perfil da Empresa no Google), abra a loja → "Pedir avaliações" → copiar o link (algo como https://g.page/r/…/review).
+
+Atenção: a conexão pelo QR Code não é a oficial da Meta. Mandar uma mensagem por venda é pouco, mas existe um risco pequeno de o WhatsApp bloquear o número se muita gente marcar como spam.
+
+No servidor: `pacote-zap-lib.php` (configuração `pctzap`, tabela `pacote_zap` com cada envio); ações `pctzap_cfg`, `pctzap_salvar`, `pctzap_teste` e `pacote_zap` (primeiro com `dados: 1`, que diz o que vai no cupom; depois com a imagem, que manda pela Evolution do número da unidade). A logo do cupom: `img/logo-cupom.png`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Dois detalhes da tela dos convites (4.60)
 
 O dono pediu os prints de como criar a festa e vender o convite. Nos prints apareceram dois detalhes, que a 4.60 arruma:
