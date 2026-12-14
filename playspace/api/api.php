@@ -161,6 +161,7 @@ function dados(array $eu): array {
   return ['criancas' => array_values($criancas), 'registros' => $registros, 'conversas' => array_values($conversas), 'compromissos' => $compromissos, 'vfut' => vfutDoLugar(vfutLista(), $eu), 'fiados' => vfutDoLugar(fiadosAbertos(), $eu), 'festas' => festasDaTela(), 'ev_listas' => $eu['papel'] === 'gestor' ? evListasResumo(null) : (($evU = unidadeDoPedido()) !== null ? evListasResumo([$evU]) : []),   /* 4.47 */ 'ev_feitos' => evFeitos(),   /* 4.52 */ 'convites' => convites(),   /* 4.58 */ 'regra' => regra(), 'cancelamentos' => $canc, 'pendentes' => $pend, 'produtos' => produtos(), 'balcao' => $balcao ? criancaPublica($balcao) : null, 'unidades' => unidades(), 'alugueis' => $vis === null ? alugueis() : array_values(array_filter(alugueis(), fn($a) => uniVe($vis, $a['uni'] ?? null))), 'pagamentos_hoje' => pagamentosDesde($hojeMenos, $vis), 'cupons' => cuponsDaTela(),
     'vendas_hoje' => ['n' => (int)$vh['n'], 'min' => (int)$vh['m'], 'horas' => round((int)$vh['m'] / 60, 2), 'valor' => (float)$vh['v']], 'atraso_hoje' => $atrasoHoje, 'descontos_hoje' => $descontosHoje, 'equipe' => $equipe, 'eu' => $eu + ['pin' => cfg('pin_' . (int)$eu['id'], null) !== null],   /* 3.94: tem PIN de autorização */ 'versao' => PLAY_VERSAO, 'anotacoes' => anotacoesLista(), 'vou_resp' => vouRespAbertos(),   /* 3.92 */ 'caixa_fechado' => caixasFechados(null, $eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 3.93 */
     'idface' => (function (array $x) use ($eu) { if ($eu['papel'] !== 'gestor') unset($x['chave'], $x['push_url'], $x['url_ponte']); return $x; })(idfaceEstado()),   /* 1.49: a chave da ponte só para o gestor */ 'whats' => whatsResumo(), 'agora' => agora(), 'exemplo' => ($ex = cfg('exemplo', null)) && is_array($ex) ? count($ex['criancas'] ?? []) : 0,
+    'pctzap' => pzResumoLeve(),   /* 4.61: o cupom do pacote no WhatsApp */
     'limpeza' => $eu['papel'] === 'gestor' ? ['oferta' => cfg('limpeza_oferta', null) !== null, 'ultima' => limpezaPublica()] : null,
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
     'copia' => $eu['papel'] === 'gestor' ? copiaInfo() : null,   // 1.51: a cópia de segurança da semana
@@ -169,6 +170,10 @@ function dados(array $eu): array {
 }
 // quem a equipe tirou de "Falta finalizar" hoje: [id da criança => dia]. O que é de outro dia não conta mais
 function pendFora(): array { $f = cfg('pend_fora', []); $hoje = date('Y-m-d'); return is_array($f) ? array_filter($f, fn($d) => $d === $hoje) : []; }
+/* 4.61: ligado e as unidades com número (a tela só desenha o cupom onde vai mandar). Lido direto da configuração, sem carregar o Insta */
+function pzResumoLeve(): array { $c = cfg('pctzap', null); $c = is_array($c) ? $c : []; $u = [];
+  foreach ((array)($c['unis'] ?? []) as $id => $x) if (is_array($x) && (string)($x['conta'] ?? '') !== '') $u[] = (int)$id;
+  return ['ligado' => !empty($c['ligado']), 'modelo' => (int)($c['modelo'] ?? 1) ?: 1, 'unis' => $u]; }
 function whatsResumo(): array { $c = whatsCfg(); return ['conectado' => whatsPronto($c), 'numero' => $c['numero'], 'nome' => $c['nome'], 'configurado' => $c['chave'] !== '']; }
 // 1.01: a última importação, para o cartão de Ajustes (o arquivo da importação só é carregado se houve uma)
 function importacaoLeve(): ?array { if (cfg('importacao', null) === null) return null; require_once __DIR__ . '/importar.php'; return importacaoPublica(); }
@@ -1881,6 +1886,11 @@ switch ($acao) {
     responder($r);
   }
   case 'mensagens_lidas': { exigir(); $db->prepare("UPDATE mensagens SET lida = 1 WHERE crianca_id = ? AND de = 'ela'")->execute([(int)($in['crianca'] ?? 0)]); responder(); }
+  /* 4.61: o cupom do pacote no WhatsApp (pacote-zap-lib.php) */
+  case 'pctzap_cfg': { exigir(['gestor']); require_once __DIR__ . '/pacote-zap-lib.php'; responder(['config' => pzPublico()]); }
+  case 'pctzap_salvar': { $u = exigir(); podeAjustar($u); require_once __DIR__ . '/pacote-zap-lib.php'; pzSalvar($in); responder(['config' => pzPublico(), 'pctzap' => pzResumoLeve()]); }
+  case 'pctzap_teste': { $u = exigir(); podeAjustar($u); require_once __DIR__ . '/pacote-zap-lib.php'; responder(pzTeste($in)); }
+  case 'pacote_zap': { $u = exigir(); require_once __DIR__ . '/pacote-zap-lib.php'; responder(pzEnviar($u, $in)); }
   case 'whats_config': { $u = exigir(['gestor', 'supervisor']); responder(['config' => whatsPublico(whatsCfg())]); }
   case 'whats_salvar': {
     $u = exigir(); podeAjustar($u); $c = whatsCfg();
