@@ -173,7 +173,7 @@ function pendFora(): array { $f = cfg('pend_fora', []); $hoje = date('Y-m-d'); r
 /* 4.61: ligado e as unidades com número (a tela só desenha o cupom onde vai mandar). Lido direto da configuração, sem carregar o Insta */
 function pzResumoLeve(): array { $c = cfg('pctzap', null); $c = is_array($c) ? $c : []; $u = [];
   foreach ((array)($c['unis'] ?? []) as $id => $x) if (is_array($x) && (string)($x['conta'] ?? '') !== '') $u[] = (int)$id;
-  return ['ligado' => !empty($c['ligado']), 'modelo' => (int)($c['modelo'] ?? 1) ?: 1, 'unis' => $u]; }
+  return ['ligado' => !empty($c['ligado']) && !empty($c['v468']), 'modelo' => (int)($c['modelo'] ?? 4) ?: 4, 'unis' => $u]; }   /* 4.68: até o 4.68 gravar a configuração dele (que desliga uma vez), conta como desligado */
 function whatsResumo(): array { $c = whatsCfg(); return ['conectado' => whatsPronto($c), 'numero' => $c['numero'], 'nome' => $c['nome'], 'configurado' => $c['chave'] !== '']; }
 // 1.01: a última importação, para o cartão de Ajustes (o arquivo da importação só é carregado se houve uma)
 function importacaoLeve(): ?array { if (cfg('importacao', null) === null) return null; require_once __DIR__ . '/importar.php'; return importacaoPublica(); }

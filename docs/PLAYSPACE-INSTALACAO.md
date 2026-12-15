@@ -823,6 +823,33 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O pacote no WhatsApp: 5 modelos de pacote de verdade (4.68)
+
+O dono: "todo mundo que comprar um pacote na PlaySpace, a PlaySpace vai mandar uma mensagem automática e vai mandar tipo um pacote com o nome do cliente e a quantidade de horas que ele comprou ... eu quero materializar algo que é virtual ... junto com uma mensagem de carinho e ... pedindo uma avaliação também do Google", "eu quero um botão lá em configurações para ativar isso. Deixa desativado por enquanto."
+
+O envio automático já existia desde a 4.61 (Ajustes → Cupom do pacote no WhatsApp). A 4.68 muda a imagem, a mensagem e deixa desligado.
+
+**Os 5 modelos novos (o pacote de verdade):** Caixa de presente, Pote de bolinhas, Caixa de brinquedo (com o castelinho e o ursinho na janela), Ampulheta (de bolinhas no lugar da areia) e Baú do tesouro. A arte foi feita no Nano Banana (`img/pacote-4.webp` a `img/pacote-8.webp`, 1080 × 1350, sem nenhum texto). O sistema escreve na etiqueta em branco de cada um: "PACOTE DE BRINCADEIRA PARA", o nome da criança e as horas compradas (o número grande). No alto vai a logo do Play Space; embaixo, "Gostou da Play Space? Avalie a gente!", as 5 estrelas e a loja, a data e o número do cupom. Os 3 modelos antigos (Bilhete Dourado, Cartão VIP e Ingresso) continuam na lista. Na Casa Tom continua o cupom da etiqueta com laço (com a logo T O M).
+
+**Em Ajustes:** os 8 modelos aparecem em miniatura (os 5 pacotes primeiro); é só tocar no escolhido. O botão "Envio automático: Ligado / Desligado" continua no alto do quadro.
+
+**A mensagem nova** (dá para mudar em Ajustes; troca sozinho {responsavel}, {crianca}, {pacote}, {horas}, {loja} e {link}):
+
+> Oi, {responsavel}! 💛
+> O pacote de {horas} de brincadeira para {crianca} chegou! 🎁
+> Obrigado pelo carinho e pela confiança na {loja}. As horas ficam guardadas no seu CPF: é só chegar e brincar no dia que quiserem.
+>
+> ⭐ Se puder, deixa uma avaliação pra gente no Google? Leva 1 minutinho e ajuda muito outras famílias a conhecerem a gente:
+> {link}
+>
+> Um abraço e até a próxima brincadeira! 🧸
+
+Sem link de avaliação na unidade, saem o pedido e a linha do link (o abraço fica). A caixa da mensagem agora fica como foi escrita (antes passava para maiúsculas).
+
+**Desligado por enquanto:** na primeira vez que o servidor lê a configuração com a 4.68, o envio fica **desligado** (uma vez só; depois, ligar em Ajustes fica ligado). Na mesma hora, se a mensagem era a padrão antiga, ela vira a nova, e se o modelo era o padrão (Bilhete Dourado), vira a Caixa de presente. Os números e os links de avaliação de cada unidade ficam como estavam. Até essa primeira leitura, a tela já trata como desligado (`pzResumoLeve`).
+
+**Arquivos:** `api/pacote-zap-lib.php` (modelos 1 a 8, a mensagem nova, o desligar uma vez: a marca `v468` na configuração `pctzap`), `api/api.php` (`pzResumoLeve`), `src/playspace.html` (`PZ_PACOTES` com a posição da etiqueta de cada arte, o desenho em `pzCupom`, as miniaturas em `pzMinis`, `#pz-texto` fora das maiúsculas) e `img/pacote-4.webp` a `img/pacote-8.webp`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. WhatsApp ao vivo, mais espaço e responder por dentro (4.67)
 
 O dono: "o sistema tem que atualizar mais rápido ... eu tô tendo que apertar na bolinha pra dar o refresh", "eu quero visualizar a conversa de uma maneira muito visual, muito fácil, muito prático, e se eu quiser responder por dentro do sistema, eu também quero essa opção" e, com o print da aba, "reposicionar um pouquinho melhor as coisas ... tá muito junto. Tem um espaço para ser usado melhor".

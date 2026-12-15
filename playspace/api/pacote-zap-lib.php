@@ -10,11 +10,17 @@
 declare(strict_types=1);
 require_once __DIR__ . '/conversas-lib.php';
 
-const PZ_TEXTO = "Olá, {responsavel}! 🎉\nObrigado por comprar o pacote de {horas} para {crianca} na {loja}.\nO saldo fica guardado no seu CPF: é só chegar e brincar.\n\n⭐ Conta pra gente como foi? Sua avaliação ajuda muito:\n{link}";
-const PZ_MODELOS = [1, 2, 3];
+/* 4.68 (o dono: "vai mandar tipo um pacote com o nome do cliente e a quantidade de horas ... junto com uma mensagem de carinho e ... pedindo
+   uma avaliação também do Google"): a mensagem padrão ficou mais carinhosa; os modelos 4 a 8 são os pacotes (caixa de presente, pote de
+   bolinhas, caixa de brinquedo, ampulheta e baú). "Deixa desativado por enquanto": na primeira vez com o 4.68 o envio fica desligado. */
+const PZ_TEXTO = "Oi, {responsavel}! 💛\nO pacote de {horas} de brincadeira para {crianca} chegou! 🎁\nObrigado pelo carinho e pela confiança na {loja}. As horas ficam guardadas no seu CPF: é só chegar e brincar no dia que quiserem.\n\n⭐ Se puder, deixa uma avaliação pra gente no Google? Leva 1 minutinho e ajuda muito outras famílias a conhecerem a gente:\n{link}\n\nUm abraço e até a próxima brincadeira! 🧸";
+const PZ_TEXTO_461 = "Olá, {responsavel}! 🎉\nObrigado por comprar o pacote de {horas} para {crianca} na {loja}.\nO saldo fica guardado no seu CPF: é só chegar e brincar.\n\n⭐ Conta pra gente como foi? Sua avaliação ajuda muito:\n{link}";
+const PZ_MODELOS = [1, 2, 3, 4, 5, 6, 7, 8];
 function pzCfg(): array {
-  $c = cfg('pctzap', null); $c = (is_array($c) ? $c : []) + ['ligado' => false, 'modelo' => 1, 'texto' => PZ_TEXTO, 'unis' => []];
-  if (!is_array($c['unis'])) $c['unis'] = []; if (!in_array((int)$c['modelo'], PZ_MODELOS, true)) $c['modelo'] = 1; return $c;
+  $c = cfg('pctzap', null); $c = (is_array($c) ? $c : []) + ['ligado' => false, 'modelo' => 4, 'texto' => PZ_TEXTO, 'unis' => []];
+  if (empty($c['v468'])) {   /* uma vez só: desligado, o texto antigo (se ninguém mexeu) vira o novo e o modelo padrão vira a caixa de presente */
+    $c['ligado'] = false; if ((string)$c['texto'] === PZ_TEXTO_461) $c['texto'] = PZ_TEXTO; if ((int)$c['modelo'] === 1) $c['modelo'] = 4; $c['v468'] = 1; gravarCfg('pctzap', $c); }
+  if (!is_array($c['unis'])) $c['unis'] = []; if (!in_array((int)$c['modelo'], PZ_MODELOS, true)) $c['modelo'] = 4; return $c;
 }
 function pzTabela(): void {
   static $ok = false; if ($ok) return; $ok = true;

@@ -1,5 +1,5 @@
 {
-  "versao": "4.67",
+  "versao": "4.68",
   "arquivos": [
     "Duda/cupom.js",
     "Duda/ic-coroa.webp",
@@ -93,6 +93,11 @@
     "img/icone-maskable-512.png",
     "img/logo-cupom.png",
     "img/logo-pdf.jpg",
+    "img/pacote-4.webp",
+    "img/pacote-5.webp",
+    "img/pacote-6.webp",
+    "img/pacote-7.webp",
+    "img/pacote-8.webp",
     "img/playspace.icns",
     "img/playspace.ico",
     "img/tom-cupom.png",

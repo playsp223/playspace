@@ -701,7 +701,7 @@ span.av.g { font-size: 22px; } .simul span.av { font-size: 15px; }
 
 /* 0.89: tudo o que é digitado aparece em maiúsculas (o valor também é convertido). Ficam de fora o login, a senha e os campos técnicos */
 input:not([type]), input[type="text"], input[type="search"], textarea { text-transform: uppercase; }
-#l-login, #g-login, #e-login, #w-url, #w-inst, #w-chave, #i-ip, #i-usuario, #zap-texto, #m-texto, #zq-txt, input[readonly] { text-transform: none; }   /* 4.67: a resposta do WhatsApp sai como foi escrita */
+#l-login, #g-login, #e-login, #w-url, #w-inst, #w-chave, #i-ip, #i-usuario, #zap-texto, #m-texto, #zq-txt, #pz-texto, input[readonly] { text-transform: none; }   /* 4.67: a resposta do WhatsApp sai como foi escrita; 4.68: a mensagem do pacote também */
 input::placeholder, textarea::placeholder { text-transform: none; }
 /* ---------- WhatsApp ---------- */
 .dias { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -2457,6 +2457,12 @@ body.quieto .a-card, body.quieto .conv, body.quieto .oficina, body.quieto .tiles
 .seg button { flex: 1; min-width: 70px; height: 36px; border-radius: 11px; font-weight: 800; font-size: 13px; color: var(--tinta-2); transition: background .25s, color .25s, transform .3s var(--spring); }
 .seg button[aria-pressed="true"] { background: var(--card); color: var(--tinta); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
 .seg button:active { transform: scale(.96); }
+/* 4.68: os modelos do pacote do WhatsApp em miniatura */
+.pz-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 4px 0 8px; }
+.pz-m { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 4px 4px 6px; border-radius: 14px; border: 2px solid var(--borda); background: var(--card); font-weight: 800; font-size: 12px; color: var(--tinta-2); line-height: 1.2; transition: border-color .2s, transform .3s var(--spring); }
+.pz-m img { width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; background: var(--menta-risco); object-fit: cover; display: block; }
+.pz-m[aria-pressed="true"] { border-color: var(--coral); color: var(--tinta); box-shadow: 0 2px 10px rgba(226, 91, 63, .22); }
+.pz-m:active { transform: scale(.96); }
 .explica { font-size: 13px; color: var(--tinta-2); line-height: 1.45; }
 /* 1.77: os foguetes da venda de pacote grande (pacote de 10 horas ou mais) e o lembrete de pedir a avaliação no fim do atendimento */
 .fog { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; transition: opacity .5s; }
@@ -3069,7 +3075,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.67';
+const VERSAO = '4.68';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -15184,7 +15190,7 @@ function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as an
 /* ---------- 0.89: tudo o que é digitado fica em maiúsculas, sem a opção de sair em minúsculas ---------- */
 // Vale para todos os campos de texto, menos: o login e a senha, os números, as datas e os campos técnicos (endereço do iDFace, chave do WhatsApp).
 // O campo já mostra em maiúsculas (CSS), o valor é convertido enquanto a pessoa digita e, por garantia, de novo quando é lido para guardar (val).
-const SEM_MAIUSCULA = new Set(['l-login', 'g-login', 'e-login', 'w-url', 'w-inst', 'w-chave', 'i-ip', 'i-usuario', 'zap-texto', 'm-texto', 'zq-txt']);
+const SEM_MAIUSCULA = new Set(['l-login', 'g-login', 'e-login', 'w-url', 'w-inst', 'w-chave', 'i-ip', 'i-usuario', 'zap-texto', 'm-texto', 'zq-txt', 'pz-texto']);
 const campoMaiusculo = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['', 'text', 'search'].includes((el.getAttribute('type') || '').toLowerCase()))) && !el.readOnly && !SEM_MAIUSCULA.has(el.id) && !el.classList.contains('sem-mai');   // 1.23: sem-mai = fica como foi escrito (a senha de quem autoriza)
 function emMaiusculas(el) {
   if (!campoMaiusculo(el)) return; const v = el.value, up = v.toLocaleUpperCase('pt-BR'); if (up === v) return;
@@ -15242,7 +15248,7 @@ const ACOES = {
   'cmag-cad-abre': () => { const b = $('#f-cmag'); if (!b) return; b.classList.add('aberto'); const i = $('#f-cmag-in'); if (i) i.focus(); },   /* 4.35 */
   'cmag-cad-conferir': () => cmagCadConferir(),
   'pz-lig': el => { if (!PZ) return; PZ.ligado = el.dataset.v === '1'; if (PZ.previa) pzPinta(); else pzSalvar(null, PZ.ligado ? 'Cupom do pacote ligado: cada pacote vendido manda no WhatsApp' : 'Cupom do pacote desligado'); },   /* 4.61 */
-  'pz-mod': el => { if (!PZ) return; PZ.modelo = +el.dataset.v; if (PZ.previa) pzPinta(); else pzSalvar(null, 'Modelo do cupom: ' + PZ_MODELOS.find(x => x[0] === PZ.modelo)[1]); },
+  'pz-mod': el => { if (!PZ) return; PZ.modelo = +el.dataset.v; if (PZ.previa) pzPinta(); else pzSalvar(null, 'Modelo do pacote: ' + PZ_MODELOS.find(x => x[0] === PZ.modelo)[1]); },
   'pz-salvar': el => pzSalvar(el), 'pz-teste': el => pzTeste(el),
   'app-baixar': () => folhaApp(), 'app-fin': () => baixarAtalhoFin(),   /* 4.01 */
   'app-duda-baixar': () => baixarAtalhoDuda(),   /* 4.34 */
@@ -16098,7 +16104,11 @@ const PACOTAO_H = 30;
    pacote. Depois da venda de pacote, a tela pergunta ao servidor o que vai no cupom (a unidade é a da venda), desenha a imagem (1080 × 1350,
    bom no celular) num dos 3 modelos de Ajustes e o servidor manda pelo WhatsApp da unidade, com o texto e o link de avaliação.
    Modelos: 1 Bilhete Dourado, 2 Cartão VIP, 3 Ingresso. Na Casa Tom, o mesmo desenho com a logo T O M e as cores da loja. */
-const PZ_MODELOS = [[1, 'Bilhete Dourado'], [2, 'Cartão VIP'], [3, 'Ingresso']];
+const PZ_MODELOS = [[4, 'Caixa de presente'], [5, 'Pote de bolinhas'], [6, 'Caixa de brinquedo'], [7, 'Ampulheta'], [8, 'Baú do tesouro'], [1, 'Bilhete Dourado'], [2, 'Cartão VIP'], [3, 'Ingresso']];
+/* 4.68 (o dono: "a PlaySpace vai mandar uma mensagem automática e vai mandar tipo um pacote com o nome do cliente e a quantidade de horas que
+   ele comprou ... eu quero materializar algo que é virtual"): 5 modelos de pacote de verdade, feitos no Nano Banana (img/pacote-4 a -8, sem
+   nenhum texto). Cada um tem uma etiqueta em branco; r = [x, y, largura, altura] dela no cupom de 1080 x 1350. esc = fundo escuro. */
+const PZ_PACOTES = { 4: { r: [287, 689, 504, 296] }, 5: { r: [328, 673, 422, 282] }, 6: { r: [278, 864, 523, 244] }, 7: { r: [252, 987, 573, 198] }, 8: { r: [264, 836, 550, 218], esc: true } };
 const pzEhCt = nome => /CASA\s*TO[MN]\b/i.test(String(nome || '').normalize('NFD').replace(/[̀-ͯ]/g, ''));
 const pzBonito = s => String(s || '').toLocaleLowerCase('pt-BR').replace(/(^|\s)(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('pt-BR'));
 const pzLojaNome = u => { const n = String((u && u.nome) || ''); return pzEhCt(n) ? 'Casa Tom ' + pzBonito(n.replace(/casa\s*to[mn]\b/i, '').trim()) : 'Play Space ' + pzBonito(n); };
@@ -16106,7 +16116,7 @@ let PZ_LOGO = null;
 function pzLogo() { if (!PZ_LOGO) PZ_LOGO = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'img/logo-cupom.png'; }); return PZ_LOGO; }
 /* 4.63: o fundo de cada modelo é uma arte pronta (img/cupom-1, -2, -3 e -tom); sem a imagem, volta o desenho antigo */
 const PZ_ARTE = {};
-function pzArte(k) { return PZ_ARTE[k] || (PZ_ARTE[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete PZ_ARTE[k]; ok(null); }; i.src = `img/cupom-${k}.webp`; })); }
+function pzArte(k) { return PZ_ARTE[k] || (PZ_ARTE[k] = new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete PZ_ARTE[k]; ok(null); }; i.src = /^p\d$/.test(String(k)) ? `img/pacote-${String(k).slice(1)}.webp` : `img/cupom-${k}.webp`; })); }
 async function pzCupom(modelo, d) {   /* d: crianca, resp, horas, loja, data, cod, ct */
   try { await Promise.all(['700 60px Fredoka', '600 60px Fredoka', '400 100px "Great Vibes"', '800 30px Nunito', '700 30px Nunito', '700 40px "Zilla Slab"'].map(f => document.fonts.load(f))); } catch (e) { }
   const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), ct = !!d.ct, logo = ct ? null : await pzLogo();
@@ -16123,6 +16133,25 @@ async function pzCupom(modelo, d) {   /* d: crianca, resp, horas, loja, data, co
       g.fillStyle = c; g.font = `700 ${Math.round(104 * s)}px "Zilla Slab", Georgia, serif`; g.textAlign = 'center'; g.fillText(l, x + w / 2, y + h * 0.74); }); };
   const marca = (cx, y, larg) => { if (ct) tom(cx, y, larg / 400); else if (logo) { const h = larg * logo.height / logo.width; g.drawImage(logo, cx - larg / 2, y, larg, h); } else txt('PLAY SPACE', cx, y + larg * 0.2, '700 #px Fredoka', '#f6d677', larg, 90); };
   const horasT = String(d.horas).replace('.', ','), hrsN = +String(d.horas).replace(',', '.') === 1 ? 'HORA' : 'HORAS', loja = d.loja || (ct ? 'Casa Tom' : 'Play Space'), quem = ct ? 'Casa Tom' : 'Play Space';
+  const pk = !ct && PZ_PACOTES[+modelo], arteP = pk ? await pzArte('p' + +modelo) : null;
+  if (arteP) {   /* 4.68: o pacote; no alto a logo, na etiqueta o nome e as horas, embaixo o pedido de avaliação */
+    g.drawImage(arteP, 0, 0, W, H);
+    const [x, y, w, h] = pk.r, cx = x + w / 2, esc = !!pk.esc;
+    g.save(); g.shadowColor = esc ? 'rgba(10,0,30,.7)' : 'rgba(90,45,15,.6)'; g.shadowBlur = 16; g.shadowOffsetY = 5; marca(W / 2, 40, 560); g.restore();
+    const s1 = Math.max(18, Math.min(28, h * 0.1)), s2 = Math.min(72, h * 0.22), s3 = Math.min(140, h * 0.37), a1 = s1 * 0.74, a2 = s2 * 0.74, a3 = s3 * 0.72, folga = (h * 0.84 - a1 - a2 - a3) / 4;
+    const b1 = y + h * 0.08 + folga + a1, b2 = b1 + folga + a2, b3 = b2 + folga + a3;
+    txt('PACOTE DE BRINCADEIRA PARA', cx, b1, '800 #px Nunito', '#E25B3F', w * 0.86 - 27 * 3, s1, 3);
+    txt(d.crianca, cx, b2, '700 #px Fredoka', '#3d2a20', w * 0.86, s2);
+    g.textAlign = 'left'; let hp = s3; do { g.font = `700 ${hp}px Fredoka`; const a = g.measureText(horasT).width; g.font = `700 ${Math.round(hp * 0.36)}px Fredoka`; if (a + g.measureText(' ' + hrsN).width <= w * 0.86) break; hp -= 4; } while (hp > 30);
+    g.font = `700 ${hp}px Fredoka`; const ha = g.measureText(horasT).width; g.font = `700 ${Math.round(hp * 0.36)}px Fredoka`; const hb = g.measureText(' ' + hrsN).width, hx = cx - (ha + hb) / 2;
+    g.fillStyle = '#C9452B'; g.font = `700 ${hp}px Fredoka`; g.fillText(horasT, hx, b3); g.font = `700 ${Math.round(hp * 0.36)}px Fredoka`; g.fillText(' ' + hrsN, hx + ha, b3 - hp * 0.03);
+    const corT = esc ? '#fff4e2' : '#5b3a29', corS = esc ? '#f6c544' : '#ec9a2e';
+    g.save(); g.shadowColor = esc ? 'rgba(0,0,0,.5)' : 'rgba(255,248,236,.9)'; g.shadowBlur = esc ? 10 : 14;
+    txt(`Gostou da ${quem}? Avalie a gente!`, W / 2, 1262, '700 #px Fredoka', corT, W - 160, 42); g.restore();
+    estrela5(W / 2, 1298, 17, 44, corS);
+    txt(`${loja} · ${d.data} · ${d.cod}`, W / 2, 1338, '700 #px Nunito', esc ? '#d9c8f2' : '#8a6a55', W - 160, 22, 1);
+    return cv;
+  }
   const arte = await pzArte(ct ? 'tom' : +modelo === 2 || +modelo === 3 ? +modelo : 1);
   if (arte) {   /* a arte é o fundo; aqui entram só os textos, nos espaços livres dela */
     g.drawImage(arte, 0, 0, W, H);
@@ -16260,19 +16289,25 @@ async function pacoteZap(L, c, r) {
 }
 /* ---------- Ajustes → Cupom do pacote no WhatsApp (só o gestor) ---------- */
 let PZ = null;
+const PZ_TEXTO = 'Oi, {responsavel}! 💛\nO pacote de {horas} de brincadeira para {crianca} chegou! 🎁\nObrigado pelo carinho e pela confiança na {loja}. As horas ficam guardadas no seu CPF: é só chegar e brincar no dia que quiserem.\n\n⭐ Se puder, deixa uma avaliação pra gente no Google? Leva 1 minutinho e ajuda muito outras famílias a conhecerem a gente:\n{link}\n\nUm abraço e até a próxima brincadeira! 🧸';   /* 4.68: o mesmo do servidor (a prévia sem servidor) */
+const PZ_MINI = {};   /* 4.68: as miniaturas dos modelos, desenhadas uma vez */
+async function pzMinis() { const u = unidades().find(x => !pzEhCt(x.nome)), d = pzExemplo(u && u.id); d.ct = false;
+  for (const [m] of PZ_MODELOS) { const im = document.querySelector(`#pz-mod img[data-pzm="${m}"]`); if (!im) return;
+    if (!PZ_MINI[m]) { const cv = await pzCupom(m, d), c2 = document.createElement('canvas'); c2.width = 216; c2.height = 270; c2.getContext('2d').drawImage(cv, 0, 0, 216, 270); PZ_MINI[m] = c2.toDataURL('image/jpeg', 0.82); }
+    const im2 = document.querySelector(`#pz-mod img[data-pzm="${m}"]`); if (im2) im2.src = PZ_MINI[m]; } }
 const pzExemplo = uni => { const u = (S.unidades || []).find(x => x.id === +uni) || (S.unidades || [])[0]; return { crianca: 'Maria Clara', resp: 'Carla', horas: '10', pacote: 'PACOTE 10 HORAS', loja: pzLojaNome(u), ct: pzEhCt(u && u.nome), data: new Date().toLocaleDateString('pt-BR'), cod: 'Nº 04827' }; };
 function pzCard() { if (!gestor()) return ''; setTimeout(() => PZ ? pzPinta() : pzCarregar(), 0);
   return `<div class="card" id="aj-pz"><div class="sec-cab"><h2 style="font-size:18px">${ic(IC.zap, 18)} Cupom do pacote no WhatsApp</h2></div>
-    <p class="explica">Toda venda de <b>pacote</b> manda sozinha, pelo WhatsApp da unidade da venda, a mensagem com a imagem do cupom e o link de avaliação. Cada unidade usa só o número dela. Os números se conectam no <b>Insta → Contas</b> (QR Code).</p>
+    <p class="explica">Toda venda de <b>pacote</b> manda sozinha, pelo WhatsApp da unidade da venda, a imagem do pacote com o <b>nome da criança</b> e as <b>horas compradas</b>, junto com uma mensagem de carinho e o pedido de <b>avaliação no Google</b>. Cada unidade usa só o número dela. Os números se conectam no <b>Insta → Contas</b> (QR Code).</p>
     <div id="pz-box"><p class="explica">${PZ ? '' : 'Carregando…'}</p></div></div>`; }
 async function pzCarregar() { const b = $('#pz-box'); if (!b) return;
-  if (MODO !== 'servidor') { PZ = { ligado: false, modelo: (S.pctzap && S.pctzap.modelo) || 1, texto: 'Olá, {responsavel}! 🎉\nObrigado por comprar o pacote de {horas} para {crianca} na {loja}.\nO saldo fica guardado no seu CPF: é só chegar e brincar.\n\n⭐ Conta pra gente como foi? Sua avaliação ajuda muito:\n{link}', contas: [], unis: {}, servidor: false, previa: true }; pzPinta(); return; }
+  if (MODO !== 'servidor') { PZ = { ligado: false, modelo: (S.pctzap && S.pctzap.modelo) || 4, texto: PZ_TEXTO, contas: [], unis: {}, servidor: false, previa: true }; pzPinta(); return; }
   try { const r = await api('pctzap_cfg'); PZ = r.config; } catch (e) { b.innerHTML = `<p class="explica">${esc(e.message)}</p>`; return; } pzPinta(); }
 function pzPinta() { const b = $('#pz-box'); if (!b || !PZ) return; const U = unidades(), C = PZ.contas || [];
   b.innerHTML = `${PZ.previa ? '<p class="explica"><b>Na prévia</b> dá para ver os modelos; ligar e mandar é no sistema de verdade.</p>' : ''}
     ${!PZ.previa && !C.length ? `<p class="explica" style="color:#b42318"><b>Nenhum número conectado ainda.</b> Abra o Insta → Contas → "Conectar um número" (um para cada loja: Morumbi, Anália e Casa Tom) e volte aqui.</p>` : ''}
     <p class="vend-t">Envio automático</p>${`<div class="seg" id="pz-lig">${[[1, 'Ligado'], [0, 'Desligado']].map(([v, n]) => `<button type="button" data-act="pz-lig" data-v="${v}" aria-pressed="${!!v === !!PZ.ligado}">${n}</button>`).join('')}</div>`}
-    <p class="vend-t" style="margin-top:12px">Modelo do cupom</p><div class="seg" id="pz-mod">${PZ_MODELOS.map(([v, n]) => `<button type="button" data-act="pz-mod" data-v="${v}" aria-pressed="${v === +PZ.modelo}">${n}</button>`).join('')}</div>${U.some(u => pzEhCt(u.nome)) ? '<p class="explica" style="font-size:12px">Na Casa Tom o cupom é sempre o da etiqueta com laço de presente.</p>' : ''}
+    <p class="vend-t" style="margin-top:12px">Modelo do pacote</p><div class="pz-mods" id="pz-mod">${PZ_MODELOS.map(([v, n]) => `<button type="button" class="pz-m" data-act="pz-mod" data-v="${v}" aria-pressed="${v === +PZ.modelo}"><img alt="" data-pzm="${v}"${PZ_MINI[v] ? ` src="${PZ_MINI[v]}"` : ''}><span>${n}</span></button>`).join('')}</div>${U.some(u => pzEhCt(u.nome)) ? '<p class="explica" style="font-size:12px">Na Casa Tom o cupom é sempre o da etiqueta com laço de presente.</p>' : ''}
     <div id="pz-prev" style="margin:10px 0;display:flex;gap:8px;flex-wrap:wrap"></div>
     <p class="vend-t">Cada unidade</p>
     ${U.map(u => { const x = (PZ.unis || {})[u.id] || {}; return `<div class="pz-uni" data-uni="${u.id}" style="border:1px solid var(--linha,#e5e5e5);border-radius:12px;padding:10px;margin:8px 0"><b>${esc(u.nome)}</b>
@@ -16282,7 +16317,7 @@ function pzPinta() { const b = $('#pz-box'); if (!b || !PZ) return; const U = un
     <p class="explica" style="font-size:12px">Troca sozinho: {responsavel}, {crianca}, {pacote}, {horas}, {loja} e {link}. Sem link na unidade, a linha do link sai.</p>
     ${PZ.previa ? '' : `<button type="button" class="bt forte largo tap" data-act="pz-salvar">Salvar</button>
     <p class="vend-t" style="margin-top:14px">Mandar um teste</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pz-t-uni">${U.map(u => `<option value="${u.id}">${esc(u.nome)}</option>`).join('')}</select><input id="pz-t-tel" type="tel" placeholder="Seu celular com DDD" style="flex:1;min-width:160px"><button type="button" class="bt tap" data-act="pz-teste">Mandar teste</button></div>`}`;
-  pzPrevia(); }
+  pzPrevia().then(pzMinis); }
 async function pzPrevia() { const p = $('#pz-prev'); if (!p || !PZ) return; const U = unidades(), ct = U.find(u => pzEhCt(u.nome)), play = U.find(u => !pzEhCt(u.nome));
   const L = [play, ct].filter(Boolean); if (!L.length) L.push(null); p.innerHTML = '';
   for (const u of L) { const cv = await pzCupom(PZ.modelo, pzExemplo(u && u.id)); const i = new Image(); i.src = pzDataUrl(cv); i.alt = 'Prévia do cupom'; i.style.cssText = 'width:150px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:zoom-in'; i.onclick = () => { const w = window.open(); if (w) w.document.write(`<img src="${i.src}" style="max-width:100%">`); }; p.appendChild(i); } }
