@@ -2073,6 +2073,19 @@ b.np { color: var(--erro); letter-spacing: .03em; }
 /* 4.70: quem usou o cupom fica verde, com o que comprou depois */
 .cmag-it.usado { background: var(--ok-bg); border-color: var(--ok); } .cmag-st.usado { background: var(--ok); color: var(--card); }
 .cmag-it-c .cmag-compra { color: var(--tinta-2); font-weight: 700; } .cmag-it-c .cmag-compra.sim { color: var(--ok); font-weight: 800; font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; } .cmag-compra svg { stroke: currentColor; flex: none; }
+/* 4.73: parece que veio (amarelo), a busca e o marcar como usado */
+.cmag-filtro { display: flex; flex-direction: column; gap: 8px; margin: 0 0 10px; } .cmag-filtro input { width: 100%; }
+.cmag-filtro .cmag-chips { display: flex; flex-wrap: wrap; gap: 6px; } .cmag-chip.veio { border-color: var(--aviso); color: var(--aviso); }
+.cmag-it.veio { background: var(--aviso-bg); border-color: var(--aviso); } .cmag-st.veio { background: var(--aviso); color: var(--card); }
+.cmag-it-c .cmag-veio { color: var(--aviso); font-weight: 800; display: inline-flex; align-items: flex-start; gap: 4px; } .cmag-veio svg { stroke: currentColor; flex: none; margin-top: 2px; }
+.cmag-veio-box { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--aviso-bg); border: 1px solid var(--aviso); font-size: 13.5px; }
+.cmag-veio-t { display: flex; align-items: center; gap: 6px; color: var(--aviso); font-size: 15px; } .cmag-veio-t svg { stroke: currentColor; }
+.cmag-veio-box p { margin: 4px 0 8px; color: var(--tinta-2); } .cmag-veio-box .cmag-veio-n { font-weight: 700; } .cmag-veio-box .cmag-veio-s { margin-top: 10px; font-weight: 700; color: var(--tinta); }
+.cmag-ach { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--borda); }
+.cmag-ach-c { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .cmag-ach-c b { font-size: 14px; overflow-wrap: anywhere; } .cmag-ach-c span { font-size: 12.5px; color: var(--tinta-2); overflow-wrap: anywhere; } .cmag-ach-c span b { font-size: inherit; color: var(--ok); }
+.cmag-marca { flex: none; display: inline-flex; align-items: center; gap: 6px; background: var(--ok); color: var(--card); border-color: var(--ok); } .cmag-marca svg { stroke: currentColor; }
+.cmag-pq { display: flex; gap: 8px; } .cmag-pq input { flex: 1; min-width: 0; } .cmag-pq .bt { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.cmag-manual { margin: 8px 0 0; font-size: 13px; color: var(--tinta-2); } .cmag-manual .link { font-weight: 800; }
 .cmag-compras { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--ok-bg); border: 1px solid var(--ok); font-size: 13.5px; }
 .cmag-compras.nao { font-weight: 700; color: var(--tinta-2); background: var(--card); border-color: var(--borda); }
 .cmag-compras-t { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: 15px; } .cmag-compras-t svg { stroke: currentColor; }
@@ -3075,7 +3088,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.72';
+const VERSAO = '4.73';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -7640,7 +7653,7 @@ function dudaExplica(u) { const L = dudaDonos(), n = L.length, quem = L.map(x =>
   if (u && u.duda) return EU && EU.duda ? `O app da Duda abre para ${DUDA_MAX} pessoas no máximo (agora: ${quem}).` : `<b>Só quem já abre o app da Duda (${quem}) tira esta chave.</b>`;
   if (n >= DUDA_MAX) return `<b>As ${DUDA_MAX} vagas do app da Duda já estão ocupadas (${quem}).</b> Para dar a chave a esta pessoa, quem tem a chave tira antes a de alguém.`;
   return `O app da Duda abre para ${DUDA_MAX} pessoas no máximo${n ? ` (agora: ${quem})` : ''}. Falta${DUDA_MAX - n > 1 ? 'm' : ''} ${DUDA_MAX - n}: qualquer gestor liga. Tirar a chave de alguém, só quem já tem.`; }
-let CMAG = { min: 60, dias: 90, L: null, ult: null, png: null };
+let CMAG = { min: 60, dias: 90, L: null, ult: null, png: null, busca: '', filtro: 'todos', achados: null };
 const cmagPode = () => !!(EU && EU.cupom) || (MODO !== 'servidor' && gestor());   /* (na prévia, o gestor vê para conhecer) */
 const cmagTempo = m => m === 30 ? '30 minutos' : m % 60 ? Math.floor(m / 60) + (m >= 120 ? ' horas' : ' hora') + ' e meia' : m / 60 + (m === 60 ? ' hora' : ' horas');
 const cmagData = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
@@ -7662,6 +7675,7 @@ async function cmagApi(acao, d) {
     const x = { id: novoId(), codigo: k, min: d.min, para: MAI(d.para || '').trim().slice(0, 60), tel: soDig(d.tel || ''), msg: String(d.msg || '').trim().slice(0, 140), vale_ate: ate, criado_em: cmagAgora(), criado_por: EU.nome, usado_em: '', usado_nome: '', usado_por: '', usado_uni: '', tentativas: 0, cancelado_em: '' };
     if (!x.para) throw new Error('Escreva para quem é o cupom.'); L.unshift(x); return { cupom: pub(x) }; }
   if (acao === 'cmag_cancelar') { const x = L.find(k => k.id === d.id); if (!x) throw new Error('Cupom não encontrado.'); if (x.usado_em) throw new Error('Este cupom já foi usado: não dá para cancelar.'); x.cancelado_em = cmagAgora(); return { cupom: pub(x) }; }
+  if (['cmag_procura', 'cmag_marcar', 'cmag_desmarcar'].includes(acao)) throw new Error('Na prévia não dá para marcar o cupom: só no sistema de verdade.');   /* 4.73 */
   if (acao === 'cmag_alerta_visto') { S.cmagAlertas = (S.cmagAlertas || []).filter(a => !(d.ids || []).includes(a.id)); return { alertas: S.cmagAlertas }; }
   const k = cmagNorm(d.codigo); if (!k) throw new Error('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
   const x = L.find(y => y.codigo === k); if (!x) throw new Error('Este código não existe. Confira as letras e os números.');
@@ -7705,14 +7719,45 @@ function folhaCmag() {
     <div class="campo"><label for="cmag-msg">Recado no cupom <span class="leve">· opcional</span></label><input id="cmag-msg" class="sem-mai" maxlength="140" autocomplete="off" placeholder="ex.: Feliz aniversário! Com carinho, equipe Play Space"></div>
     <button type="button" class="bt forte largo tap cmag-criar" data-act="cmag-criar">${ic(IC.magia)} Criar o cupom mágico</button>
     <div id="cmag-res" class="cmag-res"></div>
-    <h3 class="cmag-h">Cupons criados</h3><div id="cmag-lista" class="cmag-lista"><p class="explica">Carregando…</p></div></div>`);
+    <h3 class="cmag-h">Cupons criados</h3><div class="cmag-filtro"><input id="cmag-busca" class="sem-mai" type="search" autocomplete="off" placeholder="Procurar por nome, telefone ou código" value="${esc(CMAG.busca)}"><div class="cmag-chips" id="cmag-filtros"></div></div><div id="cmag-lista" class="cmag-lista"><p class="explica">Carregando…</p></div></div>`);
   cmagCarregar();
 }
 async function cmagCarregar() { try { const r = await cmagApi('cmag_lista', {}); CMAG.L = r.cupons || []; if (r.alertas) S.cmagAlertas = r.alertas; } catch (e) { CMAG.L = CMAG.L || []; const l = $('#cmag-lista'); if (l) l.innerHTML = `<p class="explica">${esc(e.message)}</p>`; return; } cmagListaPinta(); }
-function cmagListaPinta() { const l = $('#cmag-lista'); if (!l) return; const L = CMAG.L || [];
-  l.innerHTML = L.length ? L.map(x => { const e = x.estado || cmagEstado(x), rot = e === 'usado' ? 'Usado ' + cmagQuando(x.usado_em) + (x.usado_nome ? ' · ' + esc(x.usado_nome) : '') : e === 'vencido' ? 'Venceu' : e === 'cancelado' ? 'Cancelado' : 'Valendo';
-    return `<div class="cmag-it ${e}"><button type="button" class="cmag-it-c tap" data-act="cmag-ver" data-id="${x.id}"><b>${esc(x.para)} · ${dur(x.min)}</b><span>${esc(x.codigo)} · criado em ${cmagQuando(x.criado_em)} por ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span>${x.compra ? `<span class="cmag-compra${x.compra.n ? ' sim' : ''}">${cmagCompraTxt(x)}</span>` : ''}${x.tentativas ? `<span class="cmag-tent">${ic(IC.sino, 13)} tentaram usar de novo ${x.tentativas === 1 ? '1 vez' : x.tentativas + ' vezes'}</span>` : ''}</button><span class="cmag-st ${e}">${rot}</span></div>`; }).join('')
-    : '<p class="explica">Nenhum cupom criado ainda.</p>'; }
+/* 4.73: o cupom que ninguém digitou na recepção, mas o cliente veio (achado pelo telefone ou pelo nome): fica amarelo, "Parece que veio" */
+const cmagVeio = x => (x.estado || cmagEstado(x)) !== 'usado' && (x.estado || cmagEstado(x)) !== 'cancelado' && x.veio && x.veio.length ? x.veio : null;
+const cmagVeioTxt = (v, n) => `${ic(IC.sino, 13)} ${v.como === 'tel' ? 'Parece que veio' : 'Pode ter vindo'}: ${esc(v.nome)} em ${cmagQuando(v.vinda)} · ${v.como === 'tel' ? 'mesmo telefone' : 'mesmo nome, cliente novo'}${v.compra && v.compra.n ? ' · comprou ' + brl(v.compra.v) : ''}${n > 1 ? ' · e mais ' + (n - 1) : ''}`;
+const cmagSemAc = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+function cmagPassa(x, f, q) { const e = x.estado || cmagEstado(x), v = cmagVeio(x);
+  if (f === 'usados' && e !== 'usado') return false; if (f === 'veio' && !v) return false; if (f === 'valendo' && (e !== 'valendo' || v)) return false;
+  if (!q) return true; const d = soDig(q);
+  if (d.length >= 4 && (soDig(x.tel).includes(d) || (v || []).some(k => soDig(k.tel || '').includes(d)))) return true;
+  const t = cmagSemAc(q).replace(/\s+/g, ' ').trim(), a = cmagSemAc([x.para, x.codigo, x.usado_nome, x.msg, ...(v || []).map(k => k.nome + ' ' + k.resp)].join(' '));
+  return a.includes(t) || (t.replace(/[^A-Z0-9]/g, '').length >= 4 && a.replace(/[^A-Z0-9]/g, '').includes(t.replace(/[^A-Z0-9]/g, ''))); }
+function cmagListaPinta() { const l = $('#cmag-lista'); if (!l) return; const T = CMAG.L || [], q = (CMAG.busca || '').trim(), f = CMAG.filtro || 'todos';
+  const fb = $('#cmag-filtros'); if (fb) { const n = k => T.filter(x => cmagPassa(x, k, '')).length;
+    fb.innerHTML = [['todos', 'Todos'], ['veio', 'Parece que veio'], ['usados', 'Usados'], ['valendo', 'Valendo']].map(([k, r]) => `<button type="button" class="cmag-chip tap${k === 'veio' && n(k) ? ' veio' : ''}" data-act="cmag-filtro" data-f="${k}" aria-pressed="${k === f}">${r}${k !== 'todos' ? ' · ' + n(k) : ''}</button>`).join(''); }
+  const L = T.filter(x => cmagPassa(x, f, q));
+  l.innerHTML = L.length ? L.map(x => { const e = x.estado || cmagEstado(x), v = cmagVeio(x), rot = e === 'usado' ? 'Usado ' + cmagQuando(x.usado_em) + (x.usado_nome ? ' · ' + esc(x.usado_nome) : '') : v ? 'Veio?' : e === 'vencido' ? 'Venceu' : e === 'cancelado' ? 'Cancelado' : 'Valendo';
+    return `<div class="cmag-it ${e}${v ? ' veio' : ''}"><button type="button" class="cmag-it-c tap" data-act="cmag-ver" data-id="${x.id}"><b>${esc(x.para)} · ${dur(x.min)}</b><span>${esc(x.codigo)} · criado em ${cmagQuando(x.criado_em)} por ${esc(primeiro(x.criado_por))}${x.vale_ate ? ' · vale até ' + cmagData(x.vale_ate) : ''}</span>${x.compra ? `<span class="cmag-compra${x.compra.n ? ' sim' : ''}">${cmagCompraTxt(x)}</span>` : ''}${v ? `<span class="cmag-veio">${cmagVeioTxt(v[0], v.length)}</span>` : ''}${x.tentativas ? `<span class="cmag-tent">${ic(IC.sino, 13)} tentaram usar de novo ${x.tentativas === 1 ? '1 vez' : x.tentativas + ' vezes'}</span>` : ''}</button><span class="cmag-st ${v ? 'veio' : e}">${rot}</span></div>`; }).join('')
+    : `<p class="explica">${T.length ? 'Nenhum cupom com essa busca.' : 'Nenhum cupom criado ainda.'}</p>`; }
+document.addEventListener('input', e => { if (e.target && e.target.id === 'cmag-busca') { CMAG.busca = e.target.value; cmagListaPinta(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'cmag-pq') { e.preventDefault(); cmagProcurar(); } });
+/* o detalhe: quem parece que veio (com o botão Marcar como usado) e a busca de outra criança */
+const cmagMarcaPode = () => !!(EU && EU.cupom) || gestor();
+const cmagAchadoHtml = (x, k) => `<div class="cmag-ach"><div class="cmag-ach-c"><b>${esc(k.nome)}</b><span>${k.resp ? 'Resp.: ' + esc(k.resp) + ' · ' : ''}${k.como === 'tel' ? 'mesmo telefone do cupom' : k.como === 'nome' ? 'mesmo nome, cliente novo' : 'achado na busca'}</span><span>${k.vinda ? 'Veio em ' + cmagQuando(k.vinda) + (k.compra && k.compra.n ? ` · comprou <b>${brl(k.compra.v)}</b>${k.compra.n > 1 ? ' em ' + k.compra.n + ' compras' : ''}` : ' · não comprou nada') : 'Não veio depois do cupom'}</span></div>${k.vinda && cmagMarcaPode() ? `<button type="button" class="bt tap cmag-marca" data-act="cmag-marcar" data-id="${x.id}" data-c="${k.id}">${ic(IC.check, 16)} Marcar como usado</button>` : ''}</div>`;
+function cmagVeioHtml(x) { const e = x.estado || cmagEstado(x); if (e === 'cancelado') return '';
+  if (e === 'usado') return x.manual ? `<p class="cmag-manual">Marcado como usado à mão${x.usado_por ? ' por ' + esc(x.usado_por) : ''} (o código não foi digitado na recepção).${cmagMarcaPode() ? ` <button type="button" class="link tap" data-act="cmag-desmarcar" data-id="${x.id}">Desmarcar</button>` : ''}</p>` : '';
+  const v = cmagVeio(x), A = CMAG.achados && CMAG.achados.id === x.id ? CMAG.achados.L : null;
+  return `<div class="cmag-veio-box">${v ? `<div class="cmag-veio-t">${ic(IC.sino, 16)} <b>${v[0].como === 'tel' ? 'Parece que veio' : 'Pode ter vindo'}</b></div><p>Ninguém digitou este código na recepção, mas ${v.length > 1 ? 'estes clientes vieram' : 'este cliente veio'} depois que o cupom foi criado${v[0].como === 'tel' ? ' (o telefone é o mesmo do cupom)' : ' (o nome é o mesmo do cupom e o cadastro é novo)'}. Se foi o cupom, toque em <b>Marcar como usado</b>: ele fica verde e mostra o que compraram.</p>${v.map(k => cmagAchadoHtml(x, k)).join('')}` : '<p class="cmag-veio-n">Ninguém digitou este código na recepção ainda.</p>'}
+    ${cmagMarcaPode() ? `<p class="cmag-veio-s">${v ? 'Foi outra criança?' : 'O cliente veio e não digitaram o código?'} Procure pelo nome, telefone ou CPF:</p><div class="cmag-pq"><input id="cmag-pq" class="sem-mai" type="search" autocomplete="off" placeholder="Nome, telefone ou CPF"><button type="button" class="bt tap" data-act="cmag-procurar" data-id="${x.id}">${ic(IC.busca, 16)} Procurar</button></div><div id="cmag-achados">${A ? (A.length ? A.map(k => cmagAchadoHtml(x, k)).join('') : '<p class="explica">Ninguém com esse nome, telefone ou CPF.</p>') : ''}</div>` : ''}</div>`; }
+async function cmagProcurar() { const x = CMAG.ult, q = val('cmag-pq'); if (!x) return; if (!q || q.trim().length < 3) { toast('Digite pelo menos 3 letras do nome ou 4 números'); return; }
+  const b = $('#cmag-achados'); if (b) b.innerHTML = '<p class="explica">Procurando…</p>';
+  try { const r = await cmagApi('cmag_procura', { id: x.id, q: q.trim() }); CMAG.achados = { id: x.id, L: r.achados || [] }; if (b && CMAG.ult === x) b.innerHTML = CMAG.achados.L.length ? CMAG.achados.L.map(k => cmagAchadoHtml(x, k)).join('') : '<p class="explica">Ninguém com esse nome, telefone ou CPF.</p>'; }
+  catch (e) { if (b) b.innerHTML = ''; toast(e.message); } }
+async function cmagMarcar(el, desmarca) { const id = +el.dataset.id; el.disabled = true;
+  try { const r = await cmagApi(desmarca ? 'cmag_desmarcar' : 'cmag_marcar', desmarca ? { id } : { id, crianca: +el.dataset.c }); const y = r.cupom;
+    CMAG.L = (CMAG.L || []).map(k => k.id === y.id ? y : k); CMAG.achados = null; cmagListaPinta(); await cmagMostrar(y, false); deuCerto(desmarca ? 'Desmarcado: o cupom voltou a valer' : 'Marcado como usado · ' + (y.usado_nome || '')); }
+  catch (e) { toast(e.message); el.disabled = false; } }
 async function cmagCriar(el) {
   const para = MAI(val('cmag-para') || '').trim(); if (!para) { toast('Escreva para quem é o cupom'); const i = $('#cmag-para'); if (i) i.focus(); return; }
   el.disabled = true;
@@ -7729,7 +7774,7 @@ async function cmagMostrar(x, rola) {
   if (CMAG.ult !== x) return;
   d.innerHTML = `${url ? `<div class="cmag-bilhete"><img src="${url}" alt="Cupom mágico de ${esc(x.para)}: ${esc(cmagTempo(x.min))} de brincadeira grátis, código ${esc(x.codigo)}"></div>` : ''}
     ${e !== 'valendo' ? `<p class="cmag-aviso ${e}">${e === 'usado' ? `Este cupom já foi usado em ${cmagQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + esc(x.usado_nome) : ''}.` : e === 'vencido' ? 'Este cupom venceu.' : 'Este cupom foi cancelado: não vale mais.'}</p>` : ''}
-    ${x.compra ? cmagComprasHtml(x.compra) : ''}
+    ${x.compra ? cmagComprasHtml(x.compra) : ''}${cmagVeioHtml(x)}
     <div class="cmag-acoes"><button type="button" class="bt tap cmag-zap" data-act="cmag-zap">${ic(IC.zap, 18)} Enviar no WhatsApp</button><button type="button" class="bt tap" data-act="cmag-pdf">${ic(IC.baixar, 18)} Baixar o PDF</button><button type="button" class="bt tap" data-act="cmag-img">${ic(IC.baixar, 18)} Baixar a imagem</button><button type="button" class="bt tap" data-act="cmag-copiar">${ic(IC.cupom, 18)} Copiar o código</button></div>
     ${e === 'valendo' ? `<button type="button" class="link tap cmag-canc" data-act="cmag-cancelar" data-id="${x.id}">Cancelar este cupom</button>` : ''}`;
   if (rola) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -15248,6 +15293,7 @@ const ACOES = {
   'cmag-zap': () => cmagZap(), 'cmag-pdf': el => cmagPdf(el), 'cmag-img': () => cmagImagem(),
   'cmag-copiar': el => { if (CMAG.ult) copiarTexto(CMAG.ult.codigo, 'Código', el); },
   'cmag-cancelar': el => cmagCancelar(el),
+  'cmag-filtro': el => { CMAG.filtro = el.dataset.f || 'todos'; cmagListaPinta(); }, 'cmag-procurar': () => cmagProcurar(), 'cmag-marcar': el => cmagMarcar(el), 'cmag-desmarcar': el => cmagMarcar(el, true),   /* 4.73 */
   'cmag-visto': el => cmagVisto(el),
   'cmag-ent-abre': () => { const b = $('#v-cmag'); if (!b) return; b.classList.add('aberto'); const i = $('#v-cmag-in'); if (i) i.focus(); },
   'cmag-conferir': el => cmagConferir(el),

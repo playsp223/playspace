@@ -823,6 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico: quem veio sem digitar o código (4.73)
+
+O dono, com a lista do Cupom mágico toda "Valendo": "Já teve cliente que veio e usou ... que comprou o pacote de horas, só que lá não tá aparecendo. Filtre pelo telefone também." O verde do 4.70 só aparece quando a recepção digita o código; quando a hora é dada sem digitar, o sistema não sabia.
+
+- **Parece que veio (amarelo):** para cada cupom que ninguém usou no sistema (valendo ou vencido), o servidor procura quem veio depois que o cupom foi criado (e antes de vencer):
+  - **pelo telefone do cupom:** o mesmo final de 8 números no telefone (ou no segundo telefone) do cadastro, como já se acham os irmãos. Vale para cliente novo ou antigo;
+  - **pelo nome**, só se nenhum telefone bateu: a criança ou o responsável com o primeiro nome do cupom (sem acento; "THAISB" acha "THAIS" e o contrário), **cadastrados depois do cupom** (o cliente novo). Aparece como "Pode ter vindo".
+  - "Veio" = a primeira entrada, compra ou estar no espaço entre a criação e o vencimento. As horas trazidas do sistema antigo não contam.
+- Na lista, o cupom fica **amarelo** com "Parece que veio: NOME em DD/MM · mesmo telefone · comprou R$ X" e a etiqueta "Veio?". Ninguém é marcado sozinho.
+- **Marcar como usado** (quem cria cupons ou o gestor): no cupom aberto, cada criança achada tem o botão. O cupom fica **verde** como o digitado, com o uso no dia em que a criança veio e as compras da família (a criança e os irmãos) dali em diante. Não cria venda nenhuma (a hora já foi dada). Se a criança certa não apareceu, tem **Procurar** por nome, telefone ou CPF.
+- **Desmarcar:** só a marcação feita à mão (o cupom volta a valer). O cupom digitado na recepção continua saindo pelo Desfazer da venda.
+- Depois de marcado, se alguém tentar usar o código na recepção, dá o aviso de "já foi usado" (o cupom vale uma vez só).
+- **Busca e filtros na lista:** "Procurar por nome, telefone ou código" (telefone com 4 números ou mais) e os botões Todos, Parece que veio, Usados e Valendo, com a quantidade de cada.
+- No **app da Duda** a lista e o cupom aberto também mostram o amarelo e quem parece que veio (só para ver; marcar é no sistema).
+- Na prévia (sem servidor) não dá para marcar.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O teste do cupom do pacote sai pelo WhatsApp escolhido (4.72)
 
 O dono, no "Mandar um teste" do Ajustes → Cupom do pacote no WhatsApp: "quando eu colocar Morumbi, você tem que mandar pelo WhatsApp do Morumbi. Quando eu colocar o SDR, tem que ser pelo SDR. Se eu colocar a Anália Franco, é a Anália Franco". Antes o teste escolhia a **unidade** e só saía se a unidade já tivesse um número salvo (senão: "Escolha o WhatsApp desta unidade e salve antes do teste").

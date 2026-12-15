@@ -826,6 +826,19 @@ switch ($acao) {
     $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico cancela.', 403);
     responder(['cupom' => cmagCancelar((int)($in['id'] ?? 0), $u)]);
   }
+  /* 4.73: o cupom que ninguém digitou na recepção: procurar a criança e marcar (ou desmarcar) como usado */
+  case 'cmag_procura': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico ou o gestor marca o cupom.', 403);
+    responder(['achados' => cmagProcura((int)($in['id'] ?? 0), (string)($in['q'] ?? ''))]);
+  }
+  case 'cmag_marcar': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico ou o gestor marca o cupom.', 403);
+    responder(['cupom' => cmagMarcar((int)($in['id'] ?? 0), (int)($in['crianca'] ?? 0), $u)]);
+  }
+  case 'cmag_desmarcar': {
+    $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico ou o gestor marca o cupom.', 403);
+    responder(['cupom' => cmagDesmarcar((int)($in['id'] ?? 0))]);
+  }
   case 'cmag_conferir': {   /* a recepção confere o código antes de usar (não gasta o cupom); o já usado vira o alerta */
     $u = exigir(); $k = cupomNorm($in['codigo'] ?? ''); if ($k === '') falha('Confira o código: PS e mais 8 letras e números (ex.: PS-7KQ4-X9TP).');
     $x = cupomAchar($k); if (!$x) falha('Este código não existe. Confira as letras e os números.', 404);

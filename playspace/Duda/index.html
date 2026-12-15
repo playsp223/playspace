@@ -739,8 +739,14 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .cmg-st.valendo { background: var(--ou2); color: var(--out); } .cmg-st.cancelado, .cmg-st.vencido { background: var(--bad-bg); color: var(--bad); }
 /* 4.70: quem usou o cupom fica verde, com o que comprou depois */
 .cmg-it.usado { background: var(--ok-bg); margin: 0 -12px; width: calc(100% + 24px); padding: 11px 12px; border-top-color: transparent; } .cmg-it.usado + .cmg-it { border-top-color: transparent; }
-.cmg-lista > .cmg-it.usado:first-child { border-radius: 18px 18px 0 0; } .cmg-lista > .cmg-it.usado:last-child { border-radius: 0 0 18px 18px; } .cmg-lista > .cmg-it.usado:only-child { border-radius: 18px; }
+.cmg-lista > .cmg-it.veio:first-child { border-radius: 18px 18px 0 0; } .cmg-lista > .cmg-it.veio:last-child { border-radius: 0 0 18px 18px; } .cmg-lista > .cmg-it.veio:only-child { border-radius: 18px; } .cmg-lista > .cmg-it.usado:first-child { border-radius: 18px 18px 0 0; } .cmg-lista > .cmg-it.usado:last-child { border-radius: 0 0 18px 18px; } .cmg-lista > .cmg-it.usado:only-child { border-radius: 18px; }
 .cmg-it + .cmg-it.usado { margin-top: 1px; } .cmg-st.usado { background: var(--ok); color: #fff; }
+/* 4.73: parece que veio (amarelo) */
+.cmg-it.veio { background: var(--warn-bg); margin: 0 -12px; width: calc(100% + 24px); padding: 11px 12px; border-top-color: transparent; } .cmg-it.veio + .cmg-it { border-top-color: transparent; }
+.cmg-st.veio { background: var(--warn); color: #fff; } .cmg-it small.cmg-veio { color: var(--warn); font-weight: 800; }
+.cmg-veio-box { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn); font-size: 13.5px; color: var(--ink); } .cmg-veio-box > b { color: var(--warn); font-size: 15px; } .cmg-veio-box p { margin: 4px 0 6px; color: var(--ink-2); }
+.cmg-veio-l { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); } .cmg-veio-l span { min-width: 0; overflow-wrap: anywhere; } .cmg-veio-l > b { flex: none; color: var(--ok); }
+.cmg-manual { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 .cmg-it small.cmg-compra { font-weight: 700; } .cmg-it small.cmg-compra.sim { color: var(--ok); font-weight: 800; font-size: 13.5px; } .cmg-compra svg { vertical-align: -2px; margin-right: 3px; }
 .cmg-compras { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--ok-bg); border: 1px solid var(--ok); font-size: 13.5px; color: var(--ink); }
 .cmg-compras.nao { font-weight: 700; color: var(--ink-2); background: var(--card); border-color: var(--line); }
@@ -839,7 +845,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.72';
+const PS_PAGINA = '4.73';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1611,8 +1617,8 @@ function cmgLiga(c) {
 }
 async function cmgCarrega() { try { const r = await api('duda_cmag_lista'); CMG.L = r.cupons || []; cmgLista(); } catch (e) { const l = $('#cmg-lista'); if (l && !CMG.L) l.innerHTML = `<p class="nada">${esc(e.message)}</p>`; } }
 function cmgLista() { const l = $('#cmg-lista'); if (!l) return; const L = CMG.L || [];
-  l.innerHTML = L.length ? L.map(x => { const e = x.estado || 'valendo', rot = e === 'usado' ? 'Usado' : e === 'vencido' ? 'Venceu' : e === 'cancelado' ? 'Cancelado' : 'Valendo';
-    return `<button type="button" class="cmg-it ${e}" data-cmg="ver" data-id="${x.id}"><span><b>${esc(x.para)} · ${cmgDur(x.min)}</b><small>${esc(x.codigo)} · criado em ${cmgQuando(x.criado_em)}${x.criado_por ? ' por ' + esc(nomeBonito(String(x.criado_por).split(' ')[0])) : ''}${x.vale_ate ? ' · vale até ' + cmgData(x.vale_ate) : ''}</small>${e === 'usado' ? `<small>Usado em ${cmgQuando(x.usado_em)}${x.usado_nome ? ' · ' + esc(x.usado_nome) : ''}${x.usado_uni ? ' · ' + esc(x.usado_uni) : ''}</small>` : ''}${x.compra ? `<small class="cmg-compra${x.compra.n ? ' sim' : ''}">${x.compra.n ? CMG_OK + 'Comprou ' + brl(x.compra.v) + ' depois do cupom' + (x.compra.n > 1 ? ' · ' + x.compra.n + ' compras' : '') : 'Ainda não comprou nada depois do cupom'}</small>` : ''}${x.tentativas ? `<small class="tent">Tentaram usar de novo ${x.tentativas === 1 ? '1 vez' : x.tentativas + ' vezes'}</small>` : ''}</span><i class="cmg-st ${e}">${rot}</i></button>`; }).join('')
+  l.innerHTML = L.length ? L.map(x => { const e = x.estado || 'valendo', v = cmgVeio(x), rot = e === 'usado' ? 'Usado' : v ? 'Veio?' : e === 'vencido' ? 'Venceu' : e === 'cancelado' ? 'Cancelado' : 'Valendo';
+    return `<button type="button" class="cmg-it ${e}${v ? ' veio' : ''}" data-cmg="ver" data-id="${x.id}"><span><b>${esc(x.para)} · ${cmgDur(x.min)}</b><small>${esc(x.codigo)} · criado em ${cmgQuando(x.criado_em)}${x.criado_por ? ' por ' + esc(nomeBonito(String(x.criado_por).split(' ')[0])) : ''}${x.vale_ate ? ' · vale até ' + cmgData(x.vale_ate) : ''}</small>${e === 'usado' ? `<small>Usado em ${cmgQuando(x.usado_em)}${x.usado_nome ? ' · ' + esc(x.usado_nome) : ''}${x.usado_uni ? ' · ' + esc(x.usado_uni) : ''}</small>` : ''}${x.compra ? `<small class="cmg-compra${x.compra.n ? ' sim' : ''}">${x.compra.n ? CMG_OK + 'Comprou ' + brl(x.compra.v) + ' depois do cupom' + (x.compra.n > 1 ? ' · ' + x.compra.n + ' compras' : '') : 'Ainda não comprou nada depois do cupom'}</small>` : ''}${x.tentativas ? `<small class="tent">Tentaram usar de novo ${x.tentativas === 1 ? '1 vez' : x.tentativas + ' vezes'}</small>` : ''}${v ? `<small class="cmg-veio">${cmgVeioTxt(v[0], v.length)}</small>` : ''}</span><i class="cmg-st ${v ? 'veio' : e}">${rot}</i></button>`; }).join('')
     : '<p class="nada">Nenhum cupom criado ainda.</p>'; }
 async function cmgCriar(el) {
   const para = ($('#cmg-para').value || '').replace(/\s+/g, ' ').trim(); if (!para) { aviso('Escreva para quem é o cupom.'); $('#cmg-para').focus(); return; }
@@ -1628,6 +1634,11 @@ async function cmgCriar(el) {
 const CMG_OK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const cmgComprasHtml = k => k.n ? `<div class="cmg-compras"><div class="cmg-compras-t">${CMG_OK}<b>Comprou ${brl(k.v)} depois do cupom</b></div><p>A criança e os irmãos, do dia em que usaram o cupom até hoje${k.n > 1 ? ' · ' + k.n + ' compras' : ''}:</p>${k.itens.map(i => `<div class="cmg-compras-l"><span>${cmgQuando(i.q)} · ${esc(i.t)}</span><b>${brl(i.v)}</b></div>`).join('')}${k.n > k.itens.length ? `<p>E mais ${k.n - k.itens.length} compras.</p>` : ''}</div>`
   : '<p class="cmg-compras nao">A família ainda não comprou nada depois de usar o cupom.</p>';
+/* 4.73: o cupom que ninguém digitou na recepção, mas o cliente parece que veio (pelo telefone ou pelo nome); quem marca como usado é o sistema (Cupom mágico) */
+const cmgVeio = x => x.estado !== 'usado' && x.estado !== 'cancelado' && x.veio && x.veio.length ? x.veio : null;
+const cmgVeioTxt = (v, n) => `${v.como === 'tel' ? 'Parece que veio' : 'Pode ter vindo'}: ${esc(v.nome)} em ${cmgQuando(v.vinda)} · ${v.como === 'tel' ? 'mesmo telefone' : 'mesmo nome, cliente novo'}${v.compra && v.compra.n ? ' · comprou ' + brl(v.compra.v) : ''}${n > 1 ? ' · e mais ' + (n - 1) : ''}`;
+const cmgVeioHtml = x => { const v = cmgVeio(x); if (!v) return x.manual ? `<p class="cmg-manual">Marcado como usado à mão no sistema${x.usado_por ? ' por ' + esc(x.usado_por) : ''} (o código não foi digitado na recepção).</p>` : '';
+  return `<div class="cmg-veio-box"><b>${v[0].como === 'tel' ? 'Parece que veio' : 'Pode ter vindo'}</b><p>Ninguém digitou este código na recepção, mas ${v.length > 1 ? 'estes clientes vieram' : 'este cliente veio'} depois que o cupom foi criado. Para marcar como usado, abra o cupom no sistema (Cupom mágico → Marcar como usado).</p>${v.map(k => `<div class="cmg-veio-l"><span><b>${esc(k.nome)}</b>${k.resp ? ' · resp. ' + esc(k.resp) : ''} · ${k.como === 'tel' ? 'mesmo telefone' : 'mesmo nome, cliente novo'} · veio em ${cmgQuando(k.vinda)}</span><b>${k.compra && k.compra.n ? 'comprou ' + brl(k.compra.v) : 'não comprou'}</b></div>`).join('')}</div>`; };
 async function cmgMostra(x, rola) {
   const d = $('#cmg-res'); if (!d) return; CMG.ult = x; CMG.png = null; const e = x.estado || 'valendo';
   d.innerHTML = '<div class="cmg-bilhete cmg-esp"><span>Desenhando o cupom…</span></div>'; if (rola) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1635,7 +1646,7 @@ async function cmgMostra(x, rola) {
   if (CMG.ult !== x || !d.isConnected) return;
   d.innerHTML = `${url ? `<div class="cmg-bilhete"><img src="${url}" alt="Cupom mágico de ${esc(x.para)}: ${esc(cmgTempo(x.min))} de brincadeira grátis, código ${esc(x.codigo)}"></div>` : `<p class="cmg-aviso">${esc(erro)}</p>`}
     ${e !== 'valendo' ? `<p class="cmg-aviso ${e}">${e === 'usado' ? `Este cupom já foi usado em ${cmgQuando(x.usado_em)}${x.usado_nome ? ', na entrada de ' + esc(x.usado_nome) : ''}.` : e === 'vencido' ? 'Este cupom venceu.' : 'Este cupom foi cancelado: não vale mais.'}</p>` : ''}
-    ${x.compra ? cmgComprasHtml(x.compra) : ''}
+    ${x.compra ? cmgComprasHtml(x.compra) : ''}${cmgVeioHtml(x)}
     <div class="cmg-acoes"><button type="button" class="cmg-ac zap" data-cmg="zap">${CMG_ZAP}<span>Enviar no WhatsApp</span></button><button type="button" class="cmg-ac" data-cmg="pdf">${CMG_BAIXA}<span>Baixar o PDF</span></button><button type="button" class="cmg-ac" data-cmg="img">${CMG_BAIXA}<span>Baixar a imagem</span></button><button type="button" class="cmg-ac" data-cmg="copiar" style="grid-column: 1 / -1">${CMG_COPIA}<span>Copiar o código ${esc(x.codigo)}</span></button></div>
     ${e === 'valendo' ? `<button type="button" class="cmg-canc" data-cmg="cancelar">Cancelar este cupom</button>` : ''}`;
 }
