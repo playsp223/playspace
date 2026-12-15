@@ -128,7 +128,7 @@ function dudaVendas(string $vde, int $ano): array {
     $g = grupoDoCaixa(['s' => (string)$l['s'], 'pr' => (int)$l['pr'], 'a' => (string)$l['a'], 'm' => (int)$l['mi'], 'au' => (int)$l['au'], 'vo' => (string)$l['vo']]);
     if ($g === 'ev_ext') { $f = $sg = 'Evento Externo'; $d = 'Evento'; }
     elseif ($g === 'ev_prop') { $f = $sg = 'Eventos Proprietário'; $d = 'Evento'; }
-    elseif ($g === 'ev_conv') { $f = $sg = 'Convites'; $d = 'Convite'; }   /* 4.58 */
+    elseif ($g === 'ev_conv') { $f = $sg = 'Eventos Proprietário'; $d = 'Convite'; }   /* 4.58; 4.69 (o dono: "aquele convite do Mickey e da Minnie ... vai aparecer como eventos proprietários") */
     else { $u = (int)$l['u']; [$f, $sg] = dudaUniLoja($nomes[$u] ?? ($nomes ? reset($nomes) : '')); $d = DUDA_ITEM[$g] ?? 'Outros'; }
     $k = (int)$l['mes'] . '|' . (int)$l['dia'] . '|' . $f . '|' . $sg . '|' . $d; if (!isset($S[$k])) $S[$k] = ['tipo' => 'receita', 'm' => (int)$l['mes'], 'dia' => (int)$l['dia'], 'filial' => $f, 'segmento' => $sg, 'd' => $d, 'grupo' => '', 'centro' => '', 'v' => 0.0, 'n' => 0, 'qv' => 0, 'qc' => 0];
     $S[$k]['v'] += $v; $S[$k]['n'] += (int)$l['n']; $S[$k]['qv'] += (int)$l['nr']; }
@@ -421,6 +421,84 @@ function dudaFestas(array $in): array {
         'formas' => array_map(fn($x) => ['nome' => (string)$x['nome'], 'v' => (float)$x['v']], (array)($f['formas'] ?? [])), 'formaTxt' => (string)($f['formaTxt'] ?? ''), 'imp' => !empty($f['imp'])]; }
   }
   return ['festas' => $L, 'tem' => true];
+}
+
+/* ---------- 4.69: os eventos. O dono: "no site da Duda tem que aparecer eventos proprietários e eventos externos faturado ... aquele convite
+   do Mickey e da Minnie ... vai aparecer como eventos proprietários ... vai ter as despesas. Eu quero que você coloque um campo para as despesas
+   desse evento. Porém, por enquanto a gente não lançou ainda". Cada evento do ano, com o que faturou e de onde veio:
+   - o evento com convite (a lista de convidados: FESTA DO MICKEY, FESTA K-POP) é proprietário. Faturou a planilha do evento (o que os pais pagaram
+     fora do sistema, a coluna do valor da planilha importada) mais os convites vendidos no sistema (o botão Convite);
+   - o evento da tabela do gestor (EVENTO PROPRIETÁRIO e EVENTO EXTERNO no atendimento), pelo nome dele, no ano da venda;
+   - o mesmo nome no mesmo ano e do mesmo tipo é um evento só. A entrada de R$ 0 na porta não é venda.
+   As despesas do evento são lançadas aqui, no app da Duda (descrição e valor; tirar não apaga). Ficam só nesta tela: não mexem no relatório
+   (o que for lançado nas Finanças continua entrando no relatório como sempre) ---------- */
+function dudaEvPreparar(): void {
+  static $ok = false; if ($ok) return; $ok = true; $db = db();
+  $db->exec("CREATE TABLE IF NOT EXISTS duda_ev_desp (id INTEGER PRIMARY KEY AUTOINCREMENT, ev TEXT NOT NULL, ev_t TEXT NOT NULL DEFAULT 'prop', ev_nome TEXT NOT NULL DEFAULT '',
+    ev_ano INTEGER NOT NULL DEFAULT 0, descricao TEXT NOT NULL DEFAULT '', valor REAL NOT NULL DEFAULT 0, criado_em TEXT NOT NULL, criado_por TEXT NOT NULL DEFAULT '',
+    removido_em TEXT, removido_por TEXT NOT NULL DEFAULT '')");
+  $db->exec('CREATE INDEX IF NOT EXISTS duda_ev_desp_ev ON duda_ev_desp (ev_ano, ev)');
+}
+function dudaEvChave(int $ano, string $t, string $nome): string { return $ano . '|' . ($t === 'ext' ? 'ext' : 'prop') . '|' . evNorm($nome); }
+function dudaEventos(array $in): array {
+  $ano = (int)($in['ano'] ?? 0); if ($ano < 2000 || $ano > 2100) falha('Escolha o ano.');
+  dudaEvPreparar(); $db = db(); $E = [];
+  $nomes = []; foreach ($db->query('SELECT id, nome FROM unidades ORDER BY id')->fetchAll() as $u) $nomes[(int)$u['id']] = (string)$u['nome'];
+  $uniTxt = function (?int $u) use ($nomes): string { if ($u === null || !isset($nomes[$u])) return ''; [$fi, $sg] = dudaUniLoja($nomes[$u]); return in_array($fi, FL_UNIDADES, true) ? $sg . ' ' . $fi : $nomes[$u]; };
+  $ev = function (int $a, string $t, string $nome, string $data, ?int $u) use (&$E, $uniTxt, $ano): ?string {
+    if ($a !== $ano) return null; $k = dudaEvChave($a, $t, $nome);
+    if (!isset($E[$k])) $E[$k] = ['k' => $k, 't' => $t, 'nome' => $nome, 'data' => $data, 'ate' => $data, 'u' => [], 'fora' => ['v' => 0.0, 'n' => 0, 'liq' => 0.0, 'nl' => 0], 'conv' => ['v' => 0.0, 'n' => 0], 'vend' => ['v' => 0.0, 'n' => 0], 'desp' => []];
+    if ($data !== '' && ($E[$k]['data'] === '' || $data < $E[$k]['data'])) $E[$k]['data'] = $data; if ($data > $E[$k]['ate']) $E[$k]['ate'] = $data;
+    $ut = $uniTxt($u); if ($ut !== '' && !in_array($ut, $E[$k]['u'], true)) $E[$k]['u'][] = $ut; return $k; };
+  /* os eventos com convite: o dia da festa (sem data: o dia da primeira venda; nem isso: o ano de hoje, para lançar as despesas antes) */
+  $CV = []; foreach ($db->query('SELECT * FROM convites ORDER BY ativo DESC, id DESC')->fetchAll() as $c) { $n = evNorm((string)$c['nome']); if (!isset($CV[$n])) $CV[$n] = $c; }
+  $tot = "upper(trim(crianca)) IN ('SOMA', 'SOMAS', 'TOTAL', 'TOTAIS', 'SUBTOTAL', 'SUB TOTAL', 'TOTAL GERAL') AND trim(cpf) = '' AND trim(resp) = ''";
+  $L = $db->query("SELECT evento, unidade_id u, COUNT(*) n, COALESCE(SUM(bruto), 0) v, SUM(liquido IS NOT NULL) nl, COALESCE(SUM(liquido), 0) liq, MIN(criado_em) c0
+    FROM evento_lista WHERE ativo = 1 AND conv_venda IS NULL AND NOT ($tot) GROUP BY evento, unidade_id")->fetchAll();
+  $V = $db->prepare("SELECT v.id, v.itens, v.valor, v.quando, v.unidade_id vu, l.evento, l.unidade_id lu FROM vendas v LEFT JOIN evento_lista l ON l.conv_venda = v.id WHERE v.servico = ? AND v.valor > 0.004");
+  $V->execute([SERV_CONVITE]); $V = $V->fetchAll();
+  $diaDe = function (string $nome, string $outra) use ($CV): string { $c = $CV[evNorm($nome)] ?? null; return $c && (string)($c['data'] ?? '') !== '' ? (string)$c['data'] : substr($outra, 0, 10); };
+  $uniDe = function (string $nome, $u) use ($CV): ?int { $c = $CV[evNorm($nome)] ?? null; return $c && $c['unidade_id'] !== null ? (int)$c['unidade_id'] : ($u !== null ? (int)$u : null); };
+  foreach ($L as $l) { $nome = (string)$l['evento']; $d = $diaDe($nome, (string)$l['c0']); $k = $ev((int)substr($d, 0, 4), 'prop', $nome, $d, $uniDe($nome, $l['u'])); if (!$k) continue;
+    $E[$k]['fora']['v'] = round($E[$k]['fora']['v'] + (float)$l['v'], 2); $E[$k]['fora']['n'] += (int)$l['n']; $E[$k]['fora']['liq'] = round($E[$k]['fora']['liq'] + (float)$l['liq'], 2); $E[$k]['fora']['nl'] += (int)$l['nl']; }
+  foreach ($V as $l) { $nome = (string)($l['evento'] ?? '') !== '' ? (string)$l['evento'] : trim(explode(' · ', (string)$l['itens'])[0]); if ($nome === '') $nome = 'CONVITE';
+    $d = $diaDe($nome, (string)$l['quando']); $k = $ev((int)substr($d, 0, 4), 'prop', $nome, $d, $uniDe($nome, $l['lu'] ?? $l['vu'])); if (!$k) continue;
+    $E[$k]['conv']['v'] = round($E[$k]['conv']['v'] + (float)$l['valor'], 2); $E[$k]['conv']['n']++; }
+  foreach ($CV as $c) if ((int)$c['ativo'] === 1) { $d = (string)($c['data'] ?? ''); $a = $d !== '' ? (int)substr($d, 0, 4) : (int)date('Y');
+    if (!isset($E[dudaEvChave($a, 'prop', (string)$c['nome'])])) $ev($a, 'prop', (string)$c['nome'], $d, $c['unidade_id'] !== null ? (int)$c['unidade_id'] : null); }
+  /* os eventos da tabela do gestor (vendidos no atendimento), no ano da venda */
+  $q = $db->prepare("SELECT servico s, itens, unidade_id u, valor, quando FROM vendas WHERE servico IN (?, ?) AND valor > 0.004 AND quando >= ? AND quando < ? ORDER BY quando");
+  $q->execute([SERV_EV_PROP, SERV_EV_EXT, $ano . '-01-01 00:00:00', ($ano + 1) . '-01-01 00:00:00']);
+  foreach ($q->fetchAll() as $l) { $t = eventoDoServico((string)$l['s']) === 'ext' ? 'ext' : 'prop'; $nome = trim((string)$l['itens']) !== '' ? mb_strtoupper(trim((string)$l['itens'])) : ($t === 'ext' ? 'EVENTO EXTERNO' : 'EVENTO PROPRIETÁRIO');
+    $k = $ev($ano, $t, $nome, substr((string)$l['quando'], 0, 10), $l['u'] !== null ? (int)$l['u'] : null); if (!$k) continue;
+    $E[$k]['vend']['v'] = round($E[$k]['vend']['v'] + (float)$l['valor'], 2); $E[$k]['vend']['n']++; }
+  /* as despesas lançadas aqui (o evento que só tem despesa também aparece) */
+  $q = $db->prepare('SELECT * FROM duda_ev_desp WHERE ev_ano = ? AND removido_em IS NULL ORDER BY id'); $q->execute([$ano]);
+  foreach ($q->fetchAll() as $x) { $k = (string)$x['ev']; if (!isset($E[$k])) $ev($ano, (string)$x['ev_t'] === 'ext' ? 'ext' : 'prop', (string)$x['ev_nome'], '', null); if (!isset($E[$k])) continue;
+    $E[$k]['desp'][] = ['id' => (int)$x['id'], 'd' => (string)$x['descricao'], 'v' => round((float)$x['valor'], 2), 'em' => (string)$x['criado_em'], 'por' => (string)$x['criado_por']]; }
+  $out = [];
+  foreach ($E as $e) { $e['fat'] = round($e['fora']['v'] + $e['conv']['v'] + $e['vend']['v'], 2); $e['despT'] = round(array_sum(array_column($e['desp'], 'v')), 2);
+    $e['res'] = round($e['fat'] - $e['despT'], 2); $e['u'] = implode(' e ', $e['u']); $e['m'] = $e['data'] !== '' ? (int)substr($e['data'], 5, 2) : 0;
+    $e['cv'] = isset($CV[evNorm($e['nome'])]) || $e['fora']['n'] > 0 || $e['conv']['n'] > 0; $out[] = $e; }
+  usort($out, fn($a, $b) => [$a['t'] === 'ext' ? 1 : 0, $a['data'] === '' ? 1 : 0, $b['data'], $a['nome']] <=> [$b['t'] === 'ext' ? 1 : 0, $b['data'] === '' ? 1 : 0, $a['data'], $b['nome']]);
+  return ['ano' => $ano, 'eventos' => $out];
+}
+function dudaEvDespLancar(array $in, array $eu): array {
+  dudaEvPreparar(); $ano = (int)($in['ano'] ?? 0); if ($ano < 2000 || $ano > 2100) falha('Escolha o ano.');
+  $t = ($in['t'] ?? '') === 'ext' ? 'ext' : 'prop'; $nome = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($in['nome'] ?? ''))), 0, 80); if ($nome === '') falha('Qual é o evento?');
+  $d = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($in['d'] ?? '')))), 0, 80); if ($d === '') falha('Escreva qual é a despesa (ex.: decoração).');
+  $v = round((float)($in['v'] ?? 0), 2); if (!is_finite($v) || $v <= 0 || $v > 1000000) falha('Qual é o valor da despesa?');
+  $k = dudaEvChave($ano, $t, $nome);
+  db()->prepare('INSERT INTO duda_ev_desp (ev, ev_t, ev_nome, ev_ano, descricao, valor, criado_em, criado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([$k, $t, $nome, $ano, $d, $v, agora(), primeiroNome((string)$eu['nome'])]);
+  try { registrar('alt', null, 'Eventos', 'Despesa do evento ' . $nome . ' pelo app da Duda: ' . $d . ' · ' . dinheiro($v) . ' · por ' . primeiroNome((string)$eu['nome']), null, null); } catch (Throwable $e) { }
+  return dudaEventos(['ano' => $ano]) + ['k' => $k];
+}
+function dudaEvDespTirar(array $in, array $eu): array {
+  dudaEvPreparar(); $id = (int)($in['id'] ?? 0); $q = db()->prepare('SELECT * FROM duda_ev_desp WHERE id = ? AND removido_em IS NULL'); $q->execute([$id]); $x = $q->fetch(); $q->closeCursor();
+  if (!$x) falha('Esta despesa já saiu.');
+  db()->prepare('UPDATE duda_ev_desp SET removido_em = ?, removido_por = ? WHERE id = ? AND removido_em IS NULL')->execute([agora(), primeiroNome((string)$eu['nome']), $id]);
+  try { registrar('alt', null, 'Eventos', 'Despesa do evento ' . $x['ev_nome'] . ' tirada pelo app da Duda: ' . $x['descricao'] . ' · ' . dinheiro((float)$x['valor']) . ' · por ' . primeiroNome((string)$eu['nome']), null, null); } catch (Throwable $e) { }
+  return dudaEventos(['ano' => (int)$x['ev_ano']]) + ['k' => (string)$x['ev']];
 }
 
 /* ---------- o PDF: a mesma cara do relatório (o fundo creme, a logo do castelo, os cartões, o verde e o vermelho) ---------- */

@@ -823,6 +823,47 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os eventos no app da Duda: o que faturou e as despesas de cada evento (4.69)
+
+O dono: "No site da Duda tem que aparecer eventos proprietários e eventos externos faturado. No caso, lembra aquele convite do Mickey e da Minnie? Ele vai aparecer como eventos proprietários. Eu já quero que apareça na tela dela pra gente já ver o que foi faturado. Vai ter as despesas. Eu quero que você coloque um campo para as despesas desse evento. Porém, por enquanto a gente não lançou ainda."
+
+**A aba Eventos** (nova, no app da Duda, no grupo "Metas e eventos" do menu, com o ícone de ingresso):
+
+- Em cima, 4 quadros: **Faturado**, **Despesas** ("ainda não lançadas" enquanto não tiver nenhuma), **Resultado** (faturado − despesas) e quantos eventos (proprietários e externos).
+- **Eventos proprietários** (azul, como no Play Space) e **Eventos externos** (roxo), cada evento com o dia, a unidade, quantos convites ou vendas, as despesas e o que faturou.
+- O filtro do período vale: escolhendo um mês, ficam os eventos daquele mês (pelo dia do evento). O ano é o do relatório.
+
+**De onde vem o faturado de cada evento:**
+
+- **O evento com convite** (a festa com a lista de convidados, como a Festa do Mickey e a Festa K-pop) é **evento proprietário**. Faturou:
+  - a **planilha do evento** (o que os pais pagaram fora do sistema: a coluna do valor da planilha importada no botão do evento; a linha do total da planilha e quem o gestor tirou da lista não contam);
+  - mais os **convites vendidos no sistema** (o botão Convite).
+- **O evento da tabela do gestor** (Evento proprietário e Evento externo no atendimento), pelo nome dele, no ano da venda.
+- O mesmo nome, do mesmo tipo e no mesmo ano é um evento só. A entrada de R$ 0 na porta não é venda.
+
+**A folha do evento** (toque no evento):
+
+- O resultado do evento, o que faturou (a planilha do evento, os convites, as vendas no atendimento) e, quando a planilha tem, o líquido depois das taxas.
+- **Despesas do evento:** o campo **Despesa** (ex.: decoração, buffet, personagens) e o **Valor**, e o botão **Lançar a despesa** (o Enter também lança). Cada despesa aparece com o dia e quem lançou, e o total.
+- **Tirar** pergunta antes ("Tirar mesmo?"). Nada é apagado: a despesa fica marcada como tirada.
+- Lançar e tirar ficam anotados nos registros do Play Space (Eventos).
+- Por enquanto não tem nenhuma despesa lançada: o campo está pronto para quando vocês lançarem.
+- **As despesas lançadas aqui ficam só nesta aba.** O relatório (Resumo, Unidades, Despesas) continua com as despesas das Finanças, para não contar duas vezes.
+
+**No relatório:** o convite vendido no sistema agora entra em **Eventos Proprietário** (antes ia para uma linha à parte, "Convites").
+
+**Conferido** (servidor de teste, dados inventados, computador, iPhone 15 e celular de 320 px; 35 conferências):
+
+- Uma festa com convite: planilha do evento de R$ 995 (5 convidados, com a linha "SOMA" e um convidado tirado que não contam) mais 2 convites vendidos no sistema (R$ 500) dão **R$ 1.495**, e o líquido da planilha é R$ 734,90.
+- Um convite vendido sem a linha da lista também conta. O evento do atendimento entra pelo nome.
+- Os externos: 2 vendas da mesma escola somam R$ 1.800. A venda do ano passado fica no ano dela, e a de R$ 0 não aparece.
+- Despesas: sem descrição ou sem valor, o app pede. Duas despesas (R$ 350,50 e R$ 400) dão resultado de R$ 744,50. Os campos limpam, e o banco e os registros ficam certos.
+- Tirar pergunta, marca como tirada e a lista e os quadros atualizam.
+- Novembro mostra só o evento de novembro.
+- No relatório não existe mais "Convites": Eventos Proprietário soma os convites e o evento (R$ 980).
+- Sem entrar no app da Duda, o servidor não lança despesa.
+- Tudo cabe na tela, sem erros na página.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O pacote no WhatsApp: 5 modelos de pacote de verdade (4.68)
 
 O dono: "todo mundo que comprar um pacote na PlaySpace, a PlaySpace vai mandar uma mensagem automática e vai mandar tipo um pacote com o nome do cliente e a quantidade de horas que ele comprou ... eu quero materializar algo que é virtual ... junto com uma mensagem de carinho e ... pedindo uma avaliação também do Google", "eu quero um botão lá em configurações para ativar isso. Deixa desativado por enquanto."

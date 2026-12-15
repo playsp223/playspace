@@ -223,6 +223,12 @@ if (in_array($acao, ['duda_pacotes', 'duda_pacote_criar'], true)) {
   try { registrar('alt', null, 'Pacotes', 'Pacote novo pelo app da Duda: ' . $txt . ' · por ' . primeiroNome((string)$de['nome']), null, null); } catch (Throwable $e) { }
   responder(['pacotes' => $pub($P), 'novo' => $pub([$x])[0]]);
 }
+if (in_array($acao, ['duda_eventos', 'duda_ev_desp', 'duda_ev_desp_tirar'], true)) {   /* 4.69: os eventos faturados e as despesas de cada evento */
+  $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  if ($acao === 'duda_eventos') responder(dudaEventos($in));
+  if ($acao === 'duda_ev_desp') responder(dudaEvDespLancar($in, $de));
+  responder(dudaEvDespTirar($in, $de));
+}
 if (in_array($acao, ['duda_dados', 'duda_pdf', 'duda_importar', 'duda_importar_fim', 'duda_cubo', 'duda_linhas', 'duda_festas', 'duda_planilha'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   if ($acao === 'duda_dados') responder(dudaDados($in));

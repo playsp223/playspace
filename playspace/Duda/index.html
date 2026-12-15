@@ -805,13 +805,32 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
   html.no-app .aviso { bottom: calc(18px + env(safe-area-inset-bottom, 0px) - var(--fim)); }
 }
 @media (min-width: 560px) and (max-height: 520px) { .menu { bottom: calc(8px - var(--fim)); } }
+/* 4.69: os eventos (proprietário azul, externo roxo, como no Play Space) e as despesas de cada evento */
+:root { --ev-prop: #2563eb; --ev-ext: #7c3aed; }
+.ev-sec h2 { display: flex; align-items: center; gap: 8px; }
+.ev-bola { width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--ev-prop); } .ev-ext .ev-bola { background: var(--ev-ext); }
+.ev-n { margin-left: auto; font: 800 12px/1 Nunito, system-ui, sans-serif; color: var(--ink-2); background: var(--s2); border-radius: 999px; padding: 5px 9px; }
+.ev-prop .lin-b i { background: var(--ev-prop); } .ev-ext .lin-b i { background: var(--ev-ext); }
+.ev-dia { display: inline-block; font: 800 11.5px/1 Nunito, system-ui, sans-serif; padding: 4px 7px; border-radius: 8px; margin-right: 7px; vertical-align: 2px; color: #fff; background: var(--ev-prop); }
+.ev-ext .ev-dia { background: var(--ev-ext); } .ev-dia.sem { background: var(--s2); color: var(--ink-2); }
+.conta span small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+.evd-lista { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 2px 12px; margin: 4px 0 10px; } .evd-lista .nada { padding: 10px 0; margin: 0; }
+.evd-it { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px dashed rgba(59, 59, 59, .16); } .evd-it:first-child { border-top: 0; }
+.evd-m { min-width: 0; } .evd-m b { display: block; font-weight: 800; overflow-wrap: anywhere; } .evd-m small { display: block; color: var(--ink-3); font-size: 12px; }
+.evd-v { font-weight: 800; white-space: nowrap; color: var(--bad); }
+.evd-tira { height: 32px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: none; font: 800 12.5px Nunito, system-ui, sans-serif; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.evd-tira.certeza { border-color: var(--bad); color: var(--bad); } .evd-tira[disabled] { opacity: .6; cursor: default; }
+.evd-tot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1.5px solid rgba(59, 59, 59, .35); font-weight: 800; }
+.evd-form { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 12px; margin: 6px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 10px; }
+.evd-form .pac-salvar { grid-column: 1 / -1; }
+@media (max-width: 420px) { .evd-form { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.68';
+const PS_PAGINA = '4.69';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1016,10 +1035,11 @@ function guardaSenha(l, s) { try { if (window.PasswordCredential && navigator.cr
    mesmas contas do PDF). Cada número abre uma folha com o que tem dentro; a última folha mostra cada lançamento (duda_linhas).
    ===================================================================== */
 let C = null, M0 = null, FOCO = [], OK = [], INVOK = [], FESTAS = null, festasPedindo = false, PILHA = [];
+let EVENTOS = null, evPedindo = false, EVD = { k: '', d: '', v: '' };   /* 4.69: os eventos e o rascunho da despesa */
 /* 4.24 (o dono: "crie uma lógica de menu, porque tá espalhado, e com ícones; lá embaixo personalizamos"): as abas na ordem do assunto,
    em 4 grupos. Embaixo (no celular) ficam só as 4 que o dono escolher, mais o botão Menu, que abre tudo por grupo. */
-const ABAS = [['resumo', 'Resumo'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['rec', 'Recebimentos'], ['desp', 'Despesas'], ['meses', 'Mês a mês'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas']];
-const GRUPOS_MENU = [['Visão geral', ['resumo', 'unidades']], ['Dinheiro', ['fat', 'rec', 'desp']], ['Por período', ['meses', 'semanas']], ['Metas e festas', ['metas', 'festas']]];
+const ABAS = [['resumo', 'Resumo'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['rec', 'Recebimentos'], ['desp', 'Despesas'], ['meses', 'Mês a mês'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas'], ['eventos', 'Eventos']];
+const GRUPOS_MENU = [['Visão geral', ['resumo', 'unidades']], ['Dinheiro', ['fat', 'rec', 'desp']], ['Por período', ['meses', 'semanas']], ['Metas e eventos', ['metas', 'festas', 'eventos']]];
 const grupoDe = k => GRUPOS_MENU.findIndex(g => g[1].includes(k));
 const FAV0 = ['resumo', 'unidades', 'fat', 'desp'];
 const GRUPOS = [['Play', ['Play Morumbi', 'Play Anália Franco']], ['Casa Tom', ['Casa Tom Morumbi', 'Casa Tom Anália Franco']], ['Eventos', ['Eventos Proprietário', 'Evento Externo']]];
@@ -1068,6 +1088,7 @@ const ICM = {
   rec: '<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 9.3c-.4-1.2-1.6-1.9-3-1.9-1.8 0-3 1-3 2.3 0 3.2 6 1.8 6 5 0 1.3-1.3 2.3-3 2.3-1.5 0-2.7-.8-3.1-2"/>',
   semanas: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 15h10"/>',
   metas: '<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/>',
+  eventos: '<path d="M3.5 8.5V6.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v2a3.5 3.5 0 0 0 0 7v2a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-2a3.5 3.5 0 0 0 0-7Z"/><path d="M14.5 4.5v2.2M14.5 10.9v2.2M14.5 17.3v2.2"/>',
   festas: '<path d="M12 4.4 5.6 19.4h12.8Z"/><circle cx="12" cy="3" r="1.5"/><path d="M9.2 11.3l5.3 2.2M7.7 15.1l8.3 2.9"/><path d="M4.3 20h15.4"/>'
 };
 const icm = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k] || ''}</svg>`;
@@ -1237,6 +1258,7 @@ function marcaAba() {
   $$('.mi[data-aba]').forEach(b => { const on = +b.dataset.aba === ABA; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   pilMenu();
   if (ABAS[ABA][0] === 'festas') carregaFestas();
+  if (ABAS[ABA][0] === 'eventos') carregaEventos();
 }
 function desenhaFiltros() {
   const f = $('#filtros'); if (!f || !C) return;
@@ -1249,12 +1271,13 @@ async function carregar(quieto) {
   catch (e) { if (quieto || !EU) return; $$('.painel .corpo').forEach(x => { x.style.opacity = ''; x.innerHTML = `<div class="cartao vazio">${esc(e.message)}<br><button class="btn btn-claro" style="margin-top:12px" data-denovo>Tentar de novo</button></div><p class="pe">${botaoVersao()}</p>`; }); return; }
   if (!c.tem.length && c.anos.length && !c.anos.includes(ANO)) { ANO = c.anos[0]; MES = 0; return carregar(); }   /* o ano sem números (ex.: janeiro): vai para o último ano que tem */
   if (!FESTAS || FESTAS.ano !== c.ano) FESTAS = null;
-  C = c; desenharTudo(); carregaFestas(); carregaPlanilha();
+  if (!EVENTOS || EVENTOS.ano !== c.ano) EVENTOS = null;
+  C = c; desenharTudo(); carregaFestas(); carregaEventos(!!quieto); carregaPlanilha();
 }
 function desenharTudo() {
   if (!C || !$('#paineis')) return;
   prepara(); M0 = modelo(); FOCO = M0.foco; desenhaFiltros();
-  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas, planilha: pPlanilha };
+  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas, eventos: pEventos, planilha: pPlanilha };
   $$('.painel').forEach(p => { const y = p.scrollTop, c = $('.corpo', p); let h;
     try { h = P[p.dataset.p](); } catch (e) { h = `<div class="cartao vazio">Não deu para mostrar esta aba.<br><small>${esc(e.message)}</small></div>`; }
     c.style.opacity = ''; c.innerHTML = h; p.scrollTop = y; });
@@ -1467,6 +1490,63 @@ function pFestas() {
     ${faltam ? `<p class="exp">${faltam} ${faltam === 1 ? 'festa ainda está' : 'festas ainda estão'} sem os custos lançados (Finanças → Festas).</p>` : ''}
     <div class="grade">${ms.map(m => `<section class="cartao"><h2>${cap(MESES[m - 1])}</h2>${lst(L.filter(f => +f.data.slice(5, 7) === m).sort((a, b) => a.data.localeCompare(b.data)).map(f => ({ ir: { v: 'festa', i: f.i }, t: `${dBR(f.data).slice(0, 5)} · ${f.tema || 'Festa'}`, s: [f.u, f.aniv, f.falta ? 'sem os custos' : ''].filter(Boolean).map(esc).join(' · '), v: f.lucro, res: true })))}</section>`).join('')}</div>${plan}`;
 }
+/* ---------- 4.69: os eventos. O dono: "no site da Duda tem que aparecer eventos proprietários e eventos externos faturado ... aquele convite
+   do Mickey e da Minnie ... vai aparecer como eventos proprietários ... coloque um campo para as despesas desse evento. Porém, por enquanto a
+   gente não lançou ainda". Cada evento do ano (proprietário em azul, externo em roxo, como no Play Space) com o que faturou, as despesas
+   lançadas aqui e o resultado. As despesas ficam só nesta aba: o relatório continua com as despesas das Finanças ---------- */
+const EV_TIPO = { prop: 'Evento proprietário', ext: 'Evento externo' };
+const EVD_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const evVale = e => !MES || e.m === MES;
+const evPer = () => MES ? 'em ' + MESES[MES - 1] : 'em ' + C.ano;
+const evAchar = k => EVENTOS && EVENTOS.L ? EVENTOS.L.find(e => e.k === k) || null : null;
+const evQt = (n, um, muitos) => int(n) + ' ' + (n === 1 ? um : muitos);
+function evSub(e) {
+  const n = e.fora.n + e.conv.n;
+  return [e.u, n ? evQt(n, 'convite', 'convites') : '', e.vend.n ? evQt(e.vend.n, 'venda', 'vendas') : '', e.despT > 0.004 ? 'despesas ' + brl(e.despT) : 'sem despesas lançadas'].filter(Boolean).map(esc).join(' · ');
+}
+function pEventos() {
+  if (!C) return '';
+  if (!EVENTOS) return '<div class="carregando">Buscando os eventos…</div>';
+  if (EVENTOS.erro) return `<div class="cartao vazio">${esc(EVENTOS.erro)}<br><button class="btn btn-claro" data-ev-de-novo>Tentar de novo</button></div>`;
+  const L = EVENTOS.L.filter(evVale), t = k => L.reduce((s, e) => s + (+e[k] || 0), 0), fat = t('fat'), desp = t('despT'), res = fat - desp;
+  const item = e => ({ ir: { v: 'evento', k: e.k }, th: `${e.data ? `<span class="ev-dia">${dBR(e.data).slice(0, 5)}</span>` : '<span class="ev-dia sem">a definir</span>'}${esc(e.nome)}`, s: evSub(e), v: e.fat });
+  const sec = (tp, tit, exp, vazio) => { const l = L.filter(e => e.t === tp);
+    return `<section class="cartao ev-sec ev-${tp}"><h2><i class="ev-bola" aria-hidden="true"></i>${tit}${l.length ? `<span class="ev-n">${l.length}</span>` : ''}</h2><p class="exp">${exp}</p>${lst(l.map(item), { vazio })}</section>`; };
+  return `<p class="ola-sub">Os eventos ficam à parte do faturamento das lojas. Toque num evento para ver de onde veio o dinheiro e lançar as despesas dele.</p>
+    <div class="tiles">${tile('Faturado', brl(fat), 'os eventos ' + evPer())}${tile('Despesas', brl(desp), desp > 0.004 ? 'lançadas nos eventos' : 'ainda não lançadas')}${tile(res >= 0 ? 'Resultado' : 'Prejuízo', brl(Math.abs(res)), 'faturado − despesas', null, cls(res))}${tile('Eventos', int(L.length), evQt(L.filter(e => e.t === 'prop').length, 'proprietário', 'proprietários') + ' · ' + evQt(L.filter(e => e.t === 'ext').length, 'externo', 'externos'))}</div>
+    <div class="grade">${sec('prop', 'Eventos proprietários', 'Os eventos da Play Space, como a festa com convite: a planilha do evento (pago fora do sistema) mais os convites vendidos no sistema.', 'Nenhum evento proprietário ' + evPer() + '.')}${sec('ext', 'Eventos externos', 'Os eventos de fora (escola, empresa), vendidos no atendimento.', 'Nenhum evento externo faturado ' + evPer() + '.')}</div>`;
+}
+async function carregaEventos(forca) {
+  if (!C || evPedindo || (!forca && EVENTOS && EVENTOS.ano === C.ano && !EVENTOS.erro)) return; evPedindo = true; const ano = C.ano;
+  try { const r = await api('duda_eventos', { ano }); EVENTOS = { ano, L: Array.isArray(r.eventos) ? r.eventos : [] }; }
+  catch (e) { if (!forca || !EVENTOS || EVENTOS.ano !== ano) EVENTOS = { ano, L: [], erro: e.message || 'Não deu para buscar os eventos.' }; }
+  finally { evPedindo = false; }
+  const p = $('.painel[data-p="eventos"] .corpo'); if (p && C && C.ano === ano) p.innerHTML = pEventos();
+}
+function evRecebe(r, o) {
+  if (r && Array.isArray(r.eventos)) EVENTOS = { ano: r.ano, L: r.eventos };
+  if (r && r.k && o) o.k = r.k;
+  const p = $('.painel[data-p="eventos"] .corpo'); if (p) p.innerHTML = pEventos();
+  if (PILHA[PILHA.length - 1] === o) { const c = $('#folha .folha-corpo'), y = c ? c.scrollTop : 0; desenhaFolha(); const c2 = $('#folha .folha-corpo'); if (c2) c2.scrollTop = y; }
+}
+async function evdToque(b) {
+  const a = b.dataset.evd, o = PILHA[PILHA.length - 1]; if (!o || o.v !== 'evento' || b.disabled) return; const e = evAchar(o.k); if (!e) return;
+  if (a === 'tirar') {
+    if (!b.classList.contains('certeza')) { b.classList.add('certeza'); b.textContent = 'Tirar mesmo?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('certeza'); b.textContent = 'Tirar'; } }, 4000); return; }
+    b.disabled = true;
+    try { evRecebe(await api('duda_ev_desp_tirar', { id: +b.dataset.id }), o); aviso('Despesa tirada ✓'); } catch (x) { aviso(x.message); if (b.isConnected) b.disabled = false; }
+    return; }
+  if (a !== 'lancar') return;
+  const di = $('#evd-d'), vi = $('#evd-v'), d = ((di && di.value) || '').trim(), v = pacNum(vi && vi.value);
+  if (!d) { aviso('Escreva qual é a despesa (ex.: decoração).'); if (di) di.focus(); return; }
+  if (!(v > 0)) { aviso('Qual é o valor da despesa?'); if (vi) vi.focus(); return; }
+  b.disabled = true;
+  try { const r = await api('duda_ev_desp', { ano: EVENTOS.ano, t: e.t, nome: e.nome, d, v }); EVD = { k: '', d: '', v: '' }; evRecebe(r, o); aviso('Despesa lançada ✓ ' + brl(v)); }
+  catch (x) { aviso(x.message); if (b.isConnected) b.disabled = false; }
+}
+document.addEventListener('input', e => { const id = e.target && e.target.id; if (id === 'evd-d') EVD.d = e.target.value; else if (id === 'evd-v') EVD.v = e.target.value; });
+document.addEventListener('keydown', e => { const id = e.target && e.target.id; if (e.key === 'Enter' && (id === 'evd-d' || id === 'evd-v')) { e.preventDefault(); const b = $('[data-evd="lancar"]'); if (b) evdToque(b); } });
+
 async function carregaFestas() {
   if (!C || festasPedindo || (FESTAS && FESTAS.ano === C.ano)) return; festasPedindo = true; const ano = C.ano;
   try { const r = await api('duda_festas', { ano }); FESTAS = { ano, festas: Array.isArray(r.festas) ? r.festas : [] }; }
@@ -1786,6 +1866,23 @@ const NIVEL = {
       c.innerHTML = grande(int(r.n) + (r.n === 1 ? ' lançamento' : ' lançamentos'), brl(r.total), o.tipo === 'despesa' && o.u == null && SEL.length !== 1 ? 'o Escritório aparece inteiro (ele é dividido meio a meio entre os dois Play)' : '')
         + (r.cortou ? '<p class="exp">Mostrando os 3.000 primeiros.</p>' : '') + (r.linhas.length ? `<div class="lancs">${r.linhas.map(l => lanc(l, o.tipo)).join('')}</div>` : '<p class="nada">Nenhum lançamento.</p>'); } };
   },
+  evento(o) {   /* 4.69 */
+    const e = evAchar(o.k); if (!e) return { t: 'Evento', h: `<p class="nada">${EVENTOS ? 'Este evento não está mais aqui.' : 'Buscando o evento…'}</p>` };
+    if (EVD.k !== e.k) EVD = { k: e.k, d: '', v: '' };
+    const R = (n, v, sub) => `<div><span>${n}${sub ? `<small>${sub}</small>` : ''}</span><b>${brl(v)}</b></div>`;
+    const fontes = (e.fora.n ? R('Planilha do evento', e.fora.v, evQt(e.fora.n, 'convidado', 'convidados') + ' · pago fora do sistema') : '')
+      + (e.conv.n ? R('Convites vendidos no sistema', e.conv.v, evQt(e.conv.n, 'convite', 'convites') + ' · botão Convite') : '')
+      + (e.vend.n ? R('Vendas no atendimento', e.vend.v, evQt(e.vend.n, 'venda', 'vendas')) : '');
+    const its = e.desp.map(x => `<div class="evd-it"><span class="evd-m"><b>${esc(x.d)}</b><small>${dBR(String(x.em).slice(0, 10))}${x.por ? ' · ' + esc(x.por) : ''}</small></span><b class="evd-v">${brl(x.v)}</b><button type="button" class="evd-tira" data-evd="tirar" data-id="${x.id}" aria-label="Tirar a despesa ${esc(x.d)}">Tirar</button></div>`).join('');
+    return { t: e.nome, s: [EV_TIPO[e.t], e.data ? dBR(e.data) : 'data a definir', e.u].filter(Boolean).join(' · '),
+      h: grande(e.res >= 0 ? 'Resultado do evento' : 'Prejuízo do evento', brl(Math.abs(e.res)), `faturou ${brl(e.fat)} · despesas ${brl(e.despT)}`, cls(e.res))
+        + bloco('O que faturou', fontes ? `<div class="conta">${fontes}<div class="sub"><span>= Faturado</span><b>${brl(e.fat)}</b></div></div>${e.fora.nl ? `<p class="exp">Na planilha do evento, o líquido (depois das taxas) é ${brl(e.fora.liq)}.</p>` : ''}` : '<p class="nada">Ainda não vendeu nada.</p>')
+        + bloco('Despesas do evento', `<div class="evd-lista">${its ? its + `<div class="evd-tot"><span>Total das despesas</span><b>${brl(e.despT)}</b></div>` : '<p class="nada">Nenhuma despesa lançada ainda.</p>'}</div>
+          <div class="evd-form"><label class="campo"><span>Despesa</span><input class="inp" id="evd-d" maxlength="80" autocomplete="off" placeholder="ex.: decoração, buffet, personagens" value="${esc(EVD.d)}"></label>
+          <label class="campo"><span>Valor (R$)</span><input class="inp" id="evd-v" inputmode="decimal" autocomplete="off" placeholder="ex.: 350" value="${esc(EVD.v)}"></label>
+          <button type="button" class="pac-salvar" data-evd="lancar">${EVD_IC}<span>Lançar a despesa</span></button></div>
+          <p class="exp">As despesas lançadas aqui ficam só nesta aba (o relatório continua com as despesas das Finanças). Lançou errado? Toque em Tirar.</p>`) };
+  },
   festa(o) {
     const f = FESTAS && FESTAS.festas[o.i]; if (!f) return { t: 'Festa', h: '<p class="nada">Esta festa não está mais aqui.</p>' };
     const L = (n, v) => v ? `<div><span>${n}</span><b>${v}</b></div>` : '', R = (n, v) => v != null && Math.abs(+v) > 0.004 ? `<div><span>${n}</span><b>${brl(+v)}</b></div>` : '';
@@ -1881,7 +1978,7 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'pac-
 /* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
 function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag],[data-pac]'); if (!t || !EU) return;
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag],[data-pac],[data-evd],[data-ev-de-novo]'); if (!t || !EU) return;
   const ds = t.dataset;
   if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
   if (ds.anexar != null) { escolherPlanilha(); return; }
@@ -1900,6 +1997,8 @@ document.addEventListener('click', e => {
   if (ds.selu != null) { const u = ds.selu; SEL = SEL.includes(u) ? SEL.filter(x => x !== u) : SEL.concat(u); mudouSel(); return; }
   if (ds.pronto != null) { fecharFolha(); return; }
   if (ds.festasDeNovo != null) { FESTAS = null; carregaFestas(); }
+  if (ds.evd != null) { evdToque(t); return; }   /* 4.69 */
+  if (ds.evDeNovo != null) { EVENTOS = null; carregaEventos(); }
 });
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-irmenu],[data-fav]'); if (!t) return;
