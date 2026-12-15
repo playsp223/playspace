@@ -820,7 +820,7 @@ switch ($acao) {
   }
   case 'cmag_lista': {
     $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico vê a lista.', 403);
-    responder(['cupons' => array_map('cmagPublico', $db->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll()), 'alertas' => cupomAlertas($u)]);
+    responder(['cupons' => cmagListaCompras(), 'alertas' => cupomAlertas($u)]);   /* 4.70: com o que a família comprou depois do cupom */
   }
   case 'cmag_cancelar': {
     $u = exigir(); if (!podeCupom($u) && $u['papel'] !== 'gestor') falha('Só quem cria o cupom mágico cancela.', 403);

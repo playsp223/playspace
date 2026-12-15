@@ -174,7 +174,7 @@ if ($acao === 'duda_insta') {
 if (in_array($acao, ['duda_cmag_lista', 'duda_cmag_criar', 'duda_cmag_cancelar'], true)) {
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
   $q = $db->prepare('SELECT * FROM usuarios WHERE id = ?'); $q->execute([(int)$de['id']]); $du = $q->fetch(); if (!$du) falha('Entre de novo para continuar.', 401);
-  if ($acao === 'duda_cmag_lista') responder(['cupons' => array_map('cmagPublico', $db->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll())]);
+  if ($acao === 'duda_cmag_lista') responder(['cupons' => cmagListaCompras()]);   /* 4.70: com o que a família comprou depois do cupom */
   if ($acao === 'duda_cmag_criar') responder(['cupom' => cmagCriar($in, $du)]);
   responder(['cupom' => cmagCancelar((int)($in['id'] ?? 0), $du)]);
 }

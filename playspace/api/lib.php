@@ -2241,6 +2241,22 @@ function cmagPublico(array $x, bool $tudo = true): array {
   if ($tudo) $o['tel'] = (string)$x['tel'];   /* o telefone do cliente só para quem cria os cupons */
   return $o;
 }
+/* 4.70 (o dono: "eu quero um verdinho nos clientes que usaram o cupom ... e se eles fecharam alguma compra, eu quero o valor da compra que eles fecharam
+   nesse cupom"): o que a família de quem usou o cupom (a criança e os irmãos) comprou do uso em diante. O próprio cupom (R$ 0) e as horas do sistema
+   anterior não contam; a venda cancelada sai do banco, então também não conta */
+function cmagCompra(array $x): ?array {
+  if (cupomEstado($x) !== 'usado' || (int)($x['usado_crianca'] ?? 0) <= 0) return null;
+  $fam = [(int)$x['usado_crianca']]; $c = crianca($fam[0]); if ($c) foreach (irmaosDe($c) as $i) $fam[] = (int)$i['id'];
+  $q = db()->prepare('SELECT quando, servico, itens, prod_nome, valor FROM vendas WHERE crianca_id IN (' . implode(',', array_fill(0, count($fam), '?')) . ') AND quando >= ? AND valor > 0.004 AND servico != ? AND id != ? ORDER BY quando, id');
+  $q->execute(array_merge($fam, [(string)$x['usado_em'], SERV_IMPORTADO, (int)($x['usado_venda'] ?? 0)]));
+  $L = $q->fetchAll(); $v = 0.0; $it = [];
+  foreach ($L as $r) { $v += (float)$r['valor'];
+    if (count($it) < 40) $it[] = ['q' => (string)$r['quando'], 't' => (string)$r['prod_nome'] !== '' ? (string)$r['prod_nome'] : trim((string)$r['servico'] . ((string)$r['itens'] !== '' ? ' · ' . $r['itens'] : '')), 'v' => round((float)$r['valor'], 2)]; }
+  return ['v' => round($v, 2), 'n' => count($L), 'itens' => $it];
+}
+function cmagListaCompras(): array {
+  return array_map(function ($x) { $o = cmagPublico($x); $k = cmagCompra($x); if ($k) $o['compra'] = $k; return $o; }, db()->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll());
+}
 function cupomQuando(string $q): string { return $q === '' ? '' : substr($q, 8, 2) . '/' . substr($q, 5, 2) . ' às ' . substr($q, 11, 5); }
 function cupomUsadoTxt(array $x): string {
   $uni = cupomUniNome($x['usado_uni'] ?? null);

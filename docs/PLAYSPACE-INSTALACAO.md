@@ -823,6 +823,23 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico usado fica verde, com o que o cliente comprou depois (4.70)
+
+O dono: "eu quero um verdinho nos clientes que usaram o cupom ... E se eles fecharam alguma compra, eu quero o valor da compra que eles fecharam nesse cupom."
+
+**Na lista "Cupons criados"** (o Cupom mágico do Play Space e o do app da Duda):
+
+- O cupom **usado** fica **verde** (o cartão verde claro e o selo "Usado" verde). Valendo continua dourado; vencido e cancelado, como antes.
+- Embaixo do cupom usado aparece **"Comprou R$ X depois do cupom"** (com quantas compras), em verde. Se ainda não comprou nada: **"Ainda não comprou nada depois do cupom"**.
+- Tocando no cupom usado, abre a lista das compras: o dia e a hora, o que foi (o pacote, o tempo a mais, o produto pelo nome) e o valor de cada uma.
+
+**O que conta como a compra do cupom:** tudo o que **a criança que usou o cupom e os irmãos** (o mesmo cadastro da família: o mesmo documento, ou o mesmo telefone) compraram **do momento em que o cupom foi usado até hoje**: o tempo a mais da visita, pacotes, produtos e o resto que teve valor.
+
+- Não contam: o próprio cupom (a venda de R$ 0), o que a família comprou antes de usar o cupom, as horas que vieram do sistema anterior e as vendas canceladas (a venda cancelada sai do sistema).
+- Os números vêm na hora de abrir a lista (não fica nada guardado à parte): se a família comprar de novo, o valor do cupom já aparece maior na próxima vez.
+
+Testado com dados inventados: o cupom usado com R$ 40 de tempo a mais, R$ 820 de pacote da irmã e R$ 45 de produto mostrou "Comprou R$ 905 depois do cupom · 3 compras" e deixou de fora a compra de antes do cupom, as horas do sistema anterior e a compra de outra família; o cupom usado sem compra mostrou "Ainda não comprou nada"; os não usados ficaram sem a linha. No computador, no celular e em 320 px, no Play Space e no app da Duda, e também na prévia (sem servidor).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Os eventos no app da Duda: o que faturou e as despesas de cada evento (4.69)
 
 O dono: "No site da Duda tem que aparecer eventos proprietários e eventos externos faturado. No caso, lembra aquele convite do Mickey e da Minnie? Ele vai aparecer como eventos proprietários. Eu já quero que apareça na tela dela pra gente já ver o que foi faturado. Vai ter as despesas. Eu quero que você coloque um campo para as despesas desse evento. Porém, por enquanto a gente não lançou ainda."
