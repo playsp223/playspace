@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Sem a divisão do pacote na venda (4.64)
+
+O dono: "a parte de discriminar o pacote você pode tirar, tá? Não vai ser mais necessário."
+
+**O que muda:**
+- Sai a "Divisão do pacote" da 3.31: ao escolher um pacote, a moça não digita mais o valor do pacote e o do produto. A venda segue direto para o pagamento.
+- O pacote sai inteiro, pelo preço dele, como uma venda só. Não nasce mais a venda "PRODUTO DO PACOTE".
+- As vendas antigas que já tinham a divisão continuam como estavam no caixa, nas Finanças e nos relatórios.
+- O "Alterar pacote" (horas e valor, com a aprovação do gestor) continua igual.
+- Correção: no aviso "Pedido duplicado", o X agora fecha a tela de pagamento (antes dava erro e a tela ficava aberta).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom do pacote com arte de verdade (4.63)
 
 O dono, vendo os 3 modelos do cupom da 4.61: "tá horroroso … gerar algo mais bem feito". Os fundos foram refeitos com arte pronta (geradas no ImagineArt, castelo e ursinho inventados, sem personagem de marca).
