@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O teste do cupom do pacote sai pelo WhatsApp escolhido (4.72)
+
+O dono, no "Mandar um teste" do Ajustes → Cupom do pacote no WhatsApp: "quando eu colocar Morumbi, você tem que mandar pelo WhatsApp do Morumbi. Quando eu colocar o SDR, tem que ser pelo SDR. Se eu colocar a Anália Franco, é a Anália Franco". Antes o teste escolhia a **unidade** e só saía se a unidade já tivesse um número salvo (senão: "Escolha o WhatsApp desta unidade e salve antes do teste").
+
+- Agora o teste tem **"Mandar pelo WhatsApp"**: a lista dos números conectados no Insta → Contas (o nome que foi dado a cada um, ex.: Morumbi, SDR, Anália Franco). O teste sai **por esse número**, mesmo que ele não esteja ligado a nenhuma unidade.
+- O nome da loja no cupom e na mensagem é o da unidade que usa esse número (ou, se nenhuma usa, a unidade com o mesmo nome do número). Um número sem unidade (ex.: SDR) manda como "Play Space", sem link de avaliação.
+- Número desconectado: avisa "O WhatsApp X está desconectado. Conecte de novo no Insta → Contas."
+- O envio **automático** (quando ligado) não muda: cada venda de pacote sai pelo número escolhido em "Cada unidade".
+- O teste ainda salva antes a tela (texto, modelo e números de cada unidade), como já fazia.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A troca de horas em vermelho no pedido de autorização (4.71)
 
 O dono: "quando for troca de horas e peça autorização pro gestor, fique em mais evidência a questão das horas, tem que ficar o número em vermelho e tipo, troca de horas ... Por mais que troque o valor, para que fique muito visual essa informação."

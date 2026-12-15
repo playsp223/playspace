@@ -114,9 +114,30 @@ function pzEnviar(array $u, array $in): array {
   registrar('alt', (int)$cri['id'], (string)$cri['nome'], 'Cupom do pacote enviado no WhatsApp ' . $conta['nome'] . ' para ' . $tel);
   return ['enviado' => true, 'para' => $tel, 'numero' => (string)$conta['nome']];
 }
+/* 4.72 (o dono, no "Mandar um teste": "quando eu colocar Morumbi, você tem que mandar pelo WhatsApp do Morumbi. Quando eu colocar o SDR, tem
+   que ser pelo SDR. Se eu colocar a Anália Franco, é a Anália Franco"): o teste escolhe o próprio número (os do Insta → Contas) e sai por ele.
+   O nome da loja na mensagem é o da unidade que usa esse número (ou a do mesmo nome); sem unidade (ex.: SDR), "Play Space". */
+function pzNorm(string $s): string {
+  $s = strtr(mb_strtoupper(trim($s)), ['Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'Ä' => 'A', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'Í' => 'I', 'Ì' => 'I', 'Î' => 'I', 'Ï' => 'I', 'Ó' => 'O', 'Ò' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ö' => 'O', 'Ú' => 'U', 'Ù' => 'U', 'Û' => 'U', 'Ü' => 'U', 'Ç' => 'C']);
+  return (string)preg_replace('/[^A-Z0-9]/', '', (string)preg_replace('/\b(PLAY\s*SPACE|PLAY|WHATSAPP|WPP|ZAP|UNIDADE|LOJA)\b/', '', $s));
+}
+/* o número com o nome da unidade (só um; a Casa Tom só com número da Casa Tom) */
+function pzContaPeloNome(string $nomeUni): string {
+  $n = pzNorm($nomeUni); $ct = uniEhCasaTom($nomeUni); if (strlen($n) < 3) return ''; $L = [];
+  foreach (zapCfg()['contas'] as $k) { $m = pzNorm((string)$k['nome']); if (strlen($m) >= 3 && uniEhCasaTom((string)$k['nome']) === $ct && ($m === $n || strpos($m, $n) !== false || strpos($n, $m) !== false)) $L[] = (string)$k['id']; }
+  return count($L) === 1 ? $L[0] : '';
+}
+function pzUniDaConta(string $cid): int {
+  foreach (pzCfg()['unis'] as $id => $x) if ((string)($x['conta'] ?? '') === $cid) return (int)$id;
+  foreach (unidades() as $u) if (pzContaPeloNome((string)$u['nome']) === $cid) return (int)$u['id'];
+  return 0;
+}
 /* o teste de Ajustes: o cupom de exemplo para um número que o gestor digitar, pelo número escolhido */
 function pzTeste(array $in): array {
-  $c = pzCfg(); $uni = (int)($in['uni'] ?? 0); $conta = pzContaDaUni($uni); if (!$conta) throw new RuntimeException('Escolha o WhatsApp desta unidade e salve antes do teste.');
+  $c = pzCfg(); $cid = (string)($in['conta'] ?? '');
+  if ($cid !== '') { $conta = zapConta(zapCfg(), $cid); $uni = pzUniDaConta($cid); }   /* 4.72: pelo número escolhido */
+  else { $uni = (int)($in['uni'] ?? 0); $conta = pzContaDaUni($uni); if (!$conta) throw new RuntimeException('Escolha o WhatsApp desta unidade e salve antes do teste.'); }
+  if ((string)($conta['conectado_em'] ?? '') === '') throw new RuntimeException('O WhatsApp ' . $conta['nome'] . ' está desconectado. Conecte de novo no Insta → Contas.');
   $tel = numeroLimpo((string)($in['tel'] ?? '')); if (strlen($tel) < 12) throw new RuntimeException('Digite o celular com DDD para receber o teste.');
   $img = (string)($in['img'] ?? ''); if (!preg_match('#^data:image/(png|jpeg);base64,[A-Za-z0-9+/=]+$#', $img) || strlen($img) > 4500000) $img = '';
   $txt = pzMensagem((string)$c['texto'], ['responsavel' => 'Carla', 'crianca' => 'Maria Clara', 'pacote' => 'PACOTE 10 HORAS', 'horas' => '10 horas', 'loja' => pzLoja($uni), 'link' => pzDaUni($c, $uni)['link']]);

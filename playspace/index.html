@@ -3092,7 +3092,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.71';
+const VERSAO = '4.72';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -16343,7 +16343,7 @@ function pzPinta() { const b = $('#pz-box'); if (!b || !PZ) return; const U = un
     <p class="vend-t">A mensagem</p><textarea id="pz-texto" rows="7" style="width:100%">${esc(PZ.texto || PZ.textoPadrao || '')}</textarea>
     <p class="explica" style="font-size:12px">Troca sozinho: {responsavel}, {crianca}, {pacote}, {horas}, {loja} e {link}. Sem link na unidade, a linha do link sai.</p>
     ${PZ.previa ? '' : `<button type="button" class="bt forte largo tap" data-act="pz-salvar">Salvar</button>
-    <p class="vend-t" style="margin-top:14px">Mandar um teste</p><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="pz-t-uni">${U.map(u => `<option value="${u.id}">${esc(u.nome)}</option>`).join('')}</select><input id="pz-t-tel" type="tel" placeholder="Seu celular com DDD" style="flex:1;min-width:160px"><button type="button" class="bt tap" data-act="pz-teste">Mandar teste</button></div>`}`;
+    <p class="vend-t" style="margin-top:14px">Mandar um teste</p>${C.length ? `<p class="explica" style="font-size:12px;margin:0 0 6px">O teste sai pelo WhatsApp que você escolher aqui.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="campo" style="margin:0;flex:1;min-width:170px"><span>Mandar pelo WhatsApp</span><select id="pz-t-conta">${C.map(k => `<option value="${esc(k.id)}" ${k.id === pzTContaPadrao(C) ? 'selected' : ''}>${esc(k.nome)}${k.numero ? ' · ' + esc(k.numero) : ''}${k.conectado ? '' : ' (desconectado)'}</option>`).join('')}</select></label><label class="campo" style="margin:0;flex:1;min-width:160px"><span>Para o celular</span><input id="pz-t-tel" type="tel" placeholder="Seu celular com DDD"></label></div><button type="button" class="bt largo tap" data-act="pz-teste" style="margin-top:8px">Mandar teste</button>` : '<p class="explica" style="font-size:12px">Conecte um número no Insta → Contas para mandar o teste.</p>'}`}`;
   pzPrevia().then(pzMinis); }
 async function pzPrevia() { const p = $('#pz-prev'); if (!p || !PZ) return; const U = unidades(), ct = U.find(u => pzEhCt(u.nome)), play = U.find(u => !pzEhCt(u.nome));
   const L = [play, ct].filter(Boolean); if (!L.length) L.push(null); p.innerHTML = '';
@@ -16352,8 +16352,20 @@ function pzColeta() { const unis = {}; document.querySelectorAll('#pz-box .pz-un
   return { ligado: !!PZ.ligado, modelo: +PZ.modelo, texto: ($('#pz-texto') || {}).value || '', unis }; }
 async function pzSalvar(el, msg) { if (!PZ || PZ.previa) return; if (el) el.disabled = true;
   try { const r = await api('pctzap_salvar', pzColeta()); PZ = r.config; if (r.pctzap) S.pctzap = r.pctzap; pzPinta(); toast(msg || 'Cupom do pacote salvo'); } catch (e) { toast(e.message); } finally { if (el) el.disabled = false; } }
-async function pzTeste(el) { const uni = +val('pz-t-uni'), tel = val('pz-t-tel'); if (!tel) { toast('Digite o celular que vai receber o teste'); return; } el.disabled = true;
-  try { await api('pctzap_salvar', pzColeta()); const cv = await pzCupom(PZ.modelo, pzExemplo(uni)); const r = await api('pctzap_teste', { uni, tel, img: pzDataUrl(cv) }); toast(`Teste enviado pelo WhatsApp ${r.numero} para ${r.para} ✓`); } catch (e) { toast(e.message); } finally { el.disabled = false; } }
+/* 4.72 (o dono: "quando eu colocar Morumbi, você tem que mandar pelo WhatsApp do Morumbi. Quando eu colocar o SDR, tem que ser pelo SDR"):
+   o teste escolhe o número, não a unidade. A loja do cupom é a unidade que usa esse número (ou a do mesmo nome); sem unidade, "Play Space". */
+let PZ_TCONTA = '';
+const pzTContaPadrao = C => (C.find(k => k.id === PZ_TCONTA) || C.find(k => k.conectado) || C[0] || {}).id;
+const pzNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\b(PLAY\s*SPACE|PLAY|WHATSAPP|WPP|ZAP|UNIDADE|LOJA)\b/g, '').replace(/[^A-Z0-9]/g, '');
+function pzContaPeloNome(nomeUni) { const n = pzNorm(nomeUni), ct = pzEhCt(nomeUni); if (n.length < 3) return '';
+  const L = (PZ.contas || []).filter(k => { const m = pzNorm(k.nome); return m.length >= 3 && pzEhCt(k.nome) === ct && (m === n || m.includes(n) || n.includes(m)); });
+  return L.length === 1 ? L[0].id : ''; }
+function pzUniDaConta(cid) { const e = [...document.querySelectorAll('#pz-box .pz-uni')].find(x => x.querySelector('.pz-conta').value === cid); if (e) return +e.dataset.uni;
+  const u = unidades().find(x => pzContaPeloNome(x.nome) === cid); return u ? u.id : 0; }
+async function pzTeste(el) { const conta = val('pz-t-conta'), tel = val('pz-t-tel'); if (!conta) { toast('Escolha por qual WhatsApp mandar o teste'); return; } if (!tel) { toast('Digite o celular que vai receber o teste'); return; }
+  PZ_TCONTA = conta; el.disabled = true;
+  try { await api('pctzap_salvar', pzColeta()); const uni = pzUniDaConta(conta), d = uni ? pzExemplo(uni) : { ...pzExemplo(0), loja: 'Play Space', ct: false };
+    const cv = await pzCupom(PZ.modelo, d); const r = await api('pctzap_teste', { conta, tel, img: pzDataUrl(cv) }); toast(`Teste enviado pelo WhatsApp ${r.numero} para ${r.para} ✓`); } catch (e) { toast(e.message); } finally { el.disabled = false; } }
 function celebrarPacote(L, c) { const h = horasPacote(L); if (h >= PACOTAO_H) pacotao(h, c); else if (h >= FOGUETE_H) foguetes(h, c); }
 const FOG_SVG = '<svg viewBox="0 0 40 72" aria-hidden="true"><g class="fog-chama"><path d="M13 51 Q20 75 27 51 Z" fill="#FFB547"/><path d="M16 51 Q20 66 24 51 Z" fill="#FF6B3D"/></g><path d="M10 37 L2 52 L10 48 Z M30 37 L38 52 L30 48 Z" fill="#F2B33D" stroke="#3B3B3B" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 2 C31 12 32 30 30 50 L10 50 C8 30 9 12 20 2 Z" fill="#FFF8EF" stroke="#3B3B3B" stroke-width="1.6"/><path d="M20 2 C25 7 28 13 29.4 20 L10.6 20 C12 13 15 7 20 2 Z" fill="#E25B3F" stroke="#3B3B3B" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="31" r="5.2" fill="#6FC3B2" stroke="#3B3B3B" stroke-width="1.6"/></svg>';
 function foguetes(h, c) {
