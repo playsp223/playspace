@@ -823,6 +823,26 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico: o sistema confirma sozinho quem veio, sem perguntar (4.74)
+
+O dono, vendo o amarelo "Veio?" do 4.73: "Pq tá perguntando se foi, quero que você tenha certeza comparando com o sistema". Agora não tem mais pergunta nem amarelo: o sistema confere e só pinta de verde quando tem certeza.
+
+- **Confirmado pelo sistema (verde, como usado):** o cupom que ninguém digitou (valendo ou vencido) fica usado sozinho quando, depois que ele foi criado e antes de vencer, entrou ou comprou alguém:
+  - **da família do telefone do cupom:** o mesmo final de 8 números no telefone (ou no segundo telefone) do cadastro, como os irmãos; ou
+  - **com o nome completo do cupom** (nome e sobrenome iguais, sem acento) na criança ou no responsável de um **cadastro feito depois do cupom**.
+  - O dia que vale é o primeiro dia em que ela veio. As compras da família contam dali em diante, como no cupom digitado.
+- **O que não conta mais:** só o primeiro nome e nome parecido ("THAISB" e "THAIS"). Para esses, o gestor (ou quem cria cupons) procura e marca à mão, como no 4.73.
+- **Cada vinda vale para um cupom só:**
+  - o dia em que a família usou outro cupom (digitado ou marcado) não confirma este;
+  - dois cupons do mesmo telefone não ficam com o mesmo dia: o mais antigo escolhe primeiro;
+  - se a criança estava no espaço quando o cupom foi criado (o presente para a próxima vez), a saída e o pagamento daquele dia não contam.
+- **Na lista:** o cupom fica verde com a etiqueta "Usado DD/MM às HH:MM · NOME" e a linha "Confirmado pelo sistema · mesmo telefone do cupom" (ou "mesmo nome completo do cupom, cadastro novo"). Os filtros ficam Todos, Usados e Valendo.
+- **No cupom aberto:** a caixa verde "Confirmado pelo sistema" diz quem veio, quando, em que unidade e por quê.
+  - No que continua valendo, aparece "Ninguém com o telefone deste cupom veio depois que ele foi criado" e a busca à mão.
+  - A marcação à mão e o Desmarcar continuam iguais.
+- **Nada é gravado:** a confirmação é feita na hora, sempre a partir das entradas e compras. Se depois a recepção digitar o código, ele é aceito e o digitado passa a valer. A recepção não barra o cliente por uma confirmação do sistema.
+- No **app da Duda**, a lista e o cupom aberto mostram o mesmo verde e o "Confirmado pelo sistema".
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico: quem veio sem digitar o código (4.73)
 
 O dono, com a lista do Cupom mágico toda "Valendo": "Já teve cliente que veio e usou ... que comprou o pacote de horas, só que lá não tá aparecendo. Filtre pelo telefone também." O verde do 4.70 só aparece quando a recepção digita o código; quando a hora é dada sem digitar, o sistema não sabia.

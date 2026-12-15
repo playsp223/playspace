@@ -2259,49 +2259,85 @@ function cmagComprasFam(int $cid, string $desde, int $exclui = 0): array {
   return ['v' => round($v, 2), 'n' => count($L), 'itens' => $it];
 }
 /* 4.73 (o dono, com a lista toda "Valendo": "Já teve cliente que veio e usou ... que comprou o pacote de horas, só que lá não tá aparecendo.
-   Filtre pelo telefone também"): o cupom que ninguém digitou na recepção. O sistema procura quem veio depois que o cupom foi criado (e antes de
-   vencer): pelo telefone do cupom (o mesmo final de 8 números do telefone do cadastro, como os irmãos) e, sem telefone que bata, pelo nome
-   (a criança ou o responsável com o nome do cupom, cadastrados depois do cupom: o cliente novo). Só mostra ("Parece que veio"); quem confirma é
-   o gestor, em "Marcar como usado" (sem venda nova: a hora já foi dada; o uso fica no dia em que veio e as compras contam dali). */
-function cmagNomeChave(string $n): string { return (string)preg_replace('/[^A-Z]/', '', (string)(preg_split('/\s+/', uniNorm($n))[0] ?? '')); }
+   Filtre pelo telefone também"): o cupom que ninguém digitou na recepção.
+   4.74 (o dono, vendo o "Veio?": "Pq tá perguntando se foi, quero que você tenha certeza comparando com o sistema"): sem pergunta. O sistema
+   confere sozinho e só fica verde quando tem certeza: alguém da família do telefone do cupom (o mesmo final de 8 números do telefone do
+   cadastro, como os irmãos), ou o cadastro novo com o nome completo do cupom (nome e sobrenome iguais), entrou ou comprou depois que o cupom
+   foi criado e antes de vencer. Cada vinda vale para um cupom só: o dia em que a família usou outro cupom não conta, e dois cupons do mesmo
+   telefone não ficam com o mesmo dia. Nome parecido e só o primeiro nome não contam (aí o gestor procura e marca à mão). Nada é gravado: se
+   depois digitarem o código na recepção, vale o que foi digitado. */
+function cmagNomeTodo(string $n): string { $w = preg_split('/\s+/', trim((string)preg_replace('/[^A-Z ]/', '', uniNorm($n)))); return count($w) >= 2 ? implode(' ', $w) : ''; }
 function cmagTelChave(string $t): string { $d = (string)preg_replace('/\D/', '', $t); return strlen($d) >= 8 ? substr($d, -8) : ''; }
 function cmagIndice(): array {
-  static $I = null; if ($I !== null) return $I; $I = ['tel' => [], 'nome' => [], 'c' => []];
-  foreach (db()->query('SELECT id, nome, resp, tel, tel2, cpf, criado_em FROM criancas WHERE ativo = 1') as $r) {
+  static $I = null; if ($I !== null) return $I; $I = ['tel' => [], 'todo' => [], 'c' => []];
+  foreach (db()->query('SELECT id, nome, resp, tel, tel2, cpf, criado_em, unidade_id FROM criancas WHERE ativo = 1') as $r) {
     $id = (int)$r['id']; $I['c'][$id] = $r;
     foreach ([cmagTelChave((string)$r['tel']), cmagTelChave((string)$r['tel2'])] as $k) if ($k !== '') $I['tel'][$k][$id] = 1;
-    foreach (array_unique([cmagNomeChave((string)$r['nome']), cmagNomeChave((string)$r['resp'])]) as $k) if (strlen($k) >= 3) $I['nome'][$k][$id] = 1;
+    foreach (array_unique([cmagNomeTodo((string)$r['nome']), cmagNomeTodo((string)$r['resp'])]) as $k) if ($k !== '') $I['todo'][$k][$id] = 1;
   }
   return $I;
 }
-/* a primeira vez que a criança apareceu (entrada, compra ou no espaço agora) entre $de e $ate; '' se não veio */
-function cmagVinda(int $cid, string $de, string $ate): string {
-  $q = db()->prepare('SELECT MIN(t) FROM (SELECT MIN(entrou) t FROM visitas WHERE crianca_id = ? AND entrou >= ? AND entrou <= ? UNION ALL SELECT MIN(quando) FROM vendas WHERE crianca_id = ? AND quando >= ? AND quando <= ? AND servico != ? UNION ALL SELECT entrou FROM criancas WHERE id = ? AND entrou >= ? AND entrou <= ?)');
-  $q->execute([$cid, $de, $ate, $cid, $de, $ate, SERV_IMPORTADO, $cid, $de, $ate]); return (string)($q->fetchColumn() ?: '');
+/* as vezes que a criança apareceu (entrada, compra ou no espaço agora) entre $de e $ate, da primeira em diante */
+function cmagVindas(int $cid, string $de, string $ate): array {
+  $q = db()->prepare('SELECT t FROM (SELECT entrou t FROM visitas WHERE crianca_id = ? AND entrou >= ? AND entrou <= ? UNION SELECT quando FROM vendas WHERE crianca_id = ? AND quando >= ? AND quando <= ? AND servico != ? UNION SELECT entrou FROM criancas WHERE id = ? AND entrou >= ? AND entrou <= ?) WHERE t IS NOT NULL AND t != \'\' ORDER BY t LIMIT 400');
+  $q->execute([$cid, $de, $ate, $cid, $de, $ate, SERV_IMPORTADO, $cid, $de, $ate]); return array_map('strval', $q->fetchAll(PDO::FETCH_COLUMN));
 }
+function cmagVinda(int $cid, string $de, string $ate): string { return cmagVindas($cid, $de, $ate)[0] ?? ''; }
 function cmagAte(array $x): string { return (string)($x['vale_ate'] ?? '') !== '' ? $x['vale_ate'] . ' 23:59:59' : '9999-12-31 23:59:59'; }
 function cmagCandidato(array $x, int $cid, string $como): ?array {
   $I = cmagIndice(); $c = $I['c'][$cid] ?? null; if (!$c) return null;
   $vin = cmagVinda($cid, (string)$x['criado_em'], cmagAte($x));
   return ['id' => $cid, 'nome' => (string)$c['nome'], 'resp' => (string)$c['resp'], 'como' => $como, 'vinda' => $vin, 'compra' => $vin !== '' ? cmagComprasFam($cid, $vin) : null];
 }
-function cmagVeio(array $x): array {
-  if (!in_array(cupomEstado($x), ['valendo', 'vencido'], true)) return [];
-  $I = cmagIndice(); $o = []; $t = cmagTelChave((string)$x['tel']);
-  if ($t !== '') foreach (array_keys($I['tel'][$t] ?? []) as $id) { $k = cmagCandidato($x, $id, 'tel'); if ($k && $k['vinda'] !== '') $o[] = $k; }
-  if (!$o && ($n = cmagNomeChave((string)$x['para'])) !== '' && strlen($n) >= 3) {
-    $ids = $I['nome'][$n] ?? [];
-    if (strlen($n) >= 5) $ids += $I['nome'][substr($n, 0, -1)] ?? [];   /* "THAISB" acha "THAIS" */
-    foreach ($I['nome'] as $k => $L) if (strlen($k) === strlen($n) + 1 && strlen($n) >= 4 && strpos($k, $n) === 0) $ids += $L;   /* "THAIS" acha "THAISB" */
-    foreach (array_keys($ids) as $id) { $c = $I['c'][$id]; if ((string)($c['criado_em'] ?? '') === '' || (string)$c['criado_em'] < (string)$x['criado_em']) continue;
-      $k = cmagCandidato($x, $id, 'nome'); if ($k && $k['vinda'] !== '') $o[] = $k; }
+/* a família da criança para "o dia já foi de um cupom": ela mesma e os telefones do cadastro */
+function cmagFamChaves(int $cid): array {
+  $c = cmagIndice()['c'][$cid] ?? null; $k = ['c' . $cid];
+  if ($c) foreach ([cmagTelChave((string)$c['tel']), cmagTelChave((string)$c['tel2'])] as $t) if ($t !== '') $k[] = 't' . $t;
+  return array_values(array_unique($k));
+}
+function cmagUniDaVinda(int $cid, string $vin) {
+  $q = db()->prepare('SELECT unidade_id FROM visitas WHERE crianca_id = ? AND entrou >= ? ORDER BY entrou LIMIT 1'); $q->execute([$cid, $vin]); $u = $q->fetchColumn();
+  if ($u !== false && $u !== null && $u !== '') return (int)$u; $c = cmagIndice()['c'][$cid] ?? null; return $c && $c['unidade_id'] !== null ? (int)$c['unidade_id'] : null;
+}
+/* de quando conta: da criação do cupom; se a criança estava no espaço quando o cupom foi criado (o presente para a próxima vez), a saída e o
+   pagamento daquele dia não contam: só do dia seguinte em diante */
+function cmagDesde(int $cid, string $criado): string {
+  $q = db()->prepare("SELECT 1 FROM visitas WHERE crianca_id = ? AND entrou <= ? AND saiu >= ? UNION ALL SELECT 1 FROM criancas WHERE id = ? AND entrou IS NOT NULL AND entrou != '' AND entrou <= ? LIMIT 1");
+  $q->execute([$cid, $criado, $criado, $cid, $criado]); return $q->fetchColumn() ? date('Y-m-d 00:00:00', strtotime(substr($criado, 0, 10) . ' 12:00:00') + 86400) : $criado;
+}
+/* os cupons que o sistema confirmou sozinho: [id do cupom => quem veio, quando, como] (os mais antigos primeiro escolhem o dia) */
+function cmagConfirmados(): array {
+  static $R = null; if ($R !== null) return $R; $R = [];
+  $I = cmagIndice(); $tomado = [];
+  $T = db()->query('SELECT * FROM cupons_magicos WHERE cancelado_em IS NULL ORDER BY criado_em, id')->fetchAll();
+  foreach ($T as $x) if ((string)($x['usado_em'] ?? '') !== '' && (int)($x['usado_crianca'] ?? 0) > 0) foreach (cmagFamChaves((int)$x['usado_crianca']) as $k) $tomado[$k . '|' . substr((string)$x['usado_em'], 0, 10)] = 1;
+  foreach ($T as $x) {
+    if (!in_array(cupomEstado($x), ['valendo', 'vencido'], true)) continue;
+    $ids = []; $t = cmagTelChave((string)$x['tel']);
+    if ($t !== '') foreach (array_keys($I['tel'][$t] ?? []) as $id) $ids[$id] = 'tel';
+    if (($n = cmagNomeTodo((string)$x['para'])) !== '') foreach (array_keys($I['todo'][$n] ?? []) as $id) { $c = $I['c'][$id];
+      if (!isset($ids[$id]) && (string)($c['criado_em'] ?? '') !== '' && (string)$c['criado_em'] >= (string)$x['criado_em']) $ids[$id] = 'nome'; }
+    $m = null;
+    foreach ($ids as $id => $como) { $ch = cmagFamChaves((int)$id);
+      foreach (cmagVindas((int)$id, cmagDesde((int)$id, (string)$x['criado_em']), cmagAte($x)) as $v) { $d = substr($v, 0, 10); $livre = true;
+        foreach ($ch as $k) if (isset($tomado[$k . '|' . $d])) { $livre = false; break; }
+        if ($livre) { if (!$m || $v < $m['vinda'] || ($v === $m['vinda'] && $como === 'tel' && $m['como'] !== 'tel')) $m = ['id' => (int)$id, 'como' => $como, 'vinda' => $v]; break; } } }
+    if (!$m) continue;
+    foreach (cmagFamChaves($m['id']) as $k) $tomado[$k . '|' . substr($m['vinda'], 0, 10)] = 1;
+    $c = $I['c'][$m['id']]; $R[(int)$x['id']] = $m + ['nome' => (string)$c['nome'], 'resp' => (string)$c['resp'], 'uni' => cmagUniDaVinda($m['id'], $m['vinda'])];
   }
-  usort($o, fn($a, $b) => strcmp($a['vinda'], $b['vinda']) ?: $a['id'] <=> $b['id']);
-  return array_slice($o, 0, 6);
+  return $R;
 }
-function cmagListaCompras(): array {
-  return array_map(function ($x) { $o = cmagPublico($x); $k = cmagCompra($x); if ($k) $o['compra'] = $k; $v = cmagVeio($x); if ($v) $o['veio'] = $v; return $o; }, db()->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll());
+/* o cupom para a lista: o usado (digitado ou marcado) com o que a família comprou; o confirmado pelo sistema já vem como usado */
+function cmagSaida(array $x): array {
+  $o = cmagPublico($x); $k = cmagCompra($x); $a = $k === null ? (cmagConfirmados()[(int)$x['id']] ?? null) : null;
+  if ($a && in_array($o['estado'], ['valendo', 'vencido'], true)) {
+    $o['estado'] = 'usado'; $o['usado_em'] = $a['vinda']; $o['usado_nome'] = $a['nome']; $o['usado_uni'] = cupomUniNome($a['uni']); $o['usado_por'] = ''; $o['manual'] = false;
+    $o['auto'] = ['como' => $a['como'], 'resp' => $a['resp']]; $k = cmagComprasFam($a['id'], $a['vinda']);
+  }
+  if ($k) $o['compra'] = $k; return $o;
 }
+function cmagListaCompras(): array { return array_map('cmagSaida', db()->query('SELECT * FROM cupons_magicos ORDER BY id DESC LIMIT 300')->fetchAll()); }
 /* procurar a criança à mão (nome, telefone ou CPF), para marcar o cupom */
 function cmagProcura(int $id, string $q): array {
   $x = cmagLinha($id); $I = cmagIndice(); $n = uniNorm(trim($q)); $d = (string)preg_replace('/\D/', '', $q); $o = [];
@@ -2315,24 +2351,24 @@ function cmagProcura(int $id, string $q): array {
   return array_slice($o, 0, 12);
 }
 function cmagLinha(int $id): array { $q = db()->prepare('SELECT * FROM cupons_magicos WHERE id = ?'); $q->execute([$id]); $x = $q->fetch(); if (!$x) falha('Cupom não encontrado.', 404); return $x; }
-/* marcar como usado (a criança que veio sem o código digitado): sem venda; o uso fica no dia em que ela veio depois do cupom */
+/* marcar como usado (a criança que veio sem o código digitado e o sistema não achou sozinho): sem venda; o uso fica no dia em que ela veio */
 function cmagMarcar(int $id, int $cid, array $u): array {
   $x = cmagLinha($id); $e = cupomEstado($x);
   if ($e === 'usado') falha('Este cupom já está marcado como usado.', 409);
   if ($e === 'cancelado') falha('Este cupom foi cancelado.');
   $c = crianca($cid); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
   $vin = cmagVinda($cid, (string)$x['criado_em'], cmagAte($x)); if ($vin === '') falha($c['nome'] . ' não veio nem comprou nada depois que este cupom foi criado' . ((string)($x['vale_ate'] ?? '') !== '' ? ' (até o vencimento)' : '') . '.');
-  $q = db()->prepare('SELECT unidade_id FROM visitas WHERE crianca_id = ? AND entrou >= ? ORDER BY entrou LIMIT 1'); $q->execute([$cid, $vin]); $uni = $q->fetchColumn();
+  $uni = cmagUniDaVinda($cid, $vin);
   $up = db()->prepare('UPDATE cupons_magicos SET usado_em = ?, usado_venda = NULL, usado_crianca = ?, usado_nome = ?, usado_por = ?, usado_uni = ? WHERE id = ? AND usado_em IS NULL AND cancelado_em IS NULL');
-  $up->execute([$vin, $cid, (string)$c['nome'], maiusculo(primeiroNome((string)$u['nome'])), $uni !== false && $uni !== null ? (int)$uni : ($c['unidade_id'] ?? null), $id]);
+  $up->execute([$vin, $cid, (string)$c['nome'], maiusculo(primeiroNome((string)$u['nome'])), $uni ?? ($c['unidade_id'] ?? null), $id]);
   if ($up->rowCount() !== 1) falha('O cupom mudou agora. Abra de novo.', 409);
-  $x = cmagLinha($id); $o = cmagPublico($x); $k = cmagCompra($x); if ($k) $o['compra'] = $k; return $o;
+  return cmagSaida(cmagLinha($id));
 }
 /* desfazer a marcação (só a feita à mão; o cupom digitado na recepção sai pelo Desfazer da venda) */
 function cmagDesmarcar(int $id): array {
   $x = cmagLinha($id); if (cupomEstado($x) !== 'usado' || (int)($x['usado_venda'] ?? 0) > 0) falha('Só dá para desmarcar o cupom marcado como usado à mão.');
   db()->prepare("UPDATE cupons_magicos SET usado_em = NULL, usado_crianca = NULL, usado_nome = '', usado_por = '', usado_uni = NULL WHERE id = ? AND usado_venda IS NULL")->execute([$id]);
-  $x = cmagLinha($id); $o = cmagPublico($x); $v = cmagVeio($x); if ($v) $o['veio'] = $v; return $o;
+  return cmagSaida(cmagLinha($id));
 }
 function cupomQuando(string $q): string { return $q === '' ? '' : substr($q, 8, 2) . '/' . substr($q, 5, 2) . ' às ' . substr($q, 11, 5); }
 function cupomUsadoTxt(array $x): string {
