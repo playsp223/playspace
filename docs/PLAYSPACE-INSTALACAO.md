@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Ligar os números do WhatsApp mais fácil (4.66)
+
+O dono pediu o passo a passo de como ligar os números. Na hora de fazer os prints apareceu um erro na janela do QR Code.
+
+**O que muda:**
+- Na aba WhatsApp do gestor, o botão **Ligar os números** (no alto, ao lado de Atualizar) abre o Insta direto em Contas. Os quadros "Ainda não ligado" também levam para lá.
+- Correção no Insta: a janela do QR Code dava o erro "Cannot set properties of null" logo depois de abrir. Por causa dele, o QR Code não se renovava e a janela não fechava sozinha quando o celular conectava. Agora o QR troca sozinho a cada poucos segundos e a janela fecha com "WhatsApp conectado".
+
+**Passo a passo para ligar um número:**
+1. Play Space → aba WhatsApp (ícone verde) → **Ligar os números**.
+2. No Insta → Contas, na caixa WhatsApp, toque em **Conectar um número**. (Se o botão não aparecer, falta o servidor do WhatsApp: veja "Como ligar o WhatsApp (uma vez só)" na mesma caixa.)
+3. Dê o nome do número (Anália, Morumbi, Casa Tom ou SDR) e toque em **Gerar o QR Code**.
+4. No celular daquele número: WhatsApp → **Aparelhos conectados** → **Conectar um aparelho** → aponte para o QR Code da tela.
+5. A janela fecha sozinha e o número aparece como **Conectado**. Repita para os outros números.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Aba WhatsApp do gestor (4.65)
 
 O dono: "uma aba que só vai aparecer para o gestor e essa aba vai ser um íconezinho de WhatsApp, onde eu vou conseguir visualizar os 4 números, Anália, Morumbi, Casatom e SDR ... as 4 conversas juntas e lá em cima vai ter as métricas, quantos clientes estão sem responder em cada unidade, clientes respondidos."

@@ -748,7 +748,7 @@ let QR = null;
 function janela(html) { fecharJanela(); const f = document.createElement('div'); f.className = 'fundo'; f.innerHTML = `<div class="janela" role="dialog" aria-modal="true">${html}</div>`; f.addEventListener('click', e => { if (e.target === f) fecharJanela(); }); document.body.appendChild(f); return f; }
 function fecharJanela() { const f = $('.fundo'); if (f) f.remove(); if (QR) { clearTimeout(QR.t); QR = null; } }
 function mostrarQr(id, r) {
-  if (!QR || QR.id !== id) { QR = { id, t: 0 }; janela(`<h3>Leia o QR Code</h3><p>No celular da loja: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o quadro.</p><div class="qr" id="qr"></div><p id="qr-txt" style="text-align:center;font-weight:700"></p><div class="janela-bts"><button class="bt tap" data-act="fechar">Fechar</button></div>`); }
+  if (!QR || QR.id !== id) { janela(`<h3>Leia o QR Code</h3><p>No celular da loja: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o quadro.</p><div class="qr" id="qr"></div><p id="qr-txt" style="text-align:center;font-weight:700"></p><div class="janela-bts"><button class="bt tap" data-act="fechar">Fechar</button></div>`); QR = { id, t: 0 }; }   /* 4.66: o QR depois de abrir a janela (abrir fecha a anterior e apagava o QR: dava erro e o QR Code não se renovava) */
   const q = $('#qr'), t = $('#qr-txt'); if (!q) return;
   if (r.estado === 'conectado') { fecharJanela(); toast('WhatsApp conectado. As conversas antigas estão chegando.'); carregar(); return; }
   q.innerHTML = r.qr ? `<img src="${esc(r.qr)}" alt="QR Code do WhatsApp">` : 'Gerando o QR Code…'; t.textContent = r.codigo ? 'Ou use o código: ' + r.codigo : 'O QR Code troca sozinho a cada poucos segundos.';

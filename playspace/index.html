@@ -2778,14 +2778,14 @@ button.bl-saldo.bl-alt svg { opacity: .55; }
 .zq { display: grid; gap: 14px; margin-top: 14px; min-width: 0; }
 .zq-fil { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .zq-fil .seg button { flex: none; padding: 0 14px; white-space: nowrap; }
-.zq-at { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+.zq-at { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
 .zq-aviso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: var(--aviso-bg); }
 .zq-aviso > svg { color: var(--aviso); flex: none; } .zq-aviso > span { flex: 1; min-width: 220px; font-size: 14px; }
 .zq-tot { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; font-weight: 700; color: var(--tinta-2); }
 .zq-tot b { font: 800 20px var(--display); color: var(--tinta); margin-right: 3px; } .zq-tot .ruim b, .zq-tot em { color: var(--erro); } .zq-tot .bom b { color: var(--ok); } .zq-tot em { font-style: normal; }
 .zq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .zq-card { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--borda); box-shadow: var(--sombra); text-align: left; color: inherit; min-width: 0; }
-button.zq-card:hover { border-color: var(--coral); } .zq-card.vazio { box-shadow: none; border-style: dashed; background: transparent; }
+button.zq-card:hover, a.zq-card:hover { border-color: var(--coral); } a.zq-card { text-decoration: none; } .zq-card.vazio { box-shadow: none; border-style: dashed; background: transparent; }
 .zq-card-cab { display: flex; align-items: center; gap: 8px; min-width: 0; } .zq-card-cab b { flex: 1; min-width: 0; font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .zq-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .zq-dot.off { background: var(--erro); }
 .zq-big { display: flex; align-items: baseline; gap: 8px; } .zq-big b { font: 800 34px/1 var(--display); color: var(--ok); } .zq-big.ruim b { color: var(--erro); }
@@ -2797,6 +2797,7 @@ button.zq-card:hover { border-color: var(--coral); } .zq-card.vazio { box-shadow
 .zq-col.pisca { animation: zqPisca 1.2s ease; } @keyframes zqPisca { 0%, 60% { border-color: var(--coral); box-shadow: 0 0 0 3px var(--pessego-2); } 100% { border-color: var(--borda); box-shadow: none; } }
 .zq-col-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borda); background: var(--creme-2); }
 .zq-col-cab .txt { flex: 1; min-width: 0; display: grid; } .zq-col-cab .txt b { font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zq-col-cab .txt small { font-size: 12px; color: var(--tinta-2); font-weight: 700; }
+.zq a.bt { text-decoration: none; color: var(--tinta); } .zq a.bt.forte { color: #fff; } .zq-ligar svg > path:first-child { fill: #25D366; stroke: #25D366; } .zq-ligar svg > path:nth-child(2) { stroke: #fff; }
 .zq-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; } .zq-ic.off { opacity: .45; filter: grayscale(1); }
 .zq-col-l { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; display: grid; align-content: start; gap: 3px; overscroll-behavior: contain; }
 .zq-c { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 12px; text-align: left; color: inherit; min-width: 0; }
@@ -3017,7 +3018,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.65';
+const VERSAO = '4.66';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -14907,17 +14908,17 @@ function telaZaps() { if (!gestor()) return '';
   const r = zqRolagem(); requestAnimationFrame(() => zqVolta(r));   /* (a sincronia redesenha a tela: cada coluna fica onde estava) */
   const selP = `<div class="seg" role="group" aria-label="Período">${[['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-per" data-v="${v}" aria-pressed="${ZQ.per === v}">${n}</button>`).join('')}</div>`;
   const selV = `<div class="seg" role="group" aria-label="Quais conversas">${[[false, 'Todas as conversas'], [true, 'Só sem resposta']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-so" data-v="${v ? 1 : 0}" aria-pressed="${ZQ.so === v}">${n}</button>`).join('')}</div>`;
-  return faixa('WhatsApp', 'Só o gestor · os números da loja lado a lado') + `<section class="zq"><div class="zq-fil">${selP}${selV}<span class="zq-at"><span id="zq-st" aria-live="polite"></span><button type="button" class="bt so-ic tap" data-act="zq-atu" title="Atualizar agora" aria-label="Atualizar agora">${ic(IC.renova, 18)}</button></span></div><div id="zq-corpo">${zqCorpo()}</div></section>`; }
+  return faixa('WhatsApp', 'Só o gestor · os números da loja lado a lado') + `<section class="zq"><div class="zq-fil">${selP}${selV}<span class="zq-at"><span id="zq-st" aria-live="polite"></span><button type="button" class="bt so-ic tap" data-act="zq-atu" title="Atualizar agora" aria-label="Atualizar agora">${ic(IC.renova, 18)}</button><a class="bt tap zq-ligar" href="insta/#contas" target="_blank" rel="noopener" title="Abre o Insta → Contas: conectar um número pelo QR Code">${ic(IC.whats, 18)} Ligar os números</a></span></div><div id="zq-corpo">${zqCorpo()}</div></section>`; }
 function zqCorpo() {
   if (ZQ.k !== ZQ.per || (ZQ.busca && !ZQ.R)) return '<p class="explica">Buscando as conversas do WhatsApp…</p>';
   if (ZQ.erro && !ZQ.R) return `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZQ.erro)}</span></div>`;
   const R = ZQ.R || {}, N = R.numeros || [], SL = zqSlots(N), perN = { hoje: 'hoje', 7: 'nos últimos 7 dias', 30: 'nos últimos 30 dias' }[ZQ.per];
   const aviso = (ZQ.erro ? `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZQ.erro)} Mostrando o que veio antes.</span></div>` : '')
-    + (!N.length ? `<div class="zq-aviso">${ic(IC.whats, 22)}<span><b>Nenhum número de WhatsApp ligado ainda.</b> Ligue os números da Anália, do Morumbi, da Casa Tom e do SDR no Insta → Contas (o celular de cada número lê o QR Code). Depois disso, as conversas aparecem aqui sozinhas.</span><a class="bt tap" href="insta/" target="_blank" rel="noopener">Abrir o Insta</a></div>` : '');
+    + (!N.length ? `<div class="zq-aviso">${ic(IC.whats, 22)}<span><b>Nenhum número de WhatsApp ligado ainda.</b> Ligue os números da Anália, do Morumbi, da Casa Tom e do SDR no Insta → Contas (o celular de cada número lê o QR Code). Depois disso, as conversas aparecem aqui sozinhas.</span><a class="bt forte tap" href="insta/#contas" target="_blank" rel="noopener">Ligar os números</a></div>` : '');
   const tSem = N.reduce((a, n) => a + (n.semResposta || 0), 0), tResp = N.reduce((a, n) => a + (n.respondidas || 0), 0), tCh = N.reduce((a, n) => a + (n.chamaram || 0), 0), tAt = N.reduce((a, n) => a + (n.atrasadas || 0), 0);
   const tot = N.length ? `<div class="zq-tot"><span class="${tSem ? 'ruim' : 'bom'}"><b class="num">${tSem}</b> sem resposta agora${tAt ? ` <em>(${tAt} há mais de 1 h)</em>` : ''}</span><span><b class="num">${tResp}</b> ${tResp === 1 ? 'respondido' : 'respondidos'} ${perN}</span><span><b class="num">${tCh}</b> ${tCh === 1 ? 'chamou' : 'chamaram'} ${perN}</span></div>` : '';
   const card = (s, i) => { const n = s.n;
-    if (!n) return `<div class="zq-card vazio"><div class="zq-card-cab"><i class="zq-dot off" aria-hidden="true"></i><b>${esc(s.nome)}</b></div><span class="zq-nl">Ainda não ligado</span><small class="zq-sub">Ligar no Insta → Contas</small></div>`;
+    if (!n) return `<a class="zq-card vazio tap" href="insta/#contas" target="_blank" rel="noopener" title="Ligar o número de ${esc(s.nome)} pelo QR Code"><div class="zq-card-cab"><i class="zq-dot off" aria-hidden="true"></i><b>${esc(s.nome)}</b></div><span class="zq-nl">Ainda não ligado</span><small class="zq-sub">Toque para ligar pelo QR Code</small></a>`;
     const sem = n.semResposta || 0, on = n.conectado && !n.erro;
     return `<button type="button" class="zq-card tap" data-act="zq-ir" data-i="${i}" title="Ver as conversas de ${esc(s.nome)}"><div class="zq-card-cab"><i class="zq-dot${on ? '' : ' off'}" aria-hidden="true"></i><b>${esc(s.nome)}</b>${on ? '' : '<span class="pill p-erro">Desconectado</span>'}</div>
       <div class="zq-big ${sem ? 'ruim' : 'bom'}"><b class="num">${sem}</b><span>sem resposta${n.atrasadas ? `<em>${n.atrasadas} há mais de 1 h</em>` : ''}</span></div>
