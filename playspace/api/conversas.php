@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
    Play Space 2.70 — a API do Insta (a página /insta): as conversas do Instagram e do WhatsApp para o gestor ver, e a ligação das contas.
-   4.43: e a resposta no Instagram ("enviar").
+   4.43: e a resposta no Instagram ("enviar"); 4.67: e no WhatsApp, a marca de mudança ("zap_marca") e as fotos e áudios ("zap_midia").
    POST JSON com "acao", com o cabeçalho X-Play (como a tela do Play Space) e o login de gestor do Play Space.
    ===================================================================== */
 declare(strict_types=1);
@@ -57,8 +57,12 @@ switch ($acao) {
   }
   case 'zap_quadro': {   /* 4.65: a aba WhatsApp do gestor no Play Space: os números lado a lado, com as contas e as conversas de cada um */
     $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
-    responder(['quadro' => cvQuadroZap($per)]);
+    zapManutencaoDepois(); responder(['quadro' => cvQuadroZap($per)] + zapMarca());   /* (com a marca: a pergunta de 3 s compara com ela) */
   }
+  case 'zap_marca': {   /* 4.67: a aba WhatsApp pergunta a cada 3 s se mudou algo (barato: o número da última mensagem e o estado dos números) */
+    zapManutencaoDepois(); responder(zapMarca() + ['agora' => agora()]);
+  }
+  case 'zap_midia': { responder(zapMidia((int)($in['id'] ?? 0))); }   /* 4.67: a foto, o áudio ou o vídeo de uma mensagem do WhatsApp */
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
     $antes = (int)($in['antes'] ?? 0);
@@ -68,7 +72,7 @@ switch ($acao) {
     $ps = null; if ($c['ps_id'] !== null) { $k = $db->prepare('SELECT id, nome, resp FROM criancas WHERE id = ?'); $k->execute([(int)$c['ps_id']]); $x = $k->fetch(); if ($x) $ps = ['id' => (int)$x['id'], 'nome' => (string)$x['nome'], 'resp' => (string)$x['resp']]; }
     responder(['conversa' => array_merge(cvComEspera([$c])[0], ['conta' => cvContaNome((string)$c['canal'], (string)$c['conta']), 'contaId' => (string)$c['conta'], 'cadastro' => $ps, 'resp' => cvPodeResponder($c)]), 'mensagens' => $M, 'mais' => count($M) >= 400]);
   }
-  case 'enviar': {   /* 4.43: responder no Instagram daqui (o WhatsApp continua só para ver) */
+  case 'enviar': {   /* 4.43: responder no Instagram daqui; 4.67: e no WhatsApp */
     $id = (int)($in['id'] ?? 0); $m = cvEnviar($id, (string)($in['texto'] ?? ''), (string)($in['chave'] ?? ''));
     $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
     responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]);

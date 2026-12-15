@@ -506,18 +506,19 @@ function htmlConversa() {
 }
 /* 4.43 (o dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir responder"): a caixa de resposta embaixo da
    conversa do Instagram. Sai pela conta da loja (o servidor manda pelo Zernio ou pela API oficial). Regra do Instagram: até 7 dias depois
-   da última mensagem do cliente; passou disso, aparece o motivo no lugar da caixa. O WhatsApp continua só para ver.
-   No computador, Enter envia e Shift+Enter pula linha; no celular, o botão envia. O rascunho fica guardado por conversa. */
+   da última mensagem do cliente; passou disso, aparece o motivo no lugar da caixa. 4.67: o WhatsApp responde daqui também (sai pelo
+   número da loja, sem prazo; o número desconectado mostra o motivo no lugar da caixa). No computador, Enter envia e Shift+Enter pula linha; no celular, o botão envia. O rascunho fica guardado por conversa. */
 const DESK = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
-function respChave(c) { const r = c.resp; return c.canal !== 'ig' ? 'wa' : r && !r.pode ? 'x' + c.id + r.motivo : 'f' + c.id + '|' + (r && r.ate || '') + '|' + (r && r.conta || ''); }
+function respChave(c) { const r = c.resp; return !r && c.canal !== 'ig' ? 'wa' : r && !r.pode ? 'x' + c.id + r.motivo : 'f' + c.id + '|' + (r && r.ate || '') + '|' + (r && r.conta || ''); }
 function htmlResp(c) {
   const naoLida = '<button class="bt peq tap" data-act="nao-lida">Marcar como não lida</button>', r = c.resp;
-  if (c.canal !== 'ig' || (r && !r.pode)) return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><div class="so-ver" style="border:0"><span>${esc(c.canal !== 'ig' ? 'Só para ver: a resposta continua no WhatsApp da loja.' : r.motivo)}</span>${naoLida}</div></div>`;
+  if ((!r && c.canal !== 'ig') || (r && !r.pode)) return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><div class="so-ver" style="border:0"><span>${esc(!r ? 'Só para ver: a resposta continua no WhatsApp da loja.' : r.motivo)}</span>${naoLida}</div></div>`;
+  const wa = c.canal === 'wa';
   const ate = r && r.ate ? dataDe(r.ate) : null;
   const pe = ate ? `<span class="aviso">Faz mais de 24 h que o cliente escreveu: pela regra do Instagram, dá para responder daqui até ${String(ate.getDate()).padStart(2, '0')}/${String(ate.getMonth() + 1).padStart(2, '0')} às ${hora(ate)}.</span>`
-    : `<span>Sai pelo Instagram da loja${r && r.conta ? ' (' + esc(r.conta) + ')' : ''}${DESK() ? ' · Enter envia, Shift+Enter pula linha' : ''}</span>`;
+    : `<span>${wa ? 'Sai pelo WhatsApp de ' + esc(r && r.conta || 'loja') : 'Sai pelo Instagram da loja' + (r && r.conta ? ' (' + esc(r.conta) + ')' : '')}${DESK() ? ' · Enter envia, Shift+Enter pula linha' : ''}</span>`;
   return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><form class="resp" id="resp-f" autocomplete="off">
-      <textarea id="resp" rows="1" maxlength="1000" placeholder="Responder no Instagram…" aria-label="Resposta para ${esc(c.nome)}" enterkeyhint="${DESK() ? 'send' : 'enter'}">${esc(E.rasc[c.id] || '')}</textarea>
+      <textarea id="resp" rows="1" maxlength="${wa ? 4000 : 1000}" placeholder="Responder no ${wa ? 'WhatsApp' : 'Instagram'}…" aria-label="Resposta para ${esc(c.nome)}" enterkeyhint="${DESK() ? 'send' : 'enter'}">${esc(E.rasc[c.id] || '')}</textarea>
       <button class="bt forte enviar tap" type="submit" aria-label="Enviar a resposta">${ic(IC.enviar, 20)}<span>Enviar</span></button>
     </form><div class="resp-pe">${pe}<button class="lnk tap" data-act="nao-lida">Marcar como não lida</button></div></div>`;
 }
@@ -538,7 +539,7 @@ async function enviarResp() {
   const c = E.aberta, t = $('#resp'); if (!c || !t) return;
   const texto = t.value.trim(); if (!texto) { t.focus(); return; }
   if (E.enviando) return toast('Espere a resposta anterior sair.');
-  if (new Blob([texto]).size > 1000) return toast('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.', 6000);
+  if (c.canal === 'ig' && new Blob([texto]).size > 1000) return toast('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.', 6000);
   if (!E.envK || E.envK.id !== c.id || E.envK.texto !== texto) E.envK = { id: c.id, texto, chave: novaChave() };   /* (tentar de novo a mesma resposta não manda duas) */
   const tmp = { id: 0, de: 'loja', texto, tipo: 'texto', midia: '', em: agoraTxt(), enviando: true };
   E.enviando = true; E.msgs.push(tmp); E.rasc[c.id] = ''; t.value = ''; tamResp(t); pintarConversa(true);

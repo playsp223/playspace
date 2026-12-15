@@ -38,6 +38,8 @@ function cvTabelas(): void {
 function cvCfg(): array { $c = cfg('conversas', null); return (is_array($c) ? $c : []) + CV_PADRAO; }
 function cvTxt(string $s, int $max): string { $s = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s)); return mb_substr($s, 0, $max); }
 function cvQuando(int $ts): string { return date('Y-m-d H:i:s', $ts); }
+/* 4.67: um "nome" só de números não é nome (a Evolution põe o número do contato no lugar do nome quando não sabe) */
+function cvNomeOk(string $n): string { $n = trim($n); return preg_match('/^[\d\s+().@-]*$/', $n) ? '' : $n; }
 function cvTsDe($v): int {   /* a hora vinda de fora: segundos, milissegundos ou texto ISO */
   if (is_numeric($v)) { $n = (int)$v; return $n > 20000000000 ? intdiv($n, 1000) : $n; }
   $t = strtotime((string)$v); return $t ?: agoraTs();
@@ -51,14 +53,14 @@ $GLOBALS['CV_AVISOS'] = [];
 function cvGuardar(string $canal, string $conta, string $contato, array $m, array $info = [], bool $aovivo = true): int {
   cvTabelas(); $db = db(); $contato = cvTxt($contato, 120); if ($contato === '') return 0;
   $q = $db->prepare('SELECT * FROM cv_conversas WHERE canal = ? AND conta = ? AND contato = ?'); $q->execute([$canal, $conta, $contato]); $cv = $q->fetch();
-  $nome = cvTxt((string)($info['nome'] ?? ''), 120); $usu = cvTxt((string)($info['usuario'] ?? ''), 80); $foto = cvTxt((string)($info['foto'] ?? ''), 900); $tel = preg_replace('/\D/', '', (string)($info['tel'] ?? ''));
+  $nome = cvNomeOk(cvTxt((string)($info['nome'] ?? ''), 120)); $usu = cvTxt((string)($info['usuario'] ?? ''), 80); $foto = cvTxt((string)($info['foto'] ?? ''), 900); $tel = preg_replace('/\D/', '', (string)($info['tel'] ?? ''));
   if (!$cv) {
     /* o WhatsApp de um cliente do Play Space (pelo telefone do cadastro): o nome do cadastro no lugar do nome do perfil */
     $ps = null; if ($canal === 'wa' && $tel !== '') { try { $c = criancaPorTelefone($tel); if ($c) { $ps = (int)$c['id']; $nome = (string)($c['resp'] ?: $c['nome']); } } catch (Throwable $e) { } }
     $db->prepare('INSERT OR IGNORE INTO cv_conversas (canal, conta, contato, nome, usuario, foto, tel, ps_id, criado_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$canal, $conta, $contato, $nome, $usu, $foto, $tel, $ps, agora()]);
     $q->execute([$canal, $conta, $contato]); $cv = $q->fetch(); if (!$cv) return 0;
   } else {
-    $trocaNome = $nome !== '' && $nome !== $cv['nome'] && ($cv['nome'] === '' || (($m['de'] ?? '') === 'cliente' && $cv['ps_id'] === null));   /* (o nome do cadastro do Play Space fica) */
+    $trocaNome = $nome !== '' && $nome !== $cv['nome'] && (cvNomeOk((string)$cv['nome']) === '' || (($m['de'] ?? '') === 'cliente' && $cv['ps_id'] === null));   /* (o nome do cadastro do Play Space fica) */
     if ($trocaNome || ($usu !== '' && $usu !== $cv['usuario']) || ($foto !== '' && $foto !== $cv['foto']))
       $db->prepare('UPDATE cv_conversas SET nome = ?, usuario = ?, foto = ? WHERE id = ?')->execute([$trocaNome ? $nome : $cv['nome'], $usu !== '' ? $usu : $cv['usuario'], $foto !== '' ? $foto : $cv['foto'], (int)$cv['id']]);
   }
@@ -112,7 +114,7 @@ function cvAvisar(array $a): array {
   return pushMandar($L, fn($i) => ['t' => $t, 'b' => mb_substr($quem . ': ' . $a['resumo'], 0, 180), 'tag' => 'cv-' . (int)$cv['id'], 'url' => './insta/#c=' . (int)$cv['id']]);
 }
 function cvNome(array $cv): string {
-  if ($cv['nome'] !== '') return (string)$cv['nome'];
+  if (cvNomeOk((string)$cv['nome']) !== '') return (string)$cv['nome'];
   if ($cv['usuario'] !== '') return '@' . $cv['usuario'];
   $t = (string)$cv['tel']; if (strlen($t) >= 12 && substr($t, 0, 2) === '55') { $d = substr($t, 2); return '(' . substr($d, 0, 2) . ') ' . (strlen($d) === 11 ? substr($d, 2, 1) . ' ' . substr($d, 3, 4) . '-' . substr($d, 7) : substr($d, 2, 4) . '-' . substr($d, 6)); }
   return $t !== '' ? '+' . $t : 'Cliente';
@@ -375,10 +377,11 @@ function zapNovo(string $nome): array {
   return $conta;
 }
 function zapWebhookLigar(array $z, array $conta): void {
-  $e = zapEvo($z, $conta); $ev = ['MESSAGES_UPSERT', 'MESSAGES_SET', 'CONNECTION_UPDATE', 'CONTACTS_UPSERT'];
+  $e = zapEvo($z, $conta); $ev = ['MESSAGES_UPSERT', 'MESSAGES_SET', 'CONNECTION_UPDATE', 'CONTACTS_UPSERT', 'CONTACTS_UPDATE'];   /* 4.67: e CONTACTS_UPDATE (o nome e a foto) */
   [$st, $j, $raw] = http('POST', evoBase($e) . '/webhook/set/' . rawurlencode($e['instancia']), evoCab($e), ['webhook' => ['enabled' => true, 'url' => zapWebhookUrl($conta), 'webhookByEvents' => false, 'webhookBase64' => false, 'events' => $ev]]);
   if ($st >= 400) [$st, $j, $raw] = http('POST', evoBase($e) . '/webhook/set/' . rawurlencode($e['instancia']), evoCab($e), ['url' => zapWebhookUrl($conta), 'enabled' => true, 'webhook_by_events' => false, 'events' => $ev]);
   if ($st >= 400) throw new RuntimeException('Não consegui ligar o aviso das mensagens no servidor do WhatsApp: ' . msgErro($j, $raw, $st));
+  zapAtualiza((string)$conta['id'], ['wh' => 2]);
 }
 /* o QR Code (ou "conectado"); conectado pela primeira vez: guarda o número e traz o histórico */
 function zapQr(string $id): array {
@@ -432,9 +435,8 @@ function zapWebhook(array $conta, array $j): int {
     elseif ($s === 'close') zapAtualiza((string)$conta['id'], ['conectado_em' => '']);
     return 0;
   }
-  if (strpos($ev, 'contacts') !== false) {   /* os nomes dos contatos (o da agenda do celular da loja) */
-    cvTabelas(); $up = db()->prepare("UPDATE cv_conversas SET nome = ? WHERE canal = 'wa' AND conta = ? AND contato = ? AND nome = ''");
-    foreach ((array)(isset($j['data'][0]) ? $j['data'] : [$j['data'] ?? []]) as $ct) { $tel = preg_replace('/\D/', '', explode('@', (string)($ct['id'] ?? $ct['remoteJid'] ?? ''))[0]); $nm = cvTxt((string)($ct['pushName'] ?? $ct['name'] ?? ''), 120); if ($tel !== '' && $nm !== '') $up->execute([$nm, (string)$conta['id'], $tel]); }
+  if (strpos($ev, 'contacts') !== false) {   /* os nomes e as fotos dos contatos (o nome da agenda do celular da loja ou o do perfil) */
+    zapContatosAplicar((string)$conta['id'], (array)(isset($j['data'][0]) ? $j['data'] : [$j['data'] ?? []]));
     return 0;
   }
   if (strpos($ev, 'messages') === false && !isset($j['data']['key'])) return 0;
@@ -460,6 +462,75 @@ function zapHistorico(string $id, int $chats = 60, int $porChat = 40): array {
   }
   zapAtualiza($id, ['hist_em' => agora(), 'erro' => '']);
   return ['conversas' => $nC, 'mensagens' => $nM];
+}
+/* 4.67: os nomes e as fotos dos contatos nas conversas de um número. Casa pelo endereço do contato no WhatsApp (o número ou o "@lid",
+   o endereço novo do WhatsApp que não mostra o número) e pelo telefone. O nome do cadastro do Play Space fica; nome só de números não entra. */
+function zapContatosAplicar(string $conta, array $L): int {
+  cvTabelas(); $db = db(); $por = [];
+  foreach ($L as $ct) { if (!is_array($ct)) continue; $jid = (string)($ct['remoteJid'] ?? $ct['id'] ?? ''); if ($jid === '' || strpos($jid, '@g.us') !== false) continue;
+    $nm = cvNomeOk(cvTxt((string)($ct['pushName'] ?? $ct['name'] ?? $ct['verifiedName'] ?? ''), 120)); $ft = cvTxt((string)($ct['profilePicUrl'] ?? $ct['profilePictureUrl'] ?? ''), 900);
+    if ($nm === '' && $ft === '') continue; $v = ['n' => $nm, 'f' => $ft];
+    $por[$jid] = $v; if (strpos($jid, '@s.whatsapp.net') !== false) { $d = preg_replace('/\D/', '', explode('@', $jid)[0]); if ($d !== '') $por[$d] = $v; } }
+  if (!$por) return 0;
+  $q = $db->prepare("SELECT id, contato, tel, nome, foto, ps_id FROM cv_conversas WHERE canal = 'wa' AND conta = ?"); $q->execute([$conta]);
+  $up = $db->prepare('UPDATE cv_conversas SET nome = ?, foto = ? WHERE id = ?'); $n = 0;
+  foreach ($q->fetchAll() as $c) {
+    $v = $por[(string)$c['contato']] ?? ((string)$c['tel'] !== '' ? ($por[(string)$c['tel']] ?? null) : null); if (!$v) continue;
+    $nome = $c['ps_id'] === null && $v['n'] !== '' ? $v['n'] : (cvNomeOk((string)$c['nome']) === '' && $v['n'] !== '' ? $v['n'] : (string)$c['nome']);
+    $foto = $v['f'] !== '' ? $v['f'] : (string)$c['foto'];
+    if ($nome !== (string)$c['nome'] || $foto !== (string)$c['foto']) { $up->execute([$nome, $foto, (int)$c['id']]); $n++; }
+  }
+  return $n;
+}
+/* busca na Evolution todos os contatos do número (com o nome e a foto) */
+function zapContatos(string $id): int {
+  $z = zapCfg(); $conta = zapConta($z, $id); $e = zapEvo($z, $conta);
+  [$st, $j] = http('POST', evoBase($e) . '/chat/findContacts/' . rawurlencode($e['instancia']), evoCab($e), ['where' => new stdClass()], 60);
+  if ($st >= 400 || !is_array($j)) return 0;
+  return zapContatosAplicar($id, isset($j[0]) ? $j : (array)($j['contacts'] ?? $j['records'] ?? []));
+}
+/* de tempos em tempos (no máximo a cada 10 minutos, depois da resposta, sem atrasar ninguém): liga o aviso dos contatos nos números que
+   conectaram antes da 4.67 e atualiza os nomes e as fotos */
+function zapMarca(): array {   /* 4.67: o que a aba WhatsApp compara a cada 3 s: a última mensagem guardada e o estado dos números */
+  $est = implode('|', array_map(fn($x) => (string)$x['id'] . ':' . ((string)($x['conectado_em'] ?? '') !== '' ? 1 : 0) . ':' . (string)($x['erro'] ?? ''), zapCfg()['contas']));
+  return ['marca' => (int)db()->query('SELECT MAX(id) FROM cv_mensagens')->fetchColumn(), 'numeros' => substr(sha1($est), 0, 12)];
+}
+function zapManutencaoDepois(): void {
+  if (!zapCfg()['contas'] || !aCada('zap_manut', 600)) return;
+  cvDepois(function () { $z = zapCfg();
+    foreach ($z['contas'] as $x) { if ((string)($x['conectado_em'] ?? '') === '') continue;
+      try { if ((int)($x['wh'] ?? 0) < 2) zapWebhookLigar($z, $x); } catch (Throwable $e) { }
+      try { zapContatos((string)$x['id']); } catch (Throwable $e) { } } });
+}
+/* 4.67: responder pelo WhatsApp da loja (a Evolution manda pelo número conectado); devolve o número da mensagem lá */
+function zapEnviar(array $cv, string $texto): string {
+  $z = zapCfg(); $conta = zapConta($z, (string)$cv['conta']); $e = zapEvo($z, $conta);
+  $para = (string)$cv['tel'] !== '' ? (string)$cv['tel'] : (string)$cv['contato'];
+  [$st, $j, $raw] = http('POST', evoBase($e) . '/message/sendText/' . rawurlencode($e['instancia']), evoCab($e), ['number' => $para, 'text' => $texto], 40);
+  if ($st === 401 || $st === 403) throw new RuntimeException('O servidor do WhatsApp recusou a chave (apikey). Confira em Insta → Contas.');
+  if ($st >= 400) {
+    $det = is_array($j) ? ($j['response']['message'] ?? null) : null;   /* (a Evolution explica em response.message, às vezes numa lista) */
+    $det = is_array($det) ? implode(' ', array_map(fn($x) => is_string($x) ? $x : (string)json_encode($x, JSON_UNESCAPED_UNICODE), $det)) : (string)$det;
+    $m = trim($det) !== '' ? cvTxt($det, 200) : msgErro($j, $raw, $st);
+    if (preg_match('/"exists"\s*:\s*false|exists.{0,4}false|not.?exists/i', (string)$raw)) throw new RuntimeException('Este número não tem WhatsApp.');
+    if (preg_match('/connection closed|not connected|connection lost|desconect/i', $m . ' ' . (string)$raw)) throw new RuntimeException('O WhatsApp de ' . (string)$conta['nome'] . ' está desconectado. Ligue de novo no Insta → Contas.');
+    throw new RuntimeException('O WhatsApp não mandou a mensagem: ' . $m);
+  }
+  return (string)($j['key']['id'] ?? $j['message']['key']['id'] ?? '');
+}
+/* 4.67: a foto, a figurinha, o áudio ou o vídeo de uma mensagem do WhatsApp (a Evolution baixa do WhatsApp e devolve em base64) */
+function zapMidia(int $msgId): array {
+  cvTabelas(); $q = db()->prepare("SELECT m.ext_id, m.tipo, c.conta, c.canal FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.id = ?"); $q->execute([$msgId]); $x = $q->fetch();
+  if (!$x || (string)$x['canal'] !== 'wa') throw new RuntimeException('Mensagem não encontrada.');
+  if (!in_array((string)$x['tipo'], ['foto', 'figurinha', 'audio', 'video'], true)) throw new RuntimeException('Esta mensagem não tem foto, áudio nem vídeo.');
+  $ext = (string)$x['ext_id']; if (strncmp($ext, 'env:', 4) === 0) $ext = substr($ext, 4);
+  if ($ext === '' || $ext[0] === 'h' && strlen($ext) === 25) throw new RuntimeException('Esta mídia não está mais no WhatsApp. Veja no celular da loja.');
+  $z = zapCfg(); $conta = zapConta($z, (string)$x['conta']); $e = zapEvo($z, $conta);
+  [$st, $j, $raw] = http('POST', evoBase($e) . '/chat/getBase64FromMediaMessage/' . rawurlencode($e['instancia']), evoCab($e), ['message' => ['key' => ['id' => $ext]], 'convertToMp4' => (string)$x['tipo'] === 'audio'], 60);
+  if ($st >= 400 || !is_array($j) || (string)($j['base64'] ?? '') === '') throw new RuntimeException('Não deu para abrir esta mídia agora. Veja no celular da loja.');
+  $b = (string)$j['base64']; if (strlen($b) > 12000000) throw new RuntimeException('Arquivo grande demais para abrir aqui. Veja no celular da loja.');
+  $mime = (string)($j['mimetype'] ?? ''); $mime = preg_match('#^(image|audio|video)/[\w.+-]+#', $mime, $mm) ? $mm[0] : ['foto' => 'image/jpeg', 'figurinha' => 'image/webp', 'audio' => 'audio/mp4', 'video' => 'video/mp4'][(string)$x['tipo']];
+  return ['mime' => $mime, 'b64' => $b];
 }
 
 /* ==========================================================
@@ -654,7 +725,7 @@ function zrHistorico(string $id, int $segundos = 20): array {
    4.43: RESPONDER NO INSTAGRAM PELO INSTA. Pedido do dono: "o Instagram eu não tô conseguindo responder por lá, eu tenho que conseguir
    responder". A resposta sai pela conta da loja: pelo Zernio (a caixa de entrada dele manda) ou pela API oficial (me/messages).
    A regra do Instagram: a loja responde à vontade até 24 h depois da última mensagem do cliente; depois disso, até 7 dias, com a marca
-   de atendimento humano (HUMAN_AGENT); passou de 7 dias, só pelo app do Instagram. O WhatsApp continua só para ver.
+   de atendimento humano (HUMAN_AGENT); passou de 7 dias, só pelo app do Instagram. 4.67: o WhatsApp responde daqui também (pela Evolution).
    A resposta fica guardada com "env:" + o número de lá; quando ela volta pela conferência ou pelo webhook, é a mesma (cvGuardar).
    ========================================================== */
 const CV_HUMANO = 23 * 3600;   /* (a partir daqui manda com a marca de atendimento humano: um pouco antes das 24 h, por segurança) */
@@ -665,7 +736,13 @@ function cvViaIg(string $conta): ?array {
 }
 /* pode responder esta conversa daqui? (a tela mostra a caixa de resposta ou o motivo) */
 function cvPodeResponder(array $cv): array {
-  if ((string)$cv['canal'] !== 'ig') return ['pode' => false, 'motivo' => 'Só para ver: a resposta continua no WhatsApp da loja.'];
+  if ((string)$cv['canal'] === 'wa') {   /* 4.67: o WhatsApp responde daqui também, pelo número da loja (sem prazo, como no celular) */
+    $x = null; foreach (zapCfg()['contas'] as $c) if ((string)$c['id'] === (string)$cv['conta']) $x = $c;
+    if (!$x) return ['pode' => false, 'motivo' => 'Este número saiu do Insta. Ligue de novo em Insta → Contas para responder daqui.'];
+    if ((string)($x['conectado_em'] ?? '') === '') return ['pode' => false, 'motivo' => 'O WhatsApp de ' . (string)$x['nome'] . ' está desconectado. Ligue de novo em Insta → Contas para responder daqui.'];
+    return ['pode' => true, 'conta' => (string)$x['nome'], 'ate' => ''];
+  }
+  if ((string)$cv['canal'] !== 'ig') return ['pode' => false, 'motivo' => 'Só para ver.'];
   $via = cvViaIg((string)$cv['conta']);
   if (!$via) return ['pode' => false, 'motivo' => 'Esta conta do Instagram saiu do Insta. Ligue de novo em Contas para responder daqui.'];
   if ($cv['cliente_em'] === null) return ['pode' => false, 'motivo' => 'O cliente ainda não escreveu nesta conversa. Pela regra do Instagram, a loja só responde quem mandou mensagem.'];
@@ -704,8 +781,22 @@ function cvEnviar(int $id, string $texto, string $chave = ''): array {
   if (!$cv) throw new RuntimeException('Conversa não encontrada.');
   $texto = cvTxt(str_replace("\r\n", "\n", $texto), 4000);
   if ($texto === '') throw new RuntimeException('Escreva a resposta antes de enviar.');
-  if (strlen($texto) > 1000) throw new RuntimeException('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.');
   $r = cvPodeResponder($cv); if (empty($r['pode'])) throw new RuntimeException((string)$r['motivo']);
+  if ((string)$cv['canal'] === 'wa') {   /* 4.67 */
+    $pega = function (string $onde, array $par) use ($db) { $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE ' . $onde . ' ORDER BY id DESC LIMIT 1'); $m->execute($par); $x = $m->fetch();
+      return $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null; };
+    /* (a mesma mensagem tentada de novo, com a mesma chave, depois de a internet cair na volta: não sai duas vezes) */
+    $arqK = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? pastaDados() . '/zap-env-' . $chave : '';
+    if ($arqK !== '' && is_file($arqK) && ($ja = $pega('id = ? AND conversa_id = ?', [(int)@file_get_contents($arqK), $id]))) return $ja;
+    $mid = zapEnviar($cv, $texto); $ext = 'env:' . ($mid !== '' ? $mid : ($arqK !== '' ? $chave : bin2hex(random_bytes(12))));
+    cvGuardar('wa', (string)$cv['conta'], (string)$cv['contato'], ['ext' => $ext, 'de' => 'loja', 'texto' => $texto, 'tipo' => 'texto', 'ts' => agoraTs()], [], false);
+    $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]); zapAtualiza((string)$cv['conta'], ['ultima' => agora()]);
+    $x = $pega('conversa_id = ? AND ext_id IN (?, ?)', [$id, $ext, substr($ext, 4)]);
+    if ($x && $arqK !== '') { @file_put_contents($arqK, (string)$x['id']);
+      if (aCada('zap_env_limpa', 86400)) foreach (glob(pastaDados() . '/zap-env-*') ?: [] as $f) if (@filemtime($f) < time() - 86400) @unlink($f); }
+    return $x ?: ['id' => 0, 'de' => 'loja', 'texto' => $texto, 'tipo' => 'texto', 'midia' => '', 'em' => agora()];
+  }
+  if (strlen($texto) > 1000) throw new RuntimeException('A resposta ficou grande demais para o Instagram. Divida em duas mensagens.');
   $via = cvViaIg((string)$cv['conta']); $humano = agoraTs() - (int)strtotime((string)$cv['cliente_em']) > CV_HUMANO;
   $chave = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? $chave : bin2hex(random_bytes(12));
   if ($via['tipo'] === 'zr') {

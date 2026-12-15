@@ -686,7 +686,7 @@ span.av.g { font-size: 22px; } .simul span.av { font-size: 15px; }
 
 /* 0.89: tudo o que é digitado aparece em maiúsculas (o valor também é convertido). Ficam de fora o login, a senha e os campos técnicos */
 input:not([type]), input[type="text"], input[type="search"], textarea { text-transform: uppercase; }
-#l-login, #g-login, #e-login, #w-url, #w-inst, #w-chave, #i-ip, #i-usuario, #zap-texto, #m-texto, input[readonly] { text-transform: none; }
+#l-login, #g-login, #e-login, #w-url, #w-inst, #w-chave, #i-ip, #i-usuario, #zap-texto, #m-texto, #zq-txt, input[readonly] { text-transform: none; }   /* 4.67: a resposta do WhatsApp sai como foi escrita */
 input::placeholder, textarea::placeholder { text-transform: none; }
 /* ---------- WhatsApp ---------- */
 .dias { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -2759,46 +2759,97 @@ button.bl-saldo.bl-alt svg { opacity: .55; }
 .cma-h span { text-transform: none; letter-spacing: 0; font: 600 12.5px var(--corpo, inherit); }
 .cma-gente { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .cma-fil .seg button { flex: none; padding: 0 16px; white-space: nowrap; } .cma-p .num { white-space: nowrap; }
-/* 4.65: a aba WhatsApp do gestor */
+/* 4.65: a aba WhatsApp do gestor. 4.67: a largura toda, uma coluna por número (as contas em cima, as conversas embaixo), "Ao vivo" e a
+   conversa aberta num painel com cara de WhatsApp, com a caixa de resposta */
+body.tela-zaps .miolo { max-width: none; }
 .zq { display: grid; gap: 14px; margin-top: 14px; min-width: 0; }
-.zq-fil { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.zq-fil .seg button { flex: none; padding: 0 14px; white-space: nowrap; }
-.zq-at { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+.zq-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.zq-bar .seg button { flex: none; padding: 0 14px; white-space: nowrap; }
+.zq-dir { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.zq-vivo { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font-size: 12.5px; font-weight: 800; white-space: nowrap; cursor: default; }
+.zq-vivo i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: zqVivo 1.8s ease-out infinite; }
+@keyframes zqVivo { 0% { box-shadow: 0 0 0 0 rgba(63, 143, 94, .55); } 80%, 100% { box-shadow: 0 0 0 7px rgba(63, 143, 94, 0); } }
+.zq-vivo.off { background: var(--erro-bg); color: var(--erro); } .zq-vivo.off i { animation: none; }
 .zq-aviso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: var(--aviso-bg); }
 .zq-aviso > svg { color: var(--aviso); flex: none; } .zq-aviso > span { flex: 1; min-width: 220px; font-size: 14px; }
-.zq-tot { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; font-weight: 700; color: var(--tinta-2); }
+.zq-tot { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; font-weight: 700; color: var(--tinta-2); }
 .zq-tot b { font: 800 20px var(--display); color: var(--tinta); margin-right: 3px; } .zq-tot .ruim b, .zq-tot em { color: var(--erro); } .zq-tot .bom b { color: var(--ok); } .zq-tot em { font-style: normal; }
-.zq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-.zq-card { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--borda); box-shadow: var(--sombra); text-align: left; color: inherit; min-width: 0; }
-button.zq-card:hover, a.zq-card:hover { border-color: var(--coral); } a.zq-card { text-decoration: none; } .zq-card.vazio { box-shadow: none; border-style: dashed; background: transparent; }
-.zq-card-cab { display: flex; align-items: center; gap: 8px; min-width: 0; } .zq-card-cab b { flex: 1; min-width: 0; font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.zq-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .zq-dot.off { background: var(--erro); }
-.zq-big { display: flex; align-items: baseline; gap: 8px; } .zq-big b { font: 800 34px/1 var(--display); color: var(--ok); } .zq-big.ruim b { color: var(--erro); }
-.zq-big span { display: grid; font-size: 13px; font-weight: 700; color: var(--tinta-2); } .zq-big em { font-style: normal; color: var(--erro); font-size: 12px; }
-.zq-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); } .zq-sub b { color: var(--tinta); }
-.zq-nl { font: 800 17px var(--display); color: var(--tinta-2); }
-.zq-cols { display: grid; grid-template-columns: repeat(var(--zq-n, 4), minmax(240px, 1fr)); gap: 12px; width: 0; min-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; overscroll-behavior-x: contain; }
-.zq-col { scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; max-height: max(400px, calc(100vh - 330px)); border-radius: 18px; background: var(--card); border: 1px solid var(--borda); overflow: hidden; scroll-margin: 12px; }
-.zq-col.pisca { animation: zqPisca 1.2s ease; } @keyframes zqPisca { 0%, 60% { border-color: var(--coral); box-shadow: 0 0 0 3px var(--pessego-2); } 100% { border-color: var(--borda); box-shadow: none; } }
-.zq-col-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borda); background: var(--creme-2); }
-.zq-col-cab .txt { flex: 1; min-width: 0; display: grid; } .zq-col-cab .txt b { font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zq-col-cab .txt small { font-size: 12px; color: var(--tinta-2); font-weight: 700; }
 .zq a.bt { text-decoration: none; color: var(--tinta); } .zq a.bt.forte { color: #fff; } .zq-ligar svg > path:first-child { fill: #25D366; stroke: #25D366; } .zq-ligar svg > path:nth-child(2) { stroke: #fff; }
-.zq-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; } .zq-ic.off { opacity: .45; filter: grayscale(1); }
-.zq-col-l { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; display: grid; align-content: start; gap: 3px; overscroll-behavior: contain; }
-.zq-c { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 12px; text-align: left; color: inherit; min-width: 0; }
-.zq-c:hover { background: var(--creme); } .zq-c.ag { background: var(--aviso-bg); } .zq-c.at { background: var(--erro-bg); }
-.zq-av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--creme-2); border: 1px solid var(--borda); font: 800 13px var(--display); }
-.zq-c .txt { flex: 1; min-width: 0; display: grid; gap: 1px; } .zq-c .txt b, .zq-c .txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.zq-c .txt b { font: 700 14px var(--display); } .zq-c .txt small { font-size: 12.5px; color: var(--tinta-2); }
-.zq-c .dir { flex: none; display: grid; justify-items: end; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
-.zq-esp { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--aviso); color: #fff; white-space: nowrap; } .zq-esp.at { background: var(--erro); }
-.zq-vazio { padding: 18px 12px; margin: 0; font-size: 13px; color: var(--tinta-2); }
-.zq-msgs { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
-.zq-dia { align-self: center; margin: 8px 0 4px; padding: 3px 10px; border-radius: 999px; background: var(--creme-2); border: 1px solid var(--borda); font-size: 11.5px; font-weight: 800; color: var(--tinta-2); }
-.zq-m { align-self: flex-start; max-width: 82%; padding: 8px 11px 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--borda); font-size: 14.5px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
-.zq-m.loja { align-self: flex-end; background: var(--ok-bg); border-color: transparent; } .zq-m .tp { font-weight: 800; color: var(--tinta-2); }
-.zq-m small { display: block; margin-top: 2px; text-align: right; font-size: 11px; color: var(--tinta-2); }
-@media (max-width: 819px) { .zq-cols { grid-template-columns: repeat(var(--zq-n, 4), 86%); } .zq-col { max-height: 72vh; } .zq-cards { grid-template-columns: 1fr 1fr; gap: 10px; } .zq-card { padding: 12px; } .zq-big b { font-size: 28px; } .zq-at { margin-left: 0; } }
+.zq-cols { display: grid; grid-template-columns: repeat(var(--zq-n, 4), minmax(270px, 1fr)); gap: 16px; width: 0; min-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; overscroll-behavior-x: contain; }
+.zq-col { scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; height: max(480px, calc(100vh - 296px)); border-radius: 20px; background: var(--card); border: 1px solid var(--borda); box-shadow: var(--sombra); overflow: hidden; }
+.zq-col.vazia { background: transparent; border-style: dashed; box-shadow: none; }
+.zq-col { container-type: inline-size; }   /* (coluna estreita, no notebook: o nome do número ganha o espaço do "Conectado") */
+@container (max-width: 290px) { .zq-on > span { display: none; } .zq-col-cab { padding-inline: 12px; } .zq-col-num { gap: 10px; } .zq-sem { padding: 6px 10px 6px 9px; gap: 7px; } .zq-sem b { font-size: 26px; } .zq-mini { font-size: 12px; } }
+.zq-col-cab { display: grid; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--borda); background: var(--creme-2); }
+.zq-col.vazia .zq-col-cab { background: transparent; border-bottom-style: dashed; }
+.zq-col-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.zq-col-top .txt { flex: 1; min-width: 0; display: grid; } .zq-col-top .txt b { font: 800 16px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-col-top .txt small { font-size: 12.5px; color: var(--tinta-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-col-top a.pill { text-decoration: none; }
+.zq-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; } .zq-ic.off { opacity: .45; filter: grayscale(1); }
+.zq-on { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--ok); white-space: nowrap; } .zq-on i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.zq-col-num { display: flex; align-items: center; gap: 14px; }
+.zq-sem { flex: none; display: flex; align-items: center; gap: 9px; padding: 7px 13px 7px 11px; border-radius: 14px; background: var(--ok-bg); }
+.zq-sem.ruim { background: var(--erro-bg); } .zq-sem b { font: 800 30px/1 var(--display); color: var(--ok); } .zq-sem.ruim b { color: var(--erro); }
+.zq-sem span { display: grid; font-size: 12.5px; font-weight: 800; color: var(--tinta); line-height: 1.25; } .zq-sem em { font-style: normal; font-size: 11.5px; color: var(--erro); } .zq-sem em.ok { color: var(--ok); }
+.zq-mini { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); } .zq-mini span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zq-mini b { color: var(--tinta); }
+.zq-ligar-c { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 28px 24px; text-align: center; color: var(--tinta-2); text-decoration: none; font-size: 13px; line-height: 1.45; }
+.zq-ligar-c > svg { opacity: .4; } .zq-ligar-c b { font: 800 15px var(--display); color: var(--tinta); } .zq-ligar-c:hover b { color: var(--coral); } .zq-ligar-c span { max-width: 240px; }
+.zq-col-l { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; display: grid; align-content: start; gap: 2px; overscroll-behavior: contain; }
+.zq-c { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 14px; text-align: left; color: inherit; min-width: 0; }
+.zq-c:hover { background: var(--creme); } .zq-c.ag { background: var(--aviso-bg); } .zq-c.at { background: var(--erro-bg); } .zq-c.sel { box-shadow: inset 0 0 0 2px #25D366; }
+.zq-av { --t: 44px; position: relative; flex: none; width: var(--t); height: var(--t); border-radius: 50%; display: grid; place-items: center; background: var(--av, #8A6D3B); color: #fff; font: 800 calc(var(--t) * .34) var(--display); overflow: hidden; }
+.zq-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--av, #8A6D3B); }
+.zq-c .txt { flex: 1; min-width: 0; display: grid; gap: 3px; } .zq-c .l1, .zq-c .l2 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.zq-c .l1 b { flex: 1; min-width: 0; font: 700 14.5px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zq-c .l1 time { flex: none; font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
+.zq-c .l2 small { flex: 1; min-width: 0; font-size: 13px; color: var(--tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-esp { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--aviso); color: #fff; white-space: nowrap; } .zq-esp.at { background: var(--erro); }
+.zq-vazio { padding: 22px 12px; margin: 0; font-size: 13px; color: var(--tinta-2); text-align: center; }
+.zq-pe { margin: 0; }
+/* 4.67: a conversa aberta: o painel do lado, com as cores do WhatsApp (claro e escuro) */
+.zq-chat { --zw-bg: #EFEAE2; --zw-in: #FFFFFF; --zw-out: #D9FDD3; --zw-cab: #F0F2F5; --zw-tx: #111B21; --zw-tx2: #667781; --zw-dia: #FFFFFF; --zw-campo: #FFFFFF; --zw-ponto: rgba(11, 20, 26, .06); --zw-mid: rgba(11, 20, 26, .06);
+  position: fixed; inset: 0; z-index: 60; display: flex; justify-content: flex-end; }
+:root[data-theme="dark"] .zq-chat { --zw-bg: #0B141A; --zw-in: #202C33; --zw-out: #005C4B; --zw-cab: #202C33; --zw-tx: #E9EDEF; --zw-tx2: #8696A0; --zw-dia: #182229; --zw-campo: #2A3942; --zw-ponto: rgba(255, 255, 255, .035); --zw-mid: rgba(255, 255, 255, .07); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .zq-chat { --zw-bg: #0B141A; --zw-in: #202C33; --zw-out: #005C4B; --zw-cab: #202C33; --zw-tx: #E9EDEF; --zw-tx2: #8696A0; --zw-dia: #182229; --zw-campo: #2A3942; --zw-ponto: rgba(255, 255, 255, .035); --zw-mid: rgba(255, 255, 255, .07); } }
+.zq-chat-fundo { position: absolute; inset: 0; background: rgba(20, 14, 10, .3); animation: zqFundo .18s ease; transition: opacity .18s; }
+.zq-chat-p { position: relative; width: min(580px, 100vw); height: 100%; display: flex; flex-direction: column; background: var(--zw-bg); color: var(--zw-tx); box-shadow: -14px 0 40px rgba(0, 0, 0, .2); animation: zqEntra .22s cubic-bezier(.2, .8, .2, 1); }
+.zq-chat.saindo .zq-chat-p { animation: zqSai .18s ease forwards; } .zq-chat.saindo .zq-chat-fundo { opacity: 0; }
+@keyframes zqEntra { from { transform: translateX(48px); opacity: 0; } } @keyframes zqSai { to { transform: translateX(48px); opacity: 0; } } @keyframes zqFundo { from { opacity: 0; } }
+.zq-chat-cab { display: flex; align-items: center; gap: 12px; padding: max(10px, env(safe-area-inset-top, 0px)) 14px 10px 8px; background: var(--zw-cab); border-bottom: 1px solid var(--zw-mid); }
+.zq-chat-cab .txt { flex: 1; min-width: 0; display: grid; } .zq-chat-cab .txt b { font: 700 16px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-chat-cab .txt small { font-size: 12.5px; color: var(--zw-tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-x { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--zw-tx2); } .zq-x:hover { background: var(--zw-mid); color: var(--zw-tx); }
+.zq-chat-m { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 7% 18px; display: flex; flex-direction: column; overscroll-behavior: contain; background-color: var(--zw-bg); background-image: radial-gradient(var(--zw-ponto) 1.2px, transparent 1.4px); background-size: 18px 18px; }
+.zq-chat-m > .marca { margin: auto 0; }
+.zq-chat-info { margin: auto; padding: 8px 14px; border-radius: 10px; background: var(--zw-dia); color: var(--zw-tx2); font-size: 13px; text-align: center; }
+.zq-dia { align-self: center; margin: 12px 0 4px; padding: 5px 12px; border-radius: 8px; background: var(--zw-dia); color: var(--zw-tx2); font-size: 12px; font-weight: 700; box-shadow: 0 1px .5px rgba(11, 20, 26, .13); }
+.zq-b { position: relative; align-self: flex-start; max-width: min(80%, 440px); margin-top: 10px; padding: 6px 9px 7px; border-radius: 9px; background: var(--zw-in); color: var(--zw-tx); box-shadow: 0 1px .5px rgba(11, 20, 26, .13); font-size: 14.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.zq-b.cont { margin-top: 2px; } .zq-b.out { align-self: flex-end; background: var(--zw-out); } .zq-b.env { opacity: .7; }
+.zq-b.in:not(.cont) { border-top-left-radius: 0; } .zq-b.out:not(.cont) { border-top-right-radius: 0; }
+.zq-b:not(.cont)::before { content: ''; position: absolute; top: 0; left: -8px; width: 8px; height: 13px; background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.zq-b.out:not(.cont)::before { left: auto; right: -8px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.zq-b .t { white-space: pre-wrap; } .zq-b > :not(.hr) + .t { display: block; margin-top: 5px; }
+.zq-b .hr { float: right; position: relative; top: 5px; margin-left: 10px; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; line-height: 1.4; color: var(--zw-tx2); white-space: nowrap; }
+.zq-tick { font-size: 11px; } .zq-tick.ok { color: #53BDEB; font-weight: 800; }
+.zq-b.so-mid { padding: 4px; } .zq-b.so-mid .hr { position: absolute; top: auto; right: 9px; bottom: 8px; margin: 0; padding: 1px 6px; border-radius: 8px; background: rgba(11, 20, 26, .45); color: #fff; }
+.zq-b.so-mid .zq-tick.ok { color: #fff; }
+.zq-outro { color: var(--zw-tx2); font-size: 13.5px; }
+.zq-mid { display: grid; place-items: center; width: min(300px, 62vw); min-height: 170px; border-radius: 6px; overflow: hidden; background: var(--zw-mid); color: var(--zw-tx2); font-size: 13px; font-weight: 700; text-align: center; padding: 10px; }
+.zq-mid.pronta { display: block; min-height: 0; padding: 0; background: none; } .zq-mid img { display: block; width: 100%; max-height: 380px; object-fit: cover; }
+.zq-mid.fig { width: 160px; min-height: 160px; } .zq-mid.fig img { object-fit: contain; max-height: 160px; }
+.zq-play { display: flex; align-items: center; gap: 10px; min-width: min(240px, 58vw); padding: 5px 14px 5px 5px; border-radius: 26px; background: var(--zw-mid); color: var(--zw-tx); font-size: 13.5px; font-weight: 700; text-align: left; }
+.zq-play svg { flex: none; width: 36px; height: 36px; padding: 9px 8px 9px 10px; border-radius: 50%; background: #00A884; color: #fff; fill: currentColor; stroke: none; }
+.zq-aud { display: block; width: min(290px, 60vw); height: 42px; } .zq-vid { display: block; width: min(300px, 62vw); max-height: 380px; border-radius: 6px; background: #000; }
+.zq-arq { display: block; padding: 8px 10px; border-radius: 6px; background: var(--zw-mid); font-size: 13.5px; font-weight: 700; }
+.zq-chat-pe { padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--zw-cab); border-top: 1px solid var(--zw-mid); }
+.zq-chat-f { display: flex; align-items: flex-end; gap: 8px; }
+.zq-chat-f textarea { flex: 1; min-width: 0; min-height: 46px; max-height: 160px; resize: none; border: 0; outline: 0; margin: 0; border-radius: 23px; padding: 12px 16px; background: var(--zw-campo); color: var(--zw-tx); font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.35; box-shadow: none; }
+.zq-chat-f textarea::placeholder { color: var(--zw-tx2); } .zq-chat-f textarea:focus-visible { box-shadow: 0 0 0 2px #00A884; }
+.zq-env { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #00A884; color: #fff; } .zq-env:hover { background: #008F72; } .zq-env svg { margin-left: -2px; }
+.zq-chat-dica { margin: 6px 8px 0; font-size: 11.5px; color: var(--zw-tx2); }
+.zq-chat-no { display: flex; align-items: center; gap: 10px; padding: 10px 6px; font-size: 13.5px; color: var(--zw-tx2); } .zq-chat-no > svg { flex: none; }
+@media (prefers-reduced-motion: reduce) { .zq-vivo i { animation: none; } .zq-chat-p, .zq-chat-fundo, .zq-chat.saindo .zq-chat-p { animation: none; } }
+@media (max-width: 819px) { .zq-cols { grid-template-columns: repeat(var(--zq-n, 4), 88%); gap: 12px; } .zq-col { height: 74vh; } .zq-dir { margin-left: 0; } .zq-chat-m { padding-inline: 12px; } .zq-b { max-width: 86%; } }
 .cma-p { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--borda); text-align: left; color: inherit; min-height: 66px; width: 100%; }
 .cma-p:hover { border-color: var(--coral); } .cma-p > svg { flex: none; color: var(--tinta-2); }
 .cma-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--creme-2); border: 1px solid var(--borda); font: 800 14px var(--display); }
@@ -3001,7 +3052,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.66';
+const VERSAO = '4.67';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -14835,19 +14886,32 @@ function folhaEquipe(u) {
 /* ---------- 4.65 (o dono: "uma aba que só vai aparecer para o gestor e essa aba vai ser um íconezinho de WhatsApp, onde eu vou conseguir
    visualizar os 4 números, Anália, Morumbi, Casatom e SDR ... as 4 conversas juntas e lá em cima vai ter as métricas, quantos clientes
    estão sem responder em cada unidade, clientes respondidos"): a aba WhatsApp, só do gestor. Os números ligados no Insta → Contas lado a
-   lado (Anália, Morumbi, Casa Tom e SDR; o que ainda não foi ligado aparece vazio, com o caminho para ligar). Em cima, as contas de cada
-   número: quantos estão sem resposta agora (o tempo em vermelho com 1 hora ou mais), quantos foram respondidos e quantos chamaram no
-   período, e o tempo médio de resposta. Embaixo, as conversas de cada número: quem aguarda resposta no alto, depois as mais recentes.
-   Tocar na conversa abre as mensagens, só para ver (a resposta continua no WhatsApp da loja; abrir aqui não marca como lida no Insta).
-   A tela se atualiza sozinha a cada 30 segundos ---------- */
-Object.assign(IC, { whats: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 8.6c.1 3.4 2.9 6.2 6.4 6.4l.9-1.7-2-1-.9.8a4.6 4.6 0 0 1-2.3-2.3l.8-.9-1-2z"/>' });
-let ZQ = { per: 'hoje', so: false, R: null, k: '', busca: false, erro: '', dif: 0, tm: 0, quando: 0 };
+   lado (Anália, Morumbi, Casa Tom e SDR; o que ainda não foi ligado aparece vazio, com o caminho para ligar).
+   4.67 (o dono: "o sistema tem que atualizar mais rápido ... eu tô tendo que apertar na bolinha pra dar o refresh", "eu quero visualizar a
+   conversa de uma maneira muito visual, muito fácil, muito prático, e se eu quiser responder por dentro do sistema, eu também quero essa
+   opção" e "reposicionar um pouquinho melhor as coisas ... tá muito junto. Tem um espaço para ser usado melhor"):
+   - a aba usa a largura toda (sem o painel da direita) e a altura da tela; cada número é uma coluna só: o nome, o número e as contas em
+     cima (sem resposta agora, respondidos, chamaram e o tempo médio de resposta do período), as conversas embaixo, com a foto do contato
+     quando o WhatsApp tem (senão as iniciais numa bolinha colorida);
+   - ao vivo: a cada 3 s a tela pergunta ao servidor se chegou mensagem (uma pergunta pequena, "zap_marca") e só então busca tudo de novo;
+     a bolinha verde "Ao vivo" mostra que está ligado (sem botão de atualizar);
+   - tocar na conversa abre o painel dela do lado, com cara de WhatsApp: balões, o dia, a hora, as fotos que abrem ali mesmo e os áudios e
+     vídeos que tocam ali; embaixo, a caixa para responder (sai pelo WhatsApp do número da loja; Enter envia, Shift+Enter pula linha).
+     Abrir aqui não marca como lida no Insta. ---------- */
+Object.assign(IC, { whats: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 8.6c.1 3.4 2.9 6.2 6.4 6.4l.9-1.7-2-1-.9.8a4.6 4.6 0 0 1-2.3-2.3l.8-.9-1-2z"/>',
+  zqEnvia: '<path d="M4.5 12.2L20 4.5l-4.2 15.3-3.9-6.4z"/><path d="M11.9 13.4L20 4.5"/>', zqPlay: '<path d="M8 5.5v13l10.5-6.5z"/>' });
+let ZQ = { per: 'hoje', so: false, R: null, k: '', busca: false, erro: '', dif: 0, tm: 0, quando: 0, marca: -1, nums: '', ok: true, perg: false, pintou: 0, env: false };
+let ZC = null;   /* a conversa aberta no painel: { id, c, n, M, resp, erro, sig, envK } */
+const ZQ_RASC = {}, ZQ_MID = {}, ZQ_MID_ERRO = {}, ZQ_MID_CARR = {};   /* o rascunho de cada conversa; as fotos e áudios já abertos (o endereço local) */
 const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i], ['Morumbi', /morumbi/i], ['Casa Tom', /casa\s*to[mn]/i], ['SDR', /\bsdr\b/i]];
 const ZQ_PRIO = [2, 3, 0, 1];   /* (a Casa Tom e o SDR primeiro: um número "Casa Tom Morumbi" é o da Casa Tom) */
+const ZQ_CORES = ['#1FA471', '#2E86C1', '#D4802A', '#C2459B', '#7A5BD6', '#D2453E', '#1C9C98', '#8A6D3B'];
 async function cvApi(acao, dados = {}) {   /* a API do Insta (api/conversas.php), com o login do Play Space */
-  let r; try { r = await fetch(API.replace(/api\.php$/, 'conversas.php'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Play': '1' }, body: JSON.stringify({ acao, ...dados }) }); }
-  catch (e) { throw new Error('Sem internet: não deu para buscar o WhatsApp agora.'); }
-  let j = null; try { j = await r.json(); } catch (e) { }
+  /* 4.67: com tempo limite (a internet que trava no meio não pode parar o "Ao vivo"; a mesma resposta tentada de novo não sai duas vezes) */
+  const ct = typeof AbortController === 'function' ? new AbortController() : null, tm = ct ? setTimeout(() => ct.abort(), ({ zap_marca: 8, conversa: 15, enviar: 50, zap_midia: 75 }[acao] || 30) * 1000) : 0;
+  let r; try { r = await fetch(API.replace(/api\.php$/, 'conversas.php'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Play': '1' }, body: JSON.stringify({ acao, ...dados }), signal: ct ? ct.signal : undefined }); }
+  catch (e) { clearTimeout(tm); throw new Error(e && e.name === 'AbortError' ? 'O servidor demorou para responder.' : 'Sem internet: não deu para falar com o WhatsApp agora.'); }
+  let j = null; try { j = await r.json(); } catch (e) { } finally { clearTimeout(tm); }
   if (!j || !j.ok) throw new Error((j && j.erro) || 'O servidor não respondeu. Tente de novo em instantes.');
   return j;
 }
@@ -14858,7 +14922,7 @@ function zqSlots(N) {
 }
 const zqTel = t => { const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
 function zqDur(s) {
-  if (s == null || isNaN(s)) return '—'; s = Math.max(0, Math.round(s)); if (s < 60) return 'menos de 1 min';
+  if (s == null || isNaN(s)) return '—'; s = Math.max(0, Math.round(s)); if (s < 60) return '< 1 min';
   const m = Math.round(s / 60); if (m < 60) return m + ' min';
   const h = Math.floor(m / 60), r = m % 60; if (h < 24) return h + ' h' + (r ? ' ' + r + ' min' : '');
   const d = Math.floor(h / 24); return d + (d === 1 ? ' dia' : ' dias');
@@ -14866,6 +14930,12 @@ function zqDur(s) {
 const zqEsp = c => c && c.aguarda ? Math.max(0, (Date.now() - ZQ.dif - dataDe(c.aguarda).getTime()) / 1000) : null;
 function zqQuando(t) { const d = dataDe(t); if (isNaN(d)) return ''; const h = new Date(Date.now() - ZQ.dif), o = new Date(h); o.setDate(o.getDate() - 1);
   return d.toDateString() === h.toDateString() ? hora(d) : d.toDateString() === o.toDateString() ? 'ontem' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1); }
+const zqNome = c => (c && (c.nome || zqTel(c.tel))) || 'Cliente';
+function zqAv(c, t) {   /* a foto do contato (quando o WhatsApp tem) ou as iniciais numa bolinha colorida */
+  const k = String((c && (c.tel || c.nome || c.id)) || ''), cor = ZQ_CORES[[...k].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % ZQ_CORES.length];
+  const nm = c && c.nome && !/^[\d\s+()-]+$/.test(c.nome) && c.nome !== 'Cliente' ? c.nome : '', ini = iniciais(nm);
+  return `<span class="zq-av" style="--av:${cor}${t ? ';--t:' + t + 'px' : ''}" aria-hidden="true">${ini ? esc(ini) : '<svg viewBox="0 0 24 24" width="58%" height="58%" fill="currentColor"><circle cx="12" cy="8.5" r="4.2"/><path d="M3.8 21a8.2 8.2 0 0 1 16.4 0z"/></svg>'}${c && c.foto ? `<img src="${esc(c.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
 function zqDemo() {   /* (prévia) números e conversas inventados */
   const ag = m => { const d = new Date(Date.now() - m * 60000); return isoDia(d) + ' ' + hora(d) + ':00'; };
   const cv = (id, nome, ultima, de, min, esp) => ({ id, canal: 'wa', nome, tel: '5511900000' + String(id).padStart(3, '0'), ultima, ultimaDe: de, em: ag(min), semResposta: esp != null, aguarda: esp != null ? ag(esp) : '' });
@@ -14877,21 +14947,40 @@ function zqDemo() {   /* (prévia) números e conversas inventados */
   for (const n of N) { n.semResposta = n.conversas.filter(c => c.aguarda).length; n.atrasadas = n.conversas.filter(c => c.aguarda && zqEsp(c) >= 3600).length; }
   return { periodo: ZQ.per, agora: '', numeros: N, servidor: true };
 }
-async function zqCarregar() { const k = ZQ.per; ZQ.busca = true; ZQ.erro = ''; zqStatus();
-  try { const R = MODO !== 'servidor' ? zqDemo() : (await cvApi('zap_quadro', { periodo: k })).quadro; if (ZQ.per === k) { if (R.agora) { const d = dataDe(R.agora); if (!isNaN(d)) ZQ.dif = Date.now() - d.getTime(); } ZQ.R = R; ZQ.k = k; ZQ.quando = Date.now(); } }
-  catch (e) { if (ZQ.per === k) { ZQ.erro = e.message || 'Não deu para buscar o WhatsApp.'; ZQ.k = k; } }
+async function zqCarregar() { const k = ZQ.per; ZQ.busca = true; ZQ.erro = '';
+  try { const r = MODO !== 'servidor' ? { quadro: zqDemo() } : await cvApi('zap_quadro', { periodo: k }), R = r.quadro;
+    if (ZQ.per === k) { if (R.agora) { const d = dataDe(R.agora); if (!isNaN(d)) ZQ.dif = Date.now() - d.getTime(); } ZQ.R = R; ZQ.k = k; ZQ.quando = Date.now(); ZQ.ok = true;
+      if (r.marca != null) { ZQ.marca = r.marca; ZQ.nums = r.numeros || ''; }
+      if (ZC) { const c = zqAchar(ZC.id); if (c) { ZC.c = { ...ZC.c, ...c.c }; ZC.n = c.n; zqChatCab(); } } } }
+  catch (e) { if (ZQ.per === k) { ZQ.erro = e.message || 'Não deu para buscar o WhatsApp.'; ZQ.k = k; ZQ.ok = false; } }
   ZQ.busca = false; zqPinta(); }
 function zqRolagem() { const r = {}, cs = $('#zq-cols'); if (cs) r._x = cs.scrollLeft; document.querySelectorAll('.zq-col-l[data-n]').forEach(l => { r[l.dataset.n] = l.scrollTop; }); return r; }
 function zqVolta(r) { const cs = $('#zq-cols'); if (cs && r._x) cs.scrollLeft = r._x; document.querySelectorAll('.zq-col-l[data-n]').forEach(l => { if (r[l.dataset.n]) l.scrollTop = r[l.dataset.n]; }); }
-function zqPinta() { const a = $('#zq-corpo'); if (!a) return; const r = zqRolagem(); a.innerHTML = zqCorpo(); zqVolta(r); zqStatus(); }
-function zqStatus() { const s = $('#zq-st'); if (s) s.textContent = ZQ.busca ? 'Atualizando…' : ZQ.quando ? 'Atualizado às ' + hora(new Date(ZQ.quando)) : ''; }
+function zqPinta() { const a = $('#zq-corpo'); ZQ.pintou = Date.now(); if (!a) return; const r = zqRolagem(); a.innerHTML = zqCorpo(); zqVolta(r); zqStatus(); }
+function zqStatus() { const s = $('#zq-st'); if (!s) return; const ok = ZQ.ok && !ZQ.erro;
+  s.className = 'zq-vivo' + (ok ? '' : ' off'); s.innerHTML = '<i aria-hidden="true"></i>' + (ok ? 'Ao vivo' : 'Sem conexão · tentando de novo');
+  s.title = ok ? 'Atualiza sozinho: a mensagem nova aparece em poucos segundos' + (ZQ.quando ? ' · conferido às ' + hora(new Date(ZQ.quando)) : '') : ZQ.erro || ''; }
+/* o relógio da aba: a cada 3 s, a pergunta pequena ao servidor; mudou alguma coisa, busca tudo (e a conversa aberta) */
+async function zqTique() {
+  if (S.tela !== 'zaps' || !gestor()) { if (ZC) zqFechar(); return; }
+  if (document.hidden || ZQ.busca || ZQ.perg) return;
+  if (ZQ.R && Date.now() - ZQ.pintou > 30000) zqPinta();   /* (o tempo de espera de cada um anda sozinho) */
+  if (MODO !== 'servidor') return;
+  if (ZC && (!ZC.resp || (ZC.erro && !ZC.M)) && !ZC.busc) zqChatBuscar(true);   /* (a conversa aberta que não carregou: de novo) */
+  if (!ZQ.R || ZQ.k !== ZQ.per || Date.now() - ZQ.quando > 60000) { zqCarregar(); return; }
+  ZQ.perg = true;
+  try { const r = await cvApi('zap_marca'); const mudou = r.marca !== ZQ.marca || r.numeros !== ZQ.nums; ZQ.marca = r.marca; ZQ.nums = r.numeros; ZQ.ok = true;
+    if (mudou) { zqCarregar(); if (ZC) zqChatBuscar(false); } }
+  catch (e) { ZQ.ok = false; }
+  finally { ZQ.perg = false; zqStatus(); }
+}
 function telaZaps() { if (!gestor()) return '';
   setTimeout(() => { if (S.tela === 'zaps' && !ZQ.busca && (ZQ.k !== ZQ.per || Date.now() - ZQ.quando > 30000)) zqCarregar(); }, 0);
-  if (!ZQ.tm) ZQ.tm = setInterval(() => { if (S.tela === 'zaps' && gestor() && !document.hidden && !ZQ.busca) zqCarregar(); }, 30000);
+  if (!ZQ.tm) { ZQ.tm = setInterval(zqTique, 3000); document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tela === 'zaps') zqTique(); }); }
   const r = zqRolagem(); requestAnimationFrame(() => zqVolta(r));   /* (a sincronia redesenha a tela: cada coluna fica onde estava) */
   const selP = `<div class="seg" role="group" aria-label="Período">${[['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-per" data-v="${v}" aria-pressed="${ZQ.per === v}">${n}</button>`).join('')}</div>`;
   const selV = `<div class="seg" role="group" aria-label="Quais conversas">${[[false, 'Todas as conversas'], [true, 'Só sem resposta']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-so" data-v="${v ? 1 : 0}" aria-pressed="${ZQ.so === v}">${n}</button>`).join('')}</div>`;
-  return faixa('WhatsApp', 'Só o gestor · os números da loja lado a lado') + `<section class="zq"><div class="zq-fil">${selP}${selV}<span class="zq-at"><span id="zq-st" aria-live="polite"></span><button type="button" class="bt so-ic tap" data-act="zq-atu" title="Atualizar agora" aria-label="Atualizar agora">${ic(IC.renova, 18)}</button><a class="bt tap zq-ligar" href="insta/#contas" target="_blank" rel="noopener" title="Abre o Insta → Contas: conectar um número pelo QR Code">${ic(IC.whats, 18)} Ligar os números</a></span></div><div id="zq-corpo">${zqCorpo()}</div></section>`; }
+  return faixa('WhatsApp', 'Só o gestor · os números da loja lado a lado') + `<section class="zq"><div class="zq-bar">${selP}${selV}<span class="zq-dir"><span id="zq-st" class="zq-vivo" role="status"><i aria-hidden="true"></i>Ao vivo</span><a class="bt tap zq-ligar" href="insta/#contas" target="_blank" rel="noopener" title="Abre o Insta → Contas: conectar um número pelo QR Code">${ic(IC.whats, 18)} Ligar os números</a></span></div><div id="zq-corpo">${zqCorpo()}</div></section>`; }
 function zqCorpo() {
   if (ZQ.k !== ZQ.per || (ZQ.busca && !ZQ.R)) return '<p class="explica">Buscando as conversas do WhatsApp…</p>';
   if (ZQ.erro && !ZQ.R) return `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZQ.erro)}</span></div>`;
@@ -14900,40 +14989,154 @@ function zqCorpo() {
     + (!N.length ? `<div class="zq-aviso">${ic(IC.whats, 22)}<span><b>Nenhum número de WhatsApp ligado ainda.</b> Ligue os números da Anália, do Morumbi, da Casa Tom e do SDR no Insta → Contas (o celular de cada número lê o QR Code). Depois disso, as conversas aparecem aqui sozinhas.</span><a class="bt forte tap" href="insta/#contas" target="_blank" rel="noopener">Ligar os números</a></div>` : '');
   const tSem = N.reduce((a, n) => a + (n.semResposta || 0), 0), tResp = N.reduce((a, n) => a + (n.respondidas || 0), 0), tCh = N.reduce((a, n) => a + (n.chamaram || 0), 0), tAt = N.reduce((a, n) => a + (n.atrasadas || 0), 0);
   const tot = N.length ? `<div class="zq-tot"><span class="${tSem ? 'ruim' : 'bom'}"><b class="num">${tSem}</b> sem resposta agora${tAt ? ` <em>(${tAt} há mais de 1 h)</em>` : ''}</span><span><b class="num">${tResp}</b> ${tResp === 1 ? 'respondido' : 'respondidos'} ${perN}</span><span><b class="num">${tCh}</b> ${tCh === 1 ? 'chamou' : 'chamaram'} ${perN}</span></div>` : '';
-  const card = (s, i) => { const n = s.n;
-    if (!n) return `<a class="zq-card vazio tap" href="insta/#contas" target="_blank" rel="noopener" title="Ligar o número de ${esc(s.nome)} pelo QR Code"><div class="zq-card-cab"><i class="zq-dot off" aria-hidden="true"></i><b>${esc(s.nome)}</b></div><span class="zq-nl">Ainda não ligado</span><small class="zq-sub">Toque para ligar pelo QR Code</small></a>`;
-    const sem = n.semResposta || 0, on = n.conectado && !n.erro;
-    return `<button type="button" class="zq-card tap" data-act="zq-ir" data-i="${i}" title="Ver as conversas de ${esc(s.nome)}"><div class="zq-card-cab"><i class="zq-dot${on ? '' : ' off'}" aria-hidden="true"></i><b>${esc(s.nome)}</b>${on ? '' : '<span class="pill p-erro">Desconectado</span>'}</div>
-      <div class="zq-big ${sem ? 'ruim' : 'bom'}"><b class="num">${sem}</b><span>sem resposta${n.atrasadas ? `<em>${n.atrasadas} há mais de 1 h</em>` : ''}</span></div>
-      <div class="zq-sub"><span><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondido' : 'respondidos'}</span><span><b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'}</span><span>Resposta em <b>${n.tempoMedio == null ? '—' : zqDur(n.tempoMedio)}</b></span></div></button>`; };
-  const linha = c => { const s = zqEsp(c), at = s != null && s >= 3600, prev = (c.ultimaDe === 'loja' ? 'Loja: ' : '') + (c.ultima || '');
-    return `<button type="button" class="zq-c tap${s != null ? (at ? ' at' : ' ag') : ''}" data-act="zq-ver" data-id="${c.id}"><span class="zq-av" aria-hidden="true">${esc(iniciais(c.nome) || '?')}</span><span class="txt"><b>${esc(c.nome || zqTel(c.tel) || 'Sem nome')}</b><small>${esc(prev) || '&nbsp;'}</small></span><span class="dir"><span>${esc(zqQuando(c.em))}</span>${s != null ? `<span class="zq-esp${at ? ' at' : ''}" title="Aguardando resposta há ${zqDur(s)}">${zqDur(s)}</span>` : ''}</span></button>`; };
-  const coluna = (s, i) => { const n = s.n, L = n ? (n.conversas || []).filter(c => !ZQ.so || c.aguarda) : [];
-    const cab = `<div class="zq-col-cab"><span class="zq-ic${n && n.conectado && !n.erro ? '' : ' off'}" aria-hidden="true">${ic(IC.whats, 28, 1.8)}</span><span class="txt"><b>${esc(s.nome)}</b><small>${n ? esc(zqTel(n.numero) || n.nome || '') : 'Ainda não ligado'}</small></span>${n && n.semResposta ? `<span class="pill p-erro">${n.semResposta}</span>` : ''}</div>`;
-    const corpo = !n ? '<p class="zq-vazio">Este número ainda não foi ligado. Ligue no Insta → Contas.</p>' : !L.length ? `<p class="zq-vazio">${ZQ.so ? 'Ninguém sem resposta. Tudo em dia.' : 'Nenhuma conversa ainda.'}</p>` : L.map(linha).join('');
-    return `<div class="zq-col" id="zq-col-${i}">${cab}<div class="zq-col-l" data-n="${esc(n ? n.id : 'x' + i)}">${corpo}</div></div>`; };
-  return aviso + tot + (N.length ? `<div class="zq-cards">${SL.map(card).join('')}</div><div class="zq-cols" id="zq-cols" style="--zq-n:${SL.length}">${SL.map(coluna).join('')}</div><p class="explica">Só para ver: para responder, use o WhatsApp da loja. "Sem resposta" é quem escreveu nos últimos 7 dias e ainda não teve resposta; o tempo fica vermelho com 1 hora ou mais. Respondidos e chamaram contam ${perN}.</p>` : '');
+  const linha = c => { const s = zqEsp(c), at = s != null && s >= 3600, prev = (c.ultimaDe === 'loja' ? 'Você: ' : '') + (c.ultima || '');
+    return `<button type="button" class="zq-c tap${s != null ? (at ? ' at' : ' ag') : ''}${ZC && ZC.id === c.id ? ' sel' : ''}" data-act="zq-ver" data-id="${c.id}">${zqAv(c)}<span class="txt"><span class="l1"><b>${esc(zqNome(c))}</b><time>${esc(zqQuando(c.em))}</time></span><span class="l2"><small>${esc(prev) || '&nbsp;'}</small>${s != null ? `<span class="zq-esp${at ? ' at' : ''}" title="Aguardando resposta há ${zqDur(s)}">${zqDur(s)}</span>` : ''}</span></span></button>`; };
+  const coluna = (s, i) => { const n = s.n, L = n ? (n.conversas || []).filter(c => !ZQ.so || c.aguarda) : [], on = !!(n && n.conectado && !n.erro), sem = n ? n.semResposta || 0 : 0;
+    if (!n) return `<div class="zq-col vazia" id="zq-col-${i}"><div class="zq-col-cab"><div class="zq-col-top"><span class="zq-ic off" aria-hidden="true">${ic(IC.whats, 30, 1.8)}</span><span class="txt"><b>${esc(s.nome)}</b><small>Ainda não ligado</small></span></div></div>
+      <a class="zq-ligar-c tap" href="insta/#contas" target="_blank" rel="noopener">${ic(IC.whats, 34, 1.6)}<b>Ligar o número de ${esc(s.nome)}</b><span>O celular deste número lê o QR Code no Insta → Contas. Depois as conversas aparecem aqui sozinhas.</span></a></div>`;
+    const cab = `<div class="zq-col-cab"><div class="zq-col-top"><span class="zq-ic${on ? '' : ' off'}" aria-hidden="true">${ic(IC.whats, 30, 1.8)}</span><span class="txt"><b>${esc(s.nome)}</b><small>${esc(zqTel(n.numero) || n.nome || '')}</small></span>${on ? '<span class="zq-on" title="Conectado"><i aria-hidden="true"></i><span>Conectado</span></span>' : '<a class="pill p-erro tap" href="insta/#contas" target="_blank" rel="noopener" title="Ligar de novo pelo QR Code">Desconectado</a>'}</div>
+      <div class="zq-col-num"><div class="zq-sem ${sem ? 'ruim' : 'bom'}"><b class="num">${sem}</b><span>sem resposta${n.atrasadas ? `<em>${n.atrasadas} há mais de 1 h</em>` : sem ? '' : '<em class="ok">tudo em dia</em>'}</span></div>
+        <div class="zq-mini"><span><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondido' : 'respondidos'}</span><span><b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'}</span><span>resposta em <b>${n.tempoMedio == null ? '—' : zqDur(n.tempoMedio)}</b></span></div></div></div>`;
+    const corpo = !L.length ? `<p class="zq-vazio">${ZQ.so ? 'Ninguém sem resposta. Tudo em dia.' : 'Nenhuma conversa ainda.'}</p>` : L.map(linha).join('');
+    return `<div class="zq-col" id="zq-col-${i}">${cab}<div class="zq-col-l" data-n="${esc(n.id)}">${corpo}</div></div>`; };
+  return aviso + tot + (N.length ? `<div class="zq-cols" id="zq-cols" style="--zq-n:${SL.length}">${SL.map(coluna).join('')}</div><p class="explica zq-pe">Toque numa conversa para ver e responder. "Sem resposta": escreveu nos últimos 7 dias e ainda não teve resposta (vermelho com 1 hora ou mais).</p>` : '');
 }
-async function zqVer(id) {
-  const R = ZQ.R || {}, n = (R.numeros || []).find(x => (x.conversas || []).some(c => c.id === id)), c = n ? n.conversas.find(x => x.id === id) : null;
-  const nome = c ? c.nome || zqTel(c.tel) || 'Conversa' : 'Conversa', s = zqEsp(c);
-  abrirFolha(esc(nome), `<p class="explica" style="margin-top:0">${esc([n ? n.nome : '', c ? zqTel(c.tel) : ''].filter(Boolean).join(' · '))}${s != null ? ` · <b style="color:${s >= 3600 ? 'var(--erro)' : 'var(--aviso)'}">aguardando resposta há ${zqDur(s)}</b>` : ''}</p>
-    <div class="zq-msgs" id="zq-msgs" data-id="${id}"><p class="explica">Carregando a conversa…</p></div>
-    <p class="explica">Só para ver: para responder, use o WhatsApp da loja.</p>`);
-  let M;
-  try { M = MODO !== 'servidor' ? zqDemoMsgs(c) : (await cvApi('conversa', { id, naoMarcar: true })).mensagens || []; }
-  catch (e) { const a = $('#zq-msgs'); if (a && +a.dataset.id === id) a.innerHTML = `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(e.message)}</span></div>`; return; }
-  const a = $('#zq-msgs'); if (!a || +a.dataset.id !== id) return;
-  let ult = '';
-  a.innerHTML = M.length ? M.map(m => { const d = dataDe(m.em), dia = isNaN(d) ? '' : d.toDateString(); let h = '';
-    if (dia && dia !== ult) { h += `<div class="zq-dia">${esc(zqQuando(m.em) === 'ontem' ? 'Ontem' : d.toDateString() === new Date(Date.now() - ZQ.dif).toDateString() ? 'Hoje' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear())}</div>`; ult = dia; }
-    const tp = m.tipo && m.tipo !== 'texto' ? `<span class="tp">${{ foto: 'Foto', video: 'Vídeo', audio: 'Áudio', arquivo: 'Arquivo', figurinha: 'Figurinha' }[m.tipo] || 'Mensagem'}</span>${m.texto ? '<br>' : ''}` : '';
-    return h + `<div class="zq-m ${m.de === 'loja' ? 'loja' : 'cli'}">${tp}${esc(m.texto || '')}<small>${m.de === 'loja' ? 'Loja · ' : ''}${isNaN(d) ? '' : hora(d)}</small></div>`; }).join('') : '<p class="explica">Ainda sem mensagens nesta conversa.</p>';
-  const f = $('#folha .folha'); if (f) f.scrollTop = f.scrollHeight;
+/* ---------- o painel da conversa (fora da tela da aba: a sincronia do Play Space redesenha a aba sem apagar o que está sendo escrito) ---------- */
+function zqAchar(id) { for (const n of (ZQ.R && ZQ.R.numeros) || []) { const c = (n.conversas || []).find(x => x.id === id); if (c) return { c, n }; } return null; }
+function zqVer(id) {
+  const a = zqAchar(id); if (!a) return;
+  if (ZC && ZC.id === id && $('#zq-chat')) { const t = $('#zq-txt'); if (t) t.focus(); return; }
+  ZC = { id, c: a.c, n: a.n, M: null, resp: null, erro: '', sig: '', envK: null };
+  let p = $('#zq-chat'); if (!p) { p = document.createElement('div'); p.id = 'zq-chat'; p.className = 'zq-chat'; document.body.appendChild(p); }
+  p.innerHTML = `<div class="zq-chat-fundo" data-act="zq-fechar"></div><section class="zq-chat-p" role="dialog" aria-modal="true" aria-labelledby="zq-chat-nome">
+    <header class="zq-chat-cab" id="zq-chat-cab"></header><div class="zq-chat-m" id="zq-chat-m"><p class="zq-chat-info">Carregando a conversa…</p></div><div class="zq-chat-pe" id="zq-chat-pe"></div></section>`;
+  zqChatCab(); zqChatPe(); zqMarcaSel(); zqChatBuscar(true);
 }
-function zqDemoMsgs(c) { if (!c) return []; const t = m => { const d = new Date(Date.now() - m * 60000); return isoDia(d) + ' ' + hora(d) + ':00'; };
-  return c.ultimaDe === 'loja' ? [{ de: 'cliente', texto: 'Oi, tudo bem? Queria uma informação.', tipo: 'texto', em: t(60) }, { de: 'loja', texto: 'Oi! Claro, pode falar.', tipo: 'texto', em: t(55) }, { de: 'loja', texto: c.ultima, tipo: 'texto', em: c.em }]
-    : [{ de: 'loja', texto: 'Oi! Em que posso ajudar?', tipo: 'texto', em: t(300) }, { de: 'cliente', texto: '', tipo: 'foto', em: c.aguarda }, { de: 'cliente', texto: c.ultima, tipo: 'texto', em: c.em }]; }
+function zqMarcaSel() { document.querySelectorAll('.zq-c[data-act="zq-ver"]').forEach(b => b.classList.toggle('sel', !!ZC && +b.dataset.id === ZC.id)); }
+function zqFechar() { const p = $('#zq-chat'); if (ZC) { const t = $('#zq-txt'); if (t) ZQ_RASC[ZC.id] = t.value; } ZC = null; if (p) { p.classList.add('saindo'); setTimeout(() => p.remove(), 180); } zqMarcaSel(); }
+function zqChatCab() { const h = $('#zq-chat-cab'); if (!h || !ZC) return; const c = ZC.c, n = ZC.n, s = zqEsp(c), sl = n && zqSlots([n]).find(x => x.n === n);
+  h.innerHTML = `<button type="button" class="zq-x tap" data-act="zq-fechar" aria-label="Fechar a conversa">${ic(IC.x, 22, 2.2)}</button>${zqAv(c, 44)}<div class="txt"><b id="zq-chat-nome">${esc(zqNome(c))}</b><small>${esc([zqTel(c.tel), sl ? 'WhatsApp ' + sl.nome : ''].filter(Boolean).join(' · '))}</small></div>${s != null ? `<span class="zq-esp${s >= 3600 ? ' at' : ''}" title="Aguardando resposta">aguarda há ${zqDur(s)}</span>` : ''}`; }
+function zqDiaTxt(d) { const h = new Date(Date.now() - ZQ.dif), o = new Date(h); o.setDate(o.getDate() - 1);
+  return d.toDateString() === h.toDateString() ? 'Hoje' : d.toDateString() === o.toDateString() ? 'Ontem' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function zqMidHtml(m) {   /* a foto, a figurinha, o áudio ou o vídeo: abre ali mesmo (a foto e a figurinha abrem sozinhas quando aparecem) */
+  const u = ZQ_MID[m.id], er = ZQ_MID_ERRO[m.id], carr = ZQ_MID_CARR[m.id], t = m.tipo;
+  if (!m.id) return '';
+  if (t === 'foto' || t === 'figurinha') return u ? `<a class="zq-mid ${t === 'figurinha' ? 'fig' : 'foto'} pronta" href="${u}" target="_blank" rel="noopener" title="Abrir a foto"><img src="${u}" alt="${t === 'foto' ? 'Foto' : 'Figurinha'}"></a>`
+    : `<button type="button" class="zq-mid ${t === 'figurinha' ? 'fig' : 'foto'} tap" data-act="zq-mid" data-id="${m.id}" data-auto="1">${er ? `<span>${esc(er)}</span>` : `<span>${carr ? 'Abrindo a ' + (t === 'foto' ? 'foto' : 'figurinha') + '…' : '📷 Ver a ' + (t === 'foto' ? 'foto' : 'figurinha')}</span>`}</button>`;
+  if (t === 'audio') return u ? `<audio class="zq-aud" controls preload="metadata" src="${u}"></audio>` : `<button type="button" class="zq-play tap" data-act="zq-mid" data-id="${m.id}">${ic(IC.zqPlay, 18, 0)}<span>${er ? esc(er) : carr ? 'Abrindo o áudio…' : 'Ouvir o áudio'}</span></button>`;
+  if (t === 'video') return u ? `<video class="zq-vid" controls preload="metadata" src="${u}"></video>` : `<button type="button" class="zq-mid foto tap" data-act="zq-mid" data-id="${m.id}"><span>${er ? esc(er) : carr ? 'Abrindo o vídeo…' : '🎬 Ver o vídeo'}</span></button>`;
+  if (t === 'arquivo') return '<span class="zq-arq">📎 Arquivo · veja no celular da loja</span>';
+  return '';
+}
+function zqMsgHtml(m, ant) {
+  const d = dataDe(m.em), out = m.de === 'loja', cont = ant && ant.de === m.de && !isNaN(d) && Math.abs(d - dataDe(ant.em)) < 600000 && dataDe(ant.em).toDateString() === d.toDateString();
+  const mid = m.tipo && m.tipo !== 'texto' ? zqMidHtml(m) : '', vazio = !m.texto && !mid ? '<i class="zq-outro">Mensagem que não dá para mostrar aqui</i>' : '';
+  const hr = `<span class="hr">${isNaN(d) ? '' : hora(d)}${out ? (m.enviando ? '<span class="zq-tick" title="Enviando">🕓</span>' : '<span class="zq-tick ok" title="Enviada">✓</span>') : ''}</span>`;
+  return `<div class="zq-b ${out ? 'out' : 'in'}${cont ? ' cont' : ''}${m.enviando ? ' env' : ''}${mid && !m.texto && m.tipo !== 'audio' && m.tipo !== 'arquivo' ? ' so-mid' : ''}" data-m="${m.id || ''}">${mid}${m.texto ? `<span class="t">${esc(m.texto)}</span>` : vazio}${hr}</div>`;
+}
+function zqMsgsHtml(M, de = 0) {   /* de: a partir de qual mensagem (o resto já está na tela) */
+  let h = '', ult = de > 0 ? (() => { const d = dataDe(M[de - 1].em); return isNaN(d) ? '' : d.toDateString(); })() : '';
+  for (let i = de; i < M.length; i++) { const m = M[i], d = dataDe(m.em), dia = isNaN(d) ? '' : d.toDateString();
+    if (dia && dia !== ult) { h += `<div class="zq-dia">${esc(zqDiaTxt(d))}</div>`; ult = dia; }
+    h += zqMsgHtml(m, i > 0 && dia === (isNaN(dataDe(M[i - 1].em)) ? '' : dataDe(M[i - 1].em).toDateString()) ? M[i - 1] : null); }
+  return h;
+}
+function zqPertoDoFim(a) { return a.scrollHeight - a.scrollTop - a.clientHeight < 140; }
+function zqChatPinta(rolar) {
+  const a = $('#zq-chat-m'); if (!a || !ZC) return;
+  if (ZC.erro && !ZC.M) { a.innerHTML = `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZC.erro)}</span></div>`; return; }
+  const M = ZC.M || [], sig = M.map(m => (m.id || 'e') + (m.enviando ? '*' : '')).join(','), perto = zqPertoDoFim(a);
+  if (sig === ZC.sig && a.childElementCount) { if (rolar) a.scrollTop = a.scrollHeight; return; }
+  const antes = ZC.sig, base = antes ? antes.split(',') : [];
+  if (antes && !antes.includes('*') && sig.startsWith(antes + ',') && a.querySelector('.zq-b')) a.insertAdjacentHTML('beforeend', zqMsgsHtml(M, base.length));   /* (só as novas: o áudio que está tocando não para) */
+  else a.innerHTML = M.length ? zqMsgsHtml(M) : '<p class="zq-chat-info">Ainda sem mensagens nesta conversa.</p>';
+  ZC.sig = sig;
+  if (rolar || perto) a.scrollTop = a.scrollHeight;
+  zqMidAuto();
+}
+let ZQ_OBS = null;
+function zqMidAuto() {   /* as fotos e figurinhas abrem quando aparecem na tela (duas de cada vez) */
+  const a = $('#zq-chat-m'); if (!a || !('IntersectionObserver' in window)) return;
+  if (!ZQ_OBS || ZQ_OBS.root !== a) { if (ZQ_OBS) ZQ_OBS.disconnect(); ZQ_OBS = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ZQ_OBS.unobserve(e.target); zqMidia(+e.target.dataset.id, true); } }), { root: a, rootMargin: '200px 0px' }); }
+  a.querySelectorAll('.zq-mid[data-auto]:not([data-obs])').forEach(b => { b.dataset.obs = '1'; ZQ_OBS.observe(b); });
+}
+let ZQ_MID_FILA = 0;
+async function zqMidia(id, auto) {
+  if (!id || ZQ_MID[id] || ZQ_MID_CARR[id] || (auto && ZQ_MID_ERRO[id])) return;
+  if (auto && ZQ_MID_FILA >= 2) { setTimeout(() => zqMidia(id, true), 700); return; }
+  ZQ_MID_CARR[id] = 1; delete ZQ_MID_ERRO[id]; ZQ_MID_FILA++; zqMidTroca(id);
+  try {
+    let mime, b64;
+    if (MODO !== 'servidor') { await new Promise(r => setTimeout(r, 350)); mime = 'image/svg+xml'; b64 = btoa('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220"><rect width="320" height="220" fill="#F5BEA9"/><circle cx="110" cy="90" r="34" fill="#FCE3D8"/><path d="M0 220l110-90 70 60 50-40 90 70z" fill="#E25B3F"/></svg>'); }
+    else { const r = await cvApi('zap_midia', { id }); mime = r.mime; b64 = r.b64; }
+    const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    ZQ_MID[id] = URL.createObjectURL(new Blob([u8], { type: mime }));
+  } catch (e) { ZQ_MID_ERRO[id] = e.message || 'Não deu para abrir agora.'; }
+  finally { delete ZQ_MID_CARR[id]; ZQ_MID_FILA--; }
+  zqMidTroca(id, !auto);
+}
+function zqMidTroca(id, tocar) {   /* troca só o pedaço da mídia no balão */
+  if (!ZC || !ZC.M) return; const m = ZC.M.find(x => x.id === id), b = document.querySelector(`#zq-chat-m .zq-b[data-m="${id}"]`); if (!m || !b) return;
+  const velho = b.querySelector('.zq-mid, .zq-play, .zq-aud, .zq-vid'); if (!velho) return;
+  const a = $('#zq-chat-m'), perto = a && zqPertoDoFim(a), tmp = document.createElement('div'); tmp.innerHTML = zqMidHtml(m); const novo = tmp.firstElementChild; if (!novo) return;
+  velho.replaceWith(novo); zqMidAuto();
+  const img = novo.querySelector && novo.querySelector('img'); if (img && perto) img.addEventListener('load', () => { a.scrollTop = a.scrollHeight; }, { once: true });
+  if (tocar && (novo.tagName === 'AUDIO' || novo.tagName === 'VIDEO')) novo.play().catch(() => { });
+}
+async function zqChatBuscar(rolar) {
+  if (!ZC) return; const id = ZC.id, eu = ZC; eu.busc = (eu.busc || 0) + 1;
+  try {
+    let M, conversa = null;
+    if (MODO !== 'servidor') { M = ZC.M || zqDemoMsgs(ZC.c); conversa = { resp: { pode: !!(ZC.n && ZC.n.conectado), conta: ZC.n ? ZC.n.nome : '', motivo: 'O WhatsApp deste número está desconectado. Ligue de novo em Insta → Contas para responder daqui.' } }; }
+    else { const r = await cvApi('conversa', { id, naoMarcar: true }); M = r.mensagens || []; conversa = r.conversa; }
+    if (!ZC || ZC.id !== id) return;
+    const pend = (ZC.M || []).filter(m => m.enviando); ZC.M = [...M, ...pend.filter(p => !M.some(m => m.de === 'loja' && m.texto === p.texto && m.id))]; ZC.erro = '';
+    if (conversa) { const muda = !ZC.resp || JSON.stringify(ZC.resp) !== JSON.stringify(conversa.resp); ZC.resp = conversa.resp || ZC.resp; if (conversa.nome) ZC.c = { ...ZC.c, ...conversa }; zqChatCab(); if (muda) zqChatPe(); }
+    zqChatPinta(rolar);
+  } catch (e) { if (ZC && ZC.id === id) { ZC.erro = e.message; if (!ZC.M) zqChatPinta(rolar); if (!ZC.resp) zqChatPe(); } }   /* (o relógio da aba tenta de novo sozinho) */
+  finally { eu.busc--; }
+}
+function zqChatPe() {   /* a caixa de resposta (ou o motivo de não dar para responder daqui) */
+  const p = $('#zq-chat-pe'); if (!p || !ZC) return; const r = ZC.resp;
+  if (!r) { p.innerHTML = `<div class="zq-chat-no">${ZC.erro ? esc(ZC.erro) + ' Tentando de novo…' : 'Carregando…'}</div>`; return; }
+  if (!r.pode) { p.innerHTML = `<div class="zq-chat-no">${ic(IC.whats, 18, 1.8)}<span>${esc(r.motivo || 'Não dá para responder esta conversa daqui.')}</span></div>`; return; }
+  const ja = $('#zq-txt', p); if (ja) return;
+  const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  p.innerHTML = `<form class="zq-chat-f" id="zq-chat-f" autocomplete="off"><textarea id="zq-txt" rows="1" maxlength="4000" placeholder="Escreva a resposta" aria-label="Resposta para ${esc(zqNome(ZC.c))}" enterkeyhint="${desk ? 'send' : 'enter'}">${esc(ZQ_RASC[ZC.id] || '')}</textarea><button class="zq-env tap" type="submit" aria-label="Enviar">${ic(IC.zqEnvia, 22, 2)}</button></form>
+    <div class="zq-chat-dica">Sai pelo WhatsApp de ${esc(r.conta || 'loja')}${desk ? ' · Enter envia, Shift+Enter pula linha' : ''}</div>`;
+  const t = $('#zq-txt', p); zqTam(t); if (desk) setTimeout(() => { if ($('#zq-txt') === t) t.focus(); }, 60);
+}
+function zqTam(t) { if (!t) return; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, 160) + 'px'; }
+const zqAgoraTxt = () => horaLoja(new Date(Date.now() - ZQ.dif));
+const zqChave = () => { try { return crypto.randomUUID(); } catch (e) { return 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); } };
+async function zqEnviar() {
+  const t = $('#zq-txt'); if (!ZC || !t) return; const id = ZC.id, texto = t.value.trim();
+  if (!texto) { t.focus(); return; }
+  if (ZQ.env) { toast('Espere a mensagem anterior sair.'); return; }
+  if (!ZC.envK || ZC.envK.texto !== texto) ZC.envK = { texto, chave: zqChave() };   /* (tentar de novo a mesma mensagem não manda duas) */
+  const tmp = { id: 0, de: 'loja', texto, tipo: 'texto', midia: '', em: zqAgoraTxt(), enviando: true };
+  ZQ.env = true; ZC.M = [...(ZC.M || []), tmp]; ZQ_RASC[id] = ''; t.value = ''; zqTam(t); zqChatPinta(true);
+  try {
+    let d;
+    if (MODO !== 'servidor') { await new Promise(r => setTimeout(r, 500)); d = { mensagem: { ...tmp, id: Date.now() % 1e9, enviando: false }, linha: { ...ZC.c, ultima: texto, ultimaDe: 'loja', em: tmp.em, aguarda: '', semResposta: false }, resp: ZC.resp }; }
+    else d = await cvApi('enviar', { id, texto, chave: ZC.envK.chave });
+    if (ZC && ZC.id === id) { ZC.envK = null; ZC.M = ZC.M.filter(m => m !== tmp); if (!ZC.M.some(m => m.id === d.mensagem.id)) ZC.M.push(d.mensagem); ZC.c = { ...ZC.c, ...d.linha }; if (d.resp) ZC.resp = d.resp; zqChatCab(); zqChatPinta(true); }
+    if (MODO !== 'servidor') { const a = zqAchar(id); if (a) Object.assign(a.c, d.linha); a && a.n && (a.n.semResposta = a.n.conversas.filter(c => c.aguarda).length); zqPinta(); } else zqCarregar();
+  } catch (e) {
+    if (ZC && ZC.id === id) { ZC.M = ZC.M.filter(m => m !== tmp); ZC.sig = ''; zqChatPinta(false); const n = $('#zq-txt'); if (n && !n.value.trim()) { n.value = texto; zqTam(n); } }
+    else if (!ZQ_RASC[id]) ZQ_RASC[id] = texto;
+    toast('Não saiu: ' + (e.message || 'tente de novo.'), null, null, 9000);
+  } finally { ZQ.env = false; }
+}
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'zq-chat-f') { e.preventDefault(); zqEnviar(); } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'zq-txt') { zqTam(e.target); if (ZC) ZQ_RASC[ZC.id] = e.target.value; } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ZC && $('#zq-chat') && !$('#folha .folha-fundo')) { e.preventDefault(); zqFechar(); return; }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target && e.target.id === 'zq-txt' && matchMedia('(hover: hover) and (pointer: fine)').matches) { e.preventDefault(); zqEnviar(); }
+});
+function zqDemoMsgs(c) { if (!c) return []; const t = m => { const d = new Date(Date.now() - m * 60000); return isoDia(d) + ' ' + hora(d) + ':00'; }; const b = c.id * 100;
+  return c.ultimaDe === 'loja' ? [{ id: b + 1, de: 'cliente', texto: 'Oi, tudo bem? Queria uma informação.', tipo: 'texto', em: t(1500) }, { id: b + 2, de: 'loja', texto: 'Oi! Claro, pode falar 😊', tipo: 'texto', em: t(1495) }, { id: b + 3, de: 'cliente', texto: '', tipo: 'audio', em: t(60) }, { id: b + 4, de: 'loja', texto: c.ultima, tipo: 'texto', em: c.em }]
+    : [{ id: b + 1, de: 'loja', texto: 'Oi! Em que posso ajudar?', tipo: 'texto', em: t(300) }, { id: b + 2, de: 'cliente', texto: '', tipo: 'foto', em: c.aguarda }, { id: b + 3, de: 'cliente', texto: c.ultima, tipo: 'texto', em: c.em }]; }
 
 /* ---------- desenhar e reagir ---------- */
 function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as animações de entrada (senão a tela "pisca")
@@ -14944,6 +15147,7 @@ function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as an
   conferirFolhaCupom();
   document.body.classList.toggle('quieto', !!quieto); document.body.classList.remove('so'); nav();
   document.body.classList.toggle('tela-zaps', S.tela === 'zaps' && gestor());   /* 4.65 */
+  if (ZC && !(S.tela === 'zaps' && gestor())) zqFechar();   /* 4.67: saiu da aba WhatsApp: a conversa aberta fecha junto */
   if ((S.tela === 'painel' && !gestor()) || (S.tela === 'comissoes' && !gestor()) || (S.tela === 'zaps' && !gestor()) || (S.tela === 'festasmes' && !gestor()) || (S.tela === 'vouchers' && !gestor()) || (S.tela === 'aprovar' && !supervisorOuMais())) S.tela = 'horas';   // (o painel e as Aprovações são só do gestor)
   PN_R = null;
   const pnTab = quieto && !!$('#miolo details.gr-tab[open]');   // (a gestora abriu a tabela do gráfico: a sincronia não fecha)
@@ -14963,7 +15167,7 @@ function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as an
 /* ---------- 0.89: tudo o que é digitado fica em maiúsculas, sem a opção de sair em minúsculas ---------- */
 // Vale para todos os campos de texto, menos: o login e a senha, os números, as datas e os campos técnicos (endereço do iDFace, chave do WhatsApp).
 // O campo já mostra em maiúsculas (CSS), o valor é convertido enquanto a pessoa digita e, por garantia, de novo quando é lido para guardar (val).
-const SEM_MAIUSCULA = new Set(['l-login', 'g-login', 'e-login', 'w-url', 'w-inst', 'w-chave', 'i-ip', 'i-usuario', 'zap-texto', 'm-texto']);
+const SEM_MAIUSCULA = new Set(['l-login', 'g-login', 'e-login', 'w-url', 'w-inst', 'w-chave', 'i-ip', 'i-usuario', 'zap-texto', 'm-texto', 'zq-txt']);
 const campoMaiusculo = el => !!el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['', 'text', 'search'].includes((el.getAttribute('type') || '').toLowerCase()))) && !el.readOnly && !SEM_MAIUSCULA.has(el.id) && !el.classList.contains('sem-mai');   // 1.23: sem-mai = fica como foi escrito (a senha de quem autoriza)
 function emMaiusculas(el) {
   if (!campoMaiusculo(el)) return; const v = el.value, up = v.toLocaleUpperCase('pt-BR'); if (up === v) return;
@@ -15086,8 +15290,8 @@ const ACOES = {
   'fms-mes': el => { const [a, m] = fmsMes().split('-').map(Number), d = new Date(a, m - 1 + (+el.dataset.n || 0), 1); FMS.mes = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; desenhar(true); },   /* 3.37 */
   'fms-uni': el => { FMS.u = +el.dataset.v || 0; desenhar(true); },
   'cma-per': el => { CMA.per = el.dataset.v || 'mes'; CMA.dia = ''; desenhar(true); },
-  'zq-per': el => { ZQ.per = el.dataset.v || 'hoje'; desenhar(true); }, 'zq-so': el => { ZQ.so = el.dataset.v === '1'; desenhar(true); }, 'zq-atu': () => { if (!ZQ.busca) zqCarregar(); }, 'zq-ver': el => zqVer(+el.dataset.id),   /* 4.65 */
-  'zq-ir': el => { const c = $('#zq-col-' + el.dataset.i); if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); c.classList.remove('pisca'); void c.offsetWidth; c.classList.add('pisca'); }, 'cma-uni': el => { CMA.u = +el.dataset.v || 0; desenhar(true); },   /* 2.53; 2.67 */
+  'zq-per': el => { ZQ.per = el.dataset.v || 'hoje'; desenhar(true); }, 'zq-so': el => { ZQ.so = el.dataset.v === '1'; desenhar(true); }, 'zq-ver': el => zqVer(+el.dataset.id), 'zq-fechar': () => zqFechar(), 'zq-mid': el => zqMidia(+el.dataset.id, false),   /* 4.65; 4.67 */
+  'cma-uni': el => { CMA.u = +el.dataset.v || 0; desenhar(true); },   /* 2.53; 2.67 */
   'cma-trocar': el => folhaCmaTrocar(+el.dataset.id), 'cma-vend': el => cmaVend(el), 'cma-ver': el => folhaCmaPessoa(el.dataset.n || ''), 'cma-excluir': el => folhaCmaExcluir(+el.dataset.id), 'cma-excluir-ok': el => cmaExcluirOk(el),
   'cx-ajustar': () => folhaAjCaixa(), 'aj-abrir': el => ajAbrir(+el.dataset.pag), 'aj-ver': el => { if (AJ) { AJ.ver = el.dataset.f || ''; AJ.aberto = 0; ajPinta(); } },   /* 2.50 */
   'aj-tudo': el => ajTudo(el), 'aj-fechar': () => { if (AJ) { AJ.aberto = 0; ajPinta(); } }, 'aj-salvar': el => ajSalvar(el), 'aj-recarregar': () => ajCarregar(),

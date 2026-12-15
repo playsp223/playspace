@@ -823,6 +823,41 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. WhatsApp ao vivo, mais espaço e responder por dentro (4.67)
+
+O dono: "o sistema tem que atualizar mais rápido ... eu tô tendo que apertar na bolinha pra dar o refresh", "eu quero visualizar a conversa de uma maneira muito visual, muito fácil, muito prático, e se eu quiser responder por dentro do sistema, eu também quero essa opção" e, com o print da aba, "reposicionar um pouquinho melhor as coisas ... tá muito junto. Tem um espaço para ser usado melhor".
+
+**A aba WhatsApp (só o gestor):**
+- Usa a largura toda da tela e a altura até o pé (sem o painel da direita). Cada número virou uma coluna só: em cima o nome, o número, se está conectado e as contas (sem resposta agora em destaque, respondidos, chamaram e o tempo médio de resposta do período); embaixo as conversas. Os quadros repetidos de cima saíram.
+- Cada conversa mostra a foto do contato (quando o WhatsApp tem) ou as iniciais numa bolinha colorida, o nome, a hora, o começo da última mensagem ("Você: …" quando foi a loja) e há quanto tempo espera (amarelo, vermelho com 1 hora ou mais).
+- **Ao vivo:** a cada 3 segundos a aba pergunta ao servidor se chegou mensagem (uma pergunta pequena) e só então busca tudo de novo. A mensagem nova aparece sozinha em poucos segundos. A bolinha verde "Ao vivo" mostra que está ligado; sem internet, fica vermelha ("Sem conexão · tentando de novo"). O botão de atualizar saiu. Com a aba escondida (outra aba do navegador), não pergunta nada.
+
+**A conversa:**
+- Tocar numa conversa abre um painel do lado (no celular, a tela toda) com cara de WhatsApp: balões, o dia ("Hoje", "Ontem", a data), a hora e o ✓ nas mensagens da loja. Claro e escuro.
+- As fotos e figurinhas abrem ali mesmo, sozinhas. Áudio e vídeo: toque em "Ouvir o áudio" / "Ver o vídeo" e toca ali (o servidor do WhatsApp manda o arquivo; o áudio vem em mp4 para tocar no iPhone). Arquivo (PDF etc.) aparece só como "Arquivo": veja no celular da loja.
+- A mensagem nova do cliente entra na conversa aberta sozinha, sem parar o áudio que está tocando.
+- Fecha no X, tocando fora ou com Esc. Abrir aqui não marca como lida no Insta.
+
+**Responder por dentro:**
+- Embaixo da conversa, a caixa "Escreva a resposta" e o botão verde. Sai pelo WhatsApp do número da loja daquela conversa (pelo servidor do WhatsApp). No computador, Enter envia e Shift+Enter pula linha; no celular, o botão envia.
+- A mensagem aparece na hora (com o reloginho) e ganha o ✓ quando sai. A conversa sai de "sem resposta" na coluna.
+- O texto sai como foi escrito (essa caixa não passa para maiúsculas). Até 4000 letras.
+- O rascunho fica guardado por conversa enquanto o sistema estiver aberto.
+- Se não sair, a mensagem volta para a caixa e aparece o motivo: "Este número não tem WhatsApp", "O WhatsApp de … está desconectado. Ligue de novo no Insta → Contas" ou a chave (apikey) recusada. Tentar de novo a mesma mensagem não manda duas vezes (nem se a internet cair na volta).
+- Número desconectado: no lugar da caixa aparece o motivo e o caminho para ligar de novo.
+- O módulo Insta também responde as conversas do WhatsApp agora ("Responder no WhatsApp…"; antes era "Só para ver").
+
+**Nomes e fotos dos contatos:**
+- O WhatsApp novo esconde o número de alguns contatos (o endereço "@lid"), e o histórico chegava com esses números no lugar do nome (o "1874…" do print). Agora nome que é só número não vale como nome: aparece o nome do contato, o telefone ou "Cliente".
+- O servidor busca os contatos de cada número (o nome e a foto do perfil) no máximo a cada 10 minutos, depois da resposta, sem atrasar ninguém, e aplica nas conversas. O nome do cadastro do Play Space continua valendo.
+- Os números ligados antes da 4.67 passam a avisar também quando um contato muda de nome ou de foto (o aviso é religado sozinho).
+
+**No servidor (`api/conversas.php`, só gestor):** `zap_marca` (a pergunta de 3 s: o número da última mensagem guardada e o estado dos números; o `zap_quadro` também manda), `zap_midia` (a foto, o áudio ou o vídeo de uma mensagem, em base64, até uns 9 MB), `enviar` aceita o WhatsApp (até 4000 letras; a mesma chave não manda duas vezes) e `conversa` traz `resp` para o WhatsApp. Na Evolution: `/message/sendText`, `/chat/getBase64FromMediaMessage` e `/chat/findContacts`, e o aviso agora inclui `CONTACTS_UPSERT` e `CONTACTS_UPDATE`.
+
+**O servidor do WhatsApp:** o script `tools/whats-servidor.sh` instala a Evolution API numa VPS Ubuntu (Docker, Postgres, Redis e HTTPS automático pelo Caddy). Ele cria a chave sozinho e, rodando de novo, mantém a chave e os números ligados. O endereço e a chave vão em Insta → Contas → WhatsApp.
+
+**Testado** com dados inventados e uma Evolution simulada (nada falou com o WhatsApp de verdade): colunas na largura toda em 1440 e 1280 px e no celular sem rolagem para o lado; mensagem nova aparecendo sozinha; nome e foto do "@lid" vindos dos contatos; foto e áudio abrindo; resposta saindo pelo número certo, com Shift+Enter e o texto sem maiúsculas; os erros "sem WhatsApp" e "desconectado"; a mesma chave duas vezes saindo uma vez só; o rascunho; Esc e tocar fora; a atendente recusada nas ações novas; o módulo Insta respondendo o WhatsApp.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Ligar os números do WhatsApp mais fácil (4.66)
 
 O dono pediu o passo a passo de como ligar os números. Na hora de fazer os prints apareceu um erro na janela do QR Code.
