@@ -110,6 +110,8 @@ body.ct .fx-trilho { background: #8E1218; } body.ct .trilho .fab { display: none
 .ct-abas { flex-wrap: wrap; column-gap: 18px; row-gap: 0; overflow: visible; }
 body.ct .trilho .logo { display: flex; align-items: center; justify-content: center; }
 @media (min-width: 1400px) { body.ct .hoje { display: none; } }
+body.tela-zaps .hoje { display: none !important; }
+[data-ir="zaps"] svg > path:first-child, .zq-ic svg > path:first-child { fill: #25D366; stroke: #25D366; } [data-ir="zaps"] svg > path:nth-child(2), .zq-ic svg > path:nth-child(2) { stroke: #fff; }   /* 4.65: o ícone do WhatsApp verde, com o telefone branco */   /* 4.65: na aba WhatsApp, as 4 colunas ocupam a largura toda */
 body.ct .miolo, body.ct .meus-ped { max-width: 1400px; }
 /* 2.08: a venda futura (o botão verde nas Festas, o quadro das vendas futuras e os lembretes na agenda) */
 /* 2.16: os botões do alto da tela inicial: Vender pacote e Pacote futuro (verde, como a Venda futura) */
@@ -2757,6 +2759,45 @@ button.bl-saldo.bl-alt svg { opacity: .55; }
 .cma-h span { text-transform: none; letter-spacing: 0; font: 600 12.5px var(--corpo, inherit); }
 .cma-gente { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
 .cma-fil .seg button { flex: none; padding: 0 16px; white-space: nowrap; } .cma-p .num { white-space: nowrap; }
+/* 4.65: a aba WhatsApp do gestor */
+.zq { display: grid; gap: 14px; margin-top: 14px; min-width: 0; }
+.zq-fil { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.zq-fil .seg button { flex: none; padding: 0 14px; white-space: nowrap; }
+.zq-at { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+.zq-aviso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 16px; border-radius: 16px; background: var(--aviso-bg); }
+.zq-aviso > svg { color: var(--aviso); flex: none; } .zq-aviso > span { flex: 1; min-width: 220px; font-size: 14px; }
+.zq-tot { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; font-weight: 700; color: var(--tinta-2); }
+.zq-tot b { font: 800 20px var(--display); color: var(--tinta); margin-right: 3px; } .zq-tot .ruim b, .zq-tot em { color: var(--erro); } .zq-tot .bom b { color: var(--ok); } .zq-tot em { font-style: normal; }
+.zq-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.zq-card { display: grid; gap: 8px; align-content: start; padding: 14px 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--borda); box-shadow: var(--sombra); text-align: left; color: inherit; min-width: 0; }
+button.zq-card:hover { border-color: var(--coral); } .zq-card.vazio { box-shadow: none; border-style: dashed; background: transparent; }
+.zq-card-cab { display: flex; align-items: center; gap: 8px; min-width: 0; } .zq-card-cab b { flex: 1; min-width: 0; font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--ok); } .zq-dot.off { background: var(--erro); }
+.zq-big { display: flex; align-items: baseline; gap: 8px; } .zq-big b { font: 800 34px/1 var(--display); color: var(--ok); } .zq-big.ruim b { color: var(--erro); }
+.zq-big span { display: grid; font-size: 13px; font-weight: 700; color: var(--tinta-2); } .zq-big em { font-style: normal; color: var(--erro); font-size: 12px; }
+.zq-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; font-weight: 700; color: var(--tinta-2); } .zq-sub b { color: var(--tinta); }
+.zq-nl { font: 800 17px var(--display); color: var(--tinta-2); }
+.zq-cols { display: grid; grid-template-columns: repeat(var(--zq-n, 4), minmax(240px, 1fr)); gap: 12px; width: 0; min-width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; overscroll-behavior-x: contain; }
+.zq-col { scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; max-height: max(400px, calc(100vh - 330px)); border-radius: 18px; background: var(--card); border: 1px solid var(--borda); overflow: hidden; scroll-margin: 12px; }
+.zq-col.pisca { animation: zqPisca 1.2s ease; } @keyframes zqPisca { 0%, 60% { border-color: var(--coral); box-shadow: 0 0 0 3px var(--pessego-2); } 100% { border-color: var(--borda); box-shadow: none; } }
+.zq-col-cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--borda); background: var(--creme-2); }
+.zq-col-cab .txt { flex: 1; min-width: 0; display: grid; } .zq-col-cab .txt b { font: 800 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zq-col-cab .txt small { font-size: 12px; color: var(--tinta-2); font-weight: 700; }
+.zq-ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; } .zq-ic.off { opacity: .45; filter: grayscale(1); }
+.zq-col-l { flex: 1; min-height: 0; overflow-y: auto; padding: 6px; display: grid; align-content: start; gap: 3px; overscroll-behavior: contain; }
+.zq-c { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 12px; text-align: left; color: inherit; min-width: 0; }
+.zq-c:hover { background: var(--creme); } .zq-c.ag { background: var(--aviso-bg); } .zq-c.at { background: var(--erro-bg); }
+.zq-av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--creme-2); border: 1px solid var(--borda); font: 800 13px var(--display); }
+.zq-c .txt { flex: 1; min-width: 0; display: grid; gap: 1px; } .zq-c .txt b, .zq-c .txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zq-c .txt b { font: 700 14px var(--display); } .zq-c .txt small { font-size: 12.5px; color: var(--tinta-2); }
+.zq-c .dir { flex: none; display: grid; justify-items: end; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--tinta-2); }
+.zq-esp { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--aviso); color: #fff; white-space: nowrap; } .zq-esp.at { background: var(--erro); }
+.zq-vazio { padding: 18px 12px; margin: 0; font-size: 13px; color: var(--tinta-2); }
+.zq-msgs { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; }
+.zq-dia { align-self: center; margin: 8px 0 4px; padding: 3px 10px; border-radius: 999px; background: var(--creme-2); border: 1px solid var(--borda); font-size: 11.5px; font-weight: 800; color: var(--tinta-2); }
+.zq-m { align-self: flex-start; max-width: 82%; padding: 8px 11px 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--borda); font-size: 14.5px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.zq-m.loja { align-self: flex-end; background: var(--ok-bg); border-color: transparent; } .zq-m .tp { font-weight: 800; color: var(--tinta-2); }
+.zq-m small { display: block; margin-top: 2px; text-align: right; font-size: 11px; color: var(--tinta-2); }
+@media (max-width: 819px) { .zq-cols { grid-template-columns: repeat(var(--zq-n, 4), 86%); } .zq-col { max-height: 72vh; } .zq-cards { grid-template-columns: 1fr 1fr; gap: 10px; } .zq-card { padding: 12px; } .zq-big b { font-size: 28px; } .zq-at { margin-left: 0; } }
 .cma-p { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--borda); text-align: left; color: inherit; min-height: 66px; width: 100%; }
 .cma-p:hover { border-color: var(--coral); } .cma-p > svg { flex: none; color: var(--tinta-2); }
 .cma-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--creme-2); border: 1px solid var(--borda); font: 800 14px var(--display); }
@@ -2959,7 +3000,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.64';
+const VERSAO = '4.65';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3131,8 +3172,8 @@ const PAPEIS = { gestor: 'Gestor', supervisor: 'Supervisor', atendente: 'Operado
 // a aba, os botões "Chamar no WhatsApp", os avisos de renovar e os cartões dos Ajustes voltam
 const COM_WHATS = false;
 document.documentElement.dataset.whats = COM_WHATS ? 'sim' : 'nao';
-const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['aprovar', 'Aprovar', 'aprovar'], ['comissoes', 'Comissões', 'comissoes'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['agenda', 'Agenda', 'agenda'], ['festasmes', 'Festas do mês', 'chapeu'], ['vouchers', 'Vouchers', 'voucher'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */   /* 3.97: na ordem dos grupos do trilho */
-const abasDoPapel = () => TODAS_ABAS.filter(a => (a[0] !== 'ajustes' || supervisorOuMais()) && (a[0] !== 'painel' || gestor()) && (a[0] !== 'comissoes' || gestor()) && (a[0] !== 'festasmes' || gestor()) && (a[0] !== 'vouchers' || gestor()) &&   /* 3.90 */   /* 2.67 */ (a[0] !== 'aprovar' || supervisorOuMais()));   // 1.33: a supervisora também tem as Aprovações   // 1.25: o painel é só do gestor; 1.27: as Aprovações também
+const TODAS_ABAS = [['painel', 'Painel', 'painel'], ['aprovar', 'Aprovar', 'aprovar'], ['comissoes', 'Comissões', 'comissoes'], ['zaps', 'WhatsApp', 'whats'], ['horas', 'Espaço', 'horas'], ['banco', 'Banco', 'banco'], ['zap', 'WhatsApp', 'zap'], ['agenda', 'Agenda', 'agenda'], ['festasmes', 'Festas do mês', 'chapeu'], ['vouchers', 'Vouchers', 'voucher'], ['ajustes', 'Ajustes', 'ajustes']].filter(a => COM_WHATS || a[0] !== 'zap');   /* 3.37: as festas do mês (só o gestor) */   /* 3.97: na ordem dos grupos do trilho */
+const abasDoPapel = () => TODAS_ABAS.filter(a => (a[0] !== 'ajustes' || supervisorOuMais()) && (a[0] !== 'painel' || gestor()) && (a[0] !== 'comissoes' || gestor()) && (a[0] !== 'zaps' || gestor()) &&   /* 4.65 */ (a[0] !== 'festasmes' || gestor()) && (a[0] !== 'vouchers' || gestor()) &&   /* 3.90 */   /* 2.67 */ (a[0] !== 'aprovar' || supervisorOuMais()));   // 1.33: a supervisora também tem as Aprovações   // 1.25: o painel é só do gestor; 1.27: as Aprovações também
 let ABAS = TODAS_ABAS;
 /* ---------- o servidor: api/api.php. Sem ele (a prévia), tudo roda em modo demonstração com os dados de exemplo ---------- */
 const API = 'api/api.php';
@@ -8832,7 +8873,7 @@ function menuHtml(nPn, badge) {
   const uni = nomeUni(minhaUni());
   return `<button type="button" class="mn-marca tap" data-ir="horas"${cur('horas')} aria-label="Espaço" title="Tela inicial: quem está no espaço"><span class="lg">${LOGO}</span><b>Play Space</b></button>`
     + `<button type="button" class="mn-eu tap" data-act="conta" title="${esc(EU.nomeCompleto || EU.nome)} · toque para ver a conta ou sair"><span class="mn-selo">${esc((EU.nome || 'EU').slice(0, 2).toUpperCase())}</span><span class="mn-eu-t"><span>Usuário: <b>${esc(EU.nome || '')}</b></span>${unidades().length ? `<span>Unidade: <b>${esc(uni || 'SEM UNIDADE')}</b></span>` : ''}<span>Perfil: <b>${esc(String(PAPEIS[EU.papel] || EU.papel || '').toUpperCase())}</b></span></span></button>`
-    + (tem('painel') || tem('aprovar') ? grupo('gestao', IC.painel, 'Gestão', (tem('painel') ? item(`data-ir="painel"${cur('painel')}`, 'Painel') : '') + (gestor() ? item(`data-ir="comissoes"${cur('comissoes')} title="Quanto cada atendente tem de comissão, por unidade, e de quais pedidos (trocar ou excluir)"`, 'Comissões') : '') + (tem('aprovar') ? item(`data-ir="aprovar"${cur('aprovar')} title="O que espera a sua resposta: os pedidos e os cancelamentos para ver"`, 'Aprovações', badge('aprovar'), nPn ? 'alerta' : '') : ''), nPn ? `<b class="mn-n">${nPn}</b>` : '', S.tela === 'painel' || S.tela === 'aprovar' || S.tela === 'comissoes') : '')
+    + (tem('painel') || tem('aprovar') ? grupo('gestao', IC.painel, 'Gestão', (tem('painel') ? item(`data-ir="painel"${cur('painel')}`, 'Painel') : '') + (gestor() ? item(`data-ir="comissoes"${cur('comissoes')} title="Quanto cada atendente tem de comissão, por unidade, e de quais pedidos (trocar ou excluir)"`, 'Comissões') : '') + (gestor() ? item(`data-ir="zaps"${cur('zaps')} title="Os números do WhatsApp lado a lado: quem está sem resposta, quem foi respondido e as conversas"`, 'WhatsApp') : '') + (tem('aprovar') ? item(`data-ir="aprovar"${cur('aprovar')} title="O que espera a sua resposta: os pedidos e os cancelamentos para ver"`, 'Aprovações', badge('aprovar'), nPn ? 'alerta' : '') : ''), nPn ? `<b class="mn-n">${nPn}</b>` : '', S.tela === 'painel' || S.tela === 'aprovar' || S.tela === 'comissoes') : '')
     + grupo('clientes', MN_IC.clientes, 'Clientes', item('data-act="mn-consultar" title="Achar um cliente pelo nome, telefone, CPF ou nº do cadastro"', 'Consultar cliente')
       + `<button type="button" class="fab tap" data-act="nova" aria-label="Cadastrar criança" title="Cadastrar criança"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`
       + (tem('banco') ? item(`data-ir="banco"${cur('banco')} title="Todos os clientes e as horas guardadas de cada um"`, 'Banco de horas', badge('banco')) : '') + (tem('zap') ? item(`data-ir="zap"${cur('zap')}`, 'WhatsApp', badge('zap'), naoLidas() ? 'alerta' : '') : ''), '', S.tela === 'banco' || S.tela === 'zap')
@@ -8852,7 +8893,7 @@ function modoCT() { return !!minhaUni() && ehCasaTom(minhaUni()); }
 const TELAS_CT = ['ct', 'ctvendas', 'ctsinais', 'ctprod'];
 Object.assign(IC, { ctVender: '<path d="M6 7h15l-2 9H8L6 3H3"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/>', ctVendas: '<path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 9h6M9 13h6"/>',
   ctProd: '<path d="M4 8 12 4l8 4v8l-8 4-8-4Z"/><path d="M4 8l8 4 8-4M12 12v8"/>', ctSinais: '<path d="M20 12 12 20l-8-8V4h8Z"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M12 14h4"/>', ctBusca: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>' });
-const abasCT = () => [['ct', 'Vender', 'ctVender'], ['ctvendas', 'Vendidos do dia', 'ctVendas'], ['ctsinais', 'Sinais', 'ctSinais'], ['ctprod', 'Produtos', 'ctProd'], ...ABAS.filter(a => a[0] === 'comissoes' || a[0] === 'aprovar' || a[0] === 'ajustes')];
+const abasCT = () => [['ct', 'Vender', 'ctVender'], ['ctvendas', 'Vendidos do dia', 'ctVendas'], ['ctsinais', 'Sinais', 'ctSinais'], ['ctprod', 'Produtos', 'ctProd'], ...ABAS.filter(a => a[0] === 'comissoes' || a[0] === 'zaps' || a[0] === 'aprovar' || a[0] === 'ajustes')];
 function abasAgora() { return modoCT() ? abasCT() : ABAS; }
 let CT = { pr: {}, vend: '', busca: '', cat: '', todos: false, pbusca: '', ptodos: false, imp: null };
 const lojaAgora = () => modoCT() ? 'ct' : 'play';
@@ -9311,7 +9352,7 @@ async function ctReceber() { const I = ctItens(); if (!I.length || !CT.vend) ret
    faltando"): o trilho em grupos (Gestão, Recepção, Festas; na Casa Tom, a Loja primeiro), com um traço entre um grupo e outro; o + sozinho
    depois deles; embaixo, os Ajustes e a conta. O vidro fica do tamanho do que tem (sem o buraco no meio da tela grande) e tudo cabe no
    notebook de 768 px (antes o selo da conta ficava cortado). Com o menu aberto (a logo), o traço vira o nome do grupo */
-const GRUPO_ABA = k => ['painel', 'aprovar', 'comissoes'].includes(k) ? 'Gestão' : TELAS_CT.includes(k) ? 'Loja' : ['festasmes', 'vouchers'].includes(k) ? 'Festas' : k === 'ajustes' ? 'Conta' : 'Recepção';
+const GRUPO_ABA = k => ['painel', 'aprovar', 'comissoes', 'zaps'].includes(k) ? 'Gestão' : TELAS_CT.includes(k) ? 'Loja' : ['festasmes', 'vouchers'].includes(k) ? 'Festas' : k === 'ajustes' ? 'Conta' : 'Recepção';
 function trilhoHtml(badge, alerta) {
   const A = abasAgora(), sep = (g, prim) => `<span class="rail-sep${prim ? ' prim' : ''}"${g ? ` data-g="${g}"` : ''} aria-hidden="true"></span>`;
   const bt = ([k, t, i]) => `<button class="ab tap ${alerta(k)}" data-ir="${k}" ${S.tela === k ? 'aria-current="page"' : ''} aria-label="${t}" title="${t}${naoLidas() && k === 'zap' ? ' · ' + naoLidas() + ' sem resposta' : ''}">${ic(IC[i])}<span class="ab-n" aria-hidden="true">${t}</span>${badge(k)}</button>`;
@@ -14790,18 +14831,122 @@ function folhaEquipe(u) {
   if (u && MODO === 'servidor') { if (!u.bio) bioEquipe(u.id, []); else api('bio_lista', { usuario: u.id }).then(r => bioEquipe(u.id, r.bio || [])).catch(() => { const d = $('#e-bio-l'); if (d) d.innerHTML = '<span class="explica">Não deu para ver os aparelhos agora.</span>'; }); }   /* 3.98 */
 }
 
+/* ---------- 4.65 (o dono: "uma aba que só vai aparecer para o gestor e essa aba vai ser um íconezinho de WhatsApp, onde eu vou conseguir
+   visualizar os 4 números, Anália, Morumbi, Casatom e SDR ... as 4 conversas juntas e lá em cima vai ter as métricas, quantos clientes
+   estão sem responder em cada unidade, clientes respondidos"): a aba WhatsApp, só do gestor. Os números ligados no Insta → Contas lado a
+   lado (Anália, Morumbi, Casa Tom e SDR; o que ainda não foi ligado aparece vazio, com o caminho para ligar). Em cima, as contas de cada
+   número: quantos estão sem resposta agora (o tempo em vermelho com 1 hora ou mais), quantos foram respondidos e quantos chamaram no
+   período, e o tempo médio de resposta. Embaixo, as conversas de cada número: quem aguarda resposta no alto, depois as mais recentes.
+   Tocar na conversa abre as mensagens, só para ver (a resposta continua no WhatsApp da loja; abrir aqui não marca como lida no Insta).
+   A tela se atualiza sozinha a cada 30 segundos ---------- */
+Object.assign(IC, { whats: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 21l1.4-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 8.6c.1 3.4 2.9 6.2 6.4 6.4l.9-1.7-2-1-.9.8a4.6 4.6 0 0 1-2.3-2.3l.8-.9-1-2z"/>' });
+let ZQ = { per: 'hoje', so: false, R: null, k: '', busca: false, erro: '', dif: 0, tm: 0, quando: 0 };
+const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i], ['Morumbi', /morumbi/i], ['Casa Tom', /casa\s*to[mn]/i], ['SDR', /\bsdr\b/i]];
+const ZQ_PRIO = [2, 3, 0, 1];   /* (a Casa Tom e o SDR primeiro: um número "Casa Tom Morumbi" é o da Casa Tom) */
+async function cvApi(acao, dados = {}) {   /* a API do Insta (api/conversas.php), com o login do Play Space */
+  let r; try { r = await fetch(API.replace(/api\.php$/, 'conversas.php'), { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Play': '1' }, body: JSON.stringify({ acao, ...dados }) }); }
+  catch (e) { throw new Error('Sem internet: não deu para buscar o WhatsApp agora.'); }
+  let j = null; try { j = await r.json(); } catch (e) { }
+  if (!j || !j.ok) throw new Error((j && j.erro) || 'O servidor não respondeu. Tente de novo em instantes.');
+  return j;
+}
+function zqSlots(N) {
+  const F = ZQ_FIXOS.map(([nome]) => ({ nome, n: null })), extra = [];
+  for (const n of N || []) { const p = ZQ_PRIO.find(i => ZQ_FIXOS[i][1].test(n.nome || '')); if (p !== undefined && !F[p].n) F[p].n = n; else extra.push(n); }
+  return [...F, ...extra.map(n => ({ nome: n.nome || 'WhatsApp', n }))];
+}
+const zqTel = t => { const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
+function zqDur(s) {
+  if (s == null || isNaN(s)) return '—'; s = Math.max(0, Math.round(s)); if (s < 60) return 'menos de 1 min';
+  const m = Math.round(s / 60); if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60), r = m % 60; if (h < 24) return h + ' h' + (r ? ' ' + r + ' min' : '');
+  const d = Math.floor(h / 24); return d + (d === 1 ? ' dia' : ' dias');
+}
+const zqEsp = c => c && c.aguarda ? Math.max(0, (Date.now() - ZQ.dif - dataDe(c.aguarda).getTime()) / 1000) : null;
+function zqQuando(t) { const d = dataDe(t); if (isNaN(d)) return ''; const h = new Date(Date.now() - ZQ.dif), o = new Date(h); o.setDate(o.getDate() - 1);
+  return d.toDateString() === h.toDateString() ? hora(d) : d.toDateString() === o.toDateString() ? 'ontem' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1); }
+function zqDemo() {   /* (prévia) números e conversas inventados */
+  const ag = m => { const d = new Date(Date.now() - m * 60000); return isoDia(d) + ' ' + hora(d) + ':00'; };
+  const cv = (id, nome, ultima, de, min, esp) => ({ id, canal: 'wa', nome, tel: '5511900000' + String(id).padStart(3, '0'), ultima, ultimaDe: de, em: ag(min), semResposta: esp != null, aguarda: esp != null ? ag(esp) : '' });
+  const N = [
+    { id: 'a', nome: 'Play Space Anália', numero: '5511900000101', conectado: true, chamaram: 9, respondidas: 6, tempoMedio: 540, conversas: [cv(1, 'Cliente Teste Um', 'Vocês abrem no feriado?', 'cliente', 75, 75), cv(2, 'Cliente Teste Dois', 'Quanto custa a festa no sábado?', 'cliente', 20, 20), cv(3, 'Cliente Teste Três', 'Obrigada! Até amanhã.', 'loja', 40), cv(4, 'Cliente Teste Quatro', 'Perfeito, combinado.', 'loja', 130)] },
+    { id: 'b', nome: 'Play Space Morumbi', numero: '5511900000202', conectado: true, chamaram: 7, respondidas: 7, tempoMedio: 300, conversas: [cv(5, 'Cliente Teste Cinco', 'Pode vir a partir das 10h.', 'loja', 15), cv(6, 'Cliente Teste Seis', 'Tem pacote de 10 horas?', 'loja', 90)] },
+    { id: 'c', nome: 'Casa Tom', numero: '5511900000303', conectado: true, chamaram: 4, respondidas: 3, tempoMedio: 1260, conversas: [cv(7, 'Cliente Teste Sete', 'Ainda tem o quebra-nozes grande?', 'cliente', 8, 8), cv(8, 'Cliente Teste Oito', 'Separei para você.', 'loja', 200)] },
+    { id: 'd', nome: 'SDR', numero: '5511900000404', conectado: false, erro: 'Desconectado', chamaram: 2, respondidas: 1, tempoMedio: 2400, conversas: [cv(9, 'Cliente Teste Nove', 'Quero saber dos convites.', 'cliente', 140, 140)] }];
+  for (const n of N) { n.semResposta = n.conversas.filter(c => c.aguarda).length; n.atrasadas = n.conversas.filter(c => c.aguarda && zqEsp(c) >= 3600).length; }
+  return { periodo: ZQ.per, agora: '', numeros: N, servidor: true };
+}
+async function zqCarregar() { const k = ZQ.per; ZQ.busca = true; ZQ.erro = ''; zqStatus();
+  try { const R = MODO !== 'servidor' ? zqDemo() : (await cvApi('zap_quadro', { periodo: k })).quadro; if (ZQ.per === k) { if (R.agora) { const d = dataDe(R.agora); if (!isNaN(d)) ZQ.dif = Date.now() - d.getTime(); } ZQ.R = R; ZQ.k = k; ZQ.quando = Date.now(); } }
+  catch (e) { if (ZQ.per === k) { ZQ.erro = e.message || 'Não deu para buscar o WhatsApp.'; ZQ.k = k; } }
+  ZQ.busca = false; zqPinta(); }
+function zqRolagem() { const r = {}, cs = $('#zq-cols'); if (cs) r._x = cs.scrollLeft; document.querySelectorAll('.zq-col-l[data-n]').forEach(l => { r[l.dataset.n] = l.scrollTop; }); return r; }
+function zqVolta(r) { const cs = $('#zq-cols'); if (cs && r._x) cs.scrollLeft = r._x; document.querySelectorAll('.zq-col-l[data-n]').forEach(l => { if (r[l.dataset.n]) l.scrollTop = r[l.dataset.n]; }); }
+function zqPinta() { const a = $('#zq-corpo'); if (!a) return; const r = zqRolagem(); a.innerHTML = zqCorpo(); zqVolta(r); zqStatus(); }
+function zqStatus() { const s = $('#zq-st'); if (s) s.textContent = ZQ.busca ? 'Atualizando…' : ZQ.quando ? 'Atualizado às ' + hora(new Date(ZQ.quando)) : ''; }
+function telaZaps() { if (!gestor()) return '';
+  setTimeout(() => { if (S.tela === 'zaps' && !ZQ.busca && (ZQ.k !== ZQ.per || Date.now() - ZQ.quando > 30000)) zqCarregar(); }, 0);
+  if (!ZQ.tm) ZQ.tm = setInterval(() => { if (S.tela === 'zaps' && gestor() && !document.hidden && !ZQ.busca) zqCarregar(); }, 30000);
+  const r = zqRolagem(); requestAnimationFrame(() => zqVolta(r));   /* (a sincronia redesenha a tela: cada coluna fica onde estava) */
+  const selP = `<div class="seg" role="group" aria-label="Período">${[['hoje', 'Hoje'], ['7', '7 dias'], ['30', '30 dias']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-per" data-v="${v}" aria-pressed="${ZQ.per === v}">${n}</button>`).join('')}</div>`;
+  const selV = `<div class="seg" role="group" aria-label="Quais conversas">${[[false, 'Todas as conversas'], [true, 'Só sem resposta']].map(([v, n]) => `<button type="button" class="tap" data-act="zq-so" data-v="${v ? 1 : 0}" aria-pressed="${ZQ.so === v}">${n}</button>`).join('')}</div>`;
+  return faixa('WhatsApp', 'Só o gestor · os números da loja lado a lado') + `<section class="zq"><div class="zq-fil">${selP}${selV}<span class="zq-at"><span id="zq-st" aria-live="polite"></span><button type="button" class="bt so-ic tap" data-act="zq-atu" title="Atualizar agora" aria-label="Atualizar agora">${ic(IC.renova, 18)}</button></span></div><div id="zq-corpo">${zqCorpo()}</div></section>`; }
+function zqCorpo() {
+  if (ZQ.k !== ZQ.per || (ZQ.busca && !ZQ.R)) return '<p class="explica">Buscando as conversas do WhatsApp…</p>';
+  if (ZQ.erro && !ZQ.R) return `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZQ.erro)}</span></div>`;
+  const R = ZQ.R || {}, N = R.numeros || [], SL = zqSlots(N), perN = { hoje: 'hoje', 7: 'nos últimos 7 dias', 30: 'nos últimos 30 dias' }[ZQ.per];
+  const aviso = (ZQ.erro ? `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZQ.erro)} Mostrando o que veio antes.</span></div>` : '')
+    + (!N.length ? `<div class="zq-aviso">${ic(IC.whats, 22)}<span><b>Nenhum número de WhatsApp ligado ainda.</b> Ligue os números da Anália, do Morumbi, da Casa Tom e do SDR no Insta → Contas (o celular de cada número lê o QR Code). Depois disso, as conversas aparecem aqui sozinhas.</span><a class="bt tap" href="insta/" target="_blank" rel="noopener">Abrir o Insta</a></div>` : '');
+  const tSem = N.reduce((a, n) => a + (n.semResposta || 0), 0), tResp = N.reduce((a, n) => a + (n.respondidas || 0), 0), tCh = N.reduce((a, n) => a + (n.chamaram || 0), 0), tAt = N.reduce((a, n) => a + (n.atrasadas || 0), 0);
+  const tot = N.length ? `<div class="zq-tot"><span class="${tSem ? 'ruim' : 'bom'}"><b class="num">${tSem}</b> sem resposta agora${tAt ? ` <em>(${tAt} há mais de 1 h)</em>` : ''}</span><span><b class="num">${tResp}</b> ${tResp === 1 ? 'respondido' : 'respondidos'} ${perN}</span><span><b class="num">${tCh}</b> ${tCh === 1 ? 'chamou' : 'chamaram'} ${perN}</span></div>` : '';
+  const card = (s, i) => { const n = s.n;
+    if (!n) return `<div class="zq-card vazio"><div class="zq-card-cab"><i class="zq-dot off" aria-hidden="true"></i><b>${esc(s.nome)}</b></div><span class="zq-nl">Ainda não ligado</span><small class="zq-sub">Ligar no Insta → Contas</small></div>`;
+    const sem = n.semResposta || 0, on = n.conectado && !n.erro;
+    return `<button type="button" class="zq-card tap" data-act="zq-ir" data-i="${i}" title="Ver as conversas de ${esc(s.nome)}"><div class="zq-card-cab"><i class="zq-dot${on ? '' : ' off'}" aria-hidden="true"></i><b>${esc(s.nome)}</b>${on ? '' : '<span class="pill p-erro">Desconectado</span>'}</div>
+      <div class="zq-big ${sem ? 'ruim' : 'bom'}"><b class="num">${sem}</b><span>sem resposta${n.atrasadas ? `<em>${n.atrasadas} há mais de 1 h</em>` : ''}</span></div>
+      <div class="zq-sub"><span><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondido' : 'respondidos'}</span><span><b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'}</span><span>Resposta em <b>${n.tempoMedio == null ? '—' : zqDur(n.tempoMedio)}</b></span></div></button>`; };
+  const linha = c => { const s = zqEsp(c), at = s != null && s >= 3600, prev = (c.ultimaDe === 'loja' ? 'Loja: ' : '') + (c.ultima || '');
+    return `<button type="button" class="zq-c tap${s != null ? (at ? ' at' : ' ag') : ''}" data-act="zq-ver" data-id="${c.id}"><span class="zq-av" aria-hidden="true">${esc(iniciais(c.nome) || '?')}</span><span class="txt"><b>${esc(c.nome || zqTel(c.tel) || 'Sem nome')}</b><small>${esc(prev) || '&nbsp;'}</small></span><span class="dir"><span>${esc(zqQuando(c.em))}</span>${s != null ? `<span class="zq-esp${at ? ' at' : ''}" title="Aguardando resposta há ${zqDur(s)}">${zqDur(s)}</span>` : ''}</span></button>`; };
+  const coluna = (s, i) => { const n = s.n, L = n ? (n.conversas || []).filter(c => !ZQ.so || c.aguarda) : [];
+    const cab = `<div class="zq-col-cab"><span class="zq-ic${n && n.conectado && !n.erro ? '' : ' off'}" aria-hidden="true">${ic(IC.whats, 28, 1.8)}</span><span class="txt"><b>${esc(s.nome)}</b><small>${n ? esc(zqTel(n.numero) || n.nome || '') : 'Ainda não ligado'}</small></span>${n && n.semResposta ? `<span class="pill p-erro">${n.semResposta}</span>` : ''}</div>`;
+    const corpo = !n ? '<p class="zq-vazio">Este número ainda não foi ligado. Ligue no Insta → Contas.</p>' : !L.length ? `<p class="zq-vazio">${ZQ.so ? 'Ninguém sem resposta. Tudo em dia.' : 'Nenhuma conversa ainda.'}</p>` : L.map(linha).join('');
+    return `<div class="zq-col" id="zq-col-${i}">${cab}<div class="zq-col-l" data-n="${esc(n ? n.id : 'x' + i)}">${corpo}</div></div>`; };
+  return aviso + tot + (N.length ? `<div class="zq-cards">${SL.map(card).join('')}</div><div class="zq-cols" id="zq-cols" style="--zq-n:${SL.length}">${SL.map(coluna).join('')}</div><p class="explica">Só para ver: para responder, use o WhatsApp da loja. "Sem resposta" é quem escreveu nos últimos 7 dias e ainda não teve resposta; o tempo fica vermelho com 1 hora ou mais. Respondidos e chamaram contam ${perN}.</p>` : '');
+}
+async function zqVer(id) {
+  const R = ZQ.R || {}, n = (R.numeros || []).find(x => (x.conversas || []).some(c => c.id === id)), c = n ? n.conversas.find(x => x.id === id) : null;
+  const nome = c ? c.nome || zqTel(c.tel) || 'Conversa' : 'Conversa', s = zqEsp(c);
+  abrirFolha(esc(nome), `<p class="explica" style="margin-top:0">${esc([n ? n.nome : '', c ? zqTel(c.tel) : ''].filter(Boolean).join(' · '))}${s != null ? ` · <b style="color:${s >= 3600 ? 'var(--erro)' : 'var(--aviso)'}">aguardando resposta há ${zqDur(s)}</b>` : ''}</p>
+    <div class="zq-msgs" id="zq-msgs" data-id="${id}"><p class="explica">Carregando a conversa…</p></div>
+    <p class="explica">Só para ver: para responder, use o WhatsApp da loja.</p>`);
+  let M;
+  try { M = MODO !== 'servidor' ? zqDemoMsgs(c) : (await cvApi('conversa', { id, naoMarcar: true })).mensagens || []; }
+  catch (e) { const a = $('#zq-msgs'); if (a && +a.dataset.id === id) a.innerHTML = `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(e.message)}</span></div>`; return; }
+  const a = $('#zq-msgs'); if (!a || +a.dataset.id !== id) return;
+  let ult = '';
+  a.innerHTML = M.length ? M.map(m => { const d = dataDe(m.em), dia = isNaN(d) ? '' : d.toDateString(); let h = '';
+    if (dia && dia !== ult) { h += `<div class="zq-dia">${esc(zqQuando(m.em) === 'ontem' ? 'Ontem' : d.toDateString() === new Date(Date.now() - ZQ.dif).toDateString() ? 'Hoje' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear())}</div>`; ult = dia; }
+    const tp = m.tipo && m.tipo !== 'texto' ? `<span class="tp">${{ foto: 'Foto', video: 'Vídeo', audio: 'Áudio', arquivo: 'Arquivo', figurinha: 'Figurinha' }[m.tipo] || 'Mensagem'}</span>${m.texto ? '<br>' : ''}` : '';
+    return h + `<div class="zq-m ${m.de === 'loja' ? 'loja' : 'cli'}">${tp}${esc(m.texto || '')}<small>${m.de === 'loja' ? 'Loja · ' : ''}${isNaN(d) ? '' : hora(d)}</small></div>`; }).join('') : '<p class="explica">Ainda sem mensagens nesta conversa.</p>';
+  const f = $('#folha .folha'); if (f) f.scrollTop = f.scrollHeight;
+}
+function zqDemoMsgs(c) { if (!c) return []; const t = m => { const d = new Date(Date.now() - m * 60000); return isoDia(d) + ' ' + hora(d) + ':00'; };
+  return c.ultimaDe === 'loja' ? [{ de: 'cliente', texto: 'Oi, tudo bem? Queria uma informação.', tipo: 'texto', em: t(60) }, { de: 'loja', texto: 'Oi! Claro, pode falar.', tipo: 'texto', em: t(55) }, { de: 'loja', texto: c.ultima, tipo: 'texto', em: c.em }]
+    : [{ de: 'loja', texto: 'Oi! Em que posso ajudar?', tipo: 'texto', em: t(300) }, { de: 'cliente', texto: '', tipo: 'foto', em: c.aguarda }, { de: 'cliente', texto: c.ultima, tipo: 'texto', em: c.em }]; }
+
 /* ---------- desenhar e reagir ---------- */
 function desenhar(quieto = false) { // quieto: redesenho da sincronia, sem as animações de entrada (senão a tela "pisca")
   const ae = document.activeElement, foco = ae && (ae.id === 'esp-busca' || ae.id === 'banco-busca') ? [ae.selectionStart, ae.selectionEnd, ae.id, ae.selectionDirection] : null;
   BANCO_PEND = false;
-  { const ct = modoCT(); document.body.classList.toggle('ct', ct); if (ct && !TELAS_CT.includes(S.tela) && !['aprovar', 'ajustes'].includes(S.tela)) S.tela = 'ct'; if (!ct && TELAS_CT.includes(S.tela)) S.tela = 'horas'; }   /* 2.00: a Casa Tom troca o sistema por dentro */
+  { const ct = modoCT(); document.body.classList.toggle('ct', ct); if (ct && !TELAS_CT.includes(S.tela) && !['aprovar', 'ajustes', 'zaps', 'comissoes'].includes(S.tela)) S.tela = 'ct'; if (!ct && TELAS_CT.includes(S.tela)) S.tela = 'horas'; }   /* 2.00: a Casa Tom troca o sistema por dentro */
   if (MODO !== 'servidor') { S.alugueis = alugPrevia(); acertarCuponsPrevia(); }   // (prévia) o que está fora da loja sai das compras; e o cupom acompanha a venda
   conferirFolhaCupom();
   document.body.classList.toggle('quieto', !!quieto); document.body.classList.remove('so'); nav();
-  if ((S.tela === 'painel' && !gestor()) || (S.tela === 'comissoes' && !gestor()) || (S.tela === 'festasmes' && !gestor()) || (S.tela === 'vouchers' && !gestor()) || (S.tela === 'aprovar' && !supervisorOuMais())) S.tela = 'horas';   // (o painel e as Aprovações são só do gestor)
+  document.body.classList.toggle('tela-zaps', S.tela === 'zaps' && gestor());   /* 4.65 */
+  if ((S.tela === 'painel' && !gestor()) || (S.tela === 'comissoes' && !gestor()) || (S.tela === 'zaps' && !gestor()) || (S.tela === 'festasmes' && !gestor()) || (S.tela === 'vouchers' && !gestor()) || (S.tela === 'aprovar' && !supervisorOuMais())) S.tela = 'horas';   // (o painel e as Aprovações são só do gestor)
   PN_R = null;
   const pnTab = quieto && !!$('#miolo details.gr-tab[open]');   // (a gestora abriu a tabela do gráfico: a sincronia não fecha)
-  $('#miolo').innerHTML = ({ painel: telaPainel, aprovar: telaAprovar, horas: telaHoras, banco: telaBanco, zap: telaZap, agenda: telaAgenda, ajustes: telaAjustes, festas: telaFestas, festasmes: telaFestasMes, vouchers: telaVouchers, comissoes: telaComissoes, ct: telaCT, ctvendas: telaCTVendas, ctsinais: telaCTSinais, ctprod: telaCTProd })[S.tela]();
+  $('#miolo').innerHTML = ({ painel: telaPainel, aprovar: telaAprovar, horas: telaHoras, banco: telaBanco, zap: telaZap, agenda: telaAgenda, ajustes: telaAjustes, festas: telaFestas, festasmes: telaFestasMes, vouchers: telaVouchers, comissoes: telaComissoes, zaps: telaZaps, ct: telaCT, ctvendas: telaCTVendas, ctsinais: telaCTSinais, ctprod: telaCTProd })[S.tela]();
   graficosPainel();
   if (pnTab) { const d = $('#miolo details.gr-tab'); if (d) d.open = true; }
   $('#hoje').innerHTML = painelHoje();
@@ -14939,7 +15084,9 @@ const ACOES = {
   'ct-sn-receber': el => folhaSinalReceber(+el.dataset.id), 'ct-sn-ok': el => sinalReceberOk(el),   /* 2.52 */
   'fms-mes': el => { const [a, m] = fmsMes().split('-').map(Number), d = new Date(a, m - 1 + (+el.dataset.n || 0), 1); FMS.mes = `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; desenhar(true); },   /* 3.37 */
   'fms-uni': el => { FMS.u = +el.dataset.v || 0; desenhar(true); },
-  'cma-per': el => { CMA.per = el.dataset.v || 'mes'; CMA.dia = ''; desenhar(true); }, 'cma-uni': el => { CMA.u = +el.dataset.v || 0; desenhar(true); },   /* 2.53; 2.67 */
+  'cma-per': el => { CMA.per = el.dataset.v || 'mes'; CMA.dia = ''; desenhar(true); },
+  'zq-per': el => { ZQ.per = el.dataset.v || 'hoje'; desenhar(true); }, 'zq-so': el => { ZQ.so = el.dataset.v === '1'; desenhar(true); }, 'zq-atu': () => { if (!ZQ.busca) zqCarregar(); }, 'zq-ver': el => zqVer(+el.dataset.id),   /* 4.65 */
+  'zq-ir': el => { const c = $('#zq-col-' + el.dataset.i); if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); c.classList.remove('pisca'); void c.offsetWidth; c.classList.add('pisca'); }, 'cma-uni': el => { CMA.u = +el.dataset.v || 0; desenhar(true); },   /* 2.53; 2.67 */
   'cma-trocar': el => folhaCmaTrocar(+el.dataset.id), 'cma-vend': el => cmaVend(el), 'cma-ver': el => folhaCmaPessoa(el.dataset.n || ''), 'cma-excluir': el => folhaCmaExcluir(+el.dataset.id), 'cma-excluir-ok': el => cmaExcluirOk(el),
   'cx-ajustar': () => folhaAjCaixa(), 'aj-abrir': el => ajAbrir(+el.dataset.pag), 'aj-ver': el => { if (AJ) { AJ.ver = el.dataset.f || ''; AJ.aberto = 0; ajPinta(); } },   /* 2.50 */
   'aj-tudo': el => ajTudo(el), 'aj-fechar': () => { if (AJ) { AJ.aberto = 0; ajPinta(); } }, 'aj-salvar': el => ajSalvar(el), 'aj-recarregar': () => ajCarregar(),

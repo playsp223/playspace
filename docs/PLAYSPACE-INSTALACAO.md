@@ -823,6 +823,23 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Aba WhatsApp do gestor (4.65)
+
+O dono: "uma aba que só vai aparecer para o gestor e essa aba vai ser um íconezinho de WhatsApp, onde eu vou conseguir visualizar os 4 números, Anália, Morumbi, Casatom e SDR ... as 4 conversas juntas e lá em cima vai ter as métricas, quantos clientes estão sem responder em cada unidade, clientes respondidos."
+
+**Onde fica:** no trilho (grupo Gestão), no menu aberto (Gestão → WhatsApp) e na barra de baixo do celular, com o ícone verde do WhatsApp. Só o gestor vê. A supervisora e o operador não têm a aba, e o servidor recusa o quadro para eles.
+
+**O que mostra:**
+- Os números ligados no Insta → Contas lado a lado, sempre na ordem Anália, Morumbi, Casa Tom e SDR (pelo nome do número; "Casa Tom Morumbi" vai para a Casa Tom). Número a mais aparece depois. Número que ainda não foi ligado aparece vazio, com o caminho para ligar.
+- Em cima, o total e um quadro por número: **sem resposta agora** (vermelho quando tem alguém; diz quantos esperam há mais de 1 hora), **respondidos** e **chamaram** no período (Hoje, 7 dias ou 30 dias) e o tempo médio de resposta. A bolinha verde ou vermelha diz se o número está conectado. Tocar no quadro leva à coluna dele.
+- Embaixo, uma coluna por número com as conversas: quem aguarda resposta no alto (quem espera há mais tempo primeiro; o tempo em amarelo e, com 1 hora ou mais, em vermelho), depois as mais recentes (até 80 por número). "Só sem resposta" deixa só quem aguarda.
+- Tocar na conversa abre as mensagens, só para ver: a resposta continua no WhatsApp da loja. Abrir aqui não marca a conversa como lida no Insta.
+- A tela se atualiza sozinha a cada 30 segundos (e no botão de atualizar). No computador, a coluna da direita (Atividades da semana) sai desta tela para as 4 colunas caberem; no celular, as colunas passam de lado.
+
+"Sem resposta" segue a regra do Painel do Insta (4.40): o cliente escreveu nos últimos 7 dias e a loja ainda não respondeu.
+
+No servidor: a ação `zap_quadro` em `api/conversas.php` (só gestor), com `periodo` = `hoje`, `7` ou `30`. Ela usa o mesmo cálculo do Painel do Insta, agora filtrado por número (`cvPainel` e `cvAguardandoAgora` aceitam a conta).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Sem a divisão do pacote na venda (4.64)
 
 O dono: "a parte de discriminar o pacote você pode tirar, tá? Não vai ser mais necessário."

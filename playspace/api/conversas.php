@@ -55,6 +55,10 @@ switch ($acao) {
     $canal = (string)($in['canal'] ?? ''); if (!in_array($canal, ['ig', 'wa'], true)) $canal = '';
     responder(['painel' => cvPainel($per, $canal)]);
   }
+  case 'zap_quadro': {   /* 4.65: a aba WhatsApp do gestor no Play Space: os números lado a lado, com as contas e as conversas de cada um */
+    $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
+    responder(['quadro' => cvQuadroZap($per)]);
+  }
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
     $antes = (int)($in['antes'] ?? 0);

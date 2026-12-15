@@ -142,10 +142,10 @@ function cvComEspera(array $rows): array {
 }
 /* 4.40: quem está aguardando resposta agora (o cliente escreveu nos últimos 7 dias e a loja ainda não respondeu), quem espera há mais
    tempo primeiro. Não depende do período do Painel: quem chamou ontem à noite e ainda espera aparece no "Hoje" também. */
-function cvAguardandoAgora(string $canal): array {
-  cvTabelas();
-  $q = db()->prepare("SELECT * FROM cv_conversas WHERE cliente_em IS NOT NULL AND (loja_em IS NULL OR loja_em < cliente_em) AND cliente_em >= ?" . ($canal !== '' ? ' AND canal = ?' : '') . ' ORDER BY cliente_em DESC LIMIT 300');
-  $q->execute($canal !== '' ? [cvQuando(agoraTs() - 7 * 86400), $canal] : [cvQuando(agoraTs() - 7 * 86400)]);
+function cvAguardandoAgora(string $canal, string $conta = ''): array {   /* 4.65: $conta = um número só (a aba WhatsApp do gestor) */
+  cvTabelas(); $p = [cvQuando(agoraTs() - 7 * 86400)]; if ($canal !== '') $p[] = $canal; if ($conta !== '') $p[] = $conta;
+  $q = db()->prepare("SELECT * FROM cv_conversas WHERE cliente_em IS NOT NULL AND (loja_em IS NULL OR loja_em < cliente_em) AND cliente_em >= ?" . ($canal !== '' ? ' AND canal = ?' : '') . ($conta !== '' ? ' AND conta = ?' : '') . ' ORDER BY cliente_em DESC LIMIT 300');
+  $q->execute($p);
   $L = cvComEspera($q->fetchAll()); usort($L, fn($a, $b) => strcmp($a['aguarda'], $b['aguarda']));
   return $L;
 }
@@ -156,11 +156,12 @@ function cvAguardandoAgora(string $canal): array {
    Entra no painel quem escreveu no período. A bolinha da pessoa: verde = a última chamada foi respondida; amarela = esperando há menos de
    1 hora; vermelha = esperando há 1 hora ou mais. O tempo de resposta é a média das chamadas respondidas (do cliente escrever até a loja
    responder). As mensagens de até 7 dias antes do período entram só para saber quando a chamada começou. */
-function cvPainel(string $per, string $canal): array {
+function cvPainel(string $per, string $canal, string $conta = ''): array {   /* 4.65: $conta = um número só */
   cvTabelas(); $db = db(); $agora = agoraTs();
   $ini = $per === 'hoje' ? (int)strtotime(date('Y-m-d 00:00:00', $agora)) : $agora - (int)$per * 86400;
-  $q = $db->prepare("SELECT DISTINCT m.conversa_id FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.de = 'cliente' AND m.quando >= ?" . ($canal !== '' ? ' AND c.canal = ?' : ''));
-  $q->execute($canal !== '' ? [cvQuando($ini), $canal] : [cvQuando($ini)]); $ids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+  $pq = [cvQuando($ini)]; if ($canal !== '') $pq[] = $canal; if ($conta !== '') $pq[] = $conta;
+  $q = $db->prepare("SELECT DISTINCT m.conversa_id FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.de = 'cliente' AND m.quando >= ?" . ($canal !== '' ? ' AND c.canal = ?' : '') . ($conta !== '' ? ' AND c.conta = ?' : ''));
+  $q->execute($pq); $ids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
   $P = []; $tempos = [];
   foreach (array_chunk($ids, 300) as $parte) {
     $ph = implode(',', array_fill(0, count($parte), '?'));
@@ -184,10 +185,36 @@ function cvPainel(string $per, string $canal): array {
   usort($P, fn($a, $b) => $ordem[$a['status']] <=> $ordem[$b['status']] ?: ($a['status'] !== 'ok' ? $b['espera'] <=> $a['espera'] : strcmp($b['chamou'], $a['chamou'])));
   $n = fn($st) => count(array_filter($P, fn($x) => in_array($x['status'], $st, true)));
   sort($tempos); $k = count($tempos);
-  return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora), 'aguardando' => cvAguardandoAgora($canal),
+  return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora), 'aguardando' => cvAguardandoAgora($canal, $conta),
     'total' => ['chamaram' => count($P), 'respondidas' => $n(['ok']), 'semResposta' => $n(['espera', 'atraso']), 'atrasadas' => $n(['atraso']),
       'tempoMedio' => $k ? (int)round(array_sum($tempos) / $k) : null, 'tempoMeio' => $k ? (int)$tempos[intdiv($k, 2)] : null, 'respostas' => $k],
     'pessoas' => array_slice($P, 0, 400)];
+}
+
+/* 4.65 (o dono: "uma aba que só vai aparecer para o gestor ... um íconezinho de WhatsApp, onde eu vou conseguir visualizar os 4 números,
+   Anália, Morumbi, Casatom e SDR ... as 4 conversas juntas e lá em cima ... as métricas, quantos clientes estão sem responder em cada
+   unidade, clientes respondidos"): cada número do WhatsApp (os do Insta → Contas), na ordem Anália, Morumbi, Casa Tom, SDR (o resto
+   depois), com as contas do período e as conversas dele: quem aguarda resposta primeiro (quem espera há mais tempo no alto), depois as
+   mais recentes. "Sem resposta" é agora (o cliente escreveu nos últimos 7 dias e a loja não respondeu), como no Painel do Insta */
+function cvOrdemZap(string $nome): int {
+  $n = mb_strtolower($nome);
+  foreach (['casa ?to[mn]' => 2, '\\bsdr\\b' => 3, 'an[aá]lia' => 0, 'morumbi' => 1] as $r => $i) if (preg_match('/' . $r . '/u', $n)) return $i;   /* (a Casa Tom primeiro: "Casa Tom Morumbi" é da Casa Tom) */
+  return 9;
+}
+function cvQuadroZap(string $per): array {
+  cvTabelas(); $db = db(); $C = array_values(zapCfg()['contas']);
+  usort($C, fn($a, $b) => cvOrdemZap((string)$a['nome']) <=> cvOrdemZap((string)$b['nome']) ?: strcmp((string)$a['nome'], (string)$b['nome']));
+  $Q = [];
+  foreach ($C as $x) { $id = (string)$x['id']; $p = cvPainel($per, 'wa', $id);
+    $ag = $p['aguardando']; $hora = cvQuando(agoraTs() - 3600);
+    $q = $db->prepare("SELECT * FROM cv_conversas WHERE canal = 'wa' AND conta = ? ORDER BY COALESCE(ultima_em, criado_em) DESC, id DESC LIMIT 80"); $q->execute([$id]);
+    $vistos = array_flip(array_map(fn($c) => (int)$c['id'], $ag)); $resto = array_values(array_filter(cvComEspera($q->fetchAll()), fn($c) => !isset($vistos[(int)$c['id']])));
+    $Q[] = ['id' => $id, 'nome' => (string)$x['nome'], 'numero' => (string)($x['numero'] ?? ''), 'conectado' => (string)($x['conectado_em'] ?? '') !== '', 'erro' => (string)($x['erro'] ?? ''),
+      'semResposta' => count($ag), 'atrasadas' => count(array_filter($ag, fn($c) => $c['aguarda'] !== '' && $c['aguarda'] <= $hora)),
+      'chamaram' => (int)$p['total']['chamaram'], 'respondidas' => (int)$p['total']['respondidas'], 'tempoMedio' => $p['total']['tempoMedio'],
+      'conversas' => array_slice(array_merge($ag, $resto), 0, 80)];
+  }
+  return ['periodo' => $per, 'agora' => agora(), 'numeros' => $Q, 'servidor' => zapCfg()['url'] !== ''];
 }
 
 /* ==========================================================
