@@ -87,12 +87,20 @@ function pushMandar(array $L, callable $msgDe): array {
 }
 /* 3.35: a supervisora recebe só os pedidos da unidade dela (a do aparelho em que ligou os avisos, ou a marcada na Equipe); o gestor, todos */
 function pushDaUnidade(array $i, array $p): bool { if (($i['papel'] ?? '') === 'gestor' || ($p['unidade_id'] ?? null) === null) return true; $a = (int)($i['unidade_id'] ?? 0) ?: (int)($i['uuni'] ?? 0); return $a === 0 || uniPar($a, (int)$p['unidade_id']); }
+/* 4.71: a troca de horas (o pedido de alterar o pacote que muda as horas) vai no título do aviso, na frente de tudo: "TROCA DE HORAS: 10h → 12h" */
+function pushTrocaHoras(array $p): string {
+  if ((string)($p['tipo'] ?? '') !== 'valor') return ''; $dd = json_decode((string)($p['dados'] ?? ''), true); if (!is_array($dd) || (int)($dd['horas'] ?? 0) <= 0) return '';
+  $it = is_array($dd['item'] ?? null) ? $dd['item'] : []; if (($it['k'] ?? '') !== 'pac' && ($it['tipo'] ?? '') !== 'pac') return '';
+  $m0 = isset($it['min']) ? (int)$it['min'] : (int)($it['h'] ?? 0) * 60; $m1 = (int)$dd['horas'] * 60;
+  return $m1 !== $m0 ? 'TROCA DE HORAS: ' . dur($m0) . ' → ' . dur($m1) : '';
+}
 // o aviso de um pedido novo: no celular de quem decide aquele tipo de pedido (menos quem pediu)
 function pushPedido(array $p): array {
   $L = array_values(array_filter(db()->query('SELECT i.*, u.papel, u.unidade_id AS uuni FROM push_inscricoes i JOIN usuarios u ON u.id = i.usuario_id AND u.ativo = 1 ORDER BY i.id')->fetchAll(),
     fn($i) => (int)$i['usuario_id'] !== (int)$p['pedido_por'] && podeDecidir(['id' => (int)$i['usuario_id'], 'papel' => (string)$i['papel']], (string)$p['tipo']) && pushDaUnidade($i, $p)));
   if (!$L) return ['ok' => 0, 'erro' => 0, 'saiu' => 0];
   $titulo = ['desconto' => 'Pedido de desconto', 'cancelar_venda' => 'Pedido para cancelar uma venda', 'nf' => 'Pedido de nota fiscal', 'valor' => 'Pedido para alterar um valor', 'cortesia' => 'Pedido de cortesia de horas', 'pcd' => 'Pedido de criança PCD', 'produto' => 'Pedido para cadastrar produto (Casa Tom)'][(string)$p['tipo']] ?? 'Pedido de autorização';
+  $th = pushTrocaHoras($p); if ($th !== '') $titulo = $th;   /* 4.71 */
   $uni = ''; if (($p['unidade_id'] ?? null) !== null) foreach (unidades() as $x) if ((int)$x['id'] === (int)$p['unidade_id']) $uni = (string)$x['nome'];
   $quem = trim((string)$p['pedido_nome']); $corpo = mb_substr(($quem !== '' ? $quem . ($uni !== '' ? ' · ' . $uni : '') . ': ' : ($uni !== '' ? $uni . ': ' : '')) . trim((string)$p['texto']) . (trim((string)($p['motivo'] ?? '')) !== '' ? ' · Motivo: ' . trim((string)$p['motivo']) : ''), 0, 200);   // 1.54: o motivo vai junto
   return pushMandar($L, fn($i) => ['t' => $titulo, 'b' => $corpo, 'tag' => 'pedido-' . (int)$p['id'], 'url' => in_array((string)$i['papel'], ['gestor', 'supervisor'], true) ? './#aprovar' : './']);   // 1.33: a supervisora também tem as Aprovações

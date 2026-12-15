@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A troca de horas em vermelho no pedido de autorização (4.71)
+
+O dono: "quando for troca de horas e peça autorização pro gestor, fique em mais evidência a questão das horas, tem que ficar o número em vermelho e tipo, troca de horas ... Por mais que troque o valor, para que fique muito visual essa informação."
+
+**Quando é troca de horas:** o pedido de **Alterar pacote** (na venda ou na saída) em que as horas do pacote mudam (ex.: de 2h para 4h), mude o valor ou não. O pedido que muda só o valor fica como antes.
+
+**Onde aparece:**
+
+- **Na janela do pedido** (a que abre sozinha para o gestor e a supervisora, com o X vermelho e o ✓ verde): logo embaixo do título, o selo vermelho **TROCA DE HORAS** e as horas bem grandes, em vermelho (**~~2h~~ → 4h**), com "+2h a mais" (ou "a menos") e o valor novo. A janela fica com a borda vermelha, e as horas do "Antes" e do "Depois" também ficam vermelhas.
+- **Nas Aprovações:** o cartão do pedido ganha o mesmo selo e as horas em vermelho, com a faixa vermelha do lado. A lista dos pedidos (o histórico) também mostra o selo.
+- **No aviso do celular:** o título do aviso passa a ser **"TROCA DE HORAS: 2h → 4h"** (o aviso do celular não tem cor; o texto vai na frente).
+- **Para quem pediu:** enquanto espera a resposta, o "Pedido enviado" também mostra a troca de horas em vermelho.
+
+Testado com dados inventados (um pedido com troca de horas de 2h para 4h e outro só de valor): o selo e as horas vermelhas só no primeiro, no celular e no computador; o título do aviso "TROCA DE HORAS: 10h → 12h" e "1h30 → 1h", e sem título de troca quando as horas não mudam.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O cupom mágico usado fica verde, com o que o cliente comprou depois (4.70)
 
 O dono: "eu quero um verdinho nos clientes que usaram o cupom ... E se eles fecharam alguma compra, eu quero o valor da compra que eles fecharam nesse cupom."
