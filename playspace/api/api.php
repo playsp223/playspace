@@ -1356,6 +1356,7 @@ switch ($acao) {
         falha($c['nome'] . ' já está na lista do evento ' . $cv['nome'] . ' (já tem o convite).', 409);
       $linhas[] = ['servico' => SERV_CONVITE, 'min' => 0, 'valor' => round((float)$cv['valor'], 2), 'itens' => $cv['nome'] . ' · ' . convDataTxt($cv['data'] ?: null), 'ck' => 'convite', 'conv' => (int)$cv['id']]; }
     // produtos: a tela manda o produto, a quantidade e o valor que mostrou. Se o valor mudou no meio do atendimento, avisa em vez de cobrar outro
+    $soPac = [];
     foreach ((array)($in['produtos'] ?? []) as $l) {
       if (!is_array($l)) continue; $q = min(99, (int)($l['q'] ?? 0)); if ($q < 1) continue;
       $p = produto((int)($l['p'] ?? 0)); if (!$p || !$p['ativo']) falha('Um dos produtos saiu da lista. Feche e abra o atendimento de novo.');
@@ -1364,7 +1365,12 @@ switch ($acao) {
       if (!empty($l['alt'])) { $aid = (int)$l['alt']; if (isset($altUsadas[$aid])) falha('A mesma alteração de valor só vale para um item.'); $altUsadas[$aid] = 1;   // 1.33
         $a = autorizacaoDeValor($aid, $u, $c, itemDoProduto($p, $q)); $lv['valor'] = $a['para']; $lv['alt'] = $a; }
       $linhas[] = $lv;
+      if (!empty($p['so_pac'])) $soPac[] = (string)$p['nome'];
     }
+    /* 4.77 (o dono: "aquele produto que é lançado junto com o pacote ... ele só pode ser vendido junto com o pacote"): o produto marcado
+       "Só com pacote" só passa na venda que leva um pacote de horas */
+    if ($soPac) { $temPac = false; foreach ($linhas as $l) if (in_array((string)($l['ck'] ?? ''), ['pacote', 'pacote_prod'], true)) $temPac = true;
+      if (!$temPac) falha(implode(', ', array_unique($soPac)) . (count(array_unique($soPac)) > 1 ? ' só são vendidos' : ' só é vendido') . ' junto com um pacote de horas. Ponha o pacote na mesma venda.'); }
     // 1.12: a festa (só pelo botão Festa): as linhas saem da tabela da loja, e a festa é paga na hora da venda
     /* 3.04 (o dono: "na festa ... uma opção para o gestor, para ele colocar a senha, data do lançamento do caixa da festa ... e valor do
        upgrade"): com a senha de um gestor, a venda da festa (nova, upgrade ou adicional) entra no caixa de outro dia (de hoje para trás, até
@@ -2041,6 +2047,7 @@ switch ($acao) {
     $nome = mb_substr(maiusculo((string)($in['n'] ?? '')), 0, 60); if ($nome === '') falha('Como se chama o produto?');
     $lojas = array_key_exists('l', $in) ? lojasValidas((string)$in['l']) : (string)($p['lojas'] ?? 'play'); if ($lojas === '') falha('Marque em qual loja o produto é vendido.');   /* 2.00 */
     $cat = array_key_exists('cat', $in) ? mb_substr(maiusculo(trim((string)$in['cat'])), 0, 30) : (string)($p['cat'] ?? '');
+    $sp = array_key_exists('sp', $in) ? (empty($in['sp']) ? 0 : 1) : (int)($p['so_pac'] ?? 0);   /* 4.77: só vende junto com um pacote de horas */
     $valor = isset($in['v']) && is_numeric($in['v']) ? round((float)$in['v'], 2) : -1; if ($valor < 0 || $valor > 100000) falha('Qual é o valor do produto?');
     $e = $in['est'] ?? null; $est = ($e === null || $e === '') ? null : (int)$e; if ($est !== null && ($est < -9999 || $est > 99999)) falha('Quantos há no estoque?');
     $q = $db->prepare('SELECT id FROM produtos WHERE ativo = 1 AND id != ? AND nome = ? COLLATE NOCASE AND ABS(valor - ?) < 0.005'); $q->execute([$id, $nome, $valor]);
@@ -2050,12 +2057,13 @@ switch ($acao) {
       $antes = $p['estoque'] === null ? null : (int)$p['estoque']; $novo = $est; $visto = $in['est_visto'] ?? null;
       // a tela diz o estoque que mostrava: se alguém vendeu enquanto a folha estava aberta, vale a diferença (chegaram 10 → soma 10), para a venda não se perder
       if ($est !== null && $antes !== null && $visto !== null && $visto !== '' && (int)$visto !== $antes) $novo = $antes + ($est - (int)$visto);
-      $db->prepare('UPDATE produtos SET nome = ?, valor = ?, estoque = ?, mudou_em = ?, lojas = ?, cat = ? WHERE id = ?')->execute([$nome, $valor, $novo, agora(), $lojas, $cat, $id]);
+      $db->prepare('UPDATE produtos SET nome = ?, valor = ?, estoque = ?, mudou_em = ?, lojas = ?, cat = ?, so_pac = ? WHERE id = ?')->execute([$nome, $valor, $novo, agora(), $lojas, $cat, $sp, $id]);
+      if ($sp !== (int)($p['so_pac'] ?? 0)) registrar('est', null, $nome, ($sp ? 'Passou a ser vendido só junto com um pacote de horas' : 'Pode ser vendido sozinho (sem pacote)') . $quem);   /* 4.77 */
       if ($novo !== $antes) registrar('est', null, $nome, 'Estoque: ' . ($antes === null ? 'sem controle' : $antes) . ' → ' . ($novo === null ? 'sem controle' : $novo) . $quem);
       if (abs((float)$p['valor'] - $valor) >= 0.005) registrar('est', null, $nome, 'Valor: ' . dinheiro((float)$p['valor']) . ' → ' . dinheiro($valor) . $quem);
     } else {
-      $db->prepare('INSERT INTO produtos (nome, valor, estoque, ativo, criado_em, mudou_em, lojas, cat) VALUES (?, ?, ?, 1, ?, ?, ?, ?)')->execute([$nome, $valor, $est, agora(), agora(), $lojas, $cat]); $id = (int)$db->lastInsertId();
-      registrar('est', null, $nome, 'Produto novo · ' . dinheiro($valor) . ($est === null ? '' : ' · estoque ' . $est) . $quem);
+      $db->prepare('INSERT INTO produtos (nome, valor, estoque, ativo, criado_em, mudou_em, lojas, cat, so_pac) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?)')->execute([$nome, $valor, $est, agora(), agora(), $lojas, $cat, $sp]); $id = (int)$db->lastInsertId();
+      registrar('est', null, $nome, 'Produto novo · ' . dinheiro($valor) . ($est === null ? '' : ' · estoque ' . $est) . ($sp ? ' · só com pacote' : '') . $quem);
     }
     responder(['produto' => produtoPublico(produto($id)), 'produtos' => produtos()]);
   }

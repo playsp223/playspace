@@ -1724,7 +1724,9 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .nf-sem-ponte { display: flex; flex-direction: column; gap: 10px; }   /* 2.78 */
 .aj-desf .txt b { color: var(--tinta-2); text-decoration: line-through; }   /* 2.78: o ajuste desfeito */
 .it .txt span b.lanc { display: inline; font-weight: 800; color: var(--tinta); white-space: nowrap; }   /* 2.76: quem lançou */
-.grupo .it .txt span.c-desc, .fv-vd .txt span.c-desc { display: block; margin-top: 2px; font-weight: 800; color: var(--aviso); white-space: normal; } .c-desc svg { display: inline-block; vertical-align: -2px; margin-right: 3px; } .fv-vd.fv-dsc > b { color: var(--aviso); }   /* 4.76: o desconto numa linha à parte (o valor da direita é o cheio) */
+.grupo .it .txt span.c-desc, .fv-vd .txt span.c-desc { display: block; margin-top: 2px; font-weight: 800; color: var(--aviso); white-space: normal; } .c-desc svg { display: inline-block; vertical-align: -2px; margin-right: 3px; } .fv-vd.fv-dsc > b { color: var(--aviso); } .grupo .it .txt span.c-junto { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-weight: 800; color: var(--tinta); white-space: normal; } .c-junto > svg { flex: none; color: var(--ok); } .c-junto-x { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: auto; border: 0; border-radius: 9px; background: transparent; color: var(--erro); cursor: pointer; } .c-junto-x:hover, .c-junto-x:focus-visible { background: color-mix(in srgb, var(--erro) 12%, transparent); }   /* 4.77: o produto dentro da linha do pacote */
+.prod > .pr-sp { position: relative; pointer-events: none; align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font: 800 11px/1.4 var(--texto); }
+.marca.pd-sp { align-items: flex-start; margin: 4px 0 12px; cursor: pointer; } .marca.pd-sp input { margin-top: 3px; flex: none; } .marca.pd-sp span { display: grid; gap: 2px; } .marca.pd-sp small { font-size: 12.5px; color: var(--tinta-2); font-weight: 600; }   /* 4.77 */   /* 4.76: o desconto numa linha à parte (o valor da direita é o cheio) */
 /* 2.72: o recado do responsável, em vermelho ao lado do nome */
 .esp-it > .l2 { display: flex; align-items: center; column-gap: 8px; } .esp-it .l2-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .esp-it .l2 > .nota-ic { flex: none; margin-left: 0; }
 .esp-lst .esp-it > .l2 { flex-wrap: wrap; align-content: center; } .esp-lst .esp-it .l2 > .rec-l { max-width: 100%; }   /* na lista larga, sem lugar ao lado do nome: o recado desce para baixo do nome */
@@ -3117,7 +3119,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.76';
+const VERSAO = '4.77';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -6511,7 +6513,7 @@ function eventosNoAtendimento() {
 }
 // os produtos no atendimento: um toque põe um na venda (o número e o − aparecem no botão). O estoque mostra quanto há e, com o produto na venda, quanto fica
 const botaoProduto = p => { const q = (CARRINHO && CARRINHO.pr && CARRINHO.pr[p.id]) || 0;
-  return `<div class="prod${q ? ' on' : ''}"><button type="button" class="pr-b tap" data-act="prod-mais" data-p="${p.id}" aria-label="Pôr ${esc(p.n)} na venda: ${brl(p.v)}${q ? ', já tem ' + q : ''}"></button><b>${esc(p.n)}</b><span class="num">${brl(p.v)}</span><div class="pr-pe"><i${estFalta(p, q) ? ' class="falta"' : ''}>${estTxt(p, q)}</i>${q ? `<span class="pr-q"><button type="button" class="tap" data-act="prod-menos" data-p="${p.id}" aria-label="Tirar um ${esc(p.n)}">−</button><b class="num" aria-label="${q} na venda">${q}</b></span>` : ''}</div></div>`; };
+  return `<div class="prod${q ? ' on' : ''}"><button type="button" class="pr-b tap" data-act="prod-mais" data-p="${p.id}" aria-label="Pôr ${esc(p.n)} na venda: ${brl(p.v)}${q ? ', já tem ' + q : ''}${p.sp ? ' (só com pacote)' : ''}"></button><b>${esc(p.n)}</b><span class="num">${brl(p.v)}</span>${p.sp ? '<small class="pr-sp">só com pacote</small>' : ''}<div class="pr-pe"><i${estFalta(p, q) ? ' class="falta"' : ''}>${estTxt(p, q)}</i>${q ? `<span class="pr-q"><button type="button" class="tap" data-act="prod-menos" data-p="${p.id}" aria-label="Tirar um ${esc(p.n)}">−</button><b class="num" aria-label="${q} na venda">${q}</b></span>` : ''}</div></div>`; };
 function produtosNoAtendimento() {
   const P = prodsDaLoja(); if (!P.length) return '';   /* 2.00: os produtos da loja do aparelho */
   return `<div class="campo" id="v-produtos"><label>Produtos <span class="leve">· vendidos à parte, pelo preço da lista</span></label><div class="prods">${P.map(botaoProduto).join('')}</div></div>`;
@@ -7252,6 +7254,7 @@ async function registrarAtendimento(id, mesmoAssim, pag, depois) { // mesmoAssim
   if (ALTP && ALTP.onde === 'venda' && ALTP.id === +id && ALTP.lib && !altValido(ALTP.lib)) { altpRedesenha(true); altMudou(); toast('A aprovação do valor do produto venceu (vale por 30 min). Confira o total e peça de novo, se for o caso.'); return; }   /* 2.73 */
   if (ALT && ALT.id === +id && ALT.lib && !altValido(ALT.lib)) { altRedesenha(); altMudou(); toast('A aprovação do valor alterado venceu (vale por 30 min). Confira o total e peça de novo, se for o caso.'); return; }   // 1.33
   const c = crianca(id), L = altLinhas(linhasDoCarrinho(), id); if (!c) return; if (!L.length) { toast('Escolha o serviço'); return; }   // 1.33: com o valor alterado (aprovado)
+  { const sp = L.filter(l => l.prod && (produto(l.prod) || {}).sp).map(l => l.servico); if (sp.length && !L.some(l => l.pac != null)) { toast('Falta o pacote de horas nesta venda'); voltarDaEscolha(); return; } }   /* 4.77: o produto marcado "só com pacote" (a etiqueta verde no produto diz qual) */
   if (L.some(l => l.outro) && !(numero(val('v-valor')) >= 0)) { toast('Qual é o valor do outro item?'); $('#v-valor').focus(); return; }
   const vou = L.find(l => l.vou);
   if (precisaVend(L) && !CARRINHO.vend) { toast('Escolha quem está vendendo'); voltarDaEscolha(); atualizarCarrinho(); return; }   /* 1.67 */
@@ -14126,6 +14129,16 @@ const cheioDe = v => centavos((+v.v || 0) + (+v.desc || 0)), motDesc = v => Stri
 function descDaCompraTot(v, V) { if (!(+v.desc > 0.004)) return 0; const q = +v.quando, m = motDesc(v);
   return centavos((V || [v]).filter(x => x === v || (+x.desc > 0.004 && Math.abs(+x.quando - q) < 2000 && motDesc(x) === m)).reduce((t, x) => t + (+x.desc || 0), 0)); }
 const descDaLinha = (desc, cobrado, tot, mot) => desc > 0.004 ? `<span class="c-desc">${ic(IC.desconto, 13, 2.6)}desconto de ${brl(desc)}${tot > desc + 0.004 ? ` (parte dos ${brl(tot)} de desconto da compra)` : ''}${mot ? ' · ' + esc(mot) : ''} · cobrado ${brl(cobrado)}</span>` : '';
+/* 4.77 (o dono: "aquele produto ... que é lançado junto com o pacote, ele tem que se somar ao valor do pacote"): o produto vendido junto com o
+   pacote (na mesma venda: a regra da nota, nfDonoPac) entra na linha do pacote. O valor da direita é o cheio dos dois; o produto aparece
+   embaixo com o valor dele (e a lixeira, para o lançado errado); o desconto, o cobrado e o pagamento somam os dois */
+function htmlCompra(v, d, varias, nomeDe) {
+  const P = ehPacoteVenda(v) ? nfProdsDoPac(v) : [], G = [v, ...P], np = G.reduce((t, x) => t + naoPagoDe(x), 0), soma = f => centavos(G.reduce((t, x) => t + f(x), 0));
+  const o = {}; if (P.length) for (const x of G) for (const [f, q] of Object.entries(formasDaCompra(x))) o[f] = centavos((o[f] || 0) + q);
+  const pago = P.length ? (Object.keys(o).length ? textoPag(Object.entries(o).map(([f, q]) => ({ f, v: q }))) : '') : pagoDaCompra(v);
+  const desc = soma(x => +x.desc || 0), tot = Math.max(0, ...G.map(x => descDaCompraTot(x, d.vendas))), mot = motDesc(G.find(x => +x.desc > 0.004) || v), cheio = soma(cheioDe);
+  const junto = P.map(x => `<span class="c-junto">${ic(IC.mais, 12, 3)}${nomeCompra(x)} · ${brl(cheioDe(x))} · vai junto com o pacote${x.id && !ehImpV(x) ? `<button type="button" class="c-junto-x tap" data-act="hist-excluir" data-id="${x.id}" title="Excluir este produto (lançado errado) · ${gestor() ? 'só o gestor' : 'com a senha do gestor'}" aria-label="Excluir este produto">${ic(IC.lixo, 14)}</button>` : ''}</span>`).join('');
+  return `<div class="it"${P.length ? ' data-junto="' + P.length + '"' : ''}><div class="txt"><b>${nomeCompra(v)}</b><span>${quandoFoi(v.quando)}${varias ? ' · para ' + esc(nomeDe(v.crianca)) : ''}${quemLancou(v) ? ' · lançado por <b class="lanc">' + esc(MAI(primeiro(quemLancou(v)))) + '</b>' : ''}${np > 0.004 ? ' · <b class="np">A RECEBER</b>' : pago ? ' · ' + esc(pago) : ''}</span>${junto}${descDaLinha(desc, soma(x => +x.v || 0), tot, mot)}${acoesDaCompra(v)}</div><b class="num">${v.outra ? hm(minDe(v)) : !(cheio > 0) && v.itens === ITENS_ABERTO ? 'fora da loja' : brl(cheio)}</b></div>`; }
 const nomeUltima = c => c.venda ? (c.venda.servico ? c.venda.servico + ' · ' + dur(minDe(c.venda)) : (minDe(c.venda) === 60 ? 'Hora avulsa' : dur(minDe(c.venda)))) : '';
 const quandoFoi = d => `${d.getDate()} de ${MESES[d.getMonth()].slice(0, 3)}${d.getFullYear() !== agora.getFullYear() ? ' de ' + d.getFullYear() : ''} às ${hora(d)}`;
 const juntar = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : (L[0] || '');
@@ -14407,7 +14420,7 @@ function desenharLado() {
   const anT = $('#an-txt'), anV = anT ? anT.value : '', anF = !!anT && document.activeElement === anT;   /* 2.12: o que está sendo escrito na anotação não se perde quando o painel se refaz */
   const fam = familia(base), d = LADO.dados, varias = fam.length > 1, nomeDe = id => (crianca(id) || { nome: '' }).nome;
   const visitas = d ? (LADO.todas ? d.visitas : d.visitas.slice(0, 6)) : [], rola = a.scrollTop;
-  const compras = d ? comprasPorVisita(d.vendas, d.visitas) : [];   // 1.18: a recreação avulsa de cada visita numa linha só
+  const compras = d ? comprasPorVisita(d.vendas, d.visitas).filter(x => !(x.v && nfNoPacote(x.v))) : [];   // 1.18: a recreação avulsa de cada visita numa linha só   /* 4.77: o produto vendido com o pacote vai dentro da linha do pacote */
   const pacDe = c => comSaldoFicha(c) || !!(d && d.vendas.some(v => v.crianca === c.id && ehPacoteVenda(v))), famPac = fam.filter(pacDe), comPac = famPac.length > 0;   // 1.18: a conta de horas é de quem tem (ou já teve) pacote
   /* 2.88 (o dono: "no Horas Compradas, eu quero que sempre apareça a última hora que o cliente comprou ... fica mais fácil pra gente
      visualizar"): o quadro mostra as horas da última compra de horas (o pacote, ou as horas que vieram do sistema anterior), com a data;
@@ -14439,7 +14452,7 @@ function desenharLado() {
       </div>`; }).join('')}</div>
     <div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Compras</h2>${d ? `<span class="pill p-neutro">${compras.length}</span>` : ''}</div>
       ${d && d.vendas.some(v => !v.outra) ? `<p class="explica">Lançou errado? Toque na lixeira vermelha da compra${gestor() ? '' : ' (com a senha do gestor)'}: ela sai e o caixa acompanha.</p>` : ''}
-      ${!d ? `<p class="explica">${LADO.erro ? esc(LADO.erro) : 'Buscando as compras…'}</p>` : d.vendas.length ? `<div class="grupo">${compras.map(x => x.g ? compraDaVisita(x, varias, nomeDe) : (v => `<div class="it"><div class="txt"><b>${nomeCompra(v)}</b><span>${quandoFoi(v.quando)}${varias ? ' · para ' + esc(nomeDe(v.crianca)) : ''}${quemLancou(v) ? ' · lançado por <b class="lanc">' + esc(MAI(primeiro(quemLancou(v)))) + '</b>' : ''}${naoPagoDe(v) > 0.004 ? ' · <b class="np">A RECEBER</b>' : pagoDaCompra(v) ? ' · ' + esc(pagoDaCompra(v)) : ''}</span>${descDaLinha(+v.desc || 0, v.v, descDaCompraTot(v, d.vendas), motDesc(v))}${acoesDaCompra(v)}</div><b class="num">${v.outra ? hm(minDe(v)) : !(cheioDe(v) > 0) && v.itens === ITENS_ABERTO ? 'fora da loja' : brl(cheioDe(v))}</b></div>`)(x.v)).join('')}</div>` : `<p class="explica">Nenhuma compra registrada ainda.</p>`}</div>
+      ${!d ? `<p class="explica">${LADO.erro ? esc(LADO.erro) : 'Buscando as compras…'}</p>` : d.vendas.length ? `<div class="grupo">${compras.map(x => x.g ? compraDaVisita(x, varias, nomeDe) : htmlCompra(x.v, d, varias, nomeDe)).join('')}</div>` : `<p class="explica">Nenhuma compra registrada ainda.</p>`}</div>
     ${htmlAjustes(d, varias, nomeDe)}
     <div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Visitas</h2>${d ? `<span class="pill p-neutro">${d.visitas.length}</span>` : ''}</div>
       ${!d ? (LADO.erro ? '' : `<p class="explica">Buscando as visitas…</p>`) : d.visitas.length ? `<div class="grupo">${visitas.map(v => `<div class="it"><div class="txt"><b>${v.dia.getDate()} de ${MESES[v.dia.getMonth()]}${v.dia.getFullYear() !== agora.getFullYear() ? ' de ' + v.dia.getFullYear() : ''}</b><span>${varias ? esc(nomeDe(v.crianca)) + ' · ' : ''}${v.entrou} às ${v.saiu}</span></div><span class="pill p-neutro">${hm(v.deb)}</span></div>`).join('')}</div>${d.visitas.length > 6 ? `<button class="link tap" data-act="lado-todas" style="align-self:flex-start">${LADO.todas ? 'Mostrar só as últimas' : 'Ver as ' + d.visitas.length + ' visitas'}</button>` : ''}` : `<p class="explica">Ainda não veio brincar.</p>`}</div>
@@ -15014,6 +15027,7 @@ function folhaProduto(id) {
     <div class="dois"><div class="campo"><label for="pd-v">Valor (R$)</label><input id="pd-v" inputmode="decimal" value="${p ? String(p.v).replace('.', ',') : ''}" autocomplete="off" placeholder="0"></div>
       <div class="campo"><label for="pd-est">Estoque agora</label><div class="est-linha"><button type="button" class="tap" data-act="pd-est" data-d="-1" aria-label="Um a menos no estoque">−</button><input id="pd-est" inputmode="numeric" maxlength="6" value="${p && p.est != null ? p.est : ''}" data-visto="${p && p.est != null ? p.est : ''}" placeholder="—" autocomplete="off"><button type="button" class="tap" data-act="pd-est" data-d="1" aria-label="Um a mais no estoque">+</button></div></div></div>
     <div class="campo"><label>Vende em</label><div class="ct-ljs"><label class="marca"><input type="checkbox" id="pd-l-play" ${(p ? lojasDe(p).includes('play') : !modoCT()) ? 'checked' : ''}><span>Play Space</span></label><label class="marca"><input type="checkbox" id="pd-l-ct" ${(p ? lojasDe(p).includes('ct') : modoCT()) ? 'checked' : ''}><span>Casa Tom</span></label></div></div>
+    <label class="marca pd-sp"><input type="checkbox" id="pd-sp" ${p && p.sp ? 'checked' : ''}><span><b>Só vende junto com um pacote de horas</b><small>Sozinho, a venda não passa. No histórico ele entra na linha do pacote, somado no valor.</small></span></label>
     <div class="campo"><label for="pd-cat">Categoria <span class="leve">· opcional</span></label><input id="pd-cat" list="pd-cats" value="${esc(p ? p.cat || '' : '')}" maxlength="30" autocomplete="off" placeholder="ex.: VESTIDOS"><datalist id="pd-cats">${ctCats(S.produtos || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist></div>
     <p class="explica">O estoque baixa sozinho a cada venda e volta se a venda for desfeita. Chegou mercadoria ou a contagem não bateu? Escreva aqui quantos há agora: a mudança fica anotada em Hoje na recepção. Em branco, o sistema não controla o estoque deste produto.</p>
     <div class="acoes"><button class="bt forte tap" data-act="produto-salvar" data-id="${p ? p.id : ''}" style="flex:1;justify-content:center">${ic(IC.check)} Salvar</button>${p ? `<button class="bt claro tap" data-act="produto-apagar" data-id="${p.id}" style="color:var(--erro)">Apagar</button>` : ''}</div>`);
@@ -15942,6 +15956,7 @@ const ACOES = {
   'prod-mais': el => { /* um toque põe um produto na venda; o estoque não barra, só avisa */
     if (!CARRINHO) return; const p = produto(el.dataset.p); if (!p) return; const pr = CARRINHO.pr || (CARRINHO.pr = {}), q = Math.min(99, (pr[p.id] || 0) + 1); pr[p.id] = q;
     if (p.est != null && q > p.est) toast(`O estoque de ${p.n} no sistema ${p.est > 0 ? 'é ' + p.est : 'está zerado'}. Confira antes de entregar.`);
+    else if (p.sp && !(CARRINHO.pac || []).length) toast('Só vende junto com um pacote de horas');   /* 4.77 (curto: o aviso é de uma linha no celular) */
     atualizarCarrinho(); },
   'prod-menos': el => { if (!CARRINHO || !CARRINHO.pr) return; const id = +el.dataset.p, q = Math.max(0, (CARRINHO.pr[id] || 0) - 1); if (q) CARRINHO.pr[id] = q; else delete CARRINHO.pr[id]; atualizarCarrinho(); },
   'produto-novo': el => { VOLTA_PAC = ((el && el.dataset) || {}).de === 'pacotes' ? 'produtos' : false; folhaProduto(null); },
@@ -15949,7 +15964,7 @@ const ACOES = {
   'pd-est': el => { const i = $('#pd-est'); if (!i) return; const cur = parseInt(i.value, 10) || 0, d = +el.dataset.d; i.value = d < 0 ? Math.min(cur, Math.max(0, cur + d)) : cur + d; },
   'produto-salvar': async el => {
     const n = val('pd-n').replace(/\s+/g, ' '), v = numero(val('pd-v')), et = val('pd-est'), est = et === '' ? null : Math.round(+et), id = el.dataset.id === '' ? 0 : +el.dataset.id;
-    const lj = ['play', 'ct'].filter(k => ($('#pd-l-' + k) || {}).checked).join(','), cat = val('pd-cat');   /* 2.00: em que loja é vendido e a categoria */
+    const lj = ['play', 'ct'].filter(k => ($('#pd-l-' + k) || {}).checked).join(','), cat = val('pd-cat'), sp = !!($('#pd-sp') || {}).checked;   /* 2.00: em que loja é vendido e a categoria */   /* 4.77: só com pacote */
     if ($('#pd-l-play') && !lj) { toast('Marque em qual loja o produto é vendido'); return; }
     if (!n) { toast('Como se chama o produto?'); $('#pd-n').focus(); return; }
     if (!(v >= 0)) { toast('Qual é o valor?'); $('#pd-v').focus(); return; }
@@ -15958,11 +15973,11 @@ const ACOES = {
     const volta = VOLTA_PAC;
     if (MODO === 'servidor') {
       el.disabled = true; const visto = ($('#pd-est') || { dataset: {} }).dataset.visto;   // o estoque que a folha mostrava: se alguém vendeu no meio, o servidor aplica a diferença
-      try { const r = await api('produto_salvar', { id, n, v, est, l: lj, cat, est_visto: visto === '' || visto == null ? null : +visto }); if (Array.isArray(r.produtos)) S.produtos = r.produtos; }
+      try { const r = await api('produto_salvar', { id, n, v, est, l: lj, cat, sp, est_visto: visto === '' || visto == null ? null : +visto }); if (Array.isArray(r.produtos)) S.produtos = r.produtos; }
       catch (e) { el.disabled = false; toast(e.message); return; }
     } else { const p = id ? produto(id) : null, quem = ' · por ' + EU.nome;
-      if (p) { if (p.est !== est) registrar('est', n, `Estoque: ${p.est == null ? 'sem controle' : p.est} → ${est == null ? 'sem controle' : est}${quem}`); if (Math.abs(p.v - v) >= 0.005) registrar('est', n, `Valor: ${brl(p.v)} → ${brl(v)}${quem}`); Object.assign(p, { n, v, est, l: lj || 'play', cat }); }
-      else { S.produtos.push({ id: novoId(), n, v, est, l: lj || 'play', cat }); registrar('est', n, `Produto novo · ${brl(v)}${est == null ? '' : ' · estoque ' + est}${quem}`); }
+      if (p) { if (p.est !== est) registrar('est', n, `Estoque: ${p.est == null ? 'sem controle' : p.est} → ${est == null ? 'sem controle' : est}${quem}`); if (Math.abs(p.v - v) >= 0.005) registrar('est', n, `Valor: ${brl(p.v)} → ${brl(v)}${quem}`); Object.assign(p, { n, v, est, l: lj || 'play', cat, sp }); }
+      else { S.produtos.push({ id: novoId(), n, v, est, l: lj || 'play', cat, sp }); registrar('est', n, `Produto novo · ${brl(v)}${est == null ? '' : ' · estoque ' + est}${quem}`); }
       S.produtos.sort(ordProd); }
     VOLTA_PAC = false; deuCerto(`${n} · ${brl(v)}${est == null ? '' : ' · ' + estTxt({ est })}`); fecharFolha(); desenhar(); if (volta) setTimeout(() => folhaPacotes(volta), 300);
   },

@@ -655,6 +655,10 @@ function db(): PDO {
       'ALTER TABLE evento_lista ADD COLUMN conv_m0 INTEGER', 'ALTER TABLE evento_lista ADD COLUMN conv_m1 INTEGER'] as $sq) { try { $pdo->exec($sq); } catch (Throwable $e) { } }
     $pdo->exec('PRAGMA user_version = 77');
   }
+  if ($v < 78) { /* 4.77: o produto que só vende junto com um pacote de horas (o gestor marca no cadastro do produto) */
+    try { $pdo->exec('ALTER TABLE produtos ADD COLUMN so_pac INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 78');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2476,7 +2480,7 @@ function nomeDaVenda(array $v): string { // "Recreação · 30 min", "Carrinho d
 /* ---------- produtos da loja: nome, valor e estoque ---------- */
 // estoque NULL = a loja não controla o estoque desse produto. A venda nunca é barrada pelo estoque: ele pode ficar negativo, e a tela mostra em vermelho para a gestora acertar
 function produto(int $id): ?array { $q = db()->prepare('SELECT * FROM produtos WHERE id = ?'); $q->execute([$id]); return $q->fetch() ?: null; }
-function produtoPublico(array $p): array { return ['id' => (int)$p['id'], 'n' => (string)$p['nome'], 'v' => (float)$p['valor'], 'est' => $p['estoque'] === null ? null : (int)$p['estoque'], 'l' => (string)($p['lojas'] ?? 'play'), 'cat' => (string)($p['cat'] ?? '')]; }   // 2.00: a loja e a categoria
+function produtoPublico(array $p): array { return ['id' => (int)$p['id'], 'n' => (string)$p['nome'], 'v' => (float)$p['valor'], 'est' => $p['estoque'] === null ? null : (int)$p['estoque'], 'l' => (string)($p['lojas'] ?? 'play'), 'cat' => (string)($p['cat'] ?? '')] + (!empty($p['so_pac']) ? ['sp' => true] : []); }   // 2.00: a loja e a categoria   /* 4.77: sp = só com pacote */
 function lojasValidas(string $s): string { $o = []; foreach (preg_split('/[,\s]+/', strtolower($s)) as $l) if (in_array($l, ['play', 'ct'], true) && !in_array($l, $o, true)) $o[] = $l; sort($o); return implode(',', array_reverse($o)); }   /* 2.00: 'play', 'ct' ou 'play,ct' */
 /* 2.00: o cliente da loja da Casa Tom (o balcão): a venda de produto da Casa Tom vai em nome dele, e o pagamento, o cupom, a comissão e as
    Finanças funcionam como sempre (pela unidade do aparelho). Não aparece nas listas. Nasce na primeira vez que um aparelho na Casa Tom fala com o servidor */

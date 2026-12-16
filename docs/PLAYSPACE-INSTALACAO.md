@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O produto do pacote somado na linha do pacote, e o produto que só vende com pacote (4.77)
+
+O dono: "o produto, aquele produto que tá embaixo, que é lançado junto com o pacote, ele tem que se somar ao valor do pacote ... E ele só pode ser vendido junto com o pacote".
+
+- **No histórico do cliente (Compras):** o produto vendido junto com o pacote (na mesma venda, a mesma regra da nota fiscal do pacote) não tem mais uma linha só dele. Ele aparece **dentro da linha do pacote**, embaixo do nome ("+ PELÚCIA · R$ 170 · vai junto com o pacote"), e o valor da direita é o **cheio dos dois** somados (R$ 820 + R$ 170 = R$ 990). O desconto, o cobrado e o pagamento também somam os dois: no exemplo da foto, uma linha só com "desconto de R$ 10 · cobrado R$ 980". A lixeira do produto fica do lado dele, para o lançado errado.
+- **Produto "só com pacote":** no cadastro do produto (Configurações → Produtos), a marcação nova **"Só vende junto com um pacote de horas"**. Marcado:
+  - no atendimento, o produto mostra a etiqueta verde **"só com pacote"**; ao tocar nele sem um pacote na venda, a tela avisa;
+  - a venda com ele e **sem um pacote de horas** não passa: "… só é vendido junto com um pacote de horas. Ponha o pacote na mesma venda." (a tela e o servidor conferem);
+  - com o pacote na mesma venda, passa normal e, no histórico, entra na linha do pacote.
+  - Mudar a marcação fica anotado em Hoje na recepção (como o estoque e o valor).
+- **O que fazer:** o gestor abre o produto que vai com o pacote (ex.: a pelúcia), marca "Só vende junto com um pacote de horas" e salva.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O valor cheio da compra, com o desconto à parte (4.76)
 
 O dono (com a foto do histórico do cliente: um pacote de 10 horas por R$ 811,72 com "desconto de R$ 8,28" e uma pelúcia por R$ 168,28 com "desconto de R$ 1,72"): "eu preciso ajustar esse valor, que ele venha cheio ... ele tem que vir completo, principalmente pro financeiro".
