@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O valor cheio da compra, com o desconto à parte (4.76)
+
+O dono (com a foto do histórico do cliente: um pacote de 10 horas por R$ 811,72 com "desconto de R$ 8,28" e uma pelúcia por R$ 168,28 com "desconto de R$ 1,72"): "eu preciso ajustar esse valor, que ele venha cheio ... ele tem que vir completo, principalmente pro financeiro".
+
+- **O que era:** o sistema **não desconta imposto nem nota fiscal**. Aqueles centavos são um desconto dado na compra (pelo gestor, ou pedido e autorizado): R$ 10 na compra inteira, repartidos entre os itens pelo valor de cada um (R$ 8,28 + R$ 1,72). A tela mostrava o valor já com o desconto, por isso aparecia o pacote "quebrado".
+- **Agora, no histórico do cliente (Compras):** o valor da direita é o **cheio** (o preço de verdade: R$ 820 e R$ 170 no exemplo). Embaixo, numa linha laranja à parte: **"desconto de R$ 8,28 (parte dos R$ 10 de desconto da compra) · motivo · cobrado R$ 811,72"**.
+- **A recreação avulsa de uma visita** segue o mesmo jeito (valor cheio + a linha do desconto e do cobrado).
+- **O relatório do cliente** (tela, cupom e planilha) mostra o valor cheio de cada movimento; a planilha ganhou as colunas **Valor cheio**, **Desconto** e **Valor cobrado**. O "Pago no período" continua sendo o dinheiro que entrou.
+- **A venda da festa:** cada parte com o valor cheio e a linha do desconto; antes do total, a linha **Desconto − R$ X**; o total da festa continua sendo o cobrado.
+- **O que não muda:** o caixa, os Finalizados do dia, o "Pagou ao todo" e as contas do financeiro seguem com o dinheiro que entrou de verdade (o cobrado). O desconto continua sendo só do gestor, ou pedido e autorizado.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar o carrinho na devolução: fusquinha ↔ de bebê, com a conta certa (4.75)
 
 O dono: "no sistema antigo ... eu podia trocar o convênio ... o cliente colocou o carrinho fusquinha, só que quando ele veio entregar, ele tinha pego de bebê ... A mesma coisa no fusquinha ... 30 foi registrado já na entrada como carrinho de bebê e os outros 15 eu cobrei depois". Agora a saída registrada com o carrinho errado troca para o certo antes da devolução, e a devolução cobra a conta do carrinho certo.
