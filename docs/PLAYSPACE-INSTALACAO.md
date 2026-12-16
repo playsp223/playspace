@@ -823,6 +823,22 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar o carrinho na devolução: fusquinha ↔ de bebê, com a conta certa (4.75)
+
+O dono: "no sistema antigo ... eu podia trocar o convênio ... o cliente colocou o carrinho fusquinha, só que quando ele veio entregar, ele tinha pego de bebê ... A mesma coisa no fusquinha ... 30 foi registrado já na entrada como carrinho de bebê e os outros 15 eu cobrei depois". Agora a saída registrada com o carrinho errado troca para o certo antes da devolução, e a devolução cobra a conta do carrinho certo.
+
+- **Onde fica:** na folha da devolução (a de pagar e a de "pago na entrada") e na conta do responsável (um link por carrinho): **"Era outro carrinho? · trocar para …"**. Abre a folha **Trocar o carrinho**, com o carrinho da saída, o certo (o que a unidade tem) e o que a devolução vai cobrar com ele. Pede o nome da atendente (como o cancelar). Depois da troca, volta para a mesma folha, já com a conta nova.
+- **A conta, para cada caso:**
+  - **saiu como fusquinha, era o de bebê:** cada carrinho vale o preço do dia do de bebê (R$ 30); a devolução cobra isso, em vez do tempo;
+  - **saiu como de bebê sem pagar, era o fusquinha:** vira fusquinha em aberto (um por carrinho), cobrado pelo tempo fora na devolução, como se tivesse saído assim;
+  - **saiu como de bebê e pagou na entrada, era o fusquinha:** o pago vira tempo comprado do fusquinha (R$ 30 com R$ 15 a cada 30 min = 1h). A devolução cobra só o tempo a mais: ficou 1h25, cobra mais R$ 15 (o exemplo do dono: R$ 30 na entrada + R$ 15 na volta = R$ 45). Dentro da 1h, a folha confirma "pago na entrada" e não cobra nada.
+- **Nada é devolvido ao cliente:** a conta nova nunca fica abaixo do que já foi pago na entrada (nem do desconto que já foi dado).
+- **Quando não dá:**
+  - saíram 2 ou mais carrinhos de bebê **já pagos** e eram fusquinhas (a troca para o fusquinha pago é de um carrinho só): a opção aparece desligada, com o motivo;
+  - a criança também está com o carrinho certo fora da loja;
+  - o fusquinha vendido por tempo comprado (a regra de antes da 1.20) que teve mais tempo vendido depois.
+- **Fica registrado:** a linha do dia "CARRINHO FUSQUINHA trocado para CARRINHO DE BEBÊ (saiu às HH:MM) · falta receber R$ 30 na devolução · por NOME". A venda passa a ter o nome do carrinho certo (nos relatórios, conta como ele). Errou a troca? É só trocar de volta.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico: o sistema confirma sozinho quem veio, sem perguntar (4.74)
 
 O dono, vendo o amarelo "Veio?" do 4.73: "Pq tá perguntando se foi, quero que você tenha certeza comparando com o sistema". Agora não tem mais pergunta nem amarelo: o sistema confere e só pinta de verde quando tem certeza.

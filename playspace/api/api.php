@@ -631,7 +631,7 @@ switch ($acao) {
     $ap = ($em && time() - strtotime((string)$em) < 120) ? 1 : 0; $ic = cfg('idface', []); $lig = !is_array($ic) || !array_key_exists('ligado', $ic) || $ic['ligado'] ? 1 : 0;
     $d .= '|' . $db->query("SELECT COUNT(*) || ':' || COALESCE(SUM(visto_em IS NOT NULL), 0) FROM cancelamentos")->fetchColumn();   // um cancelamento conferido pela supervisão também muda a tela
     $d .= '|' . $db->query("SELECT COUNT(*) || ':' || COALESCE(SUM(ativo), 0) || ':' || COALESCE(SUM(estoque), 0) || ':' || COALESCE(SUM(estoque IS NULL), 0) || ':' || COALESCE(SUM(valor), 0) || ':' || COALESCE(SUM(LENGTH(nome)), 0) || ':' || COALESCE(MAX(mudou_em), '') FROM produtos")->fetchColumn();   // produto novo, valor novo ou estoque que mudou
-    $d .= '|' . $db->query("SELECT COUNT(*) || ':' || COALESCE(SUM(alug_min), 0) || ':' || COALESCE(SUM(qtd), 0) || ':' || COALESCE(MAX(id), 0) FROM vendas WHERE alug != '' AND voltou IS NULL")->fetchColumn();   // o que está fora da loja (carrinho, fusquinha)
+    $d .= '|' . $db->query("SELECT COUNT(*) || ':' || COALESCE(SUM(alug_min), 0) || ':' || COALESCE(SUM(qtd), 0) || ':' || COALESCE(MAX(id), 0) || ':' || COALESCE(SUM(LENGTH(alug)), 0) || ':' || COALESCE(SUM(valor), 0) FROM vendas WHERE alug != '' AND voltou IS NULL")->fetchColumn();   // o que está fora da loja (carrinho, fusquinha). 4.75: e o carrinho que trocou de serviço
     $d .= '|' . $db->query("SELECT COUNT(*) || ':' || COALESCE(SUM(ativo), 0) || ':' || COALESCE(SUM(LENGTH(nome)), 0) || ':' || COALESCE(MAX(mudou_em), '') FROM unidades")->fetchColumn();   // 1.06: unidade nova, com outro nome ou removida
     $d .= '|' . $db->query("SELECT COALESCE(SUM(status = 'liberado'), 0) || ':' || COALESCE(SUM(status = 'usado'), 0) FROM pedidos WHERE tipo = 'nf'")->fetchColumn();   // 1.23: nota fiscal autorizada ou emitida
     $d .= '|' . festasPulso();   // 1.29: festa marcada, tema ou dia que mudou, criança que entrou na festa
@@ -1550,6 +1550,10 @@ switch ($acao) {
     $pgD = lerPagamento($in['pagamento'] ?? null); $parcD = $pgD ? lerParcelas($in, $pgD, $u, $c) : PARC_NADA; $antesD = (int)$db->query('SELECT COALESCE(MAX(id), 0) FROM pagamentos')->fetchColumn();   // 1.89
     $rD = devolverAluguel($c, (string)($in['s'] ?? ''), $u, $pgD, isset($in['quantos']) ? (int)$in['quantos'] : null, $in['desconto'] ?? null); anotarParcelas($antesD, $parcD, $u, (int)$c['id']);   /* 3.23: com o desconto */
     fecharPedidosDeDesconto($u, $c, 'devolucao'); responder($rD);   // 1.22: quantos voltaram agora (dos que saíram juntos)
+  }
+  case 'alug_trocar': { /* 4.75: a saída foi registrada com o carrinho errado (fusquinha no lugar do de bebê, ou o contrário): troca antes da devolução */
+    $u = exigir(); $c = crianca((int)($in['crianca'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
+    lerAtendente($in, $u); responder(trocarAluguel($c, (string)($in['s'] ?? ''), (string)($in['para'] ?? ''), $u));
   }
   case 'cortesia': { /* 3.26: o gestor dá horas de cortesia (um pacote de R$ 0 com o motivo); desfazer = o Desfazer do aviso */
     $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor dá cortesia.', 403);

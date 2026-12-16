@@ -3814,6 +3814,53 @@ function cancelarAluguel(array $c, string $servico, array $u, string $motivo, bo
   if ($pago) acertarCupons();   /* 2.42: o cupom fiscal acompanha */
   return ['cancelamento' => $id, 'registro' => $reg, 'minutos' => $min, 'nome' => $nq, 'devolvido' => $pago ? textoPagamento($pago, true) : ''];
 }
+/* 4.75 (o dono: "o cliente colocou o carrinho fusquinha, só que quando ele veio entregar, ele tinha pego de bebê ... queria ver se tem essa
+   opção de trocar o serviço de um carrinho pro outro"): a saída registrada com o carrinho errado troca de serviço antes da devolução. As
+   linhas da saída passam a ser do carrinho certo, no formato que a devolução já conhece, e a conta da devolução sai certa:
+   - para o de preço do dia (o de bebê): cada carrinho vale o preço dele; o que já foi pago conta, e falta só a diferença;
+   - para o cobrado por período (o fusquinha): sem nada pago, fica em aberto (a conta é o tempo que ficou fora); com algo pago na entrada,
+     o pago vira tempo comprado (R$ 30 com R$ 15 a cada 30 min = 1h) e a devolução cobra só o tempo a mais.
+   Nada é devolvido ao cliente aqui: a conta nova nunca fica abaixo do que já foi pago. */
+function trocarAluguel(array $c, string $de, string $para, array $u): array {
+  $db = db(); $g = alugueis((int)$c['id'], $de); if (!$g) falha('Isso já foi marcado como devolvido.', 409);
+  $a = $g[0]; $sp = servicoPorId($para);
+  if ($para === $de) falha('Esse já é o carrinho desta saída.');
+  if (!$sp || empty($sp['volta']) || !empty($sp['banco'])) falha('Esse carrinho não existe mais. Confira em Ajustes → Serviços.', 404);
+  $uq = $a['uni'] ?? uniDaAlteracao($c); if ($uq !== null && in_array((int)$uq, array_map('intval', (array)($sp['fora'] ?? [])), true)) falha($sp['n'] . ' não tem nesta unidade.');
+  if (alugueis((int)$c['id'], $para)) falha($sp['n'] . ' de ' . $c['nome'] . ' também está fora da loja. Devolva um deles antes de trocar.', 409);
+  $vids = array_map('intval', $a['vendas']); $mv = implode(',', $vids ?: [0]);
+  $rows = $db->query("SELECT * FROM vendas WHERE id IN ($mv) AND voltou IS NULL ORDER BY id")->fetchAll(); if (!$rows) falha('Isso já foi marcado como devolvido.', 409);
+  $pago = []; foreach ($db->query("SELECT venda_id, SUM(valor) t FROM pagamentos WHERE venda_id IN ($mv) GROUP BY venda_id")->fetchAll() as $p) $pago[(int)$p['venda_id']] = round((float)$p['t'], 2);
+  $tb = (int)$a['min'] > 0;   // vendida por tempo comprado (a regra de antes da 1.20): uma venda é um carrinho
+  if ($tb && count($rows) > 1) falha('Este ' . $a['n'] . ' teve mais tempo vendido depois da saída: a troca não dá. Faça a devolução normal.', 409);
+  $cobre = 0.0; foreach ($rows as $r) $cobre += ($pago[(int)$r['id']] ?? 0) + (float)($r['desc_valor'] ?? 0);   // o que a saída já cobriu: o pago e o desconto que foi dado
+  $cobre = round($cobre, 2); $un = (float)$sp['v']; $per = max(1, (int)($sp['min'] ?? 30)); $carros = max(1, (int)$a['q']);
+  $periodo = ($sp['modo'] ?? 'fixo') === 'periodo'; $abre = $periodo && alugEmAberto($sp) && $cobre < 0.005;
+  if ($periodo && !$abre && $carros > 1) falha('Saíram ' . $carros . ' carrinhos juntos e já foi pago na entrada: a troca para ' . $sp['n'] . ' só dá com um carrinho. Faça a devolução normal e lance a diferença numa venda.', 409);
+  $up = $db->prepare('UPDATE vendas SET alug = ?, servico = ?, itens = ?, alug_min = ?, qtd = ?, valor = ? WHERE id = ? AND voltou IS NULL');
+  $cols = array_values(array_filter(array_keys($rows[0]), fn($k) => is_string($k) && $k !== 'id'));
+  $db->beginTransaction();
+  try {
+    foreach ($rows as $r) { $vid = (int)$r['id']; $k = $tb ? 1 : max(1, (int)$r['qtd']); $dv = round((float)($r['desc_valor'] ?? 0), 2); $cv = round(($pago[$vid] ?? 0) + $dv, 2);
+      if (!$periodo) { $obs = trim((string)($sp['obs'] ?? '')); $up->execute([$para, (string)$sp['n'], ($k > 1 ? $k . ' unidades' . ($obs !== '' ? ' · ' : '') : '') . $obs, 0, $k, round(max(round($k * $un, 2), $cv) - $dv, 2), $vid]); continue; }
+      if ($abre) { // um carrinho por linha, como a saída em aberto nasce (um pode voltar antes do outro)
+        $up->execute([$para, (string)$sp['n'], ITENS_ALUG_ABERTO, 0, 1, 0.0, $vid]);
+        if ($k > 1) { $q = $db->prepare('SELECT * FROM vendas WHERE id = ?'); $q->execute([$vid]); $n = $q->fetch(PDO::FETCH_ASSOC);
+          $ins = $db->prepare('INSERT INTO vendas (' . implode(', ', $cols) . ') VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')');
+          for ($i = 1; $i < $k; $i++) $ins->execute(array_map(fn($cl) => $n[$cl], $cols)); }
+        continue; }
+      $np = $un > 0.004 ? max(1, (int)floor(($cv + 0.004) / $un)) : 1;   // o que foi pago vira tempo comprado: períodos inteiros (pelo menos um)
+      $up->execute([$para, (string)$sp['n'], dur($np * $per), $np * $per, 1, round(max(round($np * $un, 2), $cv) - $dv, 2), $vid]); }
+    $g2 = alugueis((int)$c['id'], $para); $b = $g2[0] ?? null; $falta = $b ? round((float)$b['pend'], 2) : 0.0;
+    $como = !$b ? '' : (!$periodo ? ($falta > 0 ? 'falta receber ' . dinheiro($falta) . ' na devolução' : 'já pago') . ($cobre > 0 ? ' (o que foi pago na entrada conta)' : '')
+      : (!empty($b['aberto']) ? 'a conta fecha na devolução, pelo tempo fora (' . dinheiro($un) . ' a cada ' . $per . ' min)'
+      : 'o que foi pago na entrada vale ' . dur((int)$b['min']) . ($falta > 0 ? ' (falta ' . dinheiro($falta) . ')' : '') . '; a devolução cobra só o tempo a mais'));
+    $nq = ($carros > 1 ? $carros . ' × ' : '');
+    $reg = registrar('alt', (int)$c['id'], $c['nome'], $nq . $a['n'] . ' trocado para ' . $nq . $sp['n'] . ' (saiu às ' . substr((string)$a['ini'], 11, 5) . ')' . ($como !== '' ? ' · ' . $como : '') . ' · por ' . porQuem($u));
+    $db->commit();
+  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  return ['s' => $para, 'nome' => (string)$sp['n'], 'de' => (string)$a['n'], 'q' => $carros, 'registro' => $reg, 'como' => $como];
+}
 
 /* ---------- de onde sai o tempo de quem está no espaço: pacote de horas ou recreação avulsa ---------- */
 // A venda é de pacote quando saiu da tabela de pacotes (o nome começa com "Pacote", ou não tem nome de serviço e não é a "hora avulsa" das primeiras versões).

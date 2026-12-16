@@ -1418,6 +1418,18 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .pgt-tot > .pgt-v { font-family: var(--display); font-size: 22px; line-height: 1.1; } .pgt-tot.a-receber > .pgt-v { color: var(--erro); }
 @container (max-width: 470px) { .pgt-g { grid-template-columns: minmax(0, 1fr) max-content; } .pgt-m { display: none; } .pgt-larga { grid-column: span 1; } .pgt-i small.pgt-sub { display: block; } }
 .pg-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin: -4px 0 0 2px; text-align: left; } .pg-add small { font-size: 12.5px; font-weight: 700; color: var(--tinta-2); }
+/* 4.75: trocar o carrinho (fusquinha ↔ bebê) */
+.troca-l { display: grid; gap: 10px; }
+.troca-op { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 2px solid var(--borda); border-radius: 18px; padding: 12px 14px; color: var(--tinta); font: inherit; cursor: pointer; }
+.troca-op[aria-pressed="true"] { border-color: var(--ok); background: var(--ok-bg); }
+.troca-op:disabled { opacity: .55; cursor: not-allowed; }
+.troca-op .bola { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--borda-2); display: flex; align-items: center; justify-content: center; color: #fff; }
+.troca-op[aria-pressed="true"] .bola { background: var(--ok); border-color: var(--ok); }
+.troca-op .txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.troca-op .txt b { font-size: 16px; line-height: 1.2; }
+.troca-op .txt span { font-size: 13px; font-weight: 700; color: var(--tinta-2); }
+.troca-op .txt small { font-size: 13.5px; font-weight: 800; color: var(--tinta); }
+.troca-op .valor { flex: 0 0 auto; font-size: 16px; }
 .pg-h3 { margin: 0; border-radius: 16px; background: var(--creme-2); padding: 2px 14px; }
 .pg-h3 > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--borda); font-size: 14px; font-weight: 700; color: var(--tinta-2); }
 .pg-h3 > div:first-child { border-top: 0; }
@@ -3087,7 +3099,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.74';
+const VERSAO = '4.75';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -8770,7 +8782,7 @@ const htmlContaGrupo = g => { const quem = temQuem(), p = periodo(), st = servic
     ${pgTabela([['Criança', ''], ['Sapateira', 'sapateira '], ['Entrada', 'entrada ']], L, brl(v), { rot: 'Total a receber', cls: v > 0 ? 'a-receber' : '' })}
     ${!varias ? '' : quem ? (A.length ? `<p class="explica sg-dica">${textoItensConta(g)} nesta conta, somados. <b>Tirar</b> deixa o carrinho fora: é cobrado na devolução dele.</p>` : '') : (!A.length ? `<p class="explica sg-dica">${g.L.length} crianças nesta conta. <b>Tirar</b> deixa a criança fora: ela paga à parte, na saída dela.</p>` : `<p class="explica sg-dica">${textoItensConta(g)} nesta conta, somados. <b>Tirar</b> deixa fora: ${g.L.length ? 'a criança paga na saída dela; o carrinho, na devolução dele' : 'o carrinho é cobrado na devolução dele'}.</p>`)}
     ${nf ? `<div class="sg-fora" id="sg-fora"><span>Fora desta conta <small>· ${!foraA.length ? (fora.length === 1 ? 'paga à parte, na saída dela' : 'pagam à parte, na saída delas') : !fora.length ? (foraA.length === 1 ? 'cobrado na devolução dele' : 'cobrados na devolução') : 'cobrados à parte, depois'}</small></span>${fora.map(c => `<button type="button" class="chip suave tap" data-act="saida-por" data-id="${c.id}" title="Pôr ${esc(c.nome)} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(c.nome)}</button>`).join('')}${foraA.map(a => `<button type="button" class="chip suave tap" data-act="saida-por" data-a="${esc(String(a.id))}" title="Pôr ${esc(alugNome(a))} de volta nesta conta">${ic(IC.mais, 13, 2.8)} ${esc(alugNome(a))}</button>`).join('')}</div>` : ''}
-    ${soEste}
+    ${soEste}${A.map(y => htmlTrocaAlug(y.a, true)).join('')}
     ${g.L.length ? `<button type="button" class="link tap pg-add pac-saida" data-act="saida-pacote" data-id="${g.L[0].c.id}">${ic(IC.mais, 14, 2.8)} Adicionar serviços <small>· pacote ou produto</small></button>` : ''}
     ${tiraPagoLink(g.L.length && g.L[0].c)}
     ${pgSec('Pagamento')}
@@ -10178,19 +10190,19 @@ function alugExtraPrevia(a) { // (prévia) a mesma conta do servidor
   const per = Math.max(1, +sv.min || 30), k = Math.max(0, Math.max(1, Math.ceil((alugSeg(a) / 60 - tolerancia()) / per)) - Math.ceil(a.min / per));
   return { n: k, min: k * per, valor: centavos(k * sv.v) };
 }
-async function devolver(cid, sv, so = false) {   // so (1.25): só este carrinho (a folha dele, com o "quantos voltaram" e o cancelar no prazo)
+async function devolver(cid, sv, so = false, trocou = false) {   /* 4.75: trocou = acabou de trocar de carrinho */   // so (1.25): só este carrinho (a folha dele, com o "quantos voltaram" e o cancelar no prazo)
   const c = crianca(cid), a = (S.alugueis || []).find(x => x.crianca === +cid && x.s === sv); if (!c || !a) return; let x, pend = 0;
   if (!so) { const kids = podeManual() ? criancasDaConta(c) : [], outros = carrosDaFamilia(c).filter(y => String(y.id) !== String(a.id)); if (kids.length || outros.length) { folhaSaidaGrupo(kids, [a, ...outros]); return; } }   // 1.25: a conta do responsável
   let noPrazo = alugCancPrazo(a);   // 1.20: no servidor, quem diz se ainda dá para cancelar é ele (o relógio do aparelho pode estar adiantado)
   try { if (MODO === 'servidor') { const r = await api('devolver_previa', { crianca: c.id, s: sv }); x = r.extra; pend = centavos(+r.pend || 0); noPrazo = !!(r.cancela && r.cancela.pode); } else { x = alugExtraPrevia(a); pend = pendAlug(a); } } catch (e) { toast(e.message); try { await carregar(); } catch (e2) { } desenhar(true); return; }
   if ((x && x.valor > 0) || pend > 0.004) { folhaDevolver(c, a, x || { n: 0, min: 0, valor: 0 }, pend, noPrazo); return; }   // 1.02: o carrinho que ficou para pagar na devolução também abre o pagamento
-  if (alugFixo(a) && pagosTxt(pagosAlug(a))) { folhaDevolverPago(c, a, noPrazo); return; }   /* 2.30: o carrinho de bebê pago na entrada: a folha mostra a forma de pagamento já marcada */
+  if ((alugFixo(a) || (trocou && +a.min > 0)) && pagosTxt(pagosAlug(a))) { folhaDevolverPago(c, a, noPrazo); return; }   /* 4.75: trocado para o fusquinha e ainda dentro do tempo pago: a folha confirma, em vez de devolver direto */   /* 2.30: o carrinho de bebê pago na entrada: a folha mostra a forma de pagamento já marcada */
   devolverJa(c, a, null);
 }
 let DEVP = null;   // 2.30: o carrinho pago na entrada que está na folha da devolução: { cid, s }
 function folhaDevolverPago(c, a, noPrazo = alugCancPrazo(a)) { DEV = null;   /* 2.42: a folha aberta é a que vale para o cancelar */
   const o = pagosAlug(a), tot = centavos(Object.values(o).reduce((t, v) => t + (+v || 0), 0)), fs = FORMAS.filter(([f]) => +o[f] > 0); DEVP = { cid: c.id, s: a.s };
-  const ld = [{ n: esc(alugNome(a)), sub: 'preço do dia · pago na entrada', meio: [esc(c.nome), alugHoje(a) ? hora(a.ini) : diaCurto(a.ini)], v: brl(tot) }];
+  const ld = [{ n: esc(alugNome(a)), sub: alugFixo(a) ? 'preço do dia · pago na entrada' : `comprou ${dur(a.min)} · ficou ${dur(Math.floor(alugSeg(a) / 60))} fora · pago na entrada`, meio: [esc(c.nome), alugHoje(a) ? hora(a.ini) : diaCurto(a.ini)], v: brl(tot) }];
   abrirFolha('Devolução', `
     ${pgDetalhes(c, false)}
     ${pgSec('Itens selecionados')}
@@ -10198,6 +10210,7 @@ function folhaDevolverPago(c, a, noPrazo = alugCancPrazo(a)) { DEV = null;   /* 
     ${pgSec('Pagamento')}
     <div class="campo" id="d-pago"><label>Forma de pagamento <span class="leve">· paga na entrada</span></label><div class="formas" role="group" aria-label="Forma de pagamento, paga na entrada">${FORMAS.map(([f, n]) => `<button type="button" class="tap" tabindex="-1" aria-pressed="${+o[f] > 0}"><b>${n}</b><span class="num">${+o[f] > 0 ? brl(+o[f]) : ''}</span></button>`).join('')}</div>
       <p class="explica">Já foi pago na entrada (${esc(pagosTxt(o))}): não há nada para receber agora.</p></div>
+    ${htmlTrocaAlug(a)}
     ${noPrazo ? htmlCancAlug(a, tot, pagosTxt(o)) : ''}
     <div class="pe-f"><button class="bt forte largo tap" id="d-ok-pago" data-act="devolver-pago">${ic(IC.check)} Devolver · pago ${fs.length === 1 ? naForma(fs[0][0]) + ' ' : ''}na entrada</button></div>`);
 }
@@ -10221,6 +10234,7 @@ function folhaDevolver(c, a, x0, pend = 0, noPrazo = alugCancPrazo(a), quantos =
     ${quantosHtml}
     ${pgSec('Itens selecionados')}
     <div id="d-itens">${pgTabela([['Criança', ''], ['Saiu', 'saiu ']], ld, brl(total), { rot: 'Total a receber', cls: 'a-receber' })}</div>
+    ${htmlTrocaAlug(a)}
     <div id="d-desc">${htmlDesc()}</div>
     ${pgSec('Pagamento')}
     <div class="campo" id="d-pag"><label>Forma de pagamento <span class="leve">· pode dividir em até três formas</span></label>${htmlPag()}</div>
@@ -10292,6 +10306,57 @@ const htmlCancAlug = (a, pago, comoPagou) => `<details class="outro" id="d-canc"
       ${htmlAtendente('d-atd')}
       <div class="acoes"><button type="button" class="bt tap" id="d-canc-ok" data-act="devolver-cancelar">${ic(IC.x, 16, 2.6)} ${pago > 0 ? 'Cancelar a saída e devolver ' + brl(pago) : 'Cancelar a saída, sem cobrar'}</button></div></details>`;
 const MOTIVOS_ALUG = ['O cliente desistiu', 'A criança não quis', 'Saída lançada errada'];
+/* 4.75 (o dono: "o cliente colocou o carrinho fusquinha, só que quando ele veio entregar, ele tinha pego de bebê ... queria ver se tem essa
+   opção de trocar o serviço de um carrinho pro outro"): na devolução, "Era outro carrinho?" troca o serviço da saída pelo certo, e a conta
+   da devolução passa a ser a dele. O que foi pago na entrada conta (no fusquinha, vira tempo comprado); nada é devolvido ao cliente */
+let TROCA = null;   /* { cid, s, para (o escolhido), grupo: a conta do responsável que estava aberta, para voltar igual } */
+const trocaOpc = a => !a ? [] : servicosVolta().filter(x => x.id !== a.s && !ehTempo(x));
+const htmlTrocaAlug = (a, grupo) => { const o = trocaOpc(a); if (!o.length) return '';
+  return `<button type="button" class="link tap pg-add alug-troca" data-act="alug-troca" data-id="${a.crianca}" data-s="${esc(a.s)}"${grupo ? ' data-g="1"' : ''}>${ic(IC.renova, 14)}<span>${grupo ? esc(alugNome(a)) + ': era' : 'Era'} outro carrinho? <small>· trocar para ${o.length === 1 ? esc(o[0].n) : 'o certo'}</small></span></button>`; };
+function trocaConta(a, x) {   /* o que a devolução cobra se a saída for do carrinho x (a mesma conta do servidor) */
+  const q = +a.min > 0 ? 1 : Math.max(1, +a.q || 1), pago = centavos(Object.values(pagosAlug(a)).reduce((t, v) => t + (+v || 0), 0)), un = +x.v || 0;
+  if (x.modo !== 'periodo') { const falta = centavos(Math.max(centavos(q * un), pago) - pago); return { ok: true, txt: falta > 0 ? `a devolução cobra ${brl(falta)}${pago > 0 ? ' (o pago na entrada conta)' : ''}` : 'já está pago: a devolução não cobra nada' }; }
+  const per = Math.max(1, +x.min || 30), n = Math.max(1, Math.ceil((alugMinConta(a) - tolerancia()) / per));
+  if (alugAbertoServ(x) && !(pago > 0)) return { ok: true, txt: `cobrado pelo tempo fora${q > 1 ? ', cada um' : ''} · até agora ${brl(centavos(n * un * q))}` };
+  if (q > 1) return { ok: false, txt: `saíram ${q} carrinhos e já foi pago na entrada: a troca só dá com um` };
+  const np = un > 0.004 ? Math.max(1, Math.floor((pago + 0.004) / un)) : 1, falta = centavos(Math.max(centavos(np * un), pago) - pago + Math.max(0, n - np) * un);
+  return { ok: true, txt: `${pago > 0 ? 'o pago na entrada (' + brl(pago) + ')' : 'a saída'} vale ${dur(np * per)} · até agora ${falta > 0 ? 'falta ' + brl(falta) : 'nada a mais'}` };
+}
+function folhaTrocaAlug(cid, sv, grupo) {
+  const c = crianca(cid), a = (S.alugueis || []).find(x => x.crianca === +cid && x.s === sv), o = trocaOpc(a); if (!c || !a || !o.length) { desenhar(true); return; }
+  const op = o.map(x => ({ x, k: trocaConta(a, x) })), p0 = op.find(y => y.k.ok), pg = pagosAlug(a), pago = centavos(Object.values(pg).reduce((t, v) => t + (+v || 0), 0));
+  TROCA = { cid: c.id, s: a.s, para: p0 ? p0.x.id : '', grupo: grupo && SAI ? { ids: [...SAI.ids], alug: [...(SAI.alug || [])], fora: new Set(SAI.fora), foraA: new Set(SAI.foraA || []), base: SAI.base, so1: !!SAI.so1, av: new Set(AV), fam: new Set(FAMSIM) } : null };
+  DEV = null; DEVP = null;
+  abrirFolha('Trocar o carrinho', `
+    ${pgDetalhes(c, false)}
+    ${pgSec('Saiu como')}
+    <div class="marca alug-f">${ic(IC.carrinho, 18)}<span><b>${esc(alugNome(a))}</b> · saiu ${alugHoje(a) ? 'às ' + hora(a.ini) : 'em ' + diaCurto(a.ini) + ' às ' + hora(a.ini)}${pago > 0 ? ' · pago na entrada: ' + esc(pagosTxt(pg)) : ''}</span></div>
+    ${pgSec('O carrinho certo')}
+    <div class="troca-l" role="group" aria-label="O carrinho certo">${op.map(({ x, k }) => `<button type="button" class="troca-op tap" data-act="alug-troca-esc" data-para="${esc(x.id)}" aria-pressed="${TROCA.para === x.id}"${k.ok ? '' : ' disabled'}><i class="bola" aria-hidden="true">${ic(IC.check, 14, 3)}</i><span class="txt"><b>${esc(x.n)}</b><span>${x.modo === 'periodo' ? brl(x.v) + ' a cada ' + (+x.min || 30) + ' min' : 'preço do dia' + (x.obs ? ' · ' + esc(x.obs) : '')}</span><small>${esc(k.txt)}</small></span><b class="valor num">${brl(x.v)}</b></button>`).join('')}</div>
+    <p class="explica">A saída passa a ser do carrinho certo e a devolução cobra a conta dele. O que já foi pago na entrada conta; se o certo custa menos, nada é devolvido ao cliente. Fica no histórico, com quem trocou.</p>
+    ${htmlAtendente('t-atd').replace('Quem está cancelando', 'Quem está trocando')}
+    <div class="pe-f"><button type="button" class="bt forte largo tap" id="t-ok" data-act="alug-troca-ok"${p0 ? '' : ' disabled'}>${ic(IC.renova, 16)} ${p0 ? 'Trocar para ' + esc(p0.x.n) : 'Não dá para trocar'}</button><button type="button" class="bt claro largo tap" data-act="alug-troca-volta">${ic(IC.volta, 16)} Voltar para a devolução</button></div>`);
+}
+function trocaEscolhe(id) { if (!TROCA) return; const x = servicoDe(id); if (!x) return; TROCA.para = id;
+  document.querySelectorAll('#folha .troca-op').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.para === id)));
+  const bt = $('#t-ok'); if (bt) bt.innerHTML = `${ic(IC.renova, 16)} Trocar para ${esc(x.n)}`; }
+/* volta para a folha de onde veio (a da devolução, ou a conta do responsável, com as mesmas marcas); novo = o carrinho depois da troca */
+function trocaVolta(novo) { const k = TROCA; TROCA = null; if (!k) { fecharFolha(); desenhar(true); return; } const s = novo || k.s;
+  if (k.grupo) { const g = k.grupo, de = String(k.cid) + '-' + k.s, vira = i => i === de ? String(k.cid) + '-' + s : i;
+    const carros = g.alug.map(vira).map(id => (S.alugueis || []).find(a => String(a.id) === id)).filter(Boolean), G = g.ids.map(crianca).filter(c => c && c.entrou);
+    if (!carros.length && !G.length) { fecharFolha(); desenhar(true); return; }
+    SAI_VOLTA = { base: g.base, fora: g.fora, foraA: new Set([...g.foraA].map(vira)), alug: carros.map(a => String(a.id)) }; AV_VOLTA = { base: g.base, ids: g.av, fam: g.fam };
+    folhaSaidaGrupo(G, carros, g.so1); return; }
+  devolver(k.cid, s, true, !!novo);
+}
+async function trocarAlug(el) { const k = TROCA; if (!k || !k.para) return;
+  const c = crianca(k.cid), a = (S.alugueis || []).find(x => x.crianca === k.cid && x.s === k.s), x = servicoDe(k.para); if (!c || !a || !x) { TROCA = null; fecharFolha(); desenhar(true); return; }
+  let atd = ''; if (pedeAtendente()) { const i = $('#t-atd'), n = MAI(i ? i.value : ''); if (n.length < 2) { const cp = $('#t-atd-campo'); if (cp) cp.classList.add('falta'); toast('Escreva o nome da atendente: fica registrado quem trocou o carrinho'); if (i) i.focus(); return; } atdGuardar(n); atd = n; }
+  if (MODO !== 'servidor') { toast('Na prévia não dá para trocar o carrinho.'); return; }
+  el.disabled = true;
+  try { const r = await api('alug_trocar', { crianca: c.id, s: a.s, para: x.id, atendente: atd }); await carregar(); trocaVolta(r.s); toast(`${r.q > 1 ? r.q + ' × ' : ''}${r.de} de ${c.nome} trocado para ${r.nome}`, () => abrirHistorico(c.id), 'Histórico'); }
+  catch (e) { toast(e.message); el.disabled = false; try { await carregar(); } catch (e2) { } }
+}
 /* 3.25 (o dono: "quero uma opção de cancelar nos 9 minutos de tolerância o carrinho fusquinha e o carrinho de bebê"): o botão vermelho com o
    tempo correndo, como o "Cancelar entrada" da criança, na lista e na comanda. Abre a folha só do cancelar. Passou o prazo, ele some */
 const faltaAlug = a => Math.max(0, cancelaLim() * 60 - alugSeg(a));
@@ -15390,6 +15455,7 @@ const ACOES = {
   'serv-marca': el => { if (!CARRINHO) return; const x = servicoDe(el.dataset.s); if (!x) return; CARRINHO.q[x.id] = Math.min(maxServ(x), (CARRINHO.q[x.id] || 0) + 1); atualizarCarrinho(); },   // 1.20: o fusquinha, um toque só
   'alug-sel': el => alugMarcar(el.dataset.a), 'alug-limpar': () => { ALS = []; atualizarEspaco(); }, 'alug-cupom': () => alugCupomLote(), 'alug-baixa': el => alugBaixaLote(el),   /* 2.64 */
   'devolver-so': el => devolver(+el.dataset.id, el.dataset.s, true),   // 1.25: da conta do responsável, a folha só deste carrinho
+  'alug-troca': el => folhaTrocaAlug(+el.dataset.id, el.dataset.s, el.dataset.g === '1'), 'alug-troca-esc': el => trocaEscolhe(el.dataset.para), 'alug-troca-ok': el => trocarAlug(el), 'alug-troca-volta': () => trocaVolta(null),   /* 4.75 */
   'dev-menos': () => devQuantos(-1), 'dev-mais': () => devQuantos(1),   // 1.22: quantos fusquinhas voltaram agora
   'devolver-pago': () => { const k = DEVP; DEVP = null; const c = k && crianca(k.cid), a = k && (S.alugueis || []).find(x => x.crianca === k.cid && x.s === k.s); if (!c || !a) { fecharFolha(); return; } devolverJa(c, a, null, pagosAlug(a)); },   /* 2.30 */
   'devolver-ok': el => { if (!DEV || !PAG || PAG.onde !== 'devolucao') return; { const ta = travaAut('devolucao', DEV.cid); if (ta) { toast(ta); return; } } { const eD = descErro(DEV.total0, 'devolucao', DEV.cid); if (eD) { toast(eD); descFoco(eD); return; } }   /* 3.23 */
