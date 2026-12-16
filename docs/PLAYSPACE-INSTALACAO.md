@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O convite duplo (duas crianças), e o duplo de R$ 490 no K-pop (4.78)
+
+O dono: "convite duplo e 490, coloca essa opção também no evento K-pop".
+
+- **Nas Configurações → Convites das festas:** a festa tem agora dois valores, **Convite (1 criança)** e **Convite duplo (2 crianças)**. Sem o valor do duplo, a festa não tem convite duplo. Mudar o valor fica anotado em Hoje na recepção ("convite duplo R$ 490").
+- **A FESTA K-POP já vem com o duplo a R$ 490** (a atualização põe sozinha; o gestor muda quando quiser). Se o convite de 1 criança do K-pop ainda estiver sem valor, o gestor põe nos Ajustes (no flyer, R$ 290).
+- **Na venda (botão Convite → Vender convite):** embaixo do convite aparecem dois botões, **1 criança · R$ 290** e **Duplo · 2 crianças · R$ 490**. No Duplo, a tela pergunta **quem é a segunda criança**: toque no nome de uma criança da mesma família (irmã, primo) ou escreva o nome (o cadastro dela pode ser feito no dia, na entrada). Sem a segunda criança, a venda não passa ("Falta a 2ª criança do convite duplo").
+- **Depois da venda:** é uma venda só (R$ 490, CONVITE DE EVENTO, à parte da Play) e **as duas crianças entram na lista da festa**, cada uma com metade do valor (R$ 245). No dia, cada uma dá a entrada pela lista, como sempre. Se a venda for cancelada, as duas saem da lista.
+- O servidor confere tudo de novo: o valor do duplo, que a segunda criança é outra e que nenhuma das duas já está na lista da festa.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O produto do pacote somado na linha do pacote, e o produto que só vende com pacote (4.77)
 
 O dono: "o produto, aquele produto que tá embaixo, que é lançado junto com o pacote, ele tem que se somar ao valor do pacote ... E ele só pode ser vendido junto com o pacote".

@@ -659,6 +659,12 @@ function db(): PDO {
     try { $pdo->exec('ALTER TABLE produtos ADD COLUMN so_pac INTEGER NOT NULL DEFAULT 0'); } catch (Throwable $e) { }
     $pdo->exec('PRAGMA user_version = 78');
   }
+  if ($v < 79) { /* 4.78 (o dono: "convite duplo e 490, coloca essa opção também no evento K-pop"): o convite duplo (duas crianças) tem o valor dele.
+       O evento K-pop já nasce com o duplo a R$ 490 (o gestor muda nas Configurações, em Convites) */
+    try { $pdo->exec('ALTER TABLE convites ADD COLUMN valor2 REAL'); } catch (Throwable $e) { }
+    $pdo->exec("UPDATE convites SET valor2 = 490 WHERE ativo = 1 AND valor2 IS NULL AND (upper(nome) LIKE '%K-POP%' OR upper(nome) LIKE '%KPOP%' OR upper(nome) LIKE '%K POP%')");
+    $pdo->exec('PRAGMA user_version = 79');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -3159,7 +3165,7 @@ function convSemear(PDO $pdo): void {
   if (!isset($tem['FESTA K-POP'])) $ins->execute(['FESTA K-POP', null, $ana, 120, $agora]);   /* ("depois eu vou colocar a data") */
 }
 function conviteLinha(array $r): array { return ['id' => (int)$r['id'], 'nome' => (string)$r['nome'], 'data' => (string)($r['data'] ?? '') !== '' ? (string)$r['data'] : null, 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null,
-  'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'min' => (int)$r['min'], 'ini' => (string)($r['hora_ini'] ?? '') !== '' ? (string)$r['hora_ini'] : null, 'fim' => (string)($r['hora_fim'] ?? '') !== '' ? (string)$r['hora_fim'] : null]; }
+  'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'v2' => isset($r['valor2']) && $r['valor2'] !== null ? round((float)$r['valor2'], 2) : null, 'min' => (int)$r['min'], 'ini' => (string)($r['hora_ini'] ?? '') !== '' ? (string)$r['hora_ini'] : null, 'fim' => (string)($r['hora_fim'] ?? '') !== '' ? (string)$r['hora_fim'] : null]; }
 function convites(): array { return array_map('conviteLinha', db()->query("SELECT * FROM convites WHERE ativo = 1 ORDER BY (COALESCE(data, '') = ''), data, id")->fetchAll()); }
 function convite(int $id): ?array { $q = db()->prepare('SELECT * FROM convites WHERE id = ?'); $q->execute([$id]); $r = $q->fetch(); $q->closeCursor(); return $r ?: null; }
 function convDataTxt(?string $d): string { return $d ? substr($d, 8, 2) . '/' . substr($d, 5, 2) : 'data a definir'; }
