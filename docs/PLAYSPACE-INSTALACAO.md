@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A forma de pagamento no histórico do cliente, e o Bater caixa sem arrastar pro lado (4.79)
+
+O dono: "no histórico do cliente tem que aparecer a forma de pagamento" e "quando eu vou bater caixa, tá muito largo, tipo, eu tenho que arrastar pro lado. Ou faça maior a caixinha ... ou coloque o valor sem eu ter que arrastar".
+
+- **No Histórico do cliente → Compras:** cada compra tem agora a linha **Pagamento:** à parte, em destaque (antes a forma ia no fim do texto cinza, junto com a data e quem lançou). Exemplos: "Pagamento: Pix", "Pagamento: Crédito em 4x", "Pagamento: Pix R$ 200 + Dinheiro R$ 680".
+- O que ainda não foi pago aparece em **vermelho**: "Pagamento: A RECEBER" (e, se foi paga uma parte, o que já entrou e o que falta). Quem está no espaço: "ACERTA NA SAÍDA".
+- A linha não some: a compra sem cobrança diz "sem cobrança" (ou "voucher · sem cobrança"), a do sistema anterior diz "do sistema anterior (a forma não veio)" e a que ficou sem forma diz "nenhuma forma registrada".
+- **No Bater caixa:** a caixinha da notinha ficou larga, e o valor cabe inteiro sem arrastar pro lado. No celular fica uma forma por linha (a caixinha na largura da tela); no computador e no tablet, duas por linha. O nome da forma e o valor do sistema ficam na mesma linha, e o valor do sistema não sai mais do quadro. O "Notinha: R$ 0,00" aparece inteiro.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O convite duplo (duas crianças), e o duplo de R$ 490 no K-pop (4.78)
 
 O dono: "convite duplo e 490, coloca essa opção também no evento K-pop".

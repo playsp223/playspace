@@ -1496,6 +1496,17 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .bc .bc-alerta { margin-top: 12px; border: 1px solid var(--erro); background: rgba(220, 60, 50, .07); } .bc .bc-alerta svg { color: var(--erro); flex: none; }
 .bc .bc-pl { margin-top: 10px; } .bc .bc-dif { color: var(--erro); white-space: nowrap; }
 .bc #bc-ok { margin-top: 16px; }
+/* 4.79 (o dono: "quando eu vou bater caixa, tá muito largo, tipo, eu tenho que arrastar pro lado. Ou faça maior a caixinha ... ou coloque o
+   valor sem eu ter que arrastar"): a caixinha da notinha ficou larga. No celular, uma forma por linha (a caixinha na largura da tela); no
+   computador, duas por linha. O nome da forma e o valor do sistema na mesma linha, e o valor nunca sai da caixa */
+.bc .bc-formas { grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+@media (max-width: 520px) { .bc .bc-formas { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.bc .bc-f { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; padding: 10px 12px; }
+.bc .bc-f > input, .bc .bc-f > .bc-dv { grid-column: 1 / -1; }
+.bc .bc-f .bc-sis { justify-self: end; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 0 6px; min-width: 0; max-width: 100%; }
+.bc .bc-f .bc-sis span { white-space: nowrap; } .bc .bc-f .bc-sis b { font-size: 14.5px; }
+.bc .bc-f input { min-height: 50px; padding: 0 14px; font-size: 19px; }
+.bc .bc-tots { flex-wrap: wrap; } .bc .bc-tots b { white-space: nowrap; }
 .chip.fechada-ch { border: 1px solid var(--erro); color: var(--erro); background: var(--card); cursor: default; }
 .cx-formas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .cx-formas > .cx-arec { padding: 8px 10px; border-radius: 14px; display: flex; flex-direction: column; min-width: 0; text-align: left; background: color-mix(in srgb, var(--erro) 10%, var(--creme)); border: 1.5px dashed var(--erro); color: inherit; font: inherit; }
 .cx-formas > .cx-arec small { color: var(--erro); } .cx-formas > .cx-arec.zero { background: var(--creme); border: 1px dashed var(--borda); } .cx-formas > .cx-arec.zero small { color: var(--tinta-2); } .cx-formas > div { padding: 8px 10px; border-radius: 14px; background: var(--creme); border: 1px solid var(--borda); display: flex; flex-direction: column; min-width: 0; }
@@ -1727,6 +1738,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .nf-sem-ponte { display: flex; flex-direction: column; gap: 10px; }   /* 2.78 */
 .aj-desf .txt b { color: var(--tinta-2); text-decoration: line-through; }   /* 2.78: o ajuste desfeito */
 .it .txt span b.lanc { display: inline; font-weight: 800; color: var(--tinta); white-space: nowrap; }   /* 2.76: quem lançou */
+.grupo .it .txt span.c-pag { display: block; margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--tinta); white-space: normal; } .c-pag > svg { display: inline-block; vertical-align: -3px; margin-right: 4px; color: var(--ok); } .c-pag > i { font-style: normal; font-weight: 700; color: var(--tinta-2); } .grupo .it .txt .c-pag b { display: inline; font-weight: 800; } .grupo .it .txt span.c-pag.np, .c-pag.np > svg { color: var(--erro); } .c-pag.sem > svg { color: var(--apagado); } .grupo .it .txt span.c-pag.sem { color: var(--tinta-2); }   /* 4.79: a forma de pagamento da compra */
 .grupo .it .txt span.c-desc, .fv-vd .txt span.c-desc { display: block; margin-top: 2px; font-weight: 800; color: var(--aviso); white-space: normal; } .c-desc svg { display: inline-block; vertical-align: -2px; margin-right: 3px; } .fv-vd.fv-dsc > b { color: var(--aviso); } .grupo .it .txt span.c-junto { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-weight: 800; color: var(--tinta); white-space: normal; } .c-junto > svg { flex: none; color: var(--ok); } .c-junto-x { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin-left: auto; border: 0; border-radius: 9px; background: transparent; color: var(--erro); cursor: pointer; } .c-junto-x:hover, .c-junto-x:focus-visible { background: color-mix(in srgb, var(--erro) 12%, transparent); }   /* 4.77: o produto dentro da linha do pacote */
 .prod > .pr-sp { position: relative; pointer-events: none; align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); font: 800 11px/1.4 var(--texto); }
 .marca.pd-sp { align-items: flex-start; margin: 4px 0 12px; cursor: pointer; } .marca.pd-sp input { margin-top: 3px; flex: none; } .marca.pd-sp span { display: grid; gap: 2px; } .marca.pd-sp small { font-size: 12.5px; color: var(--tinta-2); font-weight: 600; }   /* 4.77 */   /* 4.76: o desconto numa linha à parte (o valor da direita é o cheio) */
@@ -3122,7 +3134,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.78';
+const VERSAO = '4.79';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -14144,7 +14156,7 @@ function compraDaVisita(x, varias, nomeDe) {
   const o = {}; for (const v of x.g) for (const [f, q] of Object.entries(formasDaCompra(v))) o[f] = centavos((o[f] || 0) + q);
   const pago = Object.keys(o).length ? textoPag(Object.entries(o).map(([f, v]) => ({ f, v }))) : '';
   const nome = x.tipo === 'avulsa' ? `${esc(prim.servico || 'RECREAÇÃO')} avulsa · ${x.agora ? 'até agora ' : ''}${dur(min)}` : `Além do pacote · ${dur(min)}`;
-  return `<div class="it" data-visita="${x.tipo}"><div class="txt"><b>${nome}</b><span>${quandoFoi(prim.quando)}${varias ? ' · para ' + esc(nomeDe(prim.crianca)) : ''}${np > 0.004 ? ` · <b class="np">${x.agora ? 'ACERTA NA SAÍDA' : 'A RECEBER'}</b>` : pago ? ' · ' + esc(pago) : ''}</span>${descDaLinha(desc, cob, 0, '')}${recAcoes(x)}</div><b class="num">${brl(val)}</b></div>`;   /* 2.39: as vezes no crédito */   /* 4.76: o valor cheio */
+  return `<div class="it" data-visita="${x.tipo}"><div class="txt"><b>${nome}</b><span>${quandoFoi(prim.quando)}${varias ? ' · para ' + esc(nomeDe(prim.crianca)) : ''}</span>${linhaPag(pago, np, x.g, x.agora ? 'ACERTA NA SAÍDA' : '')}${descDaLinha(desc, cob, 0, '')}${recAcoes(x)}</div><b class="num">${brl(val)}</b></div>`;   /* 2.39: as vezes no crédito */   /* 4.76: o valor cheio */
 }
 const nomeCompra = v => { const m = minDe(v); if (v.outra) return 'Horas compradas em outra unidade · ' + dur(m); return v.servico ? esc(v.servico) + (m ? ' · ' + dur(m) : '') + (v.itens ? ' · ' + esc(v.itens) : '') : m ? esc(nomePacVenda(m, v.itens)) : esc(v.itens || 'Produto'); };
 /* 4.76 (o financeiro): a compra mostra o valor cheio (o preço de verdade) e o desconto fica numa linha à parte, com o valor cobrado.
@@ -14156,13 +14168,26 @@ const descDaLinha = (desc, cobrado, tot, mot) => desc > 0.004 ? `<span class="c-
 /* 4.77 (o dono: "aquele produto ... que é lançado junto com o pacote, ele tem que se somar ao valor do pacote"): o produto vendido junto com o
    pacote (na mesma venda: a regra da nota, nfDonoPac) entra na linha do pacote. O valor da direita é o cheio dos dois; o produto aparece
    embaixo com o valor dele (e a lixeira, para o lançado errado); o desconto, o cobrado e o pagamento somam os dois */
+/* 4.79 (o dono: "no histórico do cliente tem que aparecer a forma de pagamento"): cada compra ganha a linha "Pagamento:", à parte e em
+   destaque (antes a forma ia no fim do texto cinza, junto com a data e quem lançou). No crédito, as vezes. O que falta receber fica em
+   vermelho (com o que já foi pago, se foi uma parte). A compra sem cobrança (voucher, cortesia), a do sistema anterior e a que ficou sem
+   forma também dizem isso: a linha não some */
+function linhaPag(pago, np, G, aindaTxt) { G = (G || []).filter(Boolean); if (G.some(x => x.outra)) return '';
+  const vz = Math.max(0, ...G.map(x => credDaCompra(x) ? parcDaCompra(x) : 0)), cred = vz > 1 && /Crédito/.test(pago) ? (pago === 'Crédito' ? ' em ' + vz + 'x' : ' · crédito em ' + vz + 'x') : '';
+  const cob = centavos(G.reduce((t, x) => t + (+x.v || 0), 0)); let t, cls = '';
+  if (np > 0.004) { cls = ' np'; t = pago ? `${esc(pago)}${cred} · <b>${aindaTxt || 'A RECEBER'} ${brl(np)}</b>` : `<b>${aindaTxt || 'A RECEBER'}</b>`; }
+  else if (pago) t = `<b>${esc(pago)}${cred}</b>`;
+  else if (G.some(ehImpV)) { cls = ' sem'; t = 'do sistema anterior (a forma não veio)'; }
+  else if (!(cob > 0.004)) { cls = ' sem'; t = G.some(x => x.voucher) ? 'voucher · sem cobrança' : 'sem cobrança'; }
+  else { cls = ' sem'; t = 'nenhuma forma registrada'; }
+  return `<span class="c-pag${cls}">${ic(IC.caixa, 14, 2.4)}<i>Pagamento:</i> ${t.replace(/R\$ /g, () => 'R$\u00a0')}</span>`; }
 function htmlCompra(v, d, varias, nomeDe) {
   const P = ehPacoteVenda(v) ? nfProdsDoPac(v) : [], G = [v, ...P], np = G.reduce((t, x) => t + naoPagoDe(x), 0), soma = f => centavos(G.reduce((t, x) => t + f(x), 0));
   const o = {}; if (P.length) for (const x of G) for (const [f, q] of Object.entries(formasDaCompra(x))) o[f] = centavos((o[f] || 0) + q);
   const pago = P.length ? (Object.keys(o).length ? textoPag(Object.entries(o).map(([f, q]) => ({ f, v: q }))) : '') : pagoDaCompra(v);
   const desc = soma(x => +x.desc || 0), tot = Math.max(0, ...G.map(x => descDaCompraTot(x, d.vendas))), mot = motDesc(G.find(x => +x.desc > 0.004) || v), cheio = soma(cheioDe);
   const junto = P.map(x => `<span class="c-junto">${ic(IC.mais, 12, 3)}${nomeCompra(x)} · ${brl(cheioDe(x))} · vai junto com o pacote${x.id && !ehImpV(x) ? `<button type="button" class="c-junto-x tap" data-act="hist-excluir" data-id="${x.id}" title="Excluir este produto (lançado errado) · ${gestor() ? 'só o gestor' : 'com a senha do gestor'}" aria-label="Excluir este produto">${ic(IC.lixo, 14)}</button>` : ''}</span>`).join('');
-  return `<div class="it"${P.length ? ' data-junto="' + P.length + '"' : ''}><div class="txt"><b>${nomeCompra(v)}</b><span>${quandoFoi(v.quando)}${varias ? ' · para ' + esc(nomeDe(v.crianca)) : ''}${quemLancou(v) ? ' · lançado por <b class="lanc">' + esc(MAI(primeiro(quemLancou(v)))) + '</b>' : ''}${np > 0.004 ? ' · <b class="np">A RECEBER</b>' : pago ? ' · ' + esc(pago) : ''}</span>${junto}${descDaLinha(desc, soma(x => +x.v || 0), tot, mot)}${acoesDaCompra(v)}</div><b class="num">${v.outra ? hm(minDe(v)) : !(cheio > 0) && v.itens === ITENS_ABERTO ? 'fora da loja' : brl(cheio)}</b></div>`; }
+  return `<div class="it"${P.length ? ' data-junto="' + P.length + '"' : ''}><div class="txt"><b>${nomeCompra(v)}</b><span>${quandoFoi(v.quando)}${varias ? ' · para ' + esc(nomeDe(v.crianca)) : ''}${quemLancou(v) ? ' · lançado por <b class="lanc">' + esc(MAI(primeiro(quemLancou(v)))) + '</b>' : ''}</span>${linhaPag(pago, np, G)}${junto}${descDaLinha(desc, soma(x => +x.v || 0), tot, mot)}${acoesDaCompra(v)}</div><b class="num">${v.outra ? hm(minDe(v)) : !(cheio > 0) && v.itens === ITENS_ABERTO ? 'fora da loja' : brl(cheio)}</b></div>`; }
 const nomeUltima = c => c.venda ? (c.venda.servico ? c.venda.servico + ' · ' + dur(minDe(c.venda)) : (minDe(c.venda) === 60 ? 'Hora avulsa' : dur(minDe(c.venda)))) : '';
 const quandoFoi = d => `${d.getDate()} de ${MESES[d.getMonth()].slice(0, 3)}${d.getFullYear() !== agora.getFullYear() ? ' de ' + d.getFullYear() : ''} às ${hora(d)}`;
 const juntar = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : (L[0] || '');
