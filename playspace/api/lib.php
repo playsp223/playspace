@@ -1045,12 +1045,25 @@ function exigir(array $papeis = []): array {
 // Quem estorna desfaz e cancela o que já tem valor: a venda registrada, o pagamento recebido, a saída e a devolução que receberam.
 // De fábrica é só o gestor (regra.estorno). Quem não estorna continua fazendo tudo da recepção (cadastro, entrada, venda, saída,
 // devolução, receber); o que ele errar e tiver valor é cancelado por quem estorna, com o motivo, e fica na lista de conferência.
-function podeEstornar(array $u): bool { $q = (string)(regra()['estorno'] ?? 'gestor'); $p = (string)($u['papel'] ?? ''); return $p === 'gestor' || $q === 'todos' || ($q === 'supervisor' && $p === 'supervisor'); }
-function quemEstorna(): string { return (string)(regra()['estorno'] ?? 'gestor') === 'supervisor' ? 'o gestor ou o supervisor' : 'o gestor'; }
+function podeEstornar(array $u): bool { $q = (string)(regra()['estorno'] ?? 'gestor'); $p = (string)($u['papel'] ?? ''); return $p === 'gestor' || (!CANCELA_SO_GESTOR && ($q === 'todos' || ($q === 'supervisor' && $p === 'supervisor'))); }   /* 4.81: só o gestor (a escolha de Ajustes fica guardada, sem valer) */
+function quemEstorna(): string { return !CANCELA_SO_GESTOR && (string)(regra()['estorno'] ?? 'gestor') === 'supervisor' ? 'o gestor ou o supervisor' : 'o gestor'; }
 // 1.26: o Desfazer é só do gestor (o operador e o supervisor não desfazem nada; uma tela antiga ainda aberta recebe a recusa).
 // regra 'desfazer' = 'todos' (não aparece em Ajustes): o jeito da 1.25, com as travas de antes (a do valor, a dos 10 min).
-function podeDesfazer(array $u): bool { return (string)($u['papel'] ?? '') === 'gestor' || (string)(regra()['desfazer'] ?? 'gestor') === 'todos'; }
+function podeDesfazer(array $u): bool { return (string)($u['papel'] ?? '') === 'gestor' || (!CANCELA_SO_GESTOR && (string)(regra()['desfazer'] ?? 'gestor') === 'todos'); }
 function exigirDesfazer(array $u): void { if (!podeDesfazer($u)) falha('Só o gestor desfaz. Se foi engano, chame o gestor.', 403); }
+/* 4.81 (o dono: "de maneira alguma o operador pode cancelar nada, tirar nada. Tem que ser o gestor e tem que pedir senha do gestor quando for
+   cancelar alguma coisa"): cancelar a entrada, cancelar a saída do carrinho, tirar de "Falta finalizar", trocar o carrinho e tirar um item da
+   venda ainda aberta. O gestor logado faz direto; os outros, só com a senha (ou o PIN) de um gestor digitada ali, e fica anotado de quem foi a
+   senha. O Desfazer e o cancelar venda ficam só do gestor (a escolha de Ajustes não vale mais). A trava fica aqui (CANCELA_SO_GESTOR) */
+const CANCELA_SO_GESTOR = true;
+function exigirSenhaGestor(array $u, array $in, string $oque): void {
+  if (!CANCELA_SO_GESTOR || ($u['papel'] ?? '') === 'gestor') return;
+  $s = (string)($in['senha_gestor'] ?? '');
+  if ($s === '') { http_response_code(403); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
+    echo json_encode(['ok' => false, 'erro' => 'Só o gestor ' . $oque . '. Digite a senha do gestor.', 'senha_gestor' => true], JSON_UNESCAPED_UNICODE); exit; }
+  $g = autorizadorPelaSenha('cancelar', $s, $u);
+  $GLOBALS['PS_SENHA_G'] = maiusculo(primeiroNome((string)$g['nome']));
+}
 const MOTIVO_DESFEITA = 'DESFEITA NA HORA (TOQUE ERRADO)';   // o motivo da entrada desfeita pelo botão do aviso por quem não estorna
 
 /* ---------- 1.25: o nome de quem cancelou, e o aviso que chega à gestora ---------- */
@@ -1077,7 +1090,7 @@ function loginDe($v): string {
   $v = (string)preg_replace('/[^a-z0-9 ._-]/', '', (string)preg_replace('/\s+/u', ' ', $v));
   return trim(substr(trim($v), 0, 40));
 }
-function porQuem(array $u): string { $p = primeiroNome((string)$u['nome']); $a = atendente(); return $a !== '' && mb_strtoupper($a) !== mb_strtoupper($p) ? $a . ' (login ' . $p . ')' : $p; }
+function porQuem(array $u): string { $p = primeiroNome((string)$u['nome']); $a = atendente(); $g = (string)($GLOBALS['PS_SENHA_G'] ?? ''); return ($a !== '' && mb_strtoupper($a) !== mb_strtoupper($p) ? $a . ' (login ' . $p . ')' : $p) . ($g !== '' ? ' · senha do gestor ' . $g : ''); }   /* 4.81: de quem foi a senha */
 // os cancelamentos que a gestora ainda não viu (de quem não é gestor, nas últimas 24 h): chegam em toda carga e a cada pulso, como os
 // pedidos de autorização (mesmo com uma folha aberta). "Visto" tira da tela dela e da lista de conferência
 const AVISO_HORAS = 24;

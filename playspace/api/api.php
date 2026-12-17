@@ -1213,6 +1213,7 @@ switch ($acao) {
     // 1.00: passou do prazo, ninguém cancela (nem gestor, nem supervisor), qualquer que seja o motivo: o período é cobrado
     if (!$noPrazo && $u['papel'] !== 'gestor') falha($lim > 0 ? 'Já passou de ' . $lim . ' min da entrada de ' . $c['nome'] . ': agora só o gestor cancela (fica anotado como fora da tolerância).' : 'Só o gestor cancela a entrada.', 403);   // 1.56: o gestor cancela fora da tolerância (fica anotado: fora do prazo)
     lerAtendente($in, $u);   // 1.25
+    exigirSenhaGestor($u, $in, 'cancela a entrada');   /* 4.81 */
     $r = cancelarEntrada($c, $u, $motivo, isset($in['vendas']) && is_array($in['vendas']) ? array_map('intval', $in['vendas']) : null);
     $r['mensagem'] = is_array($r['mensagem']) ? ['id' => (int)$r['mensagem']['id'], 'erro' => (string)$r['mensagem']['erro']] : null;
     responder($r);
@@ -1224,7 +1225,7 @@ switch ($acao) {
       elseif ($id) { $q = $db->prepare("SELECT id FROM cancelamentos WHERE crianca_id = ? AND tipo = 'atendimento' AND por = ? AND quando >= ? ORDER BY id DESC LIMIT 1"); $q->execute([$id, (int)$u['id'], date('Y-m-d H:i:s', time() - 600)]); $k = (int)$q->fetchColumn();   // (sem o número: o último dele, desta criança)
         if ($k) { $q = $db->prepare("SELECT id FROM registros WHERE crianca_id = ? AND tipo = 'canc' AND texto LIKE 'Atendimento cancelado%' ORDER BY id DESC LIMIT 1"); $q->execute([$id]); tirarCancelamentoAtendimento($k, (int)$q->fetchColumn(), $u); } }
       responder(); }
-    lerAtendente($in, $u);
+    lerAtendente($in, $u); exigirSenhaGestor($u, $in, 'tira de "Falta finalizar"');   /* 4.81 */
     if ($id) { $f = pendFora(); $f[$id] = date('Y-m-d'); gravarCfg('pend_fora', $f); }
     responder(cancelarAtendimento($c, $in, $u));
   }
@@ -1569,14 +1570,27 @@ switch ($acao) {
       if ($tirou) foreach (array_filter(array_map('intval', (array)($in['registros'] ?? []))) as $rid) $db->prepare("DELETE FROM registros WHERE id = ? AND crianca_id = ? AND tipo IN ('venda', 'pag')")->execute([$rid, (int)$c['id']]);
       responder();
     }
-    if (!empty($in['cancelar'])) { lerAtendente($in, $u); responder(cancelarAluguel($c, (string)($in['s'] ?? ''), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300))); }   // 1.25: com o nome da atendente   // 1.20: saiu por engano, ou o cliente desistiu: sem cobrar, no prazo, com o motivo
+    if (!empty($in['cancelar'])) { lerAtendente($in, $u); exigirSenhaGestor($u, $in, 'cancela a saída do carrinho'); /* 4.81 */ responder(cancelarAluguel($c, (string)($in['s'] ?? ''), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300))); }   // 1.25: com o nome da atendente   // 1.20: saiu por engano, ou o cliente desistiu: sem cobrar, no prazo, com o motivo
     $pgD = lerPagamento($in['pagamento'] ?? null); $parcD = $pgD ? lerParcelas($in, $pgD, $u, $c) : PARC_NADA; $antesD = (int)$db->query('SELECT COALESCE(MAX(id), 0) FROM pagamentos')->fetchColumn();   // 1.89
     $rD = devolverAluguel($c, (string)($in['s'] ?? ''), $u, $pgD, isset($in['quantos']) ? (int)$in['quantos'] : null, $in['desconto'] ?? null); anotarParcelas($antesD, $parcD, $u, (int)$c['id']);   /* 3.23: com o desconto */
     fecharPedidosDeDesconto($u, $c, 'devolucao'); responder($rD);   // 1.22: quantos voltaram agora (dos que saíram juntos)
   }
   case 'alug_trocar': { /* 4.75: a saída foi registrada com o carrinho errado (fusquinha no lugar do de bebê, ou o contrário): troca antes da devolução */
     $u = exigir(); $c = crianca((int)($in['crianca'] ?? 0)); if (!$c || !$c['ativo']) falha('Criança não encontrada.', 404);
-    lerAtendente($in, $u); responder(trocarAluguel($c, (string)($in['s'] ?? ''), (string)($in['para'] ?? ''), $u));
+    lerAtendente($in, $u); exigirSenhaGestor($u, $in, 'troca o carrinho');   /* 4.81 */
+    responder(trocarAluguel($c, (string)($in['s'] ?? ''), (string)($in['para'] ?? ''), $u));
+  }
+  case 'venda_tirou': { /* 4.81: tirar (ou trocar) um item da venda ainda aberta, antes de cobrar: o gestor logado tira direto (nada fica anotado);
+       os outros, com a senha do gestor, que vale por 2 min neste login. Cada tirada fica em Hoje na recepção, com de quem foi a senha */
+    $u = exigir(); $c = crianca((int)($in['crianca'] ?? 0)); $oque = mb_substr(maiusculo((string)($in['oque'] ?? '')), 0, 240);
+    if ($oque === '') falha('Falta dizer o que sai da venda.');
+    if (($u['papel'] ?? '') === 'gestor' || !CANCELA_SO_GESTOR) responder(['nome' => '']);
+    $lib = $_SESSION['lib_tira'] ?? null;
+    if ((string)($in['senha_gestor'] ?? '') !== '' || !is_array($lib) || (int)($lib['ate'] ?? 0) < time()) { exigirSenhaGestor($u, $in, 'tira o que já está na venda');
+      $_SESSION['lib_tira'] = ['nome' => (string)$GLOBALS['PS_SENHA_G'], 'ate' => time() + 120]; }
+    else $GLOBALS['PS_SENHA_G'] = (string)$lib['nome'];
+    registrar(!empty($in['troca']) ? 'alt' : 'canc', $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : '', $oque . ' · antes de cobrar · por ' . porQuem($u));
+    responder(['nome' => (string)$GLOBALS['PS_SENHA_G']]);
   }
   case 'cortesia': { /* 3.26: o gestor dá horas de cortesia (um pacote de R$ 0 com o motivo); desfazer = o Desfazer do aviso */
     $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor dá cortesia.', 403);

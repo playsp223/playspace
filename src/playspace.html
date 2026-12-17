@@ -2668,6 +2668,23 @@ svg.fx-cresce .gr-b { transform-box: fill-box; transform-origin: 50% 100%; anima
 @media (prefers-reduced-motion: reduce) { body.rail-ab .trilho nav, body.rail-ab .trilho .ab-n, .rail-fundo { animation: none; } .rail-luz { transition: none; } }
 :root[data-anim="leve"] body.rail-ab .trilho nav, :root[data-anim="leve"] body.rail-ab .trilho .ab-n, :root[data-anim="leve"] .rail-fundo { animation: none; } :root[data-anim="leve"] .rail-luz { transition: none; }
 /* 1.94: a senha do gestor conferida (o vídeo "Glassy OTP" do dono): os quatro quadradinhos se ligam, juntam no meio e viram o ✓ verde */
+.sg-fundo { position: fixed; inset: 0; z-index: 300; background: var(--escurece); display: grid; place-items: center; padding: 16px; opacity: 0; transition: opacity .2s; }   /* 4.81: a senha do gestor */
+.sg-fundo.ve { opacity: 1; }
+.sg-caixa { width: min(400px, 100%); background: var(--creme); border-radius: var(--raio); box-shadow: var(--sombra); padding: 22px 20px 18px; display: grid; gap: 12px; transform: translateY(10px) scale(.98); transition: transform .22s; }
+.sg-fundo.ve .sg-caixa { transform: none; }
+.sg-cad { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--erro-bg); color: var(--erro); }
+.sg-caixa h3 { margin: 0; font-family: var(--display); font-size: 1.3rem; line-height: 1.15; color: var(--tinta); }
+.sg-caixa p { margin: 0; color: var(--tinta-2); line-height: 1.4; }
+.sg-caixa .senha-aut { width: 100%; }
+.sg-caixa .sg-erro { color: var(--erro); font-weight: 600; }
+.sg-bts { display: flex; gap: 10px; flex-wrap: wrap; } .sg-bts .bt { flex: 1 1 140px; }
+.sg-nota { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border-radius: 14px; background: var(--erro-bg); color: var(--tinta); font-size: .92rem; line-height: 1.35; }
+.sg-nota svg { flex: none; color: var(--erro); margin-top: 1px; }
+.serv-troca { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: -2px 0 10px 14px; font-size: .9rem; }   /* 4.81: trocar o carrinho na venda aberta */
+.serv-troca .link { display: inline-flex; align-items: center; gap: 5px; white-space: normal; text-align: left; }
+.serv-troca .link svg { flex: none; }
+#v-ok { white-space: normal; height: auto; min-height: 48px; padding-block: 8px; line-height: 1.2; text-align: center; text-wrap: balance; } #v-ok svg { flex: none; }   /* 4.81: "Registrar a saída de 2 carrinhos · acerta na devolução" cabe (quebra a linha) */
+.serv-troca small { display: inline-flex; align-items: center; gap: 3px; color: var(--tinta-2); font-weight: 500; font-size: .8rem; }
 .ok-senha { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; pointer-events: none; }
 .oks-c { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 34px 20px; border-radius: 28px; background: var(--vidro); border: 1px solid var(--vidro-borda); box-shadow: 0 30px 80px rgba(40, 30, 20, .25); backdrop-filter: blur(22px) saturate(1.4); animation: oks-entra .28s cubic-bezier(.32, .72, 0, 1) both; }
 .ok-senha.sai .oks-c { animation: oks-sai .32s ease both; }
@@ -3120,7 +3137,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.80';
+const VERSAO = '4.81';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3305,13 +3322,17 @@ const supervisorOuMais = () => EU.papel === 'gestor' || EU.papel === 'supervisor
 // o gestor (Ajustes → Regra das horas). Quem não estorna faz tudo da recepção, mas o botão Desfazer só aparece para o que não tem valor; a
 // entrada e a saída do fusquinha que ele desfaz na hora ficam registradas no nome dele, na lista de conferência.
 const quemEstornaCfg = () => (S.cfg && S.cfg.estorno) || 'gestor';
-const podeEstornar = () => gestor() || quemEstornaCfg() === 'todos' || (quemEstornaCfg() === 'supervisor' && EU.papel === 'supervisor');
-const quemEstorna = () => quemEstornaCfg() === 'supervisor' ? 'o gestor ou o supervisor' : 'o gestor';
+/* 4.81 (o dono: "de maneira alguma o operador pode cancelar nada, tirar nada. Tem que ser o gestor e tem que pedir senha do gestor"): só o
+   gestor cancela, desfaz, tira e troca. Quem não é gestor faz com a senha do gestor digitada na hora (pedeSenhaG). A escolha antiga de Ajustes
+   ("Quem desfaz ou cancela") fica guardada, sem valer. O servidor tem a mesma trava (CANCELA_SO_GESTOR em lib.php) */
+const CANCELA_SO_GESTOR = true;
+const podeEstornar = () => gestor() || (!CANCELA_SO_GESTOR && (quemEstornaCfg() === 'todos' || (quemEstornaCfg() === 'supervisor' && EU.papel === 'supervisor')));
+const quemEstorna = () => !CANCELA_SO_GESTOR && quemEstornaCfg() === 'supervisor' ? 'o gestor ou o supervisor' : 'o gestor';
 // 1.26: o botão Desfazer é só do gestor (pedido do dono). O operador e o supervisor não têm o Desfazer em nada (a entrada, a saída, a
 // devolução, a venda, o recebimento, o voucher, a sapateira, o "não vai fazer agora", a marcação do cupom): se erraram, a entrada ainda
 // se cancela nos primeiros minutos (com o motivo e o nome da atendente), a venda pelo pedido de cancelamento, e o resto com o gestor.
 // O servidor também recusa. A regra 'desfazer' = 'todos' (não aparece em Ajustes) volta ao jeito da 1.25.
-function mostraDesfazer() { return gestor() || !!(S.cfg && S.cfg.desfazer === 'todos'); }
+function mostraDesfazer() { return gestor() || (!CANCELA_SO_GESTOR && !!(S.cfg && S.cfg.desfazer === 'todos')); }
 const MOTIVO_DESFEITA = 'DESFEITA NA HORA (TOQUE ERRADO)';
 const cancTipo = x => (x && x.tipo) || (cancAlug(x) ? 'aluguel' : '');   // '' = a entrada cancelada; 'desfeita' = desfeita na hora; 'aluguel' = a saída do carrinho; 'venda'
 const cancFechaVisita = x => cancTipo(x) === '';   // só o cancelamento da ENTRADA fecha a visita (as vendas de antes deixam de ser dela)
@@ -3366,16 +3387,68 @@ const podeManual = () => MODO !== 'servidor' || semIdface() || supervisorOuMais(
 let GZ = false;   // 1.01: o servidor manda a lista de cadastros comprimida e este aparelho lê (conferido uma vez, depois de entrar)
 async function conferirGz() { try { const r = await api('gz_teste', { gz: 1 }); GZ = !!r && typeof r.eco === 'string' && r.eco.length > 8000; } catch (e) { GZ = false; } guardar('ps-gz', GZ ? 1 : 0); }
 const gzRapido = async () => { const j = lido('ps-gz', null); if (j === null) { await conferirGz(); return; } GZ = !!j; conferirGz(); };   // 1.58: o que já se sabe vale na hora; a conferência vai junto
-async function api(acao, dados = {}) {
+async function apiBase(acao, dados = {}) {
   let r;
   const ab = typeof AbortController === 'function' ? new AbortController() : null, prazo = setTimeout(() => { if (ab) ab.abort(); }, acao === 'pulso' ? 9000 : 120000);   // 1.40: a internet que não responde também conta como sem internet
   try { r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Play': '1', ...(minhaUni() ? { 'X-Play-Unidade': String(minhaUni()) } : {}) }, body: JSON.stringify(GZ && acao === 'dados' ? { acao, ...dados, gz: 1 } : { acao, ...dados }), ...(ab ? { signal: ab.signal } : {}) }); }
   catch (e) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(MODO === 'servidor' && EU && EU.id ? 'Sem internet: isto precisa da internet. O resto do Play Space continua funcionando.' : 'Sem ligação com o servidor'); err.rede = true; if (MODO === 'servidor' && EU && EU.id) offLigar(); throw err; }
   finally { clearTimeout(prazo); }
   let j = null; try { j = await r.json(); } catch (e) { const err = new Error('O servidor não respondeu em JSON'); err.rede = true; throw err; }
-  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (j.dup) err.dup = j.dup;   /* 3.52 */ if (r.status === 401 && acao !== 'entrar' && acao !== 'bio_entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
+  if (!j.ok) { if (acao !== 'dados' && acao !== 'pulso') SIG_SUJO = true; const err = new Error(j.erro || 'Erro no servidor'); err.status = r.status; if (j.dup) err.dup = j.dup;   /* 3.52 */ if (j.senha_gestor) err.senhaG = true;   /* 4.81 */ if (r.status === 401 && acao !== 'entrar' && acao !== 'bio_entrar' && !document.body.classList.contains('so')) { clearInterval(SYNC_T); telaEntrar(); if (/senha foi trocada/i.test(j.erro || '')) setTimeout(() => toast(j.erro), 700); } throw err; }   /* 2.60: a senha trocada em outro computador */
   return j;
 }
+/* 4.81: quando o servidor diz que aquilo é só do gestor (senha_gestor), abre a janelinha da senha por cima de tudo e o mesmo pedido vai de
+   novo com a senha. A senha errada fica na janelinha (o campo esvazia); fechar a janelinha deixa tudo como estava */
+async function api(acao, dados = {}) {
+  try { return await apiBase(acao, dados); }
+  catch (e) { if (!e.senhaG || (dados && dados.senha_gestor)) throw e; return pedeSenhaG(e.message, s => apiBase(acao, { ...dados, senha_gestor: s })); }
+}
+const senhaGErrada = e => !!e && (e.status === 403 || e.status === 429) && /senha|PIN/i.test(e.message || '');
+function pedeSenhaG(msg, tentar) {
+  return new Promise((ok, nao) => {
+    const velho = document.getElementById('sg-fundo'); if (velho) velho.remove();
+    const volta = document.activeElement, f = document.createElement('div'); f.id = 'sg-fundo'; f.className = 'sg-fundo';
+    f.innerHTML = `<div class="sg-caixa" role="dialog" aria-modal="true" aria-labelledby="sg-tit" aria-describedby="sg-msg"><span class="sg-cad" aria-hidden="true">${ic(IC.cadeado, 22)}</span><h3 id="sg-tit">Senha do gestor</h3><p id="sg-msg">${esc(msg)}</p>${campoSenha('sg-senha')}<p class="sg-erro" id="sg-erro" role="alert" hidden></p><div class="sg-bts"><button type="button" class="bt claro tap" data-sg="nao">Deixar como estava</button><button type="button" class="bt forte tap" data-sg="ok">${ic(IC.check, 16, 3)} Liberar</button></div></div>`;
+    document.body.appendChild(f); requestAnimationFrame(() => f.classList.add('ve'));
+    const inp = f.querySelector('#sg-senha'), erro = f.querySelector('#sg-erro'), bt = f.querySelector('[data-sg="ok"]'); let fim = false;
+    setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) { } }, 60);
+    const fecha = () => { fim = true; f.classList.remove('ve'); setTimeout(() => f.remove(), 200); try { if (volta && volta.isConnected && volta.focus) volta.focus({ preventScroll: true }); } catch (e) { } };
+    const desiste = () => { if (fim) return; fecha(); const e = new Error('Ficou como estava: isso é só com a senha do gestor.'); e.desistiu = true; nao(e); };
+    const diz = t => { erro.textContent = t; erro.hidden = false; inp.value = ''; inp.focus(); };
+    const vai = async () => {
+      if (fim || bt.disabled) return; const sv = inp.value; if (!sv) { diz('Digite a senha do gestor.'); return; }
+      bt.disabled = true; erro.hidden = true; let r;
+      try { r = await tentar(sv); } catch (e) { bt.disabled = false; if (senhaGErrada(e)) { diz(e.message); return; } fecha(); nao(e); return; }
+      fecha(); ok(r);
+    };
+    f.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-sg]'); if (b) { if (b.dataset.sg === 'ok') vai(); else desiste(); } else if (e.target === f) desiste(); });
+    f.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); desiste(); } else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); e.stopPropagation(); vai(); }
+      else if (e.key === 'Tab') { const L = [...f.querySelectorAll('input,button:not([disabled])')]; const i = L.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1].focus(); } else if (!e.shiftKey && i === L.length - 1) { e.preventDefault(); L[0].focus(); } } });
+  });
+}
+/* (prévia) a mesma trava, com a senha do gestor de exemplo. Devolve o nome do gestor ('' para o gestor logado) ou null (ficou como estava) */
+async function liberaPrevia(oque) {
+  if (MODO === 'servidor' || gestor() || !CANCELA_SO_GESTOR) return '';
+  try { return await pedeSenhaG(`Só o gestor ${oque}. Digite a senha do gestor.`, async sv => { const g = quemAutorizaPrevia('cancelar', sv); if (!g) { const e = new Error('A senha (ou o PIN) não confere com a do gestor.'); e.status = 403; throw e; } return MAI(primeiro(g.nome || 'GESTOR')); }); }
+  catch (e) { toast(e.message); return null; }
+}
+/* 4.81: tirar da venda ainda aberta (o −, o pacote desmarcado, o produto, o convite, o adicional da festa, começar do zero, a troca do carrinho):
+   o gestor logado tira direto; os outros, só com a senha do gestor. O servidor anota cada um em "Hoje na recepção" (em vermelho; a troca, como
+   alteração), com o nome do gestor da senha. Depois da senha, por 2 min os outros toques desta recepção não pedem de novo (e continuam anotados) */
+let TIRA_PREV = 0, TIRA_QUEM = '', TIRANDO = false;
+async function tiraDaVenda(oque, fn, cid, troca) {
+  if (gestor() || !CANCELA_SO_GESTOR) { fn(); return; }
+  if (TIRANDO) return; TIRANDO = true;
+  const id0 = CARRINHO ? CARRINHO.id : null, c = crianca(cid != null ? cid : id0), txt = MAI(oque);
+  try {
+    if (MODO === 'servidor') await api('venda_tirou', { crianca: c ? c.id : 0, oque: txt, ...(troca ? { troca: 1 } : {}) });
+    else { if (TIRA_PREV < Date.now()) { const q = await liberaPrevia('tira ou troca o que já está na venda'); if (q == null) return; TIRA_QUEM = q; } TIRA_PREV = Date.now() + 120000;
+      registrar(troca ? 'alt' : 'canc', c ? c.nome : '', `${txt} · antes de cobrar · por ${porQuemTxt()}${TIRA_QUEM ? ' · senha do gestor ' + TIRA_QUEM : ''}`); }
+  } catch (e) { toast(e.message); return; } finally { TIRANDO = false; }
+  if (id0 != null && (!CARRINHO || CARRINHO.id !== id0)) return;
+  fn();
+}
+const notaSenhaG = () => gestor() || !CANCELA_SO_GESTOR ? '' : `<p class="sg-nota">${ic(IC.cadeado, 15)}<span><b>Só com a senha do gestor.</b> Ao confirmar, o gestor digita a senha dele aqui mesmo. Fica anotado em Hoje na recepção, com o nome dele.</span></p>`;
 const dataDe = t => t instanceof Date ? t : new Date(String(t).replace(' ', 'T'));
 // 1.54: o resumo do dia em PDF (o mesmo das Finanças): o servidor monta, a tela baixa. Só o gestor
 async function baixarResumoDia(el, dias = 1) {   /* 3.06: dias = 7, o relatório da semana (os 7 dias até o dia escolhido no caixa) */
@@ -10346,7 +10419,7 @@ const htmlCancAlug = (a, pago, comoPagou) => `<details class="outro" id="d-canc"
       <p class="explica">Saiu há ${Math.floor(alugSeg(a) / 60)} min. Dá para cancelar ${pago > 0 ? 'e devolver ao cliente o que ele pagou' + (comoPagou ? ' (' + esc(comoPagou) + ')' : '') + ' ' : 'sem cobrar '}até ${hora(new Date(+a.ini + cancelaLim() * 60000))}${pago > 0 ? ': o valor sai do caixa' : '; depois disso o período é cobrado'}.</p>
       <div class="campo" id="d-motivo-campo"><label for="d-motivo">Motivo do cancelamento<span class="obg" aria-hidden="true">*</span> <span class="leve">· a supervisão vai ver</span></label><textarea id="d-motivo" rows="2" maxlength="300" placeholder="Escreva o que aconteceu"></textarea>
         <div class="atalhos">${MOTIVOS_ALUG.map(t => `<button type="button" class="tap" data-act="canc-motivo" data-alvo="d-motivo" data-t="${esc(t)}">${t}</button>`).join('')}</div></div>
-      ${htmlAtendente('d-atd')}
+      ${htmlAtendente('d-atd')}${notaSenhaG()}
       <div class="acoes"><button type="button" class="bt tap" id="d-canc-ok" data-act="devolver-cancelar">${ic(IC.x, 16, 2.6)} ${pago > 0 ? 'Cancelar a saída e devolver ' + brl(pago) : 'Cancelar a saída, sem cobrar'}</button></div></details>`;
 const MOTIVOS_ALUG = ['O cliente desistiu', 'A criança não quis', 'Saída lançada errada'];
 /* 4.75 (o dono: "o cliente colocou o carrinho fusquinha, só que quando ele veio entregar, ele tinha pego de bebê ... queria ver se tem essa
@@ -10377,7 +10450,7 @@ function folhaTrocaAlug(cid, sv, grupo) {
     ${pgSec('O carrinho certo')}
     <div class="troca-l" role="group" aria-label="O carrinho certo">${op.map(({ x, k }) => `<button type="button" class="troca-op tap" data-act="alug-troca-esc" data-para="${esc(x.id)}" aria-pressed="${TROCA.para === x.id}"${k.ok ? '' : ' disabled'}><i class="bola" aria-hidden="true">${ic(IC.check, 14, 3)}</i><span class="txt"><b>${esc(x.n)}</b><span>${x.modo === 'periodo' ? brl(x.v) + ' a cada ' + (+x.min || 30) + ' min' : 'preço do dia' + (x.obs ? ' · ' + esc(x.obs) : '')}</span><small>${esc(k.txt)}</small></span><b class="valor num">${brl(x.v)}</b></button>`).join('')}</div>
     <p class="explica">A saída passa a ser do carrinho certo e a devolução cobra a conta dele. O que já foi pago na entrada conta; se o certo custa menos, nada é devolvido ao cliente. Fica no histórico, com quem trocou.</p>
-    ${htmlAtendente('t-atd').replace('Quem está cancelando', 'Quem está trocando')}
+    ${htmlAtendente('t-atd').replace('Quem está cancelando', 'Quem está trocando')}${notaSenhaG()}
     <div class="pe-f"><button type="button" class="bt forte largo tap" id="t-ok" data-act="alug-troca-ok"${p0 ? '' : ' disabled'}>${ic(IC.renova, 16)} ${p0 ? 'Trocar para ' + esc(p0.x.n) : 'Não dá para trocar'}</button><button type="button" class="bt claro largo tap" data-act="alug-troca-volta">${ic(IC.volta, 16)} Voltar para a devolução</button></div>`);
 }
 function trocaEscolhe(id) { if (!TROCA) return; const x = servicoDe(id); if (!x) return; TROCA.para = id;
@@ -10427,6 +10500,7 @@ async function cancelarSaidaAlug(el) {
   if (MODO === 'servidor') { el.disabled = true;
     try { const r = await api('devolver', { crianca: cid, s: a.s, cancelar: true, motivo, atendente: atd }); await carregar(); fim(r && r.devolvido); } catch (e) { toast(e.message); el.disabled = false; try { await carregar(); } catch (e2) { } desenhar(true); }
     return; }
+  if (await liberaPrevia('cancela a saída do carrinho') == null) return;   /* 4.81 */
   const M = MAI(motivo); for (const v of S.compras.filter(x => a.vendas.includes(x.id))) if (v.reg && !/ · cancelada$/.test(v.reg.txt)) v.reg.txt += ' · cancelada';
   const valA = centavos(S.compras.filter(x => a.vendas.includes(x.id)).reduce((t, x) => t + x.v, 0)), dvA = pagoA > 0 ? juntaFormas((S.pagamentos || []).filter(p => a.vendas.includes(p.venda))).map(([f, v]) => nomeForma(f) + ' ' + brl(v)).join(' + ') : '';   /* 2.42 */
   S.compras = S.compras.filter(x => !a.vendas.includes(x.id)); S.pagamentos = (S.pagamentos || []).filter(p => !a.vendas.includes(p.venda));
@@ -11815,6 +11889,7 @@ function naoVaiFazer(el) {
   const quem = d ? MAI(d.resp || d.nome || 'Cadastro novo') : c.resp || c.nome, sub = d ? textoCad(d) : (c.resp ? c.nome + ' · ' : '') + textoPend(c);
   const fazer = async (atd, motivo) => {
     const M = motivo || 'NÃO VAI FAZER AGORA', serv = MODO === 'servidor', novo = !!c && pendNovo(c), em = c ? pendEm(c) : null; let reg = null;
+    if (!serv && await liberaPrevia('tira de "Falta finalizar"') == null) return;   /* 4.81 */
     if (serv) { try { reg = await api('pendente_tirar', { id: c ? c.id : 0, atendente: atd, motivo: M, oque: MAI(oque), valor, desde: isoHora(desde), nome: d ? MAI(d.nome || '') : '', resp: d ? MAI(d.resp || '') : '' }); } catch (e) { toast(e.message); return; } }
     if (d) { const i = RASC_CAD.indexOf(d); if (i >= 0) RASC_CAD.splice(i, 1); } else { delete RASC[c.id]; if (novo) { if (serv) delete S.pend[c.id]; else PEND_FORA[c.id] = Date.now(); } }
     salvarEtapas();
@@ -11827,12 +11902,16 @@ function naoVaiFazer(el) {
   };
   if (!pedeAtendente()) { fazer('', ''); return; }
   folhaAtendente({ titulo: 'Não vai fazer agora', topo: `<div class="linha">${c ? avatar(c) : `<span class="av lapis">${ic(IC.lapis, 16)}</span>`}<div class="txt"><b style="white-space:normal">${esc(quem)}</b><span style="white-space:normal">${esc(sub)}</span></div></div>`,
-    texto: 'Sai de “Falta finalizar” e fica registrado como atendimento cancelado. A gestora recebe o aviso.', motivos: MOTIVOS_ATEND, botao: `${ic(IC.x, 18, 2.6)} Tirar da lista`, fazer });
+    texto: 'Sai de “Falta finalizar” e fica registrado como atendimento cancelado. A gestora recebe o aviso.' + (gestor() || !CANCELA_SO_GESTOR ? '' : ' <b>Só com a senha do gestor</b>: ao tirar, o gestor digita a senha dele.'), motivos: MOTIVOS_ATEND, botao: `${ic(IC.x, 18, 2.6)} Tirar da lista`, fazer });
 }
 let VOLTA_SAIDA = 0, SEMH = 0;   /* 2.17: SEMH = a criança sem horas que abriu a venda do pacote pela saída */   // 1.00: o atendimento foi aberto pela folha da saída (o cliente leva um pacote na saída): depois da venda, a saída dessa criança abre de novo
 let CARRINHO = null;   // o que está sendo escolhido no atendimento: { id (criança), q: { idDoServiço: quantidade }, pac: [índices dos pacotes], pr: { idDoProduto: quantidade } }
 const ehTempo = x => !!(x.banco && x.modo === 'periodo');   // serviço que é tempo de brincar (entra no saldo)
 const outrosServicos = () => servicoTempo() ? (S.cfg.servicos || []).filter(x => !ehTempo(x) && servAqui(x)) : [];
+/* 4.81 (o dono: "quero trocar às vezes carrinho fusquinha para carrinho bebê antes de eu fechar"): na venda aberta, o carrinho escolhido tem o
+   "Trocar por" o outro carrinho. Um por toque; quem não é gestor troca com a senha do gestor (e fica anotado) */
+const trocaNaVendaAlvos = (x, c) => (S.cfg.servicos || []).filter(y => y.id !== x.id && servAqui(y) && saiQtd(y) && !(alugAbertoServ(y) && c && (S.alugueis || []).some(a => a.crianca === c.id && a.s === y.id)));   /* os carrinhos contados (fusquinha, bebê) */
+const trocaNaVenda = (x, c, q) => trocaNaVendaAlvos(x, c).map(y => `<div class="serv-troca"><button type="button" class="link tap" data-act="serv-troca" data-s="${esc(x.id)}" data-para="${esc(y.id)}">${ic(IC.renova, 14)} Trocar ${q > 1 ? 'um ' : ''}por ${esc(y.n)}</button>${gestor() ? '' : `<small>${ic(IC.cadeado, 12)} senha do gestor</small>`}</div>`).join('');
 function linhasServico(parte) { // parte: 'tempo', 'outros' ou nada (todos). Sem serviço de tempo cadastrado, tudo fica na primeira lista
   const c = crianca(CARRINHO.id), st = servicoTempo(), vq = CARRINHO.vq || 0;
   return (S.cfg.servicos || []).filter(servAqui).filter(x => !parte || !st || (parte === 'tempo') === ehTempo(x)).filter(x => !ehTempo(x) || !semIdface() || (CARRINHO.q[x.id] || 0) > 0).map(x => { const q = CARRINHO.q[x.id] || 0, per = x.modo === 'periodo', pcd = !!(x.banco && c && c.pcd && pcdDesc() > 0), un = pcd ? precoDe(c, x.v) : x.v;
@@ -11840,11 +11919,11 @@ function linhasServico(parte) { // parte: 'tempo', 'outros' ou nada (todos). Sem
       return fora ? `<div class="serv marcar fora" data-s="${esc(x.id)}"><span class="txt"><b>${esc(x.n)}</b><span>${fora.q > 1 ? fora.q + ' já estão' : 'já está'} fora da loja desde ${alugHoje(fora) ? 'as ' + hora(fora.ini) : diaCurto(fora.ini)} · ${ITENS_ABERTO}</span></span><span class="vou-ch on">${ic(IC.check, 16, 3)}</span><b class="valor num"></b></div>`
         : `<div class="serv ${q ? 'on' : ''}" data-s="${esc(x.id)}"><div class="txt tap" data-act="serv-marca" data-s="${esc(x.id)}" role="button" aria-pressed="${!!q}"><b>${esc(x.n)}</b><span>${precoAberto(x)}${x.obs ? ' · ' + esc(x.obs) : ''}</span></div>
           <div class="qtd"><button type="button" class="tap" data-act="serv-menos" data-s="${esc(x.id)}" aria-label="Tirar um ${esc(x.n)}" ${q ? '' : 'disabled'}>−</button><b class="num">${q}</b><button type="button" class="tap" data-act="serv-mais" data-s="${esc(x.id)}" aria-label="Pôr um ${esc(x.n)}" ${q >= ALUG_MAX ? 'disabled' : ''}>+</button></div>
-          <b class="valor num dev">${q > 1 ? `<i class="vezes">${q} carrinhos</i>na devolução` : q ? 'na devolução' : ''}</b></div>`; }   // 1.22: o número com − e +: cada toque põe mais um, até 4
+          <b class="valor num dev">${q > 1 ? `<i class="vezes">${q} carrinhos</i>na devolução` : q ? 'na devolução' : ''}</b></div>${q ? trocaNaVenda(x, c, q) : ''}`; }   // 1.22: o número com − e +: cada toque põe mais um, até 4
     const conta = saiQtd(x);   // 1.22: o carrinho de valor único também é contado, até 4: tocar no nome põe mais um
     return `<div class="serv ${q ? 'on' : ''}"><div class="txt${conta ? ' tap' : ''}"${conta ? ` data-act="serv-mais" data-s="${esc(x.id)}"` : ''}><b>${esc(x.n)}</b><span>${pcd ? `${brl(un)}${per ? ' a cada ' + porExt(x.min || 30) : ''} <em class="selo-pcd">${rotPcd()}</em>` : precoServ(x)}${x.obs ? ' · ' + esc(x.obs) : ''}</span></div>
       <div class="qtd"><button type="button" class="tap" data-act="serv-menos" data-s="${esc(x.id)}" aria-label="Tirar ${per ? dur(x.min || 30) + ' de ' : 'um '}${esc(x.n)}" ${q ? '' : 'disabled'}>−</button><b class="num">${per ? (q ? dur(q * (x.min || 30)) : '0h') : q}</b><button type="button" class="tap" data-act="serv-mais" data-s="${esc(x.id)}" aria-label="Pôr ${per ? dur(x.min || 30) + ' de ' : 'um '}${esc(x.n)}" ${q >= maxServ(x) ? 'disabled' : ''}>+</button></div>
-      <b class="valor num">${q ? brl(q * un) : ''}${conta && q > 1 ? `<i class="vezes">${q} × ${brl(un)}</i>` : ''}</b></div>`; }).join('')
+      <b class="valor num">${q ? brl(q * un) : ''}${conta && q > 1 ? `<i class="vezes">${q} × ${brl(un)}</i>` : ''}</b></div>${q && conta ? trocaNaVenda(x, c, q) : ''}`; }).join('')
     // o voucher do shopping: 30 min de recreação grátis, um por visita, sem código. É só marcar; quem já usou nesta visita não ganha outro
     + (!st || parte === 'outros' ? '' : !temVoucher(c) && voucherNaEntrada() && c && c.entrou ? '' : temVoucher(c) ? `<div class="serv voucher usado"><span class="txt"><b>${vouNome()}</b><span>${c.entrou ? 'já usado nesta visita' : 'já tem um de hoje, ainda sem usar'} · é um por visita</span></span><span class="vou-ch on">${ic(IC.check, 16, 3)}</span><b class="valor num"></b></div>`
       : `<button type="button" class="serv voucher tap ${vq ? 'on' : ''}" data-act="vou-marca" aria-pressed="${!!vq}"><span class="txt"><b>${c && !c.entrou && vouRespDe(c).length ? 'Voucher do responsável · ' + dur(vouRespDe(c)[0].min) : vouNome()}</b><span>${c && c.entrou && c.atraso && c.atraso.n ? `cobre ${porExt(st.min || 30)} desta visita (${brl(umaCobranca(c))} a menos na saída)` : c && !c.entrou && vouRespDe(c).length ? `dado pelo gestor · ${esc(vouRespTxt(vouRespDe(c)))} com o responsável · um por criança` : `${porExt(st.min || 30)} de ${esc(st.n)} grátis · um por visita`}</span></span><span class="vou-ch">${vq ? ic(IC.check, 16, 3) : ''}</span><b class="valor num">${vq ? 'Grátis' : ''}</b></button>`);
@@ -12207,7 +12286,7 @@ function folhaCancelar(id) {
     <div class="campo" id="x-motivo-campo"><label for="x-motivo">Motivo do cancelamento<span class="obg" aria-hidden="true">*</span> <span class="leve">· a supervisão vai ver</span></label>
       <textarea id="x-motivo" rows="2" maxlength="300" placeholder="Escreva o que aconteceu"></textarea>
       <div class="atalhos">${MOTIVOS.map(t => `<button type="button" class="tap" data-act="canc-motivo" data-t="${esc(t)}">${t}</button>`).join('')}</div></div>
-    ${htmlAtendente('x-atd')}
+    ${htmlAtendente('x-atd')}${notaSenhaG()}
     <div class="pe-f"><p class="falta-linha" id="x-resumo"></p><button class="bt forte largo tap" id="x-ok" data-act="canc-ok" data-id="${c.id}" disabled>${ic(IC.x, 18, 2.6)} Cancelar a entrada</button></div>`);
   // de saída, só deixa de ser cobrado o tempo de brincar vendido junto com esta entrada; o resto (carrinho, pacote comprado mais cedo) a pessoa marca se for o caso
   const chegou = L => { if (CANCELA !== marca) return; marca.vendas = L.map(v => ({ ...v, quando: dataDe(v.quando) })); marca.fica = new Set(marca.vendas.filter(v => v.presa || (!v.auto && !(v.m && v.junto))).map(v => v.id)); desenharCancelar(); };   // 1.15: a recreação avulsa da visita (auto) sai sempre com a entrada
@@ -12249,6 +12328,7 @@ async function confirmarCancelar(el) {
     catch (e) { toast(e.message); delete el.dataset.enviando; el.disabled = false; resumoCancelar(); }
     return;
   }
+  if (await liberaPrevia('cancela a entrada') == null) return;   /* 4.81 */
   const prazo = noPrazoCancelar(c), min = Math.floor(segDentro(c) / 60), entrouEm = c.entrou, valor = sel.reduce((a, v) => a + v.v, 0), tempo = sel.reduce((a, v) => a + v.m, 0), sap = c.sapateira || 0, itens = sel.map(v => ({ n: v.n, m: v.m, v: v.v }));
   for (const v of sel) { const compra = S.compras.find(x => x.id === v.id); if (compra && compra.reg) compra.reg.txt += ' · cancelada'; if (compra && compra.prod) { const p = produto(compra.prod); if (p && p.est != null) p.est += compra.qtd; } }   // (prévia) produto que deixa de ser cobrado volta para o estoque
   estornarPrevia(sel.map(v => S.compras.find(x => x.id === v.id)).filter(Boolean)); const devPag = (S.pagamentos || []).filter(p => sel.some(v => v.id === p.venda)), devPor = {}; for (const p of devPag) devPor[p.f] = centavos((devPor[p.f] || 0) + p.v);   // (prévia) o que já tinha sido pago por essas vendas volta para o cliente
@@ -14956,9 +15036,9 @@ function telaAjustes0() {
       <p class="explica">O tempo é debitado sempre em <b>períodos inteiros de ${porExt(periodo())}</b>${st ? ` (o período de ${esc(st.n)})` : ''}: não existe período quebrado. Quem ficou 11 minutos debita ${porExt(periodo())}, e cada visita debita pelo menos um período. <b>Sem pacote, o cliente não compra o período na entrada</b>: a criança entra na recreação avulsa e a saída cobra os períodos que ela ficou.</p>
       <div class="campo"><label>Tolerância entre um período e outro</label>${seg('tolerancia', [[0, 'Nenhuma'], [5, '5 min'], [9, '9 min'], [10, '10 min'], [15, '15 min']], tolerancia())}<span class="explica">Passou disso, conta <b>mais um período</b>${st ? ` (${precoServ(st)})` : ''}. Na recreação avulsa ele entra na conta da saída; quem tem pacote usa as horas dele e, se elas acabaram, o período vira <b>cobrança além do pacote</b>, com aviso em todas as telas. Depois de cada período novo, a tolerância vale de novo.</span></div>
       <div class="campo"><label>No cupom, o cliente lê tolerância de</label>${seg('tolCupom', [[0, 'Não mostrar'], [5, '5 min'], [9, '9 min'], [10, '10 min'], [15, '15 min']], tolCupom())}<span class="explica">É só o que sai escrito no cupom impresso. A conta do sistema continua com a tolerância de cima: a diferença é a folga da loja para os dias de fila.</span></div>
-      <div class="campo"><label>Cancelar a entrada sem cobrar</label>${seg('cancelaMin', [[0, 'Não cancela'], [5, 'Até 5 min'], [9, 'Até 9 min'], [10, 'Até 10 min'], [15, 'Até 15 min']], cancelaLim())}<span class="explica">Nesse prazo, contado da entrada, o próprio operador cancela e nada é cobrado, mas precisa escrever o motivo. Passou do prazo, a opção some e ninguém cancela mais (nem o gestor): o período é cobrado. ${supervisorOuMais() ? `<button class="link tap" data-act="cancelamentos">Ver os cancelamentos${aConferir().length ? ' (' + aConferir().length + ' para conferir)' : ''}</button>` : ''}</span></div>
+      <div class="campo"><label>Cancelar a entrada sem cobrar</label>${seg('cancelaMin', [[0, 'Não cancela'], [5, 'Até 5 min'], [9, 'Até 9 min'], [10, 'Até 10 min'], [15, 'Até 15 min']], cancelaLim())}<span class="explica">Nesse prazo, contado da entrada, a entrada se cancela e nada é cobrado, com o motivo escrito${CANCELA_SO_GESTOR ? ' (quem não é gestor, só com a senha do gestor)' : ''}. Passou do prazo, a opção some e ninguém cancela mais (nem o gestor): o período é cobrado. ${supervisorOuMais() ? `<button class="link tap" data-act="cancelamentos">Ver os cancelamentos${aConferir().length ? ' (' + aConferir().length + ' para conferir)' : ''}</button>` : ''}</span></div>
       <div class="campo" id="aj-cpf"><label>As horas do pacote são</label>${seg('horasCpf', [['sim', 'Do CPF (todas as crianças)'], ['nao', 'De cada criança']], horasCpf() ? 'sim' : 'nao')}<span class="explica">Do CPF: qualquer criança do responsável entra com o saldo e, na saída, o tempo sai das horas guardadas (de qualquer uma delas); "Pagar avulso" continua na saída.</span></div>
-      <div class="campo" id="aj-estorno"><label>Quem desfaz ou cancela o que já tem valor</label>${seg('estorno', [['gestor', 'Só o gestor'], ['supervisor', 'Gestor e supervisor'], ['todos', 'Toda a equipe']], quemEstornaCfg())}<span class="explica">Vale para a venda registrada, o pagamento recebido e a saída ou a devolução que receberam: quem não está aqui, se errou, chama ${quemEstorna()}, que cancela a venda no histórico do cliente, com o motivo (a tela diz o que devolver). <b>O botão Desfazer é só do gestor</b>: o operador e o supervisor não têm o Desfazer em nada. ${cancelaLim() > 0 ? `A entrada errada eles ainda cancelam nos primeiros ${cancelaLim()} min, pela ficha, com o motivo e o nome da atendente.` : 'Com o cancelamento da entrada desligado (acima), a entrada errada eles resolvem com o gestor.'}${reabreLim() > 0 ? ' A saída dada por engano volta pelo Reabrir, no prazo de baixo.' : ''}</span></div>
+      ${CANCELA_SO_GESTOR ? `<div class="campo" id="aj-estorno"><label>Quem desfaz, cancela, tira ou troca</label><p class="sg-nota">${ic(IC.cadeado, 15)}<span><b>Só o gestor.</b> Cancelar a entrada, cancelar a saída do carrinho, trocar o carrinho (antes e depois de fechar), tirar o que já está na venda aberta, tirar de "Falta finalizar", desfazer e cancelar a venda. Quem não é gestor faz com a senha do gestor digitada na hora (ou o PIN de autorização, se o gestor tiver um), e fica anotado em Hoje na recepção com o nome do gestor da senha.</span></p></div>` : `<div class="campo" id="aj-estorno"><label>Quem desfaz ou cancela o que já tem valor</label>${seg('estorno', [['gestor', 'Só o gestor'], ['supervisor', 'Gestor e supervisor'], ['todos', 'Toda a equipe']], quemEstornaCfg())}<span class="explica">Vale para a venda registrada, o pagamento recebido e a saída ou a devolução que receberam: quem não está aqui, se errou, chama ${quemEstorna()}, que cancela a venda no histórico do cliente, com o motivo (a tela diz o que devolver). <b>O botão Desfazer é só do gestor</b>: o operador e o supervisor não têm o Desfazer em nada. ${cancelaLim() > 0 ? `A entrada errada eles ainda cancelam nos primeiros ${cancelaLim()} min, pela ficha, com o motivo e o nome da atendente.` : 'Com o cancelamento da entrada desligado (acima), a entrada errada eles resolvem com o gestor.'}${reabreLim() > 0 ? ' A saída dada por engano volta pelo Reabrir, no prazo de baixo.' : ''}</span></div>`}
       <div class="campo"><label>Reabrir a visita depois da saída</label>${seg('reabreMin', [[0, 'Não reabre'], [10, 'Até 10 min'], [15, 'Até 15 min'], [30, 'Até 30 min'], [60, 'Até 1 hora']], reabreLim())}<span class="explica">Para quando a criança sai e volta logo em seguida (chorou e o responsável deixou ficar mais). Nesse prazo, quem saiu aparece em <b>Saíram há pouco</b>, na tela inicial, com o botão <b>Reabrir</b>: a saída é desfeita e o tempo continua contando desde a entrada, como se não tivesse saído. Fica anotado em Hoje na recepção, com quem reabriu. Passou do prazo, é uma entrada nova.</span></div>
       <div class="campo"><label>A loja fecha às</label>${seg('fecha', [[20, '20h'], [21, '21h'], [22, '22h'], [23, '23h'], [24, 'Meia-noite']], +cfg.fecha || 22)}<span class="explica">Depois dessa hora o tempo para de contar. Assim uma saída esquecida não vira cobrança a noite toda (o gestor corrige a hora da visita depois, na ficha da criança).</span></div>
       <div class="campo"><label>Marcar "acabando" quando faltar</label>${seg('aviso', [[5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min'], [60, '1 hora']], cfg.aviso)}<span class="explica">Vale para quem entrou com pacote: a criança fica em amarelo na lista do espaço quando as horas dele estão no fim, só para a equipe ver. Na recreação avulsa não há prazo. Nada é enviado ao responsável.</span></div>
@@ -15412,8 +15492,10 @@ const ACOES = {
   continuar: el => { if (el.dataset.k) continuarCadastro(+el.dataset.k); else atender(+el.dataset.id); },
   'pend-tirar': el => naoVaiFazer(el),   // 1.25: fica registrado (o nome da atendente e o motivo), e a gestora recebe o aviso
   'atender-zero': () => { // começa o atendimento do zero: limpa o que estava escolhido
-    if (!CARRINHO || !$('#v-ok')) return; CARRINHO = { id: CARRINHO.id, visto: CARRINHO.visto, q: {}, pac: [], pr: {}, vq: 0 };
-    for (const k of ['v-item', 'v-valor']) { const i = $('#' + k); if (i) i.value = ''; } const n = $('#v-retoma'); if (n) n.remove(); atualizarCarrinho();
+    if (!CARRINHO || !$('#v-ok')) return; const K = CARRINHO, tem = Object.values(K.q || {}).some(v => v > 0) || (K.pac || []).length || Object.keys(K.pr || {}).length || (K.cv || []).length || !!K.festa;   /* 4.81: com algo escolhido, só com a senha do gestor */
+    const vai = () => { if (!CARRINHO || !$('#v-ok')) return; CARRINHO = { id: CARRINHO.id, visto: CARRINHO.visto, q: {}, pac: [], pr: {}, vq: 0 };
+    for (const k of ['v-item', 'v-valor']) { const i = $('#' + k); if (i) i.value = ''; } const n = $('#v-retoma'); if (n) n.remove(); atualizarCarrinho(); };
+    if (tem) tiraDaVenda('Começou a venda do zero: tirou tudo o que estava escolhido', vai); else vai();
   },
   'cadastro-zero': () => { RASC_CAD = RASC_CAD.filter(x => x.k !== CAD_K); salvarEtapas(); ETAPA_FEITA = true; folhaCrianca(null); desenhar(true); },
   atualizar: () => ATU.nova ? folhaAtualizar() : conferirAtualizacao(true),
@@ -15493,8 +15575,9 @@ const ACOES = {
   'saida-todas': () => { if (!SAI || !$('#sg-ok')) return; for (const id of SAI.ids) famMarcar(id, true); SAI.av = false; atualizarGrupo(); },
   'saida-fam': el => { const id = +el.dataset.id; if (FAMSIM.has(id)) FAMSIM.delete(id); else FAMSIM.add(id); if (SAI && $('#sg-ok')) atualizarGrupo(); else atualizarSaida(); },   /* 2.10: quem já usa as horas dele também usa as da família */   /* 1.00: o cliente leva um pacote na saída: o atendimento abre com a lista de pacotes e, depois do pagamento, a saída abre de novo */
   'ct-mais': el => { const p = produto(el.dataset.p); if (!p) return; CT.pr[p.id] = (CT.pr[p.id] || 0) + 1; ctVendaRedesenha(); },   /* 2.00: a Casa Tom */
-  'ct-menos': el => { const id = +el.dataset.p; if (!CT.pr[id]) return; CT.pr[id]--; if (CT.pr[id] <= 0) delete CT.pr[id]; ctVendaRedesenha(); },
-  'ct-limpar': () => { CT.pr = {}; CT.vend = ''; ctVendaRedesenha(); },
+  'ct-menos': el => { const id = +el.dataset.p, p = produto(id); if (!CT.pr[id]) return;   /* 4.81: tirar, só com a senha do gestor */
+    tiraDaVenda(`Tirou da venda da Casa Tom: 1 × ${p ? p.n : 'produto'}`, () => { if (!CT.pr[id]) return; CT.pr[id]--; if (CT.pr[id] <= 0) delete CT.pr[id]; ctVendaRedesenha(); }, 0); },
+  'ct-limpar': () => { const vai = () => { CT.pr = {}; CT.vend = ''; ctVendaRedesenha(); }; if (Object.keys(CT.pr).length) tiraDaVenda('Limpou a venda da Casa Tom (tirou tudo)', vai, 0); else vai(); },
   'ct-vend': el => { CT.vend = CT.vend === el.dataset.n ? '' : el.dataset.n || ''; ctVendaRedesenha(); },
   'ct-cat': el => { CT.cat = el.dataset.c || ''; $$('.ct-abas [data-c]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.c === CT.cat))); const g = $('#ct-grade'); if (g) g.innerHTML = ctGrade(); },
   'ct-todos': () => { CT.todos = !CT.todos; CT.cat = ''; desenhar(); },
@@ -15593,7 +15676,11 @@ const ACOES = {
     }
     const v = usarVoucherPrevia(c); desenhar(true); atualizarSaida(); atualizarGrupo(); deuCertoOu(atencaoVoucher(v, c.nome), avisoVoucher(v, c.nome) || 'Voucher usado');
   },
-  'serv-menos': el => { if (!CARRINHO) return; CARRINHO.q[el.dataset.s] = Math.max(0, (CARRINHO.q[el.dataset.s] || 0) - 1); atualizarCarrinho(); },
+  'serv-menos': el => { if (!CARRINHO) return; const s = el.dataset.s, x = servicoDe(s); if (!(CARRINHO.q[s] > 0)) return;   /* 4.81: tirar, só com a senha do gestor */
+    tiraDaVenda(`Tirou da venda: ${x && x.modo === 'periodo' && !alugAbertoServ(x) ? dur(x.min || 30) + ' de ' : '1 × '}${x ? x.n : s}`, () => { CARRINHO.q[s] = Math.max(0, (CARRINHO.q[s] || 0) - 1); atualizarCarrinho(); }); },
+  'serv-troca': el => { if (!CARRINHO) return; const de = servicoDe(el.dataset.s), para = servicoDe(el.dataset.para); if (!de || !para || !(CARRINHO.q[de.id] > 0)) return;   /* 4.81: fusquinha ↔ bebê antes de cobrar */
+    if ((CARRINHO.q[para.id] || 0) >= ALUG_MAX) { toast(`Já estão ${ALUG_MAX} ${para.n} nesta venda`); return; }
+    tiraDaVenda(`Trocado na venda: ${de.n} → ${para.n}`, () => { CARRINHO.q[de.id] = Math.max(0, (CARRINHO.q[de.id] || 0) - 1); CARRINHO.q[para.id] = Math.min(ALUG_MAX, (CARRINHO.q[para.id] || 0) + 1); atualizarCarrinho(); deuCerto(`Trocado: ${de.n} → ${para.n}`); }, undefined, true); },
   'ev-marca': el => { if (!CARRINHO) return; const i = +el.dataset.i, E = CARRINHO.ev || []; CARRINHO.ev = E.includes(i) ? E.filter(k => k !== i) : [...E, i]; atualizarCarrinho();   /* 3.89 */
     const d = el.closest('details'); if (d && CARRINHO.ev.includes(i)) d.open = false; },
   'cx-ev': el => folhaCxEv(EV_KS.includes(el.dataset.k) ? el.dataset.k : 'ext'),   /* 3.89: o que foi vendido e para quem */
@@ -15612,8 +15699,9 @@ const ACOES = {
     salvarEventos(antes); deuCerto(`${EV_NOME[t]} · ${desc} · ${dur(h * 60)} por ${brl(v)}`); fecharFolha(); desenhar(); },
   'evento-apagar': el => { if (!gestor()) return; const E = S.cfg.eventos || [], antes = E.map(x => ({ ...x })), [e] = E.splice(+el.dataset.i, 1); if (!e) return;
     salvarEventos(antes); deuCerto(`${EV_NOME[evTipo(e)]} ${e.desc} apagado`, () => { (S.cfg.eventos = S.cfg.eventos || []).push(e); salvarEventos(); }); fecharFolha(); desenhar(); },
-  'pac-marca': el => { if (!CARRINHO) return; const i = +el.dataset.i; CARRINHO.pac = CARRINHO.pac.includes(i) ? CARRINHO.pac.filter(k => k !== i) : [...CARRINHO.pac, i]; atualizarCarrinho();
-    const d = el.closest('details'); if (d && CARRINHO.pac.includes(i)) d.open = false; },   /* escolheu: a lista fecha e o pacote escolhido fica à vista */
+  'pac-marca': el => { if (!CARRINHO) return; const i = +el.dataset.i, d = el.closest('details');
+    const vai = () => { CARRINHO.pac = CARRINHO.pac.includes(i) ? CARRINHO.pac.filter(k => k !== i) : [...CARRINHO.pac, i]; atualizarCarrinho(); if (d && CARRINHO.pac.includes(i)) d.open = false; };
+    if (CARRINHO.pac.includes(i)) tiraDaVenda(`Tirou da venda: ${nomePacote((S.cfg.pacotes || [])[i] || {})}`, vai); else vai(); },   /* 4.81: desmarcar, só com a senha do gestor */   /* escolheu: a lista fecha e o pacote escolhido fica à vista */
   'atender-ok': el => abrirPagamento(+el.dataset.id),   /* com valor a pagar, abre a tela de pagamento; sem valor (só voucher), registra direto */
   'pag-voltar': () => { if (S.balcao && PAG && PAG.id === S.balcao.id) { fecharFolha(); return; } voltarDaEscolha(); },   /* 2.00: na Casa Tom, volta para a lista da venda */
   'vend-abrir': el => { const v = el.closest('.vend'); if (v) { v.dataset.aberta = '1'; v.classList.remove('fechada'); const p = v.querySelector('.vend-b button'); if (p) p.focus({ preventScroll: true }); } },   /* 2.96 */
@@ -15914,7 +16002,8 @@ const ACOES = {
   'convites': () => folhaConvites(),   /* 4.58 */
   'cv-lista': el => { const x = convPorId(el.dataset.id); if (x) folhaEvLista(x.nome, x.uni); },
   'cv-vender': el => convVender(+el.dataset.id),
-  'cv-tirar': el => { if (!CARRINHO) return; CARRINHO.cv = (CARRINHO.cv || []).filter(k => +k !== +el.dataset.id); if (CARRINHO.cvd) delete CARRINHO.cvd[+el.dataset.id]; atualizarCarrinho(); },
+  'cv-tirar': el => { if (!CARRINHO) return; const id = +el.dataset.id;   /* 4.81 */
+    tiraDaVenda('Tirou da venda: o convite', () => { CARRINHO.cv = (CARRINHO.cv || []).filter(k => +k !== id); if (CARRINHO.cvd) delete CARRINHO.cvd[id]; atualizarCarrinho(); }); },
   'cv-tipo': el => { if (!CARRINHO) return; const id = +el.dataset.id, k = CARRINHO.cvd = CARRINHO.cvd || {}; if (el.dataset.d === '1') { if (!k[id]) k[id] = { c2: null, n2: '' }; } else delete k[id]; atualizarCarrinho(); },   /* 4.78 */
   'cv-c2': el => { if (!CARRINHO) return; const d = convDup(CARRINHO, convPorId(+el.dataset.id)); if (!d) return; const c = +el.dataset.c; d.c2 = +d.c2 === c ? null : c; d.n2 = ''; atualizarCarrinho(); },
   'cv-ajustes': () => { fecharFolha(); trocarTela('ajustes'); setTimeout(() => ajMostra('#aj-convites'), 350); },
@@ -15943,7 +16032,8 @@ const ACOES = {
     else if (dia === f.udia && n > f.de) f.para = f.para === n ? 0 : n;
     atualizarFesta(); },
   'festa-mais': () => { const f = CARRINHO && CARRINHO.festa; if (!f) return; f.extra = Math.min(festaCfg().extraMax || 60, (f.extra || 0) + 1); atualizarFesta(); },
-  'festa-menos': () => { const f = CARRINHO && CARRINHO.festa; if (!f) return; f.extra = Math.max(0, (f.extra || 0) - 1); atualizarFesta(); },
+  'festa-menos': () => { const f = CARRINHO && CARRINHO.festa; if (!f || !(f.extra > 0)) return;   /* 4.81 */
+    tiraDaVenda('Tirou da venda: 1 criança do adicional de festa', () => { const g = CARRINHO.festa; if (!g) return; g.extra = Math.max(0, (g.extra || 0) - 1); atualizarFesta(); }); },
   'sap-todas': () => { SAP_TODAS = !SAP_TODAS; redesenharSap(); },
   'pp-vender': el => { const pre = el.dataset.pac != null ? { pac: +el.dataset.pac } : { prod: +el.dataset.prod }; if (itemPre(pre)) folhaParaQuem(pre); },   /* 0.98: um toque no pacote (ou no produto) começa a venda: falta dizer para quem */
   'pq-trocar': () => { if (PQ && PQ.conv) { PQ = null; folhaConvites(); return; } folhaPacotes(ABA_PP); },   /* 4.58: o convite volta para a lista das festas */
@@ -16006,7 +16096,8 @@ const ACOES = {
     if (p.est != null && q > p.est) toast(`O estoque de ${p.n} no sistema ${p.est > 0 ? 'é ' + p.est : 'está zerado'}. Confira antes de entregar.`);
     else if (p.sp && !(CARRINHO.pac || []).length) toast('Só vende junto com um pacote de horas');   /* 4.77 (curto: o aviso é de uma linha no celular) */
     atualizarCarrinho(); },
-  'prod-menos': el => { if (!CARRINHO || !CARRINHO.pr) return; const id = +el.dataset.p, q = Math.max(0, (CARRINHO.pr[id] || 0) - 1); if (q) CARRINHO.pr[id] = q; else delete CARRINHO.pr[id]; atualizarCarrinho(); },
+  'prod-menos': el => { if (!CARRINHO || !CARRINHO.pr) return; const id = +el.dataset.p, p = produto(id); if (!CARRINHO.pr[id]) return;   /* 4.81 */
+    tiraDaVenda(`Tirou da venda: 1 × ${p ? p.n : 'produto'}`, () => { if (!CARRINHO.pr) return; const q = Math.max(0, (CARRINHO.pr[id] || 0) - 1); if (q) CARRINHO.pr[id] = q; else delete CARRINHO.pr[id]; atualizarCarrinho(); }); },
   'produto-novo': el => { VOLTA_PAC = ((el && el.dataset) || {}).de === 'pacotes' ? 'produtos' : false; folhaProduto(null); },
   'produto-editar': el => { VOLTA_PAC = el.dataset.de === 'pacotes' ? 'produtos' : false; folhaProduto(+el.dataset.id); },
   'pd-est': el => { const i = $('#pd-est'); if (!i) return; const cur = parseInt(i.value, 10) || 0, d = +el.dataset.d; i.value = d < 0 ? Math.min(cur, Math.max(0, cur + d)) : cur + d; },

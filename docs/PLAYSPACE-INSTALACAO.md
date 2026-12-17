@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Só o gestor cancela, tira e troca, com a senha do gestor; e a troca do carrinho antes de cobrar (4.81)
+
+O dono: "de maneira alguma o operador pode cancelar nada, tirar nada. Tem que ser o gestor e tem que pedir senha do gestor quando for cancelar alguma coisa ... eu quero trocar às vezes carrinho fusquinha para carrinho bebê antes de eu fechar. Depois de eu fechar eu também posso reorganizar isso." Ele escolheu: tirar um item da venda aberta, só com a senha do gestor; trocar o carrinho (antes e depois de fechar), só com a senha do gestor.
+
+- **Só o gestor**: cancelar a entrada (nos minutos de tolerância), cancelar a saída do carrinho, trocar o carrinho depois de fechar (o "Trocar o carrinho" da 4.75), tirar de "Falta finalizar" ("Não vai fazer agora"), desfazer e cancelar a venda. Quem não é gestor (operador e supervisor) faz com a **senha do gestor digitada na hora**: ao confirmar, abre por cima da folha a janelinha "Senha do gestor". Vale o PIN de autorização do gestor, se ele tiver um (Conta → PIN); sem PIN, a senha do login dele.
+- **A venda ainda aberta (antes de cobrar):** pôr continua livre; tirar passa pela mesma senha: o − do serviço e do produto, desmarcar o pacote, tirar o convite, o − do adicional de festa, "começar do zero" (com algo escolhido) e, na Casa Tom, o − e o Limpar. Depois da senha, por 2 minutos os outros "tirar" daquele aparelho não pedem de novo. O pacote futuro não muda: ele já vai para o gestor aprovar.
+- **Trocar o carrinho na venda aberta:** a linha do carrinho escolhido (fusquinha ou bebê) ganha "Trocar por CARRINHO DE BEBÊ" (ou "Trocar um por", com 2 ou mais). Um por toque; quem não é gestor vê o cadeado "senha do gestor". Depois de fechar, a troca é a da 4.75, também com a senha.
+- **Tudo fica anotado** em Hoje na recepção com quem fez e o nome do gestor da senha ("… por ANA (login ana) · senha do gestor CAMILA"). Tirar da venda aberta aparece em vermelho, com "antes de cobrar"; a troca na venda aberta aparece como alteração ("TROCADO NA VENDA: CARRINHO FUSQUINHA → CARRINHO DE BEBÊ").
+- **O gestor logado** faz tudo direto, sem janelinha e sem o cadeado.
+- **A senha errada** fica na janelinha ("A senha (ou o PIN) não confere com a do gestor."), o campo esvazia e nada muda. Oito senhas erradas em 15 minutos param por 15 minutos, como nos outros pedidos. "Deixar como estava" fecha sem mudar nada.
+- **Ajustes → Regra das horas:** "Quem desfaz ou cancela" virou um aviso travado, "Só o gestor". A escolha antiga (gestor e supervisor, toda a equipe) fica guardada, sem valer.
+- **O servidor também confere** (um aparelho com a versão antiga não passa): `cancelar_entrada`, `devolver` com `cancelar`, `alug_trocar` e `pendente_tirar` respondem `senha_gestor` para quem não é gestor e só seguem com `senha_gestor` certa; a ação nova `venda_tirou` anota o que saiu da venda aberta. A trava fica em um lugar: `CANCELA_SO_GESTOR` (na tela e em `lib.php`).
+- De quebra: o botão "Registrar a saída de 2 carrinhos · acerta na devolução" quebra a linha em vez de cortar o texto (celular e computador).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A nota fiscal só pelo gestor (4.80)
 
 O dono: "trava a nota fiscal. Eu não quero que o operador possa emitir mais, só o gestor ... não pode parecer uma mensagem de erro quando elas forem gerarem ... a gente vai reestruturar esse processo porque o nosso imposto dobrou".
