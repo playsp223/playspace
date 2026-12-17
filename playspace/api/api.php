@@ -166,7 +166,7 @@ function dados(array $eu): array {
     'importacao' => $eu['papel'] === 'gestor' ? importacaoLeve() : null,
     'copia' => $eu['papel'] === 'gestor' ? copiaInfo() : null,   // 1.51: a cópia de segurança da semana
     'meta' => metaDaTela(metaDoDia($eu), $vis), 'avisos' => avisosDaGestora($eu), 'cupom_alertas' => cupomAlertas($eu),   /* 4.02 */ 'painel' => $eu['papel'] === 'gestor' ? painelDoDia() : null, 'caixa' => caixaDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)), 'finalizados' => finalizadosDoDia($eu['papel'] === 'gestor' ? 0 : (int)(unidadeDoPedido() ?? -2)),   /* 2.15: só a unidade de quem não é o gestor */   // 1.25: o que a gestora ainda não viu, o dia de cada unidade, e os finalizados do dia
-    'pedidos' => pedidosDaTela($eu), 'nf_emitir' => $eu['papel'] === 'atendente' ? 0 : (int)$db->query("SELECT COUNT(*) FROM pedidos WHERE tipo = 'nf' AND status = 'liberado'" . soUniSql($vis, 'unidade_id'))->fetchColumn()];   // 1.23: os pedidos de autorização desta tela, e quantas notas autorizadas esperam o número   // 0.98: só o gestor recebe (é ele quem limpa e quem desfaz)
+    'pedidos' => pedidosDaTela($eu), 'nf_emitir' => $eu['papel'] !== 'gestor' ? 0 :   /* 4.80 */ (int)$db->query("SELECT COUNT(*) FROM pedidos WHERE tipo = 'nf' AND status = 'liberado'" . soUniSql($vis, 'unidade_id'))->fetchColumn()];   // 1.23: os pedidos de autorização desta tela, e quantas notas autorizadas esperam o número   // 0.98: só o gestor recebe (é ele quem limpa e quem desfaz)
 }
 // quem a equipe tirou de "Falta finalizar" hoje: [id da criança => dia]. O que é de outro dia não conta mais
 function pendFora(): array { $f = cfg('pend_fora', []); $hoje = date('Y-m-d'); return is_array($f) ? array_filter($f, fn($d) => $d === $hoje) : []; }
@@ -1776,6 +1776,7 @@ switch ($acao) {
   /* ---------- 1.23: pedidos de autorização (desconto, cancelar uma venda, nota fiscal) ---------- */
   case 'pedido_criar': { // quem não pode fazer, pede: aparece na tela de quem autoriza. Com a senha de quem autoriza, vale na hora
     $u = exigir(); $tipo = (string)($in['tipo'] ?? ''); if (!in_array($tipo, PEDIDO_TIPOS, true)) falha('Pedido desconhecido.');
+    if ($tipo === 'nf' && ($u['papel'] ?? '') !== 'gestor') falha(NF_SO_GESTOR, 403);   /* 4.80: a nota fiscal só pelo gestor */
     $g = array_key_exists('senha', $in) && !podeDecidir($u, $tipo) ? autorizadorPelaSenha($tipo, (string)$in['senha'], $u) : null;   // a senha é conferida antes: errada, nada é criado
     $r = pedidoCriar($u, $in);
     if ($g && $r['pedido']['status'] === 'pendente') $r = pedidoDecidir((int)$r['pedido']['id'], $g, true, 'senha');
@@ -1797,7 +1798,7 @@ switch ($acao) {
     responder(['pedido' => pedidoPublico(pedido((int)$p['id'])), 'pedidos' => pedidosDaTela($u)]);
   }
   case 'nf_emitida': { // a nota autorizada foi emitida: quem emitiu marca o número. O gestor corrige o número, ou desfaz a marcação (voltar)
-    $u = exigir();
+    $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha(NF_SO_GESTOR, 403);   /* 4.80: a nota fiscal só pelo gestor */
     if (empty($in['id']) && !empty($in['venda'])) { // 1.55: o número que voltou do Play Space Notas marca a nota da compra sozinho
       $q = $db->prepare("SELECT * FROM pedidos WHERE tipo = 'nf' AND venda_id = ? AND status IN ('pendente', 'liberado', 'usado') ORDER BY id DESC LIMIT 1"); $q->execute([(int)$in['venda']]); $p = $q->fetch(); $q->closeCursor();
       if (!$p) falha('Esta compra não tem nota aberta no Play Space.', 404);
@@ -1836,7 +1837,8 @@ switch ($acao) {
   case 'nf_livre': { /* 2.55 (o dono: "NF eu tenho que poder emitir pra todo mundo, viu? Tipo, que seja pacote de horas que comprou"): a nota com
        outro valor, já emitida no Play Space Notas (sem a compra aqui com valor, como as horas que vieram do sistema anterior), fica guardada:
        entra nas notas do dia, no faturamento em notas das Finanças e no histórico do cliente. O mesmo número de novo não guarda duas vezes */
-    $u = exigir(); $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
+    $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha(NF_SO_GESTOR, 403);   /* 4.80: a nota fiscal só pelo gestor */
+    $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
     if (nfUnidadeBloqueada((($u['papel'] ?? '') !== 'gestor' ? (int)(unidadeDoPedido() ?? 0) : 0) ?: (int)($in['un'] ?? 0) ?: (int)($u['unidade_id'] ?? 0) ?: (int)($c['unidade_id'] ?? 0))) falha('Na Anália Franco a nota fiscal não sai pelo Play Space (é outro CNPJ).', 403);   /* 2.85 */
     $num = mb_substr(maiusculo(trim((string)($in['numero'] ?? ''))), 0, 40); if ($num === '') falha('Falta o número da nota.');
     $valor = round((float)($in['valor'] ?? 0), 2); if ($valor <= 0.004 || $valor > 99999) falha('Confira o valor da nota.');

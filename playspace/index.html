@@ -1097,6 +1097,7 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .esp-fora.fim .fim-it .quem { flex: 1; min-width: 0; } .fim-v { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; text-align: right; font-size: 14px; }
 .fim-v small { font-size: 11.5px; font-weight: 800; } .fim-v small.pas { color: var(--erro); }
 .fim-nf { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 11px; border-radius: 999px; border: 1.5px solid #F3B8AC; background: #FDECE8; color: #B8402A; font: 800 12px/1 var(--texto); letter-spacing: .03em; white-space: nowrap; cursor: pointer; margin-left: 6px; }
+.fim-nf.gest { border-color: var(--borda-2); background: var(--card); color: var(--tinta-2); }   /* 4.80: para a equipe, neutro */
 .fim-nf.ok { border-color: #A9D8B5; background: #E2F2E6; color: #2F7A4B; } .fim-nf:hover, .fim-nf:focus-visible { filter: brightness(.97); }   /* 2.60: a NF dos Finalizados (vermelha sem emitir, verde emitida) */
 .nf-sim { color: #2F7A4B !important; font-weight: 700; } .nf-nao { color: #B8402A !important; font-weight: 700; }
 .fim-lixo { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--erro); cursor: pointer; } .fim-lixo:hover, .fim-lixo:focus-visible { background: color-mix(in srgb, var(--erro) 12%, transparent); }   /* 2.43: a lixeira do gestor */
@@ -1153,6 +1154,8 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .nf-ch { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--borda-2); background: var(--card); color: var(--tinta-2); font: 800 11.5px/1 var(--texto); letter-spacing: .03em; white-space: nowrap; }
 .nf-ch.esp { border-color: transparent; background: var(--aviso-bg); color: var(--aviso); } .nf-ch.lib { border-color: var(--ok); color: var(--ok); } .nf-ch.ok { border-color: transparent; background: var(--ok-bg); color: var(--ok); } .nf-ch.nao { border-color: transparent; background: var(--erro-bg); color: var(--erro); }
 .nf-ch:not(.ok) { border-color: #F3B8AC; background: #FDECE8; color: #B8402A; } .nf-ch.ok { border-color: #A9D8B5; background: #E2F2E6; color: #2F7A4B; }   /* 2.60: sem emitir, vermelha; emitida, verde */
+.marca.nf-gestor { background: var(--creme-2); border: 1px solid var(--borda); align-items: flex-start; line-height: 1.45; } .marca.nf-gestor > svg { color: var(--tinta-2); margin-top: 1px; } .marca.nf-gestor b { display: block; margin-bottom: 2px; }   /* 4.80: o aviso calmo (sem cara de erro) */
+.nf-ch.gest, .nf-ch.gest:not(.ok) { border-color: var(--borda-2); background: var(--card); color: var(--tinta-2); }   /* 4.80 */
 .marca.nf-ok { background: var(--ok-bg); } .marca.nf-ok > svg { color: var(--ok); } .marca.nf-esp { background: var(--aviso-bg); } .marca.nf-esp > svg { color: var(--aviso); }
 .nf-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--borda); font-size: 12.5px; color: var(--tinta-2); }
 .nf-dados span { display: flex; flex-direction: column; gap: 1px; min-width: 0; } .nf-dados b { color: var(--tinta); font-size: 14px; overflow-wrap: anywhere; }
@@ -3134,7 +3137,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.79';
+const VERSAO = '4.80';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -9317,6 +9320,7 @@ function nfeHtml(x) {
       ${itens}<div id="nfe-pdf">${nfePdfHtml()}</div>
       ${!can && NFE_CT.g && g ? `<details class="nfe-canc"><summary>Cancelar esta nota (só o gestor)</summary><div class="campo"><label for="nfe-canc-m">Motivo do cancelamento</label><textarea id="nfe-canc-m" rows="2" maxlength="255" placeholder="ex.: cliente desistiu da compra"></textarea></div><button type="button" class="bt perigo largo tap" data-act="nfe-cancelar">${ic(IC.lixo)} Cancelar a nota na SEFAZ</button><p class="explica">A SEFAZ aceita o cancelamento até 24 horas depois da nota.</p></details>` : ''}`;
   }
+  if (!g) return `${cab}${itens}${nfGestorHtml('Pode seguir com a venda normalmente: o gestor cuida da nota de produto.')}`;   /* 4.80 */
   const cid = d.xMun ? `${esc(MAI(d.xMun))} · ${esc(d.uf || '')}` : '';
   return `${cab}<div id="nfe-aviso">${nfeAvisoHtml()}</div>${itens}
     <div class="bloco-f nfe-cli"><small class="rot">Quem recebe a nota (cliente de São Paulo)</small>
@@ -9375,7 +9379,7 @@ function nfeLerForm() { const d = NFE_F.d, cpf = soDig(d.cpf), nome = MAI(d.nome
   for (const [vid, n] of Object.entries(NFE_F.ncm)) if (n && soDig(n).length !== 8) return { erro: 'O NCM tem 8 números (ex.: 9503.00.99)', foco: 'nfe-ncm-' + vid };
   return { dest: { cpf, nome, cep, xLgr: MAI(d.rua), nro: MAI(d.nro || '') || 'S/N', xCpl: MAI(d.cpl || ''), xBairro: MAI(d.bairro), xMun: d.xMun || '', uf: d.uf || '', cMun: d.cMun || '', fone: soDig(d.tel || ''), email: String(d.email || '').trim() } }; }
 async function nfeEmitir() {
-  const x = NFE_F && ctvAchar(NFE_F.id), V = ctvVendas(x); if (!x || !V.length || NFE_F.emitindo) return;
+  const x = NFE_F && ctvAchar(NFE_F.id), V = ctvVendas(x); if (!x || !V.length || NFE_F.emitindo) return; if (nfSoGestor()) { nfeRedesenha(); return; }   /* 4.80 */
   const f = nfeLerForm(); if (f.erro) { toast(f.erro); const i = $('#' + f.foco); if (i) i.focus(); return; }
   if (MODO !== 'servidor') { toast('Na prévia a nota não sai: no sistema da loja ela vai para a SEFAZ pelo Play Space Notas'); return; }
   const venda = x.id; NFE_F.emitindo = true; nfeMsg('emitindo', 'Enviando a nota à SEFAZ-SP. Ela costuma responder em alguns segundos…'); let fim = null;
@@ -10137,7 +10141,7 @@ const uniMovel = id => { const n = nomeUni(id); return n ? `<i class="un-m${+id 
 // o valor fica só no total, no pagamento da saída, para a equipe não confundir.
 /* 3.36 (o dono: "coloca um íconezinho lá NF, mesmo que não tenha dado baixa"): o NF na linha da criança no espaço e na do carrinho fora.
    Abre a nota da compra (com mais de uma hoje, escolhe qual); a nota já emitida abre para ver, imprimir ou enviar */
-const nfListaBt = (c, uni, vids) => !c || nfUniBloq(uni || c.uni || minhaUni()) || (S.balcao && c.id === S.balcao.id) ? '' : `<button type="button" class="nf-l tap" data-act="nf-lista" data-id="${c.id}"${vids && vids.length ? ` data-v="${vids.join(',')}"` : ''} title="Nota fiscal: emitir ou ver (pode ser antes da saída)" aria-label="Nota fiscal de ${esc(c.resp || c.nome)}">NF</button>`;
+const nfListaBt = (c, uni, vids) => !c || nfUniBloq(uni || c.uni || minhaUni()) || (S.balcao && c.id === S.balcao.id) ? '' : `<button type="button" class="nf-l tap" data-act="nf-lista" data-id="${c.id}"${vids && vids.length ? ` data-v="${vids.join(',')}"` : ''} title="${nfSoGestor() ? 'Nota fiscal: fica com o gestor' : 'Nota fiscal: emitir ou ver (pode ser antes da saída)'}" aria-label="Nota fiscal de ${esc(c.resp || c.nome)}">NF</button>`;   /* 4.80 */
 /* 4.49 (o dono: "eles têm que ficar diferentes lá no espaço, tipo, que eles estão na recreação do evento, que eles só têm 2 horas"):
    quem entrou pelo convite da lista do evento fica com a linha azul, o nome do evento no lugar de RECREAÇÃO e "2h do convite · até 16:30" */
 const evvDe = c => c && c.entrou && c.evv && (!c.evv.em || +new Date(c.evv.em) === +new Date(c.entrou)) ? c.evv : null;
@@ -10503,8 +10507,8 @@ const linhaFim = (x, varias) => { const c = crianca(x.crianca), u = varias && x.
    Tocar abre a nota da compra (com mais de uma compra na linha, escolhe qual). Com alguém da família ainda no espaço (ou um carrinho fora),
    o cadeado: a nota sai quando o cliente for finalizado */
 const nfConta = ids => { const L = [...new Set(ids || [])]; return { n: L.length, e: L.filter(i => { const v = (S.compras || []).find(x => x.id === i); return !!v && (nfDaVenda(v) || {}).status === 'usado'; }).length, v: L }; };
-const nfFimBt = x => { const c = crianca(x.crianca), f = x.nf; if (!c || !f || !(f.n > 0) || fimDaCasaTom(x) || nfUniBloq(x.uni || c.uni)) return '';   /* 2.85: a Anália sem a NF */ const ok = f.e >= f.n, trava = !ok && nfTravada(c);
-  return `<button type="button" class="fim-nf tap ${ok ? 'ok' : 'falta'}" data-act="nf-fim" data-id="${c.id}" data-v="${(f.v || []).join(',')}" title="${ok ? 'Nota fiscal emitida: toque para ver, imprimir ou enviar' : trava ? NF_TRAVA_MSG : 'Nota fiscal não emitida: toque para emitir'}">${ok ? ic(IC.check, 14) : trava ? ic(IC.cadeado, 14) : ic(IC.cupom, 14)}NF${!ok && f.e > 0 ? ' ' + f.e + '/' + f.n : ''}</button>`; };
+const nfFimBt = x => { const c = crianca(x.crianca), f = x.nf; if (!c || !f || !(f.n > 0) || fimDaCasaTom(x) || nfUniBloq(x.uni || c.uni)) return '';   /* 2.85: a Anália sem a NF */ const ok = f.e >= f.n, trava = !ok && nfTravada(c), gs = !ok && nfSoGestor();   /* 4.80: para a equipe, neutro */
+  return `<button type="button" class="fim-nf tap ${ok ? 'ok' : gs ? 'gest' : 'falta'}" data-act="nf-fim" data-id="${c.id}" data-v="${(f.v || []).join(',')}" title="${ok ? 'Nota fiscal emitida: toque para ver, imprimir ou enviar' : gs ? 'Nota fiscal: fica com o gestor' : trava ? NF_TRAVA_MSG : 'Nota fiscal não emitida: toque para emitir'}">${ok ? ic(IC.check, 14) : trava ? ic(IC.cadeado, 14) : ic(IC.cupom, 14)}NF${!ok && f.e > 0 ? ' ' + f.e + '/' + f.n : ''}</button>`; };
 const dpFim = x => x.dp != null ? +x.dp || 0 : (x.valor > 0 ? 0 : +x.deb || 0);   /* 2.44: as horas do pacote que a saída usou */
 const lixoFim = (k, dados) => gestor() ? `<button type="button" class="fim-lixo tap" data-act="fim-excluir" data-k="${k}" ${dados} title="Excluir (lançado errado) · só o gestor" aria-label="Excluir (lançado errado)">${ic(IC.lixo, 18)}</button>` : '';
 const fimDaCasaTom = x => !!((x.uni && ehCasaTom(+x.uni)) || (S.balcao && +x.crianca === +S.balcao.id));   /* 2.46: a venda da Casa Tom (pela unidade ou pelo cliente da loja) */
@@ -12517,8 +12521,8 @@ const nfUniBloq = un => { const u = un ? unidadeDe(un) : null; return !!u && Str
 const temNF = v => !!v && !v.imp && v.v > 0.004 && !nfUniBloq(v.un || v.uni);   /* 3.36: a recreação avulsa também com a criança ainda no espaço */   // a nota é da compra com valor. 2.55: a recreação avulsa também (com a criança ainda no espaço, só depois da saída: a conta fecha lá)
 const podePedirCancelamento = v => !podeEstornar() && !!v && !v.auto && (MODO === 'servidor' ? !!v.canc : !v.imp && agora - v.quando <= VENDA_CANCELA_DIAS * 86400000);
 const chipNF = v => { if (!temNF(v) || nfNoPacote(v)) return '';   /* 3.74: o produto do pacote não tem o NF dele */ const p = nfDaVenda(v), e = p ? p.status : '';
-  const [cls, txt] = e === 'usado' ? ['ok', 'NF ' + (p.numero ? 'nº ' + esc(p.numero) : 'emitida')] : e === 'liberado' ? ['lib', 'NF a emitir'] : e === 'pendente' ? ['esp', 'NF pedida'] : e === 'negado' ? ['nao', 'NF negada'] : ['', 'NF'];
-  return `<button type="button" class="nf-ch tap ${cls}" data-act="nf" data-id="${v.id}" title="Nota fiscal desta compra" aria-label="Nota fiscal desta compra: ${txt === 'NF' ? 'pedir' : txt}">${ic(IC.cupom, 13)}${txt}</button>`; };
+  const [cls, txt] = e === 'usado' ? ['ok', 'NF ' + (p.numero ? 'nº ' + esc(p.numero) : 'emitida')] : nfSoGestor() ? ['gest', 'NF'] : e === 'liberado' ? ['lib', 'NF a emitir'] : e === 'pendente' ? ['esp', 'NF pedida'] : e === 'negado' ? ['nao', 'NF negada'] : ['', 'NF'];   /* 4.80: para a equipe, neutro */
+  return `<button type="button" class="nf-ch tap ${cls}" data-act="nf" data-id="${v.id}" title="${cls === 'gest' ? 'Nota fiscal: fica com o gestor' : 'Nota fiscal desta compra'}" aria-label="Nota fiscal desta compra: ${cls === 'gest' ? 'fica com o gestor' : txt === 'NF' ? 'pedir' : txt}">${ic(IC.cupom, 13)}${txt}</button>`; };
 const acoesDaCompra = v => { if (v.outra) return ''; const pede = podePedirCancelamento(v), cv = pede ? cvDaVenda(v) : null, nf = chipNF(v);
   const canc = podeCancelarVenda(v) ? `<button type="button" class="link tap canc-v" data-act="venda-cancelar" data-id="${v.id}">Cancelar esta venda</button>`
     : cv ? `<span class="canc-dica">Cancelamento pedido às ${hora(cv.em)} · esperando ${quemEstorna()}. <button type="button" class="link tap" data-act="ped-desistir" data-id="${cv.id}">Cancelar o pedido</button></span>`
@@ -12640,6 +12644,14 @@ const emAtendimento = c => !!c && familia(c).some(x => x.entrou || (S.alugueis |
    linha: vermelho sem a nota, verde com a nota emitida) */
 const nfTravada = c => false;   /* 3.36 (o dono: "Deixa tudo liberado para os operadores fazerem NF ... mesmo que não tenha dado baixa"): a nota sai a qualquer hora */
 const NF_TRAVA_MSG = 'Cliente em atendimento: a nota fiscal sai depois de finalizar o cliente (nos Finalizados do dia).';
+/* 4.80 (o dono: "trava a nota fiscal. Eu não quero que o operador possa emitir mais, só o gestor ... não pode parecer uma mensagem de erro
+   quando elas forem gerarem ... a gente vai reestruturar esse processo"): a nota fiscal (a de serviço do Play Space e a de produto da Casa
+   Tom) só sai pelo gestor. A equipe ainda vê, imprime e manda a nota que já foi emitida; a que falta emitir mostra um aviso calmo, sem cara
+   de erro (sem vermelho, sem "não pode"), e o NF dos Finalizados e do histórico fica neutro. O servidor também recusa */
+const nfSoGestor = () => !gestor();
+const nfGestorHtml = txt => `<div class="marca nf-gestor">${ic(IC.cupom, 18)}<span><b>A nota fiscal agora fica com o gestor.</b> ${txt || 'Pode seguir com o atendimento normalmente: o gestor cuida da nota.'}</span></div>`;
+function nfFolhaGestor(c) { if (!c) return; if (document.querySelector('#folha .folha-fundo')) fecharFolha(); NF = null; NFL = null;
+  abrirFolha('Nota fiscal', `<div id="nf-corpo" style="display:flex;flex-direction:column;gap:12px"><div class="linha">${avatar(c)}<div class="txt"><b>${nomeResp(c)}</b>${c.resp ? `<span>${esc(c.nome)}</span>` : ''}</div></div>${nfGestorHtml()}</div>`); }
 async function nfDaFicha(cid, vids) {   /* 2.60: vids = as compras da linha dos Finalizados do dia */
   const c = crianca(cid); if (!c) return; if (nfTravada(c) && !vids) { toast(NF_TRAVA_MSG); return; } if (document.querySelector('#folha .folha-fundo')) fecharFolha();
   if (!LADO || LADO.id !== c.id || !LADO.dados) { abrirHistorico(c.id); for (let i = 0; i < 80 && LADO && LADO.id === c.id && !LADO.dados && !LADO.erro; i++) await espera(150); }
@@ -12667,10 +12679,10 @@ function nfLista(c, lista, txt) {
    da compra. Em produção ela fica guardada (nf_livre): entra nas notas do dia e no histórico do cliente. O código da nota no Notas é fixo
    enquanto a folha está aberta: tocar de novo nunca emite duas */
 let NFL = null;
-const nflLink = c => (S.balcao && c.id === S.balcao.id) || nfUniBloq(minhaUni() || c.uni) ? '' :   /* 2.85 */ `<button type="button" class="link tap" data-act="nf-livre" data-id="${c.id}" style="display:block;margin:10px auto 0">Nota com outro valor (ex.: horas que vieram do sistema anterior)</button>`;
+const nflLink = c => nfSoGestor() || (S.balcao && c.id === S.balcao.id) || nfUniBloq(minhaUni() || c.uni) ? '' :   /* 4.80 */   /* 2.85 */ `<button type="button" class="link tap" data-act="nf-livre" data-id="${c.id}" style="display:block;margin:10px auto 0">Nota com outro valor (ex.: horas que vieram do sistema anterior)</button>`;
 const docNF = d => d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : d.length === 14 ? d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5') : d;
 function folhaNFLivre(cid) {
-  const c = crianca(cid); if (!c) return; if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (nfUniBloq(minhaUni() || c.uni)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */ if (document.querySelector('#folha .folha-fundo')) fecharFolha();
+  const c = crianca(cid); if (!c) return; if (nfSoGestor()) { nfFolhaGestor(c); return; }   /* 4.80 */ if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (nfUniBloq(minhaUni() || c.uni)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */ if (document.querySelector('#folha .folha-fundo')) fecharFolha();
   if (NFL && NFL.pdf && NFL.pdf.url) URL.revokeObjectURL(NFL.pdf.url);
   NF = null; NFL = { cid: c.id, id: 'psl' + c.id + 'x' + notasId(), un: minhaUni() || c.uni || 0 };
   abrirFolha('Nota fiscal · outro valor', `<div id="nfl-corpo" style="display:flex;flex-direction:column;gap:12px">${nflHtml(c)}</div>`); nflPreparar();
@@ -12702,7 +12714,7 @@ async function nflPreparar() {
   catch (e) { /* (o Notas responde de novo na hora de emitir) */ }
 }
 async function emitirNFLivre(el) {
-  const x = NFL, c = x && crianca(x.cid); if (!c || x.indo || x.feito) return; if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (nfUniBloq(x.un)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */
+  const x = NFL, c = x && crianca(x.cid); if (!c || x.indo || x.feito) return; if (nfSoGestor()) { nfFolhaGestor(c); return; }   /* 4.80 */ if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (nfUniBloq(x.un)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */
   const nome = MAI(val('nfl-nome')).trim().slice(0, 120), dg = soDig(val('nfl-doc')), email = (($('#nfl-email') || {}).value || '').trim(), desc = (($('#nfl-desc') || {}).value || '').replace(/\s+/g, ' ').trim().slice(0, 200), valor = centavos(numero(($('#nfl-valor') || {}).value));
   const foco = id => { const i = $('#' + id); if (i) i.focus(); };
   if (!nome) { toast('Escreva em nome de quem a nota sai'); foco('nfl-nome'); return; }
@@ -12832,6 +12844,7 @@ function nfJuntaPrincipal() {   /* a compra principal: a festa, o pacote, a recr
 function folhaNFJunta(cid, ids) {
   ids = [...new Set([...ids, ...ids.flatMap(id => nfProdsDoPac(vendaLado(id)).filter(x => temNF(x) && !nfJaTem(x)).map(x => x.id))])];   /* 3.74 */
   const c = crianca(cid), L = ids.map(vendaLado).filter(v => v && temNF(v) && !nfJaTem(v)); if (!c || !L.length) return; if (L.length === 1) { folhaNF(L[0].id); return; }
+  if (nfSoGestor()) { nfFolhaGestor(c); return; }   /* 4.80 */
   if (document.querySelector('#folha .folha-fundo')) fecharFolha();
   NFL = null; NF = { id: 0, cid: c.id, j: true, base: L.map(v => v.id), sel: L.map(v => v.id), junta: [] }; nfJuntaPrincipal(); const v = vendaLado(NF.id);
   if (NF_MSG && NF_MSG.venda === v.id && NF_MSG.tipo !== 'emitindo' && NF_MSG.tipo !== 'incerto') NF_MSG = null;
@@ -12839,7 +12852,7 @@ function folhaNFJunta(cid, ids) {
 }
 function nfCada() { const c = NF && crianca(NF.cid), L = ((NF && NF.base) || []).map(vendaLado).filter(Boolean); if (!c || !L.length || NF_EMITINDO) return; NF = null; nfLista(c, L, `${nomeResp(c)}: toque na compra da nota (uma nota para cada compra).`); }
 const nfOutrasHoje = v => v && LADO && LADO.dados && doDia(v.quando) ? LADO.dados.vendas.filter(x => x.id !== v.id && temNF(x) && doDia(x.quando) && !nfJaTem(x)) : [];
-const nfJuntarLink = v => { if (nfJaTem(v)) return ''; const o = nfOutrasHoje(v); return o.length ? `<button type="button" class="link tap" data-act="nf-juntar" data-id="${v.id}" style="display:block;margin:10px auto 0">Juntar com ${o.length === 1 ? 'a outra compra' : 'as outras ' + o.length + ' compras'} de hoje numa nota só</button>` : ''; };
+const nfJuntarLink = v => { if (nfJaTem(v) || nfSoGestor()) return '';   /* 4.80 */ const o = nfOutrasHoje(v); return o.length ? `<button type="button" class="link tap" data-act="nf-juntar" data-id="${v.id}" style="display:block;margin:10px auto 0">Juntar com ${o.length === 1 ? 'a outra compra' : 'as outras ' + o.length + ' compras'} de hoje numa nota só</button>` : ''; };
 /* 3.72 (o dono: "quando eu colocar um pacote e tiver um produto dentro, ele tem que fazer só uma nota de serviço com as observações do
    pacote. Não precisa anexar as informações do produto, mas o valor do produto tem que estar anexado à nota"): o produto da divisão do
    pacote (3.31/3.32: a venda "no pacote", que nasce junto do pacote, na mesma venda) vai sempre na nota do pacote: uma nota só, com a
@@ -12869,7 +12882,7 @@ function folhaNF(id) {
   const pj = nfPacoteJunto(v); if (pj) { folhaNFJunta(c.id, pj); return; }   /* 3.72: o pacote e o produto dele: uma nota só */
   NF = { id: v.id, cid: c.id }; NFL = null; if (NF_MSG && NF_MSG.venda === v.id && NF_MSG.tipo !== 'emitindo' && NF_MSG.tipo !== 'incerto') NF_MSG = null;
   abrirFolha('Nota fiscal', `<div id="nf-corpo" style="display:flex;flex-direction:column;gap:12px">${htmlNF(v, c)}</div>${nfJuntarLink(v)}${nflLink(c)}`); lerVoltaNF();
-  const pn = nfDaVenda(v); if (!pn || pn.status !== 'usado') nfPreparar(v.id); else { const x = nfPdfDe(v); if (!x || x.st !== 'ok' || x.num !== String(pn.numero || '')) nfPdfCarregar(v); }   /* 2.02: o Notas está pronto? 2.48: a nota emitida carrega (de novo, se não tinha carregado) */
+  const pn = nfDaVenda(v); if (!pn || pn.status !== 'usado') { if (!nfSoGestor()) nfPreparar(v.id); } else {   /* 4.80: a equipe não prepara o Notas */ const x = nfPdfDe(v); if (!x || x.st !== 'ok' || x.num !== String(pn.numero || '')) nfPdfCarregar(v); }   /* 2.02: o Notas está pronto? 2.48: a nota emitida carrega (de novo, se não tinha carregado) */
 }
 function redesenharNF() { const a = $('#nf-corpo'), v = NF && LADO && LADO.dados && LADO.dados.vendas.find(x => x.id === NF.id), c = v && crianca(v.crianca); if (!a) return;
   if (v && c) { const guarda = ['nf-nome', 'nf-doc', 'nf-email'].map(id => [id, $('#' + id)]).filter(x => x[1]).map(([id, i]) => [id, i.value]);   /* 3.40: o que foi digitado fica (a nota junta redesenha ao marcar) */
@@ -13522,6 +13535,7 @@ function htmlNF(v, c) {
       <details class="outro nf-canc"><summary>Cancelar a nota</summary><div class="fv-form"><p class="explica">Quando a nota foi cancelada no Play Space Notas (lá também só o gestor cancela). Ela sai do faturamento em notas e aparece no relatório do dia como cancelada. Depois, dá para emitir outra nota para esta compra.</p>
         <div class="campo"><label for="nf-canc-m">Motivo<span class="obg" aria-hidden="true">*</span></label><input id="nf-canc-m" maxlength="200" autocomplete="off" placeholder="Por que a nota foi cancelada"></div><button type="button" class="bt canc-bt largo tap" data-act="nf-cancelar">${ic(IC.x, 16)} Cancelar a nota</button></div></details>`
       : `<p class="explica">Só o gestor corrige o número, desfaz a marcação ou cancela a nota.</p>`}`;
+  if (nfSoGestor()) return cab0 + nfGestorHtml();   /* 4.80: a nota que falta emitir fica com o gestor */
   if (e === 'liberado') return cab + `<div class="marca nf-esp">${ic(IC.cupom, 18)}<span><b>Nota aberta</b> por ${esc(primeiro(p.dec || p.por))}${p.dec_em ? ', ' + dataPedido(p.dec_em) : ''}. Falta emitir.</span></div>${dadosNF}
     ${msg}${dica}
     ${gestor() ? `<div class="nf-outras nf-g"><button type="button" class="bt tap" data-act="nf-copiar">${ic(IC.copia, 16)} Copiar os dados</button><button type="button" class="link tap" data-act="nf-largar">Tirar a nota (não vai ser emitida)</button></div>` : ''}
@@ -13541,7 +13555,7 @@ function htmlNF(v, c) {
 /* 1.55: toda a equipe emite a nota (sem esperar o gestor): fica guardado em nome de quem ela sai.
    2.02: e a nota sai na hora, daqui mesmo (emitirNFDireto), sem abrir o Notas em outra aba */
 async function pedirNF(el) {
-  if (!NF) return; if (nfTravada(crianca(NF.cid))) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (NF.j && NF.vazio) { toast('Marque as compras que entram na nota'); return; }   /* 3.40 */
+  if (!NF) return; if (nfSoGestor()) { redesenharNF(); return; }   /* 4.80 */ if (nfTravada(crianca(NF.cid))) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (NF.j && NF.vazio) { toast('Marque as compras que entram na nota'); return; }   /* 3.40 */
   const ja = el.dataset.ja || '', foco = id => { const i = $('#' + id); if (i) i.focus(); };
   const nome = ja ? '' : val('nf-nome'), doc = ja ? '' : val('nf-doc'), email = ja ? '' : ($('#nf-email') || { value: '' }).value.trim(), dg = soDig(doc);
   if (!ja && !nome) { toast('Escreva em nome de quem a nota sai'); foco('nf-nome'); return; }
@@ -13677,7 +13691,7 @@ async function nfPreparar(venda) {
 const notasId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).replace(/[^a-z0-9]/g, '');
 async function emitirNFDireto() {
   const v = NF && LADO && LADO.dados && LADO.dados.vendas.find(x => x.id === NF.id), p = v && nfDaVenda(v), c = v && crianca(v.crianca);
-  if (!v || !p || !c || p.status === 'usado') return; if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58 */ if (nfUniBloq(v.un || v.uni)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */
+  if (!v || !p || !c || p.status === 'usado' || nfSoGestor()) return; if (nfTravada(c)) { toast(NF_TRAVA_MSG); return; }   /* 2.58; 4.80 */ if (nfUniBloq(v.un || v.uni)) { toast(NF_ANALIA_MSG); return; }   /* 2.85 */
   if (MODO !== 'servidor') { toast('Na prévia a nota não sai: no sistema de verdade ela é emitida na hora pelo Play Space Notas'); return; }
   if (NF_EMITINDO) return; NF_EMITINDO = v.id; NF_MSG = null; nfMsg(v.id, 'emitindo', 'Enviando a nota ao governo (Emissor Nacional). Ele costuma responder em alguns segundos…');   /* 2.68: com o relógio */
   const J = NF.j && !NF.vazio ? (NF.junta || []).slice() : [], pt = J.length ? nfPonteJunta(v, c, p.dados || {}, J) : nfPonte(v, c, p.dados || {}), docL = x => String(x == null ? '' : x).toUpperCase().replace(/[^0-9A-Z]/g, '');

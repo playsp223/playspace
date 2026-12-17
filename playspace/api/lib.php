@@ -13,6 +13,9 @@ header('X-Content-Type-Options: nosniff');
 (function () { $l = trim((string)ini_get('memory_limit')); if ($l === '' || $l === '-1') return; $n = (float)$l; $u = strtoupper(substr($l, -1)); $b = $u === 'G' ? $n * 1073741824 : ($u === 'M' ? $n * 1048576 : ($u === 'K' ? $n * 1024 : $n)); if ($b < 536870912) @ini_set('memory_limit', '512M'); })();
 
 const PLAY_VERSAO = '0.30';
+/* 4.80 (o dono: "trava a nota fiscal ... só o gestor ... não pode parecer uma mensagem de erro"): a nota fiscal só sai pelo gestor. A tela
+   da equipe nem chega a pedir (mostra um aviso calmo); esta é a resposta do servidor se algum aparelho antigo pedir */
+const NF_SO_GESTOR = 'A nota fiscal agora fica com o gestor. Pode seguir normalmente.';
 const PAPEIS = ['gestor' => 'Gestor', 'supervisor' => 'Supervisor', 'atendente' => 'Operador'];   // 1.21: o atendente passa a se chamar Operador (a chave no banco continua a mesma)
 // 0.89: o módulo do WhatsApp fica desligado (a loja não vai usar essa parte por agora). Nada foi apagado: com true aqui (e COM_WHATS = true na tela),
 // a aba, os botões e os avisos voltam. Desligado, nenhuma mensagem automática sai, mesmo que a regra antiga mandasse

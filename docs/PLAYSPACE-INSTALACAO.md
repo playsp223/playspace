@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A nota fiscal só pelo gestor (4.80)
+
+O dono: "trava a nota fiscal. Eu não quero que o operador possa emitir mais, só o gestor ... não pode parecer uma mensagem de erro quando elas forem gerarem ... a gente vai reestruturar esse processo porque o nosso imposto dobrou".
+
+- **Só o gestor emite a nota fiscal**: a nota de serviço do Play Space (a da compra, a nota junta e a nota com outro valor) e a nota de produto da Casa Tom (NF-e). Supervisor e operador não emitem mais.
+- **Para a equipe, sem cara de erro:** o botão NF continua no histórico, nos Finalizados do dia e na linha de quem está no espaço, mas neutro (sem o vermelho de "falta emitir"). Tocar nele abre a folha da nota com a compra e um aviso calmo: "**A nota fiscal agora fica com o gestor.** Pode seguir com o atendimento normalmente: o gestor cuida da nota." Sem campos, sem o botão Emitir, sem os links "Nota com outro valor" e "Juntar".
+- **A nota que já foi emitida a equipe ainda vê** (verde, com o número), imprime e manda no WhatsApp, como antes.
+- **O gestor não muda nada:** emite, corrige o número, desfaz e cancela como antes. O NF continua vermelho para ele quando falta emitir.
+- **O servidor também recusa** (um aparelho com a versão antiga): abrir nota (`pedido_criar` do tipo `nf`), marcar o número (`nf_emitida`) e guardar a nota com outro valor (`nf_livre`) só com o login do gestor; para os outros a resposta é "A nota fiscal agora fica com o gestor. Pode seguir normalmente." O aviso de "notas que esperam o número" também só chega ao gestor.
+- Para liberar de novo para a equipe, é só pedir: a trava fica em um lugar (`nfSoGestor` na tela e `NF_SO_GESTOR` no servidor).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A forma de pagamento no histórico do cliente, e o Bater caixa sem arrastar pro lado (4.79)
 
 O dono: "no histórico do cliente tem que aparecer a forma de pagamento" e "quando eu vou bater caixa, tá muito largo, tipo, eu tenho que arrastar pro lado. Ou faça maior a caixinha ... ou coloque o valor sem eu ter que arrastar".
