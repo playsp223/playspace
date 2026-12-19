@@ -823,12 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar o pacote na venda aberta sem a senha do gestor (4.82)
+
+O dono: "tire essa parte de senha quando for trocar o pacote ... não precisa de senha para alterar o pacote."
+
+- **Na venda ainda aberta (antes de cobrar)**, marcar e desmarcar o pacote na Lista de pacotes é livre para toda a equipe: não abre a janelinha "Senha do gestor" e não fica anotado em Hoje na recepção.
+- **O resto da 4.81 continua igual**: o − do serviço e do produto, tirar o convite, o − do adicional de festa, "começar do zero", a Casa Tom e a troca do carrinho seguem só com a senha do gestor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Só o gestor cancela, tira e troca, com a senha do gestor; e a troca do carrinho antes de cobrar (4.81)
 
 O dono: "de maneira alguma o operador pode cancelar nada, tirar nada. Tem que ser o gestor e tem que pedir senha do gestor quando for cancelar alguma coisa ... eu quero trocar às vezes carrinho fusquinha para carrinho bebê antes de eu fechar. Depois de eu fechar eu também posso reorganizar isso." Ele escolheu: tirar um item da venda aberta, só com a senha do gestor; trocar o carrinho (antes e depois de fechar), só com a senha do gestor.
 
 - **Só o gestor**: cancelar a entrada (nos minutos de tolerância), cancelar a saída do carrinho, trocar o carrinho depois de fechar (o "Trocar o carrinho" da 4.75), tirar de "Falta finalizar" ("Não vai fazer agora"), desfazer e cancelar a venda. Quem não é gestor (operador e supervisor) faz com a **senha do gestor digitada na hora**: ao confirmar, abre por cima da folha a janelinha "Senha do gestor". Vale o PIN de autorização do gestor, se ele tiver um (Conta → PIN); sem PIN, a senha do login dele.
-- **A venda ainda aberta (antes de cobrar):** pôr continua livre; tirar passa pela mesma senha: o − do serviço e do produto, desmarcar o pacote, tirar o convite, o − do adicional de festa, "começar do zero" (com algo escolhido) e, na Casa Tom, o − e o Limpar. Depois da senha, por 2 minutos os outros "tirar" daquele aparelho não pedem de novo. O pacote futuro não muda: ele já vai para o gestor aprovar.
+- **A venda ainda aberta (antes de cobrar):** pôr continua livre; tirar passa pela mesma senha: o − do serviço e do produto, desmarcar o pacote (livre desde a 4.82), tirar o convite, o − do adicional de festa, "começar do zero" (com algo escolhido) e, na Casa Tom, o − e o Limpar. Depois da senha, por 2 minutos os outros "tirar" daquele aparelho não pedem de novo. O pacote futuro não muda: ele já vai para o gestor aprovar.
 - **Trocar o carrinho na venda aberta:** a linha do carrinho escolhido (fusquinha ou bebê) ganha "Trocar por CARRINHO DE BEBÊ" (ou "Trocar um por", com 2 ou mais). Um por toque; quem não é gestor vê o cadeado "senha do gestor". Depois de fechar, a troca é a da 4.75, também com a senha.
 - **Tudo fica anotado** em Hoje na recepção com quem fez e o nome do gestor da senha ("… por ANA (login ana) · senha do gestor CAMILA"). Tirar da venda aberta aparece em vermelho, com "antes de cobrar"; a troca na venda aberta aparece como alteração ("TROCADO NA VENDA: CARRINHO FUSQUINHA → CARRINHO DE BEBÊ").
 - **O gestor logado** faz tudo direto, sem janelinha e sem o cadeado.

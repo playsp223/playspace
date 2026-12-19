@@ -3137,7 +3137,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.81';
+const VERSAO = '4.82';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3432,7 +3432,7 @@ async function liberaPrevia(oque) {
   try { return await pedeSenhaG(`Só o gestor ${oque}. Digite a senha do gestor.`, async sv => { const g = quemAutorizaPrevia('cancelar', sv); if (!g) { const e = new Error('A senha (ou o PIN) não confere com a do gestor.'); e.status = 403; throw e; } return MAI(primeiro(g.nome || 'GESTOR')); }); }
   catch (e) { toast(e.message); return null; }
 }
-/* 4.81: tirar da venda ainda aberta (o −, o pacote desmarcado, o produto, o convite, o adicional da festa, começar do zero, a troca do carrinho):
+/* 4.81: tirar da venda ainda aberta (o −, o produto, o convite, o adicional da festa, começar do zero, a troca do carrinho):
    o gestor logado tira direto; os outros, só com a senha do gestor. O servidor anota cada um em "Hoje na recepção" (em vermelho; a troca, como
    alteração), com o nome do gestor da senha. Depois da senha, por 2 min os outros toques desta recepção não pedem de novo (e continuam anotados) */
 let TIRA_PREV = 0, TIRA_QUEM = '', TIRANDO = false;
@@ -15701,7 +15701,7 @@ const ACOES = {
     salvarEventos(antes); deuCerto(`${EV_NOME[evTipo(e)]} ${e.desc} apagado`, () => { (S.cfg.eventos = S.cfg.eventos || []).push(e); salvarEventos(); }); fecharFolha(); desenhar(); },
   'pac-marca': el => { if (!CARRINHO) return; const i = +el.dataset.i, d = el.closest('details');
     const vai = () => { CARRINHO.pac = CARRINHO.pac.includes(i) ? CARRINHO.pac.filter(k => k !== i) : [...CARRINHO.pac, i]; atualizarCarrinho(); if (d && CARRINHO.pac.includes(i)) d.open = false; };
-    if (CARRINHO.pac.includes(i)) tiraDaVenda(`Tirou da venda: ${nomePacote((S.cfg.pacotes || [])[i] || {})}`, vai); else vai(); },   /* 4.81: desmarcar, só com a senha do gestor */   /* escolheu: a lista fecha e o pacote escolhido fica à vista */
+    vai(); },   /* 4.82 (o dono: "não precisa de senha para alterar o pacote"): marcar e desmarcar o pacote na venda aberta é livre, sem a senha do gestor */   /* escolheu: a lista fecha e o pacote escolhido fica à vista */
   'atender-ok': el => abrirPagamento(+el.dataset.id),   /* com valor a pagar, abre a tela de pagamento; sem valor (só voucher), registra direto */
   'pag-voltar': () => { if (S.balcao && PAG && PAG.id === S.balcao.id) { fecharFolha(); return; } voltarDaEscolha(); },   /* 2.00: na Casa Tom, volta para a lista da venda */
   'vend-abrir': el => { const v = el.closest('.vend'); if (v) { v.dataset.aberta = '1'; v.classList.remove('fechada'); const p = v.querySelector('.vend-b button'); if (p) p.focus({ preventScroll: true }); } },   /* 2.96 */
