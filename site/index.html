@@ -984,10 +984,10 @@ button { font: inherit; color: inherit; }
 </head>
 <body>
 <div class="app" id="app">
-  <div class="desfoque" id="desfoque" style="background-image: url('img/salao.jpg')"></div>
+  <div class="desfoque" id="desfoque" style="background-image: url('img/salao.jpg?v=201')"></div>
 
   <div class="palco carregando" id="palco">
-    <img src="img/salao.jpg" alt="O salão da Play Space à meia-luz: castelo das princesas ao fundo, teatro de fantoches, prateleiras de pelúcias, e, para os lados, o brinquedão de redes com a piscina de bolinhas e a cozinha." draggable="false">
+    <img src="img/salao.jpg?v=201" alt="O salão da Play Space à meia-luz: castelo das princesas ao fundo, teatro de fantoches, estante das profissões e a mesa da festa; para os lados, o brinquedão de redes, o balcão do slime, a mesa do chá e a cozinha." draggable="false">
     <canvas id="mundo" aria-hidden="true"></canvas>
     <div class="pontos apagados" id="pontos"></div>
   </div>
@@ -1191,7 +1191,7 @@ const celular = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || Math.mi
 let salaoChegou = () => {}; const depoisDoSalao = new Promise((r) => { salaoChegou = r; });
 /* ===== Conteúdo: edite aqui =====
    u, v   = onde o ponto de luz fica na panorâmica, de 0 a 1 (u: esquerda→direita, v: cima→baixo).
-   video  = true quando existe video/ida-<id>.mp4 (sem som): toca uma vez e para no último quadro; sem vídeo, a câmera só se aproxima.
+   video  = true quando existe video/ida-<id>-m.mp4 (celular) e ida-<id>-pc.mp4 (computador), sem som: toca uma vez e para no último quadro; sem vídeo, a câmera só se aproxima.
    mais   = outras áreas clicáveis do mesmo canto (mesmos campos u, v, ru, rv); com marca: true a área ganha seu próprio ponto de luz.
    chamada = true: na primeira visita, uma mãozinha mostra o toque em cima deste marcador.
    sobe    = ajuste fino da altura do marcador, em fração da altura da foto (positivo desce).
@@ -1240,7 +1240,7 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
   <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
 </svg>`);
 const CANTOS = [
-  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: true,
+  { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: true, anda: true,
     resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
     bilhetes: PACOTES.map((p) => ({ nome: p.nome, texto: p.texto + " " + (p.preco / p.horas).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + " por hora.", preco: p.preco, img: arteCupom(p.horas, p.maior) })),
     brincadeiras: [] },
@@ -1279,7 +1279,15 @@ const CANTOS = [
       { nome: "Verde floresta", texto: "Saia em folhas, para quem prefere ser fada.", preco: 164.90, img: "img/vestidos/verde.webp", giro: "img/giro/verde.webp" },
     ],
     brincadeiras: [] },
-  { id: "pelucias", nome: "Pelúcias", sobe: 0.066, u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: true,
+  { id: "profissoes", nome: "Profissões", curto: "Profissões", sobe: 0.066, u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07, video: true, anda: false,
+    resumo: "Médica, bombeira, chef… é só escolher a roupa e brincar.",
+    brincadeiras: [] },
+  { id: "festa", nome: "Festa", curto: "Festa", u: 0.735, v: 0.5236, ru: 0.045, rv: 0.1414, video: true, anda: true,
+    resumo: "A mesa do bolo pronta para o seu dia.",
+    brincadeiras: [] },
+  /* pelúcias: a prateleira do salão virou a das profissões; as pelúcias continuam na vitrine da loja e no atalho de baixo,
+     que abre o painel direto (fora: true = sem ponto no salão) */
+  { id: "pelucias", nome: "Pelúcias", fora: true, u: 0.6408, v: 0.4852, ru: 0.0483, rv: 0.07,
     resumo: "Passe o dedo pela prateleira e escolha o seu bichinho.",
     prateleira: [
       { nome: "Cachorrinho caramelo", texto: "Orelhas caídas e pelo bem macio.", preco: 89.90, img: "img/pelucias/cachorro.webp" },
@@ -1290,7 +1298,8 @@ const CANTOS = [
       { nome: "Raposa", texto: "Laranja, com a ponta do rabo branca.", preco: 89.90, img: "img/pelucias/raposa.webp" },
     ],
     brincadeiras: [] },
-  { id: "cozinha", nome: "Cozinha", u: 0.8275, v: 0.6138, ru: 0.164, rv: 0.2664, video: true,
+  { id: "cozinha", nome: "Cozinha", u: 0.8275, v: 0.6138, ru: 0.075, rv: 0.2664, video: true,
+    mais: [{ u: 0.93, v: 0.6138, ru: 0.07, rv: 0.2664 }],
     resumo: "Tudo para a cozinha de brinquedo. Passe o dedo e escolha.",
     prateleira: [
       { nome: "Fogãozinho de madeira", texto: "Quatro bocas, botões que giram e forno com porta.", preco: 289.90, img: "img/cozinha/fogao.webp" },
@@ -1300,7 +1309,17 @@ const CANTOS = [
       { nome: "Kit de utensílios", texto: "Colheres, espátula e batedor na caneca vermelha.", preco: 39.90, img: "img/cozinha/colheres.webp" },
     ],
     brincadeiras: [] },
-  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168, video: true,
+  { id: "slime", nome: "Slime", curto: "Slime", u: 0.104, v: 0.69, ru: 0.056, rv: 0.168, video: true,
+    resumo: "Cada um faz o seu, com glitter e cor.",
+    brincadeiras: [] },
+  { id: "personalizaveis", nome: "Personalizáveis", curto: "Personalizar", lado: 0.008, sobe: -0.1296, u: 0.235, v: 0.8418, ru: 0.05, rv: 0.0707, video: true,
+    resumo: "Camiseta, tênis e pulseira: cada criança deixa a peça com a sua cara.",
+    brincadeiras: [] },
+  { id: "cha", nome: "Chá da tarde", curto: "Chá", lado: 0.008, u: 0.31, v: 0.6768, ru: 0.035, rv: 0.059, video: true,
+    resumo: "Mesa posta, bule e docinhos: hora do chá.",
+    brincadeiras: [] },
+  /* presentes: o balcão do salão virou o do slime; os vales abrem direto pelo atalho de baixo e pela caixa surpresa */
+  { id: "brindes", nome: "Cantinho dos presentes", curto: "Presentes", fora: true, u: 0.104, v: 0.69, ru: 0.056, rv: 0.168,
     resumo: "Comprou R$ 300 ou mais? Você abre uma caixa surpresa e sai um destes vales. Passe o dedo e veja.",
     presentes: BRINDE.presentes, brincadeiras: [] }
 ];
@@ -1321,7 +1340,7 @@ const VY = (v) => (v * 2688 + 1824) / 6336, AY = 2688 / 6336;
 CANTOS.forEach((c) => [c, ...(c.mais || [])].forEach((z) => { z.v = VY(z.v); z.rv *= AY; if (z.sobe) z.sobe *= AY; }));
 /* todas as áreas clicáveis, uma por linha: a principal de cada canto e as extras */
 const ZONAS = [];
-CANTOS.forEach((c, i) => [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0, lado: z === c ? c.lado || 0 : 0 })));
+CANTOS.forEach((c, i) => !c.fora && [c, ...(c.mais || [])].forEach((z) => ZONAS.push({ canto: i, u: z.u, v: z.v, ru: z.ru, rv: z.rv, extra: z !== c, muda: z !== c && !z.marca, sobe: c.sobe || 0, lado: z === c ? c.lado || 0 : 0 })));
 
 const $ = (id) => document.getElementById(id);
 const app = $("app"), palco = $("palco"), pontos = $("pontos"), destino = $("destino"), tela = $("mundo");
@@ -1359,8 +1378,7 @@ const LACOS = { x: 1960, y: 3560, w: 1040, h: 1200 };
 /* as velinhas da mesa de festa: as chamas do bolo e as das lanterninhas, em pontos da panorâmica, com o tamanho da
    chama (rx, ry) e do halo (r). Cada uma ganha luz própria e tremula de leve, sem mexer na foto. */
 const VELAS = [
-  [1427, 3498, 7, 13, 48], [1448, 3487, 7, 13, 48], [1485, 3469, 7, 13, 48], [1515, 3483, 7, 13, 48], [1544, 3494, 7, 13, 48],   /* bolo */
-  [1335, 3993, 15, 17, 90], [1811, 3809, 14, 16, 84], [2096, 3691, 12, 14, 72], [2313, 3584, 10, 12, 60],                       /* lanterninhas */
+  [1811, 3809, 14, 16, 84], [2096, 3691, 12, 14, 72], [2313, 3584, 10, 12, 60],                       /* lanterninhas */
 ];
 /* trecho da mesa (velas e lacinhos) visto de longe: só redesenha quando ele está na tela */
 const YAW_MESA = [(1250 / 6336 - 0.5) * Math.PI, ((LACOS.x + LACOS.w) / 6336 - 0.5) * Math.PI];
@@ -1504,7 +1522,7 @@ if (gl) {
       vec3 apagado = mix(vec3(cinza), c, 0.9) * 0.74;                                   /* o que não é clicável: mais cinza e mais escuro */
       vec3 aceso = c;                                                                    /* o que é clicável: como é, sem estourar a luz */
       c = mix(c, mix(apagado, aceso, smoothstep(0.0, 0.85, foco)), penumbra);
-      /* a estante das pelúcias acende mais um pouco, para ficar claro que é clicável */
+      /* a estante das profissões acende mais um pouco, para ficar claro que é clicável */
       float naEstante = smoothstep(${(3680 / 6336).toFixed(5)}, ${(3700 / 6336).toFixed(5)}, uv.x) * smoothstep(${(4392 / 6336).toFixed(5)}, ${(4372 / 6336).toFixed(5)}, uv.x)
                       * smoothstep(${(2810 / 6336).toFixed(5)}, ${(2830 / 6336).toFixed(5)}, uv.y) * smoothstep(${(3684 / 6336).toFixed(5)}, ${(3664 / 6336).toFixed(5)}, uv.y);
       c *= 1.0 + 0.3 * naEstante * foco * penumbra;
@@ -1723,7 +1741,7 @@ if (gl) {
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.uniform1i(uni.masc, 5); gl.uniform1f(uni.temMasc, 0);
-  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; depoisDoSalao.then(() => { img.src = celular ? "img/destaque-m.png?v=107" : "img/destaque.png?v=90"; }); }
+  { const img = new Image(); img.onload = () => { try { gl.useProgram(prog); gl.activeTexture(gl.TEXTURE5); let f = img; const tetoM = Math.min(maiorTextura, celular ? 2048 : 8192); if (Math.max(img.naturalWidth, img.naturalHeight) > tetoM) { const k = tetoM / Math.max(img.naturalWidth, img.naturalHeight); f = document.createElement("canvas"); f.width = Math.floor(img.naturalWidth * k); f.height = Math.floor(img.naturalHeight * k); f.getContext("2d").drawImage(img, 0, 0, f.width, f.height); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.uniform1f(uni.temMasc, 1); sujo = true; } catch (e) {} }; depoisDoSalao.then(() => { img.src = celular ? "img/destaque-m.png?v=201" : "img/destaque.png?v=201"; }); }
   /* a máscara do trem (onde o vídeo do teto entra): unidade 6, chega junto com o vídeo */
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
@@ -1786,8 +1804,8 @@ if (gl) {
     img.onerror = () => { if (fina) return; if (reserva) return metade([reserva, i, nome], false); if (!comecou) comecar(); };   /* a leve não veio: vai a inteira */
     img.src = arq;
   };
-  [["img/pano-e-m.jpg?v=107", 0, "e", "img/pano-e.jpg?v=90"], ["img/pano-d-m.jpg?v=107", 1, "d", "img/pano-d.jpg?v=80"]].forEach((m) => metade(m, false));
-  if (!celular) depoisDoSalao.then(() => setTimeout(() => [["img/pano-e.jpg?v=90", 0, "e"], ["img/pano-d.jpg?v=80", 1, "d"]].forEach((m) => metade(m, true)), 400));
+  [["img/pano-e-m.jpg?v=201", 0, "e", "img/pano-e.jpg?v=201"], ["img/pano-d-m.jpg?v=201", 1, "d", "img/pano-d.jpg?v=201"]].forEach((m) => metade(m, false));
+  if (!celular) depoisDoSalao.then(() => setTimeout(() => [["img/pano-e.jpg?v=201", 0, "e"], ["img/pano-d.jpg?v=201", 1, "d"]].forEach((m) => metade(m, true)), 400));
 }
 /* cada vídeo em laço vira uma textura, atualizada só enquanto aquele trecho está na tela */
 /* três pesos de vídeo: 4K para tela grande de computador, 1440p para computador comum e 1080p para celular,
@@ -1855,7 +1873,7 @@ let visto = 0, penumbra = 0, sujo = true, ultimo = { yaw: 9, zoom: 0, prop: 0 };
 function trilhar(campo) {
   const T = TREM, v = T.filme; if (!v || T.semArquivo) return false;
   const naTela = penumbra > 0.01 && Math.abs(cam.yaw - Math.max(T.yaw0, Math.min(T.yaw1, cam.yaw))) < campo + 0.1;
-  if (naTela && v.paused && !coberto && !T.pedindo) { T.pedindo = true; const q = v.play(); (q && q.finally ? q.finally(() => { T.pedindo = false; }) : (T.pedindo = false)); if (q && q.catch) q.catch(() => {}); }   /* sem esperar readyState: o celular solta o vídeo parado e ele só volta a carregar com play() */
+  if (naTela && v.paused && !coberto && !T.pedindo) { T.pedindo = true; const q = v.play(); (q && q.finally ? q.finally(() => { T.pedindo = false; }).catch(() => {}) : (T.pedindo = false)); if (q && q.catch) q.catch(() => {}); }   /* sem esperar readyState: o celular solta o vídeo parado e ele só volta a carregar com play() */
   if ((!naTela || coberto) && !v.paused) v.pause();
   if (naTela && T.pronto && v.readyState >= 2 && (T.novo || !T.naPlaca)) {
     gl.activeTexture(gl.TEXTURE7);
@@ -2035,11 +2053,7 @@ function quadroAQuadro(t) {
 /* Em tela mais larga que o vídeo, ele é ampliado e só uma faixa da altura aparece. Começa no meio (igual ao salão) e
    desliza devagar para onde a cena acontece. Cada par é [segundo do vídeo, centro da faixa: 0 = topo, 1 = pé]. */
 const QUADRO = {
-  camarim:   [[0, .5], [1.3, .5], [3.0, .45], [4.5, .43]],
-  redes:     [[0, .5], [3.0, .5], [4.2, .42], [5.3, .37], [6.3, .5], [7.2, .56]],
-  fantoches: [[0, .5], [2.4, .5], [3.5, .56]],
-  pelucias:  [[0, .5], [2.2, .53], [3.6, .64], [4.6, .66]],
-  cozinha:   [[0, .5], [1.3, .5], [2.3, .56]],   /* a troca para o fogão acontece escondida no brilho dourado (1,2 a 1,8 s) */
+  /* vídeos de dez/2026: a cena fica no meio da altura; para mover a faixa num canto, ponha aqui [segundo, centro] */
 };
 function faixa(c) {
   const q = !c.ida._deitado && QUADRO[c.id], t = c.ida.currentTime || 0; if (!q) return .5;
@@ -2124,30 +2138,26 @@ function tocar(v, fim, espera = 0, aoMostrar) {
     const p = v.play(); if (p) p.catch(acabar);
   }, espera);
 }
-/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o cantinho dos presentes fica bem na ponta).
-   Em tela mais larga que ele (computador, Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo
-   vídeo do celular, só ampliado */
-const PC_4K = !celular && innerWidth / innerHeight > 0.8 && innerWidth * (window.devicePixelRatio || 1) >= 1200;
+/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o balcão do slime fica bem na ponta).
+   Em tela mais larga que ele (Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo vídeo do celular */
 /* No computador de tela deitada cada canto tem o seu próprio vídeo deitado (16:9, ida-<id>-pc.mp4): começa no mesmo quadro
    que a tela mostra e voa até o canto, sem ampliar nada. O celular e o Duo continuam com o vídeo em pé */
-const PC_DEITADO = !celular && innerWidth / innerHeight > 1.2;
-const V_PC = 111;   /* troque o número quando trocar os vídeos deitados */
+/* notebook de tela baixa (1366 x 768) também é computador: vale o mouse, não o tamanho da tela */
+const PC_DEITADO = !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && matchMedia("(pointer: fine)").matches && innerWidth / innerHeight > 1.2;
+const V_IDA = 201;   /* troque o número quando trocar os vídeos de ida (todos foram refeitos com o salão novo em dez/2026) */
 const propIda = (c) => c.ida && c.ida._deitado ? 16 / 9 : 9 / 16;
-const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * propIda(c)) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
+/* para onde a câmera vira antes do vídeo entrar. Nos cantos em que a Dudinha anda pelo salão (anda: true) o vídeo em pé é o
+   meio do vídeo deitado, então o celular vira para o mesmo ponto que o computador */
+const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * (c.anda ? 16 / 9 : propIda(c))) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
 CANTOS.forEach((c, i) => {
   c.yaw = (c.u - 0.5) * ARCO;
   if (c.video) {
-    /* no celular, versão de 720p: um terço do peso, começa mais rápido. No computador de tela larga o vídeo é ampliado
-       até cobrir a tela: lá vai a versão 4K (2160 x 3840, ampliada no Topaz a partir da mesma animação) */
-    const leve = celular ? "-m" : PC_4K ? "-4k" : "";
-    /* o brinquedão voltou ao vídeo de antes (o de 05/12 inventava outro brinquedo): número próprio para o celular não
-       ficar com o outro guardado. A cozinha ganhou passagem mágica nova (brilhinhos dourados em vez de passar entre os dois tocos): número próprio */
-    const nv = c.id === "cozinha" ? 105 : c.id === "redes" ? 108 : PC_4K ? 99 : 94, nm = c.id === "cozinha" ? 105 : c.id === "redes" ? 108 : 94;
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}${leve}.mp4?v=${nv}`;
-    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${nm}`;
+    /* em pé (celular, Duo, tablet): ida-<id>-m.mp4, 1080 x 1920 */
+    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}-m.mp4?v=${V_IDA}`;
+    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${V_IDA}`;
     if (PC_DEITADO) {
       c.ida._deitado = true; c.ida.classList.add("deitado");
-      c.ida._url = `video/ida-${c.id}-pc.mp4?v=${V_PC}`; c.ida._leve = `video/ida-${c.id}-pc-m.mp4?v=${V_PC}`;
+      c.ida._url = `video/ida-${c.id}-pc.mp4?v=${V_IDA}`; c.ida._leve = `video/ida-${c.id}-pc-m.mp4?v=${V_IDA}`;
     }   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
   }
   c.yawIda = c.yaw;
@@ -2199,9 +2209,9 @@ function noSalao() {
   if (tourFase === "novo") depoisDoSalao.then(() => setTimeout(tourComecar, 1800)); else if (tourFase === "abriu") setTimeout(tourMensagem, 450);
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 6.9, fantoches: 5.45, camarim: 5.9, pelucias: 4.4, cozinha: 3.05, brindes: 4.1 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 8.8, festa: 9.4, fantoches: 7.4, camarim: 8.6, profissoes: 7.4, cozinha: 7.4, slime: 7.4, personalizaveis: 7.4, cha: 7.4 }, ANTES_DO_FIM = 0.55;
 /* o mesmo, para os vídeos deitados do computador */
-const CHEGA_PC = { redes: 7.0, fantoches: 6.6, camarim: 5.8, pelucias: 4.8, cozinha: 4.0, brindes: 4.0 };
+const CHEGA_PC = CHEGA;
 let visita = 0;
 /* ---------- atalhos com foto embaixo do salão (dez/2026) ---------- */
 const ATALHOS = [
@@ -2268,8 +2278,9 @@ function ir(i, px, py, zona) {
     o.addEventListener("animationend", () => o.remove()); app.appendChild(o);
   }
   const z = zona || c;   /* o clarão acende na área que foi tocada */
-  sel = [(z.u - 0.5) * ARCO, (0.5 - z.v) * 2 * ALT, z.ru * ARCO, z.rv * 2 * ALT]; selF = 1; sujo = true;
+  if (!c.fora) { sel = [(z.u - 0.5) * ARCO, (0.5 - z.v) * 2 * ALT, z.ru * ARCO, z.rv * 2 * ALT]; selF = 1; sujo = true; }
   pontos.classList.add("apagados"); $("dica").classList.add("apagada"); $("topo").classList.add("apagado"); $("formatos").classList.add("apagado"); app.classList.remove("no-salao");
+  if (c.fora) { chegar(c); return; }   /* sem lugar no salão (pelúcias, presentes): o painel abre ali mesmo */
   if (!c.ida) { mover(prender(c.yaw), 1.7, 620, () => chegar(c)); return; }
   /* 2. a câmera vira para o canto e, em tela mais larga que o vídeo (Duo), aproxima até ele encher a tela */
   const alvo = c.yawIda;
