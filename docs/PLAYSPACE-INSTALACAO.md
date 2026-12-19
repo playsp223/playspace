@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cancelar dentro da tolerância sem a senha do gestor (4.83)
+
+O dono: "as operadoras podem cancelar dentro da tolerância sem precisar pedir a senha do gestor."
+
+- **Cancelar a entrada no prazo** (Ajustes → Regra das horas → "Cancelar a entrada sem cobrar"): a operadora cancela sozinha, com o motivo e o nome da atendente, sem a janelinha "Senha do gestor". Continua indo para a lista de cancelamentos que a supervisão confere.
+- **Cancelar a saída do carrinho no prazo** (fusquinha e carrinho de bebê, o mesmo prazo): também sem a senha do gestor. Passou do prazo, o carrinho não se cancela (como antes).
+- **Fora da tolerância**, a entrada continua só com o gestor (fica anotada como fora da tolerância).
+- **O resto da 4.81 continua igual**: trocar o carrinho, tirar o que já está na venda aberta (menos o pacote, livre desde a 4.82), tirar de "Falta finalizar", desfazer e cancelar a venda seguem só com a senha do gestor.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Trocar o pacote na venda aberta sem a senha do gestor (4.82)
 
 O dono: "tire essa parte de senha quando for trocar o pacote ... não precisa de senha para alterar o pacote."

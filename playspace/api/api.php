@@ -1213,7 +1213,7 @@ switch ($acao) {
     // 1.00: passou do prazo, ninguém cancela (nem gestor, nem supervisor), qualquer que seja o motivo: o período é cobrado
     if (!$noPrazo && $u['papel'] !== 'gestor') falha($lim > 0 ? 'Já passou de ' . $lim . ' min da entrada de ' . $c['nome'] . ': agora só o gestor cancela (fica anotado como fora da tolerância).' : 'Só o gestor cancela a entrada.', 403);   // 1.56: o gestor cancela fora da tolerância (fica anotado: fora do prazo)
     lerAtendente($in, $u);   // 1.25
-    exigirSenhaGestor($u, $in, 'cancela a entrada');   /* 4.81 */
+    if (!$noPrazo) exigirSenhaGestor($u, $in, 'cancela a entrada');   /* 4.81. 4.83 (o dono: "as operadoras podem cancelar dentro da tolerância sem precisar pedir a senha do gestor"): no prazo, sem a senha */
     $r = cancelarEntrada($c, $u, $motivo, isset($in['vendas']) && is_array($in['vendas']) ? array_map('intval', $in['vendas']) : null);
     $r['mensagem'] = is_array($r['mensagem']) ? ['id' => (int)$r['mensagem']['id'], 'erro' => (string)$r['mensagem']['erro']] : null;
     responder($r);
@@ -1570,7 +1570,7 @@ switch ($acao) {
       if ($tirou) foreach (array_filter(array_map('intval', (array)($in['registros'] ?? []))) as $rid) $db->prepare("DELETE FROM registros WHERE id = ? AND crianca_id = ? AND tipo IN ('venda', 'pag')")->execute([$rid, (int)$c['id']]);
       responder();
     }
-    if (!empty($in['cancelar'])) { lerAtendente($in, $u); exigirSenhaGestor($u, $in, 'cancela a saída do carrinho'); /* 4.81 */ responder(cancelarAluguel($c, (string)($in['s'] ?? ''), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300))); }   // 1.25: com o nome da atendente   // 1.20: saiu por engano, ou o cliente desistiu: sem cobrar, no prazo, com o motivo
+    if (!empty($in['cancelar'])) { lerAtendente($in, $u); /* 4.83: sem a senha do gestor (o carrinho só se cancela dentro da tolerância: quem confere o prazo é cancelarAluguel) */ responder(cancelarAluguel($c, (string)($in['s'] ?? ''), $u, mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300))); }   // 1.25: com o nome da atendente   // 1.20: saiu por engano, ou o cliente desistiu: sem cobrar, no prazo, com o motivo
     $pgD = lerPagamento($in['pagamento'] ?? null); $parcD = $pgD ? lerParcelas($in, $pgD, $u, $c) : PARC_NADA; $antesD = (int)$db->query('SELECT COALESCE(MAX(id), 0) FROM pagamentos')->fetchColumn();   // 1.89
     $rD = devolverAluguel($c, (string)($in['s'] ?? ''), $u, $pgD, isset($in['quantos']) ? (int)$in['quantos'] : null, $in['desconto'] ?? null); anotarParcelas($antesD, $parcD, $u, (int)$c['id']);   /* 3.23: com o desconto */
     fecharPedidosDeDesconto($u, $c, 'devolucao'); responder($rD);   // 1.22: quantos voltaram agora (dos que saíram juntos)
