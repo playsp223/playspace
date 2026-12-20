@@ -1225,7 +1225,7 @@ switch ($acao) {
       elseif ($id) { $q = $db->prepare("SELECT id FROM cancelamentos WHERE crianca_id = ? AND tipo = 'atendimento' AND por = ? AND quando >= ? ORDER BY id DESC LIMIT 1"); $q->execute([$id, (int)$u['id'], date('Y-m-d H:i:s', time() - 600)]); $k = (int)$q->fetchColumn();   // (sem o número: o último dele, desta criança)
         if ($k) { $q = $db->prepare("SELECT id FROM registros WHERE crianca_id = ? AND tipo = 'canc' AND texto LIKE 'Atendimento cancelado%' ORDER BY id DESC LIMIT 1"); $q->execute([$id]); tirarCancelamentoAtendimento($k, (int)$q->fetchColumn(), $u); } }
       responder(); }
-    lerAtendente($in, $u); exigirSenhaGestor($u, $in, 'tira de "Falta finalizar"');   /* 4.81 */
+    lerAtendente($in, $u); if (!TIRA_LIVRE) exigirSenhaGestor($u, $in, 'tira de "Falta finalizar"');   /* 4.81; 4.84: sem a senha do gestor */
     if ($id) { $f = pendFora(); $f[$id] = date('Y-m-d'); gravarCfg('pend_fora', $f); }
     responder(cancelarAtendimento($c, $in, $u));
   }
@@ -1585,12 +1585,12 @@ switch ($acao) {
     $u = exigir(); $c = crianca((int)($in['crianca'] ?? 0)); $oque = mb_substr(maiusculo((string)($in['oque'] ?? '')), 0, 240);
     if ($oque === '') falha('Falta dizer o que sai da venda.');
     if (($u['papel'] ?? '') === 'gestor' || !CANCELA_SO_GESTOR) responder(['nome' => '']);
-    $lib = $_SESSION['lib_tira'] ?? null;
-    if ((string)($in['senha_gestor'] ?? '') !== '' || !is_array($lib) || (int)($lib['ate'] ?? 0) < time()) { exigirSenhaGestor($u, $in, 'tira o que já está na venda');
-      $_SESSION['lib_tira'] = ['nome' => (string)$GLOBALS['PS_SENHA_G'], 'ate' => time() + 120]; }
-    else $GLOBALS['PS_SENHA_G'] = (string)$lib['nome'];
+    if (!TIRA_LIVRE) { $lib = $_SESSION['lib_tira'] ?? null;   /* 4.84: TIRA_LIVRE, sem a senha do gestor: só fica anotado, com o nome de quem tirou */
+      if ((string)($in['senha_gestor'] ?? '') !== '' || !is_array($lib) || (int)($lib['ate'] ?? 0) < time()) { exigirSenhaGestor($u, $in, 'tira o que já está na venda');
+        $_SESSION['lib_tira'] = ['nome' => (string)$GLOBALS['PS_SENHA_G'], 'ate' => time() + 120]; }
+      else $GLOBALS['PS_SENHA_G'] = (string)$lib['nome']; }
     registrar(!empty($in['troca']) ? 'alt' : 'canc', $c ? (int)$c['id'] : null, $c ? (string)$c['nome'] : '', $oque . ' · antes de cobrar · por ' . porQuem($u));
-    responder(['nome' => (string)$GLOBALS['PS_SENHA_G']]);
+    responder(['nome' => (string)($GLOBALS['PS_SENHA_G'] ?? '')]);
   }
   case 'cortesia': { /* 3.26: o gestor dá horas de cortesia (um pacote de R$ 0 com o motivo); desfazer = o Desfazer do aviso */
     $u = exigir(); if (($u['papel'] ?? '') !== 'gestor') falha('Só o gestor dá cortesia.', 403);

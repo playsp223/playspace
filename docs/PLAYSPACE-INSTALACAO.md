@@ -823,6 +823,15 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Tirar da venda aberta e de "Falta finalizar" sem a senha do gestor (4.84)
+
+O dono (com dois vídeos da recepção): "o operador pode ficar livre nessa parte sem pedir senha".
+
+- **Tirar o que já está na venda aberta** (o − do produto, do carrinho, do convite, do adicional da festa, "Começar do zero"), antes de cobrar: a operadora tira sem a janelinha "Senha do gestor". Trocar o carrinho na venda aberta também (o "Trocar por" não mostra mais o cadeado). Cada tirada continua em Hoje na recepção, em vermelho, com o nome de quem tirou.
+- **"Falta finalizar" → "Não vai fazer agora" → Tirar da lista**: sem a senha do gestor. Continua pedindo o nome da atendente e o motivo, fica registrado como atendimento cancelado e a gestora recebe o aviso.
+- **Continua só com o gestor**: cancelar a entrada fora da tolerância, trocar o carrinho depois de fechar, desfazer e cancelar a venda.
+- A trava fica em `TIRA_LIVRE` (lib.php e src/playspace.html): pôr `false` volta a pedir a senha.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cancelar dentro da tolerância sem a senha do gestor (4.83)
 
 O dono: "as operadoras podem cancelar dentro da tolerância sem precisar pedir a senha do gestor."

@@ -1056,6 +1056,9 @@ function exigirDesfazer(array $u): void { if (!podeDesfazer($u)) falha('Só o ge
    venda ainda aberta. O gestor logado faz direto; os outros, só com a senha (ou o PIN) de um gestor digitada ali, e fica anotado de quem foi a
    senha. O Desfazer e o cancelar venda ficam só do gestor (a escolha de Ajustes não vale mais). A trava fica aqui (CANCELA_SO_GESTOR) */
 const CANCELA_SO_GESTOR = true;
+/* 4.84 (o dono: "o operador pode ficar livre nessa parte sem pedir senha"): tirar (ou trocar) o que está na venda ainda aberta, antes de
+   cobrar, e tirar de "Falta finalizar" (o "Não vai fazer agora") não pedem mais a senha do gestor. Continuam anotados com o nome de quem fez */
+const TIRA_LIVRE = true;
 function exigirSenhaGestor(array $u, array $in, string $oque): void {
   if (!CANCELA_SO_GESTOR || ($u['papel'] ?? '') === 'gestor') return;
   $s = (string)($in['senha_gestor'] ?? '');
