@@ -30,7 +30,7 @@ $in = [];
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   $bruto = file_get_contents('php://input') ?: '';
   /* 2.4: o PDF da Rede (anexado no Controle de caixa) pode passar disso: até 12 MB, só para ele */
-  if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"(cx_pdf|cp_anexar)"/', $bruto) ? 12 * 1024 * 1024 : 200000)) falha('Envio grande demais.', 413);   /* 3.0: e o comprovante da despesa */
+  if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"(cx_pdf|cp_anexar|duda_zap_enviar)"/', $bruto) ? 12 * 1024 * 1024 : 200000)) falha('Envio grande demais.', 413);   /* 3.0: e o comprovante da despesa */
   $in = json_decode($bruto, true); if (!is_array($in)) $in = [];
 } else falha('Use a tela das Finanças.', 405);
 $acao = (string)($in['acao'] ?? '');
@@ -222,6 +222,24 @@ if (in_array($acao, ['duda_pacotes', 'duda_pacote_criar'], true)) {
   $txt = 'Pacote ' . ($tipo === 'produto' ? 'com produto' : 'só as horas') . ' de ' . $h . ' h por ' . dinheiro($v) . ($nome !== '' ? ' (' . $nome . ')' : '');
   try { registrar('alt', null, 'Pacotes', 'Pacote novo pelo app da Duda: ' . $txt . ' · por ' . primeiroNome((string)$de['nome']), null, null); } catch (Throwable $e) { }
   responder(['pacotes' => $pub($P), 'novo' => $pub([$x])[0]]);
+}
+/* 4.88 (o dono: "no painel da Duda, ao lado do cupom mágico, pode colocar gerar convite, que lá ela tem a opção de mandar o convite do
+   evento do K-pop, que é o que tem no sistema da Play"): as festas com convite do Play Space (Ajustes → Convites das festas), as que ainda
+   vão acontecer ou estão sem data, para a Duda desenhar o convite e mandar ao cliente. Só lê: a venda continua na recepção (botão Convite) */
+if ($acao === 'duda_convites') {
+  if (!dudaEu()) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  responder(['convites' => convitesAbertos()]);
+}
+/* 4.88 (o dono: "tem que estar fácil para ela enviar esse convite e já carregar esse convite no WhatsApp do cliente, seja baixado, app baixado
+   ou navegador"): com o telefone do cliente, o convite sai direto pelo WhatsApp da loja (o número conectado no Insta), com a
+   imagem e a mensagem: não depende do WhatsApp do aparelho da Duda. A conversa aparece no WhatsApp do Insta, como as outras */
+if (in_array($acao, ['duda_zap_numeros', 'duda_zap_enviar'], true)) {
+  if (!dudaEu()) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }
+  require_once __DIR__ . '/../api/conversas-lib.php'; cvTabelas(); session_write_close();
+  if ($acao === 'duda_zap_numeros') responder(['numeros' => zapNumerosLigados()]);
+  try { $r = cvEnviarImagem(0, (string)($in['conta'] ?? ''), (string)($in['tel'] ?? ''), (string)($in['imagem'] ?? ''), (string)($in['legenda'] ?? ''), (string)($in['arquivo'] ?? ''), (string)($in['chave'] ?? '')); }
+  catch (RuntimeException $e) { falha($e->getMessage()); }
+  responder(['conta' => $r['conta'], 'conversa' => $r['conversa']]);
 }
 if (in_array($acao, ['duda_eventos', 'duda_ev_desp', 'duda_ev_desp_tirar'], true)) {   /* 4.69: os eventos faturados e as despesas de cada evento */
   $de = dudaEu(); if (!$de) { unset($_SESSION['duda_uid'], $_SESSION['duda_sv']); falha('Entre de novo para continuar.', 401); }

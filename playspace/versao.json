@@ -1,6 +1,7 @@
 {
-  "versao": "4.87",
+  "versao": "4.88",
   "arquivos": [
+    "Duda/convite.js",
     "Duda/cupom.js",
     "Duda/ic-coroa.webp",
     "Duda/ic-datas.webp",

@@ -3186,6 +3186,14 @@ function convSemear(PDO $pdo): void {
 function conviteLinha(array $r): array { return ['id' => (int)$r['id'], 'nome' => (string)$r['nome'], 'data' => (string)($r['data'] ?? '') !== '' ? (string)$r['data'] : null, 'uni' => $r['unidade_id'] !== null ? (int)$r['unidade_id'] : null,
   'v' => $r['valor'] !== null ? round((float)$r['valor'], 2) : null, 'v2' => isset($r['valor2']) && $r['valor2'] !== null ? round((float)$r['valor2'], 2) : null, 'min' => (int)$r['min'], 'ini' => (string)($r['hora_ini'] ?? '') !== '' ? (string)$r['hora_ini'] : null, 'fim' => (string)($r['hora_fim'] ?? '') !== '' ? (string)$r['hora_fim'] : null]; }
 function convites(): array { return array_map('conviteLinha', db()->query("SELECT * FROM convites WHERE ativo = 1 ORDER BY (COALESCE(data, '') = ''), data, id")->fetchAll()); }
+/* 4.88: as festas com convite que ainda vão acontecer (ou sem data), com o nome da unidade e quantos estão na lista: o Gerar convite do app
+   da Duda e o botão Convite de cada cliente no WhatsApp do Insta (só leem; a venda continua no botão Convite da recepção) */
+function convitesAbertos(): array {
+  $hoje = substr(agora(), 0, 10); $U = []; foreach (unidades() as $u) $U[(int)$u['id']] = (string)$u['nome'];
+  $n = []; foreach (db()->query('SELECT evento, unidade_id, COUNT(*) n FROM evento_lista WHERE ativo = 1 GROUP BY evento, unidade_id')->fetchAll() as $l) $n[$l['evento'] . '|' . (int)$l['unidade_id']] = (int)$l['n'];
+  $L = []; foreach (convites() as $c) { if ($c['data'] !== null && $c['data'] < $hoje) continue; $L[] = $c + ['uniNome' => $c['uni'] !== null ? ($U[$c['uni']] ?? '') : '', 'lista' => $n[$c['nome'] . '|' . (int)$c['uni']] ?? 0]; }
+  return $L;
+}
 function convite(int $id): ?array { $q = db()->prepare('SELECT * FROM convites WHERE id = ?'); $q->execute([$id]); $r = $q->fetch(); $q->closeCursor(); return $r ?: null; }
 function convDataTxt(?string $d): string { return $d ? substr($d, 8, 2) . '/' . substr($d, 5, 2) : 'data a definir'; }
 /* o convite vendido e depois cancelado (a venda saiu) sai da lista, se a criança ainda não entrou (nada é apagado) */

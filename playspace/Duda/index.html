@@ -731,6 +731,38 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 @media (hover: hover) { .topo-cmag:hover { background: linear-gradient(180deg, #FBF2DC, #EAD39C); } }
 @media (max-width: 760px) { .topo-cmag .ta-l { display: none; } .topo-cmag .ta-c { display: inline; } }
 @media (max-width: 520px) { .topo-cmag { width: 40px; padding: 0; justify-content: center; } .topo-cmag b { display: none; } }
+/* 4.88 (o dono: "aqui faltam lá em cima o convite, a opção convite ... do lado do cupom mágico"): o Convite no alto, logo depois do Cupom
+   (no lilás das festas; no celular só o ícone), e a folha: as festas do botão Convite do Play Space, o desenho e o envio pelo WhatsApp da loja */
+.topo-cvt { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px; border-radius: 12px; border: 1px solid #D9C6F0; background: linear-gradient(180deg, #F6EEFF, #E9DAFB); color: #4E2D7A;
+  box-shadow: 0 5px 14px rgba(110, 70, 170, .16); font: 800 14px/1 Nunito, system-ui, sans-serif; white-space: nowrap; flex: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.topo-cvt b { font-weight: 800; } .topo-cvt svg { width: 18px; height: 18px; flex: none; } .topo-cvt:active { transform: translateY(1px); } .topo-cvt + .topo-exp { margin-left: 0; }
+@media (hover: hover) { .topo-cvt:hover { background: linear-gradient(180deg, #F8F2FF, #E2CFF9); } }
+@media (max-width: 520px) { .topo-cvt { width: 40px; padding: 0; justify-content: center; } .topo-cvt b { display: none; } }
+.cmg.cvt .chip.on { background: #EADCFB; border-color: #CDB4EE; color: #4E2D7A; box-shadow: inset 0 0 0 1px #CDB4EE; }
+.cmg.cvt .inp:focus { border-color: #CDB4EE; box-shadow: 0 0 0 4px rgba(170, 130, 225, .22); }
+.cvt h4 { margin-top: 12px; }
+.cvt-festas { display: grid; gap: 8px; margin: 6px 0 4px; } .cvt-festas .nada { margin: 0; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+.cvt-fe { display: grid; grid-template-columns: 52px minmax(0, 1fr) 24px; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cvt-fe.on { border-color: #B48BE6; background: #FBF7FF; box-shadow: 0 0 0 3px rgba(180, 139, 230, .18); }
+.cvt-dt { display: grid; place-items: center; align-content: center; width: 52px; height: 52px; border-radius: 14px; background: #F1E8FC; color: #4E2D7A; line-height: 1; }
+.cvt-dt b { font-size: 20px; font-weight: 800; } .cvt-dt small { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-top: 3px; }
+.cvt-fe.kpop .cvt-dt { background: linear-gradient(160deg, #3A1C6E, #7A2E8E); color: #FFE3F4; }
+.cvt-fe-t b { display: block; font-weight: 800; font-size: 15.5px; overflow-wrap: anywhere; } .cvt-fe-t small { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.cvt-ok { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; } .cvt-fe.on .cvt-ok { background: #8E5BD0; } .cvt-ok svg { width: 15px; height: 15px; }
+.cvt-link { border: 0; background: none; color: var(--ink); font: 800 14px Nunito, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 0 4px; }
+.cmg-criar.cvt-gerar { border-color: #CDB4EE; background: linear-gradient(180deg, #F6EEFF, #E6D5FA); color: #4E2D7A; box-shadow: 0 6px 16px rgba(110, 70, 170, .18); }
+@media (hover: hover) { .cmg-criar.cvt-gerar:not([disabled]):hover { background: linear-gradient(180deg, #F8F2FF, #DEC9F8); } }
+.cvt-img { margin: 16px auto 10px; max-width: 460px; } .cvt-img img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 10px 26px rgba(70, 40, 110, .22); }
+.cvt-esp { aspect-ratio: 1080 / 1350; border-radius: 18px; display: grid; place-items: center; color: #6B4A96; font-weight: 800; background: linear-gradient(110deg, #F3EAFE 30%, #FCF9FF 50%, #F3EAFE 70%); background-size: 200% 100%; animation: cmgBrilho 1.4s linear infinite; }
+.zd { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 12px; margin: 6px 0 10px; }
+.zd-t { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; color: var(--ok); } .zd-t svg { width: 20px; height: 20px; flex: none; } .zd-t b { color: var(--ink); font-size: 15px; }
+.zd .campo > span { display: block; font-weight: 800; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 5px 2px; }
+.zd-nums { display: flex; flex-wrap: wrap; gap: 7px; } .cmg .zd-nums .chip, .zd-nums .chip { height: 40px; padding: 0 12px; }
+.cmg .zd .chip.on, .zd .chip.on { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.zd-ir { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 52px; padding: 6px 12px; border-radius: 16px; border: 0; background: var(--ok); color: #fff; font: 800 16px Nunito, system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 16px rgba(43, 110, 69, .22); }
+.zd-ir svg { width: 20px; height: 20px; flex: none; } .zd-ir[disabled] { opacity: .7; cursor: default; } .zd-ir.foi { background: #E9F4EC; color: var(--ok); box-shadow: none; border: 1.5px solid var(--ok); }
+.zd-ir:active { transform: translateY(1px); } @media (hover: hover) { .zd-ir:not([disabled]):not(.foi):hover { filter: brightness(1.06); } }
+.zd-pe { margin: 8px 2px 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
 .cmg .exp b { color: var(--ink); }
 .cmg .chip { height: 42px; padding: 0 8px; } .cmg-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .cmg-chips.d { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cmg .chip.on { background: var(--ou2); border-color: var(--ou3); color: var(--out); box-shadow: inset 0 0 0 1px var(--ou3); }
@@ -782,6 +814,28 @@ html.na-planilha .mi-pil { opacity: 0 !important; } html.na-planilha #menu .mi.o
 .topo-pac + .topo-cmag { margin-left: 0; }
 @media (hover: hover) { .topo-pac:hover { background: var(--s2); } }
 @media (max-width: 520px) { .topo-pac { width: 40px; padding: 0; justify-content: center; } .topo-pac b { display: none; } }
+/* 4.88: o alto com os 4 botões (Pacotes, Cupom, Convite, Exportar) sem apertar o "duda.": o nome nunca corta e o subtítulo fica numa
+   linha só (com reticências). Os botões encolhem aos poucos: até 1000 px o Cupom curto; até 900 o Exportar curto; no tablet (521 a 820 px)
+   o ícone com o nome pequeno embaixo; no celular só o ícone, e no celular estreito tudo um pouco menor */
+.topo-txt { flex: 1 1 auto; min-width: 66px; } .topo-txt h1 { white-space: nowrap; }
+.topo-txt small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1000px) { .topo-cmag .ta-l { display: none; } .topo-cmag .ta-c { display: inline; } }
+@media (max-width: 900px) { .topo-exp .ta-l { display: none; } .topo-exp .ta-c { display: inline; } .topo-in { gap: 10px; } }
+@media (min-width: 521px) and (max-width: 820px) {
+  .topo-in .topo-pac, .topo-in .topo-cmag, .topo-in .topo-cvt, .topo-in .topo-exp { flex-direction: column; justify-content: center; gap: 3px; height: 46px; min-width: 56px; padding: 0 8px; border-radius: 13px; }
+  .topo-in .topo-pac b, .topo-in .topo-cmag b, .topo-in .topo-cvt b, .topo-in .topo-exp b { font-size: 11.5px; line-height: 1; letter-spacing: -.01em; }
+  .topo-in .topo-pac svg, .topo-in .topo-cmag svg, .topo-in .topo-cvt svg, .topo-in .topo-exp svg { width: 18px; height: 18px; }
+  .topo-in .topo-sair { height: 46px; } }
+@media (max-width: 480px) { .topo-in .topo-exp { width: 40px; padding: 0; justify-content: center; } .topo-exp b { display: none; } }
+@media (max-width: 430px) {
+  .topo { padding-left: 12px; padding-right: 12px; } .topo-in { gap: 6px; } .topo-duda, .topo-duda img { width: 40px; height: 40px; }
+  .topo-in .topo-pac, .topo-in .topo-cmag, .topo-in .topo-cvt, .topo-in .topo-exp { width: 38px; height: 38px; }
+  .topo-in .topo-sair { padding: 0 11px; } .topo-txt { min-width: 58px; } }
+@media (max-width: 359px) {
+  .topo { padding-left: 10px; padding-right: 10px; } .topo-in { gap: 4px; } .topo-duda, .topo-duda img { width: 36px; height: 36px; }
+  .topo-in .topo-pac, .topo-in .topo-cmag, .topo-in .topo-cvt, .topo-in .topo-exp { width: 34px; height: 36px; border-radius: 11px; }
+  .topo-in .topo-pac svg, .topo-in .topo-cmag svg, .topo-in .topo-cvt svg, .topo-in .topo-exp svg { width: 17px; height: 17px; }
+  .topo-in .topo-sair { padding: 0 9px; height: 36px; font-size: 13.5px; } .topo h1 { font-size: 19px; } .topo-txt { min-width: 56px; } }
 .pac .campo > span { display: block; font-weight: 800; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 5px 2px; } .pac .campo > span i { font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--ink-3); }
 .pac-criar, .pac-salvar { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 52px; border-radius: 16px; border: 0; background: var(--t); color: #FFF9F0; font: 800 16px Nunito, system-ui, sans-serif; cursor: pointer; box-shadow: 0 8px 18px rgba(31, 31, 31, .16); }
 .pac-criar { margin: 4px 0 8px; } .pac-salvar { margin-top: 4px; } .pac-criar svg, .pac-salvar svg { width: 20px; height: 20px; } .pac-criar:active, .pac-salvar:active { transform: translateY(1px); } .pac-salvar[disabled] { opacity: .7; cursor: default; }
@@ -865,7 +919,7 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.87';
+const PS_PAGINA = '4.88';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1262,7 +1316,7 @@ const duas = (a, b) => b && b.trim() ? `<div class="duas"><div class="col">${a}<
 async function abrir() {
   document.title = 'Relatório Duda · Play Space'; naEntrada(false);
   { const a = $('.aviso'); if (a) a.hidden = true; }   /* 4.15: o aviso da tela de entrar (ex.: "entre e toque de novo") some ao entrar */
-  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-duda"><img src="icone-192.png?v=menina" alt="" width="192" height="192" decoding="async" draggable="false"></span><div class="topo-txt"><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small><span class="ts-l">Relatório da </span>Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-pac" data-pac="abrir" aria-label="Pacotes" title="Os pacotes de horas: ver os que existem e criar um novo">${PAC_IC}<b>Pacotes</b></button><button type="button" class="topo-cmag" data-cmag aria-label="Cupom mágico" title="Criar um cupom mágico: o bilhete de presente com o código, para mandar ao cliente">${VARINHA}<b><span class="ta-l">Cupom mágico</span><span class="ta-c">Cupom</span></b></button><button type="button" class="topo-exp" data-pdf="relatorio" aria-label="Exportar relatório em PDF" title="Exportar o relatório em PDF (das unidades escolhidas: Todas, só uma, Play, Casa Tom...)">${PDF_IC}<b><span class="ta-l">Exportar relatório</span><span class="ta-c">Exportar</span></b></button><button class="topo-sair" id="sair">Sair</button></div>
+  $('#app').innerHTML = `<div class="casca"><header class="topo"><div class="topo-in"><span class="topo-duda"><img src="icone-192.png?v=menina" alt="" width="192" height="192" decoding="async" draggable="false"></span><div class="topo-txt"><h1 aria-label="Relatório Duda">duda<b>.</b></h1><small><span class="ts-l">Relatório da </span>Play Space · ${esc(nomeBonito(EU ? EU.nome : ''))}</small></div><button type="button" class="topo-pac" data-pac="abrir" aria-label="Pacotes" title="Os pacotes de horas: ver os que existem e criar um novo">${PAC_IC}<b>Pacotes</b></button><button type="button" class="topo-cmag" data-cmag aria-label="Cupom mágico" title="Criar um cupom mágico: o bilhete de presente com o código, para mandar ao cliente">${VARINHA}<b><span class="ta-l">Cupom mágico</span><span class="ta-c">Cupom</span></b></button><button type="button" class="topo-cvt" data-convite aria-label="Convite" title="O convite das festas (K-pop e as outras do botão Convite do Play Space): gerar e mandar no WhatsApp do cliente">${CONV_IC}<b>Convite</b></button><button type="button" class="topo-exp" data-pdf="relatorio" aria-label="Exportar relatório em PDF" title="Exportar o relatório em PDF (das unidades escolhidas: Todas, só uma, Play, Casa Tom...)">${PDF_IC}<b><span class="ta-l">Exportar relatório</span><span class="ta-c">Exportar</span></b></button><button class="topo-sair" id="sair">Sair</button></div>
     <nav class="abas" role="tablist" aria-label="As abas do relatório">${ABAS.map(([, n], i) => `<button type="button" role="tab" class="aba" data-aba="${i}">${n}</button>`).join('')}</nav>
     <div class="filtros" id="filtros"></div></header>
     <main class="paineis" id="paineis">${ABAS.map(([k, n]) => `<section class="painel" data-p="${k}" role="tabpanel" aria-label="${n}"><div class="corpo"><div class="carregando">Carregando os números…</div></div></section>`).join('')}</main>
@@ -1697,6 +1751,122 @@ async function cmgCancelar(el) { const x = CMG.ult; if (!x || !confirm('Cancelar
   try { const r = await api('duda_cmag_cancelar', { id: x.id }); CMG.L = (CMG.L || []).map(k => k.id === r.cupom.id ? r.cupom : k); cmgLista(); await cmgMostra(r.cupom); aviso('Cupom cancelado'); }
   catch (e) { aviso(e.message); if (el.isConnected) el.disabled = false; } }
 
+/* ---------- 4.88 (o dono: "no painel da Duda, ao lado do cupom mágico, pode colocar gerar convite, que lá ela tem a opção de mandar o convite
+   do evento do K-pop, que é o que tem no sistema da Play"): o Gerar convite no alto. A Duda escolhe a festa (as do botão Convite do Play
+   Space), escreve para quem é e o app desenha o convite (Duda/convite.js, o mesmo do WhatsApp do Insta). A venda continua na recepção ---------- */
+const CONV_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.6 6.6L12 12.6l8.4-6"/></svg>';
+const CVT = { L: null, erro: '', sel: null, valor: true, ult: null, f: { para: '', tel: '', msg: '' } };
+let CVT_JS = null;
+function cvtJs() {
+  if (!CVT_JS) CVT_JS = new Promise((ok, falha) => { const s = document.createElement('script'); s.src = 'convite.js?v=' + encodeURIComponent(PS_PAGINA);
+    s.onload = () => window.CONVITE ? ok(window.CONVITE) : falha(new Error('Não deu para desenhar o convite.'));
+    s.onerror = () => { CVT_JS = null; s.remove(); falha(new Error('Não consegui carregar o desenho do convite. Confira a internet.')); }; document.head.appendChild(s); });
+  return CVT_JS;
+}
+/* a imagem que vai para o WhatsApp: JPEG sobre o branco (mais leve que o PNG e sem cantos pretos) */
+function jpegDe(cv) { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0); return c.toDataURL('image/jpeg', 0.9); }
+
+/* ---------- 4.88 (o dono: "tem que estar fácil para ela enviar esse convite e já carregar esse convite no WhatsApp do cliente, seja baixado,
+   app baixado ou navegador"): com o WhatsApp do cliente, o convite e o cupom saem direto pelo WhatsApp da loja (o número conectado no Insta),
+   com a imagem e a mensagem: funciona no app da Duda instalado e no navegador, no celular e no computador. Sem número conectado, fica o jeito
+   de antes (abre o WhatsApp do aparelho com a mensagem) ---------- */
+const ZN = { L: null, sel: '' };
+const znNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+async function znCarrega() { if (ZN.L) return ZN.L; try { const r = await api('duda_zap_numeros'); ZN.L = r.numeros || []; } catch (e) { return []; } return ZN.L; }
+function znAuto(uniNome) {   /* o número da unidade da festa; sem unidade, o último usado; depois um do Play Space */
+  const L = ZN.L || []; if (!L.length) return ''; const acha = f => (L.find(n => f(znNorm(n.nome))) || {}).id || '', ct = n => /casa\s*to[mn]/.test(n), u = znNorm(uniNome);
+  if (u) { const id = ct(u) ? acha(n => ct(n) && (/morumbi/.test(u) ? /morumbi/.test(n) : !/morumbi/.test(n))) || acha(ct) : /morumbi/.test(u) ? acha(n => /morumbi/.test(n) && !ct(n)) : /analia/.test(u) ? acha(n => /analia/.test(n) && !ct(n)) : ''; if (id) return id; }
+  let v = ''; try { v = localStorage.getItem('duda-zap-num') || ''; } catch (e) { /* sem memória */ }
+  return L.some(n => n.id === v) ? v : acha(n => /analia|morumbi/.test(n) && !ct(n)) || L[0].id;
+}
+const znTel = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 10 || d.length === 11 ? '55' + d : /^55\d{10,11}$/.test(d) ? d : ''; };
+const znTelTxt = t => { const d = znTel(t).slice(2); return d ? '(' + d.slice(0, 2) + ') ' + (d.length === 11 ? d.slice(2, 7) + '-' + d.slice(7) : d.slice(2, 6) + '-' + d.slice(6)) : ''; };
+/* o bloco do envio direto, embaixo da imagem (o cupom e o convite usam o mesmo) */
+function zdHtml(k, tel, uniNome) {
+  const L = ZN.L || []; if (!L.length) return '';
+  ZN.sel = ZN.sel && L.some(n => n.id === ZN.sel) && !uniNome ? ZN.sel : znAuto(uniNome);
+  return `<div class="zd" data-zd-k="${k}"><div class="zd-t">${ZAP_IC}<b>Mandar direto no WhatsApp do cliente</b></div>
+    <label class="campo"><span>WhatsApp do cliente</span><input class="inp zd-tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(11) 99999-9999" value="${esc(tel || '')}"></label>
+    ${L.length > 1 ? `<div class="campo"><span>Sai pelo WhatsApp</span><div class="zd-nums">${L.map(n => `<button type="button" class="chip${n.id === ZN.sel ? ' on' : ''}" data-zd="num" data-id="${esc(n.id)}" aria-pressed="${n.id === ZN.sel}">${esc(n.nome)}</button>`).join('')}</div></div>` : ''}
+    <button type="button" class="zd-ir" data-zd="enviar">${CMG_ZAP}<span>Enviar no WhatsApp do cliente</span></button>
+    <p class="zd-pe">Sai pelo WhatsApp da loja${L.length === 1 ? ' (' + esc(L[0].nome) + ')' : ''}, com a imagem e a mensagem. Funciona no app e no navegador.</p></div>`;
+}
+/* liga os botões do bloco: k = 'cmg' (cupom) ou 'cvt' (convite); img() devolve a imagem; txt e arq: a mensagem e o nome do arquivo */
+function zdLiga(caixa, img, txt, arq) {
+  const z = $('.zd', caixa); if (!z) return; let chave = '', ultimo = '';
+  z.addEventListener('click', async e => { const b = e.target.closest('[data-zd]'); if (!b || b.disabled) return;
+    if (b.dataset.zd === 'num') { ZN.sel = b.dataset.id; try { localStorage.setItem('duda-zap-num', ZN.sel); } catch (er) { /* sem memória */ } $$('[data-zd="num"]', z).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    const t = $('.zd-tel', z), tel = znTel(t.value); if (!tel) { aviso('Escreva o WhatsApp do cliente com o DDD.'); t.focus(); return; }
+    const conta = ZN.sel || znAuto(''), alvo = tel + '|' + conta; if (alvo !== ultimo) { chave = (crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12)); ultimo = alvo; }
+    const sp = $('span', b), antes = sp.textContent; b.disabled = true; sp.textContent = 'Enviando…';
+    try { const r = await api('duda_zap_enviar', { conta, tel, imagem: await img(), legenda: txt(), arquivo: arq(), chave });
+      sp.textContent = 'Enviado ✓ · mandar de novo'; b.classList.add('foi'); chave = ''; ultimo = '';
+      aviso(`Enviado para ${znTelTxt(tel)} pelo WhatsApp ${r.conta} ✓ A conversa está no WhatsApp do app.`, 7000); }
+    catch (er) { sp.textContent = antes; aviso(er.message, 8000); }
+    finally { if (b.isConnected) b.disabled = false; } });
+}
+
+/* ---- a folha do convite ---- */
+function cvtLiga(c) {
+  cvtJs().then(C => C.fontes()).catch(() => { /* tenta de novo ao desenhar */ }); znCarrega();
+  c.addEventListener('input', e => { const k = { 'cvt-para': 'para', 'cvt-tel': 'tel', 'cvt-msg': 'msg' }[e.target.id]; if (k) CVT.f[k] = e.target.value; });
+  c.addEventListener('click', e => { const b = e.target.closest('[data-cvt]'); if (!b || b.disabled) return; const a = b.dataset.cvt;
+    if (a === 'festa') { CVT.sel = +b.dataset.id; cvtFestas(); return; }
+    if (a === 'valor') { CVT.valor = b.dataset.x === '1'; $$('[data-cvt="valor"]', c).forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); return; }
+    if (a === 'gerar') cvtGerar(b); else if (a === 'zap') cvtZap(); else if (a === 'pdf') cvtPdf(b); else if (a === 'img') cvtImagem(); else if (a === 'copiar') cvtCopiar(); else if (a === 'denovo') cvtCarrega(); });
+  if (CVT.L) cvtFestas(); cvtCarrega(); if (CVT.ult) cvtMostra(CVT.ult);
+}
+async function cvtCarrega() {
+  try { const [r] = await Promise.all([api('duda_convites'), cvtJs()]); CVT.L = r.convites || []; CVT.erro = '';
+    if (!CVT.L.some(x => x.id === CVT.sel)) { const k = CVT.L.find(x => window.CONVITE.kpop(x)); CVT.sel = (k || CVT.L[0] || {}).id || null; } }
+  catch (e) { CVT.erro = e.message || 'Não deu para ver as festas agora.'; }
+  cvtFestas();
+}
+const cvtFesta = () => (CVT.L || []).find(x => x.id === CVT.sel) || null;
+function cvtFestas() {
+  const l = $('#cvt-festas'); if (!l) return; const L = CVT.L, x = cvtFesta(), C = window.CONVITE;
+  if (!L || !C) { l.innerHTML = CVT.erro ? `<p class="nada">${esc(CVT.erro)} <button type="button" class="cvt-link" data-cvt="denovo">Tentar de novo</button></p>` : '<p class="nada">Carregando…</p>'; return; }
+  l.innerHTML = L.length ? L.map(f => { const on = f.id === CVT.sel, d = f.data ? f.data.slice(8, 10) : '?', m = f.data ? C.meses[+f.data.slice(5, 7) - 1].slice(0, 3) : 'data';
+    return `<button type="button" class="cvt-fe${on ? ' on' : ''}${C.kpop(f) ? ' kpop' : ''}" data-cvt="festa" data-id="${f.id}" aria-pressed="${on}"><span class="cvt-dt"><b>${d}</b><small>${m}</small></span><span class="cvt-fe-t"><b>${esc(C.nome(f))}</b><small>${esc(f.data ? C.dia(f, true) : 'data a confirmar')} · ${esc(C.hora(f))} · ${esc(C.lugar(f))}</small><small>${C.temValor(f) ? esc(C.preco(f)) : 'sem valor no sistema ainda'}${f.lista ? ' · ' + f.lista + ' na lista' : ''}</small></span><i class="cvt-ok" aria-hidden="true">${on ? CMG_OK : ''}</i></button>`; }).join('')
+    : '<p class="nada">Nenhuma festa com convite marcada. As festas são criadas no Play Space: Ajustes → Convites das festas.</p>';
+  const v = $('#cvt-valor-c'); if (v) v.hidden = !(x && C.temValor(x));
+  const g = $('[data-cvt="gerar"]'); if (g) g.disabled = !x;
+}
+async function cvtGerar(el) {
+  const f = cvtFesta(); if (!f) { aviso('Escolha a festa do convite.'); return; }
+  const para = ($('#cvt-para').value || '').replace(/\s+/g, ' ').trim(), msg = ($('#cvt-msg').value || '').replace(/\s+/g, ' ').trim();
+  el.disabled = true; try { await cvtMostra(Object.assign({}, f, { para, msg, tel: $('#cvt-tel').value || '', valor: CVT.valor && window.CONVITE.temValor(f) }), true); } finally { if (el.isConnected) el.disabled = false; }
+}
+async function cvtMostra(x, rola) {
+  const d = $('#cvt-res'); if (!d) return; CVT.ult = x;
+  d.innerHTML = '<div class="cvt-img cvt-esp"><span>Desenhando o convite…</span></div>'; if (rola) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  let url = '', erro = '', C = null; try { C = await cvtJs(); await znCarrega(); const cv = await C.desenhar(x); url = cv.toDataURL('image/png'); } catch (er) { erro = er.message || 'Não deu para desenhar o convite.'; }
+  if (CVT.ult !== x || !d.isConnected) return;
+  const zd = url ? zdHtml('cvt', x.tel, x.uniNome) : '';
+  d.innerHTML = `${url ? `<div class="cvt-img"><img src="${url}" alt="Convite da ${esc(C.nome(x))}${x.para ? ' para ' + esc(x.para) : ''}: ${esc(C.dia(x))}, ${esc(C.hora(x))}, ${esc(C.lugar(x))}"></div>` : `<p class="cmg-aviso">${esc(erro)}</p>`}
+    ${zd}<div class="cmg-acoes">${zd ? '' : `<button type="button" class="cmg-ac zap" data-cvt="zap">${CMG_ZAP}<span>Enviar no WhatsApp</span></button>`}<button type="button" class="cmg-ac" data-cvt="pdf">${CMG_BAIXA}<span>Baixar o PDF</span></button><button type="button" class="cmg-ac" data-cvt="img">${CMG_BAIXA}<span>Baixar a imagem</span></button>${zd ? `<button type="button" class="cmg-ac" data-cvt="zap">${CMG_ZAP}<span>Abrir no meu WhatsApp</span></button>` : ''}<button type="button" class="cmg-ac" data-cvt="copiar"${zd ? '' : ' style="grid-column: 1 / -1"'}>${CMG_COPIA}<span>Copiar a mensagem</span></button></div>`;
+  if (zd) zdLiga(d, async () => jpegDe(await C.desenhar(x)), () => C.texto(x), () => C.arquivo(x, 'jpg'));
+}
+async function cvtPng() { const x = CVT.ult; if (!x) return null; const cv = await (await cvtJs()).desenhar(x); return new Promise(ok => cv.toBlob(ok, 'image/png')); }
+async function cvtZap() { const x = CVT.ult; if (!x) return; let b = null, C = null; try { C = await cvtJs(); b = await cvtPng(); } catch (e) { /* abaixo */ } if (!b) { aviso('Não deu para desenhar o convite.'); return; }
+  const f = new File([b], C.arquivo(x, 'png'), { type: 'image/png' }), txt = C.texto(x);
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  let copiou = false; try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); copiou = true; } } catch (e) { /* baixa */ }
+  if (!copiou) cmgBaixar(b, f.name);
+  window.open('https://wa.me/' + cmgZapNum(x.tel) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  aviso(copiou ? 'O WhatsApp abriu com a mensagem. A imagem do convite está copiada: na conversa, aperte Ctrl+V para colar e envie.' : 'O WhatsApp abriu com a mensagem. A imagem do convite foi baixada: anexe na conversa (clipe → Fotos).', 9000); }
+async function cvtImagem() { const x = CVT.ult; if (!x) return; try { const b = await cvtPng(); if (b) { cmgBaixar(b, window.CONVITE.arquivo(x, 'png')); aviso('Imagem do convite baixada ✓'); } } catch (e) { aviso(e.message); } }
+async function cvtPdf(el) { const x = CVT.ult; if (!x) return; el.disabled = true;
+  try { const jsPDF = await cmgJsPdf(), C = await cvtJs(), cv = await C.desenhar(x), doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [200, 250] }); doc.setProperties({ title: 'Convite ' + C.nome(x) });
+    doc.addImage(cv.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, 200, 250); const b = doc.output('blob'), f = new File([b], C.arquivo(x, 'pdf'), { type: 'application/pdf' });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Convite' }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    cmgBaixar(b, f.name); aviso('PDF do convite baixado ✓'); }
+  catch (e) { aviso(e.message || 'Não deu para gerar o PDF.'); }
+  finally { if (el.isConnected) el.disabled = false; } }
+async function cvtCopiar() { const x = CVT.ult; if (!x) return; const t = window.CONVITE.texto(x); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {
+    const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (er) { /* sem copiar */ } a.remove(); }
+  aviso(ok ? 'Mensagem do convite copiada ✓' : 'Não deu para copiar. Use o Enviar no WhatsApp.'); }
+
 /* ---------- a folha do detalhe: cada toque abre o que tem dentro (o Voltar do celular volta uma folha) ---------- */
 function abrirFolha(o) { PILHA.push(o); try { history.pushState({ duda: PILHA.length }, ''); } catch (e) { /* sem histórico */ } desenhaFolha(); }
 function voltarFolha() { if (history.state && history.state.duda) history.back(); else { PILHA.pop(); desenhaFolha(); } }
@@ -1704,7 +1874,7 @@ function fecharFolha() { if (!PILHA.length) return; if (history.state && history
 window.addEventListener('popstate', e => { const n = e.state && e.state.duda ? e.state.duda : 0; if (n < PILHA.length) { PILHA = PILHA.slice(0, n); desenhaFolha(); } });
 function desenhaFolha() {
   let f = $('#folha');
-  if (!PILHA.length || (!C && PILHA.some(o => !['cmag', 'pac', 'pacnovo'].includes(o.v)))) { PILHA = []; if (f) { f.classList.remove('aberta'); f.id = ''; setTimeout(() => f.remove(), 260); } return; }
+  if (!PILHA.length || (!C && PILHA.some(o => !['cmag', 'cvt', 'pac', 'pacnovo'].includes(o.v)))) { PILHA = []; if (f) { f.classList.remove('aberta'); f.id = ''; setTimeout(() => f.remove(), 260); } return; }
   if (!f) { f = document.createElement('div'); f.id = 'folha'; f.className = 'folha-fundo';
     f.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha-topo"><button type="button" class="folha-volta" aria-label="Voltar">‹</button><div class="folha-tit"><h3></h3><small></small></div><button type="button" class="folha-fecha" aria-label="Fechar">×</button></div><div class="folha-corpo"></div></div>`;
     document.body.appendChild(f); f.addEventListener('click', e => { if (e.target === f) fecharFolha(); });
@@ -1761,12 +1931,26 @@ const NIVEL = {
       <div id="cmg-res" class="cmg-res"></div>
       <h4>Cupons criados</h4><div id="cmg-lista" class="cmg-lista">${CMG.L ? '' : '<p class="nada">Carregando…</p>'}</div></div>` };
   },
+  cvt() {   /* 4.88 (o dono: "aqui faltam lá em cima o convite ... do lado do cupom mágico") */
+    const f = CVT.f, ch = (v, txt) => `<button type="button" class="chip${CVT.valor === v ? ' on' : ''}" data-cvt="valor" data-x="${v ? 1 : 0}" aria-pressed="${CVT.valor === v}">${txt}</button>`;
+    return { t: 'Convite', s: 'o convite das festas, para mandar ao cliente', depois: cvtLiga, h: `<div class="cmg cvt">
+      <p class="exp">Escolha a festa, escreva para quem é (se quiser) e toque em <b>Gerar o convite</b>. Depois é só mandar no WhatsApp do cliente. A venda do convite continua na recepção, pelo botão Convite.</p>
+      <h4>Qual festa</h4><div id="cvt-festas" class="cvt-festas"><p class="nada">Carregando…</p></div>
+      <div class="cmg-form">
+        <label class="campo"><span>Para quem é <i>· opcional (o nome da criança)</i></span><input class="inp" id="cvt-para" maxlength="40" autocomplete="off" placeholder="ex.: Alice" value="${esc(f.para)}"></label>
+        <label class="campo"><span>WhatsApp do cliente <i>· opcional</i></span><input class="inp" id="cvt-tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(11) 99999-9999" value="${esc(f.tel)}"></label>
+        <div class="campo" id="cvt-valor-c"><span>O valor no convite</span><div class="cmg-chips d">${ch(true, 'Mostrar o valor')}${ch(false, 'Sem o valor')}</div></div>
+        <label class="campo largo"><span>Recado no convite <i>· opcional</i></span><input class="inp" id="cvt-msg" maxlength="70" autocomplete="off" placeholder="ex.: Vem dançar com a gente!" value="${esc(f.msg)}"></label>
+        <button type="button" class="cmg-criar cvt-gerar" data-cvt="gerar">${CONV_IC}<span>Gerar o convite</span></button>
+      </div>
+      <div id="cvt-res" class="cmg-res"></div></div>` };
+  },
   menu() {
     const it = k => { const i = ABAS.findIndex(a => a[0] === k); return `<button type="button" class="mn-it${i === ABA ? ' on' : ''}" data-irmenu="${i}">${icm(k)}<span>${ABAS[i][1]}</span></button>`; };
     return { t: 'Menu', s: 'tudo do relatório, por assunto', h: GRUPOS_MENU.map(([g, ks]) => `<h5>${g}</h5><div class="mn-grade">${ks.map(it).join('')}</div>`).join('')
       + `<h5>Redes</h5><div class="mn-grade"><button type="button" class="mn-it" data-insta>${IG_IC}<span>Instagram</span></button><button type="button" class="mn-it mn-zap" data-zap>${ZAP_IC}<span>WhatsApp</span></button></div>`
       + `<h5>Loja</h5><div class="mn-grade"><button type="button" class="mn-it" data-pac="abrir">${PAC_IC}<span>Pacotes</span></button></div>`
-      + `<h5>Presente</h5><div class="mn-grade"><button type="button" class="mn-it" data-cmag>${VARINHA}<span>Cupom mágico</span></button></div>`
+      + `<h5>Presente</h5><div class="mn-grade"><button type="button" class="mn-it" data-cmag>${VARINHA}<span>Cupom mágico</span></button><button type="button" class="mn-it" data-convite>${CONV_IC}<span>Convite</span></button></div>`
       + `<h4>Personalizar o menu de baixo</h4><p class="exp">Escolha até 4 para ficar lá embaixo. As outras ficam aqui no Menu.</p>
       <div class="mn-fav">${ABAS.map(([k, n]) => { const on = FAV.includes(k); return `<button type="button" class="mn-f${on ? ' on' : ''}" data-fav="${k}" aria-pressed="${on}">${icm(k)}<span>${n}</span><i aria-hidden="true">${on ? '✓' : ''}</i></button>`; }).join('')}</div>` };
   },
@@ -2026,7 +2210,7 @@ document.addEventListener('change', e => { if (e.target && e.target.id === 'pac-
 /* os toques (um só ouvinte para tudo: os números, os filtros, a planilha e os PDFs) */
 function mudouSel() { const todas = ordemU().map(i => C.U[i]); if (SEL.length && todas.every(u => SEL.includes(u))) SEL = []; guarda('unidades', SEL); desenharTudo(); desenhaFolha(); }
 document.addEventListener('click', e => {
-  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-zap],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag],[data-pac],[data-evd],[data-ev-de-novo]'); if (!t || !EU) return;
+  const t = e.target.closest && e.target.closest('[data-ir],[data-anexar],[data-pdf],[data-ano],[data-mes],[data-sel],[data-selg],[data-selu],[data-uesc],[data-insta],[data-zap],[data-insta-fecha],[data-pronto],[data-festas-de-novo],[data-denovo],[data-cmag],[data-convite],[data-pac],[data-evd],[data-ev-de-novo]'); if (!t || !EU) return;
   const ds = t.dataset;
   if (ds.ir != null) { if (!C) return; let o; try { o = JSON.parse(ds.ir); } catch (x) { return; } abrirFolha(o); return; }
   if (ds.anexar != null) { escolherPlanilha(); return; }
@@ -2038,6 +2222,7 @@ document.addEventListener('click', e => {
   if (ds.insta != null) { abrirInsta('', 'ig'); return; }
   if (ds.zap != null) { abrirInsta('', 'wa'); return; }   /* 4.85 */
   if (ds.cmag != null) { abrirFolha({ v: 'cmag' }); return; }
+  if (ds.convite != null) { abrirFolha({ v: 'cvt' }); return; }   /* 4.88 */
   if (ds.pac != null) { pacToque(t); return; }   /* 4.41 */
   if (ds.instaFecha != null) { if (history.state && history.state.insta) history.back(); else fecharInsta(); return; }
   if (ds.uesc != null) { SEL = ds.uesc ? [ds.uesc] : []; mudouSel(); return; }

@@ -646,6 +646,65 @@ function zapEnviar(array $cv, string $texto): string {
   }
   return (string)($j['key']['id'] ?? $j['message']['key']['id'] ?? '');
 }
+/* 4.88: o erro da Evolution em palavras (o mesmo do zapEnviar) */
+function zapFalha(int $st, $j, $raw, array $conta, string $oque): void {
+  if ($st === 401 || $st === 403) throw new RuntimeException('O servidor do WhatsApp recusou a chave (apikey). Confira em Insta → Contas.');
+  $det = is_array($j) ? ($j['response']['message'] ?? null) : null;
+  $det = is_array($det) ? implode(' ', array_map(fn($x) => is_string($x) ? $x : (string)json_encode($x, JSON_UNESCAPED_UNICODE), $det)) : (string)$det;
+  $m = trim($det) !== '' ? cvTxt($det, 200) : msgErro($j, $raw, $st);
+  if (preg_match('/"exists"\s*:\s*false|exists.{0,4}false|not.?exists/i', (string)$raw)) throw new RuntimeException('Este número não tem WhatsApp.');
+  if (preg_match('/connection closed|not connected|connection lost|desconect/i', $m . ' ' . (string)$raw)) throw new RuntimeException('O WhatsApp de ' . (string)$conta['nome'] . ' está desconectado. Ligue de novo no Insta → Contas.');
+  throw new RuntimeException('O WhatsApp não mandou ' . $oque . ': ' . $m);
+}
+/* 4.88: os números da loja conectados agora (para escolher por qual o convite ou o cupom sai) */
+function zapNumerosLigados(): array { $L = []; foreach (zapCfg()['contas'] as $c) if ((string)($c['conectado_em'] ?? '') !== '') $L[] = ['id' => (string)$c['id'], 'nome' => (string)$c['nome']]; return $L; }
+/* 4.88 (o dono: "em cima de cada cliente no painel da Duda ... gerar cupom. Ele já gera com os dados do cliente ... já puxa o telefone, já
+   puxa o nome" e "já carregar esse convite no WhatsApp do cliente, seja baixado, app baixado ou navegador"): a imagem (o convite da festa ou o
+   cupom mágico, desenhados na tela) sai pelo WhatsApp da loja com a mensagem embaixo. Numa conversa ($id), pelo número dela; sem conversa, pelo
+   número escolhido ($contaId) para o telefone digitado (a conversa daquele telefone nesse número, se já existe, ou uma nova). Fica guardada na
+   conversa como foto da loja. A mesma chave não manda duas vezes (a internet que cai na volta) */
+function cvImagemOk(string $img): array {
+  if (!preg_match('#^data:(image/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$#', $img, $m)) throw new RuntimeException('A imagem não chegou inteira. Gere de novo e tente outra vez.');
+  $bin = base64_decode($m[2], true); if ($bin === false || strlen($bin) < 200) throw new RuntimeException('A imagem não chegou inteira. Gere de novo e tente outra vez.');
+  if (strlen($bin) > 6 * 1024 * 1024) throw new RuntimeException('A imagem ficou grande demais para o WhatsApp.');
+  $i = @getimagesizefromstring($bin); if (!$i || !in_array((string)$i['mime'], ['image/jpeg', 'image/png'], true)) throw new RuntimeException('A imagem não chegou inteira. Gere de novo e tente outra vez.');
+  return [(string)$i['mime'], $m[2]];
+}
+function cvEnviarImagem(int $id, string $contaId, string $tel, string $img, string $legenda, string $arq, string $chave = ''): array {
+  cvTabelas(); $db = db(); [$mime, $b64] = cvImagemOk($img);
+  $legenda = cvTxt(str_replace("\r\n", "\n", $legenda), 1000);
+  $arq = trim((string)preg_replace('/[^A-Za-z0-9 ._-]+/', '', $arq)); if ($arq === '') $arq = 'Play Space.' . ($mime === 'image/png' ? 'png' : 'jpg');
+  $cv = null;
+  if ($id > 0) { $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $cv = $q->fetch() ?: null;
+    if (!$cv) throw new RuntimeException('Conversa não encontrada.'); if ((string)$cv['canal'] !== 'wa') throw new RuntimeException('O convite e o cupom saem pelo WhatsApp.');
+    $contaId = (string)$cv['conta']; $para = (string)$cv['tel'] !== '' ? (string)$cv['tel'] : (string)$cv['contato']; }
+  else {
+    $d = (string)preg_replace('/\D/', '', $tel); if (strlen($d) === 10 || strlen($d) === 11) $d = '55' . $d;
+    if (!preg_match('/^55\d{10,11}$/', $d)) throw new RuntimeException('Confira o WhatsApp do cliente: o DDD e o número.');
+    $para = $d; $q = $db->prepare("SELECT * FROM cv_conversas WHERE canal = 'wa' AND conta = ? AND tel <> '' AND substr(tel, -8) = ? ORDER BY COALESCE(ultima_em, criado_em) DESC LIMIT 1"); $q->execute([$contaId, substr($d, -8)]); $cv = $q->fetch() ?: null;
+  }
+  $z = zapCfg(); $conta = null; foreach ($z['contas'] as $c) if ((string)$c['id'] === $contaId) $conta = $c;
+  if (!$conta) throw new RuntimeException($id > 0 ? 'Este número saiu do Insta. Ligue de novo em Insta → Contas.' : 'Escolha por qual WhatsApp da loja vai sair.');
+  if ((string)($conta['conectado_em'] ?? '') === '') throw new RuntimeException('O WhatsApp de ' . (string)$conta['nome'] . ' está desconectado. Ligue de novo em Insta → Contas.');
+  $arqK = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? pastaDados() . '/zap-env-' . $chave : '';
+  if ($arqK !== '' && is_file($arqK)) { $q = $db->prepare('SELECT conversa_id FROM cv_mensagens WHERE id = ?'); $q->execute([(int)@file_get_contents($arqK)]); $cid = (int)$q->fetchColumn();
+    if ($cid) return ['conversa' => $cid, 'conta' => (string)$conta['nome'], 'ja' => true]; }
+  $e = zapEvo($z, $conta); $url = evoBase($e) . '/message/sendMedia/' . rawurlencode($e['instancia']);
+  [$st, $j, $raw] = http('POST', $url, evoCab($e), ['number' => $para, 'mediatype' => 'image', 'mimetype' => $mime, 'caption' => $legenda, 'media' => $b64, 'fileName' => $arq], 90);
+  if ($st >= 400 && preg_match('/mediaMessage/i', (string)$raw)) [$st, $j, $raw] = http('POST', $url, evoCab($e), ['number' => $para, 'mediaMessage' => ['mediatype' => 'image', 'caption' => $legenda, 'media' => $b64, 'fileName' => $arq]], 90);
+  if ($st >= 400) zapFalha($st, $j, $raw, $conta, 'a imagem');
+  $k = is_array($j) ? (array)($j['key'] ?? $j['message']['key'] ?? []) : []; $mid = (string)($k['id'] ?? '');
+  if ($cv) { $contato = (string)$cv['contato']; $telC = (string)$cv['tel']; }
+  else { $jid = (string)($k['remoteJid'] ?? ''); $t = strpos($jid, '@s.whatsapp.net') !== false ? (string)preg_replace('/\D/', '', explode('@', $jid)[0]) : '';
+    $telC = strlen($t) >= 12 ? $t : $para; $contato = $telC; }
+  $ext = 'env:' . ($mid !== '' ? $mid : ($arqK !== '' ? $chave : bin2hex(random_bytes(12))));
+  cvGuardar('wa', $contaId, $contato, ['ext' => $ext, 'de' => 'loja', 'texto' => $legenda, 'tipo' => 'foto', 'ts' => agoraTs()], ['tel' => $telC], false);
+  $q = $db->prepare("SELECT id FROM cv_conversas WHERE canal = 'wa' AND conta = ? AND contato = ?"); $q->execute([$contaId, $contato]); $cid = (int)$q->fetchColumn();
+  if ($cid) $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$cid]);
+  zapAtualiza($contaId, ['ultima' => agora()]);
+  if ($arqK !== '' && $cid) { $q = $db->prepare('SELECT id FROM cv_mensagens WHERE conversa_id = ? AND ext_id IN (?, ?) ORDER BY id DESC LIMIT 1'); $q->execute([$cid, $ext, substr($ext, 4)]); $mx = (int)$q->fetchColumn(); if ($mx) @file_put_contents($arqK, (string)$mx); }
+  return ['conversa' => $cid, 'conta' => (string)$conta['nome'], 'ja' => false];
+}
 /* 4.67: a foto, a figurinha, o áudio ou o vídeo de uma mensagem do WhatsApp (a Evolution baixa do WhatsApp e devolve em base64).
    4.87: e o documento (PDF e outros). O tipo do arquivo só passa se for um dos conhecidos (um arquivo de página da internet não abre aqui) */
 const ZAP_MIME_OK = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/webm', 'audio/wav', 'audio/x-m4a',

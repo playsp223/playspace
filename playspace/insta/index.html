@@ -117,6 +117,16 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .resp-atalhos { display: flex; gap: 8px; padding: 10px 12px 0 14px; overflow-x: auto; scrollbar-width: none; } .resp-atalhos::-webkit-scrollbar { display: none; }
 .atalho { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid #F2C9D6; background: #FDEFF4; color: #9B2E57; font: inherit; font-size: 14px; font-weight: 800; }
 .atalho svg { color: #C2457A; }
+.atalho.cvt { border-color: #DCCBF3; background: #F5EEFE; color: #5B3592; } .atalho.cvt svg { color: #8A5BC9; }
+.cvt-festas { display: grid; gap: 8px; margin: 4px 0 14px; } .cvt-nada { margin: 0; padding: 12px; border-radius: 16px; background: var(--bg, #FAF6F1); color: var(--muted); }
+.cvt-fe { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 10px 12px; border-radius: 18px; border: 1.5px solid #E6DAF5; background: #FCFAFF; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.cvt-fe:disabled { cursor: default; } .cvt-fe.indo { border-color: #B48BE6; box-shadow: 0 0 0 3px rgba(180, 139, 230, .2); }
+.cvt-dt { display: grid; place-items: center; align-content: center; width: 50px; height: 50px; border-radius: 14px; background: #F1E8FC; color: #4E2D7A; line-height: 1; }
+.cvt-dt b { font-size: 19px; font-weight: 800; } .cvt-dt small { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-top: 3px; }
+.cvt-fe.kpop .cvt-dt { background: linear-gradient(160deg, #3A1C6E, #7A2E8E); color: #FFE3F4; }
+.cvt-fe-t b { display: block; font-weight: 800; font-size: 15px; overflow-wrap: anywhere; } .cvt-fe-t small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
+.cvt-ir { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 999px; background: #8E5BD0; color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.cvt-fe.indo .cvt-ir { background: #EADCFB; color: #4E2D7A; }
 .pdf-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 18px; background: #FDEFF4; border: 1px solid #F2C9D6; margin: 4px 0 14px; }
 .pdf-card .ico { flex: none; display: grid; place-items: center; width: 46px; height: 56px; border-radius: 10px; background: #fff; color: #C2457A; box-shadow: 0 1px 3px rgba(155, 46, 87, .15); font-size: 11px; font-weight: 900; }
 .pdf-card b { display: block; font-size: 15px; } .pdf-card span { font-size: 13px; color: var(--muted); }
@@ -497,6 +507,7 @@ const IC = {
   enviar: '<path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5Z"/>',
   play: '<path d="M7 4.5v15l12.5-7.5Z"/>', doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
   coroa: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/><path d="M5 19h14"/>',
+  convite: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.6 6.6L12 12.6l8.4-6"/>',
   agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'
 };
 const ic = (p, n = 22, sw = 2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -646,7 +657,7 @@ function midTroca(id, tocar) {   /* só a parte da mídia daquela mensagem muda 
 }
 /* 4.87: o Dia de Princesa (o dono: "ela clica em dia de princesa e já manda o PDF pro pai ter ciência do que tem no dia de princesa") */
 const PRINCESA = 'dia-de-princesa.pdf';
-function htmlAtalhos(c) { return c.canal === 'wa' ? `<div class="resp-atalhos"><button type="button" class="atalho tap" data-act="princesa">${ic(IC.coroa, 18)}<span>Dia de Princesa</span></button></div>` : ''; }
+function htmlAtalhos(c) { return c.canal === 'wa' ? `<div class="resp-atalhos"><button type="button" class="atalho tap" data-act="princesa">${ic(IC.coroa, 18)}<span>Dia de Princesa</span></button><button type="button" class="atalho cvt tap" data-act="convite">${ic(IC.convite, 18)}<span>Convite</span></button></div>` : ''; }
 async function princesaAbrir() {
   const c = E.aberta; if (!c) return;
   let t = (E.tabelas || []).find(x => x.arq === PRINCESA);
@@ -665,6 +676,52 @@ async function princesaMandar(arq) {
   if (E.aberta && E.aberta.id === c.id) { if (!E.msgs.some(m => m.id === d.mensagem.id)) E.msgs.push(d.mensagem); const L = d.linha; E.aberta = { ...E.aberta, ultima: L.ultima, ultimaDe: L.ultimaDe, em: L.em, naoLidas: 0, semResposta: L.semResposta, aguarda: L.aguarda, resp: d.resp }; pintarConversa(true); }
   if (E.tela === 'conversas') pintarLista();
   toast('Dia de Princesa enviado ✓');
+}
+/* 4.88: o Convite (o dono: "coloca do lado desse dia de princesa ... o convite do K-pop ... ela seleciona K-pop e já manda automaticamente na
+   conversa. Entendeu? Essa automação, essa agilidade"). As festas são as do botão Convite da recepção (Play Space → Ajustes → Convites das
+   festas), as que ainda vão acontecer. Tocar na festa desenha o convite (o mesmo desenho do Convite do app da Duda: ../Duda/convite.js) e
+   ele sai na hora pelo WhatsApp da conversa, com a imagem e a mensagem (dia, horário, lugar e valor). A venda continua na recepção */
+const CONV_V = '4.88';   /* (trocar quando o desenho do convite mudar: o celular não fica com o desenho velho) */
+let CONV_JS = null;
+function convJs() {
+  if (!CONV_JS) CONV_JS = new Promise((ok, falha) => { const s = document.createElement('script'); s.src = '../Duda/convite.js?v=' + CONV_V;
+    s.onload = () => window.CONVITE ? ok(window.CONVITE) : falha(new Error('Não deu para desenhar o convite.'));
+    s.onerror = () => { CONV_JS = null; s.remove(); falha(new Error('Não consegui carregar o desenho do convite. Confira a internet.')); }; document.head.appendChild(s); });
+  return CONV_JS;
+}
+function convFestaHtml(f, C) {
+  const d = f.data ? f.data.slice(8, 10) : '?', m = f.data ? C.meses[+f.data.slice(5, 7) - 1].slice(0, 3) : 'data';
+  return `<button type="button" class="cvt-fe tap${C.kpop(f) ? ' kpop' : ''}" data-act="convite-env" data-id="${f.id}"><span class="cvt-dt"><b>${esc(d)}</b><small>${esc(m)}</small></span>
+    <span class="cvt-fe-t"><b>${esc(C.nome(f))}</b><small>${esc(f.data ? C.dia(f, true) : 'Data a confirmar')} · ${esc(C.hora(f))}</small><small>${esc(C.lugar(f))}${C.temValor(f) ? ' · ' + esc(C.preco(f)) : ''}</small></span>
+    <span class="cvt-ir">${ic(IC.enviar, 18)}</span></button>`;
+}
+async function conviteAbrir() {
+  const c = E.aberta; if (!c) return;
+  const f = janela(`<h3>Mandar o convite</h3><p>Toque na festa e o convite vai na hora para <b>${esc(c.nome)}</b> pelo WhatsApp de <b>${esc(contaNome(c) || 'loja')}</b>.</p><div class="cvt-festas"><p class="cvt-nada">Carregando as festas…</p></div>
+    <div class="janela-bts"><button class="bt peq tap" data-act="fechar">Fechar</button></div>`);
+  let L = null, C = null;
+  try { const r = await Promise.all([api('festas_convite'), convJs()]); L = r[0].convites || []; C = r[1]; C.fontes(); E.festas = L; }
+  catch (e) { const l = f.isConnected && f.querySelector('.cvt-festas'); if (l) l.innerHTML = `<p class="cvt-nada">${esc(e.message)}</p>`; return; }
+  const l = f.isConnected && f.querySelector('.cvt-festas'); if (!l) return;
+  L.sort((a, b) => (C.kpop(b) ? 1 : 0) - (C.kpop(a) ? 1 : 0));   /* (o K-pop primeiro) */
+  l.innerHTML = L.length ? L.map(x => convFestaHtml(x, C)).join('') : '<p class="cvt-nada">Nenhuma festa com convite marcada. As festas são criadas no Play Space: Ajustes → Convites das festas.</p>';
+}
+/* a imagem do convite em JPEG sobre o branco (mais leve que o PNG para o WhatsApp) */
+function convJpeg(cv) { const k = document.createElement('canvas'); k.width = cv.width; k.height = cv.height; const g = k.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, k.width, k.height); g.drawImage(cv, 0, 0); return k.toDataURL('image/jpeg', 0.9); }
+async function conviteMandar(id, el) {
+  const c = E.aberta, f = (E.festas || []).find(x => x.id === id); if (!c || !f) return;
+  const sp = el && el.querySelector('.cvt-ir'); if (el) { el.classList.add('indo'); el.disabled = true; if (sp) sp.textContent = 'Enviando…'; }
+  try {
+    const C = await convJs(), x = Object.assign({}, f, { para: '', msg: '', tel: '', valor: C.temValor(f) });
+    const img = convJpeg(await C.desenhar(x));
+    if (!E.cvtK || E.cvtK.id !== c.id || E.cvtK.festa !== id) E.cvtK = { id: c.id, festa: id, chave: novaChave() };   /* (tentar de novo não manda duas vezes) */
+    const d = await api('zap_enviar_img', { id: c.id, imagem: img, legenda: C.texto(x), arquivo: C.arquivo(x, 'jpg'), chave: E.cvtK.chave }); E.cvtK = null; fecharJanela();
+    const j = E.conversas.findIndex(y => y.id === c.id); if (j >= 0 && d.linha) E.conversas[j] = { ...E.conversas[j], ...d.linha };
+    E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
+    if (E.aberta && E.aberta.id === c.id && d.linha) { if (d.mensagem && !E.msgs.some(m => m.id === d.mensagem.id)) E.msgs.push(d.mensagem); const L = d.linha; E.aberta = { ...E.aberta, ultima: L.ultima, ultimaDe: L.ultimaDe, em: L.em, naoLidas: 0, semResposta: L.semResposta, aguarda: L.aguarda, resp: d.resp || E.aberta.resp }; pintarConversa(true); }
+    if (E.tela === 'conversas') pintarLista();
+    toast('Convite ' + C.nome(f) + ' enviado ✓');
+  } catch (e) { if (el && el.isConnected) { el.classList.remove('indo'); el.disabled = false; if (sp) sp.innerHTML = ic(IC.enviar, 18); } toast(e.message, 7000); }
 }
 function htmlConversa() {
   const c = E.aberta;
@@ -1548,6 +1605,8 @@ document.addEventListener('click', async e => {
   if (a === 'mid-ver') { const u = MID[+id]; if (u) janela(`<div class="foto-grande"><img src="${u}" alt="Foto da conversa"></div><div class="janela-bts"><button class="bt forte tap" data-act="fechar">Fechar</button></div>`); return; }
   if (a === 'princesa') return ocupado(princesaAbrir);
   if (a === 'princesa-env') return ocupado(() => princesaMandar(el.dataset.arq));
+  if (a === 'convite') return ocupado(conviteAbrir);   /* 4.88 */
+  if (a === 'convite-env') return ocupado(() => conviteMandar(+el.dataset.id, el));
   if (a === 'cv-ant' || a === 'cv-prox') return passaCv(a === 'cv-prox' ? 1 : -1);
   if (a === 'nao-lida') return ocupado(async () => { await api('lida', { id: E.aberta.id, naoLida: true }); const c = E.conversas.find(x => x.id === E.aberta.id); if (c) c.naoLidas = 1; E.aberta = null; history.replaceState(null, '', '#'); desenhar(); toast('Marcada como não lida'); });
   if (a === 'zr-salvar') return ocupado(async () => { const d = await api('zr_salvar', { chave: $('#zr-chave').value.trim() }); E.contas = d.contas; E.zrLista = d.zernio; E.zrErro = ''; E.zrTrocar = false; desenhar();

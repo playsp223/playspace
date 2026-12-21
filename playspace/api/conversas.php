@@ -10,7 +10,7 @@ require __DIR__ . '/conversas-lib.php';
 set_exception_handler(function (Throwable $e) { registrarErro('[insta] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); if ($e instanceof RuntimeException) falha($e->getMessage(), 400); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') falha('Use a tela do Insta.', 405);
-$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > 200000) falha('Envio grande demais.', 413);
+$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"zap_enviar_img"/', $bruto) ? 12 * 1024 * 1024 : 200000)) falha('Envio grande demais.', 413);   /* 4.88: a imagem do convite */
 $in = json_decode($bruto, true); if (!is_array($in)) $in = [];
 if (($_SERVER['HTTP_X_PLAY'] ?? '') !== '1') falha('Pedido sem o cabeçalho do app.', 403);
 $acao = (string)($in['acao'] ?? '');
@@ -86,6 +86,18 @@ switch ($acao) {
     $id = (int)($in['id'] ?? 0); $m = zapEnviarTabela($id, (string)($in['arq'] ?? ''), (string)($in['chave'] ?? ''));
     $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
     responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]);
+  }
+  /* 4.88 (o dono: "coloca do lado desse dia de princesa o convite do K-pop ... ela seleciona K-pop e já manda automaticamente na conversa"):
+     as festas com convite (as do botão Convite da recepção) e a imagem do convite, desenhada na tela, saindo pelo WhatsApp da loja na conversa */
+  case 'festas_convite': { responder(['convites' => convitesAbertos()]); }
+  case 'zap_enviar_img': {
+    $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c0 = $q->fetch();
+    if (!$c0) falha('Conversa não encontrada.', 404); $pr = cvPodeResponder($c0); if (empty($pr['pode'])) falha((string)$pr['motivo']);
+    $r = cvEnviarImagem($id, '', '', (string)($in['imagem'] ?? ''), (string)($in['legenda'] ?? ''), (string)($in['arquivo'] ?? ''), (string)($in['chave'] ?? ''));
+    $q->execute([$r['conversa']]); $c = $q->fetch();
+    $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE conversa_id = ? ORDER BY id DESC LIMIT 1'); $m->execute([(int)$r['conversa']]); $x = $m->fetch();
+    responder(['linha' => $c ? cvComEspera([$c])[0] : null, 'conta' => $r['conta'], 'ja' => !empty($r['ja']), 'resp' => $c ? cvPodeResponder($c) : null,
+      'mensagem' => $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null]);
   }
   case 'lida': {   /* marcar como lida ou não lida */
     $id = (int)($in['id'] ?? 0); $db->prepare('UPDATE cv_conversas SET nao_lidas = ? WHERE id = ?')->execute([!empty($in['naoLida']) ? 1 : 0, $id]); responder();
