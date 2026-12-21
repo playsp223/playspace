@@ -836,6 +836,7 @@ O dono: "Chat coloca o cupom mágico ao lado de tabela no wpp" e, com o print da
   - Se o cliente escrever de novo, a conversa volta sozinha para "Esperando resposta".
   - Guarda quem marcou e quando. No Painel aparece "Resolvida por …", conta à parte ("· 1 resolvida") e não entra no tempo de resposta.
 - **Abas novas nas Conversas**: **Novas** (quem começou a conversar nos últimos 7 dias, a mais nova em cima, com o número em azul) e **Respondidas** (quem já teve resposta ou foi marcada como resolvida). A ordem fica: Todas, Não lidas, Aguardando, Novas, Respondidas, Excluídas.
+- Corrigido: na lista das Conversas aparecia um número solto depois do nome (1, 2, 3…); era a posição da linha, não quer dizer nada, e não aparece mais.
 - Servidor: em `cv_conversas`, as colunas `resolvida_em`, `resolvida_por`, `primeira_em` (quando a conversa começou; preenchida sozinha nas conversas que já existiam) e `mudou_em` (as outras telas se acertam em até 12 s). `cupom_criar` e `resolver` em `api/conversas.php`; `cvResolver()`, `cvSem()` e `cvVez()` em `api/conversas-lib.php`. O cupom usa `cmagCriar()` e sai pelo mesmo envio de foto do WhatsApp (`zap_enviar_img`).
 
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A lixeirinha no cantinho de cada mensagem e a aba Excluídas (4.90)

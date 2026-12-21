@@ -679,7 +679,7 @@ function htmlLinhas(L) {
   if (!L.length) return `<div class="vazio"><b>Nenhuma conversa ${E.busca ? 'com esse nome' : 'aqui'}</b>${E.conversas.some(doFoco) ? (E.filtro === 'sr' ? 'Ninguém aguardando resposta ✓' : E.filtro === 'nv' ? 'Ninguém novo nos últimos 7 dias.' : E.filtro === 'rp' ? 'Nenhuma conversa respondida ainda.' : 'Tente outro filtro.') : 'As conversas novas aparecem aqui sozinhas.'}</div>`;
   const n = E.conversas.filter(c => doFoco(c) && (aguardando(c) ?? 0) >= 3600).length;
   const faixa = n && E.filtro !== 'sr' ? `<button class="ag-faixa tap" data-filtro-ir="sr"><i class="bol" aria-hidden="true"></i><span>${n === 1 ? '1 pessoa aguardando' : n + ' pessoas aguardando'} resposta há 1 hora ou mais</span><u>Ver quem é</u></button>` : '';
-  return faixa + L.map(linhaCv).join('');
+  return faixa + L.map(c => linhaCv(c)).join('');
 }
 /* 4.40: o número no botão "Aguardando" (quem espera há até 7 dias) */
 function pintarNumAg() { const b = $('#n-ag'); if (!b) return; const n = E.conversas.filter(c => doFoco(c) && aguardando(c) != null).length; b.hidden = !n; b.textContent = n; }
