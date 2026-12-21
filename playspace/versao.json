@@ -1,5 +1,5 @@
 {
-  "versao": "4.88",
+  "versao": "4.89",
   "arquivos": [
     "Duda/convite.js",
     "Duda/cupom.js",
@@ -110,7 +110,14 @@
     "ponte/conectar-idface.sh",
     "ponte/ponte-idface.ps1",
     "sw.js",
+    "tabelas/cardapio-leca-teca.pdf",
+    "tabelas/catalogo-de-natal.pdf",
     "tabelas/dia-de-princesa.pdf",
+    "tabelas/festa-tematizada-temas.pdf",
+    "tabelas/festas-valores.pdf",
+    "tabelas/recreacao-pacotes-conta.pdf",
+    "tabelas/recreacao-pacotes-de-horas.pdf",
+    "tabelas/tabela-de-medidas.pdf",
     "tabelas/tabelas.json"
   ]
 }

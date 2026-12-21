@@ -127,6 +127,26 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .cvt-fe-t b { display: block; font-weight: 800; font-size: 15px; overflow-wrap: anywhere; } .cvt-fe-t small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.4; overflow-wrap: anywhere; }
 .cvt-ir { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 999px; background: #8E5BD0; color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
 .cvt-fe.indo .cvt-ir { background: #EADCFB; color: #4E2D7A; }
+/* 4.89: o botão Tabelas (pêssego) e a lista dos PDFs; no celular estreito os 3 botões encolhem para caber sem arrastar */
+.atalho.tb { border-color: #F4CDB4; background: #FFF2E8; color: #9A4320; } .atalho.tb svg { color: #D2693A; }
+@media (max-width: 400px) { .resp-atalhos { gap: 6px; padding-left: 12px; } .atalho { height: 36px; gap: 5px; padding: 0 11px 0 8px; font-size: 13.5px; } }
+@media (max-width: 360px) { .atalho .at-l { display: none; } }
+@media (max-width: 340px) { .resp-atalhos { padding-left: 10px; padding-right: 8px; } .atalho { padding: 0 9px 0 7px; font-size: 13px; } }
+/* (no iPad e no PC a conversa é uma coluna estreita ao lado da lista: os 3 botões se ajustam à largura da coluna, não à da tela) */
+.resp-w { container-type: inline-size; }
+@container (max-width: 400px) { .resp-atalhos { gap: 6px; padding-left: 12px; } .atalho { height: 36px; gap: 5px; padding: 0 11px 0 8px; font-size: 13.5px; } }
+@container (max-width: 360px) { .atalho .at-l { display: none; } }
+@container (max-width: 340px) { .resp-atalhos { padding-left: 10px; padding-right: 8px; } .atalho { padding: 0 9px 0 7px; font-size: 13px; } }
+.tb-lista { display: grid; gap: 8px; margin: 4px 0 14px; }
+.tb-it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.tb-env { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 11px; align-items: center; width: 100%; padding: 9px 10px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--card); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.tb-env:disabled { cursor: default; } .tb-env.indo { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(226, 91, 63, .16); }
+.tb-ic { display: grid; place-items: center; width: 40px; height: 48px; border-radius: 9px; background: var(--tc, #FFB8A3); color: #5B2A17; font-size: 10.5px; font-weight: 900; letter-spacing: .05em; box-shadow: inset 0 0 0 1px rgba(60, 30, 10, .08); }
+.tb-t b { display: block; font-weight: 800; font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; } .tb-t small { display: block; color: var(--muted); font-size: 12.5px; line-height: 1.35; overflow-wrap: anywhere; margin-top: 2px; }
+.tb-ir { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.tb-env.indo .tb-ir { background: var(--brand-soft); color: var(--brand-d); }
+.tb-ver { display: grid; place-items: center; height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-weight: 800; font-size: 13.5px; text-decoration: none; }
+@media (hover: hover) { .tb-env:not(:disabled):hover { border-color: #F0B9A4; background: #FFFBF8; } .tb-ver:hover { background: var(--card2); } }
 .pdf-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 18px; background: #FDEFF4; border: 1px solid #F2C9D6; margin: 4px 0 14px; }
 .pdf-card .ico { flex: none; display: grid; place-items: center; width: 46px; height: 56px; border-radius: 10px; background: #fff; color: #C2457A; box-shadow: 0 1px 3px rgba(155, 46, 87, .15); font-size: 11px; font-weight: 900; }
 .pdf-card b { display: block; font-size: 15px; } .pdf-card span { font-size: 13px; color: var(--muted); }
@@ -508,6 +528,7 @@ const IC = {
   play: '<path d="M7 4.5v15l12.5-7.5Z"/>', doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
   coroa: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/><path d="M5 19h14"/>',
   convite: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.6 6.6L12 12.6l8.4-6"/>',
+  tabela: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16M10 9v12"/>',
   agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'
 };
 const ic = (p, n = 22, sw = 2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -657,7 +678,7 @@ function midTroca(id, tocar) {   /* só a parte da mídia daquela mensagem muda 
 }
 /* 4.87: o Dia de Princesa (o dono: "ela clica em dia de princesa e já manda o PDF pro pai ter ciência do que tem no dia de princesa") */
 const PRINCESA = 'dia-de-princesa.pdf';
-function htmlAtalhos(c) { return c.canal === 'wa' ? `<div class="resp-atalhos"><button type="button" class="atalho tap" data-act="princesa">${ic(IC.coroa, 18)}<span>Dia de Princesa</span></button><button type="button" class="atalho cvt tap" data-act="convite">${ic(IC.convite, 18)}<span>Convite</span></button></div>` : ''; }
+function htmlAtalhos(c) { return c.canal === 'wa' ? `<div class="resp-atalhos"><button type="button" class="atalho tap" data-act="princesa" aria-label="Dia de Princesa">${ic(IC.coroa, 18)}<span><span class="at-l">Dia de </span>Princesa</span></button><button type="button" class="atalho cvt tap" data-act="convite">${ic(IC.convite, 18)}<span>Convite</span></button><button type="button" class="atalho tb tap" data-act="tabelas">${ic(IC.tabela, 18)}<span>Tabelas</span></button></div>` : ''; }
 async function princesaAbrir() {
   const c = E.aberta; if (!c) return;
   let t = (E.tabelas || []).find(x => x.arq === PRINCESA);
@@ -667,15 +688,37 @@ async function princesaAbrir() {
     <div class="pdf-card"><div class="ico">PDF</div><div><b>${esc(t.nome)}</b><span>${esc(t.desc || '')}${t.desc ? ' · ' : ''}${t.paginas} página${t.paginas > 1 ? 's' : ''}</span></div></div>
     <div class="janela-bts"><a class="bt peq tap" href="../tabelas/${esc(t.arq)}" target="_blank" rel="noopener">Ver o PDF</a><button class="bt forte tap" data-act="princesa-env" data-arq="${esc(t.arq)}">${ic(IC.enviar, 18)}<span>Mandar agora</span></button></div>`);
 }
-async function princesaMandar(arq) {
+async function princesaMandar(arq) { return tabelaMandar(arq, null, 'Dia de Princesa enviado ✓'); }
+/* 4.89 (o dono: "depois aqui eu também quero a parte escrito tabelas, onde vai ter todos os PDFs que a gente refez ... com preço de festa,
+   preço de não sei o que"; e antes: "abre a tabela e ela clica e envia na mensagem"): o botão Tabelas na conversa do WhatsApp, ao lado do
+   Convite. Abre os PDFs da pasta tabelas/ (com o nome de cada um, da lista tabelas/tabelas.json); tocar numa tabela manda o PDF na hora,
+   pelo número da conversa; "Ver" abre o PDF antes. */
+const tbTam = n => n >= 2097152 ? ' · ' + (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : '';
+function tabelaHtml(t) {
+  return `<div class="tb-it"><button type="button" class="tb-env tap" data-act="tabela-env" data-arq="${esc(t.arq)}" style="--tc:${esc(t.cor)}"><span class="tb-ic" aria-hidden="true">PDF</span><span class="tb-t"><b>${esc(t.nome)}</b><small>${esc(t.desc || '')}${t.desc ? ' · ' : ''}${t.paginas} página${t.paginas > 1 ? 's' : ''}${tbTam(t.tam || 0)}</small></span><span class="tb-ir">${ic(IC.enviar, 17)}</span></button><a class="tb-ver tap" href="../tabelas/${esc(t.arq)}" target="_blank" rel="noopener" aria-label="Ver o PDF ${esc(t.nome)}">Ver</a></div>`;
+}
+async function tabelasAbrir() {
   const c = E.aberta; if (!c) return;
+  const f = janela(`<h3>Tabelas</h3><p>Toque na tabela e o PDF vai na hora para <b>${esc(c.nome)}</b> pelo WhatsApp de <b>${esc(contaNome(c) || 'loja')}</b>. Para olhar antes, toque em <b>Ver</b>.</p><div class="tb-lista"><p class="cvt-nada">Abrindo as tabelas…</p></div>
+    <div class="janela-bts"><button class="bt peq tap" data-act="fechar">Fechar</button></div>`);
+  let L = null; try { const d = await api('tabelas'); L = d.tabelas || []; E.tabelas = L; }
+  catch (e) { const l = f.isConnected && f.querySelector('.tb-lista'); if (l) l.innerHTML = `<p class="cvt-nada">${esc(e.message)}</p>`; return; }
+  const l = f.isConnected && f.querySelector('.tb-lista'); if (!l) return;
+  l.innerHTML = L.length ? L.map(tabelaHtml).join('') : '<p class="cvt-nada">Nenhuma tabela no sistema. Atualize o Play Space.</p>';
+}
+async function tabelaMandar(arq, el, ok) {
+  const c = E.aberta; if (!c) return;
+  const t = (E.tabelas || []).find(x => x.arq === arq), sp = el && el.querySelector('.tb-ir');
+  if (el) { el.classList.add('indo'); el.disabled = true; if (sp) sp.textContent = 'Enviando…'; }
   if (!E.tabK || E.tabK.id !== c.id || E.tabK.arq !== arq) E.tabK = { id: c.id, arq, chave: novaChave() };   /* (tentar de novo não manda duas vezes) */
-  const d = await api('zap_tabela', { id: c.id, arq, chave: E.tabK.chave }); E.tabK = null; fecharJanela();
+  let d; try { d = await api('zap_tabela', { id: c.id, arq, chave: E.tabK.chave }); }
+  catch (e) { if (el && el.isConnected) { el.classList.remove('indo'); el.disabled = false; if (sp) sp.innerHTML = ic(IC.enviar, 17); } if (el) return toast(e.message, 7000); throw e; }
+  E.tabK = null; fecharJanela();
   const j = E.conversas.findIndex(x => x.id === c.id); if (j >= 0) E.conversas[j] = { ...E.conversas[j], ...d.linha };
   E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
   if (E.aberta && E.aberta.id === c.id) { if (!E.msgs.some(m => m.id === d.mensagem.id)) E.msgs.push(d.mensagem); const L = d.linha; E.aberta = { ...E.aberta, ultima: L.ultima, ultimaDe: L.ultimaDe, em: L.em, naoLidas: 0, semResposta: L.semResposta, aguarda: L.aguarda, resp: d.resp }; pintarConversa(true); }
   if (E.tela === 'conversas') pintarLista();
-  toast('Dia de Princesa enviado ✓');
+  toast(ok || (t ? t.nome : 'Tabela') + ' enviada ✓');
 }
 /* 4.88: o Convite (o dono: "coloca do lado desse dia de princesa ... o convite do K-pop ... ela seleciona K-pop e já manda automaticamente na
    conversa. Entendeu? Essa automação, essa agilidade"). As festas são as do botão Convite da recepção (Play Space → Ajustes → Convites das
@@ -1607,6 +1650,8 @@ document.addEventListener('click', async e => {
   if (a === 'princesa-env') return ocupado(() => princesaMandar(el.dataset.arq));
   if (a === 'convite') return ocupado(conviteAbrir);   /* 4.88 */
   if (a === 'convite-env') return ocupado(() => conviteMandar(+el.dataset.id, el));
+  if (a === 'tabelas') return ocupado(tabelasAbrir);   /* 4.89 */
+  if (a === 'tabela-env') return ocupado(() => tabelaMandar(el.dataset.arq, el));
   if (a === 'cv-ant' || a === 'cv-prox') return passaCv(a === 'cv-prox' ? 1 : -1);
   if (a === 'nao-lida') return ocupado(async () => { await api('lida', { id: E.aberta.id, naoLida: true }); const c = E.conversas.find(x => x.id === E.aberta.id); if (c) c.naoLidas = 1; E.aberta = null; history.replaceState(null, '', '#'); desenhar(); toast('Marcada como não lida'); });
   if (a === 'zr-salvar') return ocupado(async () => { const d = await api('zr_salvar', { chave: $('#zr-chave').value.trim() }); E.contas = d.contas; E.zrLista = d.zernio; E.zrErro = ''; E.zrTrocar = false; desenhar();

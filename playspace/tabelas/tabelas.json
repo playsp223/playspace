@@ -1,4 +1,18 @@
 [
+  { "arq": "festas-valores.pdf", "nome": "Festas · Nossos valores", "desc": "Pacotes de 10 a 30 crianças, dias de semana e fim de semana", "envio": "Play Space - Festas - Nossos valores.pdf",
+    "legenda": "🎉 Festas no Play Space: nossos pacotes e valores.", "cor": "#FFB8A3", "paginas": 1 },
   { "arq": "dia-de-princesa.pdf", "nome": "Dia de Princesa", "desc": "O que tem no dia e os valores", "envio": "Play Space - Dia de Princesa.pdf",
-    "legenda": "👑 Dia de Princesa no Play Space: tudo o que tem no dia e os valores.", "cor": "#F7C6D6", "paginas": 1 }
+    "legenda": "👑 Dia de Princesa no Play Space: tudo o que tem no dia e os valores.", "cor": "#F7C6D6", "paginas": 1 },
+  { "arq": "recreacao-pacotes-de-horas.pdf", "nome": "Recreação · Pacotes de horas", "desc": "5, 10 e 15 horas, com o valor da hora e da meia hora", "envio": "Play Space - Recreacao - Pacotes de horas.pdf",
+    "legenda": "⏰ Recreação no Play Space: os pacotes de 5, 10 e 15 horas.", "cor": "#D5EBCF", "paginas": 1 },
+  { "arq": "recreacao-pacotes-conta.pdf", "nome": "Pacotes de horas · a conta", "desc": "Os mesmos pacotes em formato de planilha, passo a passo", "envio": "Play Space - Pacotes de horas - a conta.pdf",
+    "legenda": "🧮 Pacotes de horas do Play Space: a conta, passo a passo.", "cor": "#D5EBCF", "paginas": 1 },
+  { "arq": "festa-tematizada-temas.pdf", "nome": "Festa tematizada · Nossos temas", "desc": "Todos os temas, por grupo", "envio": "Play Space - Nossos temas.pdf",
+    "legenda": "✨ Festa tematizada no Play Space: todos os nossos temas.", "cor": "#FDB94A", "paginas": 1 },
+  { "arq": "cardapio-leca-teca.pdf", "nome": "Cardápio Leca Teca", "desc": "Bolos, docinhos, salgadinhos e bebidas da festa", "envio": "Play Space - Cardapio Leca Teca.pdf",
+    "legenda": "🎂 Cardápio Leca Teca: bolos, docinhos, salgadinhos e bebidas da festa.", "cor": "#FFE3B8", "paginas": 1 },
+  { "arq": "tabela-de-medidas.pdf", "nome": "Tabela de medidas · fantasias", "desc": "Guia de tamanhos dos vestidos", "envio": "Play Space - Tabela de medidas.pdf",
+    "legenda": "📏 Tabela de medidas das fantasias: para escolher o tamanho certo.", "cor": "#E4DCF5", "paginas": 1 },
+  { "arq": "catalogo-de-natal.pdf", "nome": "Catálogo de Natal · Casa Tom", "desc": "Brinquedos e presentes de Natal, com os preços", "envio": "Play Space - Catalogo de Natal.pdf",
+    "legenda": "🎄 Catálogo de Natal da Casa Tom: brinquedos e presentes, com os preços.", "cor": "#C9E4F2", "paginas": 17 }
 ]

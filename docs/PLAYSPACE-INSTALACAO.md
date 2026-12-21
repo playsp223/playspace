@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Tabelas na conversa do WhatsApp: todos os PDFs com o nome, toca e manda (4.89)
+
+O dono: "Depois aqui eu também quero a parte escrito tabelas, onde vai ter todos os PDFs que a gente refez. Aí você pode anexar todos aí." "A gente fez, se não me engano, uns 3, 4 dias atrás, com preço de festa, preço de não sei o que." E antes: "Aí abre a tabela e ela clica e envia na mensagem."
+
+- **Botão Tabelas na conversa do WhatsApp** (app da Duda e Insta), em pêssego, ao lado do Dia de Princesa e do Convite, em cima da caixa de resposta. Os 3 botões cabem lado a lado em todas as telas: no celular estreito (até 360 px) e na coluna da conversa do iPad o primeiro vira só "Princesa".
+- Abre a janela **Tabelas** com os 8 PDFs, cada um com o nome, o que tem e quantas páginas: Festas · Nossos valores; Dia de Princesa; Recreação · Pacotes de horas; Pacotes de horas · a conta; Festa tematizada · Nossos temas; Cardápio Leca Teca; Tabela de medidas · fantasias; Catálogo de Natal · Casa Tom (17 páginas, 7,7 MB).
+- **Tocar na tabela manda o PDF na hora** para o cliente da conversa, pelo número da conversa, com o nome do arquivo ("Play Space - Festas - Nossos valores.pdf") e uma legenda curta. O PDF aparece na conversa como documento mandado pela loja e a conversa conta como respondida. Tocar duas vezes não manda duas vezes. **Ver** abre o PDF antes de mandar.
+- Os PDFs ficam em `playspace/tabelas/` e a lista (nome, descrição, nome do arquivo no WhatsApp, legenda, cor, páginas) em `playspace/tabelas/tabelas.json`. Para pôr uma tabela nova: o PDF na pasta (nome em minúsculas, sem acento, com hífen) e uma linha no `tabelas.json`. A atualização do Play Space leva os PDFs junto.
+- Servidor: o mesmo da 4.87 (`tabelas` e `zap_tabela` em `api/conversas.php`; `tabelasLista()` e `zapEnviarTabela()` em `api/conversas-lib.php`, que manda pela Evolution com `sendMedia`, documento). O botão Dia de Princesa continua igual e usa o mesmo envio.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O Convite no alto do app da Duda e na conversa do WhatsApp: escolhe a festa e já manda (4.88)
 
 O dono: "Aqui faltam lá em cima o convite, a opção convite." "Aí tem que ter tanta conversa quanto aí, lá em cima, do lado do cupom mágico." "Você pode colocar do lado desse dia de princesa. O convite do K-pop, o convite, né? Aí lá ela seleciona K-pop e já manda automaticamente na conversa. Entendeu? Essa automação, essa agilidade nisso, de poder fazer as coisas direto pela conversa aí."
