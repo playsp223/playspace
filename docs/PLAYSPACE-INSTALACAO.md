@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A lixeirinha no cantinho de cada mensagem e a aba Excluídas (4.90)
+
+O dono: "Outra coisa, chat, eu quero um botão de lixeirinha caso elas queiram excluir algum tipo de mensagem. E ele vai ficar numa aba excluídos." E depois, com o print da conversa no computador: "Eu quero uma lixeirinha no cantinho para me poder excluir a mensagem quando for preciso."
+
+- **A lixeirinha** fica no cantinho de cada mensagem da conversa (app da Duda e Insta), do lado de fora do balão, no alto: à esquerda nas mensagens da loja e à direita nas do cliente. Fica clarinha e acende quando o mouse passa por cima; no celular, é só tocar.
+- Tocar abre **"Apagar a mensagem?"** com a mensagem em cima e as opções:
+  - **Apagar para todos** (só nas mensagens que a loja mandou pelo WhatsApp, nos 2 primeiros dias): some também do WhatsApp do cliente; lá aparece "Mensagem apagada", como quando se apaga no celular.
+  - **Tirar só daqui**: some só do sistema; no WhatsApp continua.
+  - A mensagem do cliente (e a do Instagram) só sai daqui: no WhatsApp ou no Instagram dele continua. Depois de 2 dias a da loja também só sai daqui (o WhatsApp não deixa mais apagar para o cliente), e a janela avisa.
+- **Nada se perde**: a mensagem que sai vai para a aba **Excluídas** (ao lado de Aguardando, com o número em cinza). Lá aparece de quem era a conversa, a mensagem, se foi "Apagada para todos" ou "Tirada daqui", quem apagou e quando. **Trazer de volta** põe a mensagem de novo na conversa (a que foi apagada para todos volta só aqui, com o aviso "apagada para o cliente"). Tocar na linha abre a conversa.
+- A conversa fica certa sozinha: o resumo na lista, o "Aguardando" e o Painel deixam de contar a mensagem que saiu (apagar a mensagem de um cliente que só mandou propaganda tira ele do Aguardando). As outras telas abertas (outro celular, o computador) se acertam na próxima olhada (até 12 s). A conferência do WhatsApp não traz de volta o que foi apagado.
+- Servidor: em `cv_mensagens`, as colunas `apagada_em`, `apagada_por`, `apagada_todos` e `mudou_em` (a mensagem fica guardada, só marcada). `msg_apagar`, `msg_voltar` e `excluidas` em `api/conversas.php`; `cvMsgApagar()`, `cvMsgVoltar()`, `cvExcluidas()` e `cvExclConta()` em `api/conversas-lib.php`. Apagar para todos usa a Evolution (`DELETE /chat/deleteMessageForEveryone/{instância}`, com o número da mensagem, o número do cliente e `fromMe`); só sai quando o número da mensagem veio do WhatsApp (se não veio, a janela avisa e dá para tirar só daqui).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Tabelas na conversa do WhatsApp: todos os PDFs com o nome, toca e manda (4.89)
 
 O dono: "Depois aqui eu também quero a parte escrito tabelas, onde vai ter todos os PDFs que a gente refez. Aí você pode anexar todos aí." "A gente fez, se não me engano, uns 3, 4 dias atrás, com preço de festa, preço de não sei o que." E antes: "Aí abre a tabela e ela clica e envia na mensagem."

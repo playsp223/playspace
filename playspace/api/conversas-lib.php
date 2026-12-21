@@ -38,6 +38,13 @@ function cvTabelas(): void {
   $tem = false; foreach ($db->query('PRAGMA table_info(cv_conversas)')->fetchAll() as $c) if ((string)$c['name'] === 'lid') $tem = true;
   if (!$tem) { try { $db->exec("ALTER TABLE cv_conversas ADD COLUMN lid TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { } }
   $db->exec('CREATE INDEX IF NOT EXISTS cv_conversas_lid ON cv_conversas (lid)');
+  /* 4.90: a lixeirinha. A mensagem apagada não sai da tabela (a conferência do WhatsApp não traz de volta): fica marcada e vai para
+     Excluídas, de onde volta. "apagada_todos" = apagada também no WhatsApp do cliente; "mudou_em" avisa as outras telas abertas */
+  $cm = array_map(fn($c) => (string)$c['name'], $db->query('PRAGMA table_info(cv_mensagens)')->fetchAll());
+  foreach (['apagada_em' => 'TEXT', 'apagada_por' => "TEXT NOT NULL DEFAULT ''", 'apagada_todos' => 'INTEGER NOT NULL DEFAULT 0', 'mudou_em' => 'TEXT'] as $col => $tipo)
+    if (!in_array($col, $cm, true)) { try { $db->exec("ALTER TABLE cv_mensagens ADD COLUMN $col $tipo"); } catch (Throwable $e) { } }
+  $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_apagada ON cv_mensagens (apagada_em)');
+  $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_mudou ON cv_mensagens (mudou_em)');
 }
 function cvCfg(): array { $c = cfg('conversas', null); return (is_array($c) ? $c : []) + CV_PADRAO; }
 function cvTxt(string $s, int $max): string { $s = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s)); return mb_substr($s, 0, $max); }
@@ -103,8 +110,8 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
 const CV_RESUMO = ['texto' => 'Mensagem', 'foto' => '📷 Foto', 'video' => '🎬 Vídeo', 'audio' => '🎤 Áudio', 'arquivo' => '📎 Arquivo', 'figurinha' => 'Figurinha', 'outro' => 'Mensagem'];
 /* 4.87: a linha da conversa refeita pelas mensagens guardadas (a última, quando o cliente falou e quando a loja respondeu) */
 function cvRefazResumo(int $id, int $maisNaoLidas = 0): void {
-  $db = db(); $u = $db->prepare('SELECT de, texto, tipo, quando FROM cv_mensagens WHERE conversa_id = ? ORDER BY quando DESC, id DESC LIMIT 1'); $u->execute([$id]); $x = $u->fetch();
-  $q = $db->prepare("SELECT MAX(CASE WHEN de = 'cliente' THEN quando END), MAX(CASE WHEN de = 'loja' THEN quando END) FROM cv_mensagens WHERE conversa_id = ?"); $q->execute([$id]); $mx = $q->fetch(PDO::FETCH_NUM) ?: [null, null];
+  $db = db(); $u = $db->prepare('SELECT de, texto, tipo, quando FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL ORDER BY quando DESC, id DESC LIMIT 1'); $u->execute([$id]); $x = $u->fetch();
+  $q = $db->prepare("SELECT MAX(CASE WHEN de = 'cliente' THEN quando END), MAX(CASE WHEN de = 'loja' THEN quando END) FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL"); $q->execute([$id]); $mx = $q->fetch(PDO::FETCH_NUM) ?: [null, null];
   $resumo = $x ? ((string)$x['texto'] !== '' ? (string)$x['texto'] : (CV_RESUMO[(string)$x['tipo']] ?? 'Mensagem')) : '';
   $db->prepare('UPDATE cv_conversas SET ultima = ?, ultima_de = ?, ultima_em = ?, cliente_em = ?, loja_em = ?, nao_lidas = nao_lidas + ? WHERE id = ?')
     ->execute([mb_substr($resumo, 0, 300), $x ? (string)$x['de'] : '', $x ? (string)$x['quando'] : null, $mx[0], $mx[1], $maisNaoLidas, $id]);
@@ -153,7 +160,7 @@ function cvComEspera(array $rows): array {
   $desde = [];
   foreach (array_chunk($ids, 300) as $parte) {
     $ph = implode(',', array_fill(0, count($parte), '?'));
-    $q = db()->prepare("SELECT m.conversa_id, MIN(m.quando) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.conversa_id IN ($ph) AND m.de = 'cliente' AND (c.loja_em IS NULL OR m.quando > c.loja_em) GROUP BY m.conversa_id");
+    $q = db()->prepare("SELECT m.conversa_id, MIN(m.quando) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.conversa_id IN ($ph) AND m.de = 'cliente' AND m.apagada_em IS NULL AND (c.loja_em IS NULL OR m.quando > c.loja_em) GROUP BY m.conversa_id");
     $q->execute($parte); foreach ($q->fetchAll(PDO::FETCH_NUM) as $x) $desde[(int)$x[0]] = (string)$x[1];
   }
   return array_map(fn($c) => cvPublica($c) + ['aguarda' => $sem($c) ? ($desde[(int)$c['id']] ?? (string)$c['cliente_em']) : ''], $rows);
@@ -178,12 +185,12 @@ function cvPainel(string $per, string $canal, string $conta = ''): array {   /* 
   cvTabelas(); $db = db(); $agora = agoraTs();
   $ini = $per === 'hoje' ? (int)strtotime(date('Y-m-d 00:00:00', $agora)) : $agora - (int)$per * 86400;
   $pq = [cvQuando($ini)]; if ($canal !== '') $pq[] = $canal; if ($conta !== '') $pq[] = $conta;
-  $q = $db->prepare("SELECT DISTINCT m.conversa_id FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.de = 'cliente' AND m.quando >= ?" . ($canal !== '' ? ' AND c.canal = ?' : '') . ($conta !== '' ? ' AND c.conta = ?' : ''));
+  $q = $db->prepare("SELECT DISTINCT m.conversa_id FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.de = 'cliente' AND m.apagada_em IS NULL AND m.quando >= ?" . ($canal !== '' ? ' AND c.canal = ?' : '') . ($conta !== '' ? ' AND c.conta = ?' : ''));
   $q->execute($pq); $ids = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
   $P = []; $tempos = [];
   foreach (array_chunk($ids, 300) as $parte) {
     $ph = implode(',', array_fill(0, count($parte), '?'));
-    $m = $db->prepare("SELECT conversa_id, de, quando FROM cv_mensagens WHERE conversa_id IN ($ph) AND quando >= ? ORDER BY conversa_id, quando, id"); $m->execute(array_merge($parte, [cvQuando($ini - 7 * 86400)]));
+    $m = $db->prepare("SELECT conversa_id, de, quando FROM cv_mensagens WHERE conversa_id IN ($ph) AND apagada_em IS NULL AND quando >= ? ORDER BY conversa_id, quando, id"); $m->execute(array_merge($parte, [cvQuando($ini - 7 * 86400)]));
     $por = []; foreach ($m->fetchAll() as $x) $por[(int)$x['conversa_id']][] = $x;
     $c = $db->prepare("SELECT * FROM cv_conversas WHERE id IN ($ph)"); $c->execute($parte); $cv = []; foreach ($c->fetchAll() as $x) $cv[(int)$x['id']] = $x;
     foreach ($por as $id => $L) {
@@ -621,6 +628,7 @@ function zapContatos(string $id): int {
    conectaram antes da 4.67 e atualiza os nomes e as fotos */
 function zapMarca(): array {   /* 4.67: o que a aba WhatsApp compara a cada 3 s: a última mensagem guardada e o estado dos números */
   $est = implode('|', array_map(fn($x) => (string)$x['id'] . ':' . ((string)($x['conectado_em'] ?? '') !== '' ? 1 : 0) . ':' . (string)($x['erro'] ?? ''), zapCfg()['contas']));
+  $est .= '|' . (string)db()->query('SELECT MAX(mudou_em) FROM cv_mensagens')->fetchColumn();   /* 4.90: e a lixeirinha (apagou ou voltou uma mensagem) */
   return ['marca' => (int)db()->query('SELECT MAX(id) FROM cv_mensagens')->fetchColumn(), 'numeros' => substr(sha1($est), 0, 12)];
 }
 function zapManutencaoDepois(): void {
@@ -794,6 +802,70 @@ function zapEnviarTabela(int $id, string $arq, string $chave = ''): array {
   if ($x && $arqK !== '') @file_put_contents($arqK, (string)$x['id']);
   if ($x) $x['doc'] = zapDocUrl((int)$x['id']);
   return $x ?: ['id' => 0, 'de' => 'loja', 'texto' => '📎 ' . $t['nome'] . ' (PDF)', 'tipo' => 'arquivo', 'midia' => '', 'em' => agora()];
+}
+
+/* 4.90 (o dono: "eu quero um botão de lixeirinha caso elas queiram excluir algum tipo de mensagem. E ele vai ficar numa aba excluídos";
+   depois, com o print da conversa: "eu quero uma lixeirinha no cantinho para me poder excluir a mensagem quando for preciso").
+   Apagar não tira a mensagem da tabela: ela fica marcada (some da conversa, do resumo, da espera e do Painel) e vai para Excluídas, de
+   onde volta. A mensagem que a loja mandou pelo WhatsApp também pode ser apagada para todos (some do WhatsApp do cliente; lá fica
+   "Mensagem apagada"), como no celular: só nos 2 primeiros dias, e só quando o número da mensagem veio do WhatsApp. */
+const CV_APAGAR_TODOS = 172800;
+function cvMsgAcha(int $id): array {
+  cvTabelas(); $q = db()->prepare('SELECT m.*, c.canal, c.conta, c.contato, c.tel, c.nome AS cv_nome FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.id = ?');
+  $q->execute([$id]); $x = $q->fetch(); if (!$x) throw new RuntimeException('Esta mensagem não está mais na conversa. Abra a conversa de novo.'); return $x;
+}
+/* o número da mensagem no WhatsApp ('' quando não dá para saber: o envio que não devolveu o número fica com um número nosso) */
+function cvExtWa(string $ext): string {
+  if (strncmp($ext, 'env:', 4) === 0) { $x = substr($ext, 4); return preg_match('/^[0-9A-Z]{8,80}$/', $x) ? $x : ''; }   /* (o número do WhatsApp é em maiúsculas; o nosso, não) */
+  return preg_match('/^[A-Za-z0-9]{8,80}$/', $ext) && !preg_match('/^h[0-9a-f]{24}$/', $ext) ? $ext : '';   /* ("h" + 24: o número que o sistema inventa quando a mensagem veio sem) */
+}
+function cvPodeTodos(array $m): bool {
+  return (string)$m['canal'] === 'wa' && (string)$m['de'] === 'loja' && empty($m['apagada_todos']) && cvExtWa((string)$m['ext_id']) !== ''
+    && agoraTs() - (int)strtotime((string)$m['quando']) < CV_APAGAR_TODOS;
+}
+function cvMsgApagar(int $id, bool $todos, string $por): array {
+  $m = cvMsgAcha($id); $db = db();
+  if ($m['apagada_em'] !== null && (!$todos || !empty($m['apagada_todos']))) return $m;   /* (tocou duas vezes) */
+  if ($todos) {
+    if ((string)$m['canal'] !== 'wa' || (string)$m['de'] !== 'loja') throw new RuntimeException('Só dá para apagar para todos o que a loja mandou pelo WhatsApp. Esta sai só daqui.');
+    if (agoraTs() - (int)strtotime((string)$m['quando']) >= CV_APAGAR_TODOS) throw new RuntimeException('Já passou de 2 dias: o WhatsApp não deixa mais apagar para o cliente. Dá para tirar só daqui.');
+    $mid = cvExtWa((string)$m['ext_id']);
+    if ($mid === '') throw new RuntimeException('O WhatsApp não devolveu o número desta mensagem, então não dá para apagar para o cliente daqui. Tire só daqui e apague no celular da loja.');
+    $z = zapCfg(); $conta = zapConta($z, (string)$m['conta']); $e = zapEvo($z, $conta);
+    $jid = (string)$m['tel'] !== '' ? (string)$m['tel'] . '@s.whatsapp.net' : (strpos((string)$m['contato'], '@') !== false ? (string)$m['contato'] : (string)$m['contato'] . '@s.whatsapp.net');
+    [$st, $j, $raw] = http('DELETE', evoBase($e) . '/chat/deleteMessageForEveryone/' . rawurlencode($e['instancia']), evoCab($e), ['id' => $mid, 'remoteJid' => $jid, 'fromMe' => true], 40);
+    if ($st === 401 || $st === 403) throw new RuntimeException('O servidor do WhatsApp recusou a chave (apikey). Confira em Insta → Contas.');
+    if ($st >= 400) {
+      $det = is_array($j) ? ($j['response']['message'] ?? null) : null;
+      $det = is_array($det) ? implode(' ', array_map(fn($x) => is_string($x) ? $x : (string)json_encode($x, JSON_UNESCAPED_UNICODE), $det)) : (string)$det;
+      $msg = trim($det) !== '' ? cvTxt($det, 200) : msgErro($j, $raw, $st);
+      if (preg_match('/connection closed|not connected|connection lost|desconect/i', $msg . ' ' . (string)$raw)) throw new RuntimeException('O WhatsApp de ' . (string)$conta['nome'] . ' está desconectado. Ligue de novo no Insta → Contas.');
+      throw new RuntimeException('O WhatsApp não apagou a mensagem: ' . $msg);
+    }
+  }
+  $db->prepare('UPDATE cv_mensagens SET apagada_em = COALESCE(apagada_em, ?), apagada_por = ?, apagada_todos = MAX(apagada_todos, ?), mudou_em = ? WHERE id = ?')
+    ->execute([agora(), cvTxt($por, 80), $todos ? 1 : 0, agora(), $id]);
+  cvRefazResumo((int)$m['conversa_id']);
+  return cvMsgAcha($id);
+}
+function cvMsgVoltar(int $id): array {
+  $m = cvMsgAcha($id);
+  if ($m['apagada_em'] !== null) { db()->prepare("UPDATE cv_mensagens SET apagada_em = NULL, apagada_por = '', mudou_em = ? WHERE id = ?")->execute([agora(), $id]); cvRefazResumo((int)$m['conversa_id']); }
+  return cvMsgAcha($id);
+}
+/* a aba Excluídas: as mensagens apagadas (as mais novas primeiro), com a conversa de cada uma */
+function cvExcluidas(string $canal = ''): array {
+  cvTabelas(); $db = db(); $p = []; $w = 'm.apagada_em IS NOT NULL'; if ($canal !== '') { $w .= ' AND c.canal = ?'; $p[] = $canal; }
+  $q = $db->prepare("SELECT m.id, m.conversa_id, m.de, m.texto, m.tipo, m.quando, m.apagada_em, m.apagada_por, m.apagada_todos FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE $w ORDER BY m.apagada_em DESC, m.id DESC LIMIT 300");
+  $q->execute($p); $L = $q->fetchAll(); $ids = array_values(array_unique(array_map(fn($x) => (int)$x['conversa_id'], $L))); $cv = [];
+  foreach (array_chunk($ids, 300) as $parte) { $ph = implode(',', array_fill(0, count($parte), '?')); $c = $db->prepare("SELECT * FROM cv_conversas WHERE id IN ($ph)"); $c->execute($parte); foreach ($c->fetchAll() as $x) $cv[(int)$x['id']] = cvPublica($x) + ['contaNome' => cvContaNome((string)$x['canal'], (string)$x['conta'])]; }
+  return array_values(array_filter(array_map(fn($x) => isset($cv[(int)$x['conversa_id']]) ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'em' => (string)$x['quando'],
+    'apagadaEm' => (string)$x['apagada_em'], 'por' => (string)$x['apagada_por'], 'todos' => (int)$x['apagada_todos'] === 1, 'cv' => $cv[(int)$x['conversa_id']]] : null, $L)));
+}
+function cvExclConta(): array {   /* quantas em Excluídas, por canal (o número no botão) */
+  cvTabelas(); $r = ['wa' => 0, 'ig' => 0];
+  foreach (db()->query('SELECT c.canal, COUNT(*) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.apagada_em IS NOT NULL GROUP BY c.canal')->fetchAll(PDO::FETCH_NUM) as $x) $r[(string)$x[0]] = (int)$x[1];
+  return $r;
 }
 
 /* 4.87: a conferência do WhatsApp (o que o aviso da Evolution não trouxe). O dono: "se eu respondo por fora do sistema, no WhatsApp, ele não

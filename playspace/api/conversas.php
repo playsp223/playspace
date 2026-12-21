@@ -43,14 +43,17 @@ switch ($acao) {
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     zapConferirDepois();   /* 4.87: e o WhatsApp (a resposta dada no celular), no máximo a cada 90 s */
     $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca()]);
+    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca(), 'excl' => cvExclConta()]);
   }
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     zapConferirDepois((int)($in['aberta'] ?? 0));   /* 4.87 (e a conversa aberta na tela) */
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca(), 'agora' => agora()]);   /* 3.87: e a marca da Agenda */
-    responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
+    /* 4.90: e as conversas em que alguém apagou ou trouxe de volta uma mensagem desde a última olhada (a tela manda a hora do servidor que recebeu) */
+    $desde = preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', (string)($in['desde'] ?? '')) ? (string)$in['desde'] : ''; $mud = false;
+    if ($desde !== '') { $x = $db->prepare('SELECT 1 FROM cv_mensagens WHERE mudou_em >= ? LIMIT 1'); $x->execute([$desde]); $mud = (bool)$x->fetchColumn(); }
+    if ($ult <= $marca && !$mud) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca(), 'agora' => agora(), 'excl' => cvExclConta()]);   /* 3.87: e a marca da Agenda */
+    responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?' . ($mud ? ' OR mudou_em >= ?' : '') . ')', $mud ? [$marca, $desde] : [$marca], 200), 'ag' => agMarca(), 'excl' => cvExclConta()]);
   }
   case 'painel': {   /* 4.31: quem chamou no período, quem foi respondido e em quanto tempo (as bolinhas) */
     $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
@@ -68,8 +71,10 @@ switch ($acao) {
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
     $antes = (int)($in['antes'] ?? 0); if ((string)$c['canal'] === 'wa' && !$antes) zapConferirDepois($id);   /* 4.87: as últimas dela no WhatsApp (o que o celular respondeu) */
-    $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE conversa_id = ?' . ($antes ? ' AND id < ?' : '') . ' ORDER BY quando DESC, id DESC LIMIT 400'); $m->execute($antes ? [$id, $antes] : [$id]);
-    $M = array_reverse(array_map(fn($x) => ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']], $m->fetchAll()));
+    $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando, ext_id, apagada_todos FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL' . ($antes ? ' AND id < ?' : '') . ' ORDER BY quando DESC, id DESC LIMIT 400'); $m->execute($antes ? [$id, $antes] : [$id]);
+    /* 4.90: sem as apagadas; "todos" = a lixeirinha pode apagar também no WhatsApp do cliente; "apCli" = já apagada lá (e trazida de volta só aqui) */
+    $M = array_reverse(array_map(fn($x) => ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']]
+      + ((string)$c['canal'] === 'wa' && (string)$x['de'] === 'loja' ? ['todos' => cvPodeTodos($x + ['canal' => 'wa'])] : []) + ((int)$x['apagada_todos'] === 1 ? ['apCli' => true] : []), $m->fetchAll()));
     if ((string)$c['canal'] === 'wa') foreach ($M as $i => $x) if ($x['tipo'] === 'arquivo') $M[$i]['doc'] = zapDocUrl($x['id']);   /* 4.87: o documento abre num toque */
     if ((int)$c['nao_lidas'] > 0 && empty($in['naoMarcar'])) { $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]); $c['nao_lidas'] = 0; }
     $ps = null; if ($c['ps_id'] !== null) { $k = $db->prepare('SELECT id, nome, resp FROM criancas WHERE id = ?'); $k->execute([(int)$c['ps_id']]); $x = $k->fetch(); if ($x) $ps = ['id' => (int)$x['id'], 'nome' => (string)$x['nome'], 'resp' => (string)$x['resp']]; }
@@ -80,6 +85,13 @@ switch ($acao) {
     $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
     responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]);
   }
+  /* 4.90: a lixeirinha (apagar daqui ou para todos), Excluídas e trazer de volta */
+  case 'msg_apagar': case 'msg_voltar': {
+    $mid = (int)($in['id'] ?? 0); $x = $acao === 'msg_apagar' ? cvMsgApagar($mid, !empty($in['todos']), (string)$u['nome']) : cvMsgVoltar($mid);
+    $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([(int)$x['conversa_id']]); $c = $q->fetch();
+    responder(['linha' => $c ? cvComEspera([$c])[0] : null, 'todos' => (int)$x['apagada_todos'] === 1, 'excl' => cvExclConta()]);
+  }
+  case 'excluidas': { $canal = (string)($in['canal'] ?? ''); responder(['excluidas' => cvExcluidas(in_array($canal, ['ig', 'wa'], true) ? $canal : ''), 'excl' => cvExclConta()]); }
   /* 4.87: os PDFs para mandar ao cliente (o Dia de Princesa) e o envio de um deles pelo WhatsApp da loja, de dentro da conversa */
   case 'tabelas': responder(['tabelas' => tabelasLista()]);
   case 'zap_tabela': {
