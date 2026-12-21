@@ -312,6 +312,8 @@ button.pn-t[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 
 .cv.ag-atraso { background: #FCEAE6; } .cv.ag-atraso:hover { background: #F9DDD7; } .cv.ag-espera { background: #FDF5E2; } .cv.ag-espera:hover { background: #FAEDCB; }
 .cv[aria-current="true"].ag-atraso, .cv[aria-current="true"].ag-espera { background: var(--brand-soft); }
 .cv-esp { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-esp.res { color: #2E7D4F; } .cv-esp.res svg { flex: none; }   /* 4.92: "Resolvida por …" na aba Resolvidas */
+.mi-rs svg { color: #3F9B62; } .mi-sr svg { color: var(--red); }   /* 4.92: Não respondidas e Resolvidas na lateral */
 .cv-esp .bol { width: 9px; height: 9px; box-shadow: none; } .cv-esp.atraso { color: var(--red); } .cv-esp.espera { color: var(--amber); }
 .ag-faixa { width: calc(100% - 8px); display: flex; align-items: center; gap: 10px; margin: 2px 4px 8px; padding: 11px 14px; border-radius: 16px; border: 0; background: #D9483B; color: #fff; font-weight: 800; font-size: 14.5px; text-align: left; box-shadow: 0 8px 18px rgba(217, 72, 59, .25); }
 .ag-faixa span { flex: 1; min-width: 0; } .ag-faixa u { flex: none; text-decoration: none; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, .22); font-size: 13px; }
@@ -631,43 +633,52 @@ function semLogin(msg) {
 
 /* ---------- o desenho ---------- */
 function desenhar() {
-  const nl = naoLidasTotal(), nav = FOCO === 'wa' ? [['zap', 'WhatsApps', IC.wa], ['conversas', 'Conversas', IC.conversas], ['contas', 'Conectar', IC.contas], ['avisos', 'Avisos', IC.sino]]
+  const nl = naoLidasTotal(), nav = FOCO === 'wa' ? [['zap', 'WhatsApps', IC.wa], ['conversas', 'Conversas', IC.conversas], ['conversas', 'Não respondidas', IC_ESPERA, 'sr'], ['conversas', 'Resolvidas', IC_RESOLV, 'rs'], ['contas', 'Conectar', IC.contas], ['avisos', 'Avisos', IC.sino]]
     : [['painel', 'Painel', IC.painel], ['conversas', 'Conversas', IC.conversas], ['agenda', 'Agenda', IC.agenda], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
   const marca = FOCO === 'wa' ? 'WhatsApp<small>os números da loja</small>' : FOCO === 'ig' ? 'Instagram<small>do Play Space</small>' : 'Play Space Insta<small>Instagram e WhatsApp</small>';
   const pe = FOCO === 'wa' ? 'Cada número da loja com as conversas dele. Responda daqui mesmo.' : FOCO === 'ig' ? 'Instagram: responda aqui mesmo.' : 'Instagram: responda aqui mesmo. WhatsApp: só para ver.';
   $('#raiz').innerHTML = `<div class="app" data-tela="${E.tela}" data-v="${E.aberta && E.tela === 'conversas' ? 'conversa' : 'lista'}">
     <nav class="menu" aria-label="Menu"><div class="marca"><span class="marca-ic">${ic(FOCO === 'wa' ? IC.wa : IC.ig, 22, 2.2)}</span><span>${marca}</span></div>
-      ${nav.map(([k, t, i]) => `<button class="mi tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} title="${t}">${ic(i, 21)}<span>${t}</span>${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}
+      ${nav.map(([k, t, i, f]) => `<button class="mi tap${f ? ' mi-' + f : ''}" ${f ? `data-filtro-ir="${f}"` : `data-ir="${k}"`} ${menuAtual(k, f) ? 'aria-current="page"' : ''} title="${t}">${ic(i, 21)}<span>${t}</span>${k === 'conversas' && !f && nl ? `<b>${nl}</b>` : f === 'sr' && nAgTotal() ? `<b>${nAgTotal()}</b>` : ''}</button>`).join('')}
       <div class="menu-pe"><span>${pe}</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
     ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'painel' ? htmlPainel() : E.tela === 'zap' ? htmlZap() : E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
     <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>`}
-    <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, FOCO === 'wa' ? 22 : 24)}${FOCO === 'wa' ? `<span class="br-t">${t}</span>` : ''}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
+    <nav class="barra" aria-label="Menu">${nav.filter(x => !x[3]).map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, FOCO === 'wa' ? 22 : 24)}${FOCO === 'wa' ? `<span class="br-t">${t}</span>` : ''}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
   const b = $('#busca'); if (b) b.addEventListener('input', () => { E.busca = b.value; pintarLista(); });
   if (E.tela === 'zap') zqMostraSel();
   rolarFim();
 }
 function filtradas() {
   const q = E.busca.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''), qd = q.replace(/\D/g, '');
-  return E.conversas.filter(c => doFoco(c) && (E.filtro === 'todas' || (E.filtro === 'ig' && c.canal === 'ig') || (E.filtro === 'wa' && c.canal === 'wa') || (E.filtro === 'nl' && c.naoLidas) || (E.filtro === 'sr' && c.semResposta) || (E.filtro === 'nv' && cvNova(c)) || (E.filtro === 'rp' && c.falou && !c.semResposta))
+  return E.conversas.filter(c => doFoco(c) && (E.filtro === 'todas' || (E.filtro === 'ig' && c.canal === 'ig') || (E.filtro === 'wa' && c.canal === 'wa') || (E.filtro === 'nl' && c.naoLidas) || (E.filtro === 'sr' && c.semResposta) || (E.filtro === 'nv' && cvNova(c)) || (E.filtro === 'rp' && c.falou && !c.semResposta) || (E.filtro === 'rs' && c.resolvida))
     && (!E.conta || c.canal + ':' + c.conta === E.conta)
     && (!q || (c.nome + ' ' + c.usuario + ' ' + c.ultima).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q) || (qd.length >= 4 && c.tel.includes(qd))))
-    .sort(E.filtro === 'sr' ? (a, b) => (aguardando(b) ?? -1) - (aguardando(a) ?? -1) : E.filtro === 'nv' ? (a, b) => String(b.inicio).localeCompare(String(a.inicio)) : () => 0);   /* 4.40: em "Aguardando", quem espera há mais tempo primeiro; 4.91: em "Novas", a que começou por último */
+    .sort(E.filtro === 'sr' ? (a, b) => (aguardando(b) ?? -1) - (aguardando(a) ?? -1) : E.filtro === 'nv' ? (a, b) => String(b.inicio).localeCompare(String(a.inicio)) : E.filtro === 'rs' ? (a, b) => String(b.resolvidaEm).localeCompare(String(a.resolvidaEm)) : () => 0);   /* 4.40: em "Aguardando", quem espera há mais tempo primeiro; 4.91: em "Novas", a que começou por último */
 }
 /* 4.91 (o dono: "aqui tem que ter novas conversas e respondidos"): Novas = quem escreveu pela primeira vez nos últimos 7 dias;
    Respondidas = o cliente escreveu e a loja já respondeu (ou marcou Resolvida) */
 const cvNova = c => !!c.falou && !!c.inicio && Date.now() - (E.dif || 0) - dataDe(c.inicio).getTime() <= 7 * 86400000;
+/* 4.92 (o dono: "coloque no campo wpp na lateral conversas não respondidas e finalizadas e resolvidas"): na lateral do WhatsApp,
+   Não respondidas (o número vermelho de quem espera resposta) e Resolvidas (as finalizadas com o check); cada uma abre as Conversas já filtradas */
+const nAgTotal = () => (E.conversas || []).filter(c => doFoco(c) && aguardando(c) != null).length;
+const menuAtual = (k, f) => E.tela === k && (k !== 'conversas' || FOCO !== 'wa' || (f ? E.filtro === f : E.filtro !== 'sr' && E.filtro !== 'rs'));
+function pintarMenu() {
+  $$('.mi b, .barra b').forEach(b => b.remove()); const nl = naoLidasTotal(); if (nl) $$('[data-ir="conversas"]').forEach(b => b.insertAdjacentHTML('beforeend', `<b>${nl}</b>`));
+  const ag = nAgTotal(), s = $('.mi-sr'); if (s && ag) s.insertAdjacentHTML('beforeend', `<b>${ag}</b>`);
+  $$('.mi').forEach(b => { if (menuAtual(b.dataset.ir || 'conversas', b.dataset.filtroIr)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+}
 function pintarNumNv() { const b = $('#n-nv'); if (!b) return; const n = E.conversas.filter(c => doFoco(c) && cvNova(c)).length; b.hidden = !n; b.textContent = n; }
 function linhaCv(c, tag) {
   const ativa = E.aberta && E.aberta.id === c.id, s = aguardando(c), k = s != null ? espCls(s) : '', ok = cvOkBt(c);   /* 4.91: e o check */
   return (ok ? '<div class="cv-w">' : '') + `<button class="cv tap${c.naoLidas ? ' nl' : ''}${k ? ' ag-' + k : ''}" data-cv="${c.id}" ${ativa ? 'aria-current="true"' : ''}>${avatar(c)}
     <span style="min-width:0"><span class="cv-t"><b>${esc(c.nome)}</b>${tag || ''}${c.cliente ? '<span class="tag">cliente</span>' : ''}${c.semResposta && !k ? '<span class="tag esp">sem resposta</span>' : ''}</span>
-      <span class="cv-p">${c.ultimaDe === 'loja' ? 'Loja: ' : ''}${esc(c.ultima)}</span>${k ? `<span class="cv-esp ${k}"><i class="bol ${k}" aria-hidden="true"></i>Aguardando há ${dur(s)}</span>` : ''}</span>
+      <span class="cv-p">${c.ultimaDe === 'loja' ? 'Loja: ' : ''}${esc(c.ultima)}</span>${k ? `<span class="cv-esp ${k}"><i class="bol ${k}" aria-hidden="true"></i>Aguardando há ${dur(s)}</span>` : c.resolvida && E.tela === 'conversas' && E.filtro === 'rs' ? `<span class="cv-esp res">${ic(IC_CHECK, 14, 2.6)}Resolvida${c.resolvidaPor ? ' por ' + esc(c.resolvidaPor) : ''}${c.resolvidaEm ? ' · ' + esc(quandoCurto(c.resolvidaEm)) : ''}</span>` : ''}</span>
     <span class="cv-d"><span class="num">${esc(quandoCurto(c.em))}</span>${c.naoLidas ? `<span class="bolha-n num">${c.naoLidas}</span>` : ''}</span></button>` + (ok ? ok + '</div>' : '');
 }
 function htmlLista() {
   const L = filtradas(), contas = FOCO ? contasDe(FOCO) : [...contasDe('ig'), ...contasDe('wa')], vivo = temConta();
   const dois = !FOCO && igTodas().length && E.contas.zap.contas.length;   /* 4.31: com um canal só, os botões Instagram e WhatsApp não fazem diferença */
-  const seg = [['todas', 'Todas'], ...(dois ? [['ig', 'Instagram'], ['wa', 'WhatsApp']] : []), ['nl', 'Não lidas'], ['sr', 'Aguardando'], ['nv', 'Novas'], ['rp', 'Respondidas'], ['ex', 'Excluídas']], nAg = E.conversas.filter(c => doFoco(c) && aguardando(c) != null).length, nNv = E.conversas.filter(c => doFoco(c) && cvNova(c)).length;
+  const seg = [['todas', 'Todas'], ...(dois ? [['ig', 'Instagram'], ['wa', 'WhatsApp']] : []), ['nl', 'Não lidas'], ['sr', 'Aguardando'], ['nv', 'Novas'], ['rp', 'Respondidas'], ['rs', 'Resolvidas'], ['ex', 'Excluídas']], nAg = nAgTotal(), nNv = E.conversas.filter(c => doFoco(c) && cvNova(c)).length;
   return `<div class="titulo"><h1>Conversas</h1><span class="sync" title="O Insta confere as conversas sozinho"><i class="ponto${vivo ? '' : ' off'}"></i>${vivo ? 'ao vivo' : 'sem contas'}</span></div>
     <label class="busca">${ic(IC.busca, 18)}<input id="busca" type="search" placeholder="Buscar nome, @ ou telefone" value="${esc(E.busca)}" autocomplete="off" aria-label="Buscar conversa"></label>
     <div class="seg" role="group" aria-label="Filtro">${seg.map(([k, t]) => `<button class="tap" data-filtro="${k}" aria-pressed="${E.filtro === k}">${t}${k === 'sr' ? `<b id="n-ag"${nAg ? '' : ' hidden'}>${nAg}</b>` : k === 'ex' ? `<b id="n-ex" class="cinza"${exclN() ? '' : ' hidden'}>${exclN()}</b>` : k === 'nv' ? `<b id="n-nv" class="azul"${nNv ? '' : ' hidden'}>${nNv}</b>` : ''}</button>`).join('')}</div>
@@ -676,14 +687,14 @@ function htmlLista() {
 }
 function htmlLinhas(L) {
   if (!temConta()) return `<div class="vazio"><div class="ilus">${ic(IC.conversas, 34)}</div><b>Conecte ${FOCO === 'wa' ? 'o WhatsApp' : FOCO === 'ig' ? 'o Instagram' : 'o Instagram e o WhatsApp'}</b>As conversas da loja aparecem aqui, com aviso no celular quando um cliente começar a conversar.<br><br><button class="bt forte tap" data-ir="contas">Conectar as contas</button></div>`;
-  if (!L.length) return `<div class="vazio"><b>Nenhuma conversa ${E.busca ? 'com esse nome' : 'aqui'}</b>${E.conversas.some(doFoco) ? (E.filtro === 'sr' ? 'Ninguém aguardando resposta ✓' : E.filtro === 'nv' ? 'Ninguém novo nos últimos 7 dias.' : E.filtro === 'rp' ? 'Nenhuma conversa respondida ainda.' : 'Tente outro filtro.') : 'As conversas novas aparecem aqui sozinhas.'}</div>`;
+  if (!L.length) return `<div class="vazio"><b>Nenhuma conversa ${E.busca ? 'com esse nome' : 'aqui'}</b>${E.conversas.some(doFoco) ? (E.filtro === 'sr' ? 'Ninguém aguardando resposta ✓' : E.filtro === 'nv' ? 'Ninguém novo nos últimos 7 dias.' : E.filtro === 'rp' ? 'Nenhuma conversa respondida ainda.' : E.filtro === 'rs' ? 'Nenhuma conversa resolvida. Toque no check ao lado de uma conversa para finalizar.' : 'Tente outro filtro.') : 'As conversas novas aparecem aqui sozinhas.'}</div>`;
   const n = E.conversas.filter(c => doFoco(c) && (aguardando(c) ?? 0) >= 3600).length;
   const faixa = n && E.filtro !== 'sr' ? `<button class="ag-faixa tap" data-filtro-ir="sr"><i class="bol" aria-hidden="true"></i><span>${n === 1 ? '1 pessoa aguardando' : n + ' pessoas aguardando'} resposta há 1 hora ou mais</span><u>Ver quem é</u></button>` : '';
   return faixa + L.map(c => linhaCv(c)).join('');
 }
 /* 4.40: o número no botão "Aguardando" (quem espera há até 7 dias) */
-function pintarNumAg() { const b = $('#n-ag'); if (!b) return; const n = E.conversas.filter(c => doFoco(c) && aguardando(c) != null).length; b.hidden = !n; b.textContent = n; }
-function pintarLista() { const l = $('#lista'); if (l) l.innerHTML = E.filtro === 'ex' ? htmlExcl() : htmlLinhas(filtradas()); pintarNumAg(); pintarNumEx(); pintarNumNv(); }
+function pintarNumAg() { const b = $('#n-ag'); if (!b) return; const n = nAgTotal(); b.hidden = !n; b.textContent = n; }
+function pintarLista() { const l = $('#lista'); if (l) l.innerHTML = E.filtro === 'ex' ? htmlExcl() : htmlLinhas(filtradas()); pintarNumAg(); pintarNumEx(); pintarNumNv(); pintarMenu(); }
 /* ---------- 4.87 (o dono: "o Uber mandou uma mensagem e ela não consegue visualizar lá. Ela tem que conseguir visualizar todas as
    mensagens, seja áudio, seja imagem, seja o telefone que respondeu"): a foto, a figurinha, o vídeo e o áudio do WhatsApp abrem aqui
    mesmo (o servidor busca no WhatsApp da loja). A foto e a figurinha abrem sozinhas quando aparecem na tela (duas por vez) e, tocadas,
@@ -949,6 +960,7 @@ async function cupomMandar(el) {
    Resolvida sai de "Esperando resposta" sem precisar responder (o cliente não recebe nada) e volta sozinha quando ele escrever de novo.
    O check fica verde cheio enquanto ela está resolvida; tocar nele de novo desfaz (e o aviso embaixo também tem "Desfazer") */
 const IC_CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+const IC_ESPERA = '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', IC_RESOLV = '<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8 5.2-5.6"/>';   /* 4.92: a lateral */
 function cvOkBt(c) {
   if (!c || (!c.semResposta && !c.resolvida)) return '';
   const on = !c.semResposta;
@@ -973,7 +985,7 @@ async function resolver(id, desfaz) {   /* desfaz: o check estava verde (o que a
   const d = await api('resolver', { id, desfazer: desfaz }); if (d.agora) acertaRelogio(d.agora);
   cvTroca(d.linha);
   if (E.tela === 'conversas') pintarLista(); else if (E.tela === 'zap') { pintarZap(); carregarZap(); } else if (E.tela === 'painel') carregarPainel();
-  pintarRes();
+  pintarRes(); pintarMenu();
   if (desfaz) toast('Voltou para "Esperando resposta"'); else toastDesfaz('Marcada como resolvida ✓', () => resolver(id, true));
 }
 function htmlConversa() {
@@ -1403,7 +1415,7 @@ function pedirNome() {
 /* ---------- ao vivo: pergunta o que mudou a cada 12 s (parado com a aba escondida) ---------- */
 let VIG = 0, VAGT = 0;
 /* 4.40: a cada 30 s os tempos de "Aguardando há" andam sozinhos (e quem passa de 1 hora fica vermelho) */
-function relogioAg() { if (document.hidden) return; if (E.tela === 'conversas') { pintarLista(); const b = $('.cvs-esp'); if (b && E.aberta) b.outerHTML = htmlEspConversa(E.aberta); } else if (E.tela === 'painel') pintarPainel(); else if (E.tela === 'zap') pintarZap(); }
+function relogioAg() { if (document.hidden) return; if (E.tela === 'conversas') { pintarLista(); const b = $('.cvs-esp'); if (b && E.aberta) b.outerHTML = htmlEspConversa(E.aberta); } else if (E.tela === 'painel') pintarPainel(); else if (E.tela === 'zap') pintarZap(); pintarMenu(); }
 function vigiar() { clearInterval(VAGT); VAGT = setInterval(relogioAg, 30000); clearInterval(VIG); VIG = setInterval(() => { if (!document.hidden) novidades(); }, 12000); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && E.carregou) novidades(); });
 async function novidades() {
@@ -1417,7 +1429,7 @@ async function novidades() {
     E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
     const aberta = E.aberta && d.conversas.find(c => c.id === E.aberta.id);
     if (E.tela === 'conversas') pintarLista();
-    $$('.mi b, .barra b').forEach(b => b.remove()); const nl = naoLidasTotal(); if (nl) $$('[data-ir="conversas"]').forEach(b => b.insertAdjacentHTML('beforeend', `<b>${nl}</b>`));
+    pintarMenu();
     if (aberta) { const r = await api('conversa', { id: aberta.id }); E.msgs = r.mensagens.concat(E.msgs.filter(x => x.enviando)); E.aberta = r.conversa; const c = E.conversas.find(x => x.id === aberta.id); if (c) c.naoLidas = 0; const m = $('#msgs'), noFim = m && m.scrollHeight - m.scrollTop - m.clientHeight < 80; pintarConversa(noFim); pintarLista(); }
   } catch (e) { if (e.status === 401) semLogin(e.message); }
 }
@@ -1842,7 +1854,7 @@ function ir(t) { E.tela = t; E.volta = null; if (t === 'painel') carregarPainel(
   if (t !== 'conversas') { E.aberta = null; history.replaceState(null, '', '#' + t); } else history.replaceState(null, '', E.aberta ? '#c=' + E.aberta.id : '#'); desenhar(); }
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-filtro-ir],[data-conta],[data-act],[data-copiar],[data-pn],[data-pn-per],[data-pn-canal],[data-zq-per],[data-zq-sel]'); if (!el || el.disabled) return;
-  if (el.dataset.ir) return ir(el.dataset.ir);
+  if (el.dataset.ir) { if (el.dataset.ir === 'conversas' && el.classList.contains('mi') && (E.filtro === 'sr' || E.filtro === 'rs')) E.filtro = 'todas'; return ir(el.dataset.ir); }   /* 4.92: Conversas na lateral mostra todas */
   if (el.dataset.filtroIr) { E.filtro = el.dataset.filtroIr; E.busca = ''; E.conta = ''; E.aberta = null; return ir('conversas'); }   /* 4.40: "Ver quem é" */
   if (el.dataset.zqSel !== undefined) { const k = +el.dataset.zqSel; return zqEscolhe(k, k === E.zqSel ? 0 : k > E.zqSel ? 1 : -1); }   /* 4.86: trocar de número */
   if (el.dataset.zqPer) { E.zqPer = el.dataset.zqPer; $$('[data-zq-per]').forEach(b => b.setAttribute('aria-pressed', b === el)); return carregarZap(); }

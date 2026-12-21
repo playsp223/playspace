@@ -823,6 +823,17 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Não respondidas e Resolvidas na lateral do WhatsApp (4.92)
+
+O dono: "Coloque no campo wpp na lateral conversas não respondidas e finalizadas e resolvidas".
+
+- **Na lateral do WhatsApp** (app da Duda e Insta, no computador e no iPad), entre Conversas e Conectar:
+  - **Não respondidas**, com o reloginho e o número em vermelho de quem está esperando resposta. Abre as Conversas já no filtro Aguardando, quem espera há mais tempo em cima.
+  - **Resolvidas**, com o check verde: as conversas finalizadas com o check, a última resolvida em cima. Cada linha mostra "Resolvida por … · hora". Tocar no check verde desfaz e a conversa volta para Não respondidas.
+  - O número e o item aceso se acertam sozinhos (ao marcar o check, ao chegar mensagem nova e a cada 30 s). Tocar em **Conversas** na lateral volta para todas.
+- **No celular** a barra de baixo continua com 4 botões; as Resolvidas ficam na aba nova **Resolvidas** das Conversas (ao lado de Respondidas).
+- Servidor: a conversa agora diz também quando foi resolvida (`resolvidaEm`, de `resolvida_em`), para pôr a mais recente em cima.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico na conversa do WhatsApp, o check de Resolvida e as abas Novas e Respondidas (4.91)
 
 O dono: "Chat coloca o cupom mágico ao lado de tabela no wpp" e, com o print da conversa: "O cupom dourado aqui também já pode puxar nome e telefone". Com o print das abas das Conversas: "Aqui tem que ter novas conversas e respondidos". E com o print da aba WhatsApp: "Chat quero opção de marcar a conversa como resolvido coloca um check ao lado".

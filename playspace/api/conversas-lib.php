@@ -170,7 +170,7 @@ function cvPublica(array $c): array {
     'tel' => (string)$c['tel'], 'cliente' => $c['ps_id'] !== null, 'ultima' => (string)$c['ultima'], 'ultimaDe' => (string)$c['ultima_de'], 'em' => (string)($c['ultima_em'] ?? $c['criado_em']),
     'naoLidas' => (int)$c['nao_lidas'], 'semResposta' => cvSem($c),
     /* 4.91: o Resolvida (enquanto o cliente não escreve de novo), se o cliente já escreveu e quando a conversa começou (a aba Novas) */
-    'resolvida' => ($c['resolvida_em'] ?? null) !== null && ($c['cliente_em'] === null || (string)$c['resolvida_em'] >= (string)$c['cliente_em']), 'resolvidaPor' => (string)($c['resolvida_por'] ?? ''),
+    'resolvida' => ($c['resolvida_em'] ?? null) !== null && ($c['cliente_em'] === null || (string)$c['resolvida_em'] >= (string)$c['cliente_em']), 'resolvidaPor' => (string)($c['resolvida_por'] ?? ''), 'resolvidaEm' => (string)($c['resolvida_em'] ?? ''),
     'falou' => $c['cliente_em'] !== null, 'inicio' => (string)($c['primeira_em'] ?? $c['criado_em'])];
 }
 /* 4.40 (o dono: "tem um aguardando 1 hora. Eu quero visualizar quem que é. Eu quero que ele mostre em vermelho, que ele tá aguardando
