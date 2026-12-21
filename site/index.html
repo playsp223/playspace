@@ -68,6 +68,7 @@ button { font: inherit; color: inherit; }
   opacity: 0; transition: opacity .3s ease; pointer-events: none;
 }
 .palco > video.deitado { width: calc(var(--ph, 100vh) * 1.77778); margin-left: calc(var(--ph, 100vh) * -0.88889); }   /* computador: o vídeo do canto é deitado (16:9), feito para a tela larga */
+.palco > video.t34 { width: calc(var(--ph, 100vh) * 0.75); margin-left: calc(var(--ph, 100vh) * -0.375); }   /* Duo e tablet em pé: vídeo 3:4 */
 .palco > video.visivel { opacity: 1; }
 .palco.saindo > video { transition: opacity .45s ease; }
 
@@ -219,6 +220,15 @@ button { font: inherit; color: inherit; }
 /* lista comprida: ocupa só a parte de baixo e rola por dentro, para o canto continuar aparecendo em cima */
 .folha.lista { max-height: 66%; }
 .brincadeiras strong { font: 700 15px/1.3 var(--texto); }
+/* os cards das atividades: os mesmos do site institucional (número, a Duda boiando de leve e o nome, nas 4 cores dele) */
+.atividades { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+.atividades[hidden] { display: none; }
+.ativ { background: var(--cor); border-radius: 20px; padding: 12px 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .05); animation: sobe .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+.ativ-n { font: 500 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .12em; color: #4A2A20; }
+.ativ img { display: block; width: 100%; height: 118px; object-fit: contain; object-position: center bottom; animation: boia 2.8s ease-in-out var(--d) infinite; }
+.ativ b { font: 700 15px/1.2 var(--texto); color: #26221F; min-height: 36px; text-wrap: balance; }
+@keyframes boia { 50% { transform: translateY(-5px); } }
 .brincadeiras span { color: var(--creme-fraco); font-size: 14px; }
 .botao {
   min-height: 46px; padding: 4px 22px 2px; border: 0; border-radius: 999px; cursor: pointer;
@@ -568,7 +578,7 @@ button { font: inherit; color: inherit; }
 .cobrindo .sacola-botao { display: none; }
 .captura .abertura, .captura .zap-flut, .captura .sacola-botao, .captura .pacote-botao, .captura .topo, .captura .dica, .captura .pontos, .captura .desfoque, .captura .formatos { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li { animation: none; }
+  .ponto .luz::after, .folha, .voltar, .rola, .dica i, .giro, .brincadeiras li, .ativ, .ativ img { animation: none; }
 }
 /* ================= visual claro: o painel do canto, o giro e a sacola em folha branca =================
    As cores do tema escuro viram tinta escura sobre branco só aqui dentro; o salão continua à meia-luz. */
@@ -1036,6 +1046,7 @@ button { font: inherit; color: inherit; }
         </div>
       </div>
       <ul class="brincadeiras" id="destino-lista"></ul>
+      <div class="atividades" id="destino-ativ" hidden></div>
       <a class="botao zap" id="destino-zap" target="_blank" rel="noopener" hidden>Quero conhecer</a>
       <footer class="assinatura"><img src="img/logo.webp?v=88" width="1680" height="459" alt="Play Space, desde 1998" loading="lazy"></footer>
     </div>
@@ -1208,6 +1219,16 @@ const arteBilhete = (h, maior) => "data:image/svg+xml," + encodeURIComponent(`<s
   <text x="170" y="262" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="24" letter-spacing="10" fill="#3a2606">HORAS</text>
   <text x="166" y="340" text-anchor="middle" font-family="'Century Gothic','Trebuchet MS',Arial,sans-serif" font-weight="700" font-size="17" letter-spacing="6" fill="#3a2606">${maior ? "PACOTÃO" : "PACOTE"}</text>
 </svg>`);
+/* as 12 atividades do Play Space, iguais aos cards de "Somos all inclusive" do site institucional (mesmas fotos da Duda e mesmas cores) */
+const ATIVIDADES = [
+  ["Oficina de Artes", "artes", "pintando um sol no cavalete"], ["Oficina de Slime", "slime", "esticando slime com glitter"],
+  ["Oficina de Bijuteria", "bijuteria", "montando um colar de contas"], ["Oficina de Personalização", "personalizacao", "mostrando a sacola que decorou"],
+  ["Chá com Contação de Histórias", "cha", "tomando chá com um livro de histórias"], ["Pequenos Chefs", "chef", "de chapéu de chef, batendo massa"],
+  ["Teatro de Fantoches", "fantoches", "com fantoches de raposa e coelho"], ["Piquenique", "piquenique", "num piquenique com cesta e maçã"],
+  ["Brincadeiras de Rua", "rua", "pulando corda"], ["Torre Quente", "torre", "montando uma torre de blocos"],
+  ["Show de Mágica", "magica", "de mágica, com varinha e cartola"], ["Camarim de Penteados", "camarim", "de coques e laços, olhando no espelho"],
+].map(([nome, k, alt], i) => ({ nome, img: "img/atividades/" + k + ".webp", alt: "Duda " + alt, n: String(i + 1).padStart(2, "0"),
+  cor: ["#FFB8A3", "#FDB94A", "#D5EBCF", "#FFF8EE"][(i + Math.floor(i / 6)) % 4], d: (-(i * 0.37) % 2.8).toFixed(2) + "s" }));
 const CANTOS = [
   { id: "redes", nome: "Pacote de horas", curto: "Brinquedão", u: 0.2461, v: 0.4208, ru: 0.0876, rv: 0.2266, video: true, anda: true,
     resumo: "Subiu no brinquedão? Agora escolha quantas horas de brincadeira levar.",
@@ -1216,27 +1237,9 @@ const CANTOS = [
   { id: "fantoches", nome: "Teatro de fantoches", curto: "Fantoches", lado: 0.0243, sobe: 0.012, u: 0.3757, v: 0.5134, ru: 0.0518, rv: 0.1548, video: true,
     titulo: "O que tem na casa",
     resumo: "Além do teatrinho, que hoje apresenta o Lobo Mau e os Três Porquinhos, a casa tem tudo isto:",
-    /* LISTA DE EXEMPLO, para trocar. Uma linha só com o nome ["Gincanas"] vira título de grupo. */
-    brincadeiras: [
-      ["Gincanas"],
-      ["Caça ao tesouro", "pistas escondidas pelo salão até achar o baú."],
-      ["Dança das cadeiras", "a música para e todo mundo corre para sentar."],
-      ["Estátua", "quem ficar parado por mais tempo ganha."],
-      ["Corrida do saco", "pulando até a linha de chegada."],
-      ["Cabo de guerra", "duas equipes, uma corda e muita torcida."],
-      ["Circuito de obstáculos", "túnel, rede e escorregador contra o relógio."],
-      ["Oficinas"],
-      ["Pintura de rosto", "borboleta, tigre ou super-herói."],
-      ["Oficina de slime", "cada um faz o seu e leva para casa."],
-      ["Mini chef", "decorar cupcake e enrolar brigadeiro."],
-      ["Massinha e pintura", "mesa de artes com tudo à mão."],
-      ["Shows e histórias"],
-      ["Teatro de fantoches", "o Lobo Mau e os Três Porquinhos."],
-      ["Hora da história", "roda de leitura com fantoches."],
-      ["Bolhas gigantes", "bolhas de sabão maiores que as crianças."],
-      ["Baile das princesas", "desfile de fantasia com música."],
-      ["Karaokê", "microfone, palco e plateia."],
-    ] },
+    /* as atividades do site institucional (os mesmos cards: número, a Duda e o nome) */
+    atividades: ATIVIDADES,
+    brincadeiras: [] },
   { id: "camarim", nome: "Camarim das princesas", curto: "Camarim", chamada: true, sobe: 0.07, u: 0.4776, v: 0.4476, ru: 0.0701, rv: 0.2102, video: true,
     resumo: "A princesa apresentou os vestidos; agora é com você. Passe o dedo e escolha.",
     cabideiro: [
@@ -1284,7 +1287,7 @@ const CANTOS = [
   { id: "personalizaveis", nome: "Personalizáveis", curto: "Personalizar", lado: 0.008, u: 0.235, v: 0.8418, ru: 0.05, rv: 0.0707, video: true,
     resumo: "Camiseta, tênis e pulseira: cada criança deixa a peça com a sua cara.",
     brincadeiras: [] },
-  { id: "cha", nome: "Chá da tarde", curto: "Chá", lado: 0.008, u: 0.31, v: 0.6768, ru: 0.035, rv: 0.059, video: true,
+  { id: "cha", nome: "Chá da tarde", curto: "Chá", lado: 0.008, u: 0.31, uIda: 0.33, v: 0.6768, ru: 0.035, rv: 0.059, video: true,
     resumo: "Mesa posta, bule e docinhos: hora do chá.",
     brincadeiras: [] },
   /* presentes: o balcão do salão virou o do slime; os vales abrem pela caixa surpresa */
@@ -1811,6 +1814,7 @@ const acordar = () => {
 ["pointerdown", "touchstart", "keydown"].forEach((ev) => window.addEventListener(ev, acordar, { passive: true }));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) acordar(); });
 let FOCO = 600, palcoW = 1, palcoH = 1;
+let aoMudarFormato = null;   /* os vídeos de ida trocam de formato junto com o palco (ver montarIdas) */
 function medir() {
   const cw = app.clientWidth, ch = app.clientHeight, daTela = cw / ch;
   PROP = !gl ? 9 / 16 : CAPTURA ? Number(parametros.get("prop")) || 9 / 16 : formato === "auto" ? Math.max(0.42, Math.min(2.4, daTela)) : FORMATOS[formato];
@@ -1826,6 +1830,7 @@ function medir() {
   sujo = true;
   if (gl) gl.viewport(0, 0, tela.width, tela.height);
   const ativo = formato === "auto" ? qualFormato(daTela) : formato;
+  if (aoMudarFormato) aoMudarFormato();
   document.querySelectorAll("#formatos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.formato === ativo)));
   if (estado === "salao" || estado === "abrindo") { cam.zoom = zoomSalao(); cam.yaw = prender(cam.yaw); }
 }
@@ -2107,30 +2112,54 @@ function tocar(v, fim, espera = 0, aoMostrar) {
     const p = v.play(); if (p) p.catch(acabar);
   }, espera);
 }
-/* o vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o balcão do slime fica bem na ponta).
-   Em tela mais larga que ele (Duo, tablet), a câmera aproxima até o vídeo cobrir a tela inteira: é o mesmo vídeo do celular */
-/* No computador de tela deitada cada canto tem o seu próprio vídeo deitado (16:9, ida-<id>-pc.mp4): começa no mesmo quadro
-   que a tela mostra e voa até o canto, sem ampliar nada. O celular e o Duo continuam com o vídeo em pé */
-/* notebook de tela baixa (1366 x 768) também é computador: vale o mouse, não o tamanho da tela */
-const PC_DEITADO = !/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && matchMedia("(pointer: fine)").matches && innerWidth / innerHeight > 1.2;
-const V_IDA = 201;   /* troque o número quando trocar os vídeos de ida (todos foram refeitos com o salão novo em dez/2026) */
-const propIda = (c) => c.ida && c.ida._deitado ? 16 / 9 : 9 / 16;
+/* Cada formato de palco tem o seu vídeo de ida, feito na proporção dele: o vídeo começa no mesmo quadro que a tela mostra
+   e cobre a tela sem precisar ampliar (antes o Duo usava o vídeo do celular ampliado, e a cena ficava cortada em cima e embaixo).
+     celular (palco até 0,63):                   ida-<id>-m.mp4,  1080 x 1920 (9:16)
+     Duo e tablet em pé (0,63 a 0,95):           ida-<id>-t.mp4,  1440 x 1920 (3:4)
+     computador, notebook, tablet deitado:       ida-<id>-pc.mp4, 1920 x 1080 (16:9); enquanto baixa, toca o -pc-m
+   Vale o formato do palco (o mesmo dos botões Celular / Duo / Computador), não o aparelho: virar o tablet ou trocar o formato
+   troca o vídeo. O vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o slime fica bem na ponta) */
+const V_IDA = 202;   /* troque o número quando trocar os vídeos de ida (dez/2026: brinquedão novo e vídeos do Duo) */
+const FAMILIAS_IDA = {
+  celular: { prop: 9 / 16, arq: "m", leve: "m", classe: "" },
+  duo: { prop: 3 / 4, arq: "t", leve: "t", classe: "t34" },
+  computador: { prop: 16 / 9, arq: "pc", leve: "pc-m", classe: "deitado" },
+};
+const familiaIda = () => PROP < 0.63 ? "celular" : PROP < 0.95 ? "duo" : "computador";
+const propIda = (c) => (c.ida && c.ida._prop) || 9 / 16;
+let famIda = null, trocaIda = false;
+/* põe em cada canto o vídeo do formato atual (cria na primeira vez; o de outro formato fica guardado, sem baixar de novo) */
+function montarIdas() {
+  const fam = familiaIda(); trocaIda = false;
+  if (fam === famIda) return false;
+  famIda = fam; const F = FAMILIAS_IDA[fam];
+  CANTOS.forEach((c) => {
+    if (!c.video) return;
+    const guardados = c._idas || (c._idas = {});
+    let v = guardados[fam];
+    if (!v) {
+      v = guardados[fam] = trecho(); v._prop = F.prop; v._deitado = fam === "computador";
+      if (F.classe) v.classList.add(F.classe);
+      v._url = `video/ida-${c.id}-${F.arq}.mp4?v=${V_IDA}`;
+      v._leve = `video/ida-${c.id}-${F.leve}.mp4?v=${V_IDA}`;   /* tocado antes de chegar: toca enquanto baixa a versão mais leve */
+    }
+    c.ida = c.idaV = v;
+  });
+  return true;
+}
+/* o palco mudou de formato: troca já se está no salão; no meio de uma visita, troca quando voltar ao salão */
+aoMudarFormato = () => {
+  if (estado === "salao" || estado === "abrindo") { if (montarIdas() && salaoLigado) preCarga(); }
+  else if (familiaIda() !== famIda) trocaIda = true;
+};
 /* para onde a câmera vira antes do vídeo entrar. Nos cantos em que a Dudinha anda pelo salão (anda: true) o vídeo em pé é o
    meio do vídeo deitado, então o celular vira para o mesmo ponto que o computador */
 const yawVert = (c) => { const lim = ARCO / 2 - Math.atan(TANV * (c.anda ? 16 / 9 : propIda(c))) - 0.01; return Math.max(-lim, Math.min(lim, c.yaw)); };
-CANTOS.forEach((c, i) => {
-  c.yaw = (c.u - 0.5) * ARCO;
-  if (c.video) {
-    /* em pé (celular, Duo, tablet): ida-<id>-m.mp4, 1080 x 1920 */
-    c.ida = c.idaV = trecho(); c.ida._url = `video/ida-${c.id}-m.mp4?v=${V_IDA}`;
-    c.ida._leve = `video/ida-${c.id}-m.mp4?v=${V_IDA}`;
-    if (PC_DEITADO) {
-      c.ida._deitado = true; c.ida.classList.add("deitado");
-      c.ida._url = `video/ida-${c.id}-pc.mp4?v=${V_IDA}`; c.ida._leve = `video/ida-${c.id}-pc-m.mp4?v=${V_IDA}`;
-    }   /* tocado antes de chegar: toca enquanto baixa a versão mais leve, que não engasga */   /* o número muda a cada troca de vídeo: o celular não fica com o antigo guardado */
-  }
+CANTOS.forEach((c) => {
+  c.yaw = ((c.uIda ?? c.u) - 0.5) * ARCO;   /* uIda: o ponto de onde o vídeo do canto foi feito, quando não é o do botão */
   c.yawIda = c.yaw;
 });
+montarIdas();   /* com o formato que o palco tem agora; o medir() troca se o palco mudar */
 ZONAS.forEach((z) => {
   const c = CANTOS[z.canto], b = document.createElement("button");
   b.type = "button"; b.className = "zona"; b.hidden = true;
@@ -2160,11 +2189,13 @@ function ligarSalao() {
   preCarga();
 }
 /* fila de pré-carga: os vídeos de ida primeiro, depois os de permanência, um de cada vez */
-let fila = [], filaVez = Promise.resolve();
+let fila = [], filaVez = Promise.resolve(), filaN = 0;
 function preCarga() {
   fila = CANTOS.filter((c) => c.idaV).map((c) => c.idaV);
+  const eu = ++filaN;   /* recomeçou (o palco trocou de formato): a fila antiga para, para não baixar dois ao mesmo tempo */
   (function proximo() {
     filaVez.then(() => {   /* espera enquanto um canto tocado está chegando */
+      if (eu !== filaN) return;
       const v = fila.shift(); if (!v) return;
       if (v._baixa || v._corrente) return proximo();
       baixar(v, v._url).then(() => setTimeout(proximo, 60));
@@ -2173,11 +2204,12 @@ function preCarga() {
 }
 function noSalao() {
   estado = "salao"; atual = -1;
+  if (trocaIda && montarIdas() && salaoLigado) preCarga();
   pontos.classList.remove("apagados"); $("topo").classList.remove("apagado"); $("formatos").classList.remove("apagado"); app.classList.add("no-salao");
   $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 8.8, festa: 9.4, fantoches: 7.4, camarim: 8.6, profissoes: 7.4, cozinha: 7.4, slime: 7.4, personalizaveis: 7.4, cha: 7.4 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 8.0, festa: 9.4, fantoches: 7.4, camarim: 8.6, profissoes: 7.4, cozinha: 7.4, slime: 7.4, personalizaveis: 7.4, cha: 7.4 }, ANTES_DO_FIM = 0.55;
 /* o mesmo, para os vídeos deitados do computador */
 const CHEGA_PC = CHEGA;
 let visita = 0;
@@ -2249,7 +2281,11 @@ function chegar(c) {
   $("destino-lista").innerHTML = c.brincadeiras.map(([t, d], n) => d === undefined
     ? `<li class="grupo" style="animation-delay:${200 + n * 35}ms">${t}</li>`
     : `<li style="animation-delay:${200 + n * 35}ms"><strong>${t}</strong> <span>${d}</span></li>`).join("");
-  $("folha").classList.toggle("lista", c.brincadeiras.length > 6);
+  const ativ = c.atividades || [];
+  $("destino-ativ").innerHTML = ativ.map((a, n) => `<div class="ativ" style="--cor:${a.cor};animation-delay:${200 + n * 40}ms"><span class="ativ-n">${a.n}</span>
+    <img src="${a.img}" alt="${a.alt}" loading="lazy" style="--d:${a.d}"><b>${a.nome}</b></div>`).join("");
+  $("destino-ativ").hidden = !ativ.length;
+  $("folha").classList.toggle("lista", c.brincadeiras.length > 6 || ativ.length > 0);
   $("destino-lista").hidden = !c.brincadeiras.length;
   $("heroi").hidden = !c.heroi; if (c.heroi) abrirHeroi(c.heroi); else clearInterval(heroiSozinho);
   const vitrine = c.cabideiro || c.prateleira || c.bilhetes || c.presentes;
