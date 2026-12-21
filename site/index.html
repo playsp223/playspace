@@ -2119,7 +2119,7 @@ function tocar(v, fim, espera = 0, aoMostrar) {
      computador, notebook, tablet deitado:       ida-<id>-pc.mp4, 1920 x 1080 (16:9); enquanto baixa, toca o -pc-m
    Vale o formato do palco (o mesmo dos botões Celular / Duo / Computador), não o aparelho: virar o tablet ou trocar o formato
    troca o vídeo. O vídeo vertical começa olhando para o canto, mas sem passar da borda do salão (o slime fica bem na ponta) */
-const V_IDA = 202;   /* troque o número quando trocar os vídeos de ida (dez/2026: brinquedão novo e vídeos do Duo) */
+const V_IDA = 203;   /* troque o número quando trocar os vídeos de ida (dez/2026: camarim volta a entrar pelo arco do castelo) */
 const FAMILIAS_IDA = {
   celular: { prop: 9 / 16, arq: "m", leve: "m", classe: "" },
   duo: { prop: 3 / 4, arq: "t", leve: "t", classe: "t34" },
@@ -2209,7 +2209,7 @@ function noSalao() {
   $("dica").classList.remove("apagada");
 }
 /* segundo do vídeo de ida em que a cena já chegou e o painel do canto começa a subir; o vídeo segue rodando por baixo */
-const CHEGA = { redes: 8.0, festa: 9.4, fantoches: 7.4, camarim: 8.6, profissoes: 7.4, cozinha: 7.4, slime: 7.4, personalizaveis: 7.4, cha: 7.4 }, ANTES_DO_FIM = 0.55;
+const CHEGA = { redes: 8.0, festa: 9.4, fantoches: 7.4, camarim: 9.3, profissoes: 7.4, cozinha: 7.4, slime: 7.4, personalizaveis: 7.4, cha: 7.4 }, ANTES_DO_FIM = 0.55;
 /* o mesmo, para os vídeos deitados do computador */
 const CHEGA_PC = CHEGA;
 let visita = 0;
