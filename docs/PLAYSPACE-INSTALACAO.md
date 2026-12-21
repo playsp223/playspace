@@ -823,6 +823,16 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O WhatsApp no app da Duda: os 5 números e passar de uma conversa para outra (4.85)
+
+O dono: "Aqui eu preciso que tenha a opção do WhatsApp também." "E ela tem que conseguir visualizar tudo, porque ela é gestora, ela é a dona, então ela tem que ver os 5 WhatsApps." "Eu preciso também, pelo painel da Duda, de uma forma fácil dela visualizar essas conversas e passar de conversas e saber que está na conversa X, na conversa Y ou na conversa Z. Porque ela vai visualizar para um iPhone 18 Pro Max."
+
+- **Botão WhatsApp na barra do app da Duda**, ao lado do Insta, com o ícone verde (no Menu também, em "Redes"). No celular os dois ficam só com o ícone colorido, para os nomes das abas continuarem do mesmo tamanho de antes; no computador aparecem "Instagram" e "WhatsApp" no pé da barra (lado a lado nas telas baixas de notebook, para nenhuma aba ficar escondida).
+- **Abre a tela Números**: os 5 WhatsApps da loja de uma vez (Anália Franco, Morumbi, Casa Tom, SDR e os outros que estiverem ligados, até 5), cada um com Conectado/Desconectado, quantos estão sem resposta, respondidas, quem chamou, o tempo médio de resposta, as últimas conversas e "Ver todas as conversas". Em cima: sem resposta, respondidas, chamaram e "4 de 5" números ligados, o período (Hoje, 7 dias, 30 dias) e "Só sem resposta". Uma fileira de botões com o nome de cada número (e a bolinha de quantos esperam) leva direto ao número no celular.
+- **Dentro da conversa**, embaixo do nome do cliente: de qual número é a conversa (ex.: "Play Space Anália") e "Conversa 2 de 12", com as setas ‹ e › para ir à anterior e à próxima do mesmo número (ou da lista de onde ela veio). No celular também passa arrastando o dedo de lado em cima das mensagens.
+- O Insta do app da Duda agora mostra só o Instagram, e o WhatsApp só o WhatsApp (o mesmo módulo, aberto com `#canal=ig` ou `#canal=wa`). No sistema, o módulo Insta do gestor continua com os dois.
+- No servidor nada mudou: o bilhete da Duda já entrava como gestor, e a ação `zap_quadro` (a mesma da aba WhatsApp do gestor) manda os números e as conversas.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Tirar da venda aberta e de "Falta finalizar" sem a senha do gestor (4.84)
 
 O dono (com dois vídeos da recepção): "o operador pode ficar livre nessa parte sem pedir senha".
