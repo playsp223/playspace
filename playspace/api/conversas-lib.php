@@ -34,6 +34,10 @@ function cvTabelas(): void {
     tipo TEXT NOT NULL DEFAULT 'texto', midia TEXT NOT NULL DEFAULT '', quando TEXT NOT NULL, UNIQUE (conversa_id, ext_id))");
   $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_conversa ON cv_mensagens (conversa_id, quando)');
   $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_quando ON cv_mensagens (quando)');   /* 4.31: o painel procura pelo período */
+  /* 4.87: o "@lid" do cliente no WhatsApp (o endereço novo, sem o número): a resposta dada no celular da loja às vezes só vem com ele */
+  $tem = false; foreach ($db->query('PRAGMA table_info(cv_conversas)')->fetchAll() as $c) if ((string)$c['name'] === 'lid') $tem = true;
+  if (!$tem) { try { $db->exec("ALTER TABLE cv_conversas ADD COLUMN lid TEXT NOT NULL DEFAULT ''"); } catch (Throwable $e) { } }
+  $db->exec('CREATE INDEX IF NOT EXISTS cv_conversas_lid ON cv_conversas (lid)');
 }
 function cvCfg(): array { $c = cfg('conversas', null); return (is_array($c) ? $c : []) + CV_PADRAO; }
 function cvTxt(string $s, int $max): string { $s = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s)); return mb_substr($s, 0, $max); }
@@ -78,8 +82,11 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
   }
   $ins = $db->prepare('INSERT OR IGNORE INTO cv_mensagens (conversa_id, ext_id, de, texto, tipo, midia, quando) VALUES (?, ?, ?, ?, ?, ?, ?)');
   $ins->execute([(int)$cv['id'], $ext, $de, $texto, $tipo, cvTxt((string)($m['midia'] ?? ''), 900), $quando]);
-  if ($ins->rowCount() < 1) return 0;
-  $resumo = $texto !== '' ? $texto : ['foto' => '📷 Foto', 'video' => '🎬 Vídeo', 'audio' => '🎤 Áudio', 'arquivo' => '📎 Arquivo', 'figurinha' => 'Figurinha', 'outro' => 'Mensagem'][$tipo];
+  if ($ins->rowCount() < 1) {   /* 4.87: já estava guardada sem dar para ler (a mensagem de empresa, como a do Uber): agora com o texto */
+    if ($texto !== '' || $tipo !== 'outro') { $u = $db->prepare("UPDATE cv_mensagens SET texto = ?, tipo = ? WHERE conversa_id = ? AND ext_id = ? AND tipo = 'outro' AND texto = ''"); $u->execute([$texto, $tipo, (int)$cv['id'], $ext]); if ($u->rowCount() > 0) cvRefazResumo((int)$cv['id']); }
+    return 0;
+  }
+  $resumo = $texto !== '' ? $texto : CV_RESUMO[$tipo];
   $sets = []; $vals = [];
   if ($cv['ultima_em'] === null || $quando >= (string)$cv['ultima_em']) { $sets[] = 'ultima = ?'; $vals[] = mb_substr($resumo, 0, 300); $sets[] = 'ultima_de = ?'; $vals[] = $de; $sets[] = 'ultima_em = ?'; $vals[] = $quando; }
   if ($de === 'cliente') {
@@ -92,6 +99,15 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
   } elseif ($cv['loja_em'] === null || $quando > (string)$cv['loja_em']) { $sets[] = 'loja_em = ?'; $vals[] = $quando; }
   if ($sets) { $vals[] = (int)$cv['id']; $db->prepare('UPDATE cv_conversas SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($vals); }
   return (int)$cv['id'];
+}
+const CV_RESUMO = ['texto' => 'Mensagem', 'foto' => '📷 Foto', 'video' => '🎬 Vídeo', 'audio' => '🎤 Áudio', 'arquivo' => '📎 Arquivo', 'figurinha' => 'Figurinha', 'outro' => 'Mensagem'];
+/* 4.87: a linha da conversa refeita pelas mensagens guardadas (a última, quando o cliente falou e quando a loja respondeu) */
+function cvRefazResumo(int $id, int $maisNaoLidas = 0): void {
+  $db = db(); $u = $db->prepare('SELECT de, texto, tipo, quando FROM cv_mensagens WHERE conversa_id = ? ORDER BY quando DESC, id DESC LIMIT 1'); $u->execute([$id]); $x = $u->fetch();
+  $q = $db->prepare("SELECT MAX(CASE WHEN de = 'cliente' THEN quando END), MAX(CASE WHEN de = 'loja' THEN quando END) FROM cv_mensagens WHERE conversa_id = ?"); $q->execute([$id]); $mx = $q->fetch(PDO::FETCH_NUM) ?: [null, null];
+  $resumo = $x ? ((string)$x['texto'] !== '' ? (string)$x['texto'] : (CV_RESUMO[(string)$x['tipo']] ?? 'Mensagem')) : '';
+  $db->prepare('UPDATE cv_conversas SET ultima = ?, ultima_de = ?, ultima_em = ?, cliente_em = ?, loja_em = ?, nao_lidas = nao_lidas + ? WHERE id = ?')
+    ->execute([mb_substr($resumo, 0, 300), $x ? (string)$x['de'] : '', $x ? (string)$x['quando'] : null, $mx[0], $mx[1], $maisNaoLidas, $id]);
 }
 /* depois da resposta (quem pediu não espera): solta a trava de escrita do Play Space antes (a conferência pode levar uns segundos) */
 function cvDepois(callable $f): void {
@@ -403,27 +419,139 @@ function zapSair(string $id): void {
   $z = zapCfg(); $conta = zapConta($z, $id); try { evoSair(zapEvo($z, $conta)); } catch (Throwable $e) { }
   $z['contas'] = array_values(array_filter($z['contas'], fn($x) => (string)$x['id'] !== $id)); zapGravar($z);
 }
+/* 4.87 (o dono: "o Uber mandou uma mensagem e ela não consegue visualizar lá. Ela tem que conseguir visualizar todas as mensagens, seja
+   áudio, seja imagem, seja o telefone que respondeu"): a mensagem de empresa (com botões, lista ou modelo, como a do Uber), o contato, a
+   localização, a enquete, o evento e o pedido viram texto; o que vem embrulhado (de ver uma vez, mandada pelo celular, temporária) é aberto.
+   O que ainda for desconhecido: o texto que tiver dentro. Reação, apagar e editar não são mensagens (ficam de fora, como antes). */
+const ZAP_EMBRULHO = ['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension', 'documentWithCaptionMessage', 'deviceSentMessage',
+  'botInvokeMessage', 'groupMentionedMessage', 'lottieStickerMessage', 'associatedChildMessage', 'statusMentionMessage'];
+const ZAP_NAO_MOSTRA = ['protocolMessage', 'reactionMessage', 'encReactionMessage', 'pollUpdateMessage', 'keepInChatMessage', 'pinInChatMessage', 'encCommentMessage',
+  'messageHistoryBundle', 'stickerSyncRmrMessage', 'secretEncryptedMessage', 'encEventResponseMessage', 'eventResponseMessage'];
+function zapDesembrulha(array $msg): array {
+  for ($i = 0; $i < 6; $i++) { $achou = false;
+    foreach (ZAP_EMBRULHO as $emb) if (isset($msg[$emb]['message']) && is_array($msg[$emb]['message'])) { $msg = $msg[$emb]['message']; $achou = true; break; }
+    if (!$achou) break; }
+  return $msg;
+}
+function zapJunta(...$p): string {   /* as partes do texto, uma por linha, sem repetir nem linha vazia */
+  $o = []; $po = function ($x) use (&$o, &$po) { if (is_array($x)) { foreach ($x as $y) $po($y); return; } if (!is_scalar($x)) return; $x = trim((string)$x); if ($x !== '' && !in_array($x, $o, true)) $o[] = $x; };
+  foreach ($p as $x) $po($x); return implode("\n", $o);
+}
+function zapBotoes($L): array {   /* os botões da mensagem de empresa (no máximo 6): o nome, o endereço e o código para copiar */
+  $o = [];
+  foreach (is_array($L) ? $L : [] as $b) { if (!is_array($b)) continue;
+    $p = isset($b['buttonParamsJson']) ? json_decode((string)$b['buttonParamsJson'], true) : null; $p = is_array($p) ? $p : [];
+    $t = trim((string)($b['buttonText']['displayText'] ?? $b['quickReplyButton']['displayText'] ?? $b['urlButton']['displayText'] ?? $b['callButton']['displayText'] ?? $p['display_text'] ?? $p['title'] ?? $b['title'] ?? ''));
+    $u = trim((string)($b['urlButton']['url'] ?? $p['url'] ?? '')); $cod = trim((string)($p['copy_code'] ?? '')); $tel = trim((string)($b['callButton']['phoneNumber'] ?? $p['phone_number'] ?? ''));
+    $x = $t . ($cod !== '' ? ': ' . $cod : '') . ($tel !== '' ? ': ' . $tel : '') . ($u !== '' && preg_match('#^https?://#i', $u) ? ' (' . $u . ')' : '');
+    if (trim($x) !== '') $o[] = '▸ ' . trim($x); if (count($o) >= 6) break; }
+  return $o;
+}
+function zapVcardTel(string $v): string { return preg_match('/TEL[^:\n]*:([+\d][\d ()+-]{6,})/i', $v, $m) ? trim($m[1]) : ''; }
+function zapAchaTexto($d, array &$o, int $prof = 0): void {   /* o texto de dentro de uma mensagem que não se conhece */
+  if (!is_array($d) || $prof > 6 || count($o) >= 6) return;
+  foreach ($d as $k => $v) {
+    if (is_string($v) && in_array((string)$k, ['text', 'contentText', 'hydratedContentText', 'hydratedTitleText', 'hydratedFooterText', 'footerText', 'caption', 'title', 'description',
+      'displayText', 'selectedDisplayText', 'displayName', 'name', 'address', 'body', 'conversation', 'fileName'], true)) { $v = trim($v); if ($v !== '' && mb_strlen($v) < 3000 && !in_array($v, $o, true)) $o[] = $v; }
+    elseif (is_array($v) && !in_array((string)$k, ['contextInfo', 'messageContextInfo', 'jpegThumbnail', 'thumbnail', 'senderKeyDistributionMessage'], true)) zapAchaTexto($v, $o, $prof + 1);
+    if (count($o) >= 6) return; }
+}
+/* o que a mensagem é (texto, foto, áudio...) e o texto dela */
+function zapConteudo(array $msg): array {
+  if (isset($msg['imageMessage'])) return [zapJunta($msg['imageMessage']['caption'] ?? ''), 'foto'];
+  if (isset($msg['videoMessage'])) return [zapJunta($msg['videoMessage']['caption'] ?? ''), 'video'];
+  if (isset($msg['ptvMessage'])) return [zapJunta($msg['ptvMessage']['caption'] ?? ''), 'video'];   /* (o vídeo redondinho) */
+  if (isset($msg['audioMessage'])) return ['', 'audio'];
+  if (isset($msg['stickerMessage'])) return ['', 'figurinha'];
+  if (isset($msg['documentMessage'])) { $d = $msg['documentMessage']; return [zapJunta($d['fileName'] ?? $d['title'] ?? '', $d['caption'] ?? ''), 'arquivo']; }
+  if (isset($msg['conversation']) && is_string($msg['conversation'])) return [zapJunta($msg['conversation']), 'texto'];
+  if (isset($msg['extendedTextMessage'])) return [zapJunta($msg['extendedTextMessage']['text'] ?? ''), 'texto'];
+  foreach ([['buttonsResponseMessage', 'selectedDisplayText'], ['templateButtonReplyMessage', 'selectedDisplayText'], ['listResponseMessage', 'title']] as [$a, $b])
+    if (isset($msg[$a])) return [zapJunta($msg[$a][$b] ?? '', $msg[$a]['description'] ?? ''), 'texto'];
+  if (isset($msg['interactiveResponseMessage'])) return [zapJunta($msg['interactiveResponseMessage']['body']['text'] ?? ''), 'texto'];
+  if (isset($msg['templateMessage'])) { $t = (array)$msg['templateMessage']; $h = $t['hydratedTemplate'] ?? $t['hydratedFourRowTemplate'] ?? null;
+    if (is_array($h)) return [zapJunta($h['hydratedTitleText'] ?? '', $h['hydratedContentText'] ?? '', $h['hydratedFooterText'] ?? '', zapBotoes($h['hydratedButtons'] ?? [])), 'texto'];
+    if (isset($t['interactiveMessageTemplate']) && is_array($t['interactiveMessageTemplate'])) $msg = ['interactiveMessage' => $t['interactiveMessageTemplate']]; }
+  if (isset($msg['interactiveMessage'])) { $i = (array)$msg['interactiveMessage'];
+    $cards = []; foreach ((array)($i['carouselMessage']['cards'] ?? []) as $c) if (is_array($c)) $cards[] = zapJunta($c['header']['title'] ?? '', $c['body']['text'] ?? '', zapBotoes($c['nativeFlowMessage']['buttons'] ?? []));
+    return [zapJunta($i['header']['title'] ?? '', $i['header']['subtitle'] ?? '', $i['body']['text'] ?? '', $cards, $i['footer']['text'] ?? '', zapBotoes($i['nativeFlowMessage']['buttons'] ?? [])), 'texto']; }
+  if (isset($msg['buttonsMessage'])) { $b = (array)$msg['buttonsMessage']; return [zapJunta($b['text'] ?? '', $b['contentText'] ?? '', $b['footerText'] ?? '', zapBotoes($b['buttons'] ?? [])), 'texto']; }
+  if (isset($msg['listMessage'])) { $l = (array)$msg['listMessage']; $r = [];
+    foreach ((array)($l['sections'] ?? []) as $se) foreach ((array)($se['rows'] ?? []) as $row) if (is_array($row) && count($r) < 8) $r[] = '▸ ' . trim((string)($row['title'] ?? '') . ' ' . (string)($row['description'] ?? ''));
+    return [zapJunta($l['title'] ?? '', $l['description'] ?? '', $r, $l['footerText'] ?? ''), 'texto']; }
+  if (isset($msg['contactMessage'])) { $c = (array)$msg['contactMessage']; return [zapJunta('👤 Contato: ' . trim((string)($c['displayName'] ?? '')), zapVcardTel((string)($c['vcard'] ?? ''))), 'texto']; }
+  if (isset($msg['contactsArrayMessage'])) { $r = []; foreach ((array)($msg['contactsArrayMessage']['contacts'] ?? []) as $c) if (is_array($c)) $r[] = trim((string)($c['displayName'] ?? '') . ' ' . zapVcardTel((string)($c['vcard'] ?? '')));
+    return [zapJunta('👤 Contatos', $r), 'texto']; }
+  foreach (['locationMessage' => '📍 Localização', 'liveLocationMessage' => '📍 Localização em tempo real'] as $k => $nm) if (isset($msg[$k])) { $l = (array)$msg[$k];
+    $lat = $l['degreesLatitude'] ?? null; $lng = $l['degreesLongitude'] ?? null;
+    return [zapJunta($nm, $l['name'] ?? '', $l['address'] ?? '', $l['caption'] ?? '', is_numeric($lat) && is_numeric($lng) ? 'https://maps.google.com/?q=' . round((float)$lat, 6) . ',' . round((float)$lng, 6) : ''), 'texto']; }
+  foreach (['pollCreationMessage', 'pollCreationMessageV2', 'pollCreationMessageV3', 'pollCreationMessageV4'] as $k) if (isset($msg[$k])) { $p = (array)$msg[$k]; $r = [];
+    foreach ((array)($p['options'] ?? []) as $op) if (is_array($op)) $r[] = '▸ ' . trim((string)($op['optionName'] ?? '')); return [zapJunta('📊 Enquete: ' . trim((string)($p['name'] ?? '')), $r), 'texto']; }
+  if (isset($msg['eventMessage'])) { $v = (array)$msg['eventMessage']; return [zapJunta('📅 Evento: ' . trim((string)($v['name'] ?? '')), $v['description'] ?? '', $v['location']['name'] ?? ''), 'texto']; }
+  if (isset($msg['orderMessage'])) { $v = (array)$msg['orderMessage']; return [zapJunta('🛒 Pedido' . (!empty($v['itemCount']) ? ' · ' . (int)$v['itemCount'] . ' item(ns)' : ''), $v['orderTitle'] ?? '', $v['message'] ?? ''), 'texto']; }
+  if (isset($msg['productMessage'])) { $v = (array)($msg['productMessage']['product'] ?? []); return [zapJunta('🛍️ Produto: ' . trim((string)($v['title'] ?? '')), $v['description'] ?? '', $msg['productMessage']['body'] ?? ''), 'texto']; }
+  if (isset($msg['groupInviteMessage'])) { $v = (array)$msg['groupInviteMessage']; return [zapJunta('👥 Convite para o grupo ' . trim((string)($v['groupName'] ?? '')), $v['caption'] ?? ''), 'texto']; }
+  foreach (['requestPaymentMessage', 'sendPaymentMessage'] as $k) if (isset($msg[$k])) { $o = []; zapAchaTexto($msg[$k], $o); return [zapJunta('💲 Pagamento', $o), 'texto']; }
+  if (isset($msg['callLogMesssage']) || isset($msg['callLogMessage']) || isset($msg['bcallMessage'])) return ['📞 Ligação', 'texto'];
+  $o = []; zapAchaTexto($msg, $o); return [zapJunta($o), $o ? 'texto' : 'outro'];
+}
 /* uma mensagem do WhatsApp (o formato da Evolution/Baileys) no formato de guardar; grupos e status ficam de fora */
 function zapMsg(array $m): ?array {
   $k = (array)($m['key'] ?? []); $jid = (string)($k['remoteJid'] ?? $m['remoteJid'] ?? '');
   if ($jid === '' || strpos($jid, '@g.us') !== false || strpos($jid, 'status@') !== false || strpos($jid, '@newsletter') !== false || strpos($jid, '@broadcast') !== false) return null;
-  $alt = (string)($k['remoteJidAlt'] ?? $k['senderPn'] ?? '');
+  $alt = (string)($k['remoteJidAlt'] ?? $k['senderPn'] ?? $k['senderLid'] ?? '');
   $tel = strpos($jid, '@lid') !== false ? (strpos($alt, '@s.whatsapp.net') !== false ? preg_replace('/\D/', '', explode('@', $alt)[0]) : '') : preg_replace('/\D/', '', explode('@', $jid)[0]);
+  $lid = strpos($jid, '@lid') !== false ? $jid : (strpos($alt, '@lid') !== false ? $alt : '');   /* 4.87 */
   $contato = $tel !== '' ? $tel : $jid; if ($tel !== '' && strlen($tel) < 10) return null;
-  $msg = (array)($m['message'] ?? []); foreach (['ephemeralMessage', 'viewOnceMessage', 'viewOnceMessageV2', 'documentWithCaptionMessage'] as $emb) if (isset($msg[$emb]['message'])) $msg = (array)$msg[$emb]['message'];
-  $texto = (string)($msg['conversation'] ?? $msg['extendedTextMessage']['text'] ?? $msg['imageMessage']['caption'] ?? $msg['videoMessage']['caption'] ?? $msg['documentMessage']['caption'] ?? $msg['buttonsResponseMessage']['selectedDisplayText'] ?? $msg['listResponseMessage']['title'] ?? $msg['templateButtonReplyMessage']['selectedDisplayText'] ?? '');
-  $tipo = isset($msg['imageMessage']) ? 'foto' : (isset($msg['videoMessage']) ? 'video' : (isset($msg['audioMessage']) ? 'audio' : (isset($msg['documentMessage']) ? 'arquivo' : (isset($msg['stickerMessage']) ? 'figurinha' : ($texto !== '' ? 'texto' : 'outro')))));
-  if (isset($msg['protocolMessage']) || isset($msg['reactionMessage']) || isset($msg['senderKeyDistributionMessage']) && $texto === '' && $tipo === 'outro') return null;
-  if ($texto === '' && $tipo === 'outro' && !$msg) return null;
+  $msg = zapDesembrulha((array)($m['message'] ?? []));
+  foreach (ZAP_NAO_MOSTRA as $x) if (isset($msg[$x])) return null;
+  [$texto, $tipo] = zapConteudo($msg);
+  if ($texto === '' && $tipo === 'outro' && !array_diff(array_keys($msg), ['messageContextInfo', 'senderKeyDistributionMessage'])) return null;
   $de = !empty($k['fromMe']) ? 'loja' : 'cliente';
-  return ['contato' => $contato, 'tel' => $tel, 'nome' => $de === 'cliente' ? (string)($m['pushName'] ?? '') : '',
+  return ['contato' => $contato, 'tel' => $tel, 'lid' => $lid, 'nome' => $de === 'cliente' ? (string)($m['pushName'] ?? '') : '',
     'm' => ['ext' => (string)($k['id'] ?? ''), 'de' => $de, 'texto' => $texto, 'tipo' => $tipo, 'midia' => '', 'ts' => cvTsDe($m['messageTimestamp'] ?? agoraTs())]];
+}
+/* 4.87: o mesmo cliente pode vir pelo número ou pelo "@lid" (o endereço novo do WhatsApp, que não mostra o número). A resposta dada no
+   celular da loja às vezes vem só com o @lid: vai para a conversa do número (a que já conhece os dois), e não para uma conversa separada.
+   Quando o @lid e o número aparecem juntos, a conversa separada que tiver nascido antes é juntada na do número. */
+function zapGuardar(string $conta, array $g, array $info, bool $aovivo): int {
+  cvTabelas(); $db = db(); $contato = (string)$g['contato']; $lid = (string)($g['lid'] ?? ''); $info['tel'] = (string)$g['tel'];
+  if ($lid !== '' && (string)$g['tel'] === '') {
+    $q = $db->prepare("SELECT contato, tel FROM cv_conversas WHERE canal = 'wa' AND conta = ? AND lid = ? AND contato <> ? ORDER BY id LIMIT 1"); $q->execute([$conta, $lid, $lid]);
+    if ($x = $q->fetch()) { $contato = (string)$x['contato']; $info['tel'] = (string)$x['tel']; }
+  }
+  $id = cvGuardar('wa', $conta, $contato, $g['m'], $info, $aovivo);
+  if ($lid !== '' && (string)$g['tel'] !== '') zapLigarLid($conta, $lid, (string)$g['tel']);
+  return $id;
+}
+function zapLigarLid(string $conta, string $lid, string $tel): void {
+  $db = db(); $q = $db->prepare("SELECT * FROM cv_conversas WHERE canal = 'wa' AND conta = ? AND contato = ?");
+  $q->execute([$conta, $tel]); $p = $q->fetch(); if (!$p) return;
+  if ((string)$p['lid'] !== $lid) $db->prepare('UPDATE cv_conversas SET lid = ? WHERE id = ?')->execute([$lid, (int)$p['id']]);
+  $q->execute([$conta, $lid]); $l = $q->fetch(); if ($l && (int)$l['id'] !== (int)$p['id']) cvJuntar($l, $p);
+}
+/* a conversa repetida (a do @lid) entra na do número: as mensagens passam (as que já estavam lá não duplicam) e a linha é refeita */
+function cvJuntar(array $l, array $p): void {
+  $db = db(); $de = (int)$l['id']; $para = (int)$p['id'];
+  $db->prepare('UPDATE OR IGNORE cv_mensagens SET conversa_id = ? WHERE conversa_id = ?')->execute([$para, $de]);
+  $db->prepare('DELETE FROM cv_mensagens WHERE conversa_id = ?')->execute([$de]);   /* (só as repetidas: o mesmo número de mensagem já está na conversa do número) */
+  $db->prepare("DELETE FROM cv_mensagens WHERE conversa_id = ? AND de = 'loja' AND ext_id NOT LIKE 'env:%' AND ('env:' || ext_id) IN (SELECT ext_id FROM cv_mensagens WHERE conversa_id = ?)")->execute([$para, $para]);
+  $db->prepare('DELETE FROM cv_conversas WHERE id = ?')->execute([$de]);
+  if (cvNomeOk((string)$p['nome']) === '' && cvNomeOk((string)$l['nome']) !== '') $db->prepare('UPDATE cv_conversas SET nome = ? WHERE id = ?')->execute([(string)$l['nome'], $para]);
+  if ((string)$p['foto'] === '' && (string)$l['foto'] !== '') $db->prepare('UPDATE cv_conversas SET foto = ? WHERE id = ?')->execute([(string)$l['foto'], $para]);
+  cvRefazResumo($para, (int)$l['nao_lidas']);
 }
 /* as mensagens de um pedaço de JSON da Evolution (uma, uma lista, ou dentro de "messages"/"records") */
 function zapColher($d, array &$o, int $prof = 0): void {
   if (!is_array($d) || $prof > 4 || count($o) > 3000) return;
   if (isset($d['key']) && is_array($d['key']) && (isset($d['message']) || isset($d['messageTimestamp']))) { $o[] = $d; return; }
   foreach ($d as $v) if (is_array($v)) zapColher($v, $o, $prof + 1);
+}
+/* 4.87: as mensagens lidas, primeiro as que trazem o número junto com o @lid (assim a resposta que só tem o @lid já acha a conversa) */
+function zapOrdem(array $L): array {
+  $o = []; foreach ($L as $m) { $g = is_array($m) ? zapMsg($m) : null; if ($g) $o[] = $g; }
+  usort($o, fn($a, $b) => [(string)$a['tel'] === '' ? 1 : 0, $a['m']['ts']] <=> [(string)$b['tel'] === '' ? 1 : 0, $b['m']['ts']]);
+  return $o;
 }
 /* o webhook de um número: as mensagens (ao vivo ou o lote do histórico) e a conexão */
 function zapWebhook(array $conta, array $j): int {
@@ -441,7 +569,7 @@ function zapWebhook(array $conta, array $j): int {
   }
   if (strpos($ev, 'messages') === false && !isset($j['data']['key'])) return 0;
   $aovivo = strpos($ev, 'messages.set') === false; $L = []; zapColher($j['data'] ?? [], $L);
-  foreach ($L as $m) { $g = zapMsg($m); if (!$g) continue; if (cvGuardar('wa', (string)$conta['id'], $g['contato'], $g['m'], ['nome' => $g['nome'], 'tel' => $g['tel']], $aovivo && agoraTs() - $g['m']['ts'] < 7200)) $n++; }
+  foreach (zapOrdem($L) as $g) { if (zapGuardar((string)$conta['id'], $g, ['nome' => $g['nome']], $aovivo && agoraTs() - $g['m']['ts'] < 7200)) $n++; }
   if ($n) zapAtualiza((string)$conta['id'], ['ultima' => agora()]);
   cvAvisarDepois();
   return $n;
@@ -458,7 +586,7 @@ function zapHistorico(string $id, int $chats = 60, int $porChat = 40): array {
     [$st, $r] = http('POST', evoBase($e) . '/chat/findMessages/' . rawurlencode($e['instancia']), evoCab($e), ['where' => ['key' => ['remoteJid' => $jid]], 'limit' => $porChat, 'page' => 1, 'offset' => $porChat], 60);
     if ($st >= 400) continue; $L = []; zapColher($r, $L); $nC++;
     $nm = cvTxt((string)($ch['pushName'] ?? $ch['name'] ?? ''), 120);
-    foreach (array_slice($L, 0, $porChat) as $m) { $g = zapMsg($m); if (!$g) continue; if (cvGuardar('wa', $id, $g['contato'], $g['m'], ['nome' => $g['nome'] !== '' ? $g['nome'] : $nm, 'tel' => $g['tel'], 'foto' => (string)($ch['profilePicUrl'] ?? '')], false)) $nM++; }
+    foreach (zapOrdem(array_slice($L, 0, $porChat)) as $g) { if (zapGuardar($id, $g, ['nome' => $g['nome'] !== '' ? $g['nome'] : $nm, 'foto' => (string)($ch['profilePicUrl'] ?? '')], false)) $nM++; }
   }
   zapAtualiza($id, ['hist_em' => agora(), 'erro' => '']);
   return ['conversas' => $nC, 'mensagens' => $nM];
@@ -518,19 +646,133 @@ function zapEnviar(array $cv, string $texto): string {
   }
   return (string)($j['key']['id'] ?? $j['message']['key']['id'] ?? '');
 }
-/* 4.67: a foto, a figurinha, o áudio ou o vídeo de uma mensagem do WhatsApp (a Evolution baixa do WhatsApp e devolve em base64) */
+/* 4.67: a foto, a figurinha, o áudio ou o vídeo de uma mensagem do WhatsApp (a Evolution baixa do WhatsApp e devolve em base64).
+   4.87: e o documento (PDF e outros). O tipo do arquivo só passa se for um dos conhecidos (um arquivo de página da internet não abre aqui) */
+const ZAP_MIME_OK = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'audio/mp4', 'audio/mpeg', 'audio/ogg', 'audio/aac', 'audio/webm', 'audio/wav', 'audio/x-m4a',
+  'video/mp4', 'video/3gpp', 'video/quicktime', 'video/webm', 'application/pdf', 'text/plain'];
 function zapMidia(int $msgId): array {
-  cvTabelas(); $q = db()->prepare("SELECT m.ext_id, m.tipo, c.conta, c.canal FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.id = ?"); $q->execute([$msgId]); $x = $q->fetch();
+  cvTabelas(); $q = db()->prepare("SELECT m.ext_id, m.tipo, m.texto, c.conta, c.canal FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.id = ?"); $q->execute([$msgId]); $x = $q->fetch();
   if (!$x || (string)$x['canal'] !== 'wa') throw new RuntimeException('Mensagem não encontrada.');
-  if (!in_array((string)$x['tipo'], ['foto', 'figurinha', 'audio', 'video'], true)) throw new RuntimeException('Esta mensagem não tem foto, áudio nem vídeo.');
+  $tipo = (string)$x['tipo'];
+  if (!in_array($tipo, ['foto', 'figurinha', 'audio', 'video', 'arquivo'], true)) throw new RuntimeException('Esta mensagem não tem foto, áudio, vídeo nem documento.');
   $ext = (string)$x['ext_id']; if (strncmp($ext, 'env:', 4) === 0) $ext = substr($ext, 4);
   if ($ext === '' || $ext[0] === 'h' && strlen($ext) === 25) throw new RuntimeException('Esta mídia não está mais no WhatsApp. Veja no celular da loja.');
   $z = zapCfg(); $conta = zapConta($z, (string)$x['conta']); $e = zapEvo($z, $conta);
-  [$st, $j, $raw] = http('POST', evoBase($e) . '/chat/getBase64FromMediaMessage/' . rawurlencode($e['instancia']), evoCab($e), ['message' => ['key' => ['id' => $ext]], 'convertToMp4' => (string)$x['tipo'] === 'audio'], 60);
+  @ini_set('memory_limit', '256M');
+  [$st, $j, $raw] = http('POST', evoBase($e) . '/chat/getBase64FromMediaMessage/' . rawurlencode($e['instancia']), evoCab($e), ['message' => ['key' => ['id' => $ext]], 'convertToMp4' => $tipo === 'audio'], 60);
+  unset($raw);
   if ($st >= 400 || !is_array($j) || (string)($j['base64'] ?? '') === '') throw new RuntimeException('Não deu para abrir esta mídia agora. Veja no celular da loja.');
-  $b = (string)$j['base64']; if (strlen($b) > 12000000) throw new RuntimeException('Arquivo grande demais para abrir aqui. Veja no celular da loja.');
-  $mime = (string)($j['mimetype'] ?? ''); $mime = preg_match('#^(image|audio|video)/[\w.+-]+#', $mime, $mm) ? $mm[0] : ['foto' => 'image/jpeg', 'figurinha' => 'image/webp', 'audio' => 'audio/mp4', 'video' => 'video/mp4'][(string)$x['tipo']];
-  return ['mime' => $mime, 'b64' => $b];
+  $b = (string)$j['base64']; if (strlen($b) > 14000000) throw new RuntimeException('Arquivo grande demais para abrir aqui. Veja no celular da loja.');
+  $mime = strtolower(trim(explode(';', (string)($j['mimetype'] ?? ''))[0]));
+  $padrao = ['foto' => 'image/jpeg', 'figurinha' => 'image/webp', 'audio' => 'audio/mp4', 'video' => 'video/mp4', 'arquivo' => 'application/octet-stream'][$tipo];
+  if (!in_array($mime, ZAP_MIME_OK, true) || ($tipo !== 'arquivo' && strpos($mime, ['foto' => 'image/', 'figurinha' => 'image/', 'audio' => 'audio/', 'video' => 'video/'][$tipo]) !== 0)) $mime = $padrao;
+  $nome = trim(explode("\n", (string)$x['texto'])[0]); $nome = trim((string)preg_replace('/[^\w .,()-]+/u', '', (string)($j['fileName'] ?? $nome)));
+  return ['mime' => $mime, 'b64' => $b, 'nome' => mb_substr($nome, 0, 90)];
+}
+
+/* 4.87: o documento do WhatsApp abre por um endereço do próprio servidor, assinado e com prazo (no iPhone o PDF abre no leitor do aparelho) */
+function zapDocChave(): string {
+  $f = pastaDados() . '/zap-doc.chave'; $k = trim((string)@file_get_contents($f)); if (strlen($k) >= 32) return $k;
+  $h = @fopen($f, 'x'); if ($h) { $k = bin2hex(random_bytes(32)); fwrite($h, $k); fclose($h); return $k; }
+  usleep(100000); return trim((string)@file_get_contents($f));
+}
+function zapDocAssina(int $id, int $ate): string { return substr(hash_hmac('sha256', 'zap-doc|' . $id . '|' . $ate, zapDocChave()), 0, 32); }
+function zapDocUrl(int $id): string { $ate = (intdiv(time(), 3600) + 13) * 3600; return 'api/zap-doc.php?i=' . $id . '&x=' . $ate . '&s=' . zapDocAssina($id, $ate); }
+/* 4.87 (o dono: "dia de princesa? Tem que ter um botãozinho lá também ... ela clica em dia de princesa e já manda o PDF pro pai ter ciência
+   do que tem no dia de princesa"): os PDFs para mandar ao cliente ficam na pasta tabelas/ do site, com a lista e os nomes em
+   tabelas/tabelas.json (vêm com a atualização, como o resto). A Duda manda de dentro da conversa, pelo WhatsApp da loja: sai como
+   documento PDF, com o nome e a legenda. */
+function tabelasPasta(): string { return dirname(__DIR__) . '/tabelas'; }
+function tabelasLista(): array {
+  $j = json_decode((string)@file_get_contents(tabelasPasta() . '/tabelas.json'), true); $L = [];
+  foreach (is_array($j) ? $j : [] as $x) {
+    if (!is_array($x)) continue; $a = (string)($x['arq'] ?? '');
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,80}\.pdf$/', $a) || !is_file(tabelasPasta() . '/' . $a)) continue;
+    $nome = cvTxt((string)($x['nome'] ?? ''), 80); if ($nome === '') $nome = $a;
+    $envio = trim(preg_replace('/[^\w .,()-]+/u', '', (string)($x['envio'] ?? '')) ?? ''); if ($envio === '' || !preg_match('/\.pdf$/i', $envio)) $envio = 'Play Space - ' . $a;
+    $L[] = ['arq' => $a, 'nome' => $nome, 'desc' => cvTxt((string)($x['desc'] ?? ''), 160), 'envio' => mb_substr($envio, 0, 90),
+      'cor' => preg_match('/^#[0-9A-Fa-f]{6}$/', (string)($x['cor'] ?? '')) ? (string)$x['cor'] : '#FFB8A3', 'paginas' => max(1, (int)($x['paginas'] ?? 1)), 'tam' => (int)filesize(tabelasPasta() . '/' . $a),
+      'legenda' => cvTxt((string)($x['legenda'] ?? ''), 300) ?: $nome];
+  }
+  return $L;
+}
+function zapEnviarTabela(int $id, string $arq, string $chave = ''): array {
+  cvTabelas(); $db = db(); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $cv = $q->fetch();
+  if (!$cv || (string)$cv['canal'] !== 'wa') throw new RuntimeException('Conversa do WhatsApp não encontrada.');
+  $r = cvPodeResponder($cv); if (empty($r['pode'])) throw new RuntimeException((string)$r['motivo']);
+  $t = null; foreach (tabelasLista() as $x) if ($x['arq'] === $arq) $t = $x;
+  if (!$t) throw new RuntimeException('Esta tabela não está mais no sistema. Feche e abra as tabelas de novo.');
+  $pega = function (string $onde, array $par) use ($db) { $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE ' . $onde . ' ORDER BY id DESC LIMIT 1'); $m->execute($par); $x = $m->fetch();
+    return $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null; };
+  /* (o mesmo envio tentado de novo, com a mesma chave, depois de a internet cair na volta: não sai duas vezes) */
+  $arqK = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? pastaDados() . '/zap-env-' . $chave : '';
+  if ($arqK !== '' && is_file($arqK) && ($ja = $pega('id = ? AND conversa_id = ?', [(int)@file_get_contents($arqK), $id]))) return $ja;
+  @ini_set('memory_limit', '256M'); @set_time_limit(180);
+  $pdf = @file_get_contents(tabelasPasta() . '/' . $arq); if ($pdf === false || strncmp($pdf, '%PDF', 4) !== 0) throw new RuntimeException('Não deu para abrir o PDF desta tabela.');
+  $b64 = base64_encode($pdf); unset($pdf);
+  $z = zapCfg(); $conta = zapConta($z, (string)$cv['conta']); $e = zapEvo($z, $conta);
+  $para = (string)$cv['tel'] !== '' ? (string)$cv['tel'] : (string)$cv['contato'];
+  $url = evoBase($e) . '/message/sendMedia/' . rawurlencode($e['instancia']);
+  [$st, $j, $raw] = http('POST', $url, evoCab($e), ['number' => $para, 'mediatype' => 'document', 'mimetype' => 'application/pdf', 'caption' => $t['legenda'], 'media' => $b64, 'fileName' => $t['envio']], 150);
+  $sem = fn($raw, $m = '') => preg_match('/"exists"\s*:\s*false|exists.{0,4}false|not.?exists/i', (string)$raw) ? 'Este número não tem WhatsApp.'
+    : (preg_match('/connection closed|not connected|connection lost|desconect/i', $m . ' ' . (string)$raw) ? 'O WhatsApp de ' . (string)$conta['nome'] . ' está desconectado. Ligue de novo no Insta → Contas.' : '');
+  if ($st >= 400 && $st !== 401 && $st !== 403 && $sem($raw) === '')   /* (a Evolution antiga pede o arquivo dentro de "mediaMessage") */
+    [$st, $j, $raw] = http('POST', $url, evoCab($e), ['number' => $para, 'mediaMessage' => ['mediatype' => 'document', 'fileName' => $t['envio'], 'caption' => $t['legenda'], 'media' => $b64]], 150);
+  unset($b64);
+  if ($st === 401 || $st === 403) throw new RuntimeException('O servidor do WhatsApp recusou a chave (apikey). Confira em Insta → Contas.');
+  if ($st >= 400) {
+    $det = is_array($j) ? ($j['response']['message'] ?? null) : null;
+    $det = is_array($det) ? implode(' ', array_map(fn($x) => is_string($x) ? $x : (string)json_encode($x, JSON_UNESCAPED_UNICODE), $det)) : (string)$det;
+    $m = trim($det) !== '' ? cvTxt($det, 200) : msgErro($j, $raw, $st);
+    if (($s = $sem($raw, $m)) !== '') throw new RuntimeException($s);
+    throw new RuntimeException('O WhatsApp não mandou a tabela: ' . $m);
+  }
+  $mid = (string)($j['key']['id'] ?? $j['message']['key']['id'] ?? '');
+  $ext = 'env:' . ($mid !== '' ? $mid : ($arqK !== '' ? $chave : bin2hex(random_bytes(12))));
+  cvGuardar('wa', (string)$cv['conta'], (string)$cv['contato'], ['ext' => $ext, 'de' => 'loja', 'texto' => '📎 ' . $t['nome'] . ' (PDF)', 'tipo' => 'arquivo', 'ts' => agoraTs()], [], false);
+  $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]); zapAtualiza((string)$cv['conta'], ['ultima' => agora()]);
+  $x = $pega('conversa_id = ? AND ext_id IN (?, ?)', [$id, $ext, substr($ext, 4)]);
+  if ($x && $arqK !== '') @file_put_contents($arqK, (string)$x['id']);
+  if ($x) $x['doc'] = zapDocUrl((int)$x['id']);
+  return $x ?: ['id' => 0, 'de' => 'loja', 'texto' => '📎 ' . $t['nome'] . ' (PDF)', 'tipo' => 'arquivo', 'midia' => '', 'em' => agora()];
+}
+
+/* 4.87: a conferência do WhatsApp (o que o aviso da Evolution não trouxe). O dono: "se eu respondo por fora do sistema, no WhatsApp, ele não
+   conta como respondido, ele tem que contar". A cada 90 s (só enquanto alguém olha as conversas, depois da resposta, sem atrasar ninguém):
+   as últimas mensagens que a loja mandou (pelo sistema ou pelo celular) e as últimas que chegaram, em cada número conectado. A resposta
+   dada no celular entra na conversa e ela deixa de estar sem resposta. Abrir uma conversa confere também as últimas dela. */
+function zapBuscar(array $e, $onde, int $quantas): array {
+  [$st, $r] = http('POST', evoBase($e) . '/chat/findMessages/' . rawurlencode($e['instancia']), evoCab($e), ['where' => $onde, 'limit' => $quantas, 'page' => 1, 'offset' => $quantas], 25);
+  if ($st >= 400) return []; $L = []; zapColher($r, $L); return array_slice($L, 0, $quantas);
+}
+function zapConferir(string $id, int $quantas = 25): int {
+  $z = zapCfg(); $conta = zapConta($z, $id); $e = zapEvo($z, $conta); $n = 0;
+  $L = array_merge(zapBuscar($e, ['key' => ['fromMe' => true]], $quantas), zapBuscar($e, new stdClass(), $quantas));
+  foreach (zapOrdem($L) as $g) if (zapGuardar($id, $g, ['nome' => $g['nome']], agoraTs() - $g['m']['ts'] < 7200)) $n++;
+  if ($n) zapAtualiza($id, ['ultima' => agora()]);
+  return $n;
+}
+function zapConferirConversa(array $cv): int {
+  $z = zapCfg(); $conta = zapConta($z, (string)$cv['conta']); $e = zapEvo($z, $conta); $n = 0; $J = [];
+  if ((string)$cv['tel'] !== '') $J[] = $cv['tel'] . '@s.whatsapp.net';
+  if (strpos((string)$cv['contato'], '@') !== false) $J[] = (string)$cv['contato'];
+  if ((string)($cv['lid'] ?? '') !== '') $J[] = (string)$cv['lid'];
+  $L = []; foreach (array_unique($J) as $jid) $L = array_merge($L, zapBuscar($e, ['key' => ['remoteJid' => $jid]], 30));
+  foreach (zapOrdem($L) as $g) if (zapGuardar((string)$cv['conta'], $g, ['nome' => $g['nome']], false)) $n++;
+  return $n;
+}
+function zapConferirDepois(int $cvId = 0): void {
+  try { $z = zapCfg(); if (!$z['contas'] || $z['url'] === '') return; } catch (Throwable $e) { return; }
+  $todas = aCada('zap_conf', 90); $uma = $cvId > 0 && aCada('zap_cv_' . ($cvId % 40), 40);
+  if (!$todas && !$uma) return;
+  $GLOBALS['CV_AVISOS_MARCADO'] = true;   /* (os avisos saem aqui mesmo, no fim) */
+  cvDepois(function () use ($todas, $uma, $cvId) {
+    $tf = @fopen(pastaDados() . '/zap-conf.trava', 'c'); if ($tf && !@flock($tf, LOCK_EX | LOCK_NB)) return;
+    @set_time_limit(120);
+    if ($uma) { try { $q = db()->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$cvId]); $c = $q->fetch(); if ($c && (string)$c['canal'] === 'wa') zapConferirConversa($c); } catch (Throwable $e) { } }
+    if ($todas) foreach (zapCfg()['contas'] as $x) { if ((string)($x['conectado_em'] ?? '') === '') continue; try { zapConferir((string)$x['id']); } catch (Throwable $e) { } }
+    foreach ($GLOBALS['CV_AVISOS'] as $a) cvAvisar($a); $GLOBALS['CV_AVISOS'] = [];
+    if ($tf) { @flock($tf, LOCK_UN); @fclose($tf); } });
 }
 
 /* ==========================================================

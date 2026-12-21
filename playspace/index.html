@@ -2940,7 +2940,7 @@ body.tela-zaps .miolo { max-width: none; }
 .zq-play { display: flex; align-items: center; gap: 10px; min-width: min(240px, 58vw); padding: 5px 14px 5px 5px; border-radius: 26px; background: var(--zw-mid); color: var(--zw-tx); font-size: 13.5px; font-weight: 700; text-align: left; }
 .zq-play svg { flex: none; width: 36px; height: 36px; padding: 9px 8px 9px 10px; border-radius: 50%; background: #00A884; color: #fff; fill: currentColor; stroke: none; }
 .zq-aud { display: block; width: min(290px, 60vw); height: 42px; } .zq-vid { display: block; width: min(300px, 62vw); max-height: 380px; border-radius: 6px; background: #000; }
-.zq-arq { display: block; padding: 8px 10px; border-radius: 6px; background: var(--zw-mid); font-size: 13.5px; font-weight: 700; }
+.zq-arq { display: block; padding: 8px 10px; border-radius: 6px; background: var(--zw-mid); font-size: 13.5px; font-weight: 700; } a.zq-arq { color: inherit; text-decoration: none; }
 .zq-chat-pe { padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); background: var(--zw-cab); border-top: 1px solid var(--zw-mid); }
 .zq-chat-f { display: flex; align-items: flex-end; gap: 8px; }
 .zq-chat-f textarea { flex: 1; min-width: 0; min-height: 46px; max-height: 160px; resize: none; border: 0; outline: 0; margin: 0; border-radius: 23px; padding: 12px 16px; background: var(--zw-campo); color: var(--zw-tx); font-family: inherit; font-size: 16px; font-weight: 400; line-height: 1.35; box-shadow: none; }
@@ -3154,7 +3154,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.86';
+const VERSAO = '4.87';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -15299,7 +15299,7 @@ async function zqTique() {
   if (ZC && (!ZC.resp || (ZC.erro && !ZC.M)) && !ZC.busc) zqChatBuscar(true);   /* (a conversa aberta que não carregou: de novo) */
   if (!ZQ.R || ZQ.k !== ZQ.per || Date.now() - ZQ.quando > 60000) { zqCarregar(); return; }
   ZQ.perg = true;
-  try { const r = await cvApi('zap_marca'); const mudou = r.marca !== ZQ.marca || r.numeros !== ZQ.nums; ZQ.marca = r.marca; ZQ.nums = r.numeros; ZQ.ok = true;
+  try { const r = await cvApi('zap_marca', ZC && ZC.id ? { aberta: ZC.id } : {}); const mudou = r.marca !== ZQ.marca || r.numeros !== ZQ.nums; ZQ.marca = r.marca; ZQ.nums = r.numeros; ZQ.ok = true;
     if (mudou) { zqCarregar(); if (ZC) zqChatBuscar(false); } }
   catch (e) { ZQ.ok = false; }
   finally { ZQ.perg = false; zqStatus(); }
@@ -15355,7 +15355,7 @@ function zqMidHtml(m) {   /* a foto, a figurinha, o áudio ou o vídeo: abre ali
     : `<button type="button" class="zq-mid ${t === 'figurinha' ? 'fig' : 'foto'} tap" data-act="zq-mid" data-id="${m.id}" data-auto="1">${er ? `<span>${esc(er)}</span>` : `<span>${carr ? 'Abrindo a ' + (t === 'foto' ? 'foto' : 'figurinha') + '…' : '📷 Ver a ' + (t === 'foto' ? 'foto' : 'figurinha')}</span>`}</button>`;
   if (t === 'audio') return u ? `<audio class="zq-aud" controls preload="metadata" src="${u}"></audio>` : `<button type="button" class="zq-play tap" data-act="zq-mid" data-id="${m.id}">${ic(IC.zqPlay, 18, 0)}<span>${er ? esc(er) : carr ? 'Abrindo o áudio…' : 'Ouvir o áudio'}</span></button>`;
   if (t === 'video') return u ? `<video class="zq-vid" controls preload="metadata" src="${u}"></video>` : `<button type="button" class="zq-mid foto tap" data-act="zq-mid" data-id="${m.id}"><span>${er ? esc(er) : carr ? 'Abrindo o vídeo…' : '🎬 Ver o vídeo'}</span></button>`;
-  if (t === 'arquivo') return '<span class="zq-arq">📎 Arquivo · veja no celular da loja</span>';
+  if (t === 'arquivo') return m.doc ? `<a class="zq-arq doc" href="${esc(m.doc)}" target="_blank" rel="noopener">📎 Abrir o documento</a>` : '<span class="zq-arq">📎 Arquivo · veja no celular da loja</span>';   /* 4.87 */
   return '';
 }
 function zqMsgHtml(m, ant) {
@@ -15375,7 +15375,7 @@ function zqPertoDoFim(a) { return a.scrollHeight - a.scrollTop - a.clientHeight 
 function zqChatPinta(rolar) {
   const a = $('#zq-chat-m'); if (!a || !ZC) return;
   if (ZC.erro && !ZC.M) { a.innerHTML = `<div class="marca canc">${ic(IC.x, 18, 2.4)}<span>${esc(ZC.erro)}</span></div>`; return; }
-  const M = ZC.M || [], sig = M.map(m => (m.id || 'e') + (m.enviando ? '*' : '')).join(','), perto = zqPertoDoFim(a);
+  const M = ZC.M || [], sig = M.map(m => (m.id || 'e') + (m.enviando ? '*' : '') + ':' + m.tipo + (m.texto || '').length).join(','), perto = zqPertoDoFim(a);   /* 4.87: (a mensagem que passou a ter texto também repinta) */
   if (sig === ZC.sig && a.childElementCount) { if (rolar) a.scrollTop = a.scrollHeight; return; }
   const antes = ZC.sig, base = antes ? antes.split(',') : [];
   if (antes && !antes.includes('*') && sig.startsWith(antes + ',') && a.querySelector('.zq-b')) a.insertAdjacentHTML('beforeend', zqMsgsHtml(M, base.length));   /* (só as novas: o áudio que está tocando não para) */

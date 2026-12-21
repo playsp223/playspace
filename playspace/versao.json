@@ -1,5 +1,5 @@
 {
-  "versao": "4.86",
+  "versao": "4.87",
   "arquivos": [
     "Duda/cupom.js",
     "Duda/ic-coroa.webp",
@@ -38,6 +38,7 @@
     "api/push-lib.php",
     "api/whats-lib.php",
     "api/whats-webhook.php",
+    "api/zap-doc.php",
     "atualizar.php",
     "duda/index.html",
     "financas/adiant.js",
@@ -107,6 +108,8 @@
     "manifest.json",
     "ponte/conectar-idface.sh",
     "ponte/ponte-idface.ps1",
-    "sw.js"
+    "sw.js",
+    "tabelas/dia-de-princesa.pdf",
+    "tabelas/tabelas.json"
   ]
 }

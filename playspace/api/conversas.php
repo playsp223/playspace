@@ -41,11 +41,13 @@ $contas = fn() => ['insta' => igPublico(igCfg()), 'zap' => zapPublico(zapCfg()),
 switch ($acao) {
   case 'dados': {   /* tudo de uma vez: as conversas, as contas e os avisos; o Instagram é conferido por trás (no máximo a cada minuto) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
+    zapConferirDepois();   /* 4.87: e o WhatsApp (a resposta dada no celular), no máximo a cada 90 s */
     $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
     responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca()]);
   }
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
+    zapConferirDepois((int)($in['aberta'] ?? 0));   /* 4.87 (e a conversa aberta na tela) */
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
     if ($ult <= $marca) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca(), 'agora' => agora()]);   /* 3.87: e a marca da Agenda */
     responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?)', [$marca], 200), 'ag' => agMarca()]);
@@ -57,23 +59,31 @@ switch ($acao) {
   }
   case 'zap_quadro': {   /* 4.65: a aba WhatsApp do gestor no Play Space: os números lado a lado, com as contas e as conversas de cada um */
     $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
-    zapManutencaoDepois(); responder(['quadro' => cvQuadroZap($per)] + zapMarca());   /* (com a marca: a pergunta de 3 s compara com ela) */
+    zapManutencaoDepois(); zapConferirDepois(); responder(['quadro' => cvQuadroZap($per)] + zapMarca());   /* (com a marca: a pergunta de 3 s compara com ela) */
   }
   case 'zap_marca': {   /* 4.67: a aba WhatsApp pergunta a cada 3 s se mudou algo (barato: o número da última mensagem e o estado dos números) */
-    zapManutencaoDepois(); responder(zapMarca() + ['agora' => agora()]);
+    zapManutencaoDepois(); zapConferirDepois((int)($in['aberta'] ?? 0)); responder(zapMarca() + ['agora' => agora()]);
   }
   case 'zap_midia': { responder(zapMidia((int)($in['id'] ?? 0))); }   /* 4.67: a foto, o áudio ou o vídeo de uma mensagem do WhatsApp */
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
-    $antes = (int)($in['antes'] ?? 0);
+    $antes = (int)($in['antes'] ?? 0); if ((string)$c['canal'] === 'wa' && !$antes) zapConferirDepois($id);   /* 4.87: as últimas dela no WhatsApp (o que o celular respondeu) */
     $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE conversa_id = ?' . ($antes ? ' AND id < ?' : '') . ' ORDER BY quando DESC, id DESC LIMIT 400'); $m->execute($antes ? [$id, $antes] : [$id]);
     $M = array_reverse(array_map(fn($x) => ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']], $m->fetchAll()));
+    if ((string)$c['canal'] === 'wa') foreach ($M as $i => $x) if ($x['tipo'] === 'arquivo') $M[$i]['doc'] = zapDocUrl($x['id']);   /* 4.87: o documento abre num toque */
     if ((int)$c['nao_lidas'] > 0 && empty($in['naoMarcar'])) { $db->prepare('UPDATE cv_conversas SET nao_lidas = 0 WHERE id = ?')->execute([$id]); $c['nao_lidas'] = 0; }
     $ps = null; if ($c['ps_id'] !== null) { $k = $db->prepare('SELECT id, nome, resp FROM criancas WHERE id = ?'); $k->execute([(int)$c['ps_id']]); $x = $k->fetch(); if ($x) $ps = ['id' => (int)$x['id'], 'nome' => (string)$x['nome'], 'resp' => (string)$x['resp']]; }
     responder(['conversa' => array_merge(cvComEspera([$c])[0], ['conta' => cvContaNome((string)$c['canal'], (string)$c['conta']), 'contaId' => (string)$c['conta'], 'cadastro' => $ps, 'resp' => cvPodeResponder($c)]), 'mensagens' => $M, 'mais' => count($M) >= 400]);
   }
   case 'enviar': {   /* 4.43: responder no Instagram daqui; 4.67: e no WhatsApp */
     $id = (int)($in['id'] ?? 0); $m = cvEnviar($id, (string)($in['texto'] ?? ''), (string)($in['chave'] ?? ''));
+    $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
+    responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]);
+  }
+  /* 4.87: os PDFs para mandar ao cliente (o Dia de Princesa) e o envio de um deles pelo WhatsApp da loja, de dentro da conversa */
+  case 'tabelas': responder(['tabelas' => tabelasLista()]);
+  case 'zap_tabela': {
+    $id = (int)($in['id'] ?? 0); $m = zapEnviarTabela($id, (string)($in['arq'] ?? ''), (string)($in['chave'] ?? ''));
     $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
     responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]);
   }

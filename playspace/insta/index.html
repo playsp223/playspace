@@ -101,6 +101,25 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .m small { display: block; text-align: right; font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
 .m .midia { display: block; max-width: 260px; max-height: 260px; border-radius: 12px; margin: 2px 0 4px; }
 .m .tipo { font-weight: 700; color: var(--muted); }
+/* 4.87: a foto, a figurinha, o vídeo, o áudio e o documento do WhatsApp, aqui mesmo */
+.m a { color: inherit; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.m .mid { display: grid; place-items: center; width: min(260px, 62vw); min-height: 170px; margin: 2px 0 4px; padding: 10px; border: 0; border-radius: 12px; background: rgba(120, 80, 50, .09); color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 800; text-align: center; white-space: normal; }
+.m .mid.fig { width: 150px; min-height: 150px; } .m .mid.pronta { display: block; min-height: 0; padding: 0; background: none; cursor: zoom-in; }
+.m .mid img { display: block; width: 100%; max-height: 320px; object-fit: cover; border-radius: 12px; } .m .mid.fig img { object-fit: contain; max-height: 150px; }
+.m .play { display: flex; align-items: center; gap: 10px; min-width: min(240px, 58vw); margin: 2px 0 4px; padding: 5px 14px 5px 5px; border: 0; border-radius: 26px; background: rgba(120, 80, 50, .09); color: var(--text); font: inherit; font-size: 14px; font-weight: 800; text-align: left; white-space: normal; }
+.m .play svg { flex: none; width: 38px; height: 38px; padding: 10px 9px 10px 11px; border-radius: 50%; background: var(--wa); color: #fff; fill: currentColor; stroke: none; }
+.m .play[aria-busy="true"] svg { opacity: .55; }
+.m .aud { display: block; width: min(280px, 62vw); height: 44px; margin: 2px 0 4px; } .m .vid { display: block; width: min(280px, 62vw); max-height: 360px; margin: 2px 0 4px; border-radius: 12px; background: #000; }
+.m .doc { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 2px 0 6px; padding: 8px 14px 8px 10px; border-radius: 14px; background: rgba(120, 80, 50, .09); color: var(--text); font-weight: 800; text-decoration: none; white-space: normal; }
+.m .doc svg { flex: none; color: var(--brand); }
+.foto-grande { display: grid; place-items: center; margin: -6px -6px 12px; } .foto-grande img { display: block; max-width: 100%; max-height: calc(100dvh - 170px); border-radius: 16px; }
+/* 4.87: o Dia de Princesa (o PDF) em um toque, em cima da caixa de resposta do WhatsApp */
+.resp-atalhos { display: flex; gap: 8px; padding: 10px 12px 0 14px; overflow-x: auto; scrollbar-width: none; } .resp-atalhos::-webkit-scrollbar { display: none; }
+.atalho { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 10px; border-radius: 999px; border: 1.5px solid #F2C9D6; background: #FDEFF4; color: #9B2E57; font: inherit; font-size: 14px; font-weight: 800; }
+.atalho svg { color: #C2457A; }
+.pdf-card { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 18px; background: #FDEFF4; border: 1px solid #F2C9D6; margin: 4px 0 14px; }
+.pdf-card .ico { flex: none; display: grid; place-items: center; width: 46px; height: 56px; border-radius: 10px; background: #fff; color: #C2457A; box-shadow: 0 1px 3px rgba(155, 46, 87, .15); font-size: 11px; font-weight: 900; }
+.pdf-card b { display: block; font-size: 15px; } .pdf-card span { font-size: 13px; color: var(--muted); }
 .so-ver { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
 /* 4.43: a resposta do Instagram, daqui */
 .resp-w { border-top: 1px solid var(--line); background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
@@ -476,6 +495,8 @@ const IC = {
   prox: '<path d="m9 18 6-6-6-6"/>', ok: '<path d="m5 12 5 5L20 7"/>', copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', refaz: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', fora: '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
   casa: '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>',
   enviar: '<path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5Z"/>',
+  play: '<path d="M7 4.5v15l12.5-7.5Z"/>', doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  coroa: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/><path d="M5 19h14"/>',
   agenda: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>'
 };
 const ic = (p, n = 22, sw = 2) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -576,6 +597,75 @@ function htmlLinhas(L) {
 /* 4.40: o número no botão "Aguardando" (quem espera há até 7 dias) */
 function pintarNumAg() { const b = $('#n-ag'); if (!b) return; const n = E.conversas.filter(c => doFoco(c) && aguardando(c) != null).length; b.hidden = !n; b.textContent = n; }
 function pintarLista() { const l = $('#lista'); if (l) l.innerHTML = htmlLinhas(filtradas()); pintarNumAg(); }
+/* ---------- 4.87 (o dono: "o Uber mandou uma mensagem e ela não consegue visualizar lá. Ela tem que conseguir visualizar todas as
+   mensagens, seja áudio, seja imagem, seja o telefone que respondeu"): a foto, a figurinha, o vídeo e o áudio do WhatsApp abrem aqui
+   mesmo (o servidor busca no WhatsApp da loja). A foto e a figurinha abrem sozinhas quando aparecem na tela (duas por vez) e, tocadas,
+   abrem grandes; o áudio e o vídeo, com um toque. O documento abre num toque, pelo endereço assinado que a conversa traz. ---------- */
+const MID = {}, MID_ERRO = {}, MID_CARR = {}; let MID_FILA = [], MID_ATIVOS = 0, MID_OBS = null;
+const MID_NOME = { foto: 'a foto', figurinha: 'a figurinha', video: 'o vídeo', audio: 'o áudio' };
+function linkar(t) {   /* o texto, com os endereços (https://...) tocáveis */
+  return esc(t).replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;|&amp;quot;)[^\s<>"'])+/g, u => { const fim = (/[.,;:!?)\]]+$/.exec(u) || [''])[0], l = fim ? u.slice(0, -fim.length) : u;
+    return `<a href="${l}" target="_blank" rel="noopener noreferrer">${l}</a>${fim}`; });
+}
+function midHtml(m) {
+  const t = m.tipo, u = MID[m.id], er = MID_ERRO[m.id], carr = MID_CARR[m.id];
+  if (t === 'arquivo') return m.doc ? `<a class="doc tap" href="../${esc(m.doc)}" target="_blank" rel="noopener">${ic(IC.doc, 22)}<span>Abrir o documento</span></a>` : '<span class="tipo">📎 Documento · veja no celular da loja</span><br>';
+  if (!MID_NOME[t]) return '';
+  if (u && (t === 'foto' || t === 'figurinha')) return `<button type="button" class="mid ${t === 'figurinha' ? 'fig' : 'foto'} pronta" data-act="mid-ver" data-id="${m.id}" aria-label="Ver ${MID_NOME[t]} grande"><img src="${u}" alt=""></button>`;
+  if (u && t === 'audio') return `<audio class="aud" controls preload="metadata" src="${u}"></audio>`;
+  if (u && t === 'video') return `<video class="vid" controls playsinline preload="metadata" src="${u}"></video>`;
+  const txt = er ? esc(er) + ' Toque para tentar de novo.' : carr ? 'Abrindo ' + MID_NOME[t] + '…' : { foto: '📷 Ver a foto', figurinha: '✨ Ver a figurinha', video: '🎬 Ver o vídeo', audio: 'Ouvir o áudio' }[t];
+  if (t === 'audio') return `<button type="button" class="play tap" data-act="mid" data-id="${m.id}"${carr ? ' aria-busy="true"' : ''}>${ic(IC.play, 18, 0)}<span>${txt}</span></button>`;
+  return `<button type="button" class="mid ${t === 'figurinha' ? 'fig' : 'foto'} tap" data-act="mid" data-id="${m.id}"${(t === 'foto' || t === 'figurinha') && !er ? ' data-auto="1"' : ''}${carr ? ' aria-busy="true"' : ''}><span>${txt}</span></button>`;
+}
+async function midCarregar(id, tocar) {
+  if (MID[id] || MID_CARR[id]) return; MID_CARR[id] = 1; delete MID_ERRO[id]; midTroca(id);
+  try {
+    const d = await api('zap_midia', { id }), bin = atob(d.b64), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    MID[id] = URL.createObjectURL(new Blob([u8], { type: d.mime }));
+  } catch (e) { MID_ERRO[id] = e.status === 0 ? 'Sem conexão.' : e.message; }
+  delete MID_CARR[id]; midTroca(id, tocar);
+}
+function midFila(id) { if (!id || MID[id] || MID_CARR[id] || MID_ERRO[id] || MID_FILA.includes(id)) return; MID_FILA.push(id); midAnda(); }
+function midAnda() { while (MID_ATIVOS < 2 && MID_FILA.length) { const id = MID_FILA.shift(); MID_ATIVOS++; midCarregar(id).finally(() => { MID_ATIVOS--; midAnda(); }); } }
+function midAuto() {   /* as fotos e figurinhas que estão (ou quase) na tela */
+  const a = $('#msgs'); if (!a) return;
+  if (!('IntersectionObserver' in window)) { a.querySelectorAll('.mid[data-auto]').forEach(b => midFila(+b.dataset.id)); return; }
+  if (MID_OBS && MID_OBS.root !== a) { MID_OBS.disconnect(); MID_OBS = null; }   /* (a conversa redesenhada é outra caixa de rolar: abre o que estiver até 700 px dela) */
+  if (!MID_OBS) MID_OBS = new IntersectionObserver(L => L.forEach(x => { if (x.isIntersecting) { MID_OBS.unobserve(x.target); midFila(+x.target.dataset.id); } }), { root: a, rootMargin: '700px 0px' });
+  MID_OBS.disconnect(); a.querySelectorAll('.mid[data-auto]').forEach(b => MID_OBS.observe(b));
+}
+function midTroca(id, tocar) {   /* só a parte da mídia daquela mensagem muda (o resto da conversa fica parado) */
+  const a = $('#msgs'), b = a && a.querySelector(`.m[data-m="${id}"]`), m = E.msgs.find(x => x.id === id); if (!b || !m) return;
+  const velho = b.querySelector('.mid, .play, .aud, .vid'); if (!velho) return;
+  const fim = a.scrollHeight - a.scrollTop - a.clientHeight < 120, t = document.createElement('div'); t.innerHTML = midHtml(m); const novo = t.firstElementChild; if (!novo) return;
+  velho.replaceWith(novo); midAuto();
+  const desce = () => { if (fim) a.scrollTop = a.scrollHeight; }; desce(); const im = novo.querySelector && novo.querySelector('img'); if (im) im.addEventListener('load', desce, { once: true });
+  if (tocar && (novo.tagName === 'AUDIO' || novo.tagName === 'VIDEO')) { try { const p = novo.play(); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+}
+/* 4.87: o Dia de Princesa (o dono: "ela clica em dia de princesa e já manda o PDF pro pai ter ciência do que tem no dia de princesa") */
+const PRINCESA = 'dia-de-princesa.pdf';
+function htmlAtalhos(c) { return c.canal === 'wa' ? `<div class="resp-atalhos"><button type="button" class="atalho tap" data-act="princesa">${ic(IC.coroa, 18)}<span>Dia de Princesa</span></button></div>` : ''; }
+async function princesaAbrir() {
+  const c = E.aberta; if (!c) return;
+  let t = (E.tabelas || []).find(x => x.arq === PRINCESA);
+  if (!t) { try { const d = await api('tabelas'); E.tabelas = d.tabelas; t = d.tabelas.find(x => x.arq === PRINCESA); } catch (e) { return toast(e.message); } }
+  if (!t) return toast('O PDF do Dia de Princesa não está no sistema. Atualize o Play Space.');
+  janela(`<h3>Mandar o Dia de Princesa?</h3><p>Vai como PDF pelo WhatsApp de <b>${esc(contaNome(c) || 'loja')}</b> para <b>${esc(c.nome)}</b>, com tudo o que tem no Dia de Princesa e os valores.</p>
+    <div class="pdf-card"><div class="ico">PDF</div><div><b>${esc(t.nome)}</b><span>${esc(t.desc || '')}${t.desc ? ' · ' : ''}${t.paginas} página${t.paginas > 1 ? 's' : ''}</span></div></div>
+    <div class="janela-bts"><a class="bt peq tap" href="../tabelas/${esc(t.arq)}" target="_blank" rel="noopener">Ver o PDF</a><button class="bt forte tap" data-act="princesa-env" data-arq="${esc(t.arq)}">${ic(IC.enviar, 18)}<span>Mandar agora</span></button></div>`);
+}
+async function princesaMandar(arq) {
+  const c = E.aberta; if (!c) return;
+  if (!E.tabK || E.tabK.id !== c.id || E.tabK.arq !== arq) E.tabK = { id: c.id, arq, chave: novaChave() };   /* (tentar de novo não manda duas vezes) */
+  const d = await api('zap_tabela', { id: c.id, arq, chave: E.tabK.chave }); E.tabK = null; fecharJanela();
+  const j = E.conversas.findIndex(x => x.id === c.id); if (j >= 0) E.conversas[j] = { ...E.conversas[j], ...d.linha };
+  E.conversas.sort((a, b) => String(b.em).localeCompare(String(a.em)));
+  if (E.aberta && E.aberta.id === c.id) { if (!E.msgs.some(m => m.id === d.mensagem.id)) E.msgs.push(d.mensagem); const L = d.linha; E.aberta = { ...E.aberta, ultima: L.ultima, ultimaDe: L.ultimaDe, em: L.em, naoLidas: 0, semResposta: L.semResposta, aguarda: L.aguarda, resp: d.resp }; pintarConversa(true); }
+  if (E.tela === 'conversas') pintarLista();
+  toast('Dia de Princesa enviado ✓');
+}
 function htmlConversa() {
   const c = E.aberta;
   if (!c) return `<div class="nada"><div><div class="bolhas"><i></i><i></i></div><b style="color:var(--text);font:700 18px var(--disp)">Escolha uma conversa</b><br>Instagram e WhatsApp da loja, num lugar só.</div></div>`;
@@ -583,9 +673,10 @@ function htmlConversa() {
   const ver = c.canal === 'ig' && c.usuario ? `<a class="bt peq tap" href="https://instagram.com/${encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${ic(IC.fora, 16)}<span>Ver perfil</span></a>` : c.canal === 'wa' && c.tel ? `<button class="bt peq tap" data-copiar="${esc(c.tel)}">${ic(IC.copiar, 16)}<span>Copiar número</span></button>` : '';
   let ult = null, de = '';
   const ms = E.msgs.map(m => { const d = dataDe(m.em); let s = ''; if (!ult || !mesmoDia(ult, d)) { s += `<div class="dia">${esc(diaLongo(d))}</div>`; de = ''; } ult = d;
-    const midia = m.tipo === 'foto' && m.midia ? `<img class="midia" src="${esc(m.midia)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tipo',textContent:'📷 Foto'}))">` : '';
-    const tipo = m.tipo !== 'texto' && !midia ? `<span class="tipo">${{ foto: '📷 Foto', video: '🎬 Vídeo', audio: '🎤 Áudio', arquivo: '📎 Arquivo', figurinha: '✨ Figurinha', outro: '💬 Mensagem' }[m.tipo] || ''}</span>${m.texto ? '<br>' : ''}` : '';
-    s += `<div class="m ${m.de}${de === m.de ? ' mesmo' : ''}${m.enviando ? ' enviando' : ''}">${midia}${tipo}${esc(m.texto)}<small>${m.enviando ? 'Enviando…' : (m.de === 'loja' ? 'Loja · ' : '') + hora(d)}</small></div>`; de = m.de; return s; }).join('');
+    const midia = c.canal === 'wa' && m.id && m.tipo !== 'texto' && m.tipo !== 'outro' ? midHtml(m)   /* 4.87 */
+      : m.tipo === 'foto' && m.midia ? `<img class="midia" src="${esc(m.midia)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tipo',textContent:'📷 Foto'}))">` : '';
+    const tipo = m.tipo !== 'texto' && !midia ? `<span class="tipo">${{ foto: '📷 Foto', video: '🎬 Vídeo', audio: '🎤 Áudio', arquivo: '📎 Arquivo', figurinha: '✨ Figurinha', outro: m.texto ? '' : '💬 Mensagem que não dá para mostrar aqui · veja no celular da loja' }[m.tipo] || ''}</span>${m.texto && m.tipo !== 'outro' ? '<br>' : ''}` : '';
+    s += `<div class="m ${m.de}${de === m.de ? ' mesmo' : ''}${m.enviando ? ' enviando' : ''}"${m.id ? ` data-m="${m.id}"` : ''}>${midia}${tipo}${linkar(m.texto)}<small>${m.enviando ? 'Enviando…' : (m.de === 'loja' ? 'Loja · ' : '') + hora(d)}</small></div>`; de = m.de; return s; }).join('');
   return `<div class="cvs-cab"><button class="voltar tap" data-act="voltar" aria-label="Voltar para as conversas">${ic(IC.voltar, 22)}</button>${avatar(c)}<div class="txt"><h2>${esc(c.nome)}</h2><div class="sub">${esc(sub)}</div></div><div class="cvs-acoes">${ver}</div></div>
     ${htmlNavCv(c)}${htmlEspConversa(c)}
     ${E.cad ? `<div class="cadastro">${ic(IC.casa, 18)}<span>Cliente do Play Space: <b>${esc(E.cad.resp || E.cad.nome)}</b>${E.cad.resp && E.cad.nome ? ' · ' + esc(E.cad.nome) : ''}</span></div>` : ''}
@@ -605,7 +696,7 @@ function htmlResp(c) {
   const ate = r && r.ate ? dataDe(r.ate) : null;
   const pe = ate ? `<span class="aviso">Faz mais de 24 h que o cliente escreveu: pela regra do Instagram, dá para responder daqui até ${String(ate.getDate()).padStart(2, '0')}/${String(ate.getMonth() + 1).padStart(2, '0')} às ${hora(ate)}.</span>`
     : `<span>${wa ? 'Sai pelo WhatsApp de ' + esc(r && r.conta || 'loja') : 'Sai pelo Instagram da loja' + (r && r.conta ? ' (' + esc(r.conta) + ')' : '')}${DESK() ? ' · Enter envia, Shift+Enter pula linha' : ''}</span>`;
-  return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}"><form class="resp" id="resp-f" autocomplete="off">
+  return `<div class="resp-w" id="resp-w" data-k="${esc(respChave(c))}">${htmlAtalhos(c)}<form class="resp" id="resp-f" autocomplete="off">
       <textarea id="resp" rows="1" maxlength="${wa ? 4000 : 1000}" placeholder="Responder no ${wa ? 'WhatsApp' : 'Instagram'}…" aria-label="Resposta para ${esc(c.nome)}" enterkeyhint="${DESK() ? 'send' : 'enter'}">${esc(E.rasc[c.id] || '')}</textarea>
       <button class="bt forte enviar tap" type="submit" aria-label="Enviar a resposta">${ic(IC.enviar, 20)}<span>Enviar</span></button>
     </form><div class="resp-pe">${pe}<button class="lnk tap" data-act="nao-lida">Marcar como não lida</button></div></div>`;
@@ -614,11 +705,14 @@ function tamResp(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrol
 /* redesenha a conversa sem mexer na caixa de resposta (quem está digitando não perde o texto nem o teclado) */
 function pintarConversa(rolar) {
   const p = $('#conversa'); if (!p) return; const w = $('#resp-w', p);
+  const toca = [...p.querySelectorAll('#msgs .aud, #msgs .vid')].filter(x => !x.paused || x.currentTime > 0).map(x => [x.closest('.m') && x.closest('.m').dataset.m, x]);   /* 4.87: o áudio tocando não para */
   if (w && E.aberta && w.dataset.k === respChave(E.aberta) && w.parentNode === p) {
     const tmp = document.createElement('div'); tmp.innerHTML = htmlConversa(); const nw = $('#resp-w', tmp), pe = nw && $('.resp-pe', nw), pa = $('.resp-pe', w);
     if (pe && pa) pa.innerHTML = pe.innerHTML; if (nw) nw.remove();
     while (p.firstChild && p.firstChild !== w) p.firstChild.remove(); w.before(...tmp.childNodes);
   } else { p.innerHTML = htmlConversa(); const t = $('#resp', p); if (t) tamResp(t); }
+  toca.forEach(([id, x]) => { const n = id && p.querySelector(`#msgs .m[data-m="${id}"] .aud, #msgs .m[data-m="${id}"] .vid`); if (n) n.replaceWith(x); });
+  midAuto();
   if (rolar) rolarFim();
 }
 const agoraTxt = () => { const d = new Date(Date.now() - (E.dif || 0)), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; };
@@ -691,7 +785,17 @@ async function abrir(id, semRota) {
   const c = E.conversas.find(x => x.id === +id) || (E.pn && (E.pn.pessoas.find(x => x.id === +id) || (E.pn.aguardando || []).find(x => x.id === +id))) || zqConv(+id); if (!c) return;
   E.tela = 'conversas'; E.aberta = { ...c }; E.msgs = []; E.cad = null; c.naoLidas = 0; if (!semRota) history.replaceState(null, '', '#c=' + c.id); desenhar();
   try { const d = await api('conversa', { id: c.id }); if (!E.aberta || E.aberta.id !== c.id) return; E.aberta = d.conversa; E.msgs = d.mensagens; E.cad = d.conversa.cadastro; pintarConversa(true); }
-  catch (e) { toast(e.message); }
+  catch (e) { toast(e.message); return; }
+  if (c.canal === 'wa') setTimeout(() => revisar(c.id), 7000);   /* 4.87: o servidor confere no WhatsApp (o que o celular respondeu, a mensagem de empresa) */
+}
+async function revisar(id) {
+  if (!E.aberta || E.aberta.id !== id || document.hidden) return;
+  try { const d = await api('conversa', { id, naoMarcar: 1 }); if (!E.aberta || E.aberta.id !== id) return;
+    const sig = L => L.map(m => m.id + ':' + m.tipo + ':' + m.texto.length).join(','); if (sig(d.mensagens) === sig(E.msgs.filter(x => !x.enviando))) return;
+    const a = $('#msgs'), fim = a && a.scrollHeight - a.scrollTop - a.clientHeight < 80;
+    E.msgs = d.mensagens.concat(E.msgs.filter(x => x.enviando)); E.aberta = { ...d.conversa }; pintarConversa(fim);
+    const i = E.conversas.findIndex(x => x.id === id); if (i >= 0) { E.conversas[i] = { ...E.conversas[i], ultima: d.conversa.ultima, ultimaDe: d.conversa.ultimaDe, em: d.conversa.em, semResposta: d.conversa.semResposta, aguarda: d.conversa.aguarda }; if (E.tela === 'conversas') pintarLista(); }
+  } catch (e) { }
 }
 
 /* ---------- 4.31: o Painel (o dono: "quando eu conectar, aparecer quem me chamou, tempo de resposta, quantas pessoas chamaram no
@@ -993,7 +1097,7 @@ function vigiar() { clearInterval(VAGT); VAGT = setInterval(relogioAg, 30000); c
 document.addEventListener('visibilitychange', () => { if (!document.hidden && E.carregou) novidades(); });
 async function novidades() {
   try {
-    const d = await api('novidades', { marca: E.marca }); if (d.agora) acertaRelogio(d.agora); if (d.ag != null && d.ag !== E.agMarca) agRecarregar();   /* 3.87: outro aparelho mexeu na Agenda */
+    const d = await api('novidades', { marca: E.marca, aberta: E.aberta && E.aberta.canal === 'wa' ? E.aberta.id : 0 }); if (d.agora) acertaRelogio(d.agora); if (d.ag != null && d.ag !== E.agMarca) agRecarregar();   /* 3.87: outro aparelho mexeu na Agenda */
     if (E.tela === 'painel' && (d.conversas.length || Date.now() - E.pnEm > 55000)) carregarPainel();   /* 4.31 */
     if (E.tela === 'zap' && (d.conversas.length || Date.now() - E.zqEm > 55000)) carregarZap();   /* 4.85 */
     if (!d.conversas.length) { E.marca = d.marca; return; } E.marca = d.marca;
@@ -1440,6 +1544,10 @@ document.addEventListener('click', async e => {
   const a = el.dataset.act, id = el.dataset.id, ocupado = async f => { el.disabled = true; try { await f(); } catch (x) { toast(x.message); } finally { el.disabled = false; } };
   if (a === 'voltar') { E.aberta = null; if (E.volta) { const v = E.volta; return ir(v); } history.replaceState(null, '', '#'); return desenhar(); }   /* 4.31: quem veio do Painel volta para ele */
   if (a === 'fechar') return fecharJanela();
+  if (a === 'mid') return midCarregar(+id, true);   /* 4.87 */
+  if (a === 'mid-ver') { const u = MID[+id]; if (u) janela(`<div class="foto-grande"><img src="${u}" alt="Foto da conversa"></div><div class="janela-bts"><button class="bt forte tap" data-act="fechar">Fechar</button></div>`); return; }
+  if (a === 'princesa') return ocupado(princesaAbrir);
+  if (a === 'princesa-env') return ocupado(() => princesaMandar(el.dataset.arq));
   if (a === 'cv-ant' || a === 'cv-prox') return passaCv(a === 'cv-prox' ? 1 : -1);
   if (a === 'nao-lida') return ocupado(async () => { await api('lida', { id: E.aberta.id, naoLida: true }); const c = E.conversas.find(x => x.id === E.aberta.id); if (c) c.naoLidas = 1; E.aberta = null; history.replaceState(null, '', '#'); desenhar(); toast('Marcada como não lida'); });
   if (a === 'zr-salvar') return ocupado(async () => { const d = await api('zr_salvar', { chave: $('#zr-chave').value.trim() }); E.contas = d.contas; E.zrLista = d.zernio; E.zrErro = ''; E.zrTrocar = false; desenhar();
