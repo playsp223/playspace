@@ -116,43 +116,60 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .nada .bolhas { width: 120px; height: 90px; margin: 0 auto 14px; position: relative; } .nada .bolhas i { position: absolute; border-radius: 18px; }
 .nada .bolhas i:first-child { left: 0; top: 0; width: 84px; height: 46px; background: var(--card); border: 1px solid var(--line); } .nada .bolhas i:last-child { right: 0; bottom: 0; width: 72px; height: 40px; background: #FCE3DB; }
 
-/* 4.85: o WhatsApp (os números da loja, cada um num cartão) */
+/* 4.85: o WhatsApp no app da Duda. 4.86: cada número da loja com a sua cor e a sua sigla (o nome vai sempre junto, a cor só ajuda) */
 html.foco-wa .marca-ic { background: linear-gradient(135deg, #2BC163, #128C4A); box-shadow: 0 6px 16px rgba(31, 168, 85, .3); }
-.app[data-tela="zap"] .lista-col { grid-column: 2 / 4; width: 100%; max-width: 1240px; }
+.app[data-tela="zap"] .lista-col { grid-column: 2 / 4; width: 100%; max-width: 1000px; }
 .app[data-tela="zap"] .col.conversa { display: none; }
-.zq-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; margin: 0 4px; align-items: start; }
-.zq-card { min-width: 0; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; }
-.zq-card.atraso { border-color: #F1C2B8; box-shadow: inset 0 3px 0 #D9483B, var(--shadow); } .zq-card.espera { box-shadow: inset 0 3px 0 #E8B323, var(--shadow); }
-.zq-card.vazio { background: rgba(255, 251, 244, .6); border-style: dashed; box-shadow: none; }
-.zq-cab { display: flex; align-items: center; gap: 11px; padding: 14px 16px 10px; }
 .zq-ic { width: 40px; height: 40px; flex: none; border-radius: 13px; display: grid; place-items: center; color: #fff; background: var(--wa); box-shadow: 0 5px 14px rgba(31, 168, 85, .25); }
-.zq-ic.off { background: #CFC5B8; box-shadow: none; }
-.zq-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.zq-nome b { font: 700 17px/1.2 var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zq-nome small { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zq-cab .est { flex: none; } .zq-off { border: 0; background: #FCEAE6; padding: 5px 10px; border-radius: 999px; }
-.zq-nums { display: flex; align-items: center; gap: 14px; padding: 0 16px 14px; }
-.zq-sem { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 12px; border-radius: 16px; background: var(--green-bg); color: var(--green); }
-.zq-sem b { font: 800 30px/1 var(--disp); } .zq-sem span { display: flex; flex-direction: column; font-weight: 800; font-size: 13.5px; line-height: 1.2; }
-.zq-sem em { font-style: normal; font-weight: 700; font-size: 12px; opacity: .9; }
-.zq-sem.espera { background: var(--amber-bg); color: var(--amber); } .zq-sem.atraso { background: #FCEAE6; color: var(--red); }
-.zq-mini { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--muted); } .zq-mini b { color: var(--text); }
-.zq-mini span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.zq-lista { border-top: 1px solid var(--line); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-.zq-vazio { margin: 0; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
-.zq-mais { width: 100%; padding: 13px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--green); font-weight: 800; font-size: 14px; }
-.zq-mais:hover { background: rgba(221, 239, 227, .6); }
-.zq-ligar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 16px 16px; padding: 12px; border-radius: 16px; border: 1px dashed #B9D9C3; background: rgba(221, 239, 227, .5); color: var(--green); font-weight: 800; font-size: 14px; }
 .zq-nada { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .zq-nada > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; } .zq-nada > div span { color: var(--muted); font-size: 14px; }
-
-/* 4.85: a fileira para pular de número (fica no alto ao rolar) e a faixa de passar de conversa */
-.zq-pula { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 6px 4px 8px; background: linear-gradient(var(--bg) 80%, rgba(250, 243, 233, 0)); }
-.zq-pula::-webkit-scrollbar { display: none; }
-.zq-pula button { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 13px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 800; font-size: 14px; white-space: nowrap; }
-.zq-pula button.off { color: var(--muted); }
-.zq-pula b { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #D9483B; color: #fff; font: 800 11.5px/20px var(--font); text-align: center; } .zq-pula b.espera { background: #E8B323; color: #4A3300; }
-.zq-p-ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--wa); color: #fff; } .zq-p-ic.off { background: #CFC5B8; }
-.zq-card { scroll-margin-top: 62px; }
+/* a fileira "qual WhatsApp" (fica no alto ao rolar) */
+.zq-troca { position: sticky; top: 0; z-index: 6; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 4px 4px 12px; background: linear-gradient(var(--bg) 84%, rgba(250, 243, 233, 0)); }
+.zq-troca::-webkit-scrollbar { display: none; }
+.zq-tr { position: relative; flex: 1 0 74px; max-width: 150px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 9px; border-radius: 20px; border: 2px solid var(--line); background: var(--card); font-weight: 800; font-size: 13px; line-height: 1.15; color: var(--text); }
+.zq-tr[aria-pressed="true"] { border-color: var(--c); background: var(--ct); color: var(--c); box-shadow: 0 6px 16px var(--ct); }
+.zq-tr.off { color: var(--muted); border-style: dashed; } .zq-tr.desl { border-style: dashed; } .zq-tr.desl .zq-sig { opacity: .5; }
+.zq-tr-n { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zq-sig { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 31%; background: var(--c); color: #fff; font: 800 14px/1 var(--disp); letter-spacing: .02em; }
+.zq-sig.grande { width: 58px; height: 58px; font-size: 19px; box-shadow: 0 8px 20px var(--ct); }
+.zq-sig.p { width: 22px; height: 22px; border-radius: 7px; font-size: 8.5px; letter-spacing: 0; }
+.zq-sig.off, .zq-tr.off .zq-sig { background: #CFC5B8; box-shadow: none; }
+.zq-b { position: absolute; top: 4px; left: calc(50% + 9px); min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--card); background: #D9483B; color: #fff; font: 800 11.5px/18px var(--font); text-align: center; }
+.zq-b.espera { background: #E8B323; color: #4A3300; } .zq-b.ok { background: var(--wa); }
+/* "Você está no WhatsApp ..." */
+.zq-cab2 { display: flex; align-items: center; gap: 14px; margin: 0 4px 12px; padding: 16px 18px; border-radius: 24px; border: 2px solid var(--c); background: var(--ct); }
+.zq-cab2-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.zq-cab2-t small { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.zq-cab2-t b { font: 800 25px/1.12 var(--disp); color: var(--c); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.zq-cab2-t i { font-style: normal; } .zq-cab2-t span { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13.5px; color: var(--muted); }
+.zq-alerta { width: calc(100% - 8px); display: flex; align-items: center; gap: 10px; margin: 0 4px 12px; padding: 12px 14px; border: 0; border-radius: 18px; background: #FCEAE6; color: var(--red); font-weight: 800; font-size: 14px; text-align: left; }
+.zq-alerta u { margin-left: auto; white-space: nowrap; } .zq-alerta svg { flex: none; }
+/* quem espera resposta, em palavras */
+.zq-res { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 4px 10px; }
+.zq-sem2 { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 18px; font-weight: 800; font-size: 15px; line-height: 1.2; }
+.zq-sem2 > b { font: 800 28px/1 var(--disp); } .zq-sem2 > span { display: flex; flex-direction: column; } .zq-sem2 small { font-size: 12.5px; font-weight: 700; opacity: .9; }
+.zq-sem2.atraso { background: #FCEAE6; color: var(--red); } .zq-sem2.espera { background: var(--amber-bg); color: var(--amber); } .zq-sem2.ok { background: var(--green-bg); color: var(--green); }
+.zq-num-m { font-size: 13.5px; color: var(--muted); } .zq-num-m b { color: var(--text); }
+.seg.peq { padding-bottom: 4px; } .seg.peq button { height: 30px; padding: 0 11px; font-size: 12.5px; }
+/* as duas partes da lista: primeiro quem espera */
+.zq-sec { display: flex; align-items: center; gap: 8px; margin: 16px 10px 7px; font: 800 13px/1.2 var(--font); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.zq-sec b { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--card2); color: var(--text); font-size: 12px; line-height: 22px; text-align: center; letter-spacing: 0; }
+.zq-sec.atraso { color: var(--red); } .zq-sec.atraso b { background: #D9483B; color: #fff; } .zq-sec.espera { color: var(--amber); } .zq-sec.espera b { background: #E8B323; color: #4A3300; }
+.zq-sec.ok { color: var(--green); } .zq-sec.ok b { background: var(--green-bg); color: var(--green); }
+.zq-lista { display: flex; flex-direction: column; gap: 2px; margin: 0 4px; padding: 6px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
+.zq-vazio { margin: 0; padding: 18px; text-align: center; color: var(--muted); font-size: 14.5px; } .zq-vazio.ok { color: var(--green); font-weight: 800; }
+.zq-ligar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 4px 16px; padding: 14px; border-radius: 18px; border: 1px dashed #B9D9C3; background: rgba(221, 239, 227, .5); color: var(--green); font-weight: 800; font-size: 14.5px; width: calc(100% - 8px); }
+/* "Todos": um quadro por número (tocar entra nele) */
+.zq-quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 0 4px 4px; }
+.zq-q { min-width: 0; display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 14px; border-radius: 22px; border: 2px solid var(--line); background: var(--card); color: var(--text); text-align: left; }
+.zq-q:hover { border-color: var(--c); } .zq-q.off { background: rgba(255, 251, 244, .6); border-style: dashed; }
+.zq-q-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.zq-q-t b { font: 800 16px/1.2 var(--disp); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zq-q-t span { font-size: 13.5px; font-weight: 800; line-height: 1.25; } .zq-q-t .atraso { color: var(--red); } .zq-q-t .espera { color: var(--amber); } .zq-q-t .ok { color: var(--green); } .zq-q-t .off { color: var(--muted); }
+.zq-q-t small { font-size: 12px; font-weight: 800; color: var(--red); }
+.zq-q-v { flex: none; color: var(--muted); display: grid; }
+/* a etiqueta do número em cada conversa (em "Todos") */
+.zq-tag { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 46%; padding: 2px 9px 2px 2px; border-radius: 999px; background: var(--ct); color: var(--c); font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#zq-vista.vem-d { animation: vemD .24s cubic-bezier(.2, .8, .2, 1); } #zq-vista.vem-e { animation: vemE .24s cubic-bezier(.2, .8, .2, 1); }
 .cvs-nav { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--card); }
 .cvs-nav > button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--text); }
 .cvs-nav > button:disabled { opacity: .35; cursor: default; }
@@ -161,6 +178,7 @@ html.foco-wa .marca-ic { background: linear-gradient(135deg, #2BC163, #128C4A); 
 .cvs-nav-c > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cvs-nav-c svg { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; color: #fff; }
 .cvs-nav-c.wa { background: var(--green-bg); color: var(--green); } .cvs-nav-c.wa svg { background: var(--wa); }
+.cvs-nav-c.num { padding: 3px 12px 3px 3px; font-size: 14px; background: var(--ct); color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); } .cvs-nav-c.num .zq-sig { width: 26px; height: 26px; font-size: 9.5px; }
 .cvs-nav-c.ig { background: #FBE3EE; color: #A0286B; } .cvs-nav-c.ig svg { background: linear-gradient(135deg, var(--ig1), var(--ig2) 55%, var(--ig3)); }
 .cvs-nav-n { font-size: 13px; color: var(--muted); } .cvs-nav-n b { color: var(--text); font-weight: 800; }
 #conversa.vem-d { animation: vemD .24s cubic-bezier(.2, .8, .2, 1); } #conversa.vem-e { animation: vemE .24s cubic-bezier(.2, .8, .2, 1); }
@@ -407,14 +425,19 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   .lista { overflow: visible; } .painel.lista-p { overflow: visible; }
   .barra { display: flex; position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 15; gap: 4px; padding: 6px; border-radius: 999px; background: rgba(255, 251, 244, .82); border: 1px solid var(--glass-b); box-shadow: var(--shadow); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
   .barra button { position: relative; width: 62px; height: 50px; border: 0; border-radius: 999px; background: transparent; display: grid; place-items: center; color: var(--muted); }
+  html.foco-wa .barra button { width: 70px; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; } .barra .br-t { font-size: 10.5px; font-weight: 800; line-height: 1; }
   .barra button[aria-current="page"] { background: var(--brand-soft); color: var(--brand-d); } .barra b { position: absolute; top: 4px; right: 10px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--brand); color: #fff; font: 800 11px/18px var(--font); }
   .dois { grid-template-columns: 1fr; } .conta-bts { grid-column: 1 / -1; }
   .titulo h1 { font-size: 28px; }
-  .zq-grade { margin: 0; } .zq-cab { padding: 13px 14px 9px; } .zq-nums { padding: 0 14px 12px; gap: 12px; }
-  #zq.folha { overflow: visible; padding: 0 0 20px; } .zq-pula { margin: 0 -12px 10px; padding: 6px 12px 8px; }
-  .zq-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 6px !important; margin: 0 0 8px !important; }
-  .zq-tiles .pn-t { padding: 9px 9px 10px; border-radius: 16px; gap: 2px; } .zq-tiles .pn-t small { font-size: 9.5px; letter-spacing: .03em; gap: 4px; line-height: 1.15; }
-  .zq-tiles .pn-t small .bol { width: 8px; height: 8px; box-shadow: none; } .zq-tiles .pn-t b { font-size: 21px !important; } .zq-tiles .pn-t > span { display: none; }
+  #zq.folha { overflow: visible; padding: 0 0 20px; }
+  .zq-troca { margin: 0 -12px 8px; padding: 4px 12px 12px; gap: 6px; } .zq-tr { flex: 1 0 58px; padding: 8px 2px 7px; border-radius: 18px; font-size: 12px; }
+  .zq-tr .zq-sig { width: 38px; height: 38px; font-size: 13px; } .zq-b { left: calc(50% + 7px); }
+  @media (max-width: 420px) { .zq-troca { gap: 5px; } .zq-tr { flex-basis: 52px; font-size: 11.5px; padding: 8px 1px 7px; } .zq-tr .zq-sig { width: 34px; height: 34px; font-size: 12px; } .zq-b { left: calc(50% + 5px); } }
+  .zq-cab2 { margin: 0 0 10px; padding: 14px; gap: 12px; border-radius: 22px; } .zq-sig.grande { width: 52px; height: 52px; font-size: 17px; } .zq-cab2-t b { font-size: 22px; }
+  .zq-res, .zq-lista, .zq-quadros { margin-left: 0; margin-right: 0; } .zq-alerta, .zq-ligar { width: 100%; margin-left: 0; margin-right: 0; }
+  .zq-lista { padding: 4px; border-radius: 20px; } .zq-sec { margin: 14px 6px 6px; }
+  .zq-quadros { grid-template-columns: 1fr 1fr; gap: 8px; } .zq-q { gap: 9px; padding: 12px 8px 12px 10px; border-radius: 20px; } .zq-q .zq-sig { width: 36px; height: 36px; font-size: 12.5px; }
+  .zq-q-t b { font-size: 14.5px; } .zq-q-t span { font-size: 12.5px; } .zq-q-v { display: none; }
   .cvs-nav { padding: 6px 10px; } .cvs-nav > button { width: 42px; height: 42px; }
   .pn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .pn-t { padding: 12px 14px; border-radius: 20px; } .pn-t b { font-size: 26px; }
   .pq { grid-template-columns: 12px 42px minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; } .pq .av { width: 42px; height: 42px; } .pq-n small { display: none; }
@@ -486,7 +509,7 @@ const DUDA = new URLSearchParams(location.search).has('duda');   /* 4.29: aberto
 const FOCO = (() => { const c = new URLSearchParams(location.hash.slice(1)).get('canal'); return c === 'ig' || c === 'wa' ? c : ''; })();
 const doFoco = c => !FOCO || c.canal === FOCO;
 if (FOCO) document.documentElement.classList.add('foco-' + FOCO);
-const E = { tela: FOCO === 'wa' ? 'zap' : 'painel', zq: null, zqPer: 'hoje', zqSo: false, zqErro: '', zqEm: 0, pn: null, pnPer: 'hoje', pnFiltro: 'todos', pnCanal: FOCO || null, pnEm: 0, volta: null, conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null, rasc: {}, envK: null, enviando: false };
+const E = { tela: FOCO === 'wa' ? 'zap' : 'painel', zq: null, zqPer: 'hoje', zqSel: (() => { try { const v = sessionStorage.getItem('zq-sel'); return v === null || isNaN(+v) ? -1 : +v; } catch (e) { return -1; } })(), zqErro: '', zqEm: 0, pn: null, pnPer: 'hoje', pnFiltro: 'todos', pnCanal: FOCO || null, pnEm: 0, volta: null, conversas: [], contas: null, avisos: true, marca: 0, filtro: 'todas', conta: '', busca: '', aberta: null, msgs: [], cad: null, carregou: false, push: null, rasc: {}, envK: null, enviando: false };
 const naoLidasTotal = () => E.conversas.reduce((t, c) => t + (c.naoLidas && doFoco(c) ? 1 : 0), 0);
 const igTodas = () => !E.contas ? [] : [...(E.contas.zernio ? E.contas.zernio.contas : []), ...E.contas.insta.contas];   /* 3.65: as do Zernio e as do app da Meta */
 const contasDe = canal => !E.contas ? [] : canal === 'ig' ? igTodas().map(x => ({ id: x.id, nome: '@' + x.usuario, canal })) : E.contas.zap.contas.map(x => ({ id: x.id, nome: x.nome, canal }));
@@ -504,7 +527,7 @@ function semLogin(msg) {
 
 /* ---------- o desenho ---------- */
 function desenhar() {
-  const nl = naoLidasTotal(), nav = FOCO === 'wa' ? [['zap', 'Números', IC.wa], ['painel', 'Painel', IC.painel], ['conversas', 'Conversas', IC.conversas], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]]
+  const nl = naoLidasTotal(), nav = FOCO === 'wa' ? [['zap', 'WhatsApps', IC.wa], ['conversas', 'Conversas', IC.conversas], ['contas', 'Conectar', IC.contas], ['avisos', 'Avisos', IC.sino]]
     : [['painel', 'Painel', IC.painel], ['conversas', 'Conversas', IC.conversas], ['agenda', 'Agenda', IC.agenda], ['contas', 'Contas', IC.contas], ['avisos', 'Avisos', IC.sino]];
   const marca = FOCO === 'wa' ? 'WhatsApp<small>os números da loja</small>' : FOCO === 'ig' ? 'Instagram<small>do Play Space</small>' : 'Play Space Insta<small>Instagram e WhatsApp</small>';
   const pe = FOCO === 'wa' ? 'Cada número da loja com as conversas dele. Responda daqui mesmo.' : FOCO === 'ig' ? 'Instagram: responda aqui mesmo.' : 'Instagram: responda aqui mesmo. WhatsApp: só para ver.';
@@ -514,8 +537,9 @@ function desenhar() {
       <div class="menu-pe"><span>${pe}</span><a href="../">${'← Voltar ao Play Space'}</a></div></nav>
     ${E.tela === 'agenda' ? htmlAgenda() : `<section class="col lista-col">${E.tela === 'painel' ? htmlPainel() : E.tela === 'zap' ? htmlZap() : E.tela === 'conversas' ? htmlLista() : E.tela === 'contas' ? htmlContas() : htmlAvisos()}</section>
     <section class="col conversa"><div class="painel" id="conversa">${htmlConversa()}</div></section>`}
-    <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, 24)}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
+    <nav class="barra" aria-label="Menu">${nav.map(([k, t, i]) => `<button class="tap" data-ir="${k}" ${E.tela === k ? 'aria-current="page"' : ''} aria-label="${t}">${ic(i, FOCO === 'wa' ? 22 : 24)}${FOCO === 'wa' ? `<span class="br-t">${t}</span>` : ''}${k === 'conversas' && nl ? `<b>${nl}</b>` : ''}</button>`).join('')}</nav></div>`;
   const b = $('#busca'); if (b) b.addEventListener('input', () => { E.busca = b.value; pintarLista(); });
+  if (E.tela === 'zap') zqMostraSel();
   rolarFim();
 }
 function filtradas() {
@@ -525,10 +549,10 @@ function filtradas() {
     && (!q || (c.nome + ' ' + c.usuario + ' ' + c.ultima).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q) || (qd.length >= 4 && c.tel.includes(qd))))
     .sort(E.filtro === 'sr' ? (a, b) => (aguardando(b) ?? -1) - (aguardando(a) ?? -1) : () => 0);   /* 4.40: em "Aguardando", quem espera há mais tempo primeiro */
 }
-function linhaCv(c) {
+function linhaCv(c, tag) {
   const ativa = E.aberta && E.aberta.id === c.id, s = aguardando(c), k = s != null ? espCls(s) : '';
   return `<button class="cv tap${c.naoLidas ? ' nl' : ''}${k ? ' ag-' + k : ''}" data-cv="${c.id}" ${ativa ? 'aria-current="true"' : ''}>${avatar(c)}
-    <span style="min-width:0"><span class="cv-t"><b>${esc(c.nome)}</b>${c.cliente ? '<span class="tag">cliente</span>' : ''}${c.semResposta && !k ? '<span class="tag esp">sem resposta</span>' : ''}</span>
+    <span style="min-width:0"><span class="cv-t"><b>${esc(c.nome)}</b>${tag || ''}${c.cliente ? '<span class="tag">cliente</span>' : ''}${c.semResposta && !k ? '<span class="tag esp">sem resposta</span>' : ''}</span>
       <span class="cv-p">${c.ultimaDe === 'loja' ? 'Loja: ' : ''}${esc(c.ultima)}</span>${k ? `<span class="cv-esp ${k}"><i class="bol ${k}" aria-hidden="true"></i>Aguardando há ${dur(s)}</span>` : ''}</span>
     <span class="cv-d"><span class="num">${esc(quandoCurto(c.em))}</span>${c.naoLidas ? `<span class="bolha-n num">${c.naoLidas}</span>` : ''}</span></button>`;
 }
@@ -640,8 +664,6 @@ function contaNome(c) {
   const x = igTodas().find(z => z.id === c.conta); return x ? '@' + x.usuario : '';
 }
 function seqDe(el) {
-  const card = el.closest('.zq-card[data-n]');
-  if (card && E.zq) { const n = (E.zq.numeros || []).find(x => x.id === card.dataset.n); if (n) return (n.conversas || []).filter(c => !E.zqSo || aguardando(c) != null).map(c => c.id); }
   const box = el.closest('#lista, #pn, #zq'); return box ? [...new Set([...box.querySelectorAll('[data-cv]')].map(b => +b.dataset.cv))] : null;
 }
 function seqAtual() {
@@ -651,9 +673,9 @@ function seqAtual() {
   return L.includes(c.id) ? L : [c.id];
 }
 function htmlNavCv(c) {
-  const L = seqAtual(), i = L.indexOf(c.id), n = L.length, nome = contaNome(c) || (c.canal === 'wa' ? 'WhatsApp' : 'Instagram');
+  const L = seqAtual(), i = L.indexOf(c.id), n = L.length, nome = contaNome(c) || (c.canal === 'wa' ? 'WhatsApp' : 'Instagram'), s = c.canal === 'wa' ? zqSlotDe(contaIdDe(c)) : null;   /* 4.86: o número com a cor e a sigla dele */
   return `<div class="cvs-nav"><button class="tap" data-act="cv-ant" aria-label="Conversa anterior" ${i > 0 ? '' : 'disabled'}>${ic(IC.voltar, 20, 2.4)}</button>
-    <span class="cvs-nav-m"><span class="cvs-nav-c ${c.canal}">${ic(c.canal === 'wa' ? IC.wa : IC.ig, 14, 2.2)}<span>${esc(nome)}</span></span><span class="cvs-nav-n">${n > 1 && i >= 0 ? `Conversa <b class="num">${i + 1}</b> de ${n}` : 'A única conversa desta lista'}</span></span>
+    <span class="cvs-nav-m">${s ? `<span class="cvs-nav-c num" style="${zqCor(s)}"><span class="zq-sig">${esc(s.sigla)}</span><span>WhatsApp ${esc(s.nome)}</span></span>` : `<span class="cvs-nav-c ${c.canal}">${ic(c.canal === 'wa' ? IC.wa : IC.ig, 14, 2.2)}<span>${esc(nome)}</span></span>`}<span class="cvs-nav-n">${n > 1 && i >= 0 ? `Conversa <b class="num">${i + 1}</b> de ${n}` : 'A única conversa desta lista'}</span></span>
     <button class="tap" data-act="cv-prox" aria-label="Próxima conversa" ${i >= 0 && i < n - 1 ? '' : 'disabled'}>${ic(IC.prox, 20, 2.4)}</button></div>`;
 }
 function passaCv(d) {
@@ -743,19 +765,36 @@ function htmlPainelCorpo() {
 }
 
 /* ---------- 4.85: o WhatsApp no app da Duda (o dono: "ela tem que conseguir visualizar tudo, porque ela é gestora, ela é a dona, então
-   ela tem que ver os 5 WhatsApps"): cada número da loja num cartão, com quantos estão sem resposta (vermelho com 1 hora ou mais), quantos
-   chamaram, quantos foram respondidos, o tempo de resposta e as conversas dele (quem aguarda primeiro). São os mesmos números da aba
-   WhatsApp do gestor no Play Space (o servidor: zap_quadro), na mesma ordem: Anália Franco, Morumbi, Casa Tom, SDR e os outros.
-   Tocar numa conversa abre (e responde); "Ver todas as conversas" abre as Conversas só daquele número. ---------- */
-const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i], ['Morumbi', /morumbi/i], ['Casa Tom', /casa\s*to[mn]/i], ['SDR', /\bsdr\b/i]];
+   ela tem que ver os 5 WhatsApps"). São os mesmos números da aba WhatsApp do gestor no Play Space (o servidor: zap_quadro), na mesma
+   ordem: Anália Franco, Morumbi, Casa Tom, SDR e os outros.
+   4.86 (o dono: "eu tô achando a parte do WhatsApp um pouco confusa. Você consegue deixar mais fácil, visual, de entender qual WhatsApp
+   eu tô, quem ficou sem resposta? Tipo, trocar de WhatsApp, trocar um número SDR pra Anália Franco"):
+   - cada número tem a sua cor e a sua sigla (AF, MO, CT, SDR...), sempre com o nome junto;
+   - no alto, fixa ao rolar, a fileira "qual WhatsApp": Todos e cada número, com a bolinha de quantos esperam resposta (✓ verde = ninguém);
+   - um número de cada vez: em cima, grande e na cor dele, "Você está no WhatsApp Anália Franco"; embaixo, primeiro "Esperando resposta"
+     (quem espera há mais tempo em cima) e depois "Já respondidas";
+   - em "Todos": um quadro por número (tocar entra nele) e a lista de quem espera resposta em todos, cada um com a etiqueta do número;
+   - trocar de número: tocar na fileira, no quadro, ou arrastar o dedo para o lado em cima da lista. ---------- */
+const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i, 'Anália', 'AF', '#7356D8'], ['Morumbi', /morumbi/i, 'Morumbi', 'MO', '#2A78D2'], ['Casa Tom', /casa\s*to[mn]/i, 'Casa Tom', 'CT', '#0E8A86'], ['SDR', /\bsdr\b/i, 'SDR', 'SDR', '#5B6B80']];
 const ZQ_PRIO = [2, 3, 0, 1];   /* (a Casa Tom e o SDR primeiro: um número "Casa Tom Morumbi" é o da Casa Tom) */
-const ZQ_MAX = 5;   /* as conversas que cada cartão mostra (o resto em "Ver todas") */
+const ZQ_OUTRAS = ['#96692E', '#A0559A', '#5F7A2E'];   /* (as cores dos números além dos 4, na ordem) */
+const zqCurto = t => String(t || '').replace(/^\s*play\s*space\s*/i, '').trim() || String(t || 'WhatsApp');
+const zqSigla = t => { const p = zqCurto(t).split(/\s+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || 'WA').slice(0, 2)).toUpperCase(); };
+const zqTinta = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
+const zqCor = s => `--c:${s.cor};--ct:${zqTinta(s.cor, .13)}`;
 function zqSlots(N) {
-  const F = ZQ_FIXOS.map(([nome]) => ({ nome, n: null })), extra = [];
+  const F = ZQ_FIXOS.map(([nome, , curto, sigla, cor]) => ({ nome, curto, sigla, cor, n: null })), extra = [];
   for (const n of N || []) { const p = ZQ_PRIO.find(i => ZQ_FIXOS[i][1].test(n.nome || '')); if (p !== undefined && !F[p].n) F[p].n = n; else extra.push(n); }
-  return [...F, ...extra.map(n => ({ nome: n.nome || 'WhatsApp', n }))];
+  return [...F, ...extra.map((n, i) => { const nome = zqCurto(n.nome); return { nome, curto: nome, sigla: zqSigla(nome), cor: ZQ_OUTRAS[i % ZQ_OUTRAS.length], n }; })];
 }
+const zqSlotDe = id => (E.zq && zqSlots(E.zq.numeros).find(s => s.n && s.n.id === id)) || null;
 const zqConv = id => { for (const n of (E.zq && E.zq.numeros) || []) { const c = (n.conversas || []).find(x => x.id === id); if (c) return c; } return null; };
+/* quem espera resposta (até 7 dias, como no resto do Insta), quem espera há mais tempo primeiro; e as outras */
+const zqEsperam = n => (n.conversas || []).filter(c => aguardando(c) != null).sort((a, b) => aguardando(b) - aguardando(a));
+const zqOutras = n => (n.conversas || []).filter(c => aguardando(c) == null);
+const zqConta = n => { const A = zqEsperam(n); return { sem: A.length, atr: A.filter(c => aguardando(c) >= 3600).length }; };
+const zqOn = n => !!(n && n.conectado && !n.erro);
+const perTxt = () => (PERIODOS.find(x => x[0] === ((E.zq && E.zq.periodo) || E.zqPer)) || PERIODOS[0])[2];
 let ZQR = 0;
 async function carregarZap() {
   const n = ++ZQR, k = E.zqPer;
@@ -763,38 +802,68 @@ async function carregarZap() {
   catch (e) { if (n !== ZQR) return; if (e.status === 401 || e.status === 403) return semLogin(e.message); E.zqErro = e.message; }
   pintarZap();
 }
-function pintarZap() { const f = $('#zq'); if (f && E.tela === 'zap') f.innerHTML = htmlZapCorpo(); }
+function pintarZap() { const f = $('#zq'); if (f && E.tela === 'zap') { f.innerHTML = htmlZapCorpo(); zqMostraSel(); } }
+/* a fileira mostra o número escolhido (no celular ela anda para o lado) */
+function zqMostraSel() { const t = $('.zq-tr[aria-pressed="true"]'), r = $('.zq-troca'); if (t && r && r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, t.offsetLeft - (r.clientWidth - t.offsetWidth) / 2); }
+function zqEscolhe(i, d) {
+  E.zqSel = i; try { sessionStorage.setItem('zq-sel', String(i)); } catch (e) { /* (sem memória: só não lembra) */ }
+  pintarZap(); const f = $('#zq'); if (f) f.scrollTop = 0; if (window.scrollY > 0) window.scrollTo(0, 0);
+  const v = $('#zq-vista'); if (v && d) { v.classList.remove('vem-d', 'vem-e'); void v.offsetWidth; v.classList.add(d > 0 ? 'vem-d' : 'vem-e'); }
+}
+let ZSW = null;   /* (o arrastar do dedo para o lado em cima da lista troca de número) */
+document.addEventListener('touchstart', e => { const v = e.target.closest && e.target.closest('#zq-vista'); ZSW = v && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!ZSW || E.tela !== 'zap' || !E.zq) return; const p = e.changedTouches[0], dx = p.clientX - ZSW.x, dy = p.clientY - ZSW.y, ok = Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2 && Date.now() - ZSW.t < 800; ZSW = null;
+  if (!ok) return; const j = E.zqSel + (dx < 0 ? 1 : -1); if (j >= -1 && j < zqSlots(E.zq.numeros).length) zqEscolhe(j, dx < 0 ? 1 : -1);
+}, { passive: true });
 function htmlZap() {
   const vivo = temConta();
   return `<div class="titulo"><h1>WhatsApp</h1><span class="sync" title="Atualiza sozinho"><i class="ponto${vivo ? '' : ' off'}"></i>${vivo ? 'ao vivo' : 'sem números'}</span></div>
-    <div class="seg" role="group" aria-label="Período">${PERIODOS.map(([k, t]) => `<button class="tap" data-zq-per="${k}" aria-pressed="${E.zqPer === k}">${t}</button>`).join('')}</div>
-    <div class="seg" role="group" aria-label="Quais conversas">${[['0', 'Todas as conversas'], ['1', 'Só sem resposta']].map(([v, t]) => `<button class="tap" data-zq-so="${v}" aria-pressed="${E.zqSo === (v === '1')}">${t}</button>`).join('')}</div>
     <div class="folha" id="zq">${htmlZapCorpo()}</div>`;
 }
 function htmlZapCorpo() {
   const R = E.zq;
   if (!R) return E.zqErro ? `<div class="aviso">${esc(E.zqErro)}</div>` : '<div class="pn-vazio">Buscando os números do WhatsApp…</div>';
-  const N = R.numeros || [], per = (PERIODOS.find(x => x[0] === R.periodo) || PERIODOS[0])[2], soma = k => N.reduce((a, n) => a + (n[k] || 0), 0);
-  const tSem = soma('semResposta'), tAt = soma('atrasadas'), tResp = soma('respondidas'), tCh = soma('chamaram'), tOn = N.filter(n => n.conectado && !n.erro).length;
-  const quadro = (rot, num, sub, bol) => `<div class="pn-t"><small>${bol ? `<i class="bol ${bol}" aria-hidden="true"></i>` : ''}${rot}</small><b class="num">${num}</b><span>${sub}</span></div>`;
-  const topo = (E.zqErro ? `<div class="aviso">${esc(E.zqErro)} Mostrando o que veio antes.</div>` : '')
-    + (!N.length ? `<div class="caixa zq-nada"><span class="zq-ic">${ic(IC.wa, 24, 2)}</span><div><b>Nenhum número de WhatsApp ligado ainda</b><span>Ligue os números da loja em Contas: o celular de cada número lê o QR Code. Depois as conversas aparecem aqui sozinhas.</span></div><button class="bt forte tap" data-ir="contas">Ligar os números</button></div>`
-      : `<div class="pn-tiles zq-tiles">${quadro('Sem resposta', tSem, tAt ? tAt + ' há 1 hora ou mais' : tSem ? 'todas há menos de 1 hora' : 'ninguém esperando', tAt ? 'atraso' : tSem ? 'espera' : 'ok')}
-        ${quadro('Respondidas', tResp, per, '')}${quadro('Chamaram', tCh, (tCh === 1 ? 'pessoa ' : 'pessoas ') + per, '')}${quadro('Números', tOn + ' de ' + N.length, tOn === N.length ? 'todos conectados' : (N.length - tOn) + ' desconectado' + (N.length - tOn > 1 ? 's' : ''), tOn === N.length ? 'ok' : 'atraso')}</div>`);
-  const SL = zqSlots(N);
-  const pula = N.length ? `<div class="zq-pula" role="group" aria-label="Ir para o número">${SL.map((s, i) => `<button class="tap${s.n ? '' : ' off'}" data-zq-pula="${i}"><i class="zq-p-ic${s.n && s.n.conectado && !s.n.erro ? '' : ' off'}">${ic(IC.wa, 13, 2.2)}</i>${esc(s.nome)}${s.n && s.n.semResposta ? `<b class="${s.n.atrasadas ? 'atraso' : 'espera'}">${s.n.semResposta}</b>` : ''}</button>`).join('')}</div>` : '';
-  const cartao = (s, i) => { const n = s.n;
-    if (!n) return `<div class="zq-card vazio" id="zq-c-${i}"><div class="zq-cab"><span class="zq-ic off">${ic(IC.wa, 22, 2)}</span><span class="zq-nome"><b>${esc(s.nome)}</b><small>Ainda não ligado</small></span></div>
-      <button class="zq-ligar tap" data-ir="contas">${ic(IC.wa, 18, 2)}Ligar o número de ${esc(s.nome)}</button></div>`;
-    const on = n.conectado && !n.erro, sem = n.semResposta || 0, cls = sem ? (n.atrasadas ? 'atraso' : 'espera') : 'ok', L = (n.conversas || []).filter(c => !E.zqSo || aguardando(c) != null);
-    const sub = [zqTel(n.numero), n.nome && n.nome !== s.nome ? n.nome : ''].filter(Boolean).join(' · ');
-    return `<div class="zq-card ${cls}" id="zq-c-${i}" data-n="${esc(n.id)}">
-      <div class="zq-cab"><span class="zq-ic${on ? '' : ' off'}">${ic(IC.wa, 22, 2)}</span><span class="zq-nome"><b>${esc(s.nome)}</b><small>${esc(sub) || '&nbsp;'}</small></span>${on ? '<span class="est on">Conectado</span>' : '<button class="est off zq-off tap" data-ir="contas" title="Ligar de novo pelo QR Code">Desconectado</button>'}</div>
-      <div class="zq-nums"><div class="zq-sem ${cls}"><b class="num">${sem}</b><span>sem resposta<em>${n.atrasadas ? n.atrasadas + ' há 1 hora ou mais' : sem ? 'há menos de 1 hora' : 'tudo em dia'}</em></span></div>
-        <div class="zq-mini"><span><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondida' : 'respondidas'} ${per}</span><span><b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'}</span><span>resposta em <b>${n.tempoMedio == null ? '—' : dur(n.tempoMedio)}</b></span></div></div>
-      <div class="zq-lista">${L.length ? L.slice(0, ZQ_MAX).map(linhaCv).join('') : `<p class="zq-vazio">${E.zqSo ? 'Ninguém esperando resposta ✓' : 'Nenhuma conversa ainda.'}</p>`}</div>
-      ${(n.conversas || []).length ? `<button class="zq-mais tap" data-zq-conta="${esc(n.id)}">Ver todas as conversas${L.length > ZQ_MAX ? ' (' + (L.length >= 80 ? '80+' : L.length) + ')' : ''}</button>` : ''}</div>`; };
-  return topo + pula + `<div class="zq-grade">${SL.map(cartao).join('')}</div>`;
+  const N = R.numeros || [];
+  if (!N.length) return `<div class="caixa zq-nada"><span class="zq-ic">${ic(IC.wa, 24, 2)}</span><div><b>Nenhum número de WhatsApp ligado ainda</b><span>Ligue os números da loja em Conectar: o celular de cada número lê o QR Code. Depois as conversas aparecem aqui sozinhas.</span></div><button class="bt forte tap" data-ir="contas">Ligar os números</button></div>`;
+  const SL = zqSlots(N); if (!(E.zqSel >= -1 && E.zqSel < SL.length)) E.zqSel = -1;
+  return (E.zqErro ? `<div class="aviso">${esc(E.zqErro)} Mostrando o que veio antes.</div>` : '') + htmlZqTroca(SL)
+    + `<div id="zq-vista">${E.zqSel < 0 ? htmlZqTodos(SL) : htmlZqNum(SL[E.zqSel])}</div>`;
+}
+const zqBol = (n, atr) => n ? `<b class="zq-b num ${atr ? 'atraso' : 'espera'}">${n}</b>` : '<b class="zq-b ok" aria-hidden="true">✓</b>';
+function htmlZqTroca(SL) {
+  const K = SL.map(s => s.n ? zqConta(s.n) : null), tot = K.reduce((a, k) => a + (k ? k.sem : 0), 0), atr = K.some(k => k && k.atr);
+  const todos = `<button class="zq-tr tap" data-zq-sel="-1" aria-pressed="${E.zqSel === -1}" style="--c:#3B3B3B;--ct:rgba(59, 59, 59, .09)" aria-label="Todos os WhatsApps${tot ? ', ' + tot + ' esperando resposta' : ''}"><span class="zq-sig">${ic(IC.wa, 20, 2.2)}</span><span class="zq-tr-n">Todos</span>${zqBol(tot, atr)}</button>`;
+  return `<div class="zq-troca" role="group" aria-label="Qual WhatsApp ver">${todos}${SL.map((s, i) => { const n = s.n, k = K[i];
+    return `<button class="zq-tr tap${!n ? ' off' : zqOn(n) ? '' : ' desl'}" data-zq-sel="${i}" aria-pressed="${E.zqSel === i}" style="${zqCor(s)}" aria-label="WhatsApp ${esc(s.nome)}${!n ? ', não ligado' : k.sem ? ', ' + k.sem + ' esperando resposta' : ', ninguém esperando'}"><span class="zq-sig">${esc(s.sigla)}</span><span class="zq-tr-n">${esc(s.curto)}</span>${n ? zqBol(k.sem, k.atr) : ''}</button>`; }).join('')}</div>`;
+}
+const htmlZqSem = (sem, atr, nNum) => `<div class="zq-sem2 ${sem ? (atr ? 'atraso' : 'espera') : 'ok'}">${sem ? `<b class="num">${sem}</b><span>${sem === 1 ? 'pessoa esperando resposta' : 'pessoas esperando resposta'}${nNum > 1 ? ` em ${nNum} números` : ''}<small>${atr ? (atr === sem ? (sem === 1 ? 'há 1 hora ou mais' : 'todas há 1 hora ou mais') : atr + ' há 1 hora ou mais') : sem === 1 ? 'há menos de 1 hora' : 'todas há menos de 1 hora'}</small></span>` : `${ic(IC.ok, 22, 2.6)}<span>Ninguém esperando resposta</span>`}</div>`;
+const zqTag = s => `<span class="zq-tag" style="${zqCor(s)}"><span class="zq-sig p">${esc(s.sigla)}</span>${esc(s.curto)}</span>`;
+function htmlZqNum(s) {
+  const n = s.n, cab = (sub, off) => `<div class="zq-cab2" style="${zqCor(s)}"><span class="zq-sig grande${off ? ' off' : ''}">${esc(s.sigla)}</span><div class="zq-cab2-t"><small>Você está no WhatsApp</small><b>${esc(s.nome)}</b><span>${sub}</span></div></div>`;
+  if (!n) return cab('Este número ainda não foi ligado no sistema', true) + `<button class="zq-ligar tap" data-ir="contas">${ic(IC.wa, 18, 2)}Ligar o número de ${esc(s.nome)}</button>`;
+  const on = zqOn(n), A = zqEsperam(n), B = zqOutras(n), atr = A.filter(c => aguardando(c) >= 3600).length, cls = !A.length ? 'ok' : atr ? 'atraso' : 'espera';
+  const sub = [zqTel(n.numero), n.nome && zqCurto(n.nome) !== s.nome ? n.nome : ''].filter(Boolean).map(esc).join(' · ');
+  return cab(`${sub ? `<span>${sub}</span>` : ''}${on ? '<i class="est on">Conectado</i>' : '<i class="est off">Desconectado</i>'}`)
+    + (on ? '' : `<button class="zq-alerta tap" data-ir="contas">${ic(IC.wa, 18, 2)}<span>Este número está desconectado: as mensagens novas não chegam.</span><u>Ligar de novo</u></button>`)
+    + `<div class="zq-res">${htmlZqSem(A.length, atr, 0)}<span class="zq-num-m"><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondida' : 'respondidas'} ${perTxt()} · <b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'} · resposta em <b>${n.tempoMedio == null ? '—' : dur(n.tempoMedio)}</b></span></div>
+    <div class="seg peq" role="group" aria-label="Período das respondidas">${PERIODOS.map(([k, t]) => `<button class="tap" data-zq-per="${k}" aria-pressed="${E.zqPer === k}">${t}</button>`).join('')}</div>
+    <h3 class="zq-sec ${cls}">Esperando resposta<b class="num">${A.length}</b></h3>
+    <div class="zq-lista">${A.length ? A.map(c => linhaCv(c)).join('') : `<p class="zq-vazio ok">Ninguém esperando resposta no ${esc(s.nome)} ✓</p>`}</div>
+    <h3 class="zq-sec">Já respondidas<b class="num">${B.length >= 80 ? '80+' : B.length}</b></h3>
+    <div class="zq-lista">${B.length ? B.map(c => linhaCv(c)).join('') : '<p class="zq-vazio">Nenhuma conversa ainda.</p>'}</div>`;
+}
+function htmlZqTodos(SL) {
+  const L = SL.filter(s => s.n), on = L.filter(s => zqOn(s.n)).length;
+  const A = L.flatMap(s => zqEsperam(s.n).map(c => [c, s])).sort((a, b) => aguardando(b[0]) - aguardando(a[0]));
+  const atr = A.filter(([c]) => aguardando(c) >= 3600).length, cls = !A.length ? 'ok' : atr ? 'atraso' : 'espera';
+  const quadro = (s, i) => { const n = s.n, k = n ? zqConta(n) : null;
+    const st = !n ? ['off', 'Ainda não ligado'] : k.sem ? [k.atr ? 'atraso' : 'espera', k.sem + ' esperando resposta'] : ['ok', '✓ Ninguém esperando'];
+    return `<button class="zq-q tap${n ? '' : ' off'}" data-zq-sel="${i}" style="${zqCor(s)}" aria-label="Entrar no WhatsApp ${esc(s.nome)}"><span class="zq-sig${n ? '' : ' off'}">${esc(s.sigla)}</span><span class="zq-q-t"><b>${esc(s.nome)}</b><span class="${st[0]}">${st[1]}</span>${n && !zqOn(n) ? '<small>Desconectado</small>' : ''}</span><span class="zq-q-v">${ic(IC.prox, 18, 2.4)}</span></button>`; };
+  return `<div class="zq-cab2" style="--c:#3B3B3B;--ct:rgba(59, 59, 59, .06)"><span class="zq-sig grande">${ic(IC.wa, 28, 2)}</span><div class="zq-cab2-t"><small>Você está vendo</small><b>Todos os WhatsApps</b><span>${L.length} ${L.length === 1 ? 'número' : 'números'} · ${on} ${on === 1 ? 'conectado' : 'conectados'} · toque num número para entrar nele</span></div></div>
+    <div class="zq-quadros">${SL.map(quadro).join('')}</div>
+    <h3 class="zq-sec ${cls}">Esperando resposta em todos<b class="num">${A.length}</b></h3>
+    <div class="zq-lista">${A.length ? A.map(([c, s]) => linhaCv(c, zqTag(s))).join('') : '<p class="zq-vazio ok">Ninguém esperando resposta ✓</p>'}</div>`;
 }
 const zqTel = t => { const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
 
@@ -1356,14 +1425,12 @@ function agVigiarIniciar() { vigiarAgenda(); if (!VAG) VAG = setInterval(vigiarA
 function ir(t) { E.tela = t; E.volta = null; if (t === 'painel') carregarPainel(); if (t === 'zap') carregarZap(); if (t === 'contas' && E.contas && E.contas.zernio && E.contas.zernio.temChave && !E.zrBuscando) E.zrLista = null;   /* 3.65: a lista do Zernio e as contas, atualizadas ao abrir Contas */
   if (t !== 'conversas') { E.aberta = null; history.replaceState(null, '', '#' + t); } else history.replaceState(null, '', E.aberta ? '#c=' + E.aberta.id : '#'); desenhar(); }
 document.addEventListener('click', async e => {
-  const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-filtro-ir],[data-conta],[data-act],[data-copiar],[data-pn],[data-pn-per],[data-pn-canal],[data-zq-per],[data-zq-so],[data-zq-conta],[data-zq-pula]'); if (!el || el.disabled) return;
+  const el = e.target.closest('[data-ir],[data-cv],[data-filtro],[data-filtro-ir],[data-conta],[data-act],[data-copiar],[data-pn],[data-pn-per],[data-pn-canal],[data-zq-per],[data-zq-sel]'); if (!el || el.disabled) return;
   if (el.dataset.ir) return ir(el.dataset.ir);
   if (el.dataset.filtroIr) { E.filtro = el.dataset.filtroIr; E.busca = ''; E.conta = ''; E.aberta = null; return ir('conversas'); }   /* 4.40: "Ver quem é" */
-  if (el.dataset.zqConta) { E.filtro = 'todas'; E.busca = ''; E.conta = 'wa:' + el.dataset.zqConta; E.aberta = null; return ir('conversas'); }   /* 4.85: "Ver todas as conversas" de um número */
-  if (el.dataset.zqPer) { E.zqPer = el.dataset.zqPer; E.zq = null; $$('[data-zq-per]').forEach(b => b.setAttribute('aria-pressed', b === el)); pintarZap(); return carregarZap(); }
-  if (el.dataset.zqSo) { E.zqSo = el.dataset.zqSo === '1'; $$('[data-zq-so]').forEach(b => b.setAttribute('aria-pressed', b === el)); return pintarZap(); }
+  if (el.dataset.zqSel !== undefined) { const k = +el.dataset.zqSel; return zqEscolhe(k, k === E.zqSel ? 0 : k > E.zqSel ? 1 : -1); }   /* 4.86: trocar de número */
+  if (el.dataset.zqPer) { E.zqPer = el.dataset.zqPer; $$('[data-zq-per]').forEach(b => b.setAttribute('aria-pressed', b === el)); return carregarZap(); }
   if (el.dataset.cv) { E.volta = E.tela === 'painel' || E.tela === 'zap' ? E.tela : E.tela === 'conversas' ? E.volta : null; E.seq = seqDe(el); return abrir(+el.dataset.cv); }
-  if (el.dataset.zqPula) { const k = document.getElementById('zq-c-' + el.dataset.zqPula); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (el.dataset.pn) { E.pnFiltro = E.pnFiltro === el.dataset.pn ? 'todos' : el.dataset.pn; return pintarPainel(); }   /* 4.31: o quadro filtra a lista (tocar de novo mostra todos) */
   if (el.dataset.pnPer) { E.pnPer = el.dataset.pnPer; E.pn = null; $$('[data-pn-per]').forEach(b => b.setAttribute('aria-pressed', b === el)); pintarPainel(); return carregarPainel(); }
   if (el.dataset.pnCanal !== undefined) { E.pnCanal = el.dataset.pnCanal; E.pn = null; $$('[data-pn-canal]').forEach(b => b.setAttribute('aria-pressed', b === el)); pintarPainel(); return carregarPainel(); }

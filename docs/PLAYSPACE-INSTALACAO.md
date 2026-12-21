@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O WhatsApp da Duda mais fácil: qual número, quem está sem resposta e trocar de número (4.86)
+
+O dono: "Chat, eu tô achando a parte do WhatsApp um pouco confusa. Você consegue deixar mais fácil, visual, de entender qual WhatsApp eu tô, quem ficou sem resposta? Tipo, trocar de WhatsApp, trocar um número SDR pra Anália Franco."
+
+- **Cada número tem a sua cor e a sua sigla**, sempre com o nome junto: Anália Franco (AF, roxo), Morumbi (MO, azul), Casa Tom (CT, verde-azulado), SDR (SDR, cinza-azulado) e os outros (ex.: Financeiro, FI, marrom). A sigla é um quadradinho (a bolinha redonda é sempre a pessoa que mandou mensagem).
+- **No alto, fixa ao rolar, a fileira "qual WhatsApp"**: Todos e os 5 números. Cada um com a bolinha de quantos estão esperando resposta (vermelha com alguém há 1 hora ou mais, amarela com menos de 1 hora, ✓ verde quando ninguém espera). Para trocar do SDR para a Anália Franco é um toque. No celular também troca arrastando o dedo para o lado em cima da lista. O app lembra o último número escolhido enquanto estiver aberto.
+- **Um número de cada vez**: em cima, grande e na cor dele, "Você está no WhatsApp Anália Franco", com o telefone e Conectado/Desconectado (desconectado aparece um aviso vermelho com "Ligar de novo"). Embaixo, primeiro **Esperando resposta** (quem espera há mais tempo em cima) e depois **Já respondidas**.
+- **Todos**: um quadro por número ("2 esperando resposta", "✓ Ninguém esperando", "Desconectado"); tocar no quadro entra no número. Embaixo, todo mundo que espera resposta nos 5 números, cada conversa com a etiqueta colorida do número dela.
+- **Na conversa**, a faixa de cima diz "WhatsApp Anália Franco" na cor do número e "Conversa 2 de 12", com as setas.
+- A barra de baixo do WhatsApp tem o nome embaixo de cada ícone (WhatsApps, Conversas, Conectar, Avisos); o Painel saiu daqui porque a tela dos números já mostra tudo.
+- "Esperando resposta" é quem mandou a última mensagem e ainda não teve resposta, até 7 dias (o mesmo critério do resto do Insta). O Hoje / 7 dias / 30 dias muda só as contas de respondidas, quem chamou e o tempo de resposta.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. O WhatsApp no app da Duda: os 5 números e passar de uma conversa para outra (4.85)
 
 O dono: "Aqui eu preciso que tenha a opção do WhatsApp também." "E ela tem que conseguir visualizar tudo, porque ela é gestora, ela é a dona, então ela tem que ver os 5 WhatsApps." "Eu preciso também, pelo painel da Duda, de uma forma fácil dela visualizar essas conversas e passar de conversas e saber que está na conversa X, na conversa Y ou na conversa Z. Porque ela vai visualizar para um iPhone 18 Pro Max."
