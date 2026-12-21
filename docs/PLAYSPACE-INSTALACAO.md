@@ -823,6 +823,21 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Cupom mágico na conversa do WhatsApp, o check de Resolvida e as abas Novas e Respondidas (4.91)
+
+O dono: "Chat coloca o cupom mágico ao lado de tabela no wpp" e, com o print da conversa: "O cupom dourado aqui também já pode puxar nome e telefone". Com o print das abas das Conversas: "Aqui tem que ter novas conversas e respondidos". E com o print da aba WhatsApp: "Chat quero opção de marcar a conversa como resolvido coloca um check ao lado".
+
+- **Cupom mágico na conversa**: o 4º botão, dourado, ao lado de Dia de Princesa, Convite e Tabelas (app da Duda e Insta, só nas conversas do WhatsApp). No celular os 4 ficam lado a lado, com o desenho em cima e o nome embaixo; no computador, numa fileira.
+  - Só aparece para quem tem a chave do cupom mágico (ou o app da Duda); o servidor recusa os outros.
+  - A janela já vem com o **nome** (o da criança, quando a conversa está ligada a um cadastro do Play Space; se não, o nome da conversa) e o **WhatsApp do cliente** (o número da conversa, que não precisa digitar). Escolhe o tempo de brincadeira (30 min a 4 h), por quanto tempo vale (1, 3 ou 6 meses, ou sem prazo) e o recado, se quiser.
+  - **Criar e mandar** cria o cupom (igual ao do alto da Duda, com o telefone guardado para achar na recepção) e manda o bilhete dourado como foto na conversa, com o texto e o código embaixo. Se o envio falhar, a janela mostra o cupom já criado e manda o mesmo de novo, sem criar outro.
+- **O check de Resolvida**: um círculo ao lado de cada conversa que está esperando resposta (na aba WhatsApp, na lista das Conversas e no Painel) e o botão **Marcar resolvida** no alto da conversa aberta.
+  - Tocar no check deixa ele verde: a conversa sai do "Esperando resposta" e do Aguardando, sem precisar responder (ex.: o cliente mandou "obrigado" ou já agendou a visita). Aparece o aviso com **Desfazer**; tocar de novo no check verde também desfaz.
+  - Se o cliente escrever de novo, a conversa volta sozinha para "Esperando resposta".
+  - Guarda quem marcou e quando. No Painel aparece "Resolvida por …", conta à parte ("· 1 resolvida") e não entra no tempo de resposta.
+- **Abas novas nas Conversas**: **Novas** (quem começou a conversar nos últimos 7 dias, a mais nova em cima, com o número em azul) e **Respondidas** (quem já teve resposta ou foi marcada como resolvida). A ordem fica: Todas, Não lidas, Aguardando, Novas, Respondidas, Excluídas.
+- Servidor: em `cv_conversas`, as colunas `resolvida_em`, `resolvida_por`, `primeira_em` (quando a conversa começou; preenchida sozinha nas conversas que já existiam) e `mudou_em` (as outras telas se acertam em até 12 s). `cupom_criar` e `resolver` em `api/conversas.php`; `cvResolver()`, `cvSem()` e `cvVez()` em `api/conversas-lib.php`. O cupom usa `cmagCriar()` e sai pelo mesmo envio de foto do WhatsApp (`zap_enviar_img`).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. A lixeirinha no cantinho de cada mensagem e a aba Excluídas (4.90)
 
 O dono: "Outra coisa, chat, eu quero um botão de lixeirinha caso elas queiram excluir algum tipo de mensagem. E ele vai ficar numa aba excluídos." E depois, com o print da conversa no computador: "Eu quero uma lixeirinha no cantinho para me poder excluir a mensagem quando for preciso."

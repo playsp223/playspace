@@ -45,6 +45,24 @@ function cvTabelas(): void {
     if (!in_array($col, $cm, true)) { try { $db->exec("ALTER TABLE cv_mensagens ADD COLUMN $col $tipo"); } catch (Throwable $e) { } }
   $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_apagada ON cv_mensagens (apagada_em)');
   $db->exec('CREATE INDEX IF NOT EXISTS cv_mensagens_mudou ON cv_mensagens (mudou_em)');
+  /* 4.91: "Resolvida" (a conversa sai de "Esperando resposta" sem a loja responder; volta sozinha quando o cliente escreve de novo),
+     quando a conversa começou (a aba Novas) e "mudou_em" da conversa (as outras telas abertas veem o Resolvida) */
+  $cc = array_map(fn($c) => (string)$c['name'], $db->query('PRAGMA table_info(cv_conversas)')->fetchAll()); $novaPrim = !in_array('primeira_em', $cc, true);
+  foreach (['resolvida_em' => 'TEXT', 'resolvida_por' => "TEXT NOT NULL DEFAULT ''", 'primeira_em' => 'TEXT', 'mudou_em' => 'TEXT'] as $col => $tipo)
+    if (!in_array($col, $cc, true)) { try { $db->exec("ALTER TABLE cv_conversas ADD COLUMN $col $tipo"); } catch (Throwable $e) { } }
+  if ($novaPrim) { try { $db->exec('UPDATE cv_conversas SET primeira_em = (SELECT MIN(m.quando) FROM cv_mensagens m WHERE m.conversa_id = cv_conversas.id) WHERE primeira_em IS NULL'); } catch (Throwable $e) { } }
+  $db->exec('CREATE INDEX IF NOT EXISTS cv_conversas_mudou ON cv_conversas (mudou_em)');
+}
+/* 4.91: a última vez que a loja cuidou da conversa: a última resposta ou o "Resolvida" ('' = nunca) */
+function cvVez(array $c): string { return max((string)($c['loja_em'] ?? ''), (string)($c['resolvida_em'] ?? '')); }
+function cvSem(array $c): bool { return $c['cliente_em'] !== null && cvVez($c) < (string)$c['cliente_em']; }
+const CV_VEZ_SQL = "MAX(COALESCE(%sloja_em, ''), COALESCE(%sresolvida_em, ''))";
+/* marcar (ou desfazer) o Resolvida; resolver também marca como lida */
+function cvResolver(int $id, bool $desfaz, array $u): array {
+  $db = db(); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
+  if ($desfaz) $db->prepare("UPDATE cv_conversas SET resolvida_em = NULL, resolvida_por = '', mudou_em = ? WHERE id = ?")->execute([agora(), $id]);
+  else $db->prepare('UPDATE cv_conversas SET resolvida_em = ?, resolvida_por = ?, nao_lidas = 0, mudou_em = ? WHERE id = ?')->execute([agora(), primeiroNome((string)$u['nome']), agora(), $id]);
+  $q->execute([$id]); return cvComEspera([$q->fetch()])[0];
 }
 function cvCfg(): array { $c = cfg('conversas', null); return (is_array($c) ? $c : []) + CV_PADRAO; }
 function cvTxt(string $s, int $max): string { $s = trim((string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $s)); return mb_substr($s, 0, $max); }
@@ -95,6 +113,7 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
   }
   $resumo = $texto !== '' ? $texto : CV_RESUMO[$tipo];
   $sets = []; $vals = [];
+  if (($cv['primeira_em'] ?? null) === null || $quando < (string)$cv['primeira_em']) { $sets[] = 'primeira_em = ?'; $vals[] = $quando; }   /* 4.91 */
   if ($cv['ultima_em'] === null || $quando >= (string)$cv['ultima_em']) { $sets[] = 'ultima = ?'; $vals[] = mb_substr($resumo, 0, 300); $sets[] = 'ultima_de = ?'; $vals[] = $de; $sets[] = 'ultima_em = ?'; $vals[] = $quando; }
   if ($de === 'cliente') {
     if ($cv['cliente_em'] === null || $quando > (string)$cv['cliente_em']) { $sets[] = 'cliente_em = ?'; $vals[] = $quando; }
@@ -111,10 +130,10 @@ const CV_RESUMO = ['texto' => 'Mensagem', 'foto' => '📷 Foto', 'video' => '�
 /* 4.87: a linha da conversa refeita pelas mensagens guardadas (a última, quando o cliente falou e quando a loja respondeu) */
 function cvRefazResumo(int $id, int $maisNaoLidas = 0): void {
   $db = db(); $u = $db->prepare('SELECT de, texto, tipo, quando FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL ORDER BY quando DESC, id DESC LIMIT 1'); $u->execute([$id]); $x = $u->fetch();
-  $q = $db->prepare("SELECT MAX(CASE WHEN de = 'cliente' THEN quando END), MAX(CASE WHEN de = 'loja' THEN quando END) FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL"); $q->execute([$id]); $mx = $q->fetch(PDO::FETCH_NUM) ?: [null, null];
+  $q = $db->prepare("SELECT MAX(CASE WHEN de = 'cliente' THEN quando END), MAX(CASE WHEN de = 'loja' THEN quando END), MIN(quando) FROM cv_mensagens WHERE conversa_id = ? AND apagada_em IS NULL"); $q->execute([$id]); $mx = $q->fetch(PDO::FETCH_NUM) ?: [null, null, null];
   $resumo = $x ? ((string)$x['texto'] !== '' ? (string)$x['texto'] : (CV_RESUMO[(string)$x['tipo']] ?? 'Mensagem')) : '';
-  $db->prepare('UPDATE cv_conversas SET ultima = ?, ultima_de = ?, ultima_em = ?, cliente_em = ?, loja_em = ?, nao_lidas = nao_lidas + ? WHERE id = ?')
-    ->execute([mb_substr($resumo, 0, 300), $x ? (string)$x['de'] : '', $x ? (string)$x['quando'] : null, $mx[0], $mx[1], $maisNaoLidas, $id]);
+  $db->prepare('UPDATE cv_conversas SET ultima = ?, ultima_de = ?, ultima_em = ?, cliente_em = ?, loja_em = ?, primeira_em = COALESCE(?, primeira_em), nao_lidas = nao_lidas + ? WHERE id = ?')
+    ->execute([mb_substr($resumo, 0, 300), $x ? (string)$x['de'] : '', $x ? (string)$x['quando'] : null, $mx[0], $mx[1], $mx[2], $maisNaoLidas, $id]);
 }
 /* depois da resposta (quem pediu não espera): solta a trava de escrita do Play Space antes (a conferência pode levar uns segundos) */
 function cvDepois(callable $f): void {
@@ -149,18 +168,21 @@ function cvContaNome(string $canal, string $conta): string {
 function cvPublica(array $c): array {
   return ['id' => (int)$c['id'], 'canal' => (string)$c['canal'], 'conta' => (string)$c['conta'], 'nome' => cvNome($c), 'usuario' => (string)$c['usuario'], 'foto' => (string)$c['foto'],
     'tel' => (string)$c['tel'], 'cliente' => $c['ps_id'] !== null, 'ultima' => (string)$c['ultima'], 'ultimaDe' => (string)$c['ultima_de'], 'em' => (string)($c['ultima_em'] ?? $c['criado_em']),
-    'naoLidas' => (int)$c['nao_lidas'], 'semResposta' => $c['cliente_em'] !== null && ($c['loja_em'] === null || (string)$c['loja_em'] < (string)$c['cliente_em'])];
+    'naoLidas' => (int)$c['nao_lidas'], 'semResposta' => cvSem($c),
+    /* 4.91: o Resolvida (enquanto o cliente não escreve de novo), se o cliente já escreveu e quando a conversa começou (a aba Novas) */
+    'resolvida' => ($c['resolvida_em'] ?? null) !== null && ($c['cliente_em'] === null || (string)$c['resolvida_em'] >= (string)$c['cliente_em']), 'resolvidaPor' => (string)($c['resolvida_por'] ?? ''),
+    'falou' => $c['cliente_em'] !== null, 'inicio' => (string)($c['primeira_em'] ?? $c['criado_em'])];
 }
 /* 4.40 (o dono: "tem um aguardando 1 hora. Eu quero visualizar quem que é. Eu quero que ele mostre em vermelho, que ele tá aguardando
    1 hora"): desde quando o cliente espera resposta = a primeira mensagem dele depois da última resposta da loja ('' quando a loja já
    respondeu). A tela conta o tempo a partir daqui: vermelho com 1 hora ou mais, amarelo antes. */
 function cvComEspera(array $rows): array {
-  $sem = fn($c) => $c['cliente_em'] !== null && ($c['loja_em'] === null || (string)$c['loja_em'] < (string)$c['cliente_em']);
+  $sem = 'cvSem';   /* 4.91: o Resolvida conta como cuidada */
   $ids = []; foreach ($rows as $c) if ($sem($c)) $ids[] = (int)$c['id'];
   $desde = [];
   foreach (array_chunk($ids, 300) as $parte) {
     $ph = implode(',', array_fill(0, count($parte), '?'));
-    $q = db()->prepare("SELECT m.conversa_id, MIN(m.quando) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.conversa_id IN ($ph) AND m.de = 'cliente' AND m.apagada_em IS NULL AND (c.loja_em IS NULL OR m.quando > c.loja_em) GROUP BY m.conversa_id");
+    $q = db()->prepare("SELECT m.conversa_id, MIN(m.quando) FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.conversa_id IN ($ph) AND m.de = 'cliente' AND m.apagada_em IS NULL AND m.quando > " . sprintf(CV_VEZ_SQL, 'c.', 'c.') . " GROUP BY m.conversa_id");
     $q->execute($parte); foreach ($q->fetchAll(PDO::FETCH_NUM) as $x) $desde[(int)$x[0]] = (string)$x[1];
   }
   return array_map(fn($c) => cvPublica($c) + ['aguarda' => $sem($c) ? ($desde[(int)$c['id']] ?? (string)$c['cliente_em']) : ''], $rows);
@@ -169,7 +191,7 @@ function cvComEspera(array $rows): array {
    tempo primeiro. Não depende do período do Painel: quem chamou ontem à noite e ainda espera aparece no "Hoje" também. */
 function cvAguardandoAgora(string $canal, string $conta = ''): array {   /* 4.65: $conta = um número só (a aba WhatsApp do gestor) */
   cvTabelas(); $p = [cvQuando(agoraTs() - 7 * 86400)]; if ($canal !== '') $p[] = $canal; if ($conta !== '') $p[] = $conta;
-  $q = db()->prepare("SELECT * FROM cv_conversas WHERE cliente_em IS NOT NULL AND (loja_em IS NULL OR loja_em < cliente_em) AND cliente_em >= ?" . ($canal !== '' ? ' AND canal = ?' : '') . ($conta !== '' ? ' AND conta = ?' : '') . ' ORDER BY cliente_em DESC LIMIT 300');
+  $q = db()->prepare("SELECT * FROM cv_conversas WHERE cliente_em IS NOT NULL AND " . sprintf(CV_VEZ_SQL, '', '') . " < cliente_em AND cliente_em >= ?" . ($canal !== '' ? ' AND canal = ?' : '') . ($conta !== '' ? ' AND conta = ?' : '') . ' ORDER BY cliente_em DESC LIMIT 300');
   $q->execute($p);
   $L = cvComEspera($q->fetchAll()); usort($L, fn($a, $b) => strcmp($a['aguarda'], $b['aguarda']));
   return $L;
@@ -195,23 +217,25 @@ function cvPainel(string $per, string $canal, string $conta = ''): array {   /* 
     $c = $db->prepare("SELECT * FROM cv_conversas WHERE id IN ($ph)"); $c->execute($parte); $cv = []; foreach ($c->fetchAll() as $x) $cv[(int)$x['id']] = $x;
     foreach ($por as $id => $L) {
       if (!isset($cv[$id])) continue;
+      /* 4.91: o Resolvida fecha a chamada como uma resposta, mas não entra no tempo de resposta */
+      if (($cv[$id]['resolvida_em'] ?? null) !== null) { $L[] = ['de' => 'res', 'quando' => (string)$cv[$id]['resolvida_em']]; usort($L, fn($a, $b) => strcmp((string)$a['quando'], (string)$b['quando'])); }
       $B = []; $b = null;
       foreach ($L as $x) { $t = (int)strtotime((string)$x['quando']);
         if ($x['de'] === 'cliente') { if ($b) $b['ult'] = $t; else $b = ['ini' => $t, 'ult' => $t, 'resp' => null]; }
-        elseif ($b) { $b['resp'] = $t; $B[] = $b; $b = null; } }
+        elseif ($b) { $b['resp'] = $t; $b['res'] = $x['de'] === 'res'; $B[] = $b; $b = null; } }
       if ($b) $B[] = $b;
       $B = array_values(array_filter($B, fn($x) => $x['ult'] >= $ini)); if (!$B) continue;
-      $resp = null; foreach ($B as $x) if ($x['resp'] !== null) { $tempos[] = $x['resp'] - $x['ini']; $resp = $x['resp'] - $x['ini']; }
+      $resp = null; foreach ($B as $x) if ($x['resp'] !== null && empty($x['res'])) { $tempos[] = $x['resp'] - $x['ini']; $resp = $x['resp'] - $x['ini']; }
       $u = $B[count($B) - 1]; $espera = $u['resp'] === null ? max(0, $agora - $u['ini']) : null;
-      $P[] = cvPublica($cv[$id]) + ['status' => $espera === null ? 'ok' : ($espera >= 3600 ? 'atraso' : 'espera'), 'espera' => $espera, 'resposta' => $resp, 'chamou' => cvQuando($u['ult']), 'chamadas' => count($B)];
+      $P[] = cvPublica($cv[$id]) + ['status' => $espera === null ? (!empty($u['res']) ? 'resolvida' : 'ok') : ($espera >= 3600 ? 'atraso' : 'espera'), 'espera' => $espera, 'resposta' => $resp, 'chamou' => cvQuando($u['ult']), 'chamadas' => count($B)];
     }
   }
-  $ordem = ['atraso' => 0, 'espera' => 1, 'ok' => 2];
+  $ordem = ['atraso' => 0, 'espera' => 1, 'ok' => 2, 'resolvida' => 2];
   usort($P, fn($a, $b) => $ordem[$a['status']] <=> $ordem[$b['status']] ?: ($a['status'] !== 'ok' ? $b['espera'] <=> $a['espera'] : strcmp($b['chamou'], $a['chamou'])));
   $n = fn($st) => count(array_filter($P, fn($x) => in_array($x['status'], $st, true)));
   sort($tempos); $k = count($tempos);
   return ['periodo' => $per, 'canal' => $canal, 'de' => cvQuando($ini), 'agora' => cvQuando($agora), 'aguardando' => cvAguardandoAgora($canal, $conta),
-    'total' => ['chamaram' => count($P), 'respondidas' => $n(['ok']), 'semResposta' => $n(['espera', 'atraso']), 'atrasadas' => $n(['atraso']),
+    'total' => ['chamaram' => count($P), 'respondidas' => $n(['ok']), 'resolvidas' => $n(['resolvida']), 'semResposta' => $n(['espera', 'atraso']), 'atrasadas' => $n(['atraso']),
       'tempoMedio' => $k ? (int)round(array_sum($tempos) / $k) : null, 'tempoMeio' => $k ? (int)$tempos[intdiv($k, 2)] : null, 'respostas' => $k],
     'pessoas' => array_slice($P, 0, 400)];
 }
@@ -236,7 +260,7 @@ function cvQuadroZap(string $per): array {
     $vistos = array_flip(array_map(fn($c) => (int)$c['id'], $ag)); $resto = array_values(array_filter(cvComEspera($q->fetchAll()), fn($c) => !isset($vistos[(int)$c['id']])));
     $Q[] = ['id' => $id, 'nome' => (string)$x['nome'], 'numero' => (string)($x['numero'] ?? ''), 'conectado' => (string)($x['conectado_em'] ?? '') !== '', 'erro' => (string)($x['erro'] ?? ''),
       'semResposta' => count($ag), 'atrasadas' => count(array_filter($ag, fn($c) => $c['aguarda'] !== '' && $c['aguarda'] <= $hora)),
-      'chamaram' => (int)$p['total']['chamaram'], 'respondidas' => (int)$p['total']['respondidas'], 'tempoMedio' => $p['total']['tempoMedio'],
+      'chamaram' => (int)$p['total']['chamaram'], 'respondidas' => (int)$p['total']['respondidas'], 'resolvidas' => (int)$p['total']['resolvidas'], 'tempoMedio' => $p['total']['tempoMedio'],
       'conversas' => array_slice(array_merge($ag, $resto), 0, 80)];
   }
   return ['periodo' => $per, 'agora' => agora(), 'numeros' => $Q, 'servidor' => zapCfg()['url'] !== ''];
@@ -629,6 +653,7 @@ function zapContatos(string $id): int {
 function zapMarca(): array {   /* 4.67: o que a aba WhatsApp compara a cada 3 s: a última mensagem guardada e o estado dos números */
   $est = implode('|', array_map(fn($x) => (string)$x['id'] . ':' . ((string)($x['conectado_em'] ?? '') !== '' ? 1 : 0) . ':' . (string)($x['erro'] ?? ''), zapCfg()['contas']));
   $est .= '|' . (string)db()->query('SELECT MAX(mudou_em) FROM cv_mensagens')->fetchColumn();   /* 4.90: e a lixeirinha (apagou ou voltou uma mensagem) */
+  $est .= '|' . (string)db()->query('SELECT MAX(mudou_em) FROM cv_conversas')->fetchColumn();   /* 4.91: e o Resolvida */
   return ['marca' => (int)db()->query('SELECT MAX(id) FROM cv_mensagens')->fetchColumn(), 'numeros' => substr(sha1($est), 0, 12)];
 }
 function zapManutencaoDepois(): void {

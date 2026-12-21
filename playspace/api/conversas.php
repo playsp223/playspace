@@ -43,7 +43,7 @@ switch ($acao) {
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     zapConferirDepois();   /* 4.87: e o WhatsApp (a resposta dada no celular), no máximo a cada 90 s */
     $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca(), 'excl' => cvExclConta()]);
+    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca(), 'excl' => cvExclConta(), 'cupom' => podeCupom($u) || (int)($u['duda'] ?? 0) === 1]);   /* 4.91: e se cria o cupom mágico */
   }
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
@@ -51,9 +51,10 @@ switch ($acao) {
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
     /* 4.90: e as conversas em que alguém apagou ou trouxe de volta uma mensagem desde a última olhada (a tela manda a hora do servidor que recebeu) */
     $desde = preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', (string)($in['desde'] ?? '')) ? (string)$in['desde'] : ''; $mud = false;
-    if ($desde !== '') { $x = $db->prepare('SELECT 1 FROM cv_mensagens WHERE mudou_em >= ? LIMIT 1'); $x->execute([$desde]); $mud = (bool)$x->fetchColumn(); }
+    if ($desde !== '') { $x = $db->prepare('SELECT 1 FROM cv_mensagens WHERE mudou_em >= ? LIMIT 1'); $x->execute([$desde]); $mud = (bool)$x->fetchColumn();
+      $x = $db->prepare('SELECT 1 FROM cv_conversas WHERE mudou_em >= ? LIMIT 1'); $x->execute([$desde]); $mud = $mud || (bool)$x->fetchColumn(); }   /* 4.91: e o Resolvida */
     if ($ult <= $marca && !$mud) responder(['marca' => $ult, 'conversas' => [], 'ag' => agMarca(), 'agora' => agora(), 'excl' => cvExclConta()]);   /* 3.87: e a marca da Agenda */
-    responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?' . ($mud ? ' OR mudou_em >= ?' : '') . ')', $mud ? [$marca, $desde] : [$marca], 200), 'ag' => agMarca(), 'excl' => cvExclConta()]);
+    responder(['marca' => $ult, 'agora' => agora(), 'conversas' => $lista('id IN (SELECT DISTINCT conversa_id FROM cv_mensagens WHERE id > ?' . ($mud ? ' OR mudou_em >= ?' : '') . ')' . ($mud ? ' OR mudou_em >= ?' : ''), $mud ? [$marca, $desde, $desde] : [$marca], 200), 'ag' => agMarca(), 'excl' => cvExclConta()]);
   }
   case 'painel': {   /* 4.31: quem chamou no período, quem foi respondido e em quanto tempo (as bolinhas) */
     $per = (string)($in['periodo'] ?? 'hoje'); if (!in_array($per, ['hoje', '7', '30'], true)) $per = 'hoje';
@@ -111,6 +112,19 @@ switch ($acao) {
     responder(['linha' => $c ? cvComEspera([$c])[0] : null, 'conta' => $r['conta'], 'ja' => !empty($r['ja']), 'resp' => $c ? cvPodeResponder($c) : null,
       'mensagem' => $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null]);
   }
+  /* 4.91 (o dono: "coloca o cupom mágico ao lado de tabela no wpp"): o Cupom mágico na conversa do WhatsApp. Cria o cupom (o mesmo da recepção
+     e do app da Duda, com o telefone da conversa) e a tela desenha o bilhete e manda pela conversa (zap_enviar_img). Só quem cria cupom:
+     quem tem a chave do cupom mágico ou o login do app da Duda */
+  case 'cupom_criar': {
+    if (!podeCupom($u) && (int)($u['duda'] ?? 0) !== 1) falha('Só quem tem a chave do cupom mágico cria cupons.', 403);
+    $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c0 = $q->fetch();
+    if (!$c0) falha('Conversa não encontrada.', 404); if ((string)$c0['canal'] !== 'wa') falha('O cupom mágico sai pelo WhatsApp.');
+    $pr = cvPodeResponder($c0); if (empty($pr['pode'])) falha((string)$pr['motivo']);
+    responder(['cupom' => cmagCriar(['para' => (string)($in['para'] ?? ''), 'tel' => (string)$c0['tel'], 'msg' => (string)($in['msg'] ?? ''), 'min' => (int)($in['min'] ?? 0), 'dias' => (int)($in['dias'] ?? 90)], $u)]);
+  }
+  /* 4.91 (o dono: "quero opção de marcar a conversa como resolvido, coloca um check ao lado"): o check ao lado da conversa que espera
+     resposta. Ela sai de "Esperando resposta" sem precisar responder e volta sozinha quando o cliente escrever de novo; dá para desfazer */
+  case 'resolver': { responder(['linha' => cvResolver((int)($in['id'] ?? 0), !empty($in['desfazer']), $u), 'agora' => agora()]); }
   case 'lida': {   /* marcar como lida ou não lida */
     $id = (int)($in['id'] ?? 0); $db->prepare('UPDATE cv_conversas SET nao_lidas = ? WHERE id = ?')->execute([!empty($in['naoLida']) ? 1 : 0, $id]); responder();
   }
