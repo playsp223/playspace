@@ -705,8 +705,13 @@ function linkar(t) {   /* o texto, com os endereços (https://...) tocáveis */
   return esc(t).replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;|&amp;quot;)[^\s<>"'])+/g, u => { const fim = (/[.,;:!?)\]]+$/.exec(u) || [''])[0], l = fim ? u.slice(0, -fim.length) : u;
     return `<a href="${l}" target="_blank" rel="noopener noreferrer">${l}</a>${fim}`; });
 }
+/* 4.93: no Instagram a foto, o vídeo e o story (que vinha como "Mensagem que não dá para mostrar aqui") também abrem pelo servidor, como no WhatsApp.
+   O reel e o post compartilhados são só um link: abrem no Instagram */
+const IG_POST = /^https:\/\/(www\.)?instagram\.com\//i, MID_CN = {}, MID_REAL = {};
+function midTipoIg(m) { if (!m.id || !m.midia || IG_POST.test(m.midia)) return ''; return m.tipo === 'outro' ? 'foto' : MID_NOME[m.tipo] ? m.tipo : ''; }
 function midHtml(m) {
-  const t = m.tipo, u = MID[m.id], er = MID_ERRO[m.id], carr = MID_CARR[m.id];
+  const cn = MID_CN[m.id] || (E.aberta && E.aberta.canal) || 'wa'; MID_CN[m.id] = cn;
+  const u = MID[m.id], er = MID_ERRO[m.id], carr = MID_CARR[m.id], t = u && MID_REAL[m.id] ? MID_REAL[m.id] : cn === 'ig' ? midTipoIg(m) : m.tipo;   /* (o story que era vídeo vira vídeo) */
   if (t === 'arquivo') return m.doc ? `<a class="doc tap" href="../${esc(m.doc)}" target="_blank" rel="noopener">${ic(IC.doc, 22)}<span>Abrir o documento</span></a>` : '<span class="tipo">📎 Documento · veja no celular da loja</span><br>';
   if (!MID_NOME[t]) return '';
   if (u && (t === 'foto' || t === 'figurinha')) return `<button type="button" class="mid ${t === 'figurinha' ? 'fig' : 'foto'} pronta" data-act="mid-ver" data-id="${m.id}" aria-label="Ver ${MID_NOME[t]} grande"><img src="${u}" alt=""></button>`;
@@ -719,9 +724,10 @@ function midHtml(m) {
 async function midCarregar(id, tocar) {
   if (MID[id] || MID_CARR[id]) return; MID_CARR[id] = 1; delete MID_ERRO[id]; midTroca(id);
   try {
-    const d = await api('zap_midia', { id }), bin = atob(d.b64), u8 = new Uint8Array(bin.length);
+    const d = await api(MID_CN[id] === 'ig' ? 'ig_midia' : 'zap_midia', { id }), bin = atob(d.b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     MID[id] = URL.createObjectURL(new Blob([u8], { type: d.mime }));
+    if (/^video\//.test(d.mime)) MID_REAL[id] = 'video'; else if (/^audio\//.test(d.mime)) MID_REAL[id] = 'audio';   /* 4.93 */
   } catch (e) { MID_ERRO[id] = e.status === 0 ? 'Sem conexão.' : e.message; }
   delete MID_CARR[id]; midTroca(id, tocar);
 }
@@ -996,7 +1002,8 @@ function htmlConversa() {
   let ult = null, de = '';
   const ms = E.msgs.map(m => { const d = dataDe(m.em); let s = ''; if (!ult || !mesmoDia(ult, d)) { s += `<div class="dia">${esc(diaLongo(d))}</div>`; de = ''; } ult = d;
     const midia = c.canal === 'wa' && m.id && m.tipo !== 'texto' && m.tipo !== 'outro' ? midHtml(m)   /* 4.87 */
-      : m.tipo === 'foto' && m.midia ? `<img class="midia" src="${esc(m.midia)}" alt="Foto" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'tipo',textContent:'📷 Foto'}))">` : '';
+      : c.canal === 'ig' && midTipoIg(m) ? midHtml(m)   /* 4.93: pelo servidor */
+      : c.canal === 'ig' && m.midia && IG_POST.test(m.midia) ? `<a class="doc tap" href="${esc(m.midia)}" target="_blank" rel="noopener noreferrer">${ic(IC.fora, 20)}<span>${m.tipo === 'video' ? 'Ver o reel no Instagram' : 'Ver o post no Instagram'}</span></a>` : '';
     const tipo = m.tipo !== 'texto' && !midia ? `<span class="tipo">${{ foto: '📷 Foto', video: '🎬 Vídeo', audio: '🎤 Áudio', arquivo: '📎 Arquivo', figurinha: '✨ Figurinha', outro: m.texto ? '' : '💬 Mensagem que não dá para mostrar aqui · veja no celular da loja' }[m.tipo] || ''}</span>${m.texto && m.tipo !== 'outro' ? '<br>' : ''}` : '';
     const lixo = m.id && !m.enviando ? `<button type="button" class="m-lixo tap" data-act="msg-lixo" data-id="${m.id}" aria-label="Apagar esta mensagem" title="Apagar">${ic(IC_LIXO, 17)}</button>` : '';   /* 4.90 */
     s += `<div class="m ${m.de}${de === m.de ? ' mesmo' : ''}${m.enviando ? ' enviando' : ''}"${m.id ? ` data-m="${m.id}"` : ''}>${lixo}${midia}${tipo}${linkar(m.texto)}<small>${m.enviando ? 'Enviando…' : (m.de === 'loja' ? 'Loja · ' : '') + hora(d)}${m.apCli ? ' · <span class="ap-cli">apagada para o cliente</span>' : ''}</small></div>`; de = m.de; return s; }).join('');

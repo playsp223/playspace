@@ -69,6 +69,7 @@ switch ($acao) {
     zapManutencaoDepois(); zapConferirDepois((int)($in['aberta'] ?? 0)); responder(zapMarca() + ['agora' => agora()]);
   }
   case 'zap_midia': { responder(zapMidia((int)($in['id'] ?? 0))); }   /* 4.67: a foto, o áudio ou o vídeo de uma mensagem do WhatsApp */
+  case 'ig_midia': { responder(igMidia((int)($in['id'] ?? 0))); }   /* 4.93: a foto, o vídeo ou o story de uma mensagem do Instagram (pelo servidor, com cópia guardada) */
   case 'conversa': {   /* as mensagens de uma conversa (as 400 mais novas); abrir marca como lida */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch(); if (!$c) falha('Conversa não encontrada.', 404);
     $antes = (int)($in['antes'] ?? 0); if ((string)$c['canal'] === 'wa' && !$antes) zapConferirDepois($id);   /* 4.87: as últimas dela no WhatsApp (o que o celular respondeu) */

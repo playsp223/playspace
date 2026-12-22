@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Fotos, vídeos e stories do Instagram dentro do sistema (4.93)
+
+O dono, com o print de uma conversa do Insta: "no Insta e Whats por dentro do sistema não consigo ver foto que enviam". E o aviso que apareceu ao responder: "This API key has read-only permission".
+
+- **Instagram:** o story em que o cliente marca a loja e o post compartilhado chegavam como "Mensagem que não dá para mostrar aqui". Agora aparecem como foto (ou vídeo, quando o story é vídeo). As fotos e os stories abrem sozinhos quando aparecem na tela, como no WhatsApp; o vídeo abre com um toque.
+- **Pelo servidor:** o link que vem do Instagram vence em pouco tempo (o do story, em 24 h). O servidor baixa a foto, pede um link novo ao Zernio quando o velho venceu e guarda uma cópia na primeira vez que alguém abre (em `insta-midia/`, na pasta dos dados, fechada para a internet). Depois abre sempre daqui, mesmo quando o story já sumiu.
+- Quando não dá mais (o story sumiu antes de alguém abrir): "Esta foto ou vídeo já saiu do Instagram (o story some em 24 h). Veja no celular da loja."
+- **Reel e post compartilhados** são só um link: aparece o botão "Ver o reel no Instagram" (ou "Ver o post"), que abre no Instagram.
+- A resposta a um story mostra também o story.
+- **Responder pelo Insta com a chave só de leitura:** o aviso agora diz o que fazer: no zernio.com, em API Keys, criar uma chave de leitura e escrita (Read & Write) e colar em Insta → Contas.
+- **WhatsApp:** sem mudança. Conferido no sistema: as 36 fotos das conversas abriram (no servidor, em cerca de 1 s cada).
+- Servidor: ação nova `ig_midia` (a foto, o vídeo ou o story de uma mensagem do Instagram, como a `zap_midia` do WhatsApp).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Não respondidas e Resolvidas na lateral do WhatsApp (4.92)
 
 O dono: "Coloque no campo wpp na lateral conversas não respondidas e finalizadas e resolvidas".

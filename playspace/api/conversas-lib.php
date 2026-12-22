@@ -381,7 +381,7 @@ function igWebhook(array $j): int {
     foreach ((array)($e['messaging'] ?? []) as $ev) {
       $msg = $ev['message'] ?? null; if (!is_array($msg) || !empty($msg['is_deleted'])) continue;
       $eco = !empty($msg['is_echo']); $outro = (string)($eco ? ($ev['recipient']['id'] ?? '') : ($ev['sender']['id'] ?? '')); if ($outro === '' || $outro === (string)$conta['id']) continue;
-      $tipo = 'texto'; $midia = ''; foreach ((array)($msg['attachments'] ?? []) as $a) { $t = (string)($a['type'] ?? ''); $tipo = ['image' => 'foto', 'video' => 'video', 'audio' => 'audio', 'file' => 'arquivo', 'sticker' => 'figurinha'][$t] ?? 'outro'; $midia = (string)($a['payload']['url'] ?? ''); break; }
+      $tipo = 'texto'; $midia = ''; foreach ((array)($msg['attachments'] ?? []) as $a) { $t = (string)($a['type'] ?? ''); $tipo = ['image' => 'foto', 'video' => 'video', 'audio' => 'audio', 'file' => 'arquivo', 'sticker' => 'figurinha'][$t] ?? 'outro'; $midia = (string)($a['payload']['url'] ?? ''); if ($tipo === 'outro' && $midia !== '' && !igLinkDePost($midia)) $tipo = 'foto'; break; }   /* 4.93: o story e o post compartilhado */
       $info = []; $q = db()->prepare("SELECT nome, usuario FROM cv_conversas WHERE canal = 'ig' AND conta = ? AND contato = ?"); cvTabelas(); $q->execute([(string)$conta['id'], $outro]); $ja = $q->fetch();
       if (!$ja || ($ja['nome'] === '' && $ja['usuario'] === '')) $info = igPerfilContato($c, $conta, $outro);
       $texto = (string)($msg['text'] ?? ''); if ($texto === '' && isset($msg['reply_to']['story'])) $texto = 'Respondeu ao story';
@@ -762,6 +762,74 @@ function zapMidia(int $msgId): array {
   return ['mime' => $mime, 'b64' => $b, 'nome' => mb_substr($nome, 0, 90)];
 }
 
+/* 4.93 (o dono, com o print do Insta: "no Insta e Whats por dentro do sistema não consigo ver foto que enviam"): a foto, o vídeo e o story do
+   Instagram passam pelo servidor. O link que vem do Instagram vence em pouco tempo (o do story, em 24 h) e o navegador às vezes nem abre: o servidor
+   baixa, pede um link novo ao Zernio quando o velho venceu e guarda uma cópia na primeira vez que alguém abre (depois abre sempre daqui) */
+const IG_MIDIA_MAX = 14000000;
+const IG_MIME_OK = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'video/mp4', 'video/quicktime', 'video/webm', 'audio/mp4', 'audio/mpeg', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/x-m4a'];
+function igLinkDePost(string $u): bool { return (bool)preg_match('~^https://(www\.)?instagram\.com/~i', $u); }   /* o reel ou o post compartilhado: abre no Instagram */
+function igMidia(int $msgId): array {
+  cvTabelas(); $db = db();
+  $q = $db->prepare("SELECT m.ext_id, m.midia, c.conta, c.canal, c.ext AS cid FROM cv_mensagens m JOIN cv_conversas c ON c.id = m.conversa_id WHERE m.id = ?"); $q->execute([$msgId]); $x = $q->fetch();
+  if (!$x || (string)$x['canal'] !== 'ig') throw new RuntimeException('Mensagem não encontrada.');
+  $u = (string)$x['midia'];
+  if ($u === '' || igLinkDePost($u)) throw new RuntimeException('Esta mensagem não tem foto nem vídeo para abrir aqui.');
+  $pasta = pastaDados() . '/insta-midia'; $arq = $pasta . '/' . $msgId;
+  if (is_file($arq . '.bin') && is_file($arq . '.tipo')) {   /* (já aberta antes: a cópia guardada) */
+    $b = (string)@file_get_contents($arq . '.bin'); $t = trim((string)@file_get_contents($arq . '.tipo'));
+    if ($b !== '' && in_array($t, IG_MIME_OK, true)) return ['mime' => $t, 'b64' => base64_encode($b)];
+  }
+  @ini_set('memory_limit', '256M');
+  $r = igBaixar($u);
+  $ext = (string)$x['ext_id']; if (strncmp($ext, 'env:', 4) === 0) $ext = substr($ext, 4);
+  if (!$r && (string)$x['cid'] !== '' && $ext !== '' && (string)zrCfg()['chave'] !== '') {   /* o link venceu: o Zernio busca um novo no Instagram */
+    try {
+      $j = zrGet('inbox/conversations/' . rawurlencode((string)$x['cid']) . '/messages/' . rawurlencode($ext) . '/attachments/0', ['accountId' => (string)$x['conta'], 'format' => 'json'], null, 30);
+      $novo = igAcharLink($j);
+      if ($novo !== '' && $novo !== $u) { $r = igBaixar($novo); if ($r) $db->prepare('UPDATE cv_mensagens SET midia = ? WHERE id = ?')->execute([cvTxt($novo, 900), $msgId]); }
+    } catch (Throwable $e) { }
+  }
+  if (!$r) throw new RuntimeException('Esta foto ou vídeo já saiu do Instagram (o story some em 24 h). Veja no celular da loja.');
+  if (strlen($r[1]) <= 9000000) { if (!is_dir($pasta)) @mkdir($pasta, 0775, true); if (@file_put_contents($arq . '.bin', $r[1]) !== false) @file_put_contents($arq . '.tipo', $r[0]); }
+  return ['mime' => $r[0], 'b64' => base64_encode($r[1])];
+}
+/* o link novo na resposta do Zernio (o "url" de cima ou de dentro) */
+function igAcharLink($j, int $fundo = 0): string {
+  if (!is_array($j) || $fundo > 3) return '';
+  foreach (['url', 'mediaUrl', 'media_url', 'refreshedUrl', 'src'] as $k) if (is_string($j[$k] ?? null) && preg_match('~^https://~i', $j[$k])) return $j[$k];
+  foreach (['attachment', 'data', 'result', 'payload'] as $k) if (is_array($j[$k] ?? null)) { $r = igAcharLink($j[$k], $fundo + 1); if ($r !== '') return $r; }
+  return '';
+}
+/* baixa a foto ou o vídeo (só https, num endereço de internet; segue até 5 redirecionamentos conferindo cada um); null = não deu */
+function igBaixar(string $u): ?array {
+  for ($i = 0; $i < 6; $i++) {
+    $p = parse_url($u); $h = strtolower((string)($p['host'] ?? ''));
+    if (strtolower((string)($p['scheme'] ?? '')) !== 'https' || $h === '' || $h === 'localhost' || filter_var(trim($h, '[]'), FILTER_VALIDATE_IP) || !preg_match('/\.[a-z]{2,}$/', $h)) return null;
+    $buf = ''; $grande = false; $ch = curl_init($u);
+    curl_setopt_array($ch, [CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 45, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; PlaySpace)',
+      CURLOPT_HTTPHEADER => ['Accept: image/*,video/*,audio/*;q=0.9,*/*;q=0.5'],
+      CURLOPT_WRITEFUNCTION => function ($c, $d) use (&$buf, &$grande) { $buf .= $d; if (strlen($buf) > IG_MIDIA_MAX) { $grande = true; return 0; } return strlen($d); }]);
+    $ok = curl_exec($ch); $st = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); $prox = (string)curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+    $t = strtolower(trim(explode(';', (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE))[0])); curl_close($ch);
+    if ($grande) throw new RuntimeException('Arquivo grande demais para abrir aqui. Veja no celular da loja.');
+    if ($st >= 300 && $st < 400 && $prox !== '') { $u = $prox; continue; }
+    if (!$ok || $st >= 400 || $buf === '') return null;
+    if (!in_array($t, IG_MIME_OK, true)) $t = igMimeDosBytes($buf);
+    return $t === '' ? null : [$t, $buf];
+  }
+  return null;
+}
+/* o tipo pelo começo do arquivo (quando o Instagram não diz ou diz errado) */
+function igMimeDosBytes(string $b): string {
+  if (strncmp($b, "\xFF\xD8\xFF", 3) === 0) return 'image/jpeg';
+  if (strncmp($b, "\x89PNG", 4) === 0) return 'image/png';
+  if (strncmp($b, 'GIF8', 4) === 0) return 'image/gif';
+  if (strncmp($b, 'RIFF', 4) === 0 && substr($b, 8, 4) === 'WEBP') return 'image/webp';
+  if (substr($b, 4, 4) === 'ftyp') return preg_match('/^(heic|heix|mif1|msf1)/', substr($b, 8, 4)) ? 'image/heic' : (substr($b, 8, 2) === 'qt' ? 'video/quicktime' : 'video/mp4');
+  if (strncmp($b, "\x1A\x45\xDF\xA3", 4) === 0) return 'video/webm';
+  return '';
+}
+
 /* 4.87: o documento do WhatsApp abre por um endereço do próprio servidor, assinado e com prazo (no iPhone o PDF abre no leitor do aparelho) */
 function zapDocChave(): string {
   $f = pastaDados() . '/zap-doc.chave'; $k = trim((string)@file_get_contents($f)); if (strlen($k) >= 32) return $k;
@@ -969,6 +1037,8 @@ function zrPost(string $caminho, array $corpo, string $idem = '', int $tempo = 3
   try { [$st, $j, $raw] = http('POST', $url, $cab, $corpo, $tempo); }
   catch (Throwable $e) { throw new RuntimeException('Não consegui falar com o Zernio. Confira se a resposta apareceu na conversa antes de mandar de novo.'); }
   if ($st === 401) throw new RuntimeException('O Zernio recusou a chave. No Zernio, crie uma chave nova (API Keys) e cole aqui de novo.', 401);
+  /* 4.93 (o print: "This API key has read-only permission"): a chave guardada é só de leitura, e responder precisa de uma de leitura e escrita */
+  if ($st === 403 && preg_match('/read-?only|read only|permission: ?read|account_read_only/i', $raw)) throw new RuntimeException('A chave do Zernio guardada aqui é só de leitura, por isso a resposta não saiu. No zernio.com, em API Keys, crie uma chave de leitura e escrita (Read & Write) e cole em Insta → Contas.', 403);
   if ($st >= 400) throw new RuntimeException('O Instagram não aceitou a resposta (' . $st . '): ' . mb_substr(msgErro($j, $raw, $st), 0, 220), $st);
   return is_array($j) ? $j : [];
 }
@@ -1034,8 +1104,12 @@ function zrMsg(array $m, string $part): ?array {
   foreach ((array)($m['attachments'] ?? []) as $a) {
     if (!is_array($a)) continue; $t = strtolower((string)($a['type'] ?? $a['mimeType'] ?? ''));
     $tipo = preg_match('/image|photo|gif/', $t) ? 'foto' : (preg_match('/video|reel/', $t) ? 'video' : (preg_match('/audio/', $t) ? 'audio' : (preg_match('/sticker/', $t) ? 'figurinha' : (preg_match('/file|document|pdf/', $t) ? 'arquivo' : 'outro'))));
-    $midia = (string)($a['url'] ?? (is_array($a['payload'] ?? null) ? ($a['payload']['url'] ?? '') : '')); break;
+    $midia = (string)($a['url'] ?? (is_array($a['payload'] ?? null) ? ($a['payload']['url'] ?? '') : ''));
+    /* 4.93: o story que marcou a loja e o post compartilhado chegam como "share", com a imagem do story ou do post: viram foto (o servidor descobre se é vídeo) */
+    if ($tipo === 'outro' && $midia !== '' && !igLinkDePost($midia)) $tipo = 'foto';
+    break;
   }
+  if ($tipo === 'texto' && is_array($m['storyReply'] ?? null) && preg_match('~^https://~i', (string)($m['storyReply']['storyUrl'] ?? ''))) { $tipo = 'foto'; $midia = (string)$m['storyReply']['storyUrl']; }   /* 4.93: a resposta a um story mostra o story */
   $texto = is_string($m['message'] ?? null) ? $m['message'] : (is_string($m['text'] ?? null) ? $m['text'] : '');
   if ($texto === '' && !empty($m['isStoryMention'])) $texto = 'Marcou a loja no story';
   if ($texto === '' && (!empty($m['isStoryReply']) || !empty($m['storyReply']))) $texto = 'Respondeu ao story';
