@@ -2977,6 +2977,8 @@ body.tela-zaps .miolo { max-width: none; }
 .tp-fim { color: var(--tinta-2); }
 .rp-trava { opacity: .5; }
 .marca.reab.fora { background: var(--erro-bg); color: var(--erro); }
+.marca.reab.fora { flex-wrap: wrap; } .marca.reab.fora > span:not(.reab-bts) { flex: 1 1 220px; } .reab-bts { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; } .reab-bts .bt { background: #fff; color: var(--erro); border: 1.5px solid currentColor; }   /* 4.94: os dois botões do gestor (fora do prazo) */
+.reab-op { border: 1px solid var(--borda); border-radius: 14px; padding: 12px; margin-top: 10px; display: grid; gap: 8px; } .reab-op > b { font-size: 15px; } .reab-op .bt { justify-self: stretch; }
 /* 1.58: abrindo com a lista guardada: uma faixa fina no alto até a lista de agora chegar */
 body.abrindo::after { content: ''; position: fixed; z-index: 90; top: 0; left: 0; height: 3px; width: 40%; background: var(--coral); border-radius: 0 3px 3px 0; animation: abrindo 1.1s ease-in-out infinite; }
 @keyframes abrindo { 0% { left: -40%; } 100% { left: 100%; } }
@@ -3137,7 +3139,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '4.93';
+const VERSAO = '4.94';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -3571,7 +3573,7 @@ async function carregar() { // devolve true quando algo mudou no servidor
    assinatura do que mandou; a tela devolve a assinatura no pedido seguinte e, sem nada novo, a resposta vem curta ("igual"): nada para
    ler nem para refazer (antes, a cada 30 s e a cada novidade de outro computador, a lista inteira era lida e comparada de novo). A tela
    também acha cada cadastro e cada família num índice (eram milhares de comparações a cada linha desenhada) */
-const CRI_PAD = { obs: '', livre: false, plano_pref: '', pacote: 0, usado: 0, entrou: null, idface_id: null, rosto: false, foto: '', ativo: true, liberado: true, sapateira: null, doc: 'cpf', tel2: '', pmin: 0, pcd: false, imp: false, uni: null, obs_antes: '', obs_em: null, obs_por: '', nasc: '', festa: null, vabriu: '', visitas: [], venda: null, atraso: null, uv: 0, vouch: false, idade: 0, rec: '', rec_em: null, rec_por: '' };
+const CRI_PAD = { obs: '', livre: false, plano_pref: '', pacote: 0, usado: 0, entrou: null, idface_id: null, rosto: false, foto: '', ativo: true, liberado: true, sapateira: null, doc: 'cpf', tel2: '', pmin: 0, fora: 0, pcd: false, imp: false, uni: null, obs_antes: '', obs_em: null, obs_por: '', nasc: '', festa: null, vabriu: '', visitas: [], venda: null, atraso: null, uv: 0, vouch: false, idade: 0, rec: '', rec_em: null, rec_por: '' };
 function aplicarDados(d) { // 1.40: o que veio do servidor (ou o que ficou guardado no aparelho) vira a tela
     // o que muda sozinho a cada contato do aparelho não conta como novidade (senão a tela redesenhava a cada 6 s e "piscava")
     const assinatura = d.sig || JSON.stringify({ ...d, agora: 0, idface: { ...d.idface, segundos: 0, ultimo_contato: 0, ultima_batida: 0, periodo: 0, erro: '', fila: 0 } }); const mudou = assinatura !== ULTIMA_CARGA; ULTIMA_CARGA = assinatura; ULT_SIG = d.sig || '';   /* 2.60: a assinatura vem do servidor */
@@ -4668,14 +4670,16 @@ const crianca = id => { id = +id; const X = criIdx(), i = X.m.get(id), c = i ===
   return S.balcao && S.balcao.id === id ? S.balcao : undefined; };   /* 2.00: o cliente da loja da Casa Tom (fora das listas) */   /* 2.00: o cliente da loja da Casa Tom (fora das listas) */
 /* 1.90: o relógio da tela para junto com a conta (a hora em que a loja fecha, no dia da entrada; nunca mais de 12 h): sem a saída dada, a
    lista não mostra mais 48 h e o saldo de horas não cai além do que é cobrado */
-const minDentro = c => c.entrou ? (Math.min(agora.getTime(), tetoVisita(c)) - c.entrou.getTime()) / 60000 : 0;
-const segDentro = c => c.entrou ? Math.max(0, (Math.min(+(paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime()) / 1000) : 0;   /* 3.92: com o tempo parado */
+/* 4.94: foraMs = o tempo fora que não conta (o gestor reabriu com o horário atual): sai de toda conta da visita */
+const foraMs = c => Math.max(0, +(c && c.fora) || 0) * 1000;
+const minDentro = c => c.entrou ? Math.max(0, Math.min(agora.getTime(), tetoVisita(c)) - c.entrou.getTime() - foraMs(c)) / 60000 : 0;
+const segDentro = c => c.entrou ? Math.max(0, (Math.min(+(paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime() - foraMs(c)) / 1000) : 0;   /* 3.92: com o tempo parado */
 const parou = c => !!c && !!c.entrou && !c.festa && MODO === 'servidor' && agora.getTime() > tetoVisita(c) && isoDia(c.entrou) < isoDia(agora);   // ficou sem saída de um dia para o outro
 const parouTxt = c => { const t = new Date(tetoVisita(c)); return `sem saída · contou até ${hora(t)} de ${p2(t.getDate())}/${p2(t.getMonth() + 1)}`; };
 // os minutos que contam para o débito: até a hora em que a loja fecha (no dia da entrada) e nunca mais de 12 h (saída esquecida não vira cobrança a noite toda)
 const tetoVisita = c => { const f = +S.cfg.fecha || 22, d = new Date(c.entrou), max = c.entrou.getTime() + 43200000; if (MODO !== 'servidor' || c.teste) return max;   // na prévia e nas crianças de teste o relógio não para: o teste funciona igual a qualquer hora
   if (f >= 24) d.setHours(23, 59, 59, 0); else d.setHours(f, 0, 0, 0); return d > c.entrou ? Math.min(max, d.getTime()) : max; };
-const minConta = (c, em) => c.entrou ? Math.max(0, (Math.min(+(em || paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime()) / 60000) : 0;   /* 3.92: com o tempo parado */
+const minConta = (c, em) => c.entrou ? Math.max(0, (Math.min(+(em || paradaEm(c) || agora), tetoVisita(c)) - c.entrou.getTime() - foraMs(c)) / 60000) : 0;   /* 3.92: com o tempo parado */
 /* 3.92 (o dono: "quando eu estiver no pagamento da saída, ele para o tempo por 2 minutos ... se eu fechar essa tela e não finalizar esse
    cliente, o tempo volta com o acréscimo que ficou parado"): ao abrir o pagamento da saída, a conta fica parada na hora em que ele abriu,
    por até 2 min (o servidor guarda essa hora: saida_trava). A saída dada nesse prazo é feita naquela hora. Fechou sem dar a saída (ou
@@ -4700,7 +4704,7 @@ const usadoAgora = c => c.usado + (c.entrou && !c.festa ? cobrar(minConta(c)) : 
 const restante = c => c.entrou ? Math.max(0, cobertoMin(c) - minDentro(c)) : saldoMin(c);   // minutos: dentro, o que falta do tempo comprado; fora, o que está guardado
 const restanteVivo = c => Math.max(0, cobertoMin(c) * 60 - segDentro(c));               // segundos que faltam do tempo comprado (quem está no espaço)
 const passouSeg = c => c.entrou ? Math.max(0, segDentro(c) - cobertoMin(c) * 60) : 0;     // segundos além do tempo comprado: é a tolerância correndo
-const fimVisita = c => new Date(c.entrou.getTime() + cobertoMin(c) * 60000);             // a hora em que o tempo comprado termina
+const fimVisita = c => new Date(c.entrou.getTime() + foraMs(c) + cobertoMin(c) * 60000);             // a hora em que o tempo comprado termina
 /* ---------- 1.15: a recreação avulsa é acertada na saída ---------- */
 // O cliente sem pacote não compra períodos na entrada: a criança entra e o tempo dela é contado em períodos (meia hora, com a tolerância
 // entre um e outro). Cada período que a visita passa a precisar vira sozinho uma venda a receber, e a saída recebe todas de uma vez.
@@ -5091,7 +5095,7 @@ async function saidaServidor(c, corr, pag, papel, dsc, av) {
   try { const r = await apiOff('saida', { id: c.id, ...(corr ? { quando: corr.quando, motivo: corr.motivo } : { total: centavos((pag || []).reduce((t, x) => t + x.v, 0)) }), ...(!corr && paradaEm(c) ? { parada: 1 } : {}), ...(pag && pag.length ? { pagamento: pag, ...parcEnvio(pag, 'saida') } : {}), ...(dsc ? { desconto: dsc } : {}), ...(av && !corr ? { avulso: true } : {}), ...(!av && !corr && k0.usaFam ? { familia: true } : {}) }, loc); await carregar(); fecharFolha(); desenhar();   // 1.15: total = o que a tela mostrou para receber (o servidor confere antes de dar a saída)
     const at = r.atraso && r.atraso.n ? +r.atraso.valor || 0 : 0, pd = +r.pend || 0, dz = r.desc ? +r.desc.valor || 0 : 0;   // 1.04: dz = o desconto que o gestor deu nesta saída
     const txt = `${c.nome} saiu${corr ? ' às ' + corr.quando : ''} · ${tempoSaidaTxt(+r.debitado || 0, r.atraso, r.plano)}${pd > 0 ? ' · ' + (r.pago ? 'recebido ' + brl(centavos(pd + at - dz)) + ' (' + r.pago + ')' : brl(centavos(pd + at - dz)) + ' a receber') : at ? ' · ' + brl(centavos(at - dz)) + (r.pago ? ' recebido (' + r.pago + ')' : ' a receber') : ''}${dz > 0 ? ' · desconto de ' + brl(dz) : ''}${r.sapateira ? ' · sapato na sapateira ' + r.sapateira : ''}`;
-    if (corr || r.offline || (r.pag_de != null && !podeEstornar())) deuCerto(txt); else deuCerto(txt, async () => { try { await api('desfazer_saida', { id: c.id, visita: r.visita, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, sapateira: r.sapateira || 0, ...(r.pag_de != null ? { pag_de: r.pag_de, pag_registro: r.pag_registro || 0 } : {}), ...(r.desc ? { desc: r.desc } : {}), ...(r.avulso ? { avulso: r.avulso } : {}) }); await carregar(); } catch (e) { toast(e.message); } desenhar(); });
+    if (corr || r.offline || (r.pag_de != null && !podeEstornar()) || (!gestor() && !reabreLim())) deuCerto(txt); else deuCerto(txt, async () => {   /* 4.94: fora do prazo de reabrir, só o gestor desfaz */ try { await api('desfazer_saida', { id: c.id, visita: r.visita, registro: r.registro, mensagem: r.mensagem ? r.mensagem.id : 0, sapateira: r.sapateira || 0, ...(r.pag_de != null ? { pag_de: r.pag_de, pag_registro: r.pag_registro || 0 } : {}), ...(r.desc ? { desc: r.desc } : {}), ...(r.avulso ? { avulso: r.avulso } : {}) }); await carregar(); } catch (e) { toast(e.message); } desenhar(); });
     if (r.avulso && r.avulso.venda && papel) papel.venda = r.avulso.venda;
     if (!c.festa && !corr) fimCliente(c);   /* 1.77: o lembrete de pedir a avaliação */
     if (r.cupom) folhaCupom(r.cupom, true); else papelDepois(papel); }   // 1.06: o cupom da saída sai sempre, para o responsável assinar
@@ -7478,8 +7482,8 @@ function saida(c, origem = 'iDFace', corr = null, pag = null, papel = null, dsc 
   const recebido = centavos(pend + atraso.valor - dz);
   const pago = pag && pag.length && atraso.valor + pend > 0 ? textoPag(pag) : '', cupomId = criarCupomPrevia(c, 'saida', pago ? pagarPrevia([...pendentes, ...at.slice().sort((a, b) => a.quando - b.quando)], pag) : []);   // 0.93: o que foi recebido na saída vira cupom a emitir
   c.usado += deb; if (S.cfg.bloqueioAuto === 'sim' && !temPeriodo(c)) c.liberado = false;
-  c.visitas.unshift({ dia: fim, entrou: hora(entrouEm), saiu: hora(fim), deb, ini: entrouEm, sap: c.sapateira || 0, festa: c.festa || null, uni: c.uni || null });   /* 2.71: a unidade da visita */
-  const sap = c.sapateira || 0; c.sapateira = null; c.entrou = null; c.atraso = null; c.festa = null; c.festaPapel = null;   // a sapateira fica livre na saída
+  c.visitas.unshift({ dia: fim, entrou: hora(entrouEm), saiu: hora(fim), deb, ini: entrouEm, sap: c.sapateira || 0, festa: c.festa || null, uni: c.uni || null, fora: c.fora || 0 });   /* 2.71: a unidade da visita. 4.94: o tempo fora que não contou */
+  const sap = c.sapateira || 0; c.sapateira = null; c.entrou = null; c.fora = 0; c.atraso = null; c.festa = null; c.festaPapel = null;   // a sapateira fica livre na saída
   if (naFesta) registrar('sai', c.nome, `Saiu da festa de ${naFesta.nome} · ficou ${dur(Math.floor(min))}${sap ? ' · sapato na sapateira ' + sap : ''}${origem === 'iDFace' || semIdface() ? '' : ' · saída à mão'}`); else
   registrar('sai', c.nome, `Ficou ${dur(Math.floor(min))}${plano === 'pacote' ? ' · ' + dur(deb) + ' debitados' : propriasSaida(deb, atraso) > 0 ? ' · ' + dur(propriasSaida(deb, atraso)) + ' do tempo que já tinha' : ''}${saldoMin(c) > 0 ? ' · restam ' + hm(saldoMin(c)) : ''}${atraso.n ? ` · ${textoAutos(atraso, plano)}${pago ? ' · recebido: ' + pago : ' a receber'}` : ''}${sap ? ' · sapato na sapateira ' + sap : ''}${origem === 'iDFace' || semIdface() ? '' : ' · saída à mão'}`);
   if (dz > 0) { registrar('desc', c.nome, textoDesc({ ...dsc, valor: dz })); usarAutPrevia(dsc, dz); } fecharPedidosPrevia(c, 'saida');   /* 1.04 */
@@ -9000,7 +9004,7 @@ async function confirmarGrupo(el) {
     await carregar(); fecharFolha(); desenhar(); if (!P.some(x => x.c.festa)) fimCliente((P[0] || Q[0] || {}).c);   /* 1.77 */
     const saps = feitas.map(f => f.r.sapateira).filter(Boolean), trava = !podeEstornar() && (feitas.some(f => f.r.pag_de != null) || devs.some(d => d.r.pag_de != null || d.r.extra || d.r.aberto || d.r.desc));
     deuCerto(`${[P.length ? `${juntar(nomes)} ${verbo} · ${tempoSaidaGrupo(feitas.map(f => ({ deb: +f.r.debitado || 0, a: f.r.atraso, plano: f.r.plano })))}` : '', devTxt(Q)].filter(Boolean).join(' · ')}${recebeu}${desconto}${saps.length ? ' · ' + (saps.length === 1 ? 'sapato na sapateira ' : 'sapatos nas sapateiras ') + juntar(saps.map(String)) : ''}`,
-      trava || feitas.some(f => f.r.offline) ? null : async () => { try { for (const d of devs.slice().reverse()) await api('devolver', { crianca: d.y.a.crianca, voltar: true, vendas: d.r.vendas, registro: d.r.registro, extra: d.r.extra || 0, registros: d.r.registros || [], ...(d.r.pag_de != null ? { pag_de: d.r.pag_de } : {}), ...(d.r.aberto ? { aberto: d.r.aberto } : {}), ...(d.r.desc ? { desc: d.r.desc } : {}) });   // primeiro as devoluções (o pagamento delas é o mais novo)
+      trava || feitas.some(f => f.r.offline) || (!gestor() && !reabreLim()) ? null : async () => { try { for (const d of devs.slice().reverse()) await api('devolver', { crianca: d.y.a.crianca, voltar: true, vendas: d.r.vendas, registro: d.r.registro, extra: d.r.extra || 0, registros: d.r.registros || [], ...(d.r.pag_de != null ? { pag_de: d.r.pag_de } : {}), ...(d.r.aberto ? { aberto: d.r.aberto } : {}), ...(d.r.desc ? { desc: d.r.desc } : {}) });   // primeiro as devoluções (o pagamento delas é o mais novo)
         for (const f of feitas.slice().reverse()) await api('desfazer_saida', { id: f.x.c.id, visita: f.r.visita, registro: f.r.registro, mensagem: f.r.mensagem ? f.r.mensagem.id : 0, sapateira: f.r.sapateira || 0, ...(f.r.pag_de != null ? { pag_de: f.r.pag_de, pag_registro: f.r.pag_registro || 0 } : {}), ...(f.r.desc ? { desc: f.r.desc } : {}), ...(f.r.avulso ? { avulso: f.r.avulso } : {}) }); await carregar(); } catch (e) { toast(e.message); try { await carregar(); } catch (e2) { } } desenhar(); });
     { const fa = feitas.find(f => f.r.avulso && f.r.avulso.venda); if (fa) papel.venda = fa.r.avulso.venda; }
     const cup = feitas.map(f => f.r.cupom).filter(Boolean); if (cup.length === 1) folhaCupom(cup[0], true); else if (cup.length) folhaCupons(); else papelDepois(papel);
@@ -11035,31 +11039,45 @@ function corpoEspaco() {
   return h + (f === 'todas' ? barraAlug() : '');   /* 2.64 */
 }
 // a folha que confirma: quem é, quando entrou e saiu, e como fica a conta se reabrir agora (o tempo fora também conta)
-function folhaReabrir(id) {
+// 4.94 (o dono: "fora da tolerância ... dois botões, reabrir com horário atual e reabrir com horário de entrada. E essa opção só o gestor pode
+// ver, só ele pode clicar"): depois do prazo, a folha do gestor mostra os dois jeitos (ou só o que ele tocou na ficha). Com o horário de
+// entrada, o tempo continua desde a entrada e o tempo fora conta; com o horário atual, o tempo fora não conta e o que a criança brincou
+// antes soma com o tempo de agora, numa visita só. Dentro do prazo, é só o horário de entrada (a equipe reabre)
+function folhaReabrir(id, modo) {
   const c = crianca(id); if (!c) return;
   if (!podeReabrirJa(c)) { toast(c.entrou ? `${c.nome} já está no espaço` : `Já passou de ${reabreLim()} min da saída de ${c.nome}: agora é uma entrada nova${gestor() ? '' : '. Depois do prazo, só o gestor reabre'}`); return; }
   const v = ultVis(c), saiu = new Date(v.dia), ini = iniVisita(v), p = periodo(), x = servicoTempo(), foraP = !podeReabrir(c);   // 1.57: foraP = o gestor reabrindo depois do prazo
-  const saldo = Math.max(0, pacMin(c) - Math.max(0, c.usado - v.deb)), cob = Math.floor(saldo / p) * p, dentro = Math.max(0, (agora - ini) / 60000), fim = new Date(+ini + cob * 60000);   // com o que foi debitado de volta
-  const n = Math.max(0, Math.ceil((cobrar(dentro) - saldo) / p)), valor = n * (x ? precoDe(c, x.v) : 0);   // as cobranças por atraso que nascem ao reabrir
-  const conta = n ? `<div class="marca canc">${ic(IC.sino, 18)}<span><b>Já são ${dur(Math.floor(dentro))} desde a entrada.</b> Ao reabrir, a conta continua de onde parou: mais ${dur(n * p)} de recreação (${brl(valor)}), a receber na saída.</span></div>`
-    : dentro > cob ? `<div class="marca">${ic(IC.horas, 18)}<span>O tempo comprado ia até <b>${hora(fim)}</b>: a visita volta já na tolerância de ${tolerancia()} min.</span></div>`
-    : `<div class="marca">${ic(IC.horas, 18)}<span>O tempo comprado vai até <b>${hora(fim)}</b>: ${cob - dentro < 1 ? 'falta menos de 1 min' : 'ainda ' + (cob - dentro < 2 ? 'falta 1 min' : 'faltam ' + minCurto(Math.floor(cob - dentro)))}.</span></div>`;
-  abrirFolha('Reabrir a visita', `
-    <div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b>${c.resp ? `<span style="white-space:normal">${esc(c.nome)}</span>` : ''}<span style="white-space:normal">entrou às ${hora(ini)} · saiu às ${hora(saiu)}, ${haMin(saiu)} · tempo contado ${dur(v.deb)}</span></div></div>
-    ${foraP ? `<div class="marca canc reab-fora">${ic(IC.sino, 18)}<span><b>Você está REABRINDO a visita de ${esc(c.nome)} fora do prazo.</b> A saída foi às ${hora(saiu)}, há ${minCurto(Math.floor((agora - saiu) / 60000))} (o prazo é de ${reabreLim()} min). Só o gestor reabre agora, e fica anotado. O tempo fora entra na conta.</span></div>` : ''}
+  const vf = Math.max(0, +v.fora || 0) * 1000, foraAgora = Math.max(0, agora - saiu);   /* 4.94: o tempo fora que já não contava (de uma reabertura antes) e o de agora */
+  const saldo = Math.max(0, pacMin(c) - Math.max(0, c.usado - v.deb)), cob = Math.floor(saldo / p) * p;   // com o que foi debitado de volta
+  const conta = atual => { const tira = vf + (atual ? foraAgora : 0), dentro = Math.max(0, (agora - ini - tira) / 60000), fim = new Date(+ini + tira + cob * 60000);
+    const n = Math.max(0, Math.ceil((cobrar(dentro) - saldo) / p)), valor = n * (x ? precoDe(c, x.v) : 0);   // as cobranças por atraso que nascem ao reabrir
+    return n ? `<div class="marca canc">${ic(IC.sino, 18)}<span><b>${atual ? `A visita volta com ${dur(Math.floor(dentro))} de brincadeira.` : `Já são ${dur(Math.floor(dentro))} desde a entrada.`}</b> Ao reabrir, a conta continua de onde parou: mais ${dur(n * p)} de recreação (${brl(valor)}), a receber na saída.</span></div>`
+      : dentro > cob ? `<div class="marca">${ic(IC.horas, 18)}<span>O tempo comprado ia até <b>${hora(fim)}</b>: a visita volta já na tolerância de ${tolerancia()} min.</span></div>`
+      : `<div class="marca">${ic(IC.horas, 18)}<span>O tempo comprado vai até <b>${hora(fim)}</b>: ${cob - dentro < 1 ? 'falta menos de 1 min' : 'ainda ' + (cob - dentro < 2 ? 'falta 1 min' : 'faltam ' + minCurto(Math.floor(cob - dentro)))}.</span></div>`; };
+  const topo = `<div class="linha">${avatar(c)}<div class="txt"><b style="white-space:normal">${nomeResp(c)}</b>${c.resp ? `<span style="white-space:normal">${esc(c.nome)}</span>` : ''}<span style="white-space:normal">entrou às ${hora(ini)} · saiu às ${hora(saiu)}, ${haMin(saiu)} · tempo contado ${dur(v.deb)}</span></div></div>`;
+  if (!foraP) { abrirFolha('Reabrir a visita', `${topo}
     <p class="explica"><b>Reabrir desfaz a saída.</b> <b class="reab-ent">O tempo nunca zera: continua contando da entrada das ${hora(ini)}.</b> O tempo continua contando desde a entrada das ${hora(ini)}, como se a criança não tivesse saído: o que foi debitado volta para o saldo e a conta é refeita na próxima saída.</p>
-    ${conta}
-    <div class="pe-f"><span class="explica">${foraP ? `Passou do prazo de ${reabreLim()} min: a reabertura fica anotada como fora do prazo, com o seu nome.` : `Dá para reabrir até ${hora(new Date(+saiu + reabreLim() * 60000))} (${reabreLim()} min depois da saída). Fica anotado em Hoje na recepção, com quem reabriu.`}</span><button class="bt ${foraP ? 'canc-bt' : 'forte'} largo tap" id="rb-ok" data-act="reabrir-ok" data-id="${c.id}">${ic(IC.renova)} ${foraP ? 'Reabrir fora do prazo (gestor)' : 'Reabrir a visita'}</button></div>`);
+    ${conta(false)}
+    <div class="pe-f"><span class="explica">Dá para reabrir até ${hora(new Date(+saiu + reabreLim() * 60000))} (${reabreLim()} min depois da saída). Fica anotado em Hoje na recepção, com quem reabriu.</span><button class="bt forte largo tap" id="rb-ok" data-act="reabrir-ok" data-modo="entrada" data-id="${c.id}">${ic(IC.renova)} Reabrir a visita</button></div>`); return; }
+  /* fora do prazo: só o gestor chega aqui (podeReabrirGestor) */
+  const antes = Math.max(0, Math.floor((saiu - ini - vf) / 60000)), foraTxt = `das ${hora(saiu)} até agora, ${minCurto(Math.floor(foraAgora / 60000))}`;
+  const opEnt = `<div class="reab-op"><b>Com o horário de entrada</b><span class="explica">O tempo continua contando da entrada das ${hora(ini)}, como se a criança não tivesse saído. <b>O tempo fora (${foraTxt}) entra na conta.</b> O que foi debitado (${dur(v.deb)}) volta para o saldo e a conta é refeita na saída.</span>${conta(false)}<button class="bt canc-bt largo tap" id="rb-ok" data-act="reabrir-ok" data-modo="entrada" data-id="${c.id}">${ic(IC.renova)} Reabrir com horário de entrada</button></div>`;
+  const opAtual = `<div class="reab-op"><b>Com o horário atual</b><span class="explica"><b>O tempo fora (${foraTxt}) não conta.</b> O que a criança brincou antes da saída (${dur(antes)}) soma com o tempo a partir de agora, numa visita só. O que foi debitado (${dur(v.deb)}) volta para o saldo e a conta é feita uma vez, na saída.</span>${conta(true)}<button class="bt canc-bt largo tap" data-act="reabrir-ok" data-modo="atual" data-id="${c.id}">${ic(IC.renova)} Reabrir com horário atual</button></div>`;
+  abrirFolha('Reabrir a visita · gestor', `${topo}
+    <div class="marca canc reab-fora">${ic(IC.sino, 18)}<span><b>Você está REABRINDO a visita de ${esc(c.nome)} fora do prazo.</b> A saída foi às ${hora(saiu)}, há ${minCurto(Math.floor(foraAgora / 60000))} (o prazo é de ${reabreLim()} min). Só o gestor reabre agora, e fica anotado com o seu nome.</span></div>
+    ${modo === 'atual' ? opAtual : modo === 'entrada' ? opEnt : opEnt + opAtual}`);
 }
-function reabrirPrevia(c) { // (prévia) o mesmo que o servidor faz
+function reabrirPrevia(c, modo) { // (prévia) o mesmo que o servidor faz
   if (!podeReabrirJa(c)) return null; const foraP = !podeReabrir(c), v = ultVis(c), saiu = new Date(v.dia), ini = iniVisita(v), fora = Math.floor((agora - saiu) / 60000);
-  c.visitas = c.visitas.filter(x => x !== v); c.usado = Math.max(0, c.usado - v.deb); c.entrou = ini;
+  const atual = modo === 'atual'; if (atual && (!gestor() || !foraP)) return null;   /* 4.94: com o horário atual, só o gestor e só depois do prazo */
+  c.visitas = c.visitas.filter(x => x !== v); c.usado = Math.max(0, c.usado - v.deb); c.entrou = ini; c.fora = Math.max(0, +v.fora || 0) + (atual ? Math.max(0, Math.round((agora - saiu) / 1000)) : 0);
   if (v.festa) { c.festa = v.festa; c.festaPapel = ((S.festaPres || []).find(p => p.festa === v.festa && p.crianca === c.id) || { papel: 'convidado' }).papel; }   // 1.29: a visita da festa volta a ser da festa
   const at = S.compras.filter(x => x.crianca === c.id && x.auto && x.quando >= ini && faltaCompra(x) > 0.004); c.atraso = at.length ? { n: at.length, valor: at.reduce((a, x) => a + x.v, 0) } : null;
   const sap = v.sap && v.sap <= nSap() && !donoSap(v.sap) ? v.sap : 0; c.sapateira = sap || null; if (temPeriodo(c)) c.liberado = true;   // a sapateira volta, se ainda estiver livre
   const linha = S.registros.find(r => r.tipo === 'sai' && r.nome === c.nome && Math.abs(r.h - saiu) < 60000); if (linha) linha.txt += ' · visita reaberta às ' + hora(new Date());
-  registrar('reab', c.nome, `Visita reaberta: a saída das ${hora(saiu)} foi desfeita (${fora < 1 ? 'menos de 1 min' : fora + ' min'} fora) · o tempo continua desde a entrada das ${hora(ini)} · por ${EU.nome}${foraP ? ` · REABERTA FORA DO PRAZO (${reabreLim()} MIN), PELO GESTOR` : ''}`);
-  const ja = c.atraso ? c.atraso.n : 0; acertarDemo(c, true); return { ini, sap, cobr: (c.atraso ? c.atraso.n : 0) - ja };
+  const antes = Math.max(0, Math.floor((saiu - ini) / 60000 - (+v.fora || 0) / 60));
+  registrar('reab', c.nome, `Visita reaberta: a saída das ${hora(saiu)} foi desfeita (${fora < 1 ? 'menos de 1 min' : fora + ' min'} fora) · ${atual ? `COM O HORÁRIO ATUAL: o tempo fora não conta; o que brincou antes (${dur(antes)}) soma com o tempo desde as ${hora(new Date())}` : `com o horário de entrada: o tempo continua desde a entrada das ${hora(ini)}`} · por ${EU.nome}${foraP ? ` · REABERTA FORA DO PRAZO (${reabreLim()} MIN), PELO GESTOR` : ''}`);
+  const ja = c.atraso ? c.atraso.n : 0; acertarDemo(c, true); return { ini, sap, cobr: (c.atraso ? c.atraso.n : 0) - ja, atual };
 }
 // (prévia) o teste do rodapé: 10 crianças no espaço, com nomes e horários diferentes, e o mesmo botão para tirar
 const TESTE_PREVIA = [['Ana Clara', 'Carla Menezes', 2, 1, { np: 1 }], ['Cecília', 'Fernanda Castro', 5, 1, { voucher: 1 }], ['Elisa', 'Patrícia Nunes', 8, 2, { pac: 1 }], ['Felipe', 'Patrícia Nunes', 8, 2, { fam: 'Elisa', pac: 1 }],
@@ -11728,7 +11746,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
     ${alugFicha(c)}
     ${emAberto(c) ? `<div class="marca retoma-f">${ic(IC.historico, 18)}<span><b>Atendimento em aberto:</b> ${esc(textoPend(c))}.</span><button class="bt forte tap" data-act="vender" data-id="${c.id}">Continuar</button></div>` : ''}
     ${podeReabrir(c) ? (d => `<div class="marca reab">${ic(IC.renova, 18)}<span><b>Saiu às ${hora(d)}</b> · dá para reabrir a visita até ${hora(new Date(+d + reabreLim() * 60000))}.</span><button class="bt tap" data-act="reabrir" data-id="${c.id}">Reabrir</button></div>`)(new Date(ultVis(c).dia))
-      : podeReabrirGestor(c) ? (d => `<div class="marca reab fora">${ic(IC.renova, 18)}<span><b>Saiu às ${hora(d)}</b> · passou do prazo de reabrir (${reabreLim()} min). Só o gestor reabre, e fica anotado.</span><button class="bt canc-bt tap" data-act="reabrir" data-id="${c.id}">Reabrir · gestor</button></div>`)(new Date(ultVis(c).dia)) : ''}   
+      : podeReabrirGestor(c) ? (d => `<div class="marca reab fora">${ic(IC.renova, 18)}<span><b>Saiu às ${hora(d)}</b> · passou do prazo de reabrir (${reabreLim()} min). Só o gestor reabre, e fica anotado.</span><span class="reab-bts"><button class="bt canc-bt tap" data-act="reabrir" data-modo="entrada" data-id="${c.id}">${ic(IC.renova, 14)} Reabrir com horário de entrada</button><button class="bt canc-bt tap" data-act="reabrir" data-modo="atual" data-id="${c.id}">${ic(IC.renova, 14)} Reabrir com horário atual</button></span></div>`)(new Date(ultVis(c).dia)) : ''}   
     ${semIdface() ? '' : `<div class="marca libera-ficha">${ic(IC.rosto, 18)}<span>${textoAcesso(c)}</span>${chave(c)}</div>`}
     ${evvLinha(c)}${cmagLinhaVisita(c)}${temVoucherSoh(c) ? `<div class="marca">${ic(IC.presente, 18)}<span><b>${c.entrou ? 'Voucher usado nesta visita' : 'Voucher de hoje guardado'}</b> · ${porExt(vouMinSoh(c))} grátis.</span></div>` : ''}
     ${naOutra(c) ? `<div class="marca">${ic(IC.pino, 18)}<span><b>Em outra unidade agora.</b> A saída é dada lá.</span></div>` : blocos(c, false)}
@@ -15633,7 +15651,7 @@ const ACOES = {
   'devolver-ok': el => { if (!DEV || !PAG || PAG.onde !== 'devolucao') return; { const ta = travaAut('devolucao', DEV.cid); if (ta) { toast(ta); return; } } { const eD = descErro(DEV.total0, 'devolucao', DEV.cid); if (eD) { toast(eD); descFoco(eD); return; } }   /* 3.23 */
     const zero = !(PAG.total > 0); if (!zero) { const tp = travaParc(); if (tp) { toast(tp); return; } }   /* 1.89 */ const r = zero ? { partes: [], erro: '' } : pagPartes(); if (r.erro) { toast(PAG.formas.length ? r.erro : `Como recebeu ${brl(PAG.total)}? Toque na forma de pagamento`); return; }
     const c = crianca(DEV.cid), a = (S.alugueis || []).find(x => x.crianca === DEV.cid && x.s === DEV.s); if (!c || !a) { fecharFolha(); desenhar(true); return; } el.disabled = true; devolverJa(c, a, r.partes, null, descEnvio(DEV.total0, 'devolucao', DEV.cid)); },
-  reabrir: el => folhaReabrir(+el.dataset.id),
+  reabrir: el => folhaReabrir(+el.dataset.id, el.dataset.modo || ''),   /* 4.94: fora do prazo, o gestor escolhe: horário de entrada ou horário atual */
   'cliente-atender': el => { const id = +el.dataset.id; if (!crianca(id)) return; const pre = CAD_PRE; cadastroFeito(); fecharFolha(); setTimeout(() => atender(id, false, pre), 260); },   /* a criança já está salva: larga o cadastro novo e vai direto para o atendimento dela */
   'pcd-ficha': el => folhaPcd(+el.dataset.id), 'pcd-ent': el => pcdEntrada(el),   /* 3.82 */ 'pcd-ok': el => pcdSalvar(el),   /* 2.56 */ 'pcd-pede': el => pcdPedir(el),   /* 3.69 */
   'cr-lixo': el => folhaCrLixo(+el.dataset.id), 'cr-lixo-ok': el => crLixoOk(el),   /* 3.69 */
@@ -15648,11 +15666,11 @@ const ACOES = {
   'obs-salvar': el => { const c = crianca(el.dataset.id); if (c) salvarObs(c, val('ob-txt')); },
   'rec-abre': el => recFolha(+el.dataset.id, el.dataset.volta), 'rec-salvar': el => salvarRecado(+el.dataset.id, val('rec-txt'), el.dataset.volta),   /* 2.72 */
   'rec-apagar': el => salvarRecado(+el.dataset.id, '', el.dataset.volta), 'rec-fechar': el => recVolta(+el.dataset.id, el.dataset.volta),
-  'reabrir-ok': async el => { /* desfaz a saída: o tempo continua desde a entrada */
-    const c = crianca(el.dataset.id); if (!c) return; const nome = c.nome, id = c.id; el.disabled = true;
-    const feito = (ini, sap, cobr) => { if (S.espFiltro === 'sairam') S.espFiltro = 'todas'; fecharFolha(); desenhar(); const txt = `Visita de ${nome} reaberta · o tempo conta desde ${hora(ini)}${cobr ? ' · mais recreação na conta da saída' : ''}`; if (sap) deuCerto(txt + ' · sapateira ' + sap); else deuCerto(txt); };
-    if (MODO === 'servidor') { try { const r = await api('reabrir_visita', { id }); await carregar(); feito(dataDe(r.entrou), r.sapateira, r.cobrancas); } catch (e) { el.disabled = false; toast(e.message); } return; }
-    const r = reabrirPrevia(c); if (r) feito(r.ini, r.sap, r.cobr); else { el.disabled = false; toast(`Já passou de ${reabreLim()} min da saída de ${nome}${gestor() ? '' : ': depois do prazo, só o gestor reabre'}`); }
+  'reabrir-ok': async el => { /* desfaz a saída. 4.94: modo 'entrada' (o tempo continua desde a entrada) ou 'atual' (só o gestor, depois do prazo: o tempo fora não conta) */
+    const c = crianca(el.dataset.id); if (!c) return; const nome = c.nome, id = c.id, modo = el.dataset.modo === 'atual' ? 'atual' : 'entrada'; el.disabled = true;
+    const feito = (ini, sap, cobr, atual) => { if (S.espFiltro === 'sairam') S.espFiltro = 'todas'; fecharFolha(); desenhar(); const txt = atual ? `Visita de ${nome} reaberta com o horário atual · o tempo fora não conta${cobr ? ' · mais recreação na conta da saída' : ''}` : `Visita de ${nome} reaberta · o tempo conta desde ${hora(ini)}${cobr ? ' · mais recreação na conta da saída' : ''}`; if (sap) deuCerto(txt + ' · sapateira ' + sap); else deuCerto(txt); };
+    if (MODO === 'servidor') { try { const r = await api('reabrir_visita', { id, modo }); await carregar(); feito(dataDe(r.entrou), r.sapateira, r.cobrancas, r.modo === 'atual'); } catch (e) { el.disabled = false; toast(e.message); } return; }
+    const r = reabrirPrevia(c, modo); if (r) feito(r.ini, r.sap, r.cobr, r.atual); else { el.disabled = false; toast(`Já passou de ${reabreLim()} min da saída de ${nome}${gestor() ? '' : ': depois do prazo, só o gestor reabre'}`); }
   },
   'entrada-rapida': el => { const c = crianca(el.dataset.id); comQuemAbre(c, v => { entrada(c, 'mão', v); desenhar(); }); },   /* 1.68: quem abre o pedido */
   liberar: el => { // a chavinha: muda na hora, avisa o servidor, e o aviso tem Desfazer

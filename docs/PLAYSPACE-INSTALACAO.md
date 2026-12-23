@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Reabrir fora do prazo: só o gestor, com o horário de entrada ou com o horário atual (4.94)
+
+O dono, depois de uma criança que ficou como "fechada" 8 minutos depois de entrar: "fora da tolerância ... tem que ter reabrir com ... dois botões, reabrir com horário atual e reabrir com horário de entrada. E essa opção só o gestor pode ver, só ele pode clicar. E o reabrir dentro da tolerância, o operador pode fazer. Mas tenha certeza que nenhum outro botão ele pode reabrir fora da tolerância, só dentro."
+
+- **Dentro do prazo** (Ajustes → reabrir, 30 min de fábrica): a equipe reabre como antes, com o horário de entrada. O tempo continua desde a entrada.
+- **Fora do prazo** (no mesmo dia): só o gestor vê e só o gestor clica. Na ficha aparecem dois botões:
+  - **Reabrir com horário de entrada:** o tempo continua desde a entrada, como se a criança não tivesse saído. O tempo fora conta.
+  - **Reabrir com horário atual:** a saída é desfeita e o tempo fora (da saída até agora) **não conta**. O que a criança brincou antes soma com o tempo a partir de agora, numa visita só. O que foi debitado volta para o saldo e a conta é feita uma vez, na saída.
+- Em **Finalizados do dia**, o botão "Reabrir · gestor" abre a folha com os dois jeitos.
+- A folha mostra a conta de cada jeito antes de confirmar. Fica anotado em Hoje na recepção: "COM O HORÁRIO ATUAL" ou "com o horário de entrada", "REABERTA FORA DO PRAZO", com o nome do gestor. Na saída, a linha diz quanto tempo fora não contou.
+- **Nenhum outro caminho reabre fora do prazo:** o servidor recusa o horário atual para quem não é o gestor (e dentro do prazo, para todos), recusa o reabrir fora do prazo para quem não é o gestor, e o Desfazer de uma saída só vale para quem não é o gestor dentro do prazo de reabrir (hoje o Desfazer já é só do gestor).
+
+No servidor: coluna nova `fora_seg` em `criancas` (o tempo fora que não conta, enquanto a visita corre) e em `visitas` (depois da saída). `minutosDaVisita`, `minDentro` e `corrigirSaida` tiram esse tempo; a entrada e a saída zeram o da criança; a ação `reabrir_visita` recebe `modo` (`entrada` ou `atual`). A tela recebe `fora` (segundos) na criança e em cada visita.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Fotos, vídeos e stories do Instagram dentro do sistema (4.93)
 
 O dono, com o print de uma conversa do Insta: "no Insta e Whats por dentro do sistema não consigo ver foto que enviam". E o aviso que apareceu ao responder: "This API key has read-only permission".

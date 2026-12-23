@@ -668,6 +668,13 @@ function db(): PDO {
     $pdo->exec("UPDATE convites SET valor2 = 490 WHERE ativo = 1 AND valor2 IS NULL AND (upper(nome) LIKE '%K-POP%' OR upper(nome) LIKE '%KPOP%' OR upper(nome) LIKE '%K POP%')");
     $pdo->exec('PRAGMA user_version = 79');
   }
+  if ($v < 80) { /* 4.94 (o dono: "fora da tolerância ... reabrir com horário atual e reabrir com horário de entrada ... só o gestor"): o tempo fora
+       que não conta. O gestor reabre com o horário atual: a saída é desfeita e o tempo em que a criança ficou fora (da saída até a reabertura)
+       não entra na conta; o que ela brincou antes soma com o tempo de agora, numa visita só. fora_seg guarda esses segundos (na criança
+       enquanto a visita corre; na visita, depois da saída) */
+    foreach (['ALTER TABLE criancas ADD COLUMN fora_seg INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE visitas ADD COLUMN fora_seg INTEGER NOT NULL DEFAULT 0'] as $sq) { try { $pdo->exec($sq); } catch (Throwable $e) { } }
+    $pdo->exec('PRAGMA user_version = 80');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -913,11 +920,12 @@ function tetoDaVisita(array $c): int {   // 1.90: a hora em que a conta da visit
   return $teto;
 }
 function minutosDaVisita(array $c, int $fim): float {
-  $ent = strtotime((string)$c['entrou']); return max(0, (min($fim, tetoDaVisita($c)) - $ent) / 60);
+  $ent = strtotime((string)$c['entrou']); return max(0, (min($fim, tetoDaVisita($c)) - $ent - foraSeg($c)) / 60);   /* 4.94: sem o tempo fora que não conta */
 }
+function foraSeg(array $c): int { return max(0, (int)($c['fora_seg'] ?? 0)); }   /* 4.94: os segundos fora que não contam (reaberta com o horário atual) */
 function hm(int $min): string { $min = max(0, $min); return intdiv($min, 60) . 'h' . ($min % 60 ? str_pad((string)($min % 60), 2, '0', STR_PAD_LEFT) : ''); }
 function restante(array $c): int { return max(0, (int)$c['pacote_min'] - (int)$c['usado_min']); }
-function minDentro(array $c): float { return $c['entrou'] ? (agoraTs() - strtotime((string)$c['entrou'])) / 60 : 0; }
+function minDentro(array $c): float { return $c['entrou'] ? max(0, agoraTs() - strtotime((string)$c['entrou']) - foraSeg($c)) / 60 : 0; }
 /* ---------- 3.98: entrar com Face ID, a digital ou a biometria do computador (WebAuthn, a "chave de acesso" do aparelho) ----------
    O dono: "Eu quero a opção de logar com o Face ID ou com a biometria no sistema e pelo computador com a biometria do PC". O aparelho cria
    uma chave secreta que só é usada depois do rosto, do dedo ou do PIN do próprio aparelho; o servidor guarda só a chave pública e confere a
@@ -1794,7 +1802,7 @@ function modoManual(): bool { $c = cfg('idface', null); return is_array($c) && a
 function fazerEntrada(array $c, string $origem = 'iDFace', ?string $quando = null, ?int $festa = null, string $vend = ''): array {   /* $vend (1.68): quem abriu o pedido (vazio = não se sabe: o iDFace, a festa) */   // $festa (1.29): a festa em que a criança entra (a visita não cobra nem gasta horas)
   $GLOBALS['PS_ENTRA_AQUI'] = true;   /* 2.62: a entrada é deste aparelho (o gestor também) */
   $db = db(); $quando = $quando ?: agora();
-  $db->prepare("UPDATE criancas SET entrou = ?, unidade_id = ?, festa_id = ?, vend_abriu = ?, plano_pref = '' WHERE id = ?")->execute([$quando, unidadeDoPedido(), $festa ?: null, $vend, $c['id']]);   // 1.06: a unidade do aparelho em que a entrada foi dada (o iDFace não diz: fica sem)
+  $db->prepare("UPDATE criancas SET entrou = ?, unidade_id = ?, festa_id = ?, vend_abriu = ?, plano_pref = '', fora_seg = 0 WHERE id = ?")->execute([$quando, unidadeDoPedido(), $festa ?: null, $vend, $c['id']]);   // 1.06: a unidade do aparelho em que a entrada foi dada (o iDFace não diz: fica sem)
   $c['entrou'] = $quando; $c['unidade_id'] = unidadeDoPedido(); $c['festa_id'] = $festa ?: null; $c['vend_abriu'] = $vend;
   $fh = !$festa ? horasDaFamiliaNaEntrada(crianca((int)$c['id'])) : null;   /* 2.11: as horas do CPF vão com a criança */
   $reg = registrar('ent', (int)$c['id'], $c['nome'], $origem === 'iDFace' ? 'Rosto reconhecido na entrada' : (modoManual() ? 'Entrada registrada' : 'Entrada registrada à mão'), $quando);
@@ -2004,16 +2012,17 @@ function fazerSaida(array $c, string $origem = 'iDFace', ?string $quando = null,
   if (!$avulso && desfazerCobrancasSobrando($c, $quando)['n']) $c = crianca((int)$c['id']);   // 1.00: o que o cliente comprou durante a visita cobre o tempo: a cobrança por atraso que sobrou é desfeita
   $livre = visitaLivre($c);   /* 3.53: a recreação desta visita foi excluída pelo gestor: sai sem debitar */
   $min = minutosDaVisita($c, strtotime($quando)); $deb = $livre ? 0 : min(cobrar($min), restante($c)); $atraso = atrasoDaVisita((int)$c['id'], (string)$c['entrou']);   // nunca debita mais do que há (a cobrança por atraso já cobriu o que faltava)
-  $db->prepare('INSERT INTO visitas (crianca_id, entrou, saiu, debitado_min, origem, unidade_id, vendedora) VALUES (?, ?, ?, ?, ?, ?, ?)')->execute([$c['id'], $c['entrou'], $quando, $deb, $origem, $c['unidade_id'] ?? null, (string)($c['vend_abriu'] ?? '')]);   // 1.06: a visita fica com a unidade em que a criança entrou
+  $fs = foraSeg($c);   /* 4.94: o tempo fora que não contou fica na visita */
+  $db->prepare('INSERT INTO visitas (crianca_id, entrou, saiu, debitado_min, origem, unidade_id, vendedora, fora_seg) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([$c['id'], $c['entrou'], $quando, $deb, $origem, $c['unidade_id'] ?? null, (string)($c['vend_abriu'] ?? ''), $fs]);   // 1.06: a visita fica com a unidade em que a criança entrou
   $visita = (int)$db->lastInsertId();
   $sap = isset($c['sapateira']) && $c['sapateira'] !== null ? (int)$c['sapateira'] : 0;   // a sapateira fica livre na saída
-  $db->prepare('UPDATE criancas SET entrou = NULL, usado_min = usado_min + ?, sapateira = NULL WHERE id = ?')->execute([$deb, $c['id']]);
+  $db->prepare('UPDATE criancas SET entrou = NULL, usado_min = usado_min + ?, sapateira = NULL, fora_seg = 0 WHERE id = ?')->execute([$deb, $c['id']]);
   $c['usado_min'] += $deb; $c['entrou'] = null;
   $r = restante($c);
   if ($r < periodo() && regra()['bloqueioAuto'] === 'sim') bloquearAcesso($c, false);   // não sobra um período inteiro: o iDFace passa a recusar até venderem tempo
   // 1.18: na recreação avulsa nada é "debitado" (o cliente não comprou período): a linha diz a recreação que a visita somou e, se houver, o tempo que saiu do que ele já tinha (voucher)
   $proprias = max(0, $deb - (int)$atraso['n'] * periodo());
-  $reg = registrar('sai', (int)$c['id'], $c['nome'], 'Ficou ' . dur(ficouMin((float)$min)) . ($livre ? ' · sem cobrança (a recreação foi excluída pelo gestor)' : ($plano === 'pacote' ? ' · ' . dur($deb) . ' debitados' : ($proprias > 0 ? ' · ' . dur($proprias) . ' do tempo que já tinha' : ''))) . ($r > 0 ? ' · restam ' . hm($r) : '') . ($atraso['n'] ? ' · ' . textoAutos($atraso, $plano) . ' a receber' : '') . ($sap ? ' · sapato na sapateira ' . $sap : '') . ($origem === 'iDFace' || modoManual() ? '' : ' · saída à mão'), $quando);
+  $reg = registrar('sai', (int)$c['id'], $c['nome'], 'Ficou ' . dur(ficouMin((float)$min)) . ($livre ? ' · sem cobrança (a recreação foi excluída pelo gestor)' : ($plano === 'pacote' ? ' · ' . dur($deb) . ' debitados' : ($proprias > 0 ? ' · ' . dur($proprias) . ' do tempo que já tinha' : ''))) . ($r > 0 ? ' · restam ' . hm($r) : '') . ($atraso['n'] ? ' · ' . textoAutos($atraso, $plano) . ' a receber' : '') . ($sap ? ' · sapato na sapateira ' . $sap : '') . ($fs >= 60 ? ' · ' . dur(intdiv($fs, 60)) . ' fora não contaram (reaberta com o horário atual)' : '') . ($origem === 'iDFace' || modoManual() ? '' : ' · saída à mão'), $quando);
   $msg = null;
   if (regra()['autoMsg'] === 'ambos' && $origem !== 'automática') {   // (1.90: a saída automática não manda mensagem)
     $texto = nomeMsg($c['nome']) . ' saiu às ' . date('H:i', strtotime($quando)) . '. Até a próxima! 🧸';
@@ -2051,8 +2060,13 @@ function baixaAutomatica(): int {
 // Até regra.reabreMin minutos depois da saída, a equipe reabre: a saída é desfeita e o tempo continua contando desde a entrada,
 // como se a criança não tivesse saído (o que foi debitado volta para o saldo e a conta é refeita na próxima saída).
 // Fica anotado em "Hoje na recepção", com quem reabriu. Passou do prazo, é uma entrada nova.
+// 4.94 (o dono: "fora da tolerância ... dois botões, reabrir com horário atual e reabrir com horário de entrada. E essa opção só o gestor pode
+// ver, só ele pode clicar. E o reabrir dentro da tolerância, o operador pode fazer"): depois do prazo, só o gestor reabre (no mesmo dia), de
+// um destes jeitos: com o horário de entrada ($modo 'entrada': o tempo fora conta, como sempre) ou com o horário atual ($modo 'atual': a
+// saída é desfeita, o tempo fora não conta e o que a criança brincou antes soma com o tempo de agora, numa visita só). Dentro do prazo, a
+// equipe reabre só com o horário de entrada.
 function ultimaVisita(int $criancaId): ?array { $q = db()->prepare('SELECT * FROM visitas WHERE crianca_id = ? ORDER BY saiu DESC, id DESC LIMIT 1'); $q->execute([$criancaId]); return $q->fetch() ?: null; }
-function reabrirVisita(array $c, array $u): array {
+function reabrirVisita(array $c, array $u, string $modo = 'entrada'): array {
   $db = db(); $lim = max(0, (int)(regra()['reabreMin'] ?? 30));
   if ($c['entrou']) falha($c['nome'] . ' já está no espaço.');
   if ($lim <= 0) falha('Reabrir a visita está desligado em Ajustes.');
@@ -2061,6 +2075,9 @@ function reabrirVisita(array $c, array $u): array {
   $fora = max(0, agoraTs() - strtotime((string)$v['saiu']));
   $foraPrazo = $fora > $lim * 60 + 10; $gestor = ($u['papel'] ?? '') === 'gestor';   // 1.57: depois do prazo, só o gestor reabre (no mesmo dia), e fica anotado
   if ($foraPrazo && (!$gestor || substr((string)$v['saiu'], 0, 10) !== date('Y-m-d'))) falha('Já passou de ' . $lim . ' min da saída de ' . $c['nome'] . ' (saiu às ' . substr((string)$v['saiu'], 11, 5) . '). Agora é uma entrada nova' . ($gestor ? ' (a saída foi em outro dia).' : '. Depois do prazo, só o gestor reabre.'));   // 10 s de folga para o pedido que já estava a caminho
+  $atual = $modo === 'atual';   /* 4.94: com o horário atual: só o gestor, e só depois do prazo */
+  if ($atual && !$gestor) falha('Só o gestor reabre com o horário atual.', 403);
+  if ($atual && !$foraPrazo) falha('Dentro do prazo de ' . $lim . ' min, a visita reabre com o horário de entrada.');
   $q = $db->prepare("SELECT 1 FROM cancelamentos WHERE crianca_id = ? AND entrou >= ? AND tipo = ''"); $q->execute([$c['id'], $v['saiu']]);   // uma entrada feita depois dessa saída e cancelada
   if ($q->fetchColumn()) falha('Depois dessa saída houve uma entrada cancelada. Faça uma entrada nova.');
   // a sapateira que a criança tinha na saída volta para ela, se ainda estiver livre
@@ -2070,17 +2087,18 @@ function reabrirVisita(array $c, array $u): array {
   $agora = agora(); $min = intdiv($fora, 60);
   $db->beginTransaction();
   try {
-    $db->prepare('UPDATE criancas SET entrou = ?, usado_min = MAX(0, usado_min - ?), sapateira = ?, festa_id = ? WHERE id = ?')->execute([$v['entrou'], (int)$v['debitado_min'], $sap ?: null, $v['festa_id'] ?? null, $c['id']]);   // 1.29: a visita da festa volta a ser da festa
+    $fs = max(0, (int)($v['fora_seg'] ?? 0)) + ($atual ? $fora : 0);   /* 4.94: o tempo fora que não conta (o de uma reabertura anterior continua valendo) */
+    $db->prepare('UPDATE criancas SET entrou = ?, usado_min = MAX(0, usado_min - ?), sapateira = ?, festa_id = ?, fora_seg = ? WHERE id = ?')->execute([$v['entrou'], (int)$v['debitado_min'], $sap ?: null, $v['festa_id'] ?? null, $fs, $c['id']]);   // 1.29: a visita da festa volta a ser da festa
     $db->prepare('DELETE FROM visitas WHERE id = ?')->execute([$v['id']]);
     convDesacertar((int)$c['id'], (string)$v['saiu']);   /* 4.59 */
     if ($linha) $db->prepare('UPDATE registros SET texto = texto || ? WHERE id = ?')->execute([' · visita reaberta às ' . substr($agora, 11, 5), $linha['id']]);
-    $reg = registrar('reab', (int)$c['id'], $c['nome'], 'Visita reaberta: a saída das ' . substr((string)$v['saiu'], 11, 5) . ' foi desfeita (' . ($min < 1 ? 'menos de 1 min' : $min . ' min') . ' fora) · o tempo continua desde a entrada das ' . substr((string)$v['entrou'], 11, 5) . ' · por ' . primeiroNome($u['nome']) . ($foraPrazo ? ' · REABERTA FORA DO PRAZO (' . $lim . ' MIN), PELO GESTOR' : ''), $agora);
+    $reg = registrar('reab', (int)$c['id'], $c['nome'], 'Visita reaberta: a saída das ' . substr((string)$v['saiu'], 11, 5) . ' foi desfeita (' . ($min < 1 ? 'menos de 1 min' : $min . ' min') . ' fora) · ' . ($atual ? 'COM O HORÁRIO ATUAL: o tempo fora não conta; o que brincou antes (' . dur((int)floor(max(0, strtotime((string)$v['saiu']) - strtotime((string)$v['entrou']) - (int)($v['fora_seg'] ?? 0)) / 60)) . ') soma com o tempo desde as ' . substr($agora, 11, 5) : 'com o horário de entrada: o tempo continua desde a entrada das ' . substr((string)$v['entrou'], 11, 5)) . ' · por ' . primeiroNome($u['nome']) . ($foraPrazo ? ' · REABERTA FORA DO PRAZO (' . $lim . ' MIN), PELO GESTOR' : ''), $agora);
     $db->commit();
   } catch (Throwable $e) { $db->rollBack(); throw $e; }
   $c = crianca((int)$c['id']);
   if (restante($c) >= periodo() && isset($c['liberado']) && !(int)$c['liberado']) bloquearAcesso($c, true);   // a saída tinha bloqueado o acesso por falta de saldo: com o tempo de volta, libera
   $novas = acertarCobrancas($c);   // o tempo fora também conta: se passou do tempo comprado mais a tolerância, a cobrança por atraso nasce agora
-  return ['registro' => $reg, 'entrou' => $v['entrou'], 'saiu' => $v['saiu'], 'fora_min' => $min, 'sapateira' => $sap ?: null, 'cobrancas' => count($novas)];
+  return ['registro' => $reg, 'entrou' => $v['entrou'], 'saiu' => $v['saiu'], 'fora_min' => $min, 'sapateira' => $sap ?: null, 'cobrancas' => count($novas), 'modo' => $atual ? 'atual' : 'entrada', 'fora' => $fs];
 }
 // A supervisão corrige a hora de uma saída (a criança saiu antes e a saída só foi marcada depois): o tempo debitado é refeito
 // e as cobranças por atraso que passaram a sobrar são desfeitas. Sempre com o motivo, que fica em "Hoje na recepção".
@@ -2090,7 +2108,7 @@ function corrigirSaida(int $visitaId, string $novaSaida, array $u, string $motiv
   $ent = strtotime((string)$v['entrou']); $sai0 = strtotime((string)$v['saiu']); $sai1 = strtotime($novaSaida);
   if ($sai1 !== false && $sai1 < $ent && $ent - $sai1 < 60) $sai1 = $ent;   // a mesma hora e minuto da entrada
   if ($sai1 === false || $sai1 < $ent || $sai1 >= $sai0) falha('A hora corrigida precisa ficar entre a entrada (' . substr((string)$v['entrou'], 11, 5) . ') e a saída marcada (' . substr((string)$v['saiu'], 11, 5) . ').');
-  $p = periodo(); $deb0 = (int)$v['debitado_min']; $deb1 = min($deb0, cobrar(($sai1 - $ent) / 60)); $dif = $deb0 - $deb1;
+  $p = periodo(); $deb0 = (int)$v['debitado_min']; $deb1 = min($deb0, cobrar(max(0, $sai1 - $ent - max(0, (int)($v['fora_seg'] ?? 0))) / 60)); $dif = $deb0 - $deb1;   /* 4.94: sem o tempo fora que não contou */
   $q = $db->prepare('SELECT * FROM vendas WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND quando <= ? ORDER BY id DESC'); $q->execute([$c['id'], $v['entrou'], date('Y-m-d H:i:s', $sai0 + 5)]);
   $autos = $q->fetchAll(); $tirar = array_slice($autos, 0, min(count($autos), intdiv($dif, $p))); $valor = 0.0; $nova = date('Y-m-d H:i:s', $sai1);
   $devolver = pagoPorForma(array_map(fn($x) => (int)$x['id'], $tirar));   // 1.45 (auditoria): o que o cliente já tinha pago por essas cobranças volta para ele
