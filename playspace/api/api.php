@@ -2013,7 +2013,7 @@ switch ($acao) {
       $r['cupomTelUni'] = $m; }
     if (isset($in['cupomAviso'])) $r['cupomAviso'] = mb_substr(maiusculo((string)$in['cupomAviso']), 0, 300);
     if (isset($in['cupomTam']) && in_array($in['cupomTam'], ['normal', 'compacto', 'economico'], true)) $r['cupomTam'] = $in['cupomTam'];
-    if (isset($in['cupomTema']) && in_array($in['cupomTema'], ['normal', 'natal'], true)) $r['cupomTema'] = $in['cupomTema'];   /* 3.42: o modelo do cupom impresso (o Especial de Natal) */
+    if (isset($in['cupomTema']) && in_array($in['cupomTema'], ['normal', 'natal', 'dudinha'], true)) $r['cupomTema'] = $in['cupomTema'];   /* 3.42: o modelo do cupom impresso (o Especial de Natal). 4.95: a Dudinha */
     if (isset($in['nfModelo']) && in_array($in['nfModelo'], ['urso2', 'urso3', 'urso1', 'natalTom', 'natalPlay', 'simples'], true)) $r['nfModelo'] = $in['nfModelo'];   /* 3.21: o modelo do comprovante da nota */
     if (isset($in['horasCpf']) && in_array($in['horasCpf'], ['sim', 'nao'], true)) $r['horasCpf'] = $in['horasCpf'];
     if (isset($in['senhaUni']) && in_array($in['senhaUni'], ['sim', 'nao'], true)) {   /* 2.21: pedir (ou não) a senha da unidade na tela de entrar da loja: só o gestor */

@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Notinha da Dudinha: modelo novo do cupom impresso (4.95)
+
+O dono: "faça uma notinha do cupom fiscal com a Dudinha, no caso, interagindo com a logo PlaySpace e interagindo na assinatura do cliente". Com a prévia aprovada, entra como um modelo novo em Ajustes → Cupom impresso → Modelo do cupom, ao lado do "Especial de Natal".
+
+- **Em cima:** a Dudinha montando o logo PLAY SPACE: ela põe o bloquinho do "Y" no lugar (64 mm, como o castelo de Natal).
+- **Na linha da assinatura** (só nas vias em que o responsável assina): a Dudinha com um lápis gigante, no cantinho direito, com a ponta do lápis em cima da linha, como se ela tivesse desenhado a linha. O espaço de assinar continua livre à esquerda.
+- **No fim:** um coraçãozinho com duas estrelinhas (no lugar dos flocos de neve). O "NÃO REEMBOLSÁVEL" continua por último.
+- As vias sem assinatura (a do cliente, a de pagamento) levam a Dudinha de cima e o coração do fim.
+- **Casa Tom:** com o modelo Dudinha, o cupom da Casa Tom sai o de sempre (a Dudinha é da Play).
+- Vale o ano todo (não tem nada de Natal). Só o gestor muda o modelo, e vale para todos os aparelhos, como o de Natal.
+- Os desenhos saem só em preto, já na resolução da impressora (8 pontos por mm, 1 ponto do desenho = 1 ponto da impressora), como os de Natal. No tamanho Econômico e no cupom apertado (várias crianças), os desenhos saem ou diminuem do mesmo jeito que os de Natal.
+
+No servidor: `cupomTema` aceita `dudinha` (além de `normal` e `natal`). Na reimpressão os desenhos são guardados como `{NAT_topoDuda}`, `{NAT_peDuda}` e `{NAT_fimDuda}`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Reabrir fora do prazo: só o gestor, com o horário de entrada ou com o horário atual (4.94)
 
 O dono, depois de uma criança que ficou como "fechada" 8 minutos depois de entrar: "fora da tolerância ... tem que ter reabrir com ... dois botões, reabrir com horário atual e reabrir com horário de entrada. E essa opção só o gestor pode ver, só ele pode clicar. E o reabrir dentro da tolerância, o operador pode fazer. Mas tenha certeza que nenhum outro botão ele pode reabrir fora da tolerância, só dentro."
