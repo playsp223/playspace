@@ -823,6 +823,24 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Gráficos de bolinhas vivas no app da Duda (4.96)
+
+O dono: "no app da Duda, eu quero uma opção de gráficos. E esses gráficos, eles vão ser bolinhas, onde eu vou ter 3 opções de bolinhas, tipo círculo, linha ou sei lá. E esses gráficos, eles vão ter tipo, parece que vida, sabe? Vão ser bolinhas que praticamente com vida. E elas são um pouco fluorescentes." Depois corrigiu: "São vários mini bolinhas, entendeu? E elas formam uma unidade." E sobre o fundo: "Não gostei da cor do fundo" (escolheu o fundo preto).
+
+- **Onde fica:** aba nova **Gráficos** no app da Duda, logo depois do Resumo (grupo "Visão geral" do menu). Ela entra uma vez na barra de baixo do celular, no lugar do 4º favorito; dá para trocar em Menu → Personalizar.
+- **Como é:** cada grupo (uma unidade, um mês, um item) é feito de **muitas bolinhas pequenas** que, juntas, formam a figura. Quanto mais dinheiro, mais bolinhas (de 720 bolinhas no celular a 1.250 no PC, divididas pelo valor). As bolinhas brilham (fluorescentes no fundo preto), tremem de leve, piscam e voam para a nova forma quando se troca o estilo ou o assunto.
+- **3 estilos:**
+  - **Círculos:** cada grupo é um círculo de bolinhas, com o nome e o valor no meio; os círculos se acomodam sozinhos.
+  - **Linha:** cada grupo é uma linha de bolinhas, do tamanho do valor. Em "Mês a mês" vira a linha do tempo, com um montinho de bolinhas em cada mês.
+  - **Anel:** um anel de bolinhas dividido entre os grupos, com o total no meio. Ao tocar numa parte, o meio mostra o valor dela.
+- **Assuntos:** Faturamento, Despesas e Lucro por unidade; Mês a mês (faturamento, despesas ou lucro); Itens que mais pesam; Centros de custo; Formas de pagamento. Mais de 10 grupos juntam o resto em "Outros". Lucro negativo sai em vermelho.
+- Acompanha o período e as unidades escolhidos no alto do app.
+- **Tocar nas bolinhas** (ou na lista embaixo) mostra o cartão com o valor exato, a porcentagem e os detalhes; tocar de novo tira. Botão de **tela cheia**; Esc ou o X voltam.
+- A animação só roda com a aba Gráficos aberta na tela. Com "reduzir movimento" ligado no aparelho, as bolinhas ficam paradas no lugar depois de se acomodarem.
+- O fundo é preto. O código também tem os fundos creme e rosa do app (`gbFundo('creme')` / `gbFundo('rosa')`), guardados para caso o dono queira trocar.
+
+Testado com números inventados no iPhone, no PC e num celular de 320 px: sem erros e a 60 quadros por segundo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Notinha da Dudinha: modelo novo do cupom impresso (4.95)
 
 O dono: "faça uma notinha do cupom fiscal com a Dudinha, no caso, interagindo com a logo PlaySpace e interagindo na assinatura do cliente". Com a prévia aprovada, entra como um modelo novo em Ajustes → Cupom impresso → Modelo do cupom, ao lado do "Especial de Natal".

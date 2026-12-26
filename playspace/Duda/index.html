@@ -913,13 +913,63 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 .evd-form { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 12px; margin: 6px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 10px; }
 .evd-form .pac-salvar { grid-column: 1 / -1; }
 @media (max-width: 420px) { .evd-form { grid-template-columns: 1fr; } }
+/* 4.96: a aba Gráficos (as bolinhas vivas) */
+.gb-esc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 10px; }
+.gb-e { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 10px 6px 9px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2); font: 800 13px/1.1 Nunito, system-ui, sans-serif; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.gb-e svg { width: 46px; height: 26px; display: block; }
+.gb-e.on { background: #150F33; border-color: #150F33; color: #fff; box-shadow: 0 8px 20px rgba(21, 15, 51, .28); }
+.gb-e.on svg { color: var(--n); filter: drop-shadow(0 0 4px var(--n)); }
+.gb-temas { margin: 0 0 10px; }
+@media (max-width: 699px) { .gb-oi { margin-bottom: 8px; font-size: 13.5px; } .gb-oi-l { display: none; }
+  .gb-e { flex-direction: row; justify-content: center; gap: 6px; padding: 0 6px; height: 46px; } .gb-e svg { width: 34px; height: 20px; flex: none; } }
+@media (max-width: 360px) { .gb-e svg { display: none; } }
+.gb-med { display: flex; gap: 6px; margin: -2px 0 10px; flex-wrap: wrap; } .gb-med[hidden] { display: none; }
+.gb-med button { height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: 800 12.5px/1 Nunito, system-ui, sans-serif; color: var(--ink-2); cursor: pointer; }
+.gb-med button.on { background: #150F33; border-color: #150F33; color: #fff; }
+.gb-palco { position: relative; height: clamp(370px, 58vh, 560px); border-radius: 24px; overflow: hidden; margin: 0 0 12px; isolation: isolate;
+  background: radial-gradient(120% 90% at 18% 0%, #2B2060 0%, #160F36 44%, #0A0719 100%); box-shadow: 0 14px 34px rgba(21, 15, 51, .26), inset 0 0 0 1px rgba(255, 255, 255, .06); }
+.gb-palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gb-tit { position: absolute; left: 16px; top: 13px; right: 60px; z-index: 2; pointer-events: none; color: #F3F0FF; }
+.gb-tit b { display: block; font: 800 16px/1.2 Poppins, Nunito, sans-serif; letter-spacing: -.01em; }
+.gb-tit small { display: block; font: 700 12px/1.3 Nunito, system-ui, sans-serif; color: rgba(236, 232, 255, .62); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gb-cheia { position: absolute; top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .07); color: #EDEBFF; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.gb-cheia svg { width: 18px; height: 18px; }
+.gb-card { position: absolute; top: 64px; z-index: 3; width: min(236px, calc(100% - 24px)); padding: 11px 14px 12px; border-radius: 16px; background: rgba(14, 10, 32, .86); border: 1px solid var(--c); box-shadow: 0 0 22px -6px var(--c), 0 10px 26px rgba(0, 0, 0, .35); color: #F3F0FF; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.gb-card[hidden] { display: none; } .gb-card.esq { left: 12px; } .gb-card.dir { right: 12px; }
+.gb-card .gc-n { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 26px; font: 800 13.5px/1.25 Nunito, system-ui, sans-serif; }
+.gb-card .gc-n i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); flex: none; }
+.gb-card strong { display: block; font: 800 21px/1.15 Poppins, Nunito, sans-serif; margin: 6px 0 2px; color: #fff; } .gb-card strong.neg { color: #FF9AAE; }
+.gb-card .gc-p { margin: 0; font: 700 12.5px/1.3 Nunito, system-ui, sans-serif; color: rgba(236, 232, 255, .7); }
+.gb-card dl { margin: 8px 0 0; display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 3px 14px; font: 700 12.5px/1.3 Nunito, system-ui, sans-serif; }
+.gb-card dt { color: rgba(236, 232, 255, .62); } .gb-card dd { margin: 0; text-align: right; font-weight: 800; }
+.gb-card .gc-x { position: absolute; top: 5px; right: 5px; width: 32px; height: 32px; border: 0; border-radius: 9px; background: none; color: rgba(236, 232, 255, .75); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.gb-card .gc-x svg { width: 16px; height: 16px; }
+.gb-lista { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+@media (min-width: 700px) { .gb-lista { grid-template-columns: 1fr 1fr; } }
+.gb-it { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.gb-it i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #150F33, 0 0 9px var(--c); }
+.gb-it span { min-width: 0; } .gb-it b { display: block; font-weight: 800; overflow-wrap: anywhere; } .gb-it small { display: block; font-size: 12px; color: var(--ink-3); }
+.gb-it em { font-style: normal; font-weight: 800; white-space: nowrap; } .gb-it em.neg, .gb-tot b.neg { color: var(--bad); }
+.gb-it.on { border-color: #150F33; box-shadow: inset 0 0 0 1.5px #150F33; }
+.gb-tot { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; margin: 2px 0 0; padding: 8px 12px 0; font-weight: 800; color: var(--ink-2); }
+.gb-tot b { color: var(--ink); }
+.gb-palco.f-preto { background: radial-gradient(120% 90% at 18% 0%, #2A2A2E 0%, #151517 46%, #060607 100%); }
+.gb-palco.f-creme { background: radial-gradient(120% 90% at 18% 0%, #FFFFFF 0%, #FFF9F0 52%, #F8EEE2 100%); box-shadow: 0 10px 26px rgba(80, 50, 30, .08), inset 0 0 0 1px rgba(59, 59, 59, .08); }
+.gb-palco.f-rosa { background: radial-gradient(120% 90% at 18% 0%, #FFF7F9 0%, #FBEBEF 50%, #F6D6DF 100%); box-shadow: 0 10px 26px rgba(120, 40, 70, .08), inset 0 0 0 1px rgba(59, 59, 59, .06); }
+.gb-palco.f-creme .gb-tit, .gb-palco.f-rosa .gb-tit { color: #1F1F1F; } .gb-palco.f-creme .gb-tit small, .gb-palco.f-rosa .gb-tit small { color: rgba(31, 31, 31, .55); }
+.gb-palco.f-creme .gb-cheia, .gb-palco.f-rosa .gb-cheia { border-color: rgba(31, 31, 31, .12); background: rgba(255, 255, 255, .6); color: #1F1F1F; }
+.gb-palco.cheia { position: fixed; inset: 0; z-index: 90; height: auto; border-radius: 0; margin: 0; }
+.gb-palco.cheia .gb-tit { top: calc(13px + env(safe-area-inset-top, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); }
+.gb-palco.cheia .gb-cheia { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+.gb-palco.cheia .gb-card { top: calc(64px + env(safe-area-inset-top, 0px)); }
+html.com-gb-cheia, html.com-gb-cheia body { overflow: hidden; }
 </style>
 </head>
 <body>
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.95';
+const PS_PAGINA = '4.96';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1127,10 +1177,10 @@ let C = null, M0 = null, FOCO = [], OK = [], INVOK = [], FESTAS = null, festasPe
 let EVENTOS = null, evPedindo = false, EVD = { k: '', d: '', v: '' };   /* 4.69: os eventos e o rascunho da despesa */
 /* 4.24 (o dono: "crie uma lógica de menu, porque tá espalhado, e com ícones; lá embaixo personalizamos"): as abas na ordem do assunto,
    em 4 grupos. Embaixo (no celular) ficam só as 4 que o dono escolher, mais o botão Menu, que abre tudo por grupo. */
-const ABAS = [['resumo', 'Resumo'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['rec', 'Recebimentos'], ['desp', 'Despesas'], ['meses', 'Mês a mês'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas'], ['eventos', 'Eventos']];
-const GRUPOS_MENU = [['Visão geral', ['resumo', 'unidades']], ['Dinheiro', ['fat', 'rec', 'desp']], ['Por período', ['meses', 'semanas']], ['Metas e eventos', ['metas', 'festas', 'eventos']]];
+const ABAS = [['resumo', 'Resumo'], ['graficos', 'Gráficos'], ['unidades', 'Unidades'], ['fat', 'Faturamento'], ['rec', 'Recebimentos'], ['desp', 'Despesas'], ['meses', 'Mês a mês'], ['semanas', 'Semanas'], ['metas', 'Metas'], ['festas', 'Festas'], ['eventos', 'Eventos']];
+const GRUPOS_MENU = [['Visão geral', ['resumo', 'graficos', 'unidades']], ['Dinheiro', ['fat', 'rec', 'desp']], ['Por período', ['meses', 'semanas']], ['Metas e eventos', ['metas', 'festas', 'eventos']]];
 const grupoDe = k => GRUPOS_MENU.findIndex(g => g[1].includes(k));
-const FAV0 = ['resumo', 'unidades', 'fat', 'desp'];
+const FAV0 = ['resumo', 'graficos', 'unidades', 'fat'];   /* 4.96: os Gráficos entram lá embaixo */
 const GRUPOS = [['Play', ['Play Morumbi', 'Play Anália Franco']], ['Casa Tom', ['Casa Tom Morumbi', 'Casa Tom Anália Franco']], ['Eventos', ['Eventos Proprietário', 'Evento Externo']]];
 const ORDEM = ['Play Morumbi', 'Play Anália Franco', 'Casa Tom Morumbi', 'Casa Tom Anália Franco', 'Eventos Proprietário', 'Evento Externo', 'Bolo', 'Play Lab'];
 const CURTO = { 'Play Anália Franco': 'Play Anália', 'Casa Tom Anália Franco': 'Casa Tom Anália', 'Eventos Proprietário': 'Eventos Proprietário', 'Evento Externo': 'Evento Externo' };
@@ -1171,6 +1221,7 @@ const lembra = (k, d) => { try { const v = JSON.parse(localStorage.getItem('duda
 const ICM = {
   resumo: '<rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/>',
   meses: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  graficos: '<circle cx="8.5" cy="14.5" r="5"/><circle cx="17" cy="7.5" r="3.5"/><circle cx="18" cy="17.5" r="2.5"/>',
   unidades: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   fat: '<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M6 9.5h.01M18 14.5h.01"/>',
   desp: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>',
@@ -1202,7 +1253,7 @@ async function abrirInsta(extra, canal) {
   document.body.appendChild(cam); document.documentElement.classList.add('com-insta');
   try { history.pushState({ insta: 1 }, ''); } catch (e) { /* sem histórico */ }
 }
-function fecharInsta() { const c = $('#insta-camada'); if (c) c.remove(); document.documentElement.classList.remove('com-insta'); }
+function fecharInsta() { const c = $('#insta-camada'); if (c) c.remove(); document.documentElement.classList.remove('com-insta'); gbAnda(); }
 window.addEventListener('popstate', e => { if ($('#insta-camada') && !(e.state && e.state.insta)) fecharInsta(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#insta-camada')) { e.preventDefault(); if (history.state && history.state.insta) history.back(); else fecharInsta(); } });
 const MAIS_IC = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
@@ -1234,6 +1285,10 @@ function pilMenu() {
 }
 let SEL = (x => Array.isArray(x) ? x.filter(u => typeof u === 'string') : [])(lembra('unidades', []));
 let ABA = (x => Number.isInteger(x) && x >= 0 && x < ABAS.length ? x : 0)(lembra('aba', 0));
+/* 4.96: a aba Gráficos entrou depois do Resumo: a aba guardada anda uma casa, e os Gráficos entram uma vez no menu de baixo (sai o último, se já tinha 4) */
+if (lembra('abas-496', 0) !== 1) { if (ABA >= 1) ABA = Math.min(ABAS.length - 1, ABA + 1); guarda('aba', ABA);
+  if (!FAV.includes('graficos')) { FAV = ABAS.map(a => a[0]).filter(k => k === 'graficos' || FAV.includes(k)); while (FAV.length > 4) FAV.pop(); guarda('fav', FAV); }
+  guarda('abas-496', 1); }
 function periodoTxt(ms) { if (!ms.length) return 'sem lançamentos'; const a = MESES[ms[0] - 1], b = MESES[ms[ms.length - 1] - 1]; return a === b ? a : `${a} a ${b}`; }
 function rotulo(o) { const p = o.m ? cap(MESES[o.m - 1]) + (o.w ? ', ' + SEM[o.w - 1][2] : '') : cap(periodoTxt(FOCO)); return `${p} de ${C.ano} · ${o.u != null ? C.U[o.u] : nomeSel()}`; }
 function nomeSel() {
@@ -1351,6 +1406,7 @@ function marcaAba() {
   pilMenu();
   if (ABAS[ABA][0] === 'festas') carregaFestas();
   if (ABAS[ABA][0] === 'eventos') carregaEventos();
+  gbAnda();   /* 4.96: as bolinhas só se mexem com a aba à vista */
 }
 function desenhaFiltros() {
   const f = $('#filtros'); if (!f || !C) return;
@@ -1369,10 +1425,11 @@ async function carregar(quieto) {
 function desenharTudo() {
   if (!C || !$('#paineis')) return;
   prepara(); M0 = modelo(); FOCO = M0.foco; desenhaFiltros();
-  const P = { resumo: pResumo, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas, eventos: pEventos, planilha: pPlanilha };
+  const P = { resumo: pResumo, graficos: pGraficos, meses: pMeses, unidades: pUnidades, fat: pFat, desp: pDesp, rec: pRec, semanas: pSemanas, metas: pMetas, festas: pFestas, eventos: pEventos, planilha: pPlanilha };
   $$('.painel').forEach(p => { const y = p.scrollTop, c = $('.corpo', p); let h;
     try { h = P[p.dataset.p](); } catch (e) { h = `<div class="cartao vazio">Não deu para mostrar esta aba.<br><small>${esc(e.message)}</small></div>`; }
     c.style.opacity = ''; c.innerHTML = h; p.scrollTop = y; });
+  gbLiga();   /* 4.96 */
   $$('.barra[data-m]').forEach(g => { const mostra = () => { const d = g.closest('.cartao') && $('.dica', g.closest('.cartao')); if (d) d.innerHTML = dicaMes(+g.dataset.m); }; g.addEventListener('mouseenter', mostra); g.addEventListener('focus', mostra); });
 }
 function mostrarCarregando() { $$('.painel .corpo').forEach(x => { x.style.opacity = '.45'; }); }
@@ -1502,6 +1559,344 @@ function pUnidades() {
       <div class="riscos"><div><span class="selo ok">Risco baixo</span><span>folga de 25% ou mais e menos de 3 meses no vermelho</span></div><div><span class="selo alerta">Risco médio</span><span>folga entre 10% e 25%, ou 3 a 5 meses no vermelho</span></div>
       <div><span class="selo ruim">Risco alto</span><span>folga abaixo de 10% (ou no vermelho), ou 6 meses ou mais no vermelho</span></div><div><span class="selo neutro">Pouco movimento</span><span>faturou menos de ${FOCO.length === 1 ? 'R$ 1 mil no mês' : 'R$ 5 mil no período'}</span></div></div></section>`;
 }
+/* ---------- 4.96 (o dono: "eu quero uma opção de gráficos ... vão ser bolinhas, onde eu vou ter 3 opções de bolinhas, tipo círculo, linha ou sei lá
+   ... bolinhas que praticamente com vida. E elas são um pouco fluorescentes ... em vez de números gráficos, com números"; e depois:
+   "São vários mini bolinhas, entendeu? E elas formam uma unidade"): a aba Gráficos. Cada gráfico é feito de muitas bolinhas pequenas que brilham
+   num fundo escuro e, juntas, formam a figura; cada unidade (ou assunto) é um grupo de bolinhas da sua cor. Quanto mais dinheiro, mais bolinhas.
+   3 jeitos: Círculos (cada unidade vira um círculo de bolinhas), Linha (linhas de bolinhas; no mês a mês, a linha do tempo) e Anel
+   (um anel de bolinhas repartido entre as unidades). As bolinhas tremem de leve, piscam e voam para a figura nova quando se troca o jeito.
+   Os assuntos seguem o período e as unidades escolhidas lá em cima. Tocar num grupo mostra o valor; embaixo fica a lista com os números.
+   A animação só roda com a aba aberta e a tela acesa. ---------- */
+const GB_PAL = ['#3DFF9A', '#2EE6FF', '#FF4FD8', '#FFE45C', '#FF9A3D', '#A87BFF', '#4D8BFF', '#FF7AA8'];
+const GB_POS = '#3DFF9A', GB_NEG = '#FF4F6E', GB_OUTROS = '#B9B4D6', GB_PHI = 2.39996;
+/* 4.96 (o dono: "não gostei da cor do fundo" e escolheu o "fundo preto"): os fundos do gráfico; o preto é o de sempre. No escuro as bolinhas acendem (a luz soma); no claro elas ganham a cor
+   mais forte de cada tom, para continuarem vivas em cima do creme e do rosa do app */
+const GB_FUNDOS = { escuro: 0, preto: 0, creme: 1, rosa: 1 };
+const GB_FORTE = { '#3DFF9A': '#12B865', '#2EE6FF': '#0AA2D4', '#FF4FD8': '#DE22A0', '#FFE45C': '#E2A200', '#FF9A3D': '#EF6A12', '#A87BFF': '#7A4CE6',
+  '#4D8BFF': '#2E66E6', '#FF7AA8': '#E8457E', '#FF4F6E': '#D9283F', '#B9B4D6': '#968FB6' };
+const gbC = h => GB.cl ? GB_FORTE[h] || h : h;
+const GB_TINTA = [{ nome: 'rgba(236,232,255,.86)', fraco: 'rgba(236,232,255,.62)', val: '#fff', neg: '#FFB3C1', placa: 'rgba(10,7,26,.62)', linha: 'rgba(236,232,255,.22)', poeira: '#D6D6E2', mod: 'lighter' },
+  { nome: 'rgba(31,31,31,.74)', fraco: 'rgba(31,31,31,.52)', val: '#1F1F1F', neg: '#B8402A', placa: 'rgba(255,251,246,.86)', linha: 'rgba(31,31,31,.2)', poeira: '#E7A5B6', mod: 'source-over' }];
+const gbIcDisco = (cx, cy, R, n) => Array.from({ length: n }, (_, j) => { const r = R * Math.sqrt((j + .5) / n), a = j * GB_PHI; return `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="1.2"/>`; }).join('');
+const gbIcLinha = () => { const P = [[4, 20], [15, 11], [25, 15], [36, 6], [42, 9]]; let s = '';
+  for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]), n = Math.max(2, Math.round(d / 2.8));
+    for (let k = 0; k < n; k++) { const f = k / n; s += `<circle cx="${(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f).toFixed(1)}" cy="${(P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f).toFixed(1)}" r="1.15"/>`; } }
+  return s + P.map(p => gbIcDisco(p[0], p[1], 2.2, 4)).join(''); };
+const gbIcAnel = () => { let s = ''; for (let k = 0; k < 2; k++) for (let j = 0; j < 30; j++) { const a = j / 30 * 6.2832 + k * .1, r = 8.2 + k * 2.6; s += `<circle cx="${(23 + Math.cos(a) * r).toFixed(1)}" cy="${(13 + Math.sin(a) * r).toFixed(1)}" r="1.05"/>`; } return s; };
+const GB_ESTILOS = [['circ', 'Círculos', '#3DFF9A', `<svg viewBox="0 0 46 26" aria-hidden="true"><g fill="currentColor">${gbIcDisco(15, 13, 10, 36)}${gbIcDisco(35, 15, 6.5, 14)}</g></svg>`],
+  ['linha', 'Linha', '#2EE6FF', `<svg viewBox="0 0 46 26" aria-hidden="true"><g fill="currentColor">${gbIcLinha()}</g></svg>`],
+  ['anel', 'Anel', '#FF4FD8', `<svg viewBox="0 0 46 26" aria-hidden="true"><g fill="currentColor">${gbIcAnel()}</g></svg>`]];
+const GB_TEMAS = [['fat', 'Faturamento'], ['desp', 'Despesas'], ['lucro', 'Lucro'], ['meses', 'Mês a mês'], ['itens', 'O que vende'], ['centros', 'Para onde vai'], ['formas', 'Recebimentos']];
+const GB_MEDS = [['fat', 'Faturamento'], ['desp', 'Despesas'], ['res', 'Lucro']];
+const GB_CHEIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const GB_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const GB = { estilo: 'circ', tema: 'fat', med: 'res', D: null, nos: [], sel: -1, raf: 0, t: 0, tPrev: 0, cv: null, ctx: null, W: 0, H: 0, topo: 60, fundo: 12, dpr: 1,
+  fd: 'preto', cl: 0, K: null, mudou: 0, spr: {}, txt: new Map(), poeira: [], ro: null, calmo: 0, Qok: 0, dot: 2, sp: 6, giro: 0, A: { x: 0, y: 0, a: 0 },
+  quieto: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
+{ const e = lembra('gb-estilo', 'circ'), t = lembra('gb-tema', 'fat'), m = lembra('gb-med', 'res');
+  { const f = lembra('gb-fundo', 'preto'); if (f in GB_FUNDOS) GB.fd = f; } GB.cl = GB_FUNDOS[GB.fd]; GB.K = GB_TINTA[GB.cl];
+  if (GB_ESTILOS.some(x => x[0] === e)) GB.estilo = e; if (GB_TEMAS.some(x => x[0] === t)) GB.tema = t; if (GB_MEDS.some(x => x[0] === m)) GB.med = m; }
+/* o valor curto, para caber no gráfico: R$ 1,2 mi, R$ 312 mil, R$ 850 */
+function gbCurto(v) { const a = Math.abs(v), s = v < -0.004 ? '– ' : '';
+  if (a >= 1e6) return s + 'R$ ' + num(a / 1e6, a >= 1e7 ? 1 : 2) + ' mi';
+  if (a >= 1e3) return s + 'R$ ' + num(a / 1e3, a >= 1e5 ? 0 : 1) + ' mil';
+  return s + 'R$ ' + num(a, 0); }
+const gbHex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const gbRgba = (h, a) => { const c = gbHex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+const gbMis = (h, k, a) => { const c = gbHex(h).map(x => Math.round(x + (255 - x) * k)); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; };
+function gbRampa(a, b, f) { const x = gbHex(a), y = gbHex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, '0')).join(''); }
+const gbCorU = u => { const i = ORDEM.indexOf(u); return GB_PAL[(i < 0 ? C.U.indexOf(u) : i) % GB_PAL.length]; };
+/* os números de cada assunto, já com o período e as unidades escolhidas */
+function gbDados(tema) {
+  const per = MES ? `${cap(MESES[MES - 1])} de ${C.ano}` : `${cap(periodoTxt(FOCO))} de ${C.ano}`, sub = per + ' · ' + nomeSel();
+  let titulo = '', itens = [], pol = false, tempo = false, base = 'do total', vazio = 'Nada neste período.';
+  const dobra = (L, max) => { if (L.length <= max) return L; const r = L.slice(max - 1), o = r.reduce((t, x) => t + x.v, 0);
+    return L.slice(0, max - 1).concat([{ nome: `Outros (${r.length})`, curto: 'Outros', v: o, cor: GB_OUTROS, mais: [['Juntos', r.length + ' itens menores']] }]); };
+  if (tema === 'fat' || tema === 'desp' || tema === 'lucro') {
+    const q = tema === 'fat' ? 'fat' : tema === 'desp' ? 'desp' : 'res'; pol = tema === 'lucro';
+    titulo = tema === 'fat' ? 'Faturamento por unidade' : tema === 'desp' ? 'Despesas por unidade' : 'Lucro por unidade';
+    base = tema === 'fat' ? 'do faturamento' : 'das despesas';
+    itens = M0.U.filter(x => Math.abs(x.A[q]) > 0.004).map(x => ({ nome: x.u, curto: curtoU(x.u), v: x.A[q], cor: pol ? (x.A.res < 0 ? GB_NEG : GB_POS) : gbCorU(x.u),
+      mais: tema === 'fat' ? [['Despesas', brl(x.A.desp)], ['Lucro', brl(x.A.res)]] : tema === 'desp' ? [['Fixas', brl(x.A.fixo)], ['Variáveis', brl(x.A.var)]] : [['Faturamento', brl(x.A.fat)], ['Despesas', brl(x.A.desp)], ['Margem', pct(x.A.margem)]] }))
+      .sort((a, b) => b.v - a.v);
+  } else if (tema === 'meses') {
+    tempo = true; pol = GB.med === 'res';
+    const nm = GB_MEDS.find(x => x[0] === GB.med)[1], ms = M0.meses.filter(m => M0.TM[m] && M0.TM[m].tem);
+    titulo = nm + ' mês a mês'; base = GB.med === 'fat' ? 'do faturamento' : 'das despesas';
+    const rp = (GB.med === 'fat' ? ['#2EE6FF', '#A87BFF'] : ['#FF4FD8', '#FF9A3D']).map(gbC);
+    itens = ms.map((m, j) => { const T = M0.TM[m], v = T[GB.med];
+      return { nome: cap(MESES[m - 1]), curto: AB[m - 1], v, cor: pol ? (v < 0 ? GB_NEG : GB_POS) : gbRampa(rp[0], rp[1], ms.length > 1 ? j / (ms.length - 1) : 0),
+        mais: GB.med === 'res' ? [['Faturamento', brl(T.fat)], ['Despesas', brl(T.desp)], ['Margem', pct(T.margem)]] : GB.med === 'fat' ? [['Despesas', brl(T.desp)], ['Lucro', brl(T.res)]] : [['Fixas', brl(T.fixo)], ['Variáveis', brl(T.var)]] }; })
+      .filter(x => Math.abs(x.v) > 0.004);
+  } else if (tema === 'itens') {
+    const L = filtraF(escopo({})); titulo = 'O que mais vende'; base = 'do faturamento';
+    itens = dobra(gF(L, r => r[3]).map(x => ({ nome: nomeItem(C.I[x.k]), v: x.v, cor: GB_PAL[x.k % GB_PAL.length], mais: [['Vendas', int(x.qv)], ['Crianças', int(x.qc)]].filter(y => y[1] !== '0') })), 10);
+  } else if (tema === 'centros') {
+    const L = filtraX(escopo({})); titulo = 'Para onde vai o dinheiro'; base = 'das despesas';
+    itens = dobra(gX(L, r => r[3]).map(x => ({ nome: C.C[x.k], v: x.v, cor: GB_PAL[x.k % GB_PAL.length], mais: [['Tipo', tipoCentro(x)]] })), 10);
+  } else if (tema === 'formas') {
+    titulo = 'Como o dinheiro entra'; base = 'do recebido';
+    if (!C.R.length) vazio = 'Os recebimentos ainda não vieram da planilha.';
+    else itens = dobra(gR(filtraR(escopo({})), r => r[4]).map(x => ({ nome: C.FO[x.k], v: x.v, cor: GB_PAL[x.k % GB_PAL.length], mais: [['Recebimentos', int(x.n)]].filter(y => y[1] !== '0') })), 10);
+  }
+  itens.forEach(x => { x.curto = x.curto || x.nome; x.cor = gbC(x.cor); });
+  const tot = itens.reduce((t, x) => t + x.v, 0), abs = itens.reduce((t, x) => t + Math.abs(x.v), 0);
+  itens.forEach(x => { x.p = pol ? (x.mais.find(y => y[0] === 'Margem') || ['', ''])[1] : abs > 0.004 ? pct(Math.abs(x.v) / abs) + ' ' + base : ''; });
+  return { titulo, sub, itens, pol, tempo, tot, vazio };
+}
+function gbLista(D) {
+  if (!D.itens.length) return `<p class="nada">${esc(D.vazio)}</p>`;
+  return D.itens.map((x, i) => `<button type="button" class="gb-it${i === GB.sel ? ' on' : ''}" data-gb-it="${i}" style="--c:${x.cor}"><i aria-hidden="true"></i><span><b>${esc(x.nome)}</b>${x.p ? `<small>${D.pol ? 'margem ' : ''}${esc(x.p)}</small>` : ''}</span><em${x.v < -0.004 ? ' class="neg"' : ''}>${brl(x.v)}</em></button>`).join('')
+    + `<p class="gb-tot"><span>${D.pol ? 'Lucro somado' : 'Total'}</span><b${D.tot < -0.004 ? ' class="neg"' : ''}>${brl(D.tot)}</b></p>`;
+}
+function pGraficos() {
+  if (!M0.meses.length) return vazio();
+  const D = gbDados(GB.tema);
+  return `<div class="gb">
+    <p class="ola-sub gb-oi"><span class="gb-oi-l">Cada gráfico é feito de bolinhas: quanto mais dinheiro, mais bolinhas. </span>Toque nas bolinhas para ver o valor.</p>
+    <div class="gb-esc" role="group" aria-label="O jeito do gráfico">${GB_ESTILOS.map(([k, n, c, ic]) => `<button type="button" class="gb-e${k === GB.estilo ? ' on' : ''}" data-gb-estilo="${k}" aria-pressed="${k === GB.estilo}" style="--n:${c}">${ic}<span>${n}</span></button>`).join('')}</div>
+    <div class="chips gb-temas" role="group" aria-label="O que mostrar">${GB_TEMAS.map(([k, n]) => `<button type="button" class="chip${k === GB.tema ? ' on' : ''}" data-gb-tema="${k}" aria-pressed="${k === GB.tema}">${n}</button>`).join('')}</div>
+    <div class="gb-med" role="group" aria-label="O número do mês a mês"${GB.tema === 'meses' ? '' : ' hidden'}>${GB_MEDS.map(([k, n]) => `<button type="button" class="${k === GB.med ? 'on' : ''}" data-gb-med="${k}" aria-pressed="${k === GB.med}">${n}</button>`).join('')}</div>
+    <section class="gb-palco f-${GB.fd}" id="gb-palco" aria-label="${esc(D.titulo)}: o gráfico de bolinhas (os números estão na lista logo abaixo)">
+      <div class="gb-tit"><b id="gb-t">${esc(D.titulo)}</b><small id="gb-s">${esc(D.sub)}</small></div>
+      <canvas id="gb-tela" aria-hidden="true"></canvas>
+      <div class="gb-card" id="gb-card" hidden></div>
+      <button type="button" class="gb-cheia" data-gb-cheia aria-label="Ver em tela cheia" title="Tela cheia">${GB_CHEIA}</button>
+    </section>
+    <div class="gb-lista" id="gb-lista">${gbLista(D)}</div></div>`;
+}
+/* liga a tela nova (desenharTudo refaz o HTML): as bolinhas que já estavam continuam de onde estavam */
+function gbLiga() {
+  const cv = $('#gb-tela'); if (!cv) { GB.cv = null; return; }
+  GB.cv = cv; GB.ctx = cv.getContext('2d');
+  cv.addEventListener('click', gbToque); cv.addEventListener('pointermove', gbPasse);
+  if (GB.ro) GB.ro.disconnect();
+  if (window.ResizeObserver) { GB.ro = new ResizeObserver(() => { gbTamanho(); gbAnda(); }); GB.ro.observe($('#gb-palco')); }
+  gbTamanho(); gbMonta(); gbCartao(); gbAnda();
+}
+/* quantas bolinhas no total (mais na tela grande) */
+const gbQ = () => GB.W >= 700 ? 1250 : GB.W >= 420 ? 900 : 720;
+function gbTamanho() {
+  const cv = GB.cv; if (!cv || !cv.isConnected) return; const p = cv.parentNode, W = p.clientWidth, H = p.clientHeight; if (!W || !H) return;
+  const d = Math.min(2, window.devicePixelRatio || 1), t = $('.gb-tit', p);
+  GB.topo = t ? t.offsetTop + t.offsetHeight + 10 : 60; GB.fundo = p.classList.contains('cheia') ? 26 : 12;
+  if (W !== GB.W || H !== GB.H || d !== GB.dpr || !cv.width) {
+    GB.W = W; GB.H = H; GB.dpr = d; cv.width = Math.round(W * d); cv.height = Math.round(H * d); GB.ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (!GB.poeira.length) for (let i = 0; i < 40; i++) GB.poeira.push({ x: Math.random(), y: Math.random(), s: .5 + Math.random() * 1.2, f: Math.random() * 6.3, vx: (Math.random() - .5) * .006, vy: -.004 - Math.random() * .008 });
+    GB.txt.clear();
+  }
+  if (GB.nos.length && GB.Qok !== gbQ()) gbConta();
+  gbLayout();
+}
+function gbPart(x, y) { return { x, y, f: Math.random() * 6.2832, k: 2.2 + Math.random() * 3.2, s: .78 + Math.random() * .44, al: 0, u: Math.random(), w: Math.random() }; }
+/* cada grupo ganha bolinhas na medida do valor (no mínimo 8); as que sobram somem, as que faltam nascem no meio do grupo */
+function gbConta() {
+  const N = GB.nos, Q = gbQ(), sm = N.reduce((t, n) => t + Math.abs(n.v), 0) || 1, cx = (GB.W || 360) / 2, cy = (GB.topo + (GB.H || 400)) / 2;
+  N.forEach(n => { const q = Math.max(8, Math.round(Q * Math.abs(n.v) / sm));
+    while (n.ps.length < q) { const b = n.ps.length ? n.ps[Math.floor(Math.random() * n.ps.length)] : null;
+      n.ps.push(b ? gbPart(b.x, b.y) : gbPart(cx + (Math.random() - .5) * 40, cy + (Math.random() - .5) * 40)); }
+    n.ps.length = q; });
+  GB.Qok = Q;
+}
+/* monta os grupos do assunto escolhido; os que já existiam (o mesmo nome) guardam as bolinhas e voam para o lugar novo */
+function gbMonta() {
+  if (!C || !M0) return; const D = GB.D = gbDados(GB.tema), velhos = new Map(GB.nos.map(n => [n.nome, n])), W = GB.W || 360, H = GB.H || 400;
+  GB.nos = D.itens.map((x, i) => { const o = velhos.get(x.nome);
+    return Object.assign({ i, x: o ? o.x : W / 2 + (Math.random() - .5) * W * .5, y: o ? o.y : (GB.topo + H) / 2 + (Math.random() - .5) * H * .4, vx: 0, vy: 0, R: o ? o.R : 0,
+      f: o ? o.f : Math.random() * 6.3, giro: o ? o.giro : (Math.random() < .5 ? -1 : 1) * (.06 + Math.random() * .08), ps: o ? o.ps : [] }, x); });
+  if (GB.sel >= GB.nos.length) GB.sel = -1;
+  gbConta(); GB.txt.clear(); gbLayout(); GB.calmo = 0;
+}
+/* onde cada grupo fica e de que tamanho, conforme o jeito escolhido */
+function gbLayout() {
+  const N = GB.nos, W = GB.W, H = GB.H, top = GB.topo, bot = H - GB.fundo, h = Math.max(60, bot - top); if (!W || !N.length) return;
+  const mx = Math.max(1e-9, ...N.map(n => Math.abs(n.v))), sm = N.reduce((t, n) => t + Math.abs(n.v), 0) || 1, Qt = N.reduce((t, n) => t + n.ps.length, 0) || 1;
+  if (GB.estilo === 'circ') {
+    let a = W * h * (N.length > 6 ? .42 : .36) / Qt; const lim = Math.min(W, h) * .42, rM = Math.sqrt(Math.max(...N.map(n => n.ps.length)) * a / Math.PI);
+    if (rM > lim) a *= (lim / rM) * (lim / rM);
+    GB.sp = Math.sqrt(a); GB.dot = Math.max(1.2, Math.min(3, GB.sp * .3)); N.forEach(n => { n.R = Math.sqrt(n.ps.length * a / Math.PI); });
+  } else if (GB.estilo === 'anel') {
+    const c = GB.ctx; c.font = '800 12px Poppins, Nunito, sans-serif'; const tv = Math.max(...N.map(n => c.measureText(gbCurto(n.v)).width)); GB.tv = tv;
+    const R = Math.max(Math.min(W, h) * .24, Math.min((W / 2 - tv - 22) / 1.135, (h / 2 - 32) / 1.135)), th = Math.max(16, R * .27);
+    GB.ac = { x: W / 2, y: top + h / 2, R, th }; const sp = Math.sqrt(2 * Math.PI * R * th / Qt), rows = Math.max(2, Math.round(th / sp));
+    GB.sp = sp; GB.dot = Math.max(1.05, Math.min(2.6, sp * .34)); const gap = N.length > 1 ? .035 : 0; let a = -Math.PI / 2;
+    N.forEach(n => { const s = Math.abs(n.v) / sm * 2 * Math.PI; n.a0 = a + gap / 2; n.span = Math.max(.008, s - gap); n.rows = rows; a += s; });
+  } else if (GB.D.tempo) {
+    const vmin = Math.min(0, ...N.map(n => n.v)), vmax = Math.max(0, ...N.map(n => n.v)), t2 = top + 30, b2 = bot - 26, pl = 30, pr = 30, esc1 = (vmax - vmin) || 1;
+    GB.zero = b2 - (0 - vmin) / esc1 * (b2 - t2); GB.sp = W < 520 ? 3.6 : 4.2; GB.dot = W < 520 ? 1.35 : 1.6;
+    N.forEach((n, i) => { n.tx = N.length > 1 ? pl + i * (W - pl - pr) / (N.length - 1) : W / 2; n.ty = b2 - (n.v - vmin) / esc1 * (b2 - t2); n.cn = Math.round(8 + 30 * Math.sqrt(Math.abs(n.v) / mx)); });
+    N.forEach((n, i) => { const a = N[i - 1], b = N[i + 1]; n.pa = a ? [(a.tx + n.tx) / 2, (a.ty + n.ty) / 2] : [n.tx, n.ty]; n.pb = b ? [(b.tx + n.tx) / 2, (b.ty + n.ty) / 2] : [n.tx, n.ty]; });
+  } else {
+    const rh = Math.min(54, h / N.length), y0 = top + (h - rh * N.length) / 2 + rh / 2, lx = W < 520 ? Math.round(W * .34) : Math.min(230, Math.round(W * .26));
+    const fs = Math.max(11, Math.min(13.5, rh * .3)), c = GB.ctx; c.font = `800 ${fs}px Poppins, Nunito, sans-serif`;
+    const tv = Math.max(...N.map(n => c.measureText(gbCurto(n.v)).width)); GB.lx = lx; GB.x0 = lx + 12; GB.rh = rh; GB.fs = fs;
+    const larg = Math.max(40, W - GB.x0 - tv - 22), th = Math.min(rh * .42, 17), qm = Math.max(...N.map(n => n.ps.length)), r2 = Math.max(1, Math.min(5, Math.round(Math.sqrt(qm * th / larg))));
+    GB.r2 = r2; GB.th = th; GB.dot = Math.max(1, Math.min(2.6, Math.min(larg / Math.ceil(qm / r2), th / r2) * .36));
+    N.forEach((n, i) => { n.ty = y0 + i * rh; n.L = Math.max(4, Math.abs(n.v) / mx * larg); });
+  }
+}
+/* o lugar de cada bolinha agora (as figuras giram e respiram devagar) */
+function gbAlvo(n, j, L, t, q) {
+  const A = GB.A; A.a = 1;
+  if (GB.estilo === 'circ') { const r = n.R * Math.sqrt((j + .5) / L) * (1 + q * .03 * Math.sin(t * 1.5 + n.f)), g = j * GB_PHI + t * n.giro * q; A.x = n.x + Math.cos(g) * r; A.y = n.y + Math.sin(g) * r; }
+  else if (GB.estilo === 'anel') { const c = GB.ac, p = n.ps[j], g = n.a0 + (j + p.u) / L * n.span + GB.giro;
+    const r = c.R - c.th / 2 + (.06 + p.w * .88) * c.th + (GB.sel === n.i ? 9 : 0) + q * Math.sin(t * 1.4 + g * 4 + n.f) * 1.1; A.x = c.x + Math.cos(g) * r; A.y = c.y + Math.sin(g) * r; }
+  else if (GB.D.tempo) { const by = q * Math.sin(t * 1.3 + n.f) * 2, P = [n.tx, n.ty + by], a = n.pa, b = n.pb, d1 = Math.hypot(P[0] - a[0], P[1] - a[1]), d2 = Math.hypot(b[0] - P[0], b[1] - P[1]), m = Math.max(2, Math.round((d1 + d2) / GB.sp));
+    if (j < m) { const u = (j + .5) / m * (d1 + d2); if (u < d1 || !d2) { const f = d1 ? u / d1 : 0; A.x = a[0] + (P[0] - a[0]) * f; A.y = a[1] + (P[1] - a[1]) * f; } else { const f = (u - d1) / d2; A.x = P[0] + (b[0] - P[0]) * f; A.y = P[1] + (b[1] - P[1]) * f; } }
+    else if (j < m + n.cn) { const k = j - m, r = Math.sqrt((k + .5) / n.cn) * Math.sqrt(n.cn) * GB.sp * .62, g = k * GB_PHI + t * .4 * q; A.x = P[0] + Math.cos(g) * r; A.y = P[1] + Math.sin(g) * r; }
+    else { A.x = P[0]; A.y = P[1]; A.a = 0; } }
+  else { const r2 = GB.r2, cols = Math.ceil(L / r2), col = Math.floor(j / r2), lr = j % r2; A.x = GB.x0 + (col + .5) / cols * n.L;
+    A.y = n.ty + (r2 > 1 ? (lr - (r2 - 1) / 2) * (GB.th / (r2 - 1 || 1)) : 0) + q * Math.sin(t * 2.4 - A.x * .045 + n.f) * 1.1; }
+  return A;
+}
+/* um passo da vida: os círculos se empurram, cada bolinha voa até o seu lugar e treme de leve */
+function gbPasso(dt) {
+  const N = GB.nos, W = GB.W, top = GB.topo, bot = GB.H - GB.fundo, t = GB.t, q = GB.quieto ? 0 : 1; let mov = 0, tot = 0;
+  if (GB.estilo === 'circ') {
+    const cx = W / 2, cy = (top + bot) / 2, g = 1.7, ax = Math.sqrt((bot - top) / W), amort = Math.exp(-2.6 * dt);
+    N.forEach(n => { n.vx += ((cx - n.x) * g * ax + q * Math.sin(t * .7 + n.f) * 12) * dt; n.vy += ((cy - n.y) * g / ax + q * Math.cos(t * .9 + n.f * 1.3) * 12) * dt;
+      n.vx *= amort; n.vy *= amort; n.x += n.vx * dt; n.y += n.vy * dt; });
+    for (let it = 0; it < 3; it++) for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, mn = a.R + b.R + GB.sp * 1.3 + 4;
+      if (d < mn) { const o = mn - d, ux = dx / d, uy = dy / d, wa = b.R / ((a.R + b.R) || 1), wb = 1 - wa; a.x -= ux * o * wa; a.y -= uy * o * wa; b.x += ux * o * wb; b.y += uy * o * wb; }
+    }
+    N.forEach(n => { const m = 6 + GB.dot; n.x = Math.max(n.R + m, Math.min(W - n.R - m, n.x)); n.y = Math.max(top + n.R + GB.dot, Math.min(bot - n.R - GB.dot, n.y)); });
+  }
+  if (GB.estilo === 'anel') GB.giro += dt * .035 * q;
+  N.forEach(n => { const L = n.ps.length; for (let j = 0; j < L; j++) { const p = n.ps[j], A = gbAlvo(n, j, L, t, q), k = Math.min(1, dt * p.k);
+    const nx = A.x + q * Math.sin(t * 1.7 + p.f) * .8, ny = A.y + q * Math.cos(t * 1.3 + p.f * 1.7) * .8;
+    mov += Math.abs(nx - p.x) + Math.abs(ny - p.y); p.x += (nx - p.x) * k; p.y += (ny - p.y) * k; p.al += (A.a - p.al) * Math.min(1, dt * 3.5); } tot += L; });
+  if (q) GB.poeira.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } if (p.x < -.02) p.x = 1.02; if (p.x > 1.02) p.x = -.02; });
+  GB.calmo = mov / Math.max(1, tot) < .02 ? GB.calmo + 1 : 0;
+}
+/* a bolinha de luz pronta para cada cor: o miolo claro e o brilho em volta (desenhar com sombra a cada quadro pesa no celular) */
+function gbLuz(cor) {
+  const ch = GB.fd + cor; let s = GB.spr[ch]; if (s) return s; s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (GB.cl) { g.addColorStop(0, gbMis(cor, .28, 1)); g.addColorStop(.3, gbRgba(cor, 1)); g.addColorStop(.36, gbRgba(cor, .3)); g.addColorStop(.6, gbRgba(cor, .1)); g.addColorStop(1, gbRgba(cor, 0)); }
+  else { g.addColorStop(0, gbMis(cor, .55, 1)); g.addColorStop(.3, gbMis(cor, .2, 1)); g.addColorStop(.38, gbRgba(cor, .5)); g.addColorStop(.62, gbRgba(cor, .14)); g.addColorStop(1, gbRgba(cor, 0)); }
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return GB.spr[ch] = s;
+}
+function gbCorta(c, s, w) {
+  const k = c.font + '|' + s + '|' + Math.round(w); let v = GB.txt.get(k); if (v != null) return v; v = s;
+  if (c.measureText(v).width > w) { while (v.length > 1 && c.measureText(v + '…').width > w) v = v.slice(0, -1); v = v.length > 1 ? v.trim() + '…' : ''; }
+  GB.txt.set(k, v); return v;
+}
+function gbTexto(c, s, x, y, font, cor, al) { c.font = font; c.textAlign = al || 'center'; c.fillStyle = cor; c.fillText(s, x, y); }
+/* a plaquinha escura atrás do nome, para ler em cima das bolinhas */
+function gbPlaca(c, x, y, w, h) { const r = Math.min(10, h / 2); c.fillStyle = GB.K.placa; c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); c.fill(); }
+function gbDesenha() {
+  const c = GB.ctx, W = GB.W, H = GB.H, N = GB.nos, t = GB.t, q = GB.quieto ? 0 : 1, K = GB.K; if (!c || !W) return;
+  c.clearRect(0, 0, W, H); c.textBaseline = 'middle'; c.shadowBlur = 0;
+  c.globalCompositeOperation = K.mod;
+  GB.poeira.forEach(p => { c.globalAlpha = .08 + .1 * (1 + Math.sin(t * 1.3 + p.f)); c.fillStyle = K.poeira; c.beginPath(); c.arc(p.x * W, p.y * H, p.s, 0, 6.2832); c.fill(); });
+  if (!N.length) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; gbTexto(c, GB.D ? GB.D.vazio : '', W / 2, (GB.topo + H) / 2, '700 14px Nunito, system-ui, sans-serif', K.fraco); return; }
+  const onda = GB.estilo === 'linha', sz = GB.dot * 2.6;
+  N.forEach((n, i) => { const luz = gbLuz(n.cor), al = GB.sel < 0 || GB.sel === n.i ? 1 : .22;
+    for (const p of n.ps) { if (p.al < .02) continue; const s = sz * p.s;
+      c.globalAlpha = al * p.al * (GB.cl ? .84 + .16 * (q ? Math.sin(t * 2.3 + p.f) : 1) : .62 + .38 * (q ? Math.sin(t * 2.3 + p.f) : 1)) * (onda ? .7 + .3 * Math.sin(p.x * .05 - t * 3) : 1);
+      c.drawImage(luz, p.x - s, p.y - s, s * 2, s * 2); } });
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  const al = i => GB.sel < 0 || GB.sel === i ? 1 : .3;
+  if (GB.estilo === 'circ') {
+    N.forEach((n, i) => { const R = n.R; if (R < 22) return; c.globalAlpha = al(i);
+      const vf = Math.round(Math.max(11.5, Math.min(18, R * .26))), nf = Math.round(Math.max(10.5, Math.min(13.5, R * .19))), dois = R >= 38 || n.curto.length <= 4;
+      c.font = `800 ${vf}px Poppins, Nunito, sans-serif`; const vt = gbCurto(n.v), wv = c.measureText(vt).width;
+      c.font = `700 ${nf}px Nunito, system-ui, sans-serif`; const nm = dois ? gbCorta(c, n.curto, R * 1.55) : '', wn = nm ? c.measureText(nm).width : 0;
+      const w = Math.max(wv, wn) + 14, hh = dois ? vf + nf + 12 : vf + 8; gbPlaca(c, n.x - w / 2, n.y - hh / 2, w, hh);
+      if (dois) { gbTexto(c, nm, n.x, n.y - hh / 2 + 6 + nf / 2, c.font, K.nome); gbTexto(c, vt, n.x, n.y + hh / 2 - 5 - vf / 2, `800 ${vf}px Poppins, Nunito, sans-serif`, n.v < -0.004 ? K.neg : K.val); }
+      else gbTexto(c, vt, n.x, n.y, `800 ${vf}px Poppins, Nunito, sans-serif`, n.v < -0.004 ? K.neg : K.val); });
+  } else if (GB.estilo === 'anel') {
+    const A = GB.ac, sel = GB.nos[GB.sel], D = GB.D;
+    if (sel) { c.font = '700 12.5px Nunito, system-ui, sans-serif'; gbTexto(c, gbCorta(c, sel.curto, (A.R - A.th / 2) * 1.6), A.x, A.y - 18, c.font, K.nome);
+      gbTexto(c, gbCurto(sel.v), A.x, A.y + 4, `800 ${A.R > 90 ? 21 : 17}px Poppins, Nunito, sans-serif`, sel.v < -0.004 ? K.neg : K.val);
+      if (sel.p) { c.font = '700 11.5px Nunito, system-ui, sans-serif'; gbTexto(c, gbCorta(c, D.pol ? 'margem ' + sel.p : sel.p.split(' ')[0] + ' do total', (A.R - A.th / 2) * 1.7), A.x, A.y + 26, c.font, K.fraco); } }
+    else { gbTexto(c, D.pol ? 'Lucro somado' : 'Total', A.x, A.y - 13, '700 12.5px Nunito, system-ui, sans-serif', K.fraco);
+      gbTexto(c, gbCurto(D.tot), A.x, A.y + 10, `800 ${A.R > 90 ? 22 : 17}px Poppins, Nunito, sans-serif`, D.tot < -0.004 ? K.neg : K.val); }
+    const sm = N.reduce((s, n) => s + Math.abs(n.v), 0) || 1, rot = [[], []];
+    N.forEach((n, i) => { if (Math.abs(n.v) / sm < .045 && i !== GB.sel) return; const g = n.a0 + n.span / 2 + GB.giro, cs = Math.cos(g), sn = Math.sin(g), r = A.R + A.th / 2 + 12 + (GB.sel === i ? 9 : 0);
+      rot[cs >= 0 ? 0 : 1].push({ i, n, x: A.x + cs * r, y: A.y + sn * r, ex: A.x + cs * (A.R + A.th / 2 + 3), ey: A.y + sn * (A.R + A.th / 2 + 3), lado: cs >= 0 ? 1 : -1, imp: Math.abs(n.v) }); });
+    rot.forEach(L => { L.sort((a, b) => b.imp - a.imp); const ok = []; L.forEach(r => { if (ok.every(o => Math.abs(o.y - r.y) >= 30)) ok.push(r); });
+      ok.forEach(r => { r.x = r.lado > 0 ? Math.min(r.x, W - 8 - GB.tv) : Math.max(r.x, 8 + GB.tv); const lw = Math.max(GB.tv + 6, r.lado > 0 ? W - r.x - 8 : r.x - 8); c.globalAlpha = al(r.i);
+        c.strokeStyle = gbRgba(r.n.cor, .55); c.lineWidth = 1; c.beginPath(); c.moveTo(r.ex, r.ey); c.lineTo(r.x - r.lado * 3, r.y); c.stroke();
+        c.font = '700 11.5px Nunito, system-ui, sans-serif'; gbTexto(c, gbCorta(c, r.n.curto, lw), r.x, r.y - 7, c.font, K.nome, r.lado > 0 ? 'left' : 'right');
+        gbTexto(c, gbCurto(r.n.v), r.x, r.y + 8, '800 12px Poppins, Nunito, sans-serif', r.n.v < -0.004 ? K.neg : K.val, r.lado > 0 ? 'left' : 'right'); }); });
+  } else if (GB.D.tempo) {
+    const bot = H - GB.fundo;
+    if (GB.D.pol && GB.zero != null && N.some(n => n.v < 0)) { c.strokeStyle = K.linha; c.lineWidth = 1; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(18, GB.zero); c.lineTo(W - 18, GB.zero); c.stroke(); c.setLineDash([]); }
+    let iMx = 0, iMn = 0; N.forEach((n, i) => { if (n.v > N[iMx].v) iMx = i; if (n.v < N[iMn].v) iMn = i; });
+    const mostra = new Set([iMx, iMn, N.length - 1]); if (GB.sel >= 0) mostra.add(GB.sel);
+    const passo = N.length > 1 ? (W - 60) / (N.length - 1) : W, cada = passo >= 46 ? 1 : passo >= 26 ? 2 : 3;
+    N.forEach((n, i) => { c.globalAlpha = al(i); if (i % cada === 0 || i === GB.sel) gbTexto(c, n.curto, n.tx, bot - 8, '700 11.5px Nunito, system-ui, sans-serif', K.fraco);
+      if (mostra.has(i)) { const rc = Math.sqrt(n.cn) * GB.sp * .62, em = n.v < 0 && GB.D.pol, y = em ? n.ty + rc + 14 : n.ty - rc - 14;
+        c.font = '800 12.5px Poppins, Nunito, sans-serif'; const vt = gbCurto(n.v), hw = c.measureText(vt).width / 2 + 8, x = Math.max(hw, Math.min(W - hw, n.tx));
+        gbPlaca(c, x - hw + 2, y - 10, hw * 2 - 4, 20); gbTexto(c, vt, x, y, c.font, em ? K.neg : K.val); } });
+  } else {
+    const fs = GB.fs;
+    N.forEach((n, i) => { c.globalAlpha = al(i);
+      c.font = `700 ${fs}px Nunito, system-ui, sans-serif`; gbTexto(c, gbCorta(c, n.curto, GB.lx - 16), 14, n.ty, c.font, K.nome, 'left');
+      gbTexto(c, gbCurto(n.v), GB.x0 + n.L + GB.dot * 2 + 9, n.ty, `800 ${fs}px Poppins, Nunito, sans-serif`, n.v < -0.004 ? K.neg : K.val, 'left'); });
+  }
+  c.globalAlpha = 1;
+}
+/* qual grupo está embaixo do dedo */
+function gbAcha(x, y) {
+  const N = GB.nos; if (!N.length) return -1;
+  if (GB.estilo === 'circ') { let b = -1, bd = 1e9; N.forEach((n, i) => { const d = Math.hypot(x - n.x, y - n.y); if (d < n.R + 10 && d < bd) { bd = d; b = i; } }); return b; }
+  if (GB.estilo === 'anel') { const A = GB.ac, d = Math.hypot(x - A.x, y - A.y); if (d < A.R - A.th / 2 - 16 || d > A.R + A.th / 2 + 26) return -1;
+    let g = Math.atan2(y - A.y, x - A.x) - GB.giro; const ini = -Math.PI / 2; while (g < ini) g += 2 * Math.PI; while (g >= ini + 2 * Math.PI) g -= 2 * Math.PI;
+    return N.findIndex(n => g >= n.a0 - .02 && g < n.a0 + n.span + .02); }
+  if (GB.D.tempo) { let b = -1, bd = 1e9; N.forEach((n, i) => { const d = Math.abs(x - n.tx); if (d < bd) { bd = d; b = i; } }); const sp = N.length > 1 ? Math.abs(N[1].tx - N[0].tx) : GB.W; return bd <= Math.max(18, sp / 2) && y > GB.topo - 10 ? b : -1; }
+  return N.findIndex(n => Math.abs(y - n.ty) <= GB.rh / 2);
+}
+function gbToque(e) { const b = GB.cv.getBoundingClientRect(), i = gbAcha(e.clientX - b.left, e.clientY - b.top); gbEscolhe(i === GB.sel ? -1 : i); }
+function gbPasse(e) { if (e.pointerType !== 'mouse') return; const b = GB.cv.getBoundingClientRect(); GB.cv.style.cursor = gbAcha(e.clientX - b.left, e.clientY - b.top) >= 0 ? 'pointer' : ''; }
+function gbEscolhe(i) { GB.sel = i; $$('.gb-it').forEach(b => b.classList.toggle('on', +b.dataset.gbIt === i)); gbCartao(); GB.calmo = 0; gbAnda(); }
+function gbCartao() {
+  const el = $('#gb-card'); if (!el) return; const n = GB.nos[GB.sel];
+  if (!n || GB.estilo === 'anel') {   /* no anel o valor aparece no meio */ el.hidden = true; el.innerHTML = ''; return; }
+  const px = GB.estilo === 'anel' ? GB.ac.x + Math.cos(n.a0 + n.span / 2 + GB.giro) * GB.ac.R : GB.estilo === 'linha' && !GB.D.tempo ? GB.x0 + n.L : GB.estilo === 'linha' ? n.tx : n.x;
+  el.className = 'gb-card ' + (px > GB.W / 2 ? 'esq' : 'dir'); el.style.setProperty('--c', n.cor);
+  el.innerHTML = `<button type="button" class="gc-x" data-gb-fecha aria-label="Fechar">${GB_X}</button><p class="gc-n"><i aria-hidden="true"></i><span>${esc(n.nome)}</span></p><strong${n.v < -0.004 ? ' class="neg"' : ''}>${brl(n.v)}</strong>${n.p && !GB.D.pol ? `<p class="gc-p">${esc(n.p)}</p>` : ''}${n.mais && n.mais.length ? `<dl>${n.mais.map(m => `<dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd>`).join('')}</dl>` : ''}`;
+  el.hidden = false;
+}
+/* troca o jeito ou o assunto sem refazer a tela toda: as bolinhas voam para a figura nova */
+function gbAtualiza() {
+  if (!$('#gb-palco')) return; GB.sel = -1;
+  $$('[data-gb-estilo]').forEach(b => { const on = b.dataset.gbEstilo === GB.estilo; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-gb-tema]').forEach(b => { const on = b.dataset.gbTema === GB.tema; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $$('[data-gb-med]').forEach(b => { const on = b.dataset.gbMed === GB.med; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  { const m = $('.gb-med'); if (m) m.hidden = GB.tema !== 'meses'; }
+  gbMonta(); const D = GB.D; $('#gb-t').textContent = D.titulo; $('#gb-s').textContent = D.sub; $('#gb-lista').innerHTML = gbLista(D);
+  $('#gb-palco').setAttribute('aria-label', D.titulo + ': o gráfico de bolinhas (os números estão na lista logo abaixo)'); gbCartao(); gbAnda();
+}
+function gbFundo(f) { if (!(f in GB_FUNDOS)) return; GB.fd = f; GB.cl = GB_FUNDOS[f]; GB.K = GB_TINTA[GB.cl]; guarda('gb-fundo', f);
+  const p = $('#gb-palco'); if (p) { Object.keys(GB_FUNDOS).forEach(k => p.classList.toggle('f-' + k, k === f)); gbAtualiza(); } }
+function gbCheia(on) {
+  const p = $('#gb-palco'); if (!p) return; p.classList.toggle('cheia', on); document.documentElement.classList.toggle('com-gb-cheia', on);
+  const b = $('.gb-cheia', p); if (b) { b.innerHTML = on ? GB_X : GB_CHEIA; b.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Ver em tela cheia'); b.title = on ? 'Sair da tela cheia' : 'Tela cheia'; }
+  requestAnimationFrame(() => { gbTamanho(); gbCartao(); GB.calmo = 0; gbAnda(); });
+}
+/* a animação só roda com a aba Gráficos à vista e a tela acesa; com "menos movimento" ligado no aparelho, ela para quando as bolinhas se acomodam */
+function gbVivo() { return !!(GB.cv && GB.cv.isConnected && VISTA === 'rel' && ABAS[ABA] && ABAS[ABA][0] === 'graficos' && !document.hidden && !$('#insta-camada')); }
+function gbAnda() { GB.mudou = GB.t; if (!GB.raf && gbVivo()) { GB.tPrev = performance.now(); GB.raf = requestAnimationFrame(gbQuadro); } }
+function gbQuadro(now) {
+  GB.raf = 0; if (!gbVivo()) return;
+  const dt = Math.min(.05, Math.max(0, (now - GB.tPrev) / 1000)); GB.tPrev = now; GB.t += dt;
+  if (!GB.W) gbTamanho(); gbPasso(dt); gbDesenha();
+  if (GB.quieto && GB.t - GB.mudou > 3.5) return;
+  GB.raf = requestAnimationFrame(gbQuadro);
+}
+document.addEventListener('visibilitychange', gbAnda);
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-gb-estilo],[data-gb-tema],[data-gb-med],[data-gb-it],[data-gb-cheia],[data-gb-fecha]'); if (!t) return;
+  if (t.dataset.gbEstilo) { GB.estilo = t.dataset.gbEstilo; guarda('gb-estilo', GB.estilo); gbAtualiza(); }
+  else if (t.dataset.gbTema) { GB.tema = t.dataset.gbTema; guarda('gb-tema', GB.tema); gbAtualiza(); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+  else if (t.dataset.gbMed) { GB.med = t.dataset.gbMed; guarda('gb-med', GB.med); gbAtualiza(); }
+  else if (t.dataset.gbIt != null) { const i = +t.dataset.gbIt; gbEscolhe(i === GB.sel ? -1 : i); const p = $('#gb-palco'); if (p && i !== -1) { const r = p.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  else if (t.hasAttribute('data-gb-cheia')) gbCheia(!$('#gb-palco').classList.contains('cheia'));
+  else if (t.hasAttribute('data-gb-fecha')) gbEscolhe(-1);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.gb-palco.cheia')) { e.stopImmediatePropagation(); gbCheia(false); } }, true);
 function pFat() {
   if (!M0.meses.length) return vazio();
   const L = filtraF(escopo({})), t = soma(L, 4), qv = soma(L, 5), qc = soma(L, 6);
