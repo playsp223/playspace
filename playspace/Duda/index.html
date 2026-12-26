@@ -956,8 +956,10 @@ html.no-app .aviso { bottom: calc(88px + env(safe-area-inset-bottom, 0px) - var(
 .gb-palco.f-preto { background: radial-gradient(120% 90% at 18% 0%, #2A2A2E 0%, #151517 46%, #060607 100%); }
 .gb-palco.f-creme { background: radial-gradient(120% 90% at 18% 0%, #FFFFFF 0%, #FFF9F0 52%, #F8EEE2 100%); box-shadow: 0 10px 26px rgba(80, 50, 30, .08), inset 0 0 0 1px rgba(59, 59, 59, .08); }
 .gb-palco.f-rosa { background: radial-gradient(120% 90% at 18% 0%, #FFF7F9 0%, #FBEBEF 50%, #F6D6DF 100%); box-shadow: 0 10px 26px rgba(120, 40, 70, .08), inset 0 0 0 1px rgba(59, 59, 59, .06); }
-.gb-palco.f-creme .gb-tit, .gb-palco.f-rosa .gb-tit { color: #1F1F1F; } .gb-palco.f-creme .gb-tit small, .gb-palco.f-rosa .gb-tit small { color: rgba(31, 31, 31, .55); }
-.gb-palco.f-creme .gb-cheia, .gb-palco.f-rosa .gb-cheia { border-color: rgba(31, 31, 31, .12); background: rgba(255, 255, 255, .6); color: #1F1F1F; }
+.gb-palco.f-vinho { background: radial-gradient(120% 90% at 18% 0%, #6A1A28 0%, #431019 48%, #22070D 100%); }
+.gb-palco.f-branco { background: #FFFFFF; box-shadow: 0 10px 26px rgba(80, 50, 30, .07), inset 0 0 0 1px rgba(59, 59, 59, .09); }
+.gb-palco.f-creme .gb-tit, .gb-palco.f-rosa .gb-tit, .gb-palco.f-branco .gb-tit { color: #1F1F1F; } .gb-palco.f-creme .gb-tit small, .gb-palco.f-rosa .gb-tit small, .gb-palco.f-branco .gb-tit small { color: rgba(31, 31, 31, .55); }
+.gb-palco.f-creme .gb-cheia, .gb-palco.f-rosa .gb-cheia, .gb-palco.f-branco .gb-cheia { border-color: rgba(31, 31, 31, .12); background: rgba(255, 255, 255, .6); color: #1F1F1F; }
 .gb-palco.cheia { position: fixed; inset: 0; z-index: 90; height: auto; border-radius: 0; margin: 0; }
 .gb-palco.cheia .gb-tit { top: calc(13px + env(safe-area-inset-top, 0px)); left: calc(16px + env(safe-area-inset-left, 0px)); }
 .gb-palco.cheia .gb-cheia { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
@@ -969,7 +971,7 @@ html.com-gb-cheia, html.com-gb-cheia body { overflow: hidden; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '4.96';
+const PS_PAGINA = '4.97';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1569,13 +1571,13 @@ function pUnidades() {
    A animação só roda com a aba aberta e a tela acesa. ---------- */
 const GB_PAL = ['#3DFF9A', '#2EE6FF', '#FF4FD8', '#FFE45C', '#FF9A3D', '#A87BFF', '#4D8BFF', '#FF7AA8'];
 const GB_POS = '#3DFF9A', GB_NEG = '#FF4F6E', GB_OUTROS = '#B9B4D6', GB_PHI = 2.39996;
-/* 4.96 (o dono: "não gostei da cor do fundo" e escolheu o "fundo preto"): os fundos do gráfico; o preto é o de sempre. No escuro as bolinhas acendem (a luz soma); no claro elas ganham a cor
+/* 4.96 (o dono: "não gostei da cor do fundo" e escolheu o "fundo preto"; na 4.97, com as bolinhas nítidas, o rosa do app, "vamos do 2"): os fundos do gráfico; o rosa é o de sempre. No escuro as bolinhas acendem (a luz soma); no claro elas ganham a cor
    mais forte de cada tom, para continuarem vivas em cima do creme e do rosa do app */
-const GB_FUNDOS = { escuro: 0, preto: 0, creme: 1, rosa: 1 };
+const GB_FUNDOS = { escuro: 0, preto: 0, vinho: 0, creme: 1, rosa: 1, branco: 1 };
 const GB_FORTE = { '#3DFF9A': '#12B865', '#2EE6FF': '#0AA2D4', '#FF4FD8': '#DE22A0', '#FFE45C': '#E2A200', '#FF9A3D': '#EF6A12', '#A87BFF': '#7A4CE6',
   '#4D8BFF': '#2E66E6', '#FF7AA8': '#E8457E', '#FF4F6E': '#D9283F', '#B9B4D6': '#968FB6' };
 const gbC = h => GB.cl ? GB_FORTE[h] || h : h;
-const GB_TINTA = [{ nome: 'rgba(236,232,255,.86)', fraco: 'rgba(236,232,255,.62)', val: '#fff', neg: '#FFB3C1', placa: 'rgba(10,7,26,.62)', linha: 'rgba(236,232,255,.22)', poeira: '#D6D6E2', mod: 'lighter' },
+const GB_TINTA = [{ nome: 'rgba(236,232,255,.86)', fraco: 'rgba(236,232,255,.62)', val: '#fff', neg: '#FFB3C1', placa: 'rgba(8,5,8,.58)', linha: 'rgba(236,232,255,.22)', poeira: '#D6D6E2', mod: 'source-over' },
   { nome: 'rgba(31,31,31,.74)', fraco: 'rgba(31,31,31,.52)', val: '#1F1F1F', neg: '#B8402A', placa: 'rgba(255,251,246,.86)', linha: 'rgba(31,31,31,.2)', poeira: '#E7A5B6', mod: 'source-over' }];
 const gbIcDisco = (cx, cy, R, n) => Array.from({ length: n }, (_, j) => { const r = R * Math.sqrt((j + .5) / n), a = j * GB_PHI; return `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="1.2"/>`; }).join('');
 const gbIcLinha = () => { const P = [[4, 20], [15, 11], [25, 15], [36, 6], [42, 9]]; let s = '';
@@ -1591,10 +1593,10 @@ const GB_MEDS = [['fat', 'Faturamento'], ['desp', 'Despesas'], ['res', 'Lucro']]
 const GB_CHEIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const GB_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const GB = { estilo: 'circ', tema: 'fat', med: 'res', D: null, nos: [], sel: -1, raf: 0, t: 0, tPrev: 0, cv: null, ctx: null, W: 0, H: 0, topo: 60, fundo: 12, dpr: 1,
-  fd: 'preto', cl: 0, K: null, mudou: 0, spr: {}, txt: new Map(), poeira: [], ro: null, calmo: 0, Qok: 0, dot: 2, sp: 6, giro: 0, A: { x: 0, y: 0, a: 0 },
+  fd: 'rosa', cl: 1, K: null, mudou: 0, spr: {}, txt: new Map(), poeira: [], ro: null, calmo: 0, Qok: 0, dot: 2, sp: 6, giro: 0, A: { x: 0, y: 0, a: 0 },
   quieto: !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) };
 { const e = lembra('gb-estilo', 'circ'), t = lembra('gb-tema', 'fat'), m = lembra('gb-med', 'res');
-  { const f = lembra('gb-fundo', 'preto'); if (f in GB_FUNDOS) GB.fd = f; } GB.cl = GB_FUNDOS[GB.fd]; GB.K = GB_TINTA[GB.cl];
+  { const f = lembra('gb-fundo', 'rosa'); if (f in GB_FUNDOS) GB.fd = f; } GB.cl = GB_FUNDOS[GB.fd]; GB.K = GB_TINTA[GB.cl];
   if (GB_ESTILOS.some(x => x[0] === e)) GB.estilo = e; if (GB_TEMAS.some(x => x[0] === t)) GB.tema = t; if (GB_MEDS.some(x => x[0] === m)) GB.med = m; }
 /* o valor curto, para caber no gráfico: R$ 1,2 mi, R$ 312 mil, R$ 850 */
 function gbCurto(v) { const a = Math.abs(v), s = v < -0.004 ? '– ' : '';
@@ -1678,7 +1680,7 @@ function gbLiga() {
 const gbQ = () => GB.W >= 700 ? 1250 : GB.W >= 420 ? 900 : 720;
 function gbTamanho() {
   const cv = GB.cv; if (!cv || !cv.isConnected) return; const p = cv.parentNode, W = p.clientWidth, H = p.clientHeight; if (!W || !H) return;
-  const d = Math.min(2, window.devicePixelRatio || 1), t = $('.gb-tit', p);
+  const d = Math.min(3, window.devicePixelRatio || 1), t = $('.gb-tit', p);
   GB.topo = t ? t.offsetTop + t.offsetHeight + 10 : 60; GB.fundo = p.classList.contains('cheia') ? 26 : 12;
   if (W !== GB.W || H !== GB.H || d !== GB.dpr || !cv.width) {
     GB.W = W; GB.H = H; GB.dpr = d; cv.width = Math.round(W * d); cv.height = Math.round(H * d); GB.ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -1688,7 +1690,7 @@ function gbTamanho() {
   if (GB.nos.length && GB.Qok !== gbQ()) gbConta();
   gbLayout();
 }
-function gbPart(x, y) { return { x, y, f: Math.random() * 6.2832, k: 2.2 + Math.random() * 3.2, s: .78 + Math.random() * .44, al: 0, u: Math.random(), w: Math.random() }; }
+function gbPart(x, y) { return { x, y, f: Math.random() * 6.2832, k: 2.2 + Math.random() * 3.2, s: .78 + Math.random() * .44, al: 0 }; }
 /* cada grupo ganha bolinhas na medida do valor (no mínimo 8); as que sobram somem, as que faltam nascem no meio do grupo */
 function gbConta() {
   const N = GB.nos, Q = gbQ(), sm = N.reduce((t, n) => t + Math.abs(n.v), 0) || 1, cx = (GB.W || 360) / 2, cy = (GB.topo + (GB.H || 400)) / 2;
@@ -1739,8 +1741,8 @@ function gbLayout() {
 function gbAlvo(n, j, L, t, q) {
   const A = GB.A; A.a = 1;
   if (GB.estilo === 'circ') { const r = n.R * Math.sqrt((j + .5) / L) * (1 + q * .03 * Math.sin(t * 1.5 + n.f)), g = j * GB_PHI + t * n.giro * q; A.x = n.x + Math.cos(g) * r; A.y = n.y + Math.sin(g) * r; }
-  else if (GB.estilo === 'anel') { const c = GB.ac, p = n.ps[j], g = n.a0 + (j + p.u) / L * n.span + GB.giro;
-    const r = c.R - c.th / 2 + (.06 + p.w * .88) * c.th + (GB.sel === n.i ? 9 : 0) + q * Math.sin(t * 1.4 + g * 4 + n.f) * 1.1; A.x = c.x + Math.cos(g) * r; A.y = c.y + Math.sin(g) * r; }
+  else if (GB.estilo === 'anel') { const c = GB.ac, rw = n.rows, cs = Math.max(1, Math.ceil(L / rw)), col = Math.floor(j / rw), lr = j % rw, g = n.a0 + (col + .5 + (lr % 2 ? .25 : -.25)) / cs * n.span + GB.giro;
+    const r = c.R - c.th / 2 + (lr + .5) / rw * c.th + (GB.sel === n.i ? 9 : 0) + q * Math.sin(t * 1.4 + g * 4 + n.f) * 1.1; A.x = c.x + Math.cos(g) * r; A.y = c.y + Math.sin(g) * r; }
   else if (GB.D.tempo) { const by = q * Math.sin(t * 1.3 + n.f) * 2, P = [n.tx, n.ty + by], a = n.pa, b = n.pb, d1 = Math.hypot(P[0] - a[0], P[1] - a[1]), d2 = Math.hypot(b[0] - P[0], b[1] - P[1]), m = Math.max(2, Math.round((d1 + d2) / GB.sp));
     if (j < m) { const u = (j + .5) / m * (d1 + d2); if (u < d1 || !d2) { const f = d1 ? u / d1 : 0; A.x = a[0] + (P[0] - a[0]) * f; A.y = a[1] + (P[1] - a[1]) * f; } else { const f = (u - d1) / d2; A.x = P[0] + (b[0] - P[0]) * f; A.y = P[1] + (b[1] - P[1]) * f; } }
     else if (j < m + n.cn) { const k = j - m, r = Math.sqrt((k + .5) / n.cn) * Math.sqrt(n.cn) * GB.sp * .62, g = k * GB_PHI + t * .4 * q; A.x = P[0] + Math.cos(g) * r; A.y = P[1] + Math.sin(g) * r; }
@@ -1769,12 +1771,14 @@ function gbPasso(dt) {
   if (q) GB.poeira.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.y < -.02) { p.y = 1.02; p.x = Math.random(); } if (p.x < -.02) p.x = 1.02; if (p.x > 1.02) p.x = -.02; });
   GB.calmo = mov / Math.max(1, tot) < .02 ? GB.calmo + 1 : 0;
 }
-/* a bolinha de luz pronta para cada cor: o miolo claro e o brilho em volta (desenhar com sombra a cada quadro pesa no celular) */
+/* a bolinha pronta para cada cor (4.96, o dono: "as bolinhas ficaram embaçadas"): o miolo é sólido, com a borda nítida (metade do
+   quadrinho), e em volta só um brilho fraquinho para continuar fluorescente. Feita uma vez, em 128 px, e só copiada a cada quadro */
 function gbLuz(cor) {
-  const ch = GB.fd + cor; let s = GB.spr[ch]; if (s) return s; s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-  if (GB.cl) { g.addColorStop(0, gbMis(cor, .28, 1)); g.addColorStop(.3, gbRgba(cor, 1)); g.addColorStop(.36, gbRgba(cor, .3)); g.addColorStop(.6, gbRgba(cor, .1)); g.addColorStop(1, gbRgba(cor, 0)); }
-  else { g.addColorStop(0, gbMis(cor, .55, 1)); g.addColorStop(.3, gbMis(cor, .2, 1)); g.addColorStop(.38, gbRgba(cor, .5)); g.addColorStop(.62, gbRgba(cor, .14)); g.addColorStop(1, gbRgba(cor, 0)); }
-  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return GB.spr[ch] = s;
+  const ch = GB.fd + cor; let s = GB.spr[ch]; if (s) return s; s = document.createElement('canvas'); s.width = s.height = 128; const x = s.getContext('2d');
+  const h = x.createRadialGradient(64, 64, 30, 64, 64, 64); h.addColorStop(0, gbRgba(cor, GB.cl ? .1 : .2)); h.addColorStop(.45, gbRgba(cor, GB.cl ? .03 : .06)); h.addColorStop(1, gbRgba(cor, 0));
+  x.fillStyle = h; x.fillRect(0, 0, 128, 128);
+  const g = x.createRadialGradient(58, 58, 2, 64, 64, 32); g.addColorStop(0, gbMis(cor, GB.cl ? .18 : .42, 1)); g.addColorStop(.55, gbMis(cor, GB.cl ? 0 : .08, 1)); g.addColorStop(1, gbRgba(cor, 1));
+  x.fillStyle = g; x.beginPath(); x.arc(64, 64, 32, 0, 6.2832); x.fill(); return GB.spr[ch] = s;
 }
 function gbCorta(c, s, w) {
   const k = c.font + '|' + s + '|' + Math.round(w); let v = GB.txt.get(k); if (v != null) return v; v = s;
@@ -1790,10 +1794,10 @@ function gbDesenha() {
   c.globalCompositeOperation = K.mod;
   GB.poeira.forEach(p => { c.globalAlpha = .08 + .1 * (1 + Math.sin(t * 1.3 + p.f)); c.fillStyle = K.poeira; c.beginPath(); c.arc(p.x * W, p.y * H, p.s, 0, 6.2832); c.fill(); });
   if (!N.length) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; gbTexto(c, GB.D ? GB.D.vazio : '', W / 2, (GB.topo + H) / 2, '700 14px Nunito, system-ui, sans-serif', K.fraco); return; }
-  const onda = GB.estilo === 'linha', sz = GB.dot * 2.6;
+  const onda = GB.estilo === 'linha', sz = GB.dot * 2; c.imageSmoothingQuality = 'high';
   N.forEach((n, i) => { const luz = gbLuz(n.cor), al = GB.sel < 0 || GB.sel === n.i ? 1 : .22;
-    for (const p of n.ps) { if (p.al < .02) continue; const s = sz * p.s;
-      c.globalAlpha = al * p.al * (GB.cl ? .84 + .16 * (q ? Math.sin(t * 2.3 + p.f) : 1) : .62 + .38 * (q ? Math.sin(t * 2.3 + p.f) : 1)) * (onda ? .7 + .3 * Math.sin(p.x * .05 - t * 3) : 1);
+    for (const p of n.ps) { if (p.al < .02) continue; const s = sz * (.9 + (p.s - .78) * .45);
+      c.globalAlpha = al * p.al * (.86 + .14 * (q ? Math.sin(t * 2.3 + p.f) : 1)) * (onda ? .86 + .14 * Math.sin(p.x * .05 - t * 3) : 1);
       c.drawImage(luz, p.x - s, p.y - s, s * 2, s * 2); } });
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
   const al = i => GB.sel < 0 || GB.sel === i ? 1 : .3;

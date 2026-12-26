@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Gráficos: bolinhas nítidas e fundo rosa (4.97)
+
+O dono, vendo a 4.96: "as bolinhas ficaram embaçadas, ficaram horríveis" e "muda o fundo também". Escolheu o fundo rosa do app ("vamos do 2").
+
+- **Bolinhas nítidas:** cada bolinha agora é cheia, com a borda nítida e só um brilho fraquinho em volta (antes era quase só brilho, com um miolo pequeno). O piscar é leve (a bolinha não apaga mais).
+- **Resolução da tela:** o gráfico usa a resolução total da tela (até 3 pontos por pixel, como no iPhone); antes parava em 2.
+- **Sem mancha branca:** as bolinhas são desenhadas uma por cima da outra, sem somar a luz; no mês a mês, onde elas se juntam, não fica mais uma mancha branca.
+- **Anel em fileiras:** as bolinhas do Anel ficam em fileiras desencontradas (como colmeia), sem uma em cima da outra.
+- **Fundo rosa do app** (`#FFF7F9` → `#F6D6DF`), com as cores das bolinhas mais fortes para aparecerem bem no claro. O código guarda também os fundos preto, vinho, branco e creme (`gbFundo('preto')` etc.).
+
+Testado com números inventados no iPhone, no PC e num celular de 320 px: sem erros e a 60 quadros por segundo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Gráficos de bolinhas vivas no app da Duda (4.96)
 
 O dono: "no app da Duda, eu quero uma opção de gráficos. E esses gráficos, eles vão ser bolinhas, onde eu vou ter 3 opções de bolinhas, tipo círculo, linha ou sei lá. E esses gráficos, eles vão ter tipo, parece que vida, sabe? Vão ser bolinhas que praticamente com vida. E elas são um pouco fluorescentes." Depois corrigiu: "São vários mini bolinhas, entendeu? E elas formam uma unidade." E sobre o fundo: "Não gostei da cor do fundo" (escolheu o fundo preto).
