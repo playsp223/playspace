@@ -1,5 +1,5 @@
 {
-  "versao": "4.97",
+  "versao": "4.98",
   "arquivos": [
     "Duda/convite.js",
     "Duda/cupom.js",
@@ -60,6 +60,8 @@
     "financas/duda.php",
     "financas/festas.js",
     "financas/festas.php",
+    "financas/fluxo.js",
+    "financas/fluxo.php",
     "financas/freelas.js",
     "financas/freelas.php",
     "financas/gestao.js",

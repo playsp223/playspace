@@ -823,6 +823,29 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Finanças: Extras, adiantamento por loja, segmentos nas Contas a pagar e Fluxo de caixa (4.98)
+
+Da reunião do financeiro com o sistema. Só nas Finanças.
+
+**Contas a pagar · despesas por segmento (centro de custo)**
+- Na conta a pagar, o local virou 8 botões: **Play Morumbi, Play Anália, Casa Tom Morumbi, Casa Tom Anália, Festas** (com a unidade: Morumbi ou Anália), **Eventos proprietários, Eventos externos** e **Bolo**; **Outro** abre a filial e o segmento como antes (Escritório, Play Lab, Investimento…). Grava a mesma filial e o mesmo segmento de sempre, então o Painel, a planilha e o app da Duda continuam iguais.
+- Na lista: filtro por segmento, o quadro **Por segmento** (quanto e quantas contas de cada um, o que falta pagar e o que já foi pago) e a coluna **Segmento** com a cor de cada um.
+
+**Fluxo de caixa (menu Financeiro, logo depois de Contas a pagar)**
+- O mês, por unidade: cada **pagamento de festa, de convite, de evento proprietário e de evento externo** que entrou no sistema (dia, hora, cliente, forma, valor) e o que foi devolvido (a venda paga e cancelada depois continua no dia em que foi paga; o devolvido sai no dia do cancelamento).
+- **Conferido no banco** em cada linha (ou o dia todo de uma vez), com quem conferiu e quando; o filtro **Só o que falta conferir**; as somas por tipo e **por forma de pagamento** (para bater com o extrato).
+- **+ Entrada de evento** e **+ Saída de evento**: o que entrou ou saiu de um evento proprietário ou externo (nome do evento, dia, loja, valor, forma, o que foi). Editar e tirar (tirar não apaga: fica guardado quem tirou).
+- O que foi pago às **extras que trabalharam num evento** sai sozinho desse evento; as despesas dos eventos lançadas no app da Duda também aparecem. **Eventos do mês**: entrou, saiu, extras e o resultado de cada evento. Exportar Excel.
+- Servidor: `financas/fluxo.php` (ações `fx_listar`, `fx_conferir`, `fx_mov_salvar`, `fx_mov_tirar`); tabelas `fin_fluxo_conf`, `fin_fluxo_hist` e `fin_eventos_mov`, criadas sozinhas. Tela: `financas/fluxo.js`.
+
+**Extras (antes Freelancers)**
+- O menu e a tela se chamam **Extras**. No cadastro: **Pessoa de fora** ou **Funcionária da Play** (escolhida da lista da equipe); dá para cadastrar quantas pessoas precisar.
+- Em cada dia: **onde trabalhou** (na loja, num evento proprietário ou num evento externo, com o nome do evento) e **pago com** (o adiantamento da loja, sozinho pela data; um adiantamento escolhido; ou pago direto).
+- **Adiantamentos** (antes "Fluxo de caixa" dos freelancers): o dinheiro entregue a uma pessoa para pagar as extras. **Valor enviado por loja: R$ 480,00** (dá para mudar) e **Cada loja** lança um adiantamento para cada loja de uma vez. **Discriminar quem foi paga**: marca quais extras foram pagas com aquele valor (ou pagas direto, ou não pagas), com o total e a sobra que volta por Pix.
+- O PDF e o Excel do mês se chamam Extras e mostram quem recebeu cada adiantamento, quem foi paga com ele e onde cada extra trabalhou.
+
+Testado com dados inventados (festa, convites, eventos, um convite cancelado, duas extras, os adiantamentos das lojas e despesas de cada segmento), no PC e no celular: as contas batem e nenhum erro na tela.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Gráficos: bolinhas nítidas e fundo rosa (4.97)
 
 O dono, vendo a 4.96: "as bolinhas ficaram embaçadas, ficaram horríveis" e "muda o fundo também". Escolheu o fundo rosa do app ("vamos do 2").

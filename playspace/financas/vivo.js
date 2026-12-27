@@ -21,7 +21,7 @@
   async function atualizar() {
     document.body.classList.add('fin-quieto'); const y = scrollY;
     try {
-      if (ABA === 'caixa') await cxCarregar(); else if (ABA === 'festas') await fsCarregar(); else if (ABA === 'freelas') await fzCarregar(); else if (ABA === 'comis') await cmCarregar();
+      if (ABA === 'caixa') await cxCarregar(); else if (ABA === 'festas') await fsCarregar(); else if (ABA === 'freelas') await fzCarregar(); else if (ABA === 'fluxo') await fxCarregar(); else if (ABA === 'comis') await cmCarregar();
       else if (ABAS_GESTAO.includes(ABA)) { try { gPoeListas(await api('fl_listas')); } catch (e) { /* fica a de antes */ }
         const f = { lanc: () => carregarLanc(true), relat: carregarRel, fin: carregarPainel, pagar: carregarPagar, forn: carregarForn, custos: carregarCustos }[ABA]; if (f) await f(); }
       else await carregar();

@@ -30,6 +30,31 @@ const FL_LISTAS = [
 ];
 const FL_UNIDADES = ['Morumbi', 'Anália Franco'];
 const FL_COM_LOCAL = ['Play', 'Casa Tom'];
+/* Play Space 4.98 (a reunião da Renata, do financeiro, com o Zé, do sistema): as despesas por SEGMENTO, para saber de onde vem cada
+   despesa e mostrar os gastos por centro de custo. Os 8 segmentos e como cada um fica gravado (a filial e o segmento de sempre, para o
+   relatório, os Custos por empresa e o app da Duda continuarem iguais). As Festas levam a unidade escolhida (ficam no Play dela na Duda). */
+const FL_SEG8 = [
+  'play_mor' => ['Play Morumbi', 'Morumbi', 'Play'],
+  'play_ana' => ['Play Anália', 'Anália Franco', 'Play'],
+  'tom_mor' => ['Casa Tom Morumbi', 'Morumbi', 'Casa Tom'],
+  'tom_ana' => ['Casa Tom Anália', 'Anália Franco', 'Casa Tom'],
+  'festas' => ['Festas', '', 'Festas'],
+  'ev_prop' => ['Eventos proprietários', 'Eventos Proprietário', 'Eventos Proprietário'],
+  'ev_ext' => ['Eventos externos', 'Evento Externo', 'Evento Externo'],
+  'bolo' => ['Bolo', 'Bolo', 'Bolo'],
+];
+/* o segmento (dos 8) de uma despesa, pela filial e pelo segmento gravados; '' = outro (Escritório, Play Lab, Investimento…) */
+function flSeg8(string $filial, string $segmento): string {
+  $f = mb_strtolower(flTxt($filial)); $s = mb_strtolower(flTxt($segmento));
+  $mor = str_contains($f, 'morumbi'); $ana = str_contains($f, 'anália') || str_contains($f, 'analia');
+  if ($s === 'festas') return 'festas';
+  if ($s === 'eventos proprietário' || ($s === '' && $f === 'eventos proprietário')) return 'ev_prop';
+  if ($s === 'evento externo' || ($s === '' && $f === 'evento externo')) return 'ev_ext';
+  if ($s === 'bolo' || ($s === '' && $f === 'bolo')) return 'bolo';
+  if ($s === 'casa tom' || ($s === '' && str_starts_with($f, 'casa tom'))) return $mor ? 'tom_mor' : ($ana ? 'tom_ana' : '');
+  if ($s === 'play') return $mor ? 'play_mor' : ($ana ? 'play_ana' : '');
+  return '';
+}
 
 function flPreparar(): void {
   static $ok = false; if ($ok) return; $ok = true;
@@ -127,7 +152,8 @@ function flPublico(array $l): array {
     'criado_por' => (string)$l['criado_por'], 'criado_em' => (string)$l['criado_em'], 'alterado_por' => (string)$l['alterado_por'], 'alterado_em' => (string)$l['alterado_em'],
     'fornecedor_id' => (int)($l['fornecedor_id'] ?? 0), 'fornecedor' => (string)($l['fornecedor'] ?? ''), 'situacao' => (string)($l['situacao'] ?? 'pago') ?: 'pago', 'vencimento' => (string)($l['vencimento'] ?? ''),
     'pago_em' => (string)($l['pago_em'] ?? '') ?: ((string)($l['situacao'] ?? 'pago') === 'aberto' ? '' : (string)$l['data']),
-    'serie' => (string)($l['serie'] ?? ''), 'serie_n' => (int)($l['serie_n'] ?? 0), 'serie_tot' => (int)($l['serie_tot'] ?? 0), 'divisao' => (string)($l['divisao'] ?? '')];
+    'serie' => (string)($l['serie'] ?? ''), 'serie_n' => (int)($l['serie_n'] ?? 0), 'serie_tot' => (int)($l['serie_tot'] ?? 0), 'divisao' => (string)($l['divisao'] ?? ''),
+    'seg8' => flSeg8((string)$l['filial'], (string)$l['segmento'])];   /* 4.98: o segmento (dos 8) */
 }
 /* 3.61: a conta dividida entre as empresas: cada linha leva as partes (a empresa, o segmento, o valor e a situação de cada uma) */
 function flComDiv(array $L): array {

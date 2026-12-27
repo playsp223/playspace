@@ -191,6 +191,19 @@ td.g-pos, b.g-pos { color: var(--ok); } b.g-neg { color: var(--bad); } td.g-mdes
 tr.g-dia td { background: var(--soft); padding: 7px 10px; font-size: 13px; } tr.g-dia td span { color: var(--ink-2); margin-left: 10px; font-weight: 600; }
 td small.g-obs { margin-top: 2px; } td .sub { font-size: 12.5px; color: var(--ink-3); }
 .g-cards { margin-bottom: 0; }
+/* 4.98: os segmentos (centro de custo) das despesas: a escolha na despesa, a etiqueta na lista, o filtro e o total de cada um */
+.g-seg8-l { display: flex; flex-wrap: wrap; gap: 6px; } .g-seg8-l button { --c: #A39B91; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); font: 700 13px/1 inherit; color: var(--ink-2); cursor: pointer; }
+.g-seg8-l button i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; } .g-seg8-l button.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--card)); color: var(--ink); }
+.g-seg8-u { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; } .g-outro { display: contents; } .g-outro[hidden] { display: none; }
+.g-seg8c { --c: #A39B91; display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: color-mix(in srgb, var(--c) 78%, #222); white-space: nowrap; }
+.g-seg8c.outro { color: var(--ink-2); background: var(--soft); font-weight: 700; }
+.ap-segf { margin-top: 8px; } .ap-segf .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.ap-seg { padding: 16px 18px; margin-bottom: 14px; } .ap-seg-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .ap-seg h3 { margin: 0 0 10px; font: 800 16px/1.2 var(--display); } .ap-seg h3 small { font: 600 12.5px/1 inherit; color: var(--ink-3); }
+.ap-seg-barra { display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--soft); margin-bottom: 10px; } .ap-seg-barra i { display: block; height: 100%; }
+.ap-seg-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.ap-seg-i { display: grid; grid-template-columns: 10px 1fr auto; grid-template-rows: auto auto; column-gap: 9px; align-items: center; text-align: left; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); font: inherit; color: inherit; cursor: pointer; }
+.ap-seg-i > i { width: 10px; height: 10px; border-radius: 50%; grid-row: 1 / span 2; } .ap-seg-i span { min-width: 0; grid-row: 1 / span 2; } .ap-seg-i span b { display: block; font-size: 13.5px; } .ap-seg-i span small { display: block; color: var(--ink-3); font-size: 11.5px; font-weight: 600; }
+.ap-seg-i > b { font-size: 14px; } .ap-seg-i em { font-style: normal; font-size: 11.5px; color: var(--ink-3); font-weight: 700; text-align: right; } .ap-seg-i.on { border-color: var(--brand); background: var(--soft); }
 .g-seg2 { display: inline-flex; background: var(--soft); border-radius: 999px; padding: 3px; gap: 2px; } .g-seg2 button { border: 0; background: none; height: 36px; padding: 0 20px; border-radius: 999px; font-weight: 700; color: var(--ink-2); cursor: pointer; } .g-seg2 button.on { background: var(--card); color: var(--ink); box-shadow: var(--sombra); }
 .btn.g-mini { height: 32px; padding: 0 12px; font-size: 13px; margin: 0; width: auto; }
 .link.g-ir { margin: 0; padding: 4px 0; }
@@ -533,6 +546,45 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .fz-pg { min-width: 120px; } .fz-pg .fz-pv { width: 90px; margin-left: 6px; } .fz-dif { display: block; color: var(--warn); font-size: 11.5px; font-weight: 700; margin-top: 2px; }
 .fz-tg { height: 30px; border-radius: 999px; border: 1.5px solid rgba(194, 65, 42, .35); background: #FFF4F0; color: var(--bad); font: 700 12.5px/1 inherit; padding: 0 12px; cursor: pointer; }
 .fz-tg.sim { border-color: rgba(63, 143, 94, .4); background: var(--ok-bg, #DDEFE3); color: var(--ok); }
+/* 4.98: o Fluxo de caixa: festa (dourado), convite (verde-água), evento proprietário (azul), evento externo (roxo) */
+.fx-c-festa { --c: #C98A0B; } .fx-c-conv { --c: #0f766e; } .fx-c-prop { --c: #2563eb; } .fx-c-ext { --c: #7c3aed; }
+.fx-tipos { margin-top: 8px; } .fx-tipos .chip i, .fx-t i, .fx-tp i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+.fx-t { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: color-mix(in srgb, var(--c) 80%, #222); white-space: nowrap; }
+.fx-tps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0 0 14px; }
+.fx-tp { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); font: inherit; color: inherit; cursor: pointer; box-shadow: inset 4px 0 var(--c); }
+.fx-tp span:first-child { display: flex; align-items: center; } .fx-tp .num { font: 800 19px/1.2 var(--display); } .fx-tp small { color: var(--ink-3); font-size: 12px; font-weight: 600; } .fx-tp.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, var(--card)); }
+.fx-formas, .fx-evs { padding: 16px 18px; margin-bottom: 14px; } .fx-formas h3, .fx-evs h3 { margin: 0 0 10px; font: 800 16px/1.2 var(--display); } .fx-formas h3 small, .fx-evs h3 small { font: 600 12.5px/1 inherit; color: var(--ink-3); }
+.fx-fl { display: flex; flex-wrap: wrap; gap: 8px; } .fx-f { background: var(--soft); border-radius: 12px; padding: 8px 12px; min-width: 150px; } .fx-f b { display: block; font-size: 12px; color: var(--ink-2); } .fx-f .num { font: 800 16px/1.3 var(--display); } .fx-f small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+.fx-tab { min-width: 860px; } .fx-tab td.fx-it { white-space: normal; min-width: 240px; } .fx-it small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; } .fx-evt { min-width: 520px; }
+.fx-pos { color: var(--ok); } .fx-neg { color: var(--bad); } .fx-tab tr.fx-conf td { background: color-mix(in srgb, var(--ok-bg, #DDEFE3) 45%, transparent); }
+.fx-dia td { white-space: normal; } .fx-dia .link { margin-left: 12px; padding: 0; width: auto; display: inline; font-weight: 700; } .fx-ok { margin-left: 12px; color: var(--ok); font-weight: 700; font-size: 12.5px; }
+.fx-tela .lista-acoes .btn { width: auto; height: 40px; margin: 0; padding: 0 16px; }
+.fx-tab .fz-x .fx-ed { font-size: 12.5px; font-weight: 700; color: var(--brand); } .fx-tps { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+@media (max-width: 760px) {
+  .fx-fl { display: grid; grid-template-columns: 1fr 1fr; } .fx-f { min-width: 0; }
+  .fx-evt { min-width: 0; font-size: 12.5px; } .fx-evt td, .fx-evt th { padding: 8px 5px; } .fx-evt td:first-child { white-space: normal; } .fx-evt th:nth-child(4), .fx-evt td:nth-child(4) { display: none; }
+  .fx-tab { min-width: 0; } .fx-tab thead { display: none; }
+  .fx-tab tbody tr:not(.fx-dia) { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "tipo tipo conf" "it it it" "h f val" "x x x"; gap: 6px 10px; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  .fx-tab tbody tr:not(.fx-dia) td { border: 0; padding: 0; white-space: normal; }
+  .fx-tab tbody td:nth-child(1) { grid-area: h; color: var(--ink-3); } .fx-tab tbody td:nth-child(2) { grid-area: tipo; } .fx-tab tbody td:nth-child(3) { grid-area: it; min-width: 0; }
+  .fx-tab tbody td:nth-child(4) { grid-area: f; color: var(--ink-3); } .fx-tab tbody td:nth-child(5), .fx-tab tbody td:nth-child(6) { grid-area: val; text-align: right; } .fx-tab tbody td:nth-child(7) { grid-area: conf; }
+  .fx-tab tbody td:nth-child(8) { grid-area: x; text-align: right; } .fx-tab tbody td:nth-child(8):empty { display: none; }
+  .fx-tab tbody tr.fx-conf { background: color-mix(in srgb, var(--ok-bg, #DDEFE3) 45%, transparent); } .fx-tab tbody tr.fx-conf td { background: none; }
+  .fx-evt th { font-size: 10px; letter-spacing: 0; } .fx-evt td.v, .fx-evt th.v { padding-left: 2px; padding-right: 2px; font-size: 12px; }
+  .fx-tab tr.fx-dia td { display: block; padding: 8px 10px; } .fx-tab tfoot tr { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 10px; } .fx-tab tfoot td { border: 0; padding: 0; } .fx-tab tfoot td:empty { display: none; }
+}
+/* 4.98: as Extras: funcionária ou de fora, onde trabalhou (loja, evento externo roxo, evento proprietário azul) e de onde saiu o pagamento */
+.fz-tipo { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; color: #2f6b47; background: var(--ok-bg, #DDEFE3); border-radius: 999px; padding: 2px 8px; margin: 3px 0 0; }
+.fz-quem .fz-tipo { margin-top: 4px; } .fz-sem-i .fz-tipo { margin: 0 4px; }
+.fz-ev { display: inline-block; margin-top: 4px; border: 0; border-radius: 999px; padding: 2px 9px; font: 700 11.5px/1.5 inherit; background: var(--soft); color: var(--ink-2); cursor: pointer; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+span.fz-ev { cursor: default; } td > .fz-ev { display: block; width: max-content; }
+.fz-ev.ext { background: rgba(124, 58, 237, .12); color: #6d28d9; } .fz-ev.prop { background: rgba(37, 99, 235, .12); color: #1d4ed8; }
+.fz-pcom { display: flex; align-items: center; gap: 6px; margin-top: 5px; } .fz-pcom small { color: var(--ink-3); font-weight: 700; font-size: 11px; text-transform: uppercase; }
+.fz-pcom select { height: 28px; max-width: 190px; border-radius: 8px; border: 1px solid rgba(59, 59, 59, .16); background: var(--card); font: inherit; font-size: 12px; padding: 0 6px; }
+.fz-onde { margin: 0 0 8px; } .fz-onde .chip { cursor: pointer; }
+.ff-lote { min-width: 0; } .ff-lote .inp { height: 38px; margin: 0; } .ff-lote input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
+.ff-disc { border-top: 1px solid var(--line); margin-top: 4px; } .ffd-l { padding: 10px 0; border-bottom: 1px solid var(--line); } .ffd-q { line-height: 1.5; } .ffd-q .fz-ev { white-space: normal; }
+.ffd-c { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; } .ffd-c .fz-uni { flex: 1 1 160px; max-width: 220px; } .ffd-v { display: inline-flex; align-items: center; gap: 6px; } .ffd-v .fz-in { width: 92px; }
 /* 2.9: o fluxo de caixa dos freelancers */
 .cp-box { border: 1px dashed rgba(59, 59, 59, .2); border-radius: 14px; padding: 12px 14px; background: var(--soft); }   /* 3.0: o comprovante */
 .cp-linha { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 6px; } .cp-linha .link { margin: 0; padding: 0 4px; display: inline; } .cp-atual small { color: var(--ink-3); }
@@ -846,22 +898,23 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.97"></script>
-<script src="gestao2.js?v=4.97"></script>
-<script src="planilhas.js?v=4.97"></script>
-<script src="caixa.js?v=4.97"></script>
-<script src="festas.js?v=4.97"></script>
-<script src="freelas.js?v=4.97"></script>
-<script src="adiant.js?v=4.97"></script>
-<script src="comissoes.js?v=4.97"></script>
-<script src="clientes.js?v=4.97"></script>
-<script src="comprovantes.js?v=4.97"></script>
-<script src="contas.js?v=4.97"></script>
-<script src="animacoes.js?v=4.97"></script>
-<script src="menu.js?v=4.97"></script>
-<script src="meta.js?v=4.97"></script>
-<script src="vivo.js?v=4.97"></script>
-<script src="datas.js?v=4.97"></script>
+<script src="gestao.js?v=4.98"></script>
+<script src="gestao2.js?v=4.98"></script>
+<script src="planilhas.js?v=4.98"></script>
+<script src="caixa.js?v=4.98"></script>
+<script src="festas.js?v=4.98"></script>
+<script src="freelas.js?v=4.98"></script>
+<script src="fluxo.js?v=4.98"></script>
+<script src="adiant.js?v=4.98"></script>
+<script src="comissoes.js?v=4.98"></script>
+<script src="clientes.js?v=4.98"></script>
+<script src="comprovantes.js?v=4.98"></script>
+<script src="contas.js?v=4.98"></script>
+<script src="animacoes.js?v=4.98"></script>
+<script src="menu.js?v=4.98"></script>
+<script src="meta.js?v=4.98"></script>
+<script src="vivo.js?v=4.98"></script>
+<script src="datas.js?v=4.98"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -894,6 +947,7 @@ const IC = {
   conta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   painel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5" rx="2"/><rect x="13.5" y="11" width="7.5" height="10" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></svg>',
   pagar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/></svg>',
+  fluxo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14M3.5 14.5 7 18l3.5-3.5"/><path d="M17 20V6M13.5 9.5 17 6l3.5 3.5"/></svg>',   /* 4.98: o Fluxo de caixa */
   forn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></svg>',
   caixa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-2.5-1.6L14 21l-2-1.6L10 21l-2.5-1.6L5 21z"/><path d="M8.5 11.5l2.4 2.4L15.5 9"/></svg>',
   festas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c3.2 0 5.8 2.7 5.8 6.1 0 3.5-2.6 6.6-5.8 6.6s-5.8-3.1-5.8-6.6c0-3.4 2.6-6.1 5.8-6.1z"/><path d="M10.7 15.4l-.9 1.9h4.4l-.9-1.9"/><path d="M12 17.3c0 1.7 1.7 1.6 1.7 3.4"/></svg>',
@@ -903,8 +957,8 @@ const IC = {
   custos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5a9 9 0 0 1 5.5 5.5H15z"/></svg>'   /* 3.61: custos por empresa */
 };
 /* 2.1: o menu em dois grupos: a loja (os números do caixa do Play Space) e o financeiro (o que o financeiro lança e controla) */
-const ABAS = [['caixa', 'Controle de caixa', IC.caixa, 'caixa'], ['festas', 'Festas', IC.festas, 'caixa'], ['freelas', 'Freelancers', IC.freelas, 'caixa'], ['adiant', 'Adiantamento', IC.adiant, 'caixa'], ['comis', 'Comissões', IC.comis, 'caixa'], ['geral', 'Visão geral', IC.geral, 'loja'], ['vendas', 'Vendas e pacotes', IC.vendas, 'loja'], ['canc', 'Cancelamentos', IC.canc, 'loja'], ['desc', 'Descontos', IC.desc, 'loja'], ['notas', 'Notas fiscais', IC.nota, 'loja'], ['emitir', 'Emitir nota', IC.emitir, 'loja'],
-  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['custos', 'Custos por empresa', IC.custos, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'], 
+const ABAS = [['caixa', 'Controle de caixa', IC.caixa, 'caixa'], ['festas', 'Festas', IC.festas, 'caixa'], ['freelas', 'Extras', IC.freelas, 'caixa'], ['adiant', 'Adiantamento', IC.adiant, 'caixa'], ['comis', 'Comissões', IC.comis, 'caixa'], ['geral', 'Visão geral', IC.geral, 'loja'], ['vendas', 'Vendas e pacotes', IC.vendas, 'loja'], ['canc', 'Cancelamentos', IC.canc, 'loja'], ['desc', 'Descontos', IC.desc, 'loja'], ['notas', 'Notas fiscais', IC.nota, 'loja'], ['emitir', 'Emitir nota', IC.emitir, 'loja'],
+  ['fin', 'Painel financeiro', IC.painel, 'fin'], ['lanc', 'Lançamentos', IC.lanc, 'fin'], ['pagar', 'Contas a pagar', IC.pagar, 'fin'], ['fluxo', 'Fluxo de caixa', IC.fluxo, 'fin'], ['forn', 'Fornecedores', IC.forn, 'fin'], ['plan', 'Planilhas', IC.plan, 'fin'], ['custos', 'Custos por empresa', IC.custos, 'fin'], ['relat', 'Relatório financeiro', IC.relat, 'fin'], 
   ['conta', 'Conta', IC.conta, 'conta']];
 const GRUPOS_MENU = { loja: 'Loja · caixa do sistema', fin: 'Financeiro' };
 const ABAS_GESTAO = ['fin', 'lanc', 'pagar', 'forn', 'plan', 'relat', 'custos'];
@@ -1017,7 +1071,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.97';
+const PS_PAGINA = '4.98';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;
@@ -1089,7 +1143,8 @@ function desenhar() {
   const cc = $('[data-cont-canc]'); if (cc) { const n = D ? somaUni().cancN || 0 : 0; cc.hidden = !n; cc.textContent = n; }
   if (ABA === 'caixa') { if (!$('#tela .cx-tela')) caixaDesenhar(); return; }
   if (ABA === 'adiant') { if (!$('#tela .ad-tela')) adiantDesenhar(); return; }   /* 4.3: o adiantamento por unidade (adiant.js) */
-  if (ABA === 'freelas') { if (!$('#tela .fz-tela')) freelasDesenhar(); return; }   /* 2.6: os freelancers (freelas.js) */
+  if (ABA === 'freelas') { if (!$('#tela .fz-tela')) freelasDesenhar(); return; }   /* 2.6: os freelancers (freelas.js); 4.98: as Extras */
+  if (ABA === 'fluxo') { if (!$('#tela .fx-tela')) fluxoDesenhar(); return; }   /* 4.98: o Fluxo de caixa das festas, dos convites e dos eventos (fluxo.js) */
   if (ABA === 'comis') { if (!$('#tela .cm-tela')) comissoesDesenhar(); return; }   /* 2.8: as comissões (comissoes.js) */
   if (ABA === 'festas') { if (!$('#tela .fs-tela')) festasDesenhar(); return; }   /* 2.3: as festas (festas.js): também não redesenha por cima do que está sendo digitado */   /* 2.2: o controle de caixa (caixa.js): não redesenha por cima do que está sendo digitado */
   if (ABA === 'emitir') { if (!$('#tela .nfe-tela')) notasEmbutidas(); return; }   /* 3.3: o Play Space Notas aqui dentro */
@@ -1389,7 +1444,7 @@ function telaConta() {
     <div class="lista-acoes" style="margin-top:12px"><button class="btn btn-brand" id="em-salvar">Salvar</button><button class="btn btn-ghost" id="em-hoje">Mandar agora o de hoje</button><button class="btn btn-ghost" id="em-ontem">Mandar o de ontem</button></div>
     <p class="dica" id="em-status">Carregando…</p></div>
   ${EU.principal ? `<div class="cartao"><div class="cab-cartao"><div><h2>Quem vê as Finanças</h2><p class="expl">Só quem tem um acesso aqui entra. A equipe do Play Space não entra com o login de lá.</p></div><button class="btn btn-ghost" id="c-novo">+ Criar acesso</button></div><div id="c-lista"><div class="vazio">Carregando…</div></div></div>` : ''}
-  ${EU.principal ? `<div class="cartao" id="c-zerar"><div class="cab-cartao"><div><h2>Começar as Finanças do zero</h2><p class="expl">Para a implantação: apaga o movimento das Finanças (lançamentos, comprovantes, o controle de caixa, as festas lançadas, os dias e o fluxo dos freelancers, as planilhas e o adiantamento). Ficam os acessos, as regras das comissões, as metas, os valores e os e-mails. O Notas não é mexido. Antes de apagar, o sistema guarda uma cópia.</p></div><button class="btn btn-ghost" id="z-abrir" style="color:var(--bad);border-color:var(--bad-bg)">Zerar as Finanças…</button></div><p class="dica" id="z-agora">Carregando…</p></div>` : ''}`;
+  ${EU.principal ? `<div class="cartao" id="c-zerar"><div class="cab-cartao"><div><h2>Começar as Finanças do zero</h2><p class="expl">Para a implantação: apaga o movimento das Finanças (lançamentos, comprovantes, o controle de caixa, as festas lançadas, os dias e os adiantamentos das extras, as planilhas e o adiantamento). Ficam os acessos, as regras das comissões, as metas, os valores e os e-mails. O Notas não é mexido. Antes de apagar, o sistema guarda uma cópia.</p></div><button class="btn btn-ghost" id="z-abrir" style="color:var(--bad);border-color:var(--bad-bg)">Zerar as Finanças…</button></div><p class="dica" id="z-agora">Carregando…</p></div>` : ''}`;
 }
 async function ligarConta() {
   $('#c-sair').onclick = async () => { try { await api('sair'); } catch (e) { /* já saiu */ } EU = null; D = null; telaEntrar('entrar'); };
@@ -1414,20 +1469,20 @@ async function ligarConta() {
 const zNum = (n, um, varios) => `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`;
 function zFrase(a) {
   const p = [a.lancamentos && zNum(a.lancamentos, 'lançamento', 'lançamentos'), a.comprovantes && zNum(a.comprovantes, 'comprovante', 'comprovantes'), a.caixa && zNum(a.caixa, 'conferência do caixa', 'conferências do caixa'),
-    a.festas && zNum(a.festas, 'festa lançada', 'festas lançadas'), a.freela_dias && zNum(a.freela_dias, 'dia ou fluxo de freelancer', 'dias e fluxos de freelancers'), a.planilhas && zNum(a.planilhas, 'planilha', 'planilhas'), a.adiant && zNum(a.adiant, 'lançamento do adiantamento', 'lançamentos do adiantamento')].filter(Boolean);
+    a.festas && zNum(a.festas, 'festa lançada', 'festas lançadas'), a.freela_dias && zNum(a.freela_dias, 'dia ou adiantamento de extra', 'dias e adiantamentos de extras'), a.planilhas && zNum(a.planilhas, 'planilha', 'planilhas'), a.adiant && zNum(a.adiant, 'lançamento do adiantamento', 'lançamentos do adiantamento')].filter(Boolean);
   return p.length ? p.join(', ') : 'nenhum movimento';
 }
 async function ligarZerar() {
   const box = $('#z-agora'), bt = $('#z-abrir'); if (!box || !bt) return; let P = null;
   const mostra = async () => { try { P = await api('fin_zerar_previa'); const a = P.agora, u = P.ultima;
-      box.innerHTML = `Hoje nas Finanças: <b>${esc(zFrase(a))}</b> · ${esc(zNum(a.fornecedores, 'fornecedor', 'fornecedores'))} e ${esc(zNum(a.freelas, 'freelancer cadastrado', 'freelancers cadastrados'))}.`
+      box.innerHTML = `Hoje nas Finanças: <b>${esc(zFrase(a))}</b> · ${esc(zNum(a.fornecedores, 'fornecedor', 'fornecedores'))} e ${esc(zNum(a.freelas, 'extra cadastrada', 'extras cadastradas'))}.`
         + (u ? `<br>Zerada por último em ${esc(String(u.em).slice(8, 10) + '/' + String(u.em).slice(5, 7) + '/' + String(u.em).slice(0, 4) + ' às ' + String(u.em).slice(11, 16))} por ${esc(u.por)}.` : ''); }
     catch (e) { box.textContent = e.message; } };
   await mostra();
   bt.onclick = () => { if (!P) return; const a = P.agora;
     folha('Zerar as Finanças', `<p class="dica">Vai apagar: <b>${esc(zFrase(a))}</b>. Não tem volta pela tela (o sistema guarda uma cópia antes).</p>
       <label class="chk"><input type="checkbox" id="z-forn"> <span>Também os fornecedores (${a.fornecedores.toLocaleString('pt-BR')})</span></label>
-      <label class="chk"><input type="checkbox" id="z-frel"> <span>Também os freelancers cadastrados (${a.freelas.toLocaleString('pt-BR')})</span></label>
+      <label class="chk"><input type="checkbox" id="z-frel"> <span>Também as extras cadastradas (${a.freelas.toLocaleString('pt-BR')})</span></label>
       <label class="lbl" for="z-senha">Sua senha, para confirmar</label><input class="inp" id="z-senha" type="password" autocomplete="current-password">`, 'Zerar as Finanças',
       async () => { const s = $('#z-senha').value; if (!s) throw new Error('Digite a sua senha para confirmar.');
         const r = await api('fin_zerar', { senha: s, fornecedores: $('#z-forn').checked, freelas: $('#z-frel').checked }); D = null; aviso('Finanças zeradas ✓'); try { await carregar(); } catch (e) { /* a tela se acerta na próxima */ } mostra(); }); };
@@ -1447,7 +1502,7 @@ async function ligarEmail() {
 /* 4.4 (1.93): a barra de baixo do celular (modelo "Center FAB" do dono): Caixa, Visão, o + no meio, Painel e Menu. O + abre "O que você quer
    lançar?"; o Menu abre todas as telas, nos grupos do menu do computador */
 const TB_NA_BARRA = ['caixa', 'geral', 'fin'];
-const TB_ROT = { caixa: 'Caixa', festas: 'Festas', freelas: 'Freelas', adiant: 'Adiant.', comis: 'Comissões', geral: 'Visão', lanc: 'Lançar', relat: 'Relatório', vendas: 'Vendas', canc: 'Cancelados', desc: 'Descontos', emitir: 'Emitir NF', notas: 'Notas', conta: 'Conta', fin: 'Painel', pagar: 'A pagar', forn: 'Fornec.', plan: 'Planilhas' };
+const TB_ROT = { caixa: 'Caixa', festas: 'Festas', freelas: 'Extras', fluxo: 'Fluxo', adiant: 'Adiant.', comis: 'Comissões', geral: 'Visão', lanc: 'Lançar', relat: 'Relatório', vendas: 'Vendas', canc: 'Cancelados', desc: 'Descontos', emitir: 'Emitir NF', notas: 'Notas', conta: 'Conta', fin: 'Painel', pagar: 'A pagar', forn: 'Fornec.', plan: 'Planilhas' };
 const TB_IC = {
   mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h16M4 12h16M4 17.5h11"/></svg>',
@@ -1457,7 +1512,7 @@ function tbHtml() {
   const it = (k, rot, ic) => `<button type="button" class="tb-it" data-aba="${k}">${ic}<span>${rot}</span></button>`;
   const grupos = []; ABAS.forEach(([k, n, ic, g0]) => { const g = g0 === 'conta' ? 'fin' : g0; let x = grupos.find(y => y.g === g);   /* (a Conta vai na última linha do Financeiro: o Menu cabe sem rolar) */ if (!x) { x = { g, itens: [] }; grupos.push(x); } x.itens.push([k, n, ic]); });
   const nomeG = { caixa: 'Caixa e equipe', loja: GRUPOS_MENU.loja, fin: GRUPOS_MENU.fin };
-  const lancar = [['despesa', 'Despesa', 'Conta, compra ou gasto', TB_IC.despesa], ['receita', 'Receita', 'Dinheiro que entrou', TB_IC.receita], ['adiant', 'Adiantamento', 'Colocar valor ou lançar gasto da unidade', IC.adiant], ['freelas', 'Freelancer', 'Lançar os dias e pagar', IC.freelas]];
+  const lancar = [['despesa', 'Despesa', 'Conta, compra ou gasto', TB_IC.despesa], ['receita', 'Receita', 'Dinheiro que entrou', TB_IC.receita], ['adiant', 'Adiantamento', 'Colocar valor ou lançar gasto da unidade', IC.adiant], ['freelas', 'Extra', 'Lançar os dias e pagar', IC.freelas]];
   return `<span class="tb-sombra" aria-hidden="true"><span class="tb-fundo"></span></span>
     ${it('caixa', 'Caixa', IC.caixa)}${it('geral', 'Visão', IC.geral)}<span class="tb-meio" aria-hidden="true"></span>${it('fin', 'Painel', IC.painel)}
     <button type="button" class="tb-it" data-menu aria-expanded="false" aria-controls="tb-menu">${TB_IC.menu}<span>Menu</span></button>

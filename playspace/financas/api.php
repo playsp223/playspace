@@ -23,6 +23,7 @@ require __DIR__ . '/comprovantes.php';   /* 3.0: o comprovante das despesas */
 require __DIR__ . '/adiant.php';   /* 4.3: o adiantamento por unidade */
 require __DIR__ . '/duda.php';   /* Play Space 4.03: o Relatório Duda (o app da dona, a pasta Duda) */
 require __DIR__ . '/contasmes.php';   /* Play Space 4.04: gerar as contas do mês (nas Contas a pagar) */
+require __DIR__ . '/fluxo.php';   /* Play Space 4.98: o Fluxo de caixa das festas, dos convites e dos eventos */
 set_exception_handler(function (Throwable $e) { registrarErro('[financas] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 const FIN_VERSAO = '5.5';
 
@@ -394,7 +395,16 @@ if ($acao === 'ad_tirar') responder(adTirar($in, $eu));
 if ($acao === 'ff_salvar') responder(ffSalvar($in, $eu));   /* 2.9: o fluxo de caixa dos freelancers */
 if ($acao === 'ff_devolver') responder(ffDevolver($in, $eu));
 if ($acao === 'ff_tirar') responder(ffTirar($in, $eu));
-if ($acao === 'fz_pdf') pbSaida(fzPdf($in), 'play-space-freelancers-' . fzMes($in['mes'] ?? '') . '.pdf');
+if ($acao === 'ff_candidatos') responder(ffCandidatos($in));   /* 4.98: as Extras: quem foi pago com o adiantamento */
+if ($acao === 'ff_discriminar') responder(ffDiscriminar($in, $eu));
+if ($acao === 'ff_lote') responder(ffLote($in, $eu));   /* 4.98: o adiantamento de cada loja de uma vez */
+if ($acao === 'fz_adiant_padrao') responder(fzAdiantPadraoSalvar($in, $eu));   /* 4.98: o valor que vai para cada loja (R$ 480) */
+/* ---------- Play Space 4.98: o Fluxo de caixa (festas, convites e eventos; o conferido no banco) ---------- */
+if ($acao === 'fx_listar') responder(fxListar($in));
+if ($acao === 'fx_conferir') responder(fxConferir($in, $eu));
+if ($acao === 'fx_mov_salvar') responder(fxMovSalvar($in, $eu));
+if ($acao === 'fx_mov_tirar') responder(fxMovTirar($in, $eu));
+if ($acao === 'fz_pdf') pbSaida(fzPdf($in), 'play-space-extras-' . fzMes($in['mes'] ?? '') . '.pdf');   /* 4.98: os Freelancers viraram as Extras */
 if ($acao === 'fs_pdf') pbSaida(fsPdf($in), 'play-space-festas-' . fsMes($in['mes'] ?? '') . '.pdf');
 if ($acao === 'fs_pdf_ano') pbSaida(fsPdfAno($in), 'play-space-festas-' . preg_replace('/\D/', '', (string)($in['ano'] ?? '')) . '.pdf');   /* 3.37: o relatório só de festas do ano, com o total */
 if ($acao === 'cx_rel_pdf') { $de_ = cxDiaOk($in['de'] ?? ''); $ate_ = cxDiaOk($in['ate'] ?? $de_); pbSaida(cxRelPdf($in), 'play-space-caixa-' . ($de_ === $ate_ ? $de_ : $de_ . '-a-' . $ate_) . '.pdf'); }

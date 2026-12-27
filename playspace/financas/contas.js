@@ -70,7 +70,7 @@ function gDivLigar(f) {
     $('[data-dvx]', p).onclick = () => { p.remove(); conta(); }; });
   const add = (fi, sg) => { lista.insertAdjacentHTML('beforeend', `<div class="g-div-p"><select class="inp" data-dvf aria-label="Empresa">${opc(L.filial, fi, '— empresa —')}</select><select class="inp" data-dvs aria-label="Segmento">${opc(L.segmento, sg, '— segmento —')}</select><input class="inp" data-dvv inputmode="decimal" placeholder="0,00" aria-label="Valor desta parte"><input class="inp" data-dvp inputmode="decimal" placeholder="%" aria-label="Porcentagem desta parte"><button type="button" class="link g-div-x" data-dvx aria-label="Tirar esta parte" title="Tirar esta parte">✕</button></div>`); liga(); };
   const segAgora = () => ($('#g-seg', f) || {}).value || '';
-  sw.onchange = () => { box.hidden = !sw.checked; ['g-filial', 'g-seg'].forEach(id => { const c = $('#' + id, f); if (c && c.closest('.g-c')) c.closest('.g-c').hidden = sw.checked; });
+  sw.onchange = () => { box.hidden = !sw.checked; ['g-filial', 'g-seg'].forEach(id => { const c = $('#' + id, f); if (c && c.closest('.g-c')) c.closest('.g-c').hidden = sw.checked; }); const s8 = $('.g-seg8', f); if (s8) s8.hidden = sw.checked;   /* 4.98 */
     if (sw.checked && !P().length) { GDIV_PADRAO.forEach(fi => add(fi, segAgora() || 'Play')); igual(); } else conta(); };
   $('[data-gdv="mais"]', f).onclick = () => { const vs = P().map(p => $('[data-dvv]', p).value), eram = vs.every(v => v === vs[0]); add('', segAgora()); if (eram) igual(); else conta(); };
   $('[data-gdv="igual"]', f).onclick = igual;
@@ -248,7 +248,7 @@ function apBaixarExcel() {
    A vista: as a pagar, as pagas ou todas (as duas juntas). As datas: todas, o mês ou o dia (a pagar e todas: pelo vencimento; pagas: pelo dia do pagamento). */
 GS.pagarPer = 'tudo'; GS.pagarDia = '';
 const apPer = () => GS.pagarPer || 'tudo';
-function apPedido() { const q = GS.pagarVer === 'pagas' || GS.pagarVer === 'todas' ? { ver: GS.pagarVer } : {}, p = apPer(); if (p === 'dia') q.dia = GS.pagarDia || gHoje(); else if (p === 'mes') q.mes = GS.mes; return q; }
+function apPedido() { const q = GS.pagarVer === 'pagas' || GS.pagarVer === 'todas' ? { ver: GS.pagarVer } : {}, p = apPer(); if (p === 'dia') q.dia = GS.pagarDia || gHoje(); else if (p === 'mes') q.mes = GS.mes; if (GS.pagarSeg) q.seg8 = GS.pagarSeg; return q; }   /* 4.98: e o segmento */
 const apPerTxt = () => { const p = apPer(); return p === 'dia' ? `no dia ${dataBR(GS.pagarDia || gHoje())}` : p === 'mes' ? `em ${gMesNome(GS.mes).toLowerCase()}` : ''; };
 function apFiltroPer() {
   const pagas = GS.pagarVer === 'pagas', p = apPer(), b = (k, t) => `<button class="chip ${p === k ? 'on' : ''}" data-gpper="${k}">${t}</button>`;

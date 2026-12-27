@@ -73,6 +73,32 @@ function gGrafDias() {
   box.addEventListener('mouseleave', () => { dica.hidden = true; $$('g[data-g]', svg).forEach(e => e.classList.remove('on')); });
 }
 
+/* ---------- 4.98: os segmentos (centro de custo) ----------
+   A Renata (financeiro), na reunião com o Zé (sistema): separar as despesas por segmento (Play Morumbi, Play Anália, Casa Tom Morumbi,
+   Casa Tom Anália, festas, eventos proprietários, eventos externos e bolo) para saber de onde vem cada despesa e mostrar os gastos por
+   centro de custo. Por baixo continuam a filial e o segmento de sempre (o relatório, os Custos por empresa e a Duda não mudam). */
+const GSEG8 = [['play_mor', 'Play Morumbi', 'Morumbi', 'Play', '#E25B3F'], ['play_ana', 'Play Anália', 'Anália Franco', 'Play', '#F08A4B'], ['tom_mor', 'Casa Tom Morumbi', 'Morumbi', 'Casa Tom', '#C2185B'], ['tom_ana', 'Casa Tom Anália', 'Anália Franco', 'Casa Tom', '#E06C9F'],
+  ['festas', 'Festas', '', 'Festas', '#D4A017'], ['ev_prop', 'Eventos proprietários', 'Eventos Proprietário', 'Eventos Proprietário', '#2563eb'], ['ev_ext', 'Eventos externos', 'Evento Externo', 'Evento Externo', '#7c3aed'], ['bolo', 'Bolo', 'Bolo', 'Bolo', '#3F8F5E']];
+const gSeg8 = k => GSEG8.find(s => s[0] === k);
+/* o segmento (dos 8) pela filial e pelo segmento gravados (a mesma regra do servidor, flSeg8); '' = outro */
+function gSeg8De(filial, segmento) {
+  const f = gNorm(filial || ''), s = gNorm(segmento || ''), mor = f.includes('morumbi'), ana = f.includes('analia');
+  if (s === 'festas') return 'festas'; if (s === 'eventos proprietario' || (!s && f === 'eventos proprietario')) return 'ev_prop';
+  if (s === 'evento externo' || (!s && f === 'evento externo')) return 'ev_ext'; if (s === 'bolo' || (!s && f === 'bolo')) return 'bolo';
+  if (s === 'casa tom' || (!s && f.startsWith('casa tom'))) return mor ? 'tom_mor' : ana ? 'tom_ana' : '';
+  if (s === 'play') return mor ? 'play_mor' : ana ? 'play_ana' : ''; return '';
+}
+const gSegChip = l => { const s = gSeg8(l.seg8); if (!s) return l.filial || l.segmento ? `<span class="g-seg8c outro">${esc(gLocal(l.filial, l.segmento))}</span>` : '<span class="sub">—</span>';
+  return `<span class="g-seg8c" style="--c:${s[4]}">${esc(s[0] === 'festas' && l.filial ? `Festas · ${l.filial === 'Anália Franco' ? 'Anália' : l.filial}` : s[1])}</span>`; };
+/* o total de cada segmento das contas da tela (o que vem do servidor: devido e pago), tocar filtra */
+function apPorSeg(P) {
+  const G = (P.porSeg || []).filter(g => g.n); if (!G.length) return '';
+  const tot = G.reduce((t, g) => t + g.v, 0) || 1, cor = k => (gSeg8(k) || [])[4] || '#A39B91';
+  return `<div class="cartao ap-seg"><div class="ap-seg-cab"><h3>Por segmento <small>· centro de custo ${esc(apPerTxt() || 'de todas as datas')}</small></h3>${GS.pagarSeg ? '<button class="link" data-gps="">Ver todos</button>' : ''}</div>
+    <div class="ap-seg-barra" role="img" aria-label="Divisão das contas por segmento">${G.map(g => `<i style="width:${Math.max(0.6, g.v / tot * 100)}%;background:${cor(g.seg)}" title="${esc(g.nome)}: ${brl(g.v)}"></i>`).join('')}</div>
+    <div class="ap-seg-l">${G.map(g => `<button class="ap-seg-i ${GS.pagarSeg === g.seg ? 'on' : ''}" data-gps="${g.seg}" aria-pressed="${GS.pagarSeg === g.seg}"><i style="background:${cor(g.seg)}"></i><span><b>${esc(g.nome)}</b><small>${int(g.n)} ${g.n === 1 ? 'conta' : 'contas'}${g.aberto > 0.004 ? ` · devido ${brl(g.aberto)}` : ''}${g.pago > 0.004 ? ` · pago ${brl(g.pago)}` : ''}</small></span><b class="num">${brl(g.v)}</b><em>${Math.round(g.v / tot * 100)}%</em></button>`).join('')}</div></div>`;
+}
+
 /* ---------- contas a pagar ---------- */
 async function carregarPagar() {
   const n = ++GS.n; try { const r = await api('ap_listar', apPedido());   /* 3.61: o mês ou o dia (contas.js) */ if (n !== GS.n) return; GS.pagar = r; GS.apagar = r.somas; gContaPagar(); } catch (e) { aviso(e.message); return; }
@@ -85,22 +111,24 @@ function telaPagar() {
   const S = P ? P.somas : GS.apagar;
   const nc = n => `${int(n)} ${n === 1 ? 'conta' : 'contas'}`;
   const kp = S ? `<div class="grade">${kpi('Em atraso', brl(S.vencidas.v), S.vencidas.n ? `${nc(S.vencidas.n)} vencidas` : 'nada vencido', S.vencidas.n ? 'alerta' : '')}${kpi('A pagar hoje', brl(S.vencemHoje.v), S.vencemHoje.n ? `${nc(S.vencemHoje.n)} vencem hoje` : 'nada vence hoje', S.vencemHoje.n ? 'devido' : '')}${kpi('Próximos 7 dias', brl(S.semana.v), nc(S.semana.n))}${kpi('Total devido', brl(S.total.v), `${nc(S.total.n)} a pagar, de todos os meses`, S.total.n ? 'devido' : '')}</div>` : '';
-  const filtro = `<div class="filtros"><div class="chips"><button class="chip ${GS.pagarVer !== 'pagas' && GS.pagarVer !== 'todas' ? 'on' : ''}" data-gpv="abertas">A pagar</button><button class="chip ${pagas ? 'on' : ''}" data-gpv="pagas">Pagas</button><button class="chip ${GS.pagarVer === 'todas' ? 'on' : ''}" data-gpv="todas" title="As pagas e as a pagar juntas">Todas</button>${apFiltroPer()}</div></div>`;
+  const filtro = `<div class="filtros"><div class="chips"><button class="chip ${GS.pagarVer !== 'pagas' && GS.pagarVer !== 'todas' ? 'on' : ''}" data-gpv="abertas">A pagar</button><button class="chip ${pagas ? 'on' : ''}" data-gpv="pagas">Pagas</button><button class="chip ${GS.pagarVer === 'todas' ? 'on' : ''}" data-gpv="todas" title="As pagas e as a pagar juntas">Todas</button>${apFiltroPer()}</div>
+    <div class="chips ap-segf" aria-label="Segmento"><button class="chip ${!GS.pagarSeg ? 'on' : ''}" data-gps="">Todos os segmentos</button>${GSEG8.map(s => `<button class="chip ${GS.pagarSeg === s[0] ? 'on' : ''}" data-gps="${s[0]}"><i style="background:${s[4]}"></i>${esc(s[1])}</button>`).join('')}<button class="chip ${GS.pagarSeg === 'outro' ? 'on' : ''}" data-gps="outro">Outros</button></div></div>`;   /* 4.98 */
   if (!P) return cab + kp + filtro + '<div class="vazio">Carregando…</div>';
-  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${l.situacao !== 'aberto' ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${l.filial || l.segmento ? esc(gLocal(l.filial, l.segmento)) : '—'}</td><td>${esc(l.centro || l.grupo)}</td><td>${l.situacao !== 'aberto' ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${l.situacao !== 'aberto' ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}<button type="button" class="g-excluir" data-gpdel="${l.id}" title="Excluir esta conta" aria-label="Excluir esta conta">🗑</button></td></tr>`;
-  const cabT = `<thead><tr><th>${pagas || GS.pagarVer === 'todas' ? 'Situação' : 'Vencimento'}</th><th>Fornecedor · descrição</th><th>Local</th><th>Centro de custo</th><th>${pagas ? 'Forma' : GS.pagarVer === 'todas' ? 'Data · forma' : 'Data'}</th><th class="v">Valor</th><th class="v">Devido</th><th class="v">Pago?</th></tr></thead>`;
+  const linha = l => `<tr data-gpl="${l.id}" tabindex="0" title="Abrir a conta"><td>${l.situacao !== 'aberto' ? `<span class="selo bom">Paga ${dataBR(l.pago_em || l.data).slice(0, 5)}</span>` : gVence(l)}</td><td>${l.fornecedor ? `<b>${esc(l.fornecedor)}</b><br>` : ''}${esc(l.descricao)}${gRec(l)}${gDivChip(l)}${gComp(l)}${l.obs ? `<small>${esc(l.obs)}</small>` : ''}</td><td>${gSegChip(l)}</td><td>${esc(l.centro || l.grupo)}</td><td>${l.situacao !== 'aberto' ? esc(GFPAG[l.forma] || '—') : `vence ${dataBR(l.vencimento)}`}</td><td class="v">${brl(l.valor)}</td><td class="v">${gDevido(l)}</td><td class="v g-tog-td">${gTog(l)}${l.situacao !== 'aberto' ? '' : `<button class="btn btn-ghost g-mini" data-gpg="${l.id}">Pagar</button>`}<button type="button" class="g-excluir" data-gpdel="${l.id}" title="Excluir esta conta" aria-label="Excluir esta conta">🗑</button></td></tr>`;
+  const cabT = `<thead><tr><th>${pagas || GS.pagarVer === 'todas' ? 'Situação' : 'Vencimento'}</th><th>Fornecedor · descrição</th><th>Segmento</th><th>Centro de custo</th><th>${pagas ? 'Forma' : GS.pagarVer === 'todas' ? 'Data · forma' : 'Data'}</th><th class="v">Valor</th><th class="v">Devido</th><th class="v">Pago?</th></tr></thead>`;
   let corpo;
   if (!P.linhas.length) corpo = `<div class="vazio">${esc(apVazio(pagas))}<br><button class="btn btn-ghost" style="margin-top:12px" data-gp="nova">+ Conta a pagar</button></div>`;
   else if (pagas) corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${P.linhas.map(linha).join('')}</tbody><tfoot><tr><td colspan="5">Total pago ${esc(apPerTxt())}</td><td class="v">${brl(P.linhas.reduce((t, l) => t + l.valor, 0))}</td><td class="v">R$ 0,00</td><td></td></tr></tfoot></table></div>`;
   else { const h = gHoje(), s7 = iso(new Date(Date.now() + 7 * 86400000)), G = [['Vencidas', l => l.vencimento < h], ['Vencem hoje', l => l.vencimento === h], ['Próximos 7 dias', l => l.vencimento > h && l.vencimento <= s7], ['Depois', l => l.vencimento > s7]];
     corpo = `<div class="rolar"><table class="g-lanc">${cabT}<tbody>${G.map(([nome, f]) => { const L = P.linhas.filter(l => l.situacao === 'aberto' && f(l)); return L.length ? `<tr class="g-dia${nome === 'Vencidas' ? ' atraso' : ''}"><td colspan="8"><b>${nome === 'Vencidas' ? 'Em atraso' : nome}</b><span>${int(L.length)} · devido ${brl(L.reduce((t, l) => t + l.valor, 0))}</span></td></tr>` + L.map(linha).join('') : ''; }).join('')}${apPagasJuntas(P, linha)}</tbody>
       <tfoot><tr><td colspan="6">Total devido${apPer() === 'tudo' ? '' : ' ' + esc(apPerTxt())}</td><td class="v">${brl(P.linhas.filter(l => l.situacao === 'aberto').reduce((t, l) => t + l.valor, 0))}</td><td></td></tr>${apTotPago(P)}</tfoot></table></div>`; }
-  return cab + kp + filtro + `<div class="cartao">${corpo}</div>`;
+  return cab + kp + filtro + apPorSeg(P) + `<div class="cartao">${corpo}</div>`;
 }
 function ligarPagar() {
   $$('[data-gp]').forEach(b => b.onclick = () => formDespesa(null, 'aberto'));
   $$('[data-gpx]').forEach(b => b.onclick = () => ({ importar: apImportarExcel, baixar: apBaixarExcel, lotes: apFolhaLotes, zerar: apFolhaZerar, mes: () => apFolhaMes() })[b.dataset.gpx]());   /* 3.61/3.62/3.64/4.04 (contas.js) */
   $$('[data-gpv]').forEach(b => b.onclick = () => { GS.pagarVer = b.dataset.gpv; GS.pagar = null; gestaoDesenhar('pagar'); });
+  $$('[data-gps]').forEach(b => b.onclick = () => { GS.pagarSeg = b.dataset.gps; GS.pagar = null; gestaoDesenhar('pagar'); });   /* 4.98: o segmento */
   gLigaMesNav(() => { GS.pagar = null; gestaoDesenhar('pagar'); });
   apLigarPer();   /* 3.61 */
   const acha = id => (GS.pagar ? GS.pagar.linhas : []).find(x => x.id === id);
@@ -151,8 +179,9 @@ function formDespesa(l, sitIni) {
     ${gCampo('g-forma', 'Forma de pagamento', `<select class="inp" id="g-forma"><option value="">—</option>${Object.entries(GFPAG).map(([k, n]) => `<option value="${k}"${k === x.forma ? ' selected' : ''}>${n}</option>`).join('')}</select>`)}
     ${gCampo('g-grupo', 'Grupo de despesa', `<select class="inp" id="g-grupo">${gOpcoes(L.grupo, x.grupo || 'Custo Fixo')}</select>`)}
     ${gCampo('g-centro', 'Centro de custo', gInp('g-centro', x.centro, 'list="g-dl-centro" autocomplete="off" placeholder="RH, Aluguel, Luz…"') + gDl('g-dl-centro', L.centro))}
-    ${gCampo('g-filial', 'Filial', gInp('g-filial', x.filial, 'list="g-dl-filial" autocomplete="off" placeholder="Morumbi, Anália Franco…"') + gDl('g-dl-filial', L.filial))}
-    ${gCampo('g-seg', 'Segmento', gInp('g-seg', x.segmento, 'list="g-dl-seg" autocomplete="off" placeholder="Play, Casa Tom…"') + gDl('g-dl-seg', L.segmento))}
+    ${gSeg8Bloco(x)}
+    <div class="g-outro" hidden>${gCampo('g-filial', 'Filial', gInp('g-filial', x.filial, 'list="g-dl-filial" autocomplete="off" placeholder="Escritório, Play Lab…"') + gDl('g-dl-filial', L.filial))}
+    ${gCampo('g-seg', 'Segmento', gInp('g-seg', x.segmento, 'list="g-dl-seg" autocomplete="off" placeholder="Escritório, Play Lab…"') + gDl('g-dl-seg', L.segmento))}</div>
     ${gDivBloco(l)}
     ${l ? (l.serie_tot > 1 ? `<div class="g-c g-larg"><div class="g-rec-box">${gRec(l)}<label class="chk" style="margin:0"><input type="checkbox" id="g-prox"> Mudar também as próximas que ainda estão a pagar (o valor, o fornecedor, a descrição…)</label></div></div>` : '')
       : `<div class="g-c g-larg"><div class="g-rec-box"><label class="g-switch"><input type="checkbox" id="g-recorr"><i></i><b>Recorrente</b><span class="sub">repete todo mês (aluguel, salário, internet…)</span></label>
@@ -176,6 +205,7 @@ function formDespesa(l, sitIni) {
       gDepois(); },
     aoRemover: async () => { const pr = $('#g-prox', f), dt = $('#g-divtodas', f), r = await api('fl_remover', { id: l.id, proximas: !!(pr && pr.checked), partes: !!(dt && dt.checked) }); aviso(r.partes ? `Tirado ✓ com as outras partes da conta` : r.proximas ? `Tirado ✓ e mais ${int(r.proximas)} da recorrência` : 'Lançamento tirado ✓'); gDepois(); } });
   cpLigar(f, l);   /* 3.0 */
+  gSeg8Ligar(f, x);   /* 4.98: o segmento */
   const DV = gDivLigar(f);   /* 3.61: dividir entre as empresas (contas.js) */
   const rc = $('#g-recorr', f); if (rc) rc.onchange = () => { $('.g-rec-vezes', f).hidden = !rc.checked; if (rc.checked) $('#g-rep', f).select(); };
   const pr0 = $('#g-prox', f); if (pr0) pr0.onchange = () => { const t = $('[data-tirar]', f); if (t && !t.dataset.certeza) t.textContent = pr0.checked ? 'Tirar esta e as próximas a pagar' : 'Tirar este lançamento'; };
@@ -186,6 +216,26 @@ function formDespesa(l, sitIni) {
   const fo = $('#g-forn', f); fo.addEventListener('change', () => { const k = gNorm(fo.value), F2 = GS.forn.find(x2 => gNorm(x2.nome) === k); if (!F2) return; const ce = $('#g-centro', f), gr = $('#g-grupo', f);
     if (F2.centro && !ce.value) ce.value = F2.centro; if (F2.grupo && [...gr.options].some(o => o.value === F2.grupo)) gr.value = F2.grupo; });
   return f;
+}
+
+/* 4.98: a escolha do segmento na despesa: os 8 e "Outro" (Escritório, Play Lab, Investimento: a filial e o segmento escritos). As Festas
+   pedem a unidade (Morumbi ou Anália), para ficarem no Play dela. Grava a filial e o segmento de sempre (os campos escondidos) */
+function gSeg8Bloco(x) {
+  return `<div class="g-c g-larg g-seg8"><span class="lbl">Segmento <small>(de onde vem a despesa · centro de custo)</small></span><div class="g-seg8-l" role="radiogroup" aria-label="Segmento">${GSEG8.map(s => `<button type="button" role="radio" data-s8="${s[0]}" style="--c:${s[4]}"><i></i>${esc(s[1])}</button>`).join('')}<button type="button" role="radio" data-s8="outro"><i></i>Outro</button></div>
+    <div class="g-seg8-u" hidden><span class="sub">Festa de qual unidade?</span><div class="g-seg2" role="group" aria-label="Unidade da festa"><button type="button" data-s8u="Morumbi">Morumbi</button><button type="button" data-s8u="Anália Franco">Anália</button></div></div></div>`;
+}
+function gSeg8Ligar(f, x) {
+  const fi = $('#g-filial', f), sg = $('#g-seg', f), out = $('.g-outro', f), ub = $('.g-seg8-u', f); if (!fi || !sg) return;
+  let k = x && (x.filial || x.segmento) ? (gSeg8De(x.filial, x.segmento) || 'outro') : '';
+  const mostra = () => { $$('[data-s8]', f).forEach(b => { const on = b.dataset.s8 === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+    out.hidden = k !== 'outro'; ub.hidden = k !== 'festas'; $$('[data-s8u]', f).forEach(b => b.classList.toggle('on', b.dataset.s8u === fi.value)); };
+  $$('[data-s8]', f).forEach(b => b.onclick = () => { const era = k; k = b.dataset.s8; const s = gSeg8(k);
+    if (k === 'outro') { if (era !== 'outro' && gSeg8(era)) { fi.value = ''; sg.value = ''; } setTimeout(() => fi.focus(), 30); }
+    else if (k === 'festas') { sg.value = 'Festas'; if (!['Morumbi', 'Anália Franco'].includes(fi.value)) fi.value = era === 'play_ana' || era === 'tom_ana' ? 'Anália Franco' : 'Morumbi'; }
+    else if (s) { fi.value = s[2]; sg.value = s[3]; }
+    mostra(); });
+  $$('[data-s8u]', f).forEach(b => b.onclick = () => { fi.value = b.dataset.s8u; mostra(); });
+  mostra();
 }
 
 /* ---------- fornecedores ---------- */

@@ -148,8 +148,13 @@ function apListar(array $in): array {
   elseif ($ver === 'todas') { $w .= " AND (l.situacao = 'aberto' OR l.vencimento != '')"; $d = 'l.vencimento'; $o = "(l.situacao = 'aberto') DESC, l.vencimento, l.id"; }
   else { $ver = 'abertas'; $w .= " AND l.situacao = 'aberto'"; $d = 'l.vencimento'; $o = 'l.vencimento, l.id'; }
   if ($dia !== '') { $w .= " AND $d = ?"; $a[] = $dia; } elseif ($mes !== '') { $w .= " AND substr($d, 1, 7) = ?"; $a[] = $mes; }
-  $q = db()->prepare(FL_SEL . " WHERE $w ORDER BY $o LIMIT 3000"); $q->execute($a);
-  return ['somas' => $S, 'ver' => $ver, 'mes' => $mes, 'dia' => $dia, 'linhas' => flComDiv(array_map('flPublico', $q->fetchAll())), 'lotes' => apLotes()];
+  $q = db()->prepare(FL_SEL . " WHERE $w ORDER BY $o LIMIT 3000"); $q->execute($a); $L = array_map('flPublico', $q->fetchAll());
+  /* 4.98: o total de cada segmento (centro de custo) das contas da tela, e só as de um segmento ('outro' = fora dos 8) */
+  $G = []; foreach (array_merge(array_keys(FL_SEG8), ['']) as $k) $G[$k] = ['seg' => $k === '' ? 'outro' : $k, 'nome' => $k === '' ? 'Outros' : FL_SEG8[$k][0], 'n' => 0, 'v' => 0.0, 'aberto' => 0.0, 'pago' => 0.0];
+  foreach ($L as $l) { $g = &$G[$l['seg8']]; $g['n']++; $g['v'] += $l['valor']; $g[$l['situacao'] === 'aberto' ? 'aberto' : 'pago'] += $l['valor']; unset($g); }
+  $G = array_values(array_map(fn($g) => ['v' => round($g['v'], 2), 'aberto' => round($g['aberto'], 2), 'pago' => round($g['pago'], 2)] + $g, $G));
+  $seg = (string)($in['seg8'] ?? ''); if ($seg !== '' && ($seg === 'outro' || isset(FL_SEG8[$seg]))) $L = array_values(array_filter($L, fn($l) => $l['seg8'] === ($seg === 'outro' ? '' : $seg)));
+  return ['somas' => $S, 'ver' => $ver, 'mes' => $mes, 'dia' => $dia, 'linhas' => flComDiv($L), 'lotes' => apLotes(), 'porSeg' => $G, 'seg8' => $seg];
 }
 /* pagar: o dia e a forma (e o valor, se mudou: juros, desconto) */
 function apPagar(array $in, array $eu): array {
