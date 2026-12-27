@@ -35,6 +35,11 @@ function fxMes($m): string { $m = (string)$m; if (!preg_match('/^(\d{4})-(\d{2})
 function fxHist(string $ref, string $campo, $antes, $depois, array $eu): void {
   db()->prepare('INSERT INTO fin_fluxo_hist (ref, campo, antes, depois, por, em) VALUES (?, ?, ?, ?, ?, ?)')->execute([$ref, $campo, $antes === null ? null : (string)$antes, $depois === null ? null : (string)$depois, (string)$eu['nome'], agora()]);
 }
+/* 5.00: a forma de pagamento escrita na planilha das festas ("PIX", "Cartão de crédito 3x", "Débito") */
+function fxFormaTxt(string $t): string {
+  $n = flChave($t); foreach (['pix' => 'pix', 'debito' => 'debito', 'credito' => 'credito', 'cartao' => 'credito', 'dinheiro' => 'dinheiro', 'especie' => 'dinheiro', 'link' => 'link', 'transf' => 'transferencia', 'ted' => 'transferencia', 'boleto' => 'boleto'] as $k => $f) if (str_contains($n, $k)) return $f;
+  return '';
+}
 function fxTemTabela(string $t): bool { $q = db()->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?"); $q->execute([$t]); return (bool)$q->fetchColumn(); }
 
 function fxListar(array $in): array {
@@ -44,22 +49,29 @@ function fxListar(array $in): array {
   $L = [];
   $add = function (array $x) use (&$L) { $L[] = $x + ['ent' => 0.0, 'sai' => 0.0, 'ev' => '', 'cli' => '', 'forma' => '', 'h' => '', 'u' => null, 'id' => 0, 'desc' => '', 'pode' => false]; };
 
+  /* 5.00 (a Renata: "festa Morumbi não está subindo, só aparece do Anália"): no Morumbi o Play e a Casa Tom ficam juntos, e o que é pago no
+     aparelho da Casa Tom é da Casa Tom Morumbi. A festa é sempre do Play: conta na unidade da própria festa e, sem festa ligada, a Casa Tom
+     vira o Play do mesmo lugar (como no app da Duda, onde as festas ficam no Play de cada unidade) */
+  $fxCt = []; foreach (uniCasaTomPares() as $pl => $x) $fxCt[(int)$x['ct']] = (int)$pl;
+  $fxFestaUni = fn(?int $u): ?int => $u !== null && isset($fxCt[$u]) ? $fxCt[$u] : $u;
   /* do sistema: os pagamentos das festas, dos convites e dos eventos */
   $q = $db->prepare("SELECT p.id pid, p.quando, p.forma f, p.valor val, COALESCE(p.unidade_id, v.unidade_id) u, v.id vid, v.servico s, v.itens, (COALESCE(v.produto_id, 0) > 0) pr, v.alug a, v.minutos m,
-      v.auto au, v.voucher vo, COALESCE(v.festa_id, 0) fid, c.nome, c.resp, fe.data fdata, fe.tema ftema, (SELECT l.evento FROM evento_lista l WHERE l.conv_venda = v.id LIMIT 1) ev
+      v.auto au, v.voucher vo, COALESCE(v.festa_id, 0) fid, fe.unidade_id fu, c.nome, c.resp, fe.data fdata, fe.tema ftema, (SELECT l.evento FROM evento_lista l WHERE l.conv_venda = v.id LIMIT 1) ev
     FROM pagamentos p JOIN vendas v ON v.id = p.venda_id LEFT JOIN criancas c ON c.id = v.crianca_id LEFT JOIN festas fe ON fe.id = v.festa_id
-    WHERE p.quando >= ? AND p.quando < ?" . ($uni !== null ? ' AND COALESCE(p.unidade_id, v.unidade_id, 0) = ' . $uni : '') . "
+    WHERE p.quando >= ? AND p.quando < ?
       AND (COALESCE(v.festa_id, 0) > 0 OR v.servico IN (?, ?, ?) OR upper(v.servico) LIKE '%FESTA%') ORDER BY p.quando, p.id");
   $q->execute([$ini, $fim, SERV_EV_EXT, SERV_EV_PROP, SERV_CONVITE]);
   foreach ($q->fetchAll() as $l) {
     $g = grupoDoCaixa($l); $t = ['ev_conv' => 'conv', 'ev_prop' => 'prop', 'ev_ext' => 'ext'][$g] ?? (((int)$l['fid'] > 0 || $g === 'festa') ? 'festa' : '');
     if ($t === '') continue;
+    $u = $l['u'] === null ? null : (int)$l['u']; if ($t === 'festa') $u = $l['fu'] !== null ? (int)$l['fu'] : $fxFestaUni($u);   /* 5.00 */
+    if ($uni !== null && $u !== $uni) continue;
     $serv = mb_strtoupper(trim((string)$l['s'])); $ev = '';
     if ($t === 'conv') $ev = trim((string)($l['ev'] ?? '')) !== '' ? (string)$l['ev'] : trim(explode(' · ', (string)$l['itens'])[0]);
     elseif ($t !== 'festa') $ev = trim((string)$l['itens']) !== '' ? mb_strtoupper(trim((string)$l['itens'])) : ($t === 'ext' ? 'EVENTO EXTERNO' : 'EVENTO PROPRIETÁRIO');
     $item = $t === 'festa' ? ($serv !== '' ? $serv : 'FESTA') . (!empty($l['fdata']) ? ' · festa de ' . finDataBR((string)$l['fdata']) : '') . (trim((string)($l['ftema'] ?? '')) !== '' ? ' · ' . trim((string)$l['ftema']) : '')
       : ($t === 'conv' ? 'Convite' . ($ev !== '' ? ' · ' . $ev : '') : ($t === 'ext' ? 'Evento externo' : 'Evento proprietário') . ' · ' . $ev);
-    $add(['ref' => 'p:' . (int)$l['pid'], 'origem' => 'sistema', 'tipo' => $t, 'dia' => substr((string)$l['quando'], 0, 10), 'h' => substr((string)$l['quando'], 11, 5), 'u' => $l['u'] === null ? null : (int)$l['u'],
+    $add(['ref' => 'p:' . (int)$l['pid'], 'origem' => 'sistema', 'tipo' => $t, 'dia' => substr((string)$l['quando'], 0, 10), 'h' => substr((string)$l['quando'], 11, 5), 'u' => $u,
       'ev' => $ev, 'item' => $item, 'cli' => trim((string)($l['resp'] ?? '')) ?: trim((string)($l['nome'] ?? '')), 'forma' => (string)$l['f'], 'ent' => round((float)$l['val'], 2)]);
   }
   /* o devolvido (estornos): a venda paga neste mês e cancelada depois continua como entrada do dia em que foi paga; o devolvido sai no dia */
@@ -70,6 +82,7 @@ function fxListar(array $in): array {
   foreach ($q->fetchAll() as $e) {
     $t = $GT[(string)$e['grupo']]; $it = trim((string)$e['item']) !== '' ? (string)$e['item'] : FX_TIPOS[$t]; $v = round((float)$e['valor'], 2);
     $ev = $t === 'festa' ? '' : mb_strtoupper(trim(explode(' · ', $it)[0]));
+    if ($t === 'festa') { $e['pu'] = $fxFestaUni($e['pu'] === null ? null : (int)$e['pu']); $e['u'] = $fxFestaUni($e['u'] === null ? null : (int)$e['u']); }   /* 5.00 */
     if ((string)$e['pago_em'] >= $ini && (string)$e['pago_em'] < $fim && ($uni === null || (int)$e['pu'] === $uni))
       $add(['ref' => 'e:' . (int)$e['id'] . ':p', 'origem' => 'estorno', 'tipo' => $t, 'dia' => substr((string)$e['pago_em'], 0, 10), 'h' => substr((string)$e['pago_em'], 11, 5), 'u' => $e['pu'] === null ? null : (int)$e['pu'],
         'ev' => $ev, 'item' => $it . ' · cancelada em ' . finDataBR(substr((string)$e['quando'], 0, 10)), 'forma' => (string)$e['forma'], 'ent' => $v]);
@@ -110,6 +123,19 @@ function fxListar(array $in): array {
       $add(['ref' => 'r:' . (int)$f['festa_id'], 'origem' => 'festa_adiant', 'tipo' => 'dev', 'dia' => substr((string)$f['data'], 0, 10), 'u' => $f['u'] === null ? null : (int)$f['u'],
         'item' => 'Devolução do adiantamento da festa · festa de ' . finDataBR((string)$f['data']) . ($tema !== '' ? ' · ' . $tema : ''), 'cli' => trim((string)($f['aniv'] ?? '')),
         'ent' => round((float)$f['retornado'], 2), 'desc' => 'adiantamento da festa de ' . finBrl((float)($f['adiant'] ?? 0))]); }
+  }
+  /* 5.00: as festas que vieram da planilha das festas (3.37: estão no calendário, sem venda no sistema, então não tinham pagamento aqui):
+     o valor bruto da festa (com o adicional) no dia da venda escrito na planilha (sem ele, no dia da festa), na unidade da festa */
+  if (fxTemTabela('fin_festas_imp')) {
+    $q = $db->prepare("SELECT fe.id, fe.data, fe.tema, fe.unidade_id u, c.nome aniv, i.venda, i.vendedora, i.valor_festa, i.bruto, i.adic_bruto, i.forma FROM fin_festas_imp i JOIN festas fe ON fe.id = i.festa_id
+      LEFT JOIN criancas c ON c.id = fe.crianca_id WHERE i.sistema = 0 AND COALESCE(fe.origem, '') != 'cancelada' AND NOT EXISTS (SELECT 1 FROM vendas v WHERE v.festa_id = fe.id)
+      AND ((i.venda != '' AND i.venda >= ? AND i.venda <= ?) OR (i.venda = '' AND fe.data >= ? AND fe.data <= ?))" . ($uni !== null ? ' AND fe.unidade_id = ' . $uni : '') . ' ORDER BY fe.data, fe.id');
+    $q->execute([$de, $ate, $de, $ate]);
+    foreach ($q->fetchAll() as $f) { $v = round((float)($f['bruto'] ?? $f['valor_festa'] ?? 0) + (float)($f['adic_bruto'] ?? 0), 2); if ($v <= 0.004) continue;
+      $tema = trim((string)($f['tema'] ?? '')); $vend = trim((string)($f['vendedora'] ?? ''));
+      $add(['ref' => 'f:' . (int)$f['id'], 'origem' => 'planilha', 'tipo' => 'festa', 'dia' => (string)$f['venda'] !== '' ? (string)$f['venda'] : substr((string)$f['data'], 0, 10), 'u' => $f['u'] === null ? null : (int)$f['u'],
+        'item' => 'FESTA · festa de ' . finDataBR((string)$f['data']) . ($tema !== '' ? ' · ' . $tema : ''), 'cli' => trim((string)($f['aniv'] ?? '')), 'forma' => fxFormaTxt((string)$f['forma']), 'ent' => $v,
+        'desc' => trim(((float)($f['adic_bruto'] ?? 0) > 0.004 ? 'com o adicional de ' . finBrl((float)$f['adic_bruto']) : '') . ($vend !== '' ? ' · vendida por ' . $vend : ''), ' ·')]); }
   }
   /* as despesas dos eventos lançadas no app da Duda (sem loja: só aparecem com todas as unidades) */
   if ($uni === null && fxTemTabela('duda_ev_desp')) {
@@ -160,7 +186,7 @@ function fxEventosConhecidos(): array {
 function fxConferir(array $in, array $eu): array {
   fxPreparar(); $db = db(); $conf = !empty($in['conf']) ? 1 : 0; $refs = array_values(array_unique(array_map('strval', (array)($in['refs'] ?? []))));
   if (!$refs) falha('Escolha o que conferir.'); if (count($refs) > 500) falha('No máximo 500 de uma vez.');
-  foreach ($refs as $r) if (!preg_match('/^(p|m|x|d|a|r):\d+$|^e:\d+:[pd]$/', $r)) falha('Linha inválida.');
+  foreach ($refs as $r) if (!preg_match('/^(p|m|x|d|a|r|f):\d+$|^e:\d+:[pd]$/', $r)) falha('Linha inválida.');
   $db->beginTransaction();
   try {
     $get = $db->prepare('SELECT conf FROM fin_fluxo_conf WHERE ref = ?');

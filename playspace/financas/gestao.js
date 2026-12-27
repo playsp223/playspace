@@ -22,7 +22,9 @@ const gGuarda = () => { try { localStorage.setItem('psfin-gestao', JSON.stringif
 const gNorm = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 const gMesNome = ym => { const [a, m] = ym.split('-'); return GMESES[+m - 1].replace(/^./, c => c.toUpperCase()) + ' de ' + a; };
 const gUltimoDia = ym => { const [a, m] = ym.split('-').map(Number); return `${ym}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`; };
-const gLocal = (f, s) => (['Play', 'Casa Tom'].includes(s) && ['Morumbi', 'Anália Franco'].includes(f)) ? `${s} ${f}` : (s || f || 'Sem local');
+/* 5.00: a empresa "Casa Tom Morumbi" (ou Anália) com o segmento Play (o que vinha escolhido) ou sem segmento é a Casa Tom daquela unidade (flLojaNorm) */
+const gLojaNorm = (f, s) => { const n = gNorm(f); if (n.startsWith('casa tom') && ['', 'Play', 'Casa Tom'].includes(s || '')) { if (n.includes('morumbi')) return ['Morumbi', 'Casa Tom']; if (n.includes('analia')) return ['Anália Franco', 'Casa Tom']; } return [f, s]; };
+const gLocal = (f0, s0) => { const [f, s] = gLojaNorm(f0, s0); return (['Play', 'Casa Tom'].includes(s) && ['Morumbi', 'Anália Franco'].includes(f)) ? `${s} ${f}` : (s || f || 'Sem local'); };
 const gPct = (a, b) => b > 0.004 ? (a / b * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : '–';
 
 /* ---------- a tela (as duas abas novas: Lançamentos e Relatório financeiro) ---------- */

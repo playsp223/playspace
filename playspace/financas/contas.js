@@ -50,7 +50,7 @@ function gDivBloco(l) {
   if (l && l.divisao) return '';
   return `<div class="g-c g-larg"><div class="g-rec-box g-div-box"><label class="g-switch"><input type="checkbox" id="g-dividir"><i></i><b>Dividir entre as empresas</b><span class="sub">uma conta paga por mais de uma empresa (ex.: metade Morumbi, metade Anália)</span></label>
     <div class="g-div" hidden><div class="g-div-cab"><span>Empresa</span><span>Segmento</span><span>Valor (R$)</span><span>%</span><span></span></div><div class="g-div-l"></div>
-      <div class="g-div-ac"><button type="button" class="btn btn-ghost g-mini" data-gdv="mais">+ Outra empresa</button><button type="button" class="btn btn-ghost g-mini" data-gdv="igual">Dividir igual</button><span class="g-div-soma" aria-live="polite"></span></div></div></div></div>`;
+      <div class="g-div-ac"><button type="button" class="btn btn-ghost g-mini" data-gdv="mais">+ Outra empresa</button><button type="button" class="btn btn-ghost g-mini" data-gdv="lojas" title="Play Morumbi, Play Anália, Casa Tom Morumbi e Casa Tom Anália, em partes iguais">As 4 lojas</button><button type="button" class="btn btn-ghost g-mini" data-gdv="igual">Dividir igual</button><span class="g-div-soma" aria-live="polite"></span></div></div></div></div>`;
 }
 /* liga o "Dividir": as partes (empresa, segmento, valor e %), a soma conferida com o valor da conta; devolve as partes (ou null) */
 function gDivLigar(f) {
@@ -67,13 +67,17 @@ function gDivLigar(f) {
     ps.forEach((p, i) => { $('[data-dvv]', p).value = gValor((b + (i === n - 1 ? c - b * n : 0)) / 100); }); conta(); };
   const liga = () => P().forEach(p => { const vv = $('[data-dvv]', p), pc = $('[data-dvp]', p);
     vv.oninput = conta; pc.oninput = () => { const t = total(), x = gNumBR(pc.value); if (t && x != null) vv.value = gValor(Math.round(t * x) / 100); conta(); };
-    $('[data-dvx]', p).onclick = () => { p.remove(); conta(); }; });
+    $('[data-dvx]', p).onclick = () => { p.remove(); conta(); };
+    /* 5.00: escolheu a empresa "Casa Tom Morumbi" (ou Anália): o segmento vira Casa Tom (antes ficava o Play que vinha escolhido, e a parte ia para o Play) */
+    const fs = $('[data-dvf]', p), ss = $('[data-dvs]', p); fs.onchange = () => { if (gLojaNorm(fs.value, ss.value)[1] === 'Casa Tom' && gNorm(fs.value).startsWith('casa tom')) ss.innerHTML = opc(L.segmento, 'Casa Tom', '— segmento —'); }; });
   const add = (fi, sg) => { lista.insertAdjacentHTML('beforeend', `<div class="g-div-p"><select class="inp" data-dvf aria-label="Empresa">${opc(L.filial, fi, '— empresa —')}</select><select class="inp" data-dvs aria-label="Segmento">${opc(L.segmento, sg, '— segmento —')}</select><input class="inp" data-dvv inputmode="decimal" placeholder="0,00" aria-label="Valor desta parte"><input class="inp" data-dvp inputmode="decimal" placeholder="%" aria-label="Porcentagem desta parte"><button type="button" class="link g-div-x" data-dvx aria-label="Tirar esta parte" title="Tirar esta parte">✕</button></div>`); liga(); };
   const segAgora = () => ($('#g-seg', f) || {}).value || '';
   sw.onchange = () => { box.hidden = !sw.checked; ['g-filial', 'g-seg'].forEach(id => { const c = $('#' + id, f); if (c && c.closest('.g-c')) c.closest('.g-c').hidden = sw.checked; }); const s8 = $('.g-seg8', f); if (s8) s8.hidden = sw.checked;   /* 4.98 */
     if (sw.checked && !P().length) { GDIV_PADRAO.forEach(fi => add(fi, segAgora() || 'Play')); igual(); } else conta(); };
   $('[data-gdv="mais"]', f).onclick = () => { const vs = P().map(p => $('[data-dvv]', p).value), eram = vs.every(v => v === vs[0]); add('', segAgora()); if (eram) igual(); else conta(); };
   $('[data-gdv="igual"]', f).onclick = igual;
+  /* 5.00 (a Renata: "dividir entre as quatro lojas, tanto as Casa Tom quanto as Play"): as 4 lojas de uma vez, em partes iguais */
+  $('[data-gdv="lojas"]', f).onclick = () => { lista.innerHTML = ''; [['Morumbi', 'Play'], ['Anália Franco', 'Play'], ['Casa Tom Morumbi', 'Casa Tom'], ['Casa Tom Anália', 'Casa Tom']].forEach(([fi, sg]) => add(fi, sg)); igual(); };
   let tAnt = total();
   vt.addEventListener('input', () => { const t = total(); if (sw.checked && P().length) { const ps = P(), vazias = ps.every(p => !(gNumBR($('[data-dvv]', p).value) > 0));
       if (!tAnt || vazias) igual(); else { const c = Math.round(t * 100); let usado = 0; ps.forEach((p, i) => { const v0 = gNumBR($('[data-dvv]', p).value) || 0, ci = i === ps.length - 1 ? c - usado : Math.round(v0 / tAnt * c); usado += ci; $('[data-dvv]', p).value = gValor(ci / 100); }); conta(); } }
@@ -283,7 +287,8 @@ function gCusAgrupa(R, mes) {
   for (const [t, m, f, s, , g, c, , v] of R.g) {
     if (t !== 'despesa' || (mes && m !== mes)) continue;
     if (g === 'Investimento' || s === 'Investimento' || f === 'Investimento') { inv += v; const k = c || 'Sem centro de custo'; IV[k] = (IV[k] || 0) + v; continue; }
-    const e = (f ? gEmpresa(f) : '') || 'Sem empresa', sub = s || (gNorm(f).includes('casa tom') ? 'Casa Tom' : '') || 'Sem segmento';
+    const s2 = gLojaNorm(f, s)[1];   /* 5.00 */
+    const e = (f ? gEmpresa(f) : '') || 'Sem empresa', sub = s2 || (gNorm(f).includes('casa tom') ? 'Casa Tom' : '') || 'Sem segmento';
     const x = E[e] || (E[e] = { nome: e, v: 0, seg: {}, grupo: {} }), y = x.seg[sub] || (x.seg[sub] = { nome: sub, v: 0, cen: {} }), ck = c || 'Sem centro de custo', gk = g || 'Sem grupo';
     x.v += v; y.v += v; tot += v; y.cen[ck] = (y.cen[ck] || 0) + v; x.grupo[gk] = (x.grupo[gk] || 0) + v;
   }

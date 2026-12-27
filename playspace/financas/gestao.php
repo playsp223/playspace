@@ -44,7 +44,16 @@ const FL_SEG8 = [
   'bolo' => ['Bolo', 'Bolo', 'Bolo'],
 ];
 /* o segmento (dos 8) de uma despesa, pela filial e pelo segmento gravados; '' = outro (Escritório, Play Lab, Investimento…) */
+/* 5.00 (a Renata, dividindo o escritório entre as quatro lojas: "eu lanço na Casa Tom Morumbi e ela vai para o Play também"): a empresa
+   "Casa Tom Morumbi" (ou "Casa Tom Anália") com o segmento Play (o que vem escolhido) ou sem segmento é a Casa Tom daquela unidade. Vale para
+   ler o que já foi lançado e para gravar o novo (fica como os 8 segmentos gravam: a unidade e o segmento Casa Tom) */
+function flLojaNorm(string $filial, string $segmento): array {
+  $n = flChave($filial); $s = flTxt($segmento);
+  if (str_starts_with($n, 'casa tom') && in_array($s, ['', 'Play', 'Casa Tom'], true)) { if (str_contains($n, 'morumbi')) return ['Morumbi', 'Casa Tom']; if (str_contains($n, 'analia')) return ['Anália Franco', 'Casa Tom']; }
+  return [$filial, $segmento];
+}
 function flSeg8(string $filial, string $segmento): string {
+  [$filial, $segmento] = flLojaNorm($filial, $segmento);   /* 5.00 */
   $f = mb_strtolower(flTxt($filial)); $s = mb_strtolower(flTxt($segmento));
   $mor = str_contains($f, 'morumbi'); $ana = str_contains($f, 'anália') || str_contains($f, 'analia');
   if ($s === 'festas') return 'festas';
@@ -130,6 +139,7 @@ function flLinha(array $x, string $tipo, array $L): array {
     $r['qtd_criancas'] = max(0, min(100000, (int)round(flNum($x['qtd_criancas'] ?? 0) ?? 0))); $r['qtd_vendas'] = max(0, min(100000, (int)round(flNum($x['qtd_vendas'] ?? 0) ?? 0)));
     if ($r['filial'] === '' || $r['segmento'] === '') return ['erro' => 'Escolha a filial e o segmento.'];
   } elseif ($tipo === 'despesa') {
+    [$r['filial'], $r['segmento']] = flLojaNorm($r['filial'], $r['segmento']);   /* 5.00 */
     $r['descricao'] = flTxt($x['descricao'] ?? '', 160); $r['grupo'] = flCanon((string)($x['grupo'] ?? ''), $L['grupo']); $r['centro'] = flCanon((string)($x['centro'] ?? ''), $L['centro']);
     if ($r['descricao'] === '') return ['erro' => 'Escreva a descrição.']; if ($r['grupo'] === '') return ['erro' => 'Escolha o grupo da despesa.'];
     /* 2.1: a conta a pagar (a data é o vencimento) ou a despesa paga (a data é o dia do pagamento) */
@@ -172,6 +182,7 @@ function flPartes($P, float $total, array $L): array {
     $f = flCanon((string)($p['filial'] ?? ''), $L['filial']); $sg = flCanon((string)($p['segmento'] ?? ''), $L['segmento']); $v = flNum($p['valor'] ?? null);
     if ($f === '') falha('Escolha a empresa da parte ' . ($i + 1) . '.');
     if ($v === null || $v < 0.005) falha('Escreva o valor da parte ' . ($i + 1) . '.');
+    [$f, $sg] = flLojaNorm($f, $sg);   /* 5.00 */
     $o[] = ['filial' => $f, 'segmento' => $sg, 'valor' => round($v, 2)]; $s += round($v, 2); }
   if (abs($s - $total) > 0.009) falha('As partes somam R$ ' . number_format($s, 2, ',', '.') . ', mas a conta é de R$ ' . number_format($total, 2, ',', '.') . '.');
   return $o;
@@ -300,6 +311,7 @@ function flImportacoes(): array {
 /* ---------- o relatório: as somas do ano, mês a mês (a tela e o PDF fazem as contas com elas) ---------- */
 // o "local" (como na planilha): Play e Casa Tom de cada unidade ("Play Morumbi", "Casa Tom Anália Franco"); o resto pelo segmento
 function flLocal(string $filial, string $segmento): string {
+  [$filial, $segmento] = flLojaNorm($filial, $segmento);   /* 5.00 */
   $s = flTxt($segmento); $f = flTxt($filial);
   if (in_array($s, FL_COM_LOCAL, true) && in_array($f, FL_UNIDADES, true)) return $s . ' ' . $f;
   return $s !== '' ? $s : ($f !== '' ? $f : 'Sem local');

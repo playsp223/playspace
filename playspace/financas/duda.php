@@ -29,6 +29,7 @@ function dudaFesta(string $t, string $s, string $d, string $c): bool {
 function dudaUnidade(string $f, string $s, string $t, string $d, string $c): string {
   /* 4.23: "***" ou "-" na planilha é célula vazia (ex.: um investimento sem segmento virava a unidade "***") */
   if (preg_match('/^[\s*\-–—.]*$/u', $f)) $f = ''; if (preg_match('/^[\s*\-–—.]*$/u', $s)) $s = '';
+  [$f, $s] = flLojaNorm($f, $s);   /* 5.00: a empresa "Casa Tom Morumbi" com o segmento Play é a Casa Tom Morumbi */
   /* 4.31 (o dono: "faz tudo igual à planilha ... se na planilha tiver, coloca dentro; se não, tira ... a festa entra para o faturamento do Play,
      mas num campo separado: festas representa tantos por cento do faturamento do Play"): as festas ficam no Play, como na planilha (o segmento
      Festas de uma unidade entra no Play dela). O app e o PDF mostram à parte quanto delas está dentro do Play (dudaModelo: festas.play). */

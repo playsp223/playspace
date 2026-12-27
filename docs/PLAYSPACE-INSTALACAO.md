@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Festa do Morumbi no Fluxo de caixa e a conta dividida entre as 4 lojas (5.00)
+
+Dois avisos da Renata (financeiro):
+
+- **"Festa Morumbi não está subindo, só aparece do Anália"** (no Fluxo de caixa). No Morumbi o Play e a Casa Tom ficam juntos, e o que é pago no aparelho da Casa Tom é da Casa Tom Morumbi: a festa paga ali entrava como CASA TOM MORUMBI e sumia do filtro MORUMBI. Agora a festa conta sempre na unidade da própria festa; a venda de festa sem festa ligada, feita na Casa Tom, conta no Play do mesmo lugar (a festa é do Play, como no app da Duda). O devolvido das festas segue a mesma regra.
+  - As **festas que vieram da planilha das festas** (estão no calendário, sem venda no sistema) também entram no Fluxo: o valor bruto (com o adicional) no dia da venda escrito na planilha (sem ele, no dia da festa), na unidade da festa, com a forma de pagamento da planilha. Têm o seu "Conferido no banco" (referência `f:<festa>`).
+- **"Fui lançar o pagamento do escritório para dividir entre as quatro lojas ... lanço na Casa Tom Morumbi e ela vai para o Play também"** (Contas a pagar, Dividir entre as empresas). Cada parte trazia o segmento Play escolhido; com a empresa "Casa Tom Morumbi" e o segmento Play, a parte ia para o Play.
+  - Na parte, escolher a empresa "Casa Tom Morumbi" (ou "Casa Tom Anália") troca o segmento para Casa Tom.
+  - Botão novo **As 4 lojas**: Play Morumbi, Play Anália, Casa Tom Morumbi e Casa Tom Anália, em partes iguais.
+  - Ao gravar, a parte da Casa Tom fica como os 8 segmentos gravam (a unidade e o segmento Casa Tom). E as contas **já lançadas** com "Casa Tom Morumbi" e segmento Play passam a contar na Casa Tom daquela unidade (nas Contas a pagar, nos Custos por empresa, no relatório e no app da Duda), sem precisar lançar de novo.
+
+Testado com dados inventados: uma festa do Morumbi paga no aparelho da Casa Tom Morumbi e uma venda de festa sem festa ligada aparecem no MORUMBI (e não na CASA TOM MORUMBI); as festas da planilha entram e são conferidas; a conta de R$ 4.000,00 dividida pelas 4 lojas grava R$ 1.000,00 em cada uma, com a Casa Tom na Casa Tom; a conta antiga (Casa Tom Morumbi com Play) aparece como Casa Tom Morumbi. Nenhum erro na tela.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Fluxo de caixa: devoluções de adiantamento (4.99)
 
 O dono, conferindo a 4.98: "preciso que tenha as entradas: eventos proprietários, eventos externos, festas, devoluções de adiantamento". Os três primeiros já entravam; faltavam as devoluções.

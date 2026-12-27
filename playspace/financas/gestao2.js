@@ -81,7 +81,8 @@ const GSEG8 = [['play_mor', 'Play Morumbi', 'Morumbi', 'Play', '#E25B3F'], ['pla
   ['festas', 'Festas', '', 'Festas', '#D4A017'], ['ev_prop', 'Eventos proprietários', 'Eventos Proprietário', 'Eventos Proprietário', '#2563eb'], ['ev_ext', 'Eventos externos', 'Evento Externo', 'Evento Externo', '#7c3aed'], ['bolo', 'Bolo', 'Bolo', 'Bolo', '#3F8F5E']];
 const gSeg8 = k => GSEG8.find(s => s[0] === k);
 /* o segmento (dos 8) pela filial e pelo segmento gravados (a mesma regra do servidor, flSeg8); '' = outro */
-function gSeg8De(filial, segmento) {
+function gSeg8De(filial0, segmento0) {
+  const [filial, segmento] = gLojaNorm(filial0 || '', segmento0 || '');   /* 5.00 */
   const f = gNorm(filial || ''), s = gNorm(segmento || ''), mor = f.includes('morumbi'), ana = f.includes('analia');
   if (s === 'festas') return 'festas'; if (s === 'eventos proprietario' || (!s && f === 'eventos proprietario')) return 'ev_prop';
   if (s === 'evento externo' || (!s && f === 'evento externo')) return 'ev_ext'; if (s === 'bolo' || (!s && f === 'bolo')) return 'bolo';

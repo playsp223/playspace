@@ -11,7 +11,7 @@ if (!FX.mes) { const h = new Date(); FX.mes = `${h.getFullYear()}-${String(h.get
 const fxGuarda = () => { try { localStorage.setItem('psfin-fluxo', JSON.stringify({ mes: FX.mes, u: FX.u, tipo: FX.tipo, falta: FX.falta })); } catch (e) { /* sem espaço */ } };
 const FX_TIPOS = { festa: 'Festas', conv: 'Convites', prop: 'Eventos proprietários', ext: 'Eventos externos', dev: 'Devoluções de adiantamento' };
 const FX_UM = { festa: 'Festa', conv: 'Convite', prop: 'Evento proprietário', ext: 'Evento externo', dev: 'Devolução de adiantamento' };
-const FX_ORIGEM = { sistema: 'do sistema', estorno: 'do sistema', manual: 'lançado aqui', extra: 'das Extras', duda: 'do app da Duda', adiant: 'dos Adiantamentos das Extras', festa_adiant: 'da tela Festas' };
+const FX_ORIGEM = { sistema: 'do sistema', estorno: 'do sistema', manual: 'lançado aqui', extra: 'das Extras', duda: 'do app da Duda', adiant: 'dos Adiantamentos das Extras', festa_adiant: 'da tela Festas', planilha: 'da planilha das festas' };
 const fxForma = f => (FX.d && FX.d.formasNomes && FX.d.formasNomes[f]) || (f ? f : '—');
 
 function fluxoDesenhar() {
