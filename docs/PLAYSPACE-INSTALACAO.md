@@ -823,6 +823,18 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Fluxo de caixa: devoluções de adiantamento (4.99)
+
+O dono, conferindo a 4.98: "preciso que tenha as entradas: eventos proprietários, eventos externos, festas, devoluções de adiantamento". Os três primeiros já entravam; faltavam as devoluções.
+
+- **Devoluções de adiantamento** viraram um tipo novo no Fluxo de caixa (cor rosa), com o seu quadro, o seu filtro e as suas linhas, que entram como **entrada**:
+  - o que **voltou por Pix do adiantamento das extras** (o "Recebi o Pix" em Extras → Adiantamentos), no dia em que voltou, na loja do adiantamento, com quem recebeu e de quanto era o adiantamento. Conta no Pix do quadro "Por forma de pagamento". Se o "Recebi o Pix" for desfeito, a linha sai;
+  - o **retornado do adiantamento de cada festa** (a tela Festas), no dia da festa, na unidade da festa (festa cancelada não entra).
+- Cada linha tem o "Conferido no banco", como as outras (referências `a:<adiantamento>` e `r:<festa>`). Também sai no Excel.
+- **Cada loja no celular:** a tabela do adiantamento "Cada loja" cortava a coluna do valor no celular. Agora cada loja é um cartão (a loja; embaixo, quem recebeu e o valor), no celular e no computador.
+
+Testado com dados inventados (um Pix de volta de R$ 120,00 e o retornado de R$ 85,00 de uma festa), no PC e no celular: as somas batem, o filtro por unidade separa cada uma e nenhum erro na tela.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Finanças: Extras, adiantamento por loja, segmentos nas Contas a pagar e Fluxo de caixa (4.98)
 
 Da reunião do financeiro com o sistema. Só nas Finanças.

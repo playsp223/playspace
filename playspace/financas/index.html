@@ -547,7 +547,7 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .fz-tg { height: 30px; border-radius: 999px; border: 1.5px solid rgba(194, 65, 42, .35); background: #FFF4F0; color: var(--bad); font: 700 12.5px/1 inherit; padding: 0 12px; cursor: pointer; }
 .fz-tg.sim { border-color: rgba(63, 143, 94, .4); background: var(--ok-bg, #DDEFE3); color: var(--ok); }
 /* 4.98: o Fluxo de caixa: festa (dourado), convite (verde-água), evento proprietário (azul), evento externo (roxo) */
-.fx-c-festa { --c: #C98A0B; } .fx-c-conv { --c: #0f766e; } .fx-c-prop { --c: #2563eb; } .fx-c-ext { --c: #7c3aed; }
+.fx-c-festa { --c: #C98A0B; } .fx-c-conv { --c: #0f766e; } .fx-c-prop { --c: #2563eb; } .fx-c-ext { --c: #7c3aed; } .fx-c-dev { --c: #db2777; }
 .fx-tipos { margin-top: 8px; } .fx-tipos .chip i, .fx-t i, .fx-tp i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
 .fx-t { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: color-mix(in srgb, var(--c) 80%, #222); white-space: nowrap; }
 .fx-tps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0 0 14px; }
@@ -582,7 +582,9 @@ span.fz-ev { cursor: default; } td > .fz-ev { display: block; width: max-content
 .fz-pcom { display: flex; align-items: center; gap: 6px; margin-top: 5px; } .fz-pcom small { color: var(--ink-3); font-weight: 700; font-size: 11px; text-transform: uppercase; }
 .fz-pcom select { height: 28px; max-width: 190px; border-radius: 8px; border: 1px solid rgba(59, 59, 59, .16); background: var(--card); font: inherit; font-size: 12px; padding: 0 6px; }
 .fz-onde { margin: 0 0 8px; } .fz-onde .chip { cursor: pointer; }
-.ff-lote { min-width: 0; } .ff-lote .inp { height: 38px; margin: 0; } .ff-lote input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
+.ff-lote { border-top: 1px solid var(--line); } .ffl-l { padding: 10px 0; border-bottom: 1px solid var(--line); } .ffl-u { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.ffl-c { display: flex; align-items: center; gap: 8px 10px; margin-top: 8px; } .ffl-c > .inp { flex: 1 1 auto; min-width: 0; } .ffl-v { flex: none; display: inline-flex; align-items: center; gap: 6px; } .ffl-v .inp { width: 104px; text-align: right; }
+.ff-lote .inp { height: 38px; margin: 0; } .ff-lote input[type=checkbox] { width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
 .ff-disc { border-top: 1px solid var(--line); margin-top: 4px; } .ffd-l { padding: 10px 0; border-bottom: 1px solid var(--line); } .ffd-q { line-height: 1.5; } .ffd-q .fz-ev { white-space: normal; }
 .ffd-c { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 6px; } .ffd-c .fz-uni { flex: 1 1 160px; max-width: 220px; } .ffd-v { display: inline-flex; align-items: center; gap: 6px; } .ffd-v .fz-in { width: 92px; }
 /* 2.9: o fluxo de caixa dos freelancers */
@@ -898,23 +900,23 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=4.98"></script>
-<script src="gestao2.js?v=4.98"></script>
-<script src="planilhas.js?v=4.98"></script>
-<script src="caixa.js?v=4.98"></script>
-<script src="festas.js?v=4.98"></script>
-<script src="freelas.js?v=4.98"></script>
-<script src="fluxo.js?v=4.98"></script>
-<script src="adiant.js?v=4.98"></script>
-<script src="comissoes.js?v=4.98"></script>
-<script src="clientes.js?v=4.98"></script>
-<script src="comprovantes.js?v=4.98"></script>
-<script src="contas.js?v=4.98"></script>
-<script src="animacoes.js?v=4.98"></script>
-<script src="menu.js?v=4.98"></script>
-<script src="meta.js?v=4.98"></script>
-<script src="vivo.js?v=4.98"></script>
-<script src="datas.js?v=4.98"></script>
+<script src="gestao.js?v=4.99"></script>
+<script src="gestao2.js?v=4.99"></script>
+<script src="planilhas.js?v=4.99"></script>
+<script src="caixa.js?v=4.99"></script>
+<script src="festas.js?v=4.99"></script>
+<script src="freelas.js?v=4.99"></script>
+<script src="fluxo.js?v=4.99"></script>
+<script src="adiant.js?v=4.99"></script>
+<script src="comissoes.js?v=4.99"></script>
+<script src="clientes.js?v=4.99"></script>
+<script src="comprovantes.js?v=4.99"></script>
+<script src="contas.js?v=4.99"></script>
+<script src="animacoes.js?v=4.99"></script>
+<script src="menu.js?v=4.99"></script>
+<script src="meta.js?v=4.99"></script>
+<script src="vivo.js?v=4.99"></script>
+<script src="datas.js?v=4.99"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -1071,7 +1073,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '4.98';
+const PS_PAGINA = '4.99';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

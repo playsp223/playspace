@@ -9,15 +9,15 @@ const FX = { mes: '', u: 'todas', tipo: '', falta: false, busca: '', d: null, n:
 try { const g = JSON.parse(localStorage.getItem('psfin-fluxo') || 'null'); if (g && /^\d{4}-\d{2}$/.test(g.mes || '')) FX.mes = g.mes; if (g && g.u) FX.u = g.u; if (g && g.tipo) FX.tipo = g.tipo; FX.falta = !!(g && g.falta); } catch (e) { /* sem o guardado */ }
 if (!FX.mes) { const h = new Date(); FX.mes = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; }
 const fxGuarda = () => { try { localStorage.setItem('psfin-fluxo', JSON.stringify({ mes: FX.mes, u: FX.u, tipo: FX.tipo, falta: FX.falta })); } catch (e) { /* sem espaço */ } };
-const FX_TIPOS = { festa: 'Festas', conv: 'Convites', prop: 'Eventos proprietários', ext: 'Eventos externos' };
-const FX_UM = { festa: 'Festa', conv: 'Convite', prop: 'Evento proprietário', ext: 'Evento externo' };
-const FX_ORIGEM = { sistema: 'do sistema', estorno: 'do sistema', manual: 'lançado aqui', extra: 'das Extras', duda: 'do app da Duda' };
+const FX_TIPOS = { festa: 'Festas', conv: 'Convites', prop: 'Eventos proprietários', ext: 'Eventos externos', dev: 'Devoluções de adiantamento' };
+const FX_UM = { festa: 'Festa', conv: 'Convite', prop: 'Evento proprietário', ext: 'Evento externo', dev: 'Devolução de adiantamento' };
+const FX_ORIGEM = { sistema: 'do sistema', estorno: 'do sistema', manual: 'lançado aqui', extra: 'das Extras', duda: 'do app da Duda', adiant: 'dos Adiantamentos das Extras', festa_adiant: 'da tela Festas' };
 const fxForma = f => (FX.d && FX.d.formasNomes && FX.d.formasNomes[f]) || (f ? f : '—');
 
 function fluxoDesenhar() {
   const t = $('#tela'); if (!t) return;
   const unis = UNIS.filter(x => x.ativo).map(x => x.id);
-  t.innerHTML = `<div class="fx-tela"><div class="topo"><div><h1>Fluxo de caixa</h1><div class="sub">Festas, convites e eventos: o que entrou e o que saiu, para conferir com a conta do banco</div></div>
+  t.innerHTML = `<div class="fx-tela"><div class="topo"><div><h1>Fluxo de caixa</h1><div class="sub">Festas, convites, eventos e devoluções de adiantamento: o que entrou e o que saiu, para conferir com a conta do banco</div></div>
       <div class="lista-acoes"><button class="btn btn-ghost" id="fx-excel">Exportar Excel</button><button class="btn btn-ghost" id="fx-saida">+ Saída de evento</button><button class="btn btn-brand" id="fx-entrada">+ Entrada de evento</button></div></div>
     <div class="filtros"><div class="chips"><button class="chip" data-fxmes="-1" aria-label="Mês anterior">‹</button><b class="g-mes">${esc(fsMesNome(FX.mes))}</b><button class="chip" data-fxmes="1" aria-label="Mês seguinte">›</button>
       ${unis.length > 1 ? `<button class="chip ${FX.u === 'todas' ? 'on' : ''}" data-fxu="todas">Todas as unidades</button>${unis.map(u => `<button class="chip ${String(FX.u) === String(u) ? 'on' : ''}" data-fxu="${u}"><i style="background:${corUni(u)}"></i>${esc(nomeUni(u))}</button>`).join('')}` : ''}</div>
@@ -62,7 +62,7 @@ function fxCorpo() {
         return `<tr class="g-dia fx-dia"><td colspan="8"><b>${FZ_SEM[w.getDay()]} ${esc(dataBR(d.dia))}</b><span>entrou ${brl(e)}${s > 0.004 ? ` · saiu ${brl(s)}` : ''}</span>${falta.length ? `<button class="link" data-fxdia="${d.dia}">Conferir o dia (${falta.length})</button>` : '<span class="fx-ok">dia conferido ✓</span>'}</td></tr>` + d.L.map(fxLinha).join(''); }).join('')}</tbody>
       <tfoot><tr><td colspan="4">Total ${FX.tipo || FX.falta || FX.busca ? 'do que aparece' : 'do mês'} · ${int(L.length)} ${L.length === 1 ? 'linha' : 'linhas'}</td><td class="v">${brl(L.reduce((t, x) => t + x.ent, 0))}</td><td class="v">${brl(L.reduce((t, x) => t + x.sai, 0))}</td><td colspan="2"></td></tr></tfoot></table></div>`; }
   return `${kp}${tipos}${formas}${eventos}<div class="cartao">${corpo}</div>
-    <p class="fs-expl"><b>Do sistema:</b> cada pagamento de festa, convite e evento, e o que foi devolvido. <b>Lançado aqui:</b> as entradas e as saídas dos eventos (toque em <b>+ Entrada</b> ou <b>+ Saída de evento</b>). <b>Das Extras:</b> o que foi pago à extra que trabalhou num evento. Marque <b>No banco</b> quando conferir o valor na conta.</p>`;
+    <p class="fs-expl"><b>Do sistema:</b> cada pagamento de festa, convite e evento, e o que foi devolvido. <b>Lançado aqui:</b> as entradas e as saídas dos eventos (toque em <b>+ Entrada</b> ou <b>+ Saída de evento</b>). <b>Das Extras:</b> o que foi pago à extra que trabalhou num evento. <b>Devoluções de adiantamento:</b> o que voltou por Pix do adiantamento das extras (no dia do "Recebi o Pix") e o retornado do adiantamento de cada festa (no dia da festa). Marque <b>No banco</b> quando conferir o valor na conta.</p>`;
 }
 function fxLinha(x) {
   const uni = x.u ? nomeUni(x.u) : '', sub = [x.cli, x.desc, uni, FX_ORIGEM[x.origem] || ''].filter(Boolean).map(esc).join(' · ');

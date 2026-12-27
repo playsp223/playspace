@@ -14,8 +14,11 @@
    - Do app da Duda: as despesas lançadas em cada evento (duda_ev_desp), também como saída.
    Cada linha tem o "Conferido no banco" (fin_fluxo_conf, por referência: p:<pagamento>, e:<estorno>:p|d, m:<lançamento>, x:<dia da
    extra>, d:<despesa da Duda>); cada mudança fica em fin_fluxo_hist, com quem e quando. Tirar um lançamento não apaga: fica guardado.
+   4.99 (o dono: "preciso que tenha as entradas eventos proprietários, eventos externos, festas, devoluções de adiantamento"): entram
+   também as DEVOLUÇÕES DE ADIANTAMENTO: o que voltou por Pix do adiantamento das extras (o "Recebi o Pix" dos Adiantamentos, no dia em
+   que voltou; a:<adiantamento>) e o retornado do adiantamento de cada festa (a tela Festas, no dia da festa; r:<festa>).
    ===================================================================== */
-const FX_TIPOS = ['festa' => 'Festas', 'conv' => 'Convites', 'prop' => 'Eventos proprietários', 'ext' => 'Eventos externos'];
+const FX_TIPOS = ['festa' => 'Festas', 'conv' => 'Convites', 'prop' => 'Eventos proprietários', 'ext' => 'Eventos externos', 'dev' => 'Devoluções de adiantamento'];
 const FX_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link de pagamento', 'transferencia' => 'Transferência', 'boleto' => 'Boleto'];
 
 function fxPreparar(): void {
@@ -89,6 +92,25 @@ function fxListar(array $in): array {
     $v = round((!empty($d['pago']) ? (float)($d['pago_valor'] ?? 0) : 0) + (!empty($d['vt_pago']) ? (float)$d['vt'] : 0), 2); if ($v <= 0.004) continue;
     $add(['ref' => 'x:' . (int)$d['id'], 'origem' => 'extra', 'tipo' => $t, 'dia' => (string)$d['dia'], 'u' => $d['unidade_id'] === null ? null : (int)$d['unidade_id'], 'ev' => $ev,
       'item' => 'Extra · ' . (string)$d['nome'], 'desc' => (!empty($d['vt_pago']) && (float)$d['vt'] > 0.004 ? 'diária + VT' : 'diária'), 'sai' => $v]); }
+  /* 4.99: as devoluções de adiantamento (entradas). O que voltou do adiantamento das extras, no dia em que voltou (por Pix) */
+  if (fxTemTabela('fin_freela_fluxo')) {
+    $q = $db->prepare('SELECT * FROM fin_freela_fluxo WHERE removido_em IS NULL AND dev_valor > 0.004 AND dev_em >= ? AND dev_em <= ?' . ($uni !== null ? ' AND unidade_id = ' . $uni : '') . ' ORDER BY dev_em, id');
+    $q->execute([$de, $ate]);
+    foreach ($q->fetchAll() as $f) { $quem = trim((string)$f['gerente']);
+      $add(['ref' => 'a:' . (int)$f['id'], 'origem' => 'adiant', 'tipo' => 'dev', 'dia' => substr((string)$f['dev_em'], 0, 10), 'u' => $f['unidade_id'] === null ? null : (int)$f['unidade_id'], 'cli' => $quem,
+        'item' => 'Devolução do adiantamento das extras' . ($quem !== '' ? ' · ' . $quem : ''), 'forma' => 'pix', 'ent' => round((float)$f['dev_valor'], 2),
+        'desc' => 'adiantamento de ' . finBrl((float)$f['valor']) . ' · ' . finDataBR((string)$f['de']) . ((string)$f['ate'] !== (string)$f['de'] ? ' a ' . finDataBR((string)$f['ate']) : '')]); }
+  }
+  /* e o retornado do adiantamento de cada festa (o que a equipe devolveu do valor dado para balão e outras despesas), no dia da festa */
+  if (fxTemTabela('fin_festas')) {
+    $q = $db->prepare("SELECT ff.festa_id, ff.adiant, ff.retornado, fe.data, fe.tema, fe.unidade_id u, c.nome aniv FROM fin_festas ff JOIN festas fe ON fe.id = ff.festa_id LEFT JOIN criancas c ON c.id = fe.crianca_id
+      WHERE ff.retornado > 0.004 AND fe.data >= ? AND fe.data <= ? AND COALESCE(fe.origem, '') != 'cancelada'" . ($uni !== null ? ' AND fe.unidade_id = ' . $uni : '') . ' ORDER BY fe.data, fe.id');
+    $q->execute([$de, $ate]);
+    foreach ($q->fetchAll() as $f) { $tema = trim((string)($f['tema'] ?? ''));
+      $add(['ref' => 'r:' . (int)$f['festa_id'], 'origem' => 'festa_adiant', 'tipo' => 'dev', 'dia' => substr((string)$f['data'], 0, 10), 'u' => $f['u'] === null ? null : (int)$f['u'],
+        'item' => 'Devolução do adiantamento da festa · festa de ' . finDataBR((string)$f['data']) . ($tema !== '' ? ' · ' . $tema : ''), 'cli' => trim((string)($f['aniv'] ?? '')),
+        'ent' => round((float)$f['retornado'], 2), 'desc' => 'adiantamento da festa de ' . finBrl((float)($f['adiant'] ?? 0))]); }
+  }
   /* as despesas dos eventos lançadas no app da Duda (sem loja: só aparecem com todas as unidades) */
   if ($uni === null && fxTemTabela('duda_ev_desp')) {
     $q = $db->prepare('SELECT * FROM duda_ev_desp WHERE removido_em IS NULL AND criado_em >= ? AND criado_em < ? ORDER BY id'); $q->execute([$ini, $fim]);
@@ -138,7 +160,7 @@ function fxEventosConhecidos(): array {
 function fxConferir(array $in, array $eu): array {
   fxPreparar(); $db = db(); $conf = !empty($in['conf']) ? 1 : 0; $refs = array_values(array_unique(array_map('strval', (array)($in['refs'] ?? []))));
   if (!$refs) falha('Escolha o que conferir.'); if (count($refs) > 500) falha('No máximo 500 de uma vez.');
-  foreach ($refs as $r) if (!preg_match('/^(p|m|x|d):\d+$|^e:\d+:[pd]$/', $r)) falha('Linha inválida.');
+  foreach ($refs as $r) if (!preg_match('/^(p|m|x|d|a|r):\d+$|^e:\d+:[pd]$/', $r)) falha('Linha inválida.');
   $db->beginTransaction();
   try {
     $get = $db->prepare('SELECT conf FROM fin_fluxo_conf WHERE ref = ?');
