@@ -1086,6 +1086,19 @@ input.senha-aut { -webkit-text-security: disc; min-height: 44px; border-radius: 
 .fim-nf.ok { border-color: #A9D8B5; background: #E2F2E6; color: #2F7A4B; } .fim-nf:hover, .fim-nf:focus-visible { filter: brightness(.97); }   /* 2.60: a NF dos Finalizados (vermelha sem emitir, verde emitida) */
 .nf-sim { color: #2F7A4B !important; font-weight: 700; } .nf-nao { color: #B8402A !important; font-weight: 700; }
 .fim-lixo { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--erro); cursor: pointer; } .fim-lixo:hover, .fim-lixo:focus-visible { background: color-mix(in srgb, var(--erro) 12%, transparent); }   /* 2.43: a lixeira do gestor */
+/* 5.01: o ajuste do gestor (horário e valor do pedido, com a senha do gestor) */
+.fim-aj { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 10px; border: 1px solid var(--borda); border-radius: 10px; background: transparent; color: var(--tinta-2); font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.fim-aj:hover, .fim-aj:focus-visible { background: var(--creme-2); color: var(--tinta); }
+@media (max-width: 560px) { .fim-aj { width: 36px; padding: 0; justify-content: center; } .fim-aj span { display: none; } }
+.agj-senha { background: var(--creme-2); } .agj-gt { display: flex; align-items: center; gap: 6px; margin: 16px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--tinta-2); }
+.agj-seg { margin-bottom: 10px; } .agj-seg button { flex: 1 1 0; }
+.agj-prev { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--creme-2); }
+.agj-l { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; } .agj-l > span { min-width: 0; } .agj-l b { flex: none; white-space: nowrap; }
+.agj-l s { margin-right: 6px; color: var(--tinta-2); font-weight: 600; } .agj-l.sai > span { color: var(--tinta-2); } .agj-l.nova b { color: var(--erro); }
+.agj-tot { margin-top: 2px; padding-top: 8px; border-top: 1px dashed var(--borda); font-weight: 800; font-size: 15px; }
+.agj-t { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--tinta-2); } .agj-t svg { flex: none; margin-top: 1px; }
+.agj-op { cursor: pointer; align-items: flex-start; margin-bottom: 8px; background: var(--creme-2); border: 1.5px solid transparent; } .agj-op:has(input:checked) { border-color: var(--tinta); background: var(--menta); } .agj-op input { margin-top: 2px; }
+.agj-erro { background: color-mix(in srgb, var(--erro) 10%, transparent); color: var(--erro); font-weight: 700; margin: 12px 0 4px; }
 .fim-it .av.carr { display: grid; place-items: center; background: var(--creme-2); color: var(--tinta-2); }
 .pn-pe { display: flex; gap: 10px; flex-wrap: wrap; } .pn-pe .bt { flex: 1 1 200px; justify-content: center; min-height: 48px; }
 .aut-senha { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; } .aut-senha input { flex: 1 1 150px; min-width: 0; } .aut-senha .bt { flex: none; height: auto; min-height: 44px; }
@@ -3143,7 +3156,7 @@ let CAD_POR = '';
 const euVendedor = () => MODO === 'servidor' && EU ? MAI(EU.nomeCompleto || EU.nome || '').replace(/\s+/g, ' ').slice(0, 30) : '';
 function htmlCadPor() { const L = vendedorasLista(); if (!L.length) return ''; if (!CAD_POR || !L.includes(CAD_POR)) CAD_POR = L.includes(euVendedor()) ? euVendedor() : '';
   return `<div class="vend ok" id="f-cadpor" role="radiogroup" aria-label="Quem está cadastrando"><p class="vend-t">Quem está cadastrando?<span class="leve"> · conta nas comissões</span></p><div class="vend-b">${L.map(n => `<button type="button" class="tap" role="radio" aria-checked="${n === CAD_POR}" data-act="cad-por" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div></div>`; }
-const VERSAO = '5.00';
+const VERSAO = '5.01';
 /* ---------- atualizar o site por dentro: o atualizar.php busca a versão nova no GitHub e troca os arquivos ---------- */
 const ATU = { nova: '', ramo: '', podeAqui: /^https?:$/.test(location.protocol) && !/claude\.ai$/.test(location.hostname) };
 /* 3.63 (o dono: "o operador tá conseguindo trocar o usuário"): a cópia do site da loja (o build põe a marca ps-loja) nunca abre a
@@ -9125,6 +9138,77 @@ function folhaCorrigirVisita(cid, vid) {
     <p class="explica">O tempo debitado é refeito pela hora certa e as cobranças por atraso que sobrarem são desfeitas. Fica anotado em "Hoje na recepção", com o seu nome.</p>
     <div class="pe-f"><button class="bt forte largo tap" data-act="visita-corrigir-ok" data-id="${c.id}" data-v="${v.id}">${ic(IC.check)} Corrigir a saída</button></div>`);
 }
+/* 5.01 (o dono: "uma opção que um gestor, depois que finaliza o pedido, ou ele ainda não foi finalizado, ele pode ajustar tanto o horário
+   quanto o valor que vai ser cobrado. Só o gestor tem que colocar a senha para abrir essa telinha"): o ajuste do gestor. Abre só com a
+   senha do gestor (mesmo com o gestor logado) e a senha vale 15 min naquela visita. Visita aberta: a hora da entrada (a recreação avulsa é
+   refeita). Finalizada (até 2 dias): entrada e saída, só para menos tempo. Nas duas, o valor certo: o que baixa sai das cobranças da
+   recreação primeiro; o que já foi pago a mais corrige o recebido ou é devolvido ao cliente; o que sobe fica a receber */
+let AGJ = null, agjT = 0;
+const agjHH = s => s ? String(s).slice(11, 16) : '';
+const agjFormas = F => { const t = formasCx(F || {}); return t || ''; };
+async function abrirAjuste(alvo) {
+  if (MODO !== 'servidor') { toast('O ajuste do gestor precisa do sistema na internet.'); return; }
+  let r; try { r = await api('ajuste_ver', alvo); } catch (e) { toast(e.message); return; }
+  AGJ = { alvo, r0: r, r, modo: 'conta', pago: '', erro: '', n: 0, vai: null }; folhaAjuste();
+}
+function folhaAjuste() {
+  const A = AGJ; if (!A) return; const r = A.r0, a = r.alvo, fim = a.tipo === 'final', c = crianca(a.crianca);
+  abrirFolha('Ajustar o pedido', `
+    <div class="linha">${c ? avatar(c) : ''}<div class="txt"><b>${esc(MAI(a.resp || a.nome))}</b><span>${a.resp ? esc(MAI(a.nome)) + ' · ' : ''}${fim ? `visita finalizada · entrou ${agjHH(a.entrou)} · saiu ${agjHH(a.saiu)}` : `no espaço desde ${agjHH(a.entrou)}`}</span></div></div>
+    <div class="marca agj-senha">${ic(IC.cadeado, 18)}<span>Aberto com a senha de <b>${esc(r.gestor)}</b> · vale até ${esc(r.ate)} nesta visita.</span></div>
+    <p class="agj-gt">${ic(IC.horas, 15)} Horário</p>
+    <div class="dois"><div class="campo"><label for="agj-ent">Entrada</label><input id="agj-ent" type="time" value="${agjHH(a.entrou)}" ${fim ? `min="${agjHH(a.entrou)}" max="${agjHH(a.saiu)}"` : `max="${agjHH(a.agora)}"`}></div>
+      ${fim ? `<div class="campo"><label for="agj-sai">Saída</label><input id="agj-sai" type="time" value="${agjHH(a.saiu)}" min="${agjHH(a.entrou)}" max="${agjHH(a.saiu)}"></div>` : '<div></div>'}</div>
+    <p class="explica">${fim ? 'Na visita finalizada, o horário só tira tempo (entrada mais tarde ou saída mais cedo). Para cobrar a mais, use o valor.' : 'A recreação avulsa é refeita pela entrada nova. A criança já saiu? Salve e dê a Saída logo em seguida: o tempo continua contando.'}</p>
+    <p class="agj-gt">${ic(IC.desconto, 15)} Valor</p>
+    <div class="seg agj-seg" role="group" aria-label="Valor da visita"><button type="button" class="tap" data-act="agj-modo" data-v="conta" aria-pressed="true">Conta pelo horário</button><button type="button" class="tap" data-act="agj-modo" data-v="outro" aria-pressed="false">Outro valor</button></div>
+    <div class="campo" id="agj-valor-c" hidden><label for="agj-valor">Valor certo da visita (R$)</label><input id="agj-valor" inputmode="decimal" autocomplete="off" placeholder="Ex.: 160"></div>
+    <div id="agj-prev" aria-live="polite">${htmlAjustePrev()}</div>
+    <div class="campo"><label for="agj-motivo">Motivo<span class="obg" aria-hidden="true">*</span></label><textarea id="agj-motivo" rows="2" maxlength="300" placeholder="Ex.: a tela ficou aberta e passou do horário"></textarea></div>
+    <p class="explica">Fica anotado em "Hoje na recepção", com o motivo, quem fez e de quem é a senha.</p>
+    <div class="pe-f"><button class="bt forte largo tap" data-act="agj-ok">${ic(IC.check)} Salvar o ajuste</button></div>`, 'Ajustar o pedido · gestor');
+}
+function htmlAjustePrev() {
+  const A = AGJ; if (!A) return ''; if (A.erro) return `<div class="marca agj-erro">${ic(IC.dica, 18)}<span>${esc(A.erro)}</span></div>`;
+  const r = A.r, n = r.novo, t = r.tempo, a = r.alvo, fim = a.tipo === 'final', R = v => brl2(+v || 0);
+  const lin = (nome, de, para, cls = '') => `<div class="agj-l${cls}"><span>${esc(nome)}</span><b class="num">${Math.abs(de - para) < 0.005 ? R(para) : `<s>${R(de)}</s> ${R(para)}`}</b></div>`;
+  const L = [...t.tirar.map(l => lin(l.n + ' · sai', l.v, 0, ' sai')),
+    ...n.linhas.map(l => l.nova ? `<div class="agj-l nova"><span>${esc(l.n)} · nova</span><b class="num">+ ${R(l.para)}</b></div>` : lin(l.n, l.v, l.para)),
+    ...(n.mais > 0.004 ? [`<div class="agj-l nova"><span>Ajuste do gestor · a mais</span><b class="num">+ ${R(n.mais)}</b></div>`] : [])];
+  const tempo = t.ent || t.sai ? `<p class="agj-t">${ic(IC.horas, 15)}<span>${fim ? `Fica ${t.ent ? 'entrada ' + agjHH(t.ent) : 'entrada ' + agjHH(a.entrou)} · saída ${agjHH(t.sai || a.saiu)} · ${dur(t.min)} no espaço · debita ${dur(t.deb1)}${t.deb1 !== t.deb0 ? ` (eram ${dur(t.deb0)})` : ''}` : `Entrada ${agjHH(a.entrou)} → ${agjHH(t.ent)} · ${dur(t.min)} no espaço agora`}</span></p>` : '';
+  const mudou = Math.abs(n.total - r.total) > 0.004;
+  let o = `<div class="agj-prev">${tempo}${L.length ? L.join('') : '<p class="explica">Nada cobrado nesta visita ainda.</p>'}
+    <div class="agj-l agj-tot"><span>${mudou ? 'Total' : 'Total (sem mudança)'}</span><b class="num">${mudou ? `<s>${R(r.total)}</s> ${R(n.total)}` : R(r.total)}</b></div>
+    ${n.mais > 0.004 ? `<p class="explica">${R(n.mais)} a mais: ${fim ? 'fica a receber pela ficha do cliente (Receber)' : 'entra na conta da saída'}.</p>` : ''}</div>`;
+  if (n.devolver > 0.004) o += `<p class="agj-gt">Já foi pago ${R(n.devolver)} a mais</p>
+    <label class="marca agj-op"><input type="radio" name="agj-pago" value="corrigir"${A.pago === 'corrigir' ? ' checked' : ''}><span><b>O cliente pagou só o valor certo</b><br>corrige o que foi recebido${agjFormas(n.formas) ? ' (' + esc(agjFormas(n.formas)) + ' a menos)' : ''}${n.antes ? ', no dia em que foi pago' : ''}</span></label>
+    <label class="marca agj-op"><input type="radio" name="agj-pago" value="devolver"${A.pago === 'devolver' ? ' checked' : ''}><span><b>Devolver ${R(n.devolver)} ao cliente agora</b><br>${agjFormas(n.formas) ? esc(agjFormas(n.formas)) + ' · ' : ''}${n.antes ? 'foi pago em outro dia: entra em "Devolvido hoje"' : 'sai do caixa de hoje'}</span></label>`;
+  return o;
+}
+const agjDados = () => { const A = AGJ, a = A.r0.alvo, fim = a.tipo === 'final', e = val('agj-ent'), s = fim ? val('agj-sai') : '', v = A.modo === 'outro' ? val('agj-valor') : '';
+  return { ...A.alvo, ...(e && e !== agjHH(a.entrou) ? { entrada: e } : {}), ...(s && s !== agjHH(a.saiu) ? { saida: s } : {}), ...(v ? { valor: v } : {}) }; };
+function agjMudou() { if (!AGJ) return; clearTimeout(agjT); agjT = setTimeout(agjPrevia, 400); }
+function agjPrevia() {
+  const A = AGJ; if (!A || !$('#agj-prev')) return Promise.resolve(); clearTimeout(agjT); const n = ++A.n;
+  A.vai = (async () => { try { const r = await api('ajuste_ver', agjDados()); if (n !== A.n || AGJ !== A) return; A.r = r; A.erro = ''; }
+    catch (e) { if (n !== A.n || AGJ !== A) return; A.erro = e.message; }
+    const p = $('#agj-prev'); if (p) p.innerHTML = htmlAjustePrev(); })();
+  return A.vai;
+}
+async function salvarAjuste(el) {
+  const A = AGJ; if (!A) return; await agjPrevia(); if (AGJ !== A) return;
+  if (A.modo === 'outro' && !val('agj-valor')) { toast('Escreva o valor certo, ou volte para "Conta pelo horário"'); $('#agj-valor').focus(); return; }
+  if (A.erro) { toast(A.erro); return; }
+  const n = A.r.novo, d = agjDados(); if (!d.entrada && !d.saida && !d.valor) { toast('Nada mudou: troque o horário ou escreva o valor certo.'); return; }
+  if (n.devolver > 0.004 && !A.pago) { toast(`Já foi pago ${brl2(n.devolver)} a mais: escolha o que fazer`); const o = $('.agj-op'); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  const motivo = val('agj-motivo'); if (motivo.length < 5) { toast('Escreva o motivo do ajuste'); $('#agj-motivo').focus(); return; }
+  el.disabled = true;
+  try { const r = await api('ajuste_salvar', { ...d, motivo, pago: A.pago || 'corrigir', viu: A.r0.total }); AGJ = null; await carregar(); fecharFolha();
+    if (S.cxDia) { const dd = S.cxDia; CXD = null; cxVerDia(dd); } else desenhar(true); if (LADO) buscarHistorico(); toast(r.texto || 'Ajuste salvo'); }
+  catch (e) { toast(e.message); el.disabled = false; if (e.status === 409) agjPrevia(); }
+}
+document.addEventListener('input', e => { const t = e.target; if (AGJ && t && (t.id === 'agj-ent' || t.id === 'agj-sai' || t.id === 'agj-valor')) agjMudou(); });
+document.addEventListener('change', e => { const t = e.target; if (!AGJ || !t) return; if (t.name === 'agj-pago') AGJ.pago = t.value; else if (t.id === 'agj-ent' || t.id === 'agj-sai') agjMudou(); });
 /* ---------- casca: navegação, toast, folhas ---------- */
 const naoLidas = () => S.conversas.filter(x => !x.lidas).length;
 /* ---------- 1.28: o menu lateral aberto (formato 1) ---------- */
@@ -10574,7 +10658,7 @@ function finalizadosHoje() {
 }
 const linhaFim = (x, varias) => { const c = crianca(x.crianca), u = varias && x.uni && nomeUni(x.uni) ? ' · ' + esc(nomeUni(x.uni)) : '', ult = c ? ultVis(c) : null, reabre = !!c && podeReabrirJa(c) && !!ult && (MODO === 'servidor' ? ult.id === x.id : +new Date(ult.dia) === +x.saiu);
   const quem = `<span class="txt"><b>${esc(x.resp || x.nome)}${c ? recTexto(c) : ''}</b><span>${x.resp ? esc(x.nome) + ' · ' : ''}entrou ${hora(x.entrou)} · saiu ${hora(x.saiu)} · ficou ${dur(Math.max(0, Math.floor((x.saiu - x.entrou) / 60000)))}${x.itens && x.itens.length ? ' · ' + esc(x.itens.join(', ')) : ''}${u}</span></span>`;
-  return `<div class="it fim-it">${c ? `<button class="quem tap" data-act="ficha-ver" data-id="${c.id}">${avatar(c)}${quem}</button>` : `<div class="quem"><span class="av">${esc(String(x.nome || '?').slice(0, 1))}</span>${quem}</div>`}<span class="fim-v"><b class="num">${x.valor > 0 ? brl(x.valor) : dpFim(x) > 0 ? 'usou o pacote' : 'sem valor'}</b>${x.falta > 0.004 ? `<small class="pas">a receber ${brl(x.falta)}</small>` : ''}${dpFim(x) > 0 ? `<small>${x.valor > 0 ? 'e usou ' + dur(dpFim(x)) + ' do pacote' : dur(dpFim(x)) + ' usadas'}</small>` : ''}</span>${reabre ? `<button class="bt tap${podeReabrir(c) ? '' : ' canc-bt'}" data-act="reabrir" data-id="${c.id}" title="${podeReabrir(c) ? 'Desfaz a saída: o tempo continua contando desde a entrada' : 'Passou do prazo: só o gestor reabre, e fica anotado'}">${ic(IC.renova, 14)} ${podeReabrir(c) ? 'Reabrir' : 'Reabrir · gestor'}</button>` : ''}${nfFimBt(x)}${lixoFim('visita', `data-id="${x.id}" data-c="${x.crianca}" data-sv="${+x.saiu}"`)}</div>`; };
+  return `<div class="it fim-it">${c ? `<button class="quem tap" data-act="ficha-ver" data-id="${c.id}">${avatar(c)}${quem}</button>` : `<div class="quem"><span class="av">${esc(String(x.nome || '?').slice(0, 1))}</span>${quem}</div>`}<span class="fim-v"><b class="num">${x.valor > 0 ? brl(x.valor) : dpFim(x) > 0 ? 'usou o pacote' : 'sem valor'}</b>${x.falta > 0.004 ? `<small class="pas">a receber ${brl(x.falta)}</small>` : ''}${dpFim(x) > 0 ? `<small>${x.valor > 0 ? 'e usou ' + dur(dpFim(x)) + ' do pacote' : dur(dpFim(x)) + ' usadas'}</small>` : ''}</span>${reabre ? `<button class="bt tap${podeReabrir(c) ? '' : ' canc-bt'}" data-act="reabrir" data-id="${c.id}" title="${podeReabrir(c) ? 'Desfaz a saída: o tempo continua contando desde a entrada' : 'Passou do prazo: só o gestor reabre, e fica anotado'}">${ic(IC.renova, 14)} ${podeReabrir(c) ? 'Reabrir' : 'Reabrir · gestor'}</button>` : ''}${MODO === 'servidor' && x.id && agora - x.saiu < 2 * 86400000 ? `<button type="button" class="fim-aj tap" data-act="ajuste" data-v="${x.id}" title="Ajustar o horário ou o valor desta visita: abre com a senha do gestor" aria-label="Ajustar o horário ou o valor (senha do gestor)">${ic(IC.cadeado, 15)}<span>Ajustar</span></button>` : ''}${nfFimBt(x)}${lixoFim('visita', `data-id="${x.id}" data-c="${x.crianca}" data-sv="${+x.saiu}"`)}</div>`; };
 /* 2.43 (o dono: "uma lixeirazinha vermelha pra mim quando eu quiser excluir um pedido que às vezes lançou errado ... só pro gestor") */
 /* 2.60: a NF de cada linha dos Finalizados do dia. Vermelha: falta emitir (a nota de alguma compra da linha). Verde: tudo emitido.
    Tocar abre a nota da compra (com mais de uma compra na linha, escolhe qual). Com alguém da família ainda no espaço (ou um carrinho fora),
@@ -11766,6 +11850,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
       <button class="bt tap" data-act="historico" data-id="${c.id}">${ic(IC.historico)} Histórico</button>
       <button class="bt tap" data-act="relatorio" data-id="${c.id}" title="O extrato do cliente: compras, visitas e o saldo de cada dia, para ver, imprimir no cupom ou abrir em planilha">${ic(IC.relatorio)} Relatório</button>
       <button class="bt tap" data-act="papel-reimprimir" data-id="${c.id}" title="Ver e imprimir de novo um cupom deste cliente: o cliente perdeu, ou a impressora travou">${ic(IC.cupom)} Reimprimir cupom</button>
+      ${MODO === 'servidor' && c.entrou && !naOutra(c) ? `<button type="button" class="bt agj-bt tap" data-act="ajuste" data-id="${c.id}" title="Ajustar o horário ou o valor que vai ser cobrado: abre com a senha do gestor">${ic(IC.cadeado)} Ajustar · gestor</button>` : ''}
       ${!naOutra(c) && (c.entrou || c.sapateira) ? `<button class="bt tap" data-act="sapateira" data-id="${c.id}" title="${c.sapateira ? 'Trocar a sapateira' : 'Escolher a sapateira'}">${ic(IC.sapato)} ${c.sapateira ? 'Sapateira ' + c.sapateira : 'Sapateira'}</button>` : ''}
       ${pcdBotao(c)}
       ${c.entrou && !naOutra(c) ? `<span class="f-canc" data-ficha-cancela="${c.id}" data-estado="${estadoCancelar(c)}">${blocoCancelar(c)}</span>` : ''}
@@ -11777,7 +11862,7 @@ function folhaFicha(id) { // 1.02: mais limpa. O que importa numa olhada: quem �
       ${c.obs ? '' : obsCaixa(c)}
     </div>
     ${c.visitas.length ? `<div class="sec"><div class="sec-cab"><h2 style="font-size:16px">Visitas</h2><span class="pill p-neutro">${c.visitas.length}</span></div>
-      <div class="grupo">${c.visitas.length ? c.visitas.map(v => { const d = new Date(v.dia); return `<div class="it"><div class="txt"><b>${d.getDate()} de ${MESES[d.getMonth()]}</b><span>${v.entrou} às ${v.saiu}</span></div>${MODO === 'servidor' && gestor() && v.id && agora - d < 2 * 86400000 ? `<button class="link tap" data-act="visita-corrigir" data-id="${c.id}" data-v="${v.id}" title="A criança saiu antes e a saída foi marcada tarde">Corrigir</button>` : ''}<span class="pill p-neutro">${dur(v.deb)}</span></div>`; }).join('') : '<div class="it"><span class="explica">Ainda não veio brincar.</span></div>'}</div>
+      <div class="grupo">${c.visitas.length ? c.visitas.map(v => { const d = new Date(v.dia); return `<div class="it"><div class="txt"><b>${d.getDate()} de ${MESES[d.getMonth()]}</b><span>${v.entrou} às ${v.saiu}</span></div>${MODO === 'servidor' && v.id && agora - d < 2 * 86400000 ? `<button class="link tap" data-act="ajuste" data-v="${v.id}" title="Ajustar o horário ou o valor desta visita: abre com a senha do gestor">Ajustar</button>` : ''}<span class="pill p-neutro">${dur(v.deb)}</span></div>`; }).join('') : '<div class="it"><span class="explica">Ainda não veio brincar.</span></div>'}</div>
     </div>` : ''}`);
 }
 /* ---------- 0.79: cada atendimento continua de onde parou (as variáveis RASC, RASC_CAD, PEND_FORA, ETAPA_FEITA e CAD_K estão no alto) ---------- */
@@ -15621,6 +15706,9 @@ const ACOES = {
   'produtos-importar': () => folhaCTImportar('ct'),
   'saida-rapida': el => { SAI_VOLTA = null; AV_VOLTA = null; pedirSaida(+el.dataset.id); },   /* 1.25: tocada na lista, a saída começa do zero (sem a marca de um "Adicionar serviços" que ficou para trás) */ 'saida-ok': el => confirmarSaida(el), 'saida-grupo-ok': el => confirmarGrupo(el), 'saida-tirar': el => el.dataset.a ? saiTirarA(el.dataset.a) : saiTirar(el.dataset.id), 'saida-por': el => el.dataset.a ? saiPorA(el.dataset.a) : saiPor(el.dataset.id), 'saida-corrigir': el => folhaSaida(+el.dataset.id, true),
   'visita-corrigir': el => folhaCorrigirVisita(+el.dataset.id, +el.dataset.v),
+  'ajuste': el => abrirAjuste(el.dataset.v ? { visita: +el.dataset.v } : { crianca: +el.dataset.id }),   /* 5.01 */
+  'agj-modo': el => { if (!AGJ) return; AGJ.modo = el.dataset.v; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); const c = $('#agj-valor-c'); if (c) c.hidden = AGJ.modo !== 'outro'; if (AGJ.modo === 'outro') { const i = $('#agj-valor'); if (i) i.focus(); } agjMudou(); },
+  'agj-ok': el => salvarAjuste(el),
   'visita-corrigir-ok': async el => { const hh = val('s-hora'), motivo = val('s-motivo');
     if (!/^\d{2}:\d{2}$/.test(hh)) { toast('Escreva a hora em que a criança saiu'); $('#s-hora').focus(); return; } if (motivo.length < 5) { toast('Escreva o motivo da correção da hora'); $('#s-motivo').focus(); return; }
     el.disabled = true; try { const r = await api('visita_corrigir', { visita: +el.dataset.v, quando: hh, motivo }); await carregar(); fecharFolha(); desenhar(); deuCerto(`Saída corrigida para ${hh} · ${dur(r.debitado)} debitados${r.desfeitas ? ' · ' + brl(r.valor) + ' de atraso desfeito' : ''}`); } catch (e) { toast(e.message); el.disabled = false; } },

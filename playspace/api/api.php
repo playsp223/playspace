@@ -1167,6 +1167,10 @@ switch ($acao) {
     fecharPedidosDeDesconto(eu(), $c, 'saida');   // 1.23: o pedido de desconto que esperava a resposta não fica para depois
     responder($r);
   }
+  /* 5.01: o ajuste do gestor no pedido (o horário e o valor), aberto ou finalizado. A telinha abre só com a senha do gestor digitada ali
+     (ajusteLiberar), mesmo com o gestor logado; ajuste_ver mostra a conta e o que o horário novo e o valor certo fazem, sem gravar */
+  case 'ajuste_ver': { $u = exigir(); responder(ajusteVer($in, $u)); }
+  case 'ajuste_salvar': { $u = exigir(); responder(ajusteSalvar($in, $u)); }
   case 'visita_corrigir': { // depois da saída: a supervisão corrige a hora (a criança saiu antes e a saída foi marcada tarde)
     $u = exigir(['gestor']); $hh = trim((string)($in['quando'] ?? '')); if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hh)) falha('Escreva a hora da saída assim: 14:30.');   // 1.00: só o gestor
     $motivo = mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo da correção da hora.');

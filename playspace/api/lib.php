@@ -675,6 +675,11 @@ function db(): PDO {
     foreach (['ALTER TABLE criancas ADD COLUMN fora_seg INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE visitas ADD COLUMN fora_seg INTEGER NOT NULL DEFAULT 0'] as $sq) { try { $pdo->exec($sq); } catch (Throwable $e) { } }
     $pdo->exec('PRAGMA user_version = 80');
   }
+  if ($v < 81) { /* 5.01 (o dono: "um gestor, depois que finaliza o pedido, ou ele ainda não foi finalizado, ele pode ajustar tanto o horário quanto o
+       valor que vai ser cobrado"): o valor a mais que o gestor põe numa visita já finalizada fica preso a ela (aj_visita = visitas.id) */
+    try { $pdo->exec('ALTER TABLE vendas ADD COLUMN aj_visita INTEGER'); } catch (Throwable $e) { }
+    $pdo->exec('PRAGMA user_version = 81');
+  }
   return $pdo;
 }
 /* ---------- 1.06: unidades ---------- */
@@ -2131,6 +2136,232 @@ function corrigirSaida(int $visitaId, string $novaSaida, array $u, string $motiv
   if (!$c['entrou'] && restante($c) >= $p && isset($c['liberado']) && !(int)$c['liberado'] && regra()['bloqueioAuto'] === 'sim') bloquearAcesso($c, true);   // voltou a ter um período guardado
   return ['registro' => $reg, 'debitado' => $deb1, 'antes' => $deb0, 'desfeitas' => count($tirar), 'valor' => $valor, 'saiu' => $nova, 'devolver' => $devolver ? textoPagamento($devolver, true) : ''];
 }
+/* ---------- 5.01: o ajuste do gestor no pedido (o horário e o valor) ----------
+   O dono: "no sistema de pedidos do PlaySpace, eu quero uma opção que um gestor, depois que finaliza o pedido, ou ele ainda não foi
+   finalizado, ele pode ajustar tanto o horário quanto o valor que vai ser cobrado. Só o gestor tem que colocar a senha para abrir essa
+   telinha." (o caso do vídeo: a tela da saída ficou aberta, o tempo passou de 1h07 para 1h09 e cobrou R$ 240; o cliente pagou R$ 160)
+   A telinha abre só com a senha (ou o PIN) de um gestor digitada ali, mesmo com o gestor logado. Aberta, vale 15 min para aquela visita.
+   - A visita aberta (a criança no espaço): muda a hora da entrada. A recreação que ainda não foi paga é refeita pelo horário novo (o que a
+     criança ficar dali em diante continua contando normalmente).
+   - A visita finalizada (dos últimos dois dias): muda a entrada e a saída, só para menos (a visita mais curta). As horas debitadas são
+     refeitas e as cobranças do tempo que sobraram saem.
+   - O valor: o gestor escreve o valor certo da visita. A menos, sai como desconto do gestor: primeiro da recreação, primeiro do que não foi
+     pago. O que já estava pago, o gestor diz o que houve: o cliente pagou só o valor certo (o recebido é corrigido: o caixa fica com o que
+     entrou de verdade) ou a diferença volta para o cliente agora (o pago em outro dia vai para "Devolvido hoje"). A mais, entra uma venda a
+     receber (na saída, ou pela ficha, em Receber), presa a esta visita (vendas.aj_visita).
+   Tudo fica na linha do dia ("Ajuste do gestor"), com o motivo, o nome do dono da senha e quem estava logado. */
+const AJUSTE_SEG = 900;
+const AJUSTE_DIAS = 2;
+const AJUSTE_ITEM = 'AJUSTE DO GESTOR';
+function ajusteAlvo(array $in, array $u): array {
+  $db = db();
+  if (!empty($in['visita'])) {
+    $q = $db->prepare('SELECT * FROM visitas WHERE id = ?'); $q->execute([(int)$in['visita']]); $v = $q->fetch(); $q->closeCursor();
+    if (!$v) falha('Esta visita não foi encontrada (foi excluída?).', 404);
+    $c = crianca((int)$v['crianca_id']); if (!$c) falha('Cliente não encontrado.', 404);
+    if (!uniVe(unisQueVe($u), $v['unidade_id'] ?? null)) falha('Esta visita foi em outra unidade: o ajuste é feito lá.', 403);
+    if (agoraTs() - strtotime((string)$v['saiu']) > AJUSTE_DIAS * 86400) falha('Só dá para ajustar visitas dos últimos dois dias.');
+    return ['tipo' => 'final', 'c' => $c, 'v' => $v, 'chave' => 'v' . (int)$v['id']];
+  }
+  $c = crianca((int)($in['crianca'] ?? 0)); if (!$c) falha('Cliente não encontrado.', 404);
+  if (empty($c['entrou'])) falha($c['nome'] . ' não está mais no espaço: a visita já foi finalizada. O ajuste dela é pelos Finalizados do dia.', 409);
+  if (!uniVe(unisQueVe($u), $c['unidade_id'] ?? null)) falha($c['nome'] . ' está em outra unidade: o ajuste é feito lá.', 403);
+  return ['tipo' => 'aberta', 'c' => $c, 'v' => null, 'chave' => 'c' . (int)$c['id']];
+}
+// a senha do gestor, sempre (mesmo com o gestor logado); depois de aberta, a telinha não pede de novo por 15 min, para a mesma visita
+function ajusteLiberar(array $alvo, array $in, array $u): array {
+  $s = (string)($in['senha_gestor'] ?? ''); $t = $_SESSION['ajuste'][$alvo['chave']] ?? null;
+  if ($s === '' && is_array($t) && (int)($t['ate'] ?? 0) >= time() && (int)($t['u'] ?? 0) === (int)$u['id']) return $t;
+  if ($s === '') { http_response_code(403); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store');
+    echo json_encode(['ok' => false, 'erro' => 'O ajuste do pedido abre só com a senha do gestor.', 'senha_gestor' => true], JSON_UNESCAPED_UNICODE); exit; }
+  $g = autorizadorPelaSenha('ajuste', $s, $u);
+  $t = ['u' => (int)$u['id'], 'g' => (int)$g['id'], 'nome' => (string)$g['nome'], 'ate' => time() + AJUSTE_SEG];
+  if (!isset($_SESSION['ajuste']) || !is_array($_SESSION['ajuste'])) $_SESSION['ajuste'] = [];
+  foreach ($_SESSION['ajuste'] as $k => $x) if (!is_array($x) || (int)($x['ate'] ?? 0) < time()) unset($_SESSION['ajuste'][$k]);
+  $_SESSION['ajuste'][$alvo['chave']] = $t; return $t;
+}
+// as vendas da visita, como a conta dela (a mesma janela dos Finalizados do dia): [['id', 'nome', 'valor', 'pago', 'auto', 'desc', 'quando']]
+function ajusteLinhas(array $alvo): array {
+  $db = db(); $c = $alvo['c']; $cid = (int)$c['id'];
+  if ($alvo['tipo'] === 'aberta') $V = array_values(array_filter(vendasDaVisita($c), fn($v) => empty($v['aj_visita']) && (empty($v['auto']) || (string)$v['quando'] >= (string)$c['entrou'])));
+  else { $x = $alvo['v']; $ini = substr((string)$x['entrou'], 0, 10) . ' 00:00:00'; $deSaida = false;
+    $q = $db->prepare('SELECT saiu FROM visitas WHERE crianca_id = ? AND saiu >= ? AND saiu < ? ORDER BY saiu'); $q->execute([$cid, $ini, (string)$x['saiu']]); foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $sv) { $ini = (string)$sv; $deSaida = true; }
+    $q = $db->prepare('SELECT * FROM vendas WHERE crianca_id = ? AND ((quando ' . ($deSaida ? '>' : '>=') . ' ? AND quando <= ? AND aj_visita IS NULL) OR aj_visita = ?) ORDER BY id'); $q->execute([$cid, $ini, (string)$x['saiu'], (int)$x['id']]); $V = $q->fetchAll(); }
+  $o = []; $ids = [];
+  foreach ($V as $v) {
+    if ((string)$v['servico'] === SERV_IMPORTADO || (string)$v['alug'] !== '' || strpos((string)$v['itens'], 'tempo a mais') === 0 || (string)($v['fiado_ate'] ?? '') !== '') continue;   // o carrinho se acerta na devolução; o pacote futuro, quando vier
+    if ((float)$v['valor'] <= 0.004 && (float)($v['desc_valor'] ?? 0) <= 0.004) continue;
+    $o[] = ['id' => (int)$v['id'], 'nome' => nomeDaVenda($v), 'valor' => round((float)$v['valor'], 2), 'pago' => 0.0, 'auto' => !empty($v['auto']), 'desc' => round((float)($v['desc_valor'] ?? 0), 2), 'quando' => (string)$v['quando'], 'minutos' => (int)$v['minutos'], 'pagos' => []]; $ids[] = (int)$v['id'];
+  }
+  if ($ids) { $pg = []; foreach ($db->query('SELECT id, venda_id, forma, valor, quando FROM pagamentos WHERE venda_id IN (' . implode(',', $ids) . ') ORDER BY id DESC')->fetchAll() as $p) $pg[(int)$p['venda_id']][] = ['id' => (int)$p['id'], 'forma' => (string)$p['forma'], 'valor' => round((float)$p['valor'], 2), 'quando' => (string)$p['quando']];
+    foreach ($o as &$l) { $l['pagos'] = $pg[$l['id']] ?? []; $l['pago'] = round(array_sum(array_map(fn($p) => $p['valor'], $l['pagos'])), 2); } unset($l); }
+  return $o;
+}
+function ajusteHora(string $base, $hh, string $campo): ?string {   // 'HH:MM' no dia de $base (null: não mudou)
+  $hh = trim((string)($hh ?? '')); if ($hh === '') return null;
+  if (!preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', $hh, $m)) falha('Escreva a hora da ' . $campo . ' assim: 14:30.');
+  $n = substr($base, 0, 10) . ' ' . str_pad($m[1], 2, '0', STR_PAD_LEFT) . ':' . $m[2] . ':00';
+  return substr($n, 0, 16) === substr($base, 0, 16) ? null : $n;   // o mesmo minuto: não mudou (fica com os segundos de antes)
+}
+function ajusteValorLido($x): ?float {
+  if ($x === null || (is_string($x) && trim($x) === '')) return null;
+  $s = trim((string)$x); if (strpos($s, ',') !== false) $s = str_replace(['.', ','], ['', '.'], $s); $s = preg_replace('/[^\d.]/', '', $s);
+  if ($s === '' || !is_numeric($s)) falha('Escreva o valor certo assim: 160 ou 160,50.');
+  $v = round((float)$s, 2); if ($v > 100000) falha('Confira o valor: ' . dinheiro($v) . ' é alto demais.'); return $v;
+}
+function ajusteAutoNome(array $c): string { $s = servicoTempo(); return (planoDaCrianca($c) !== 'pacote' ? (($s['n'] ?? 'RECREAÇÃO') . ' · ' . dur(periodo()) . ' · avulsa') : (($s['n'] ?? 'RECREAÇÃO') . ' · ' . dur(periodo()) . ' · além do pacote')); }
+/* o que o horário novo faz com a conta (sem gravar nada): as cobranças do tempo que saem e as que nascem, e as horas debitadas.
+   ['L' => as linhas como ficariam, 'tirar' => as vendas que saem, 'novas' => quantas cobranças nascem, 'deb0', 'deb1', 'min', 'ent', 'sai'] */
+function ajusteTempo(array $alvo, ?string $ent1, ?string $sai1, array $L): array {
+  $db = db(); $c = $alvo['c']; $p = periodo(); $s = servicoTempo(); $o = ['L' => $L, 'tirar' => [], 'novas' => 0, 'deb0' => 0, 'deb1' => 0, 'min' => 0, 'ent' => $ent1, 'sai' => $sai1];
+  if ($alvo['tipo'] === 'aberta') {
+    $ent = $ent1 ?? (string)$c['entrou']; $c2 = $c; $c2['entrou'] = $ent; if (visitaLivre($c)) $c2['livre_em'] = $ent;
+    $o['min'] = (int)floor(minutosDaVisita($c2, agoraTs()));
+    if ($ent1 === null) return $o;
+    if (!empty($c['festa_id'])) falha('A visita da festa não cobra pelo tempo: o horário dela não muda a conta.');
+    if (strtotime($ent1) > agoraTs()) falha('A entrada não pode ser depois de agora (' . date('H:i', agoraTs()) . ').');
+    $q = $db->prepare('SELECT MAX(saiu) FROM visitas WHERE crianca_id = ?'); $q->execute([(int)$c['id']]); $ult = (string)$q->fetchColumn();
+    if ($ult !== '' && $ent1 < $ult) falha('A entrada não pode ser antes da saída anterior de ' . $c['nome'] . ' (' . substr($ult, 11, 5) . (substr($ult, 0, 10) !== substr($ent1, 0, 10) ? ' de ' . date('d/m', strtotime($ult)) : '') . ').');
+    if (agoraTs() - strtotime($ent1) > 43200) falha('A entrada não pode ser mais de 12 horas antes de agora.');
+    if (!$s || visitaLivre($c) || (string)$ent1 < (string)cfg('cobranca_desde', '')) return $o;
+    $sem = array_values(array_filter($L, fn($l) => $l['auto'] && $l['pago'] < 0.005)); usort($sem, fn($a, $b) => $b['id'] <=> $a['id']);
+    $minSem = array_sum(array_map(fn($l) => (int)$l['minutos'], $sem)); $comprado = (int)$c['pacote_min'] - $minSem;
+    $precisa = max(0, (int)ceil(((int)$c['usado_min'] + cobrar(minutosDaVisita($c2, agoraTs())) - $comprado) / $p));
+    if ($precisa < count($sem)) $o['tirar'] = array_slice($sem, 0, count($sem) - $precisa);
+    $o['novas'] = max(0, $precisa - count($sem));
+    $fora = array_map(fn($l) => $l['id'], $o['tirar']); $o['L'] = array_values(array_filter($L, fn($l) => !in_array($l['id'], $fora, true)));
+    $preco = precoPcd($c, (float)$s['v']); for ($i = 1; $i <= $o['novas']; $i++) $o['L'][] = ['id' => -$i, 'nome' => ajusteAutoNome($c), 'valor' => $preco, 'pago' => 0.0, 'auto' => true, 'desc' => 0.0, 'quando' => agora(), 'minutos' => $p, 'pagos' => [], 'nova' => true];
+    return $o;
+  }
+  $v = $alvo['v']; $ent0 = (string)$v['entrou']; $sai0 = (string)$v['saiu']; $ent = $ent1 ?? $ent0; $sai = $sai1 ?? $sai0; $fs = max(0, (int)($v['fora_seg'] ?? 0));
+  $o['deb0'] = $o['deb1'] = (int)$v['debitado_min']; $o['min'] = (int)floor(max(0, strtotime($sai) - strtotime($ent) - $fs) / 60);
+  if ($ent1 === null && $sai1 === null) return $o;
+  if (strtotime($ent) < strtotime(substr($ent0, 0, 16) . ':00')) falha('Na visita finalizada, a entrada só pode ficar mais tarde (entrou às ' . substr($ent0, 11, 5) . '). Para cobrar a mais, use o valor.');
+  if (strtotime($sai) > strtotime($sai0)) falha('Na visita finalizada, a saída só pode ficar mais cedo (saiu às ' . substr($sai0, 11, 5) . '). Para cobrar a mais, use o valor.');
+  if (strtotime($sai) <= strtotime($ent)) falha('A saída precisa ficar depois da entrada.');
+  if ($ent < $ent0) { $ent = $ent0; $o['ent'] = null; }
+  $deb1 = min($o['deb0'], cobrar(max(0, strtotime($sai) - strtotime($ent) - $fs) / 60)); $dif = $o['deb0'] - $deb1; $o['deb1'] = $deb1;
+  $A = array_values(array_filter($L, fn($l) => $l['auto'] && (string)$l['quando'] >= $ent0)); usort($A, fn($a, $b) => [(int)($a['pago'] >= 0.005), -$a['id']] <=> [(int)($b['pago'] >= 0.005), -$b['id']]);   // primeiro as que não foram pagas, a mais nova primeiro
+  $o['tirar'] = array_slice($A, 0, min(count($A), intdiv($dif, $p)));
+  $fora = array_map(fn($l) => $l['id'], $o['tirar']); $o['L'] = array_values(array_filter($L, fn($l) => !in_array($l['id'], $fora, true)));
+  return $o;
+}
+/* o valor certo: o que sai de cada venda (a recreação antes do resto, a mais nova primeiro; primeiro o que não foi pago, depois o pago) ou o
+   que entra a mais. ['total', 'alvo', 'corte' => [venda => quanto sai], 'pago' => [venda => quanto do pago sai], 'mais'] */
+function ajustePlano(array $L, ?float $alvo): array {
+  $T = round(array_sum(array_map(fn($l) => (float)$l['valor'], $L)), 2); $o = ['total' => $T, 'alvo' => $alvo === null ? $T : $alvo, 'corte' => [], 'pago' => [], 'mais' => 0.0];
+  if ($alvo === null) return $o;
+  $ord = $L; usort($ord, fn($a, $b) => [(int)!$a['auto'], -$a['id']] <=> [(int)!$b['auto'], -$b['id']]); $d = round($T - $alvo, 2);
+  if ($d < -0.004) { $o['mais'] = round(-$d, 2); return $o; }
+  foreach ($ord as $l) { if ($d < 0.005) break; $x = round(min(max(0, $l['valor'] - min($l['valor'], $l['pago'])), $d), 2); if ($x > 0) { $o['corte'][$l['id']] = $x; $d = round($d - $x, 2); } }
+  foreach ($ord as $l) { if ($d < 0.005) break; $pg = round(min($l['valor'], $l['pago']), 2); $x = round(min($pg, $d), 2); if ($x > 0) { $o['corte'][$l['id']] = round(($o['corte'][$l['id']] ?? 0) + $x, 2); $o['pago'][$l['id']] = $x; $d = round($d - $x, 2); } }
+  return $o;
+}
+// de quais pagamentos sai o que já estava pago (o mais novo primeiro): [['id', 'forma', 'valor', 'quando', 'tira', 'antes' (pago em outro dia)]]
+function ajusteDoPago(array $L, array $pago): array {
+  $o = []; $hoje = date('Y-m-d') . ' 00:00:00';
+  foreach ($L as $l) { $x = round((float)($pago[$l['id']] ?? 0), 2); if ($x < 0.005) continue;
+    foreach ($l['pagos'] as $p) { if ($x < 0.005) break; $t = round(min($x, $p['valor']), 2); if ($t <= 0) continue; $o[] = $p + ['venda' => $l['id'], 'tira' => $t, 'antes' => $p['quando'] < $hoje]; $x = round($x - $t, 2); } }
+  return $o;
+}
+function ajustePorForma(array $P): array { $f = []; foreach ($P as $p) $f[$p['forma']] = round(($f[$p['forma']] ?? 0) + $p['tira'], 2); return $f; }
+// a resposta da telinha: a visita, as linhas, o que o horário novo faz e o que o valor certo faz
+function ajusteVer(array $in, array $u): array {
+  $alvo = ajusteAlvo($in, $u); $t = ajusteLiberar($alvo, $in, $u); $c = $alvo['c']; $L = ajusteLinhas($alvo); $fim = $alvo['tipo'] === 'final';
+  $ent1 = ajusteHora($fim ? (string)$alvo['v']['entrou'] : (string)$c['entrou'], $in['entrada'] ?? null, 'entrada'); $sai1 = $fim ? ajusteHora((string)$alvo['v']['saiu'], $in['saida'] ?? null, 'saída') : null;
+  $tp = ajusteTempo($alvo, $ent1, $sai1, $L); $alvoV = ajusteValorLido($in['valor'] ?? null); $pl = ajustePlano($tp['L'], $alvoV);
+  $tirPagos = []; foreach ($tp['tirar'] as $l) if ($l['pago'] >= 0.005) $tirPagos[$l['id']] = $l['pago'];
+  $P = array_merge(ajusteDoPago($L, $tirPagos), ajusteDoPago($tp['L'], $pl['pago']));
+  $pub = fn($l) => ['id' => $l['id'], 'n' => $l['nome'], 'v' => $l['valor'], 'pago' => $l['pago'], 'auto' => $l['auto'], 'desc' => $l['desc'], 'nova' => !empty($l['nova']), 'formas' => array_values(array_unique(array_map(fn($p) => $p['forma'], $l['pagos'])))];
+  $ent = $fim ? (string)$alvo['v']['entrou'] : (string)$c['entrou'];
+  return ['alvo' => ['tipo' => $alvo['tipo'], 'crianca' => (int)$c['id'], 'nome' => (string)$c['nome'], 'resp' => (string)($c['resp'] ?? ''), 'visita' => $fim ? (int)$alvo['v']['id'] : null,
+      'entrou' => $ent, 'saiu' => $fim ? (string)$alvo['v']['saiu'] : null, 'agora' => agora(), 'plano' => planoDaCrianca($c), 'festa' => !empty($c['festa_id']), 'livre' => !$fim && visitaLivre($c), 'preco' => servicoTempo() ? precoPcd($c, (float)servicoTempo()['v']) : 0, 'periodo' => periodo()],
+    'linhas' => array_map($pub, $L), 'total' => round(array_sum(array_map(fn($l) => $l['valor'], $L)), 2), 'pago' => round(array_sum(array_map(fn($l) => min($l['valor'], $l['pago']), $L)), 2),
+    'tempo' => ['ent' => $tp['ent'], 'sai' => $tp['sai'], 'min' => $tp['min'], 'deb0' => $tp['deb0'], 'deb1' => $tp['deb1'], 'tirar' => array_map(fn($l) => ['id' => $l['id'], 'n' => $l['nome'], 'v' => $l['valor'], 'pago' => $l['pago']], $tp['tirar']), 'novas' => $tp['novas'], 'total' => round(array_sum(array_map(fn($l) => $l['valor'], $tp['L'])), 2)],
+    'novo' => ['linhas' => array_map(fn($l) => $pub($l) + ['para' => round($l['valor'] - (float)($pl['corte'][$l['id']] ?? 0), 2)], $tp['L']), 'total' => round($pl['alvo'], 2), 'mais' => $pl['mais'],
+      'devolver' => round(array_sum(array_map(fn($p) => $p['tira'], $P)), 2), 'formas' => ajustePorForma($P), 'antes' => (bool)array_filter($P, fn($p) => $p['antes'])],
+    'gestor' => maiusculo(primeiroNome((string)$t['nome'])), 'ate' => date('H:i', (int)$t['ate'])];
+}
+// tira do que entrou no caixa: o pagamento fica menor (ou sai); devolvido ao cliente e pago em outro dia, vira "Devolvido hoje"
+function ajusteTirarPago(array $P, bool $devolver, array $c): void {
+  $db = db(); $aqui = gestorAqui() ? null : unidadeDoPedido();
+  $ins = $db->prepare('INSERT INTO estornos (quando, unidade_id, forma, valor, grupo, item, pago_em, venda_id, crianca_id, pago_uni) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  foreach ($P as $p) {
+    $q = $db->prepare('SELECT p.*, v.servico, v.produto_id, v.alug, v.minutos, v.auto, v.voucher, v.unidade_id vu FROM pagamentos p JOIN vendas v ON v.id = p.venda_id WHERE p.id = ?'); $q->execute([(int)$p['id']]); $r = $q->fetch(); $q->closeCursor(); if (!$r) continue;
+    $t = round(min((float)$r['valor'], (float)$p['tira']), 2); if ($t <= 0) continue;
+    if ($devolver && $p['antes']) { $g = grupoDoCaixa(['s' => (string)$r['servico'], 'pr' => (int)($r['produto_id'] ?? 0) > 0, 'a' => (string)$r['alug'], 'm' => (int)$r['minutos'], 'au' => (int)$r['auto'], 'vo' => (string)$r['voucher']]);
+      $pu = $r['unidade_id'] !== null ? (int)$r['unidade_id'] : ($r['vu'] !== null ? (int)$r['vu'] : null);
+      $ins->execute([agora(), $aqui ?? $pu, (string)$r['forma'], $t, $g, $g === 'carrinhos' ? (mb_strtoupper(trim((string)$r['servico'])) ?: 'CARRINHO') : '', (string)$r['quando'], (int)$r['venda_id'], (int)$c['id'], $pu]); }
+    if ((float)$r['valor'] - $t < 0.005) $db->prepare('DELETE FROM pagamentos WHERE id = ?')->execute([(int)$r['id']]);
+    else $db->prepare('UPDATE pagamentos SET valor = ROUND(valor - ?, 2) WHERE id = ?')->execute([$t, (int)$r['id']]);
+  }
+}
+function ajusteSalvar(array $in, array $u): array {
+  $db = db(); $alvo = ajusteAlvo($in, $u); $t = ajusteLiberar($alvo, $in, $u); $c = $alvo['c']; $fim = $alvo['tipo'] === 'final'; $cid = (int)$c['id'];
+  $motivo = mb_substr(maiusculo((string)($in['motivo'] ?? '')), 0, 300); if (mb_strlen($motivo) < 5) falha('Escreva o motivo do ajuste.');
+  $L = ajusteLinhas($alvo); $viu = isset($in['viu']) ? round((float)$in['viu'], 2) : null;
+  if ($fim && $viu !== null && abs($viu - round(array_sum(array_map(fn($l) => $l['valor'], $L)), 2)) >= 0.01) falha('A conta desta visita mudou enquanto a tela estava aberta. Confira de novo.', 409);
+  $ent1 = ajusteHora($fim ? (string)$alvo['v']['entrou'] : (string)$c['entrou'], $in['entrada'] ?? null, 'entrada'); $sai1 = $fim ? ajusteHora((string)$alvo['v']['saiu'], $in['saida'] ?? null, 'saída') : null;
+  $alvoV = ajusteValorLido($in['valor'] ?? null); $devolver = ($in['pago'] ?? '') === 'devolver';
+  $tp = ajusteTempo($alvo, $ent1, $sai1, $L);
+  if ($tp['ent'] === null && $tp['sai'] === null && $alvoV === null) falha('Nada mudou: troque o horário ou escreva o valor certo.');
+  if ($alvoV !== null && abs($alvoV - round(array_sum(array_map(fn($l) => $l['valor'], $tp['L'])), 2)) < 0.005 && $tp['ent'] === null && $tp['sai'] === null) falha('O valor certo é o mesmo de agora.');
+  $txt = []; $g = maiusculo(primeiroNome((string)$t['nome'])); $p = periodo();
+  $db->beginTransaction();
+  try {
+    if ($alvo['tipo'] === 'aberta' && $tp['ent'] !== null) {   // a entrada da visita aberta: a recreação sem pagar que sobra sai; a que falta nasce logo depois (acertarCobrancas)
+      $ent0 = (string)$c['entrou']; $ent1 = (string)$tp['ent'];
+      foreach ($tp['tirar'] as $x) { $q = $db->prepare('SELECT * FROM vendas WHERE id = ? AND crianca_id = ?'); $q->execute([(int)$x['id'], $cid]); $vv = $q->fetch(); $q->closeCursor(); if (!$vv) continue;
+        $db->prepare('UPDATE criancas SET pacote_min = MAX(0, pacote_min - ?) WHERE id = ?')->execute([(int)$vv['minutos'], $cid]); $db->prepare('DELETE FROM vendas WHERE id = ?')->execute([(int)$vv['id']]);
+        if (!empty($vv['registro'])) $db->prepare("UPDATE registros SET texto = REPLACE(texto, ' a receber na saída', '') || ' · desfeita: a entrada foi ajustada pelo gestor' WHERE id = ? AND crianca_id = ? AND texto NOT LIKE '% · desfeita%'")->execute([(int)$vv['registro'], $cid]); }
+      $db->prepare('UPDATE vendas SET quando = ? WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND quando < ?')->execute([$ent1, $cid, $ent0, $ent1]);   // a recreação já paga continua desta visita
+      $db->prepare("UPDATE fam_horas SET quando = ? WHERE para = ? AND tipo = 'ent' AND desfeito = 0 AND quando >= ? AND quando < ?")->execute([$ent1, $cid, $ent0, $ent1]);
+      $db->prepare('UPDATE criancas SET entrou = ?, livre_em = CASE WHEN livre_em = ? THEN ? ELSE livre_em END WHERE id = ? AND entrou = ?')->execute([$ent1, $ent0, $ent1, $cid, $ent0]);
+      $txt[] = 'entrada ' . substr($ent0, 11, 5) . ' → ' . substr($ent1, 11, 5) . ($tp['tirar'] ? ' (' . (count($tp['tirar']) > 1 ? count($tp['tirar']) . ' cobranças de recreação desfeitas' : '1 cobrança de recreação desfeita') . ')' : '');
+    }
+    if ($fim && ($tp['ent'] !== null || $tp['sai'] !== null)) {   // a visita finalizada, mais curta: as horas debitadas e a recreação que sobrou
+      $v = $alvo['v']; $ent0 = (string)$v['entrou']; $sai0 = (string)$v['saiu']; $ent = $tp['ent'] ?? $ent0; $sai = $tp['sai'] ?? $sai0; $dif = (int)$tp['deb0'] - (int)$tp['deb1'];
+      $tirPagos = []; foreach ($tp['tirar'] as $l) if ($l['pago'] >= 0.005) $tirPagos[$l['id']] = $l['pago'];
+      $PT = ajusteDoPago($L, $tirPagos); ajusteTirarPago($PT, $devolver, $c);
+      foreach ($tp['tirar'] as $x) { $q = $db->prepare('SELECT * FROM vendas WHERE id = ? AND crianca_id = ?'); $q->execute([(int)$x['id'], $cid]); $vv = $q->fetch(); $q->closeCursor(); if (!$vv) continue;
+        $db->prepare('UPDATE criancas SET pacote_min = MAX(0, pacote_min - ?) WHERE id = ?')->execute([(int)$vv['minutos'], $cid]); $db->prepare('DELETE FROM vendas WHERE id = ?')->execute([(int)$vv['id']]);
+        if (!empty($vv['registro'])) $db->prepare("UPDATE registros SET texto = texto || ' · desfeita' WHERE id = ? AND crianca_id = ? AND texto NOT LIKE '% · desfeita'")->execute([(int)$vv['registro'], $cid]); }
+      $db->prepare('UPDATE criancas SET usado_min = MAX(0, usado_min - ?) WHERE id = ?')->execute([$dif, $cid]);
+      $db->prepare('UPDATE vendas SET quando = ? WHERE crianca_id = ? AND quando > ? AND quando <= ?')->execute([$sai, $cid, $sai, $sai0]);   // o que foi vendido no fim da visita continua nela
+      $db->prepare('UPDATE vendas SET quando = ? WHERE crianca_id = ? AND auto = 1 AND quando >= ? AND quando < ?')->execute([$ent, $cid, $ent0, $ent]);
+      $db->prepare('UPDATE visitas SET entrou = ?, saiu = ?, debitado_min = ? WHERE id = ?')->execute([$ent, $sai, (int)$tp['deb1'], (int)$v['id']]);
+      $db->prepare("UPDATE registros SET texto = texto || ' · ajustada pelo gestor' WHERE crianca_id = ? AND tipo = 'sai' AND quando = ? AND texto NOT LIKE '% · ajustada pelo gestor'")->execute([$cid, $sai0]);
+      $txt[] = ($tp['ent'] !== null ? 'entrada ' . substr($ent0, 11, 5) . ' → ' . substr($ent, 11, 5) : 'entrada ' . substr($ent0, 11, 5)) . ', ' . ($tp['sai'] !== null ? 'saída ' . substr($sai0, 11, 5) . ' → ' . substr($sai, 11, 5) : 'saída ' . substr($sai0, 11, 5))
+        . ($dif > 0 ? ' · ' . dur((int)$tp['deb1']) . ' debitados (eram ' . dur((int)$tp['deb0']) . ')' : '')
+        . ($tp['tirar'] ? ' · ' . (count($tp['tirar']) > 1 ? count($tp['tirar']) . ' cobranças de recreação desfeitas' : '1 cobrança de recreação desfeita') . ': ' . dinheiro(array_sum(array_map(fn($l) => $l['valor'], $tp['tirar']))) : '')
+        . ($PT ? ($devolver ? ' · devolver ao cliente: ' . textoPagamento(ajustePorForma($PT), true) : ' · o recebido foi corrigido (' . textoPagamento(ajustePorForma($PT), true) . ' a menos)') : '');
+      $alvo['v'] = array_merge($v, ['entrou' => $ent, 'saiu' => $sai, 'debitado_min' => (int)$tp['deb1']]);
+    }
+    $db->commit();
+  } catch (Throwable $e) { $db->rollBack(); throw $e; }
+  if ($alvo['tipo'] === 'aberta') { $c = crianca($cid); $alvo['c'] = $c; if (acertarCobrancas($c)) $c = crianca($cid); $alvo['c'] = $c; }
+  else { $c = crianca($cid); $alvo['c'] = $c; if (!$c['entrou'] && restante($c) >= $p && isset($c['liberado']) && !(int)$c['liberado'] && regra()['bloqueioAuto'] === 'sim') bloquearAcesso($c, true); }
+  $antesV = round(array_sum(array_map(fn($l) => $l['valor'], $L)), 2); $L2 = ajusteLinhas($alvo); $depoisT = round(array_sum(array_map(fn($l) => $l['valor'], $L2)), 2);
+  $reg = 0; $mais = null; $P = [];
+  $db->beginTransaction();
+  try {
+    if ($alvoV !== null) {
+      $pl = ajustePlano($L2, $alvoV); $P = ajusteDoPago($L2, $pl['pago']);
+      if ($pl['corte'] || $pl['mais'] > 0.004) $txt[] = 'valor da visita ' . dinheiro($depoisT) . ' → ' . dinheiro($alvoV);
+      if ($P) { ajusteTirarPago($P, $devolver, $c); $txt[] = $devolver ? 'devolver ao cliente: ' . textoPagamento(ajustePorForma($P), true) : 'o cliente pagou só o valor certo: o recebido foi corrigido (' . textoPagamento(ajustePorForma($P), true) . ' a menos)'; }
+      if ($pl['mais'] > 0.004) { $s = servicoTempo(); $x = fazerVenda($c, 0, (float)$pl['mais'], (int)$u['id'], AJUSTE_ITEM, (string)($s['n'] ?? ''), false, '', ['texto' => AJUSTE_ITEM . ' · ' . dinheiro((float)$pl['mais']) . ' a mais na visita · a receber']); $mais = $x['venda'];
+        $db->prepare('UPDATE vendas SET aj_visita = ?' . ($fim && ($alvo['v']['unidade_id'] ?? null) !== null ? ', unidade_id = ' . (int)$alvo['v']['unidade_id'] : '') . ' WHERE id = ?')->execute([$fim ? (int)$alvo['v']['id'] : null, $mais]);
+        $txt[] = dinheiro((float)$pl['mais']) . ' a mais: a receber ' . ($fim ? 'pela ficha (Receber)' : 'na saída'); }
+    }
+    if (!$txt) $txt[] = 'nada mudou na conta';
+    $reg = registrar('corr', $cid, (string)$c['nome'], 'Ajuste do gestor · ' . implode(' · ', $txt) . ' · Motivo: ' . $motivo . ' · senha de ' . $g . ((int)$t['g'] !== (int)$u['id'] ? ' · por ' . primeiroNome((string)$u['nome']) : ''));
+    if ($alvoV !== null && $pl['corte']) { $qd = $db->prepare("UPDATE vendas SET valor = ROUND(valor - ?, 2), desc_valor = ROUND(desc_valor + ?, 2), desc_motivo = CASE WHEN desc_valor > 0.004 AND desc_motivo != '' THEN desc_motivo || ' + ' || ? ELSE ? END, desc_por = ?, desc_reg = ? WHERE id = ? AND crianca_id = ?");
+      $mt = AJUSTE_ITEM . ': ' . mb_substr($motivo, 0, 100); foreach ($pl['corte'] as $vid => $x) $qd->execute([$x, $x, $mt, $mt, (int)$t['g'], $reg, (int)$vid, $cid]); }
+    $db->commit();
+  } catch (Throwable $e) { $db->rollBack(); throw $e; }
+  $L3 = ajusteLinhas($alvo); $final = round(array_sum(array_map(fn($l) => $l['valor'], $L3)), 2);
+  return ['registro' => $reg, 'texto' => 'Ajuste do gestor · ' . implode(' · ', $txt), 'antes' => $antesV, 'total' => $final, 'devolver' => $devolver && $P ? textoPagamento(ajustePorForma($P), true) : '', 'mais' => $mais];
+}
 // a chavinha "acesso no iDFace": liberada, o aparelho autoriza o rosto e as horas correm; bloqueada, ele recusa
 /* 3.35 (o dono: "a sapateira do Morumbi tá mostrando no Anália ... Tem que separar as sapateiras"): cada unidade tem as suas (o número 5 da
    Anália e o 5 do Morumbi são sapateiras diferentes). $uni = de qual unidade */
@@ -3094,7 +3325,7 @@ function devolvidoEntre(string $d0, string $d1): array {   /* 3.90: qualquer fai
    finalizar ... quando eu clicar em finalizar, eu já encerro tudo do dia ... é para fechar a loja"; "só o gestor pode fazer lançamento caso
    necessário"): o caixa de cada forma (o mesmo dos Finalizados do dia, com o devolvido já tirado) e a loja fechada no dia, na unidade */
 const CX_FORMAS = ['pix' => 'Pix', 'dinheiro' => 'Dinheiro', 'credito' => 'Crédito', 'debito' => 'Débito', 'link' => 'Link', 'areceber' => 'A receber'];
-const CX_BLOQ = ['entrada', 'festa_entrada', 'evento_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'venda_vezes', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir'];
+const CX_BLOQ = ['entrada', 'festa_entrada', 'evento_entrada', 'saida', 'vender', 'atender', 'receber', 'devolver', 'cortesia', 'fiado_receber', 'ct_sinal_receber', 'pagamento_trocar', 'venda_vezes', 'caixa_forma', 'venda_horas', 'reabrir_visita', 'desfazer_saida', 'desfazer_entrada', 'desfazer_venda', 'ct_balcao', 'horas_ajuste', 'plano_trocar', 'venda_cancelar', 'cancelar_entrada', 'ct_venda_corrigir', 'ct_venda_excluir', 'caixa_excluir', 'recreacao_excluir', 'finalizado_excluir', 'ajuste_salvar'];
 function cxSomaFormas(int $u, ?string $dia = null): array {
   $s = array_fill_keys(array_keys(CX_FORMAS), 0.0);
   foreach (caixaDoDia($u, $dia)['unidades'] as $x) {
@@ -3508,11 +3739,11 @@ function finalizadosDoDia(int $so = 0, ?string $dia = null): array {   /* 2.15: 
     $ids = implode(',', array_unique(array_map(fn($v) => (int)$v['crianca_id'], $V))); $piso = min(array_map(fn($v) => substr((string)$v['entrou'], 0, 10) . ' 00:00:00', $V));
     $antes = []; $qa = $db->prepare("SELECT crianca_id, saiu FROM visitas WHERE crianca_id IN ($ids) AND saiu >= ? ORDER BY saiu"); $qa->execute([$piso]);   // as visitas de antes (a conta de cada visita começa na saída anterior)
     foreach ($qa->fetchAll() as $l) $antes[(int)$l['crianca_id']][] = (string)$l['saiu'];
-    $qv = $db->prepare("SELECT v.id, v.crianca_id, v.quando, v.valor, v.servico, v.itens, v.minutos, v.auto, v.voucher, v.produto_id, v.qtd, v.alug, v.alug_min, COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) pago FROM vendas v WHERE v.crianca_id IN ($ids) AND v.quando >= ? AND v.servico != ? AND v.alug = '' AND v.itens NOT LIKE 'tempo a mais%' ORDER BY v.id");
+    $qv = $db->prepare("SELECT v.id, v.crianca_id, v.quando, v.valor, v.servico, v.itens, v.minutos, v.auto, v.voucher, v.produto_id, v.qtd, v.alug, v.alug_min, v.aj_visita, COALESCE((SELECT SUM(p.valor) FROM pagamentos p WHERE p.venda_id = v.id), 0) pago FROM vendas v WHERE v.crianca_id IN ($ids) AND v.quando >= ? AND v.servico != ? AND v.alug = '' AND v.itens NOT LIKE 'tempo a mais%' ORDER BY v.id");
     $qv->execute([$piso, SERV_IMPORTADO]); $vendas = []; foreach ($qv->fetchAll() as $l) $vendas[(int)$l['crianca_id']][] = $l;
     foreach ($V as $x) { $cid = (int)$x['crianca_id']; $ini = substr((string)$x['entrou'], 0, 10) . ' 00:00:00';
       $deSaida = false; foreach ($antes[$cid] ?? [] as $s) if ($s < (string)$x['saiu'] && $s >= $ini) { $ini = $s; $deSaida = true; }   // (a venda no segundo da saída anterior é daquela visita)
-      $L = array_values(array_filter($vendas[$cid] ?? [], fn($v) => ($deSaida ? (string)$v['quando'] > $ini : (string)$v['quando'] >= $ini) && (string)$v['quando'] <= (string)$x['saiu']));
+      $L = array_values(array_filter($vendas[$cid] ?? [], fn($v) => ($v['aj_visita'] ?? null) !== null ? (int)$v['aj_visita'] === (int)$x['id'] : (($deSaida ? (string)$v['quando'] > $ini : (string)$v['quando'] >= $ini) && (string)$v['quando'] <= (string)$x['saiu'])));   /* 5.01: o valor a mais do ajuste do gestor fica na visita dele */
       $am = 0; $al = 0; $nomes = []; foreach ($L as $v) { if (!empty($v['auto'])) { if (strpos((string)$v['itens'], 'avulsa') === 0) $am += (int)$v['minutos']; else $al += (int)$v['minutos']; } elseif ((float)$v['valor'] > 0 || (string)$v['voucher'] !== '') $nomes[] = nomeDaVenda($v); }   // a recreação avulsa da visita numa linha só
       $valor = round(array_sum(array_map(fn($v) => (float)$v['valor'], $L)), 2); $pago = round(array_sum(array_map(fn($v) => min((float)$v['valor'], (float)$v['pago']), $L)), 2);
       foreach ($L as $v) $usadas[(int)$v['id']] = 1; $janela[] = [$ini, (string)$x['saiu']];   /* 2.41 */
@@ -3573,7 +3804,7 @@ function excluirFinalizado(array $in, array $u): array {
     $c = crianca((int)$x['crianca_id']); if (!$c) falha('Cliente não encontrado.', 404);
     $ini = substr((string)$x['entrou'], 0, 10) . ' 00:00:00'; $deSaida = false;   // a conta da visita (como nos Finalizados): do começo do dia da entrada, ou da saída anterior, até a saída
     $q = $db->prepare('SELECT saiu FROM visitas WHERE crianca_id = ? AND saiu >= ? AND saiu < ? ORDER BY saiu'); $q->execute([(int)$c['id'], $ini, (string)$x['saiu']]); foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $sv) { $ini = (string)$sv; $deSaida = true; }
-    $q = $db->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND quando " . ($deSaida ? '>' : '>=') . " ? AND quando <= ? AND servico != ? AND alug = '' AND itens NOT LIKE 'tempo a mais%' ORDER BY id"); $q->execute([(int)$c['id'], $ini, (string)$x['saiu'], SERV_IMPORTADO]);
+    $q = $db->prepare("SELECT * FROM vendas WHERE crianca_id = ? AND ((quando " . ($deSaida ? '>' : '>=') . " ? AND quando <= ? AND aj_visita IS NULL) OR aj_visita = ?) AND servico != ? AND alug = '' AND itens NOT LIKE 'tempo a mais%' ORDER BY id"); $q->execute([(int)$c['id'], $ini, (string)$x['saiu'], (int)$x['id'], SERV_IMPORTADO]);   /* 5.01: e o valor a mais do ajuste do gestor */
     return excluirVendas($c, $q->fetchAll(), $u, $motivo, 'excluida', (string)$x['entrou'], 'Saída das ' . substr((string)$x['saiu'], 11, 5) . ' (entrou ' . substr((string)$x['entrou'], 11, 5) . ') excluída', $x, '', false, true);
   }
   falha('Escolha o que excluir.');

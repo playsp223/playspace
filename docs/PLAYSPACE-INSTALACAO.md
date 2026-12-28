@@ -823,6 +823,35 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Ajuste do gestor no pedido: horário e valor, aberto ou finalizado (5.01)
+
+Pedido do dono: "uma opção que um gestor, depois que finaliza o pedido, ou ele ainda não foi finalizado, ele pode ajustar tanto o horário quanto o valor que vai ser cobrado. Só o gestor tem que colocar a senha para abrir essa telinha." O caso do vídeo: a tela da saída mostrava 1h07 (R$ 160); quando a saída foi dada já era 1h09, passou da tolerância e cobrou R$ 240; o cliente pagou R$ 160.
+
+**Onde fica (só no sistema com servidor):**
+
+- **Na comanda de quem está no espaço:** botão **Ajustar · gestor** (ao lado de Reimprimir cupom).
+- **Em Finalizados do dia:** botão **Ajustar** (cadeado) em cada saída dos últimos 2 dias. No celular fica só o cadeado.
+- **Nas Visitas da ficha do cliente:** o link **Ajustar** nas visitas dos últimos 2 dias (no lugar do antigo Corrigir, que só corrigia a saída).
+
+**A senha:** qualquer pessoa da equipe toca no botão, mas a telinha só abre com a **senha do gestor** (a senha de entrar ou o PIN), mesmo com o gestor logado. A senha vale **15 minutos naquela visita, naquele aparelho**; outra visita ou outro aparelho pedem de novo. A senha errada conta nas tentativas (8 em 15 min).
+
+**O que dá para ajustar:**
+
+- **Visita aberta (a criança ainda no espaço):** a **hora da entrada**. A recreação avulsa é refeita pela entrada nova: as cobranças que sobram saem; as que faltam aparecem. A criança já saiu? Salve e dê a Saída logo em seguida, porque o tempo continua contando.
+- **Visita finalizada (até 2 dias):** a **entrada** e a **saída**, só para **menos tempo** (entrada mais tarde ou saída mais cedo). O tempo debitado do pacote é refeito e as cobranças de recreação que sobram saem. Para cobrar a mais, use o valor.
+- **O valor (as duas):** **Conta pelo horário** (de fábrica) ou **Outro valor**, o total certo da visita (ex.: 160).
+  - **Valor menor:** o que baixa sai primeiro das cobranças da recreação (a mais nova primeiro), depois das outras compras da visita. Vira desconto do gestor na compra ("AJUSTE DO GESTOR: motivo").
+  - **Já tinha sido pago a mais:** a telinha obriga a escolher: **O cliente pagou só o valor certo** (corrige o que foi recebido: o pagamento fica menor, no dia em que foi pago) ou **Devolver ao cliente agora** (sai do caixa de hoje; se foi pago em outro dia, entra em "Devolvido hoje").
+  - **Valor maior:** a diferença vira a compra **RECREAÇÃO · AJUSTE DO GESTOR**, a receber: na saída (visita aberta) ou pela ficha, em Receber (visita finalizada). Ela fica na linha dessa visita nos Finalizados do dia.
+
+**A prévia:** enquanto o gestor mexe, a telinha mostra cada compra com o valor de agora riscado e o novo, o total ("R$ 240,00 → R$ 160,00") e, no horário, quanto tempo fica e quanto debita.
+
+**Fica anotado:** precisa do **motivo** (5 letras ou mais). Em "Hoje na recepção" fica: "Ajuste do gestor · valor da visita R$ 240 → R$ 160 · o cliente pagou só o valor certo: o recebido foi corrigido (Pix R$ 80 a menos) · Motivo: … · senha de BIA · por ANA". Se a conta da visita mudou com a telinha aberta (alguém recebeu), não salva e pede para conferir de novo. Com o caixa do dia fechado, só o gestor logado salva (como as outras mudanças).
+
+No servidor: as ações `ajuste_ver` (a prévia; a primeira vez pede `senha_gestor`) e `ajuste_salvar`. A compra a mais de uma visita finalizada leva `aj_visita` (coluna nova de `vendas`, banco 81), para ficar na linha da visita nos Finalizados e na lixeira dela.
+
+Testado com dados inventados (36 conferências no servidor e a tela no computador e no celular): o caso do vídeo (cobrou R$ 240, ajustado para R$ 160 com o Pix corrigido; Finalizados mostra R$ 160 sem nada a receber); a entrada 16 min mais tarde numa visita aberta (3 cobranças viram 2) e depois o valor R$ 100, com a saída recebendo R$ 100 sem erro; a saída 6 min mais cedo numa visita paga em dinheiro (1h30 → 1h debitada, devolve R$ 80); o valor a mais de R$ 40 recebido pela ficha; o pago ontem no crédito e devolvido hoje (entra em Devolvido hoje); a senha errada, outra visita e outro aparelho pedindo a senha de novo; e o caixa do dia batendo (Pix, dinheiro e devolvido).
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Festa do Morumbi no Fluxo de caixa e a conta dividida entre as 4 lojas (5.00)
 
 Dois avisos da Renata (financeiro):
