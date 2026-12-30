@@ -239,7 +239,14 @@ function cxDia(array $in): array {
     foreach (cxUnidadesDoDia($S, $R, $x) as $u) { $c = cxUnidade($S, $R, $x, $u, $A); if ($ordem[$c['sit']] > $ordem[$pior]) $pior = $c['sit']; if ($c['sit'] !== '') $n++; }
     $hist[] = ['dia' => $x, 'sit' => $pior, 'quebra' => array_sum(array_map('count', $Q[$x] ?? []))];
   }
-  return ['dia' => $d, 'hoje' => cxHoje(), 'unidades' => $unis, 'nomes' => unidades(), 'hist' => $hist, 'liquido' => cxLiquido($d, array_map(fn($U) => $U['u'], $unis))];
+  return ['dia' => $d, 'hoje' => cxHoje(), 'unidades' => $unis, 'nomes' => unidades(), 'hist' => $hist, 'liquido' => cxLiquido($d, array_map(fn($U) => $U['u'], $unis)), 'entradas' => cxEntradas($d)];
+}
+/* 5.02 (o dono: "ter a entrada no controle de caixa: eventos externos, eventos proprietários, festa, bolo" e a devolução de adiantamento):
+   as entradas lançadas à mão nesse dia (as mesmas do Fluxo de caixa, fin_eventos_mov), com o valor e o líquido. Não mexem no "bateu":
+   são o que não passou no caixa do sistema */
+function cxEntradas(string $d): array {
+  fxPreparar(); $q = db()->prepare("SELECT * FROM fin_eventos_mov WHERE removido_em IS NULL AND tipo = 'entrada' AND dia = ? ORDER BY id"); $q->execute([$d]);
+  return array_map('fxMovLinha', $q->fetchAll());
 }
 /* "1.225,50", "1225.5", "R$ 1.225" → 1225.5 (vazio → null: tira o valor lançado) */
 function cxValor($v): ?float {

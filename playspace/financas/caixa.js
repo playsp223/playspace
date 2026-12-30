@@ -66,11 +66,33 @@ async function cxCarregar() {
 function cxCorpo() {
   const D = CX.d;
   const cards = D.unidades.length ? D.unidades.map(cxCartao).join('') : '<div class="cartao"><div class="vazio">Nenhuma unidade cadastrada.</div></div>';
-  return `${cards}
+  return `${cards}${cxEntradasHtml()}
     <section class="cartao cx-hist"><div class="cab-cartao"><div><h2>Últimos ${D.hist.length} dias</h2><p class="expl">Toque num dia para abrir o caixa dele.</p></div>
       <div class="cx-leg"><span class="cx-s ok">${CX_IC.ok} bateu</span><span class="cx-s dif">${CX_IC.dif} não bateu</span><span class="cx-s falta">${CX_IC.falta} falta lançar</span><span class="cx-s vazio">${CX_IC.vazio} sem movimento</span></div></div>
       <div class="cx-dias">${D.hist.slice().reverse().map(h => { const x = new Date(h.dia + 'T12:00:00');
         return `<button class="cx-diab ${h.dia === D.dia ? 'on' : ''}${h.quebra ? ' qb' : ''}" data-cxdia="${h.dia}" title="${esc(cxNomeDia(h.dia))}: ${cxSitTexto(h.sit)}${h.quebra ? ' · quebra de caixa' : ''}"><small>${CX_SEM[x.getDay()].slice(0, 3)}</small><b>${h.dia.slice(8, 10)}/${h.dia.slice(5, 7)}</b><span class="cx-s ${h.sit || 'vazio'}">${CX_IC[h.sit || 'vazio']}</span>${h.quebra ? `<i class="cx-qb-d">quebra</i>` : ''}</button>`; }).join('')}</div></section>`;
+}
+/* 5.02 (o dono: "ter a entrada no controle de caixa: eventos externos, eventos proprietários, festa, bolo" e a devolução de adiantamento):
+   o que foi recebido FORA do sistema nesse dia, lançado à mão (o mesmo do Fluxo de caixa, com o líquido). Não entra no "bateu": a conferência
+   com a Rede é só do que passou no caixa do sistema. Festa, bolo e eventos aparecem no app da Duda */
+function cxEntradasHtml() {
+  const E = CX.d.entradas || [], tot = E.reduce((t, x) => t + x.ent, 0), liq = E.filter(x => x.liq != null);
+  return `<section class="cartao cxe-cartao"><div class="cab-cartao"><div><h2>Outras entradas do dia</h2><p class="expl">Festa, bolo, evento proprietário, evento externo e devolução de adiantamento recebidos <b>fora do sistema</b>. Não mexem na conferência com a Rede. Também aparecem no Fluxo de caixa, e festa, bolo e eventos no app da Duda.</p></div>
+      <button class="btn btn-brand" id="cxe-nova">+ Entrada</button></div>
+    ${E.length ? `<div class="rolar"><table class="fz-tab cxe-tab"><thead><tr><th>Tipo</th><th>O quê</th><th>Loja</th><th>Forma</th><th class="v">Valor</th><th class="v">Líquido</th><th></th></tr></thead><tbody>
+      ${E.map(x => `<tr><td><span class="fx-t fx-c-${x.tipo}"><i></i>${esc(FX_UM[x.tipo] || x.tipo)}</span></td><td class="cxe-it"><b>${esc(x.nome)}</b>${x.desc || x.por ? `<small>${[x.desc, x.por ? 'lançado por ' + x.por : ''].filter(Boolean).map(esc).join(' · ')}</small>` : ''}</td>
+        <td>${x.u ? esc(nomeUni(x.u)) : '—'}</td><td>${esc(x.forma ? (FX_FORMAS_N[x.forma] || x.forma) : '—')}</td><td class="v"><b class="fx-pos">${brl(x.ent)}</b></td><td class="v">${x.liq != null ? brl(x.liq) : '<small class="fx-liq-l">—</small>'}</td>
+        <td class="fz-x"><button class="link fx-ed" data-cxeedit="${x.id}">Editar</button><button class="link" data-cxetira="${x.id}" aria-label="Tirar">×</button></td></tr>`).join('')}</tbody>
+      <tfoot><tr class="cxe-tot"><td colspan="4">Total · ${E.length} ${E.length === 1 ? 'entrada' : 'entradas'}</td><td class="v">${brl(tot)}</td><td class="v">${liq.length ? brl(liq.reduce((t, x) => t + x.liq, 0)) : '—'}</td><td></td></tr></tfoot></table></div>`
+      : '<p class="cxe-vazio">Nada lançado neste dia. Toque em <b>+ Entrada</b> para lançar uma festa, um bolo, um evento ou uma devolução de adiantamento recebidos fora do sistema.</p>'}</section>`;
+}
+function cxEntradasLigar() {
+  const b = $('#cxe-nova'); if (b) b.onclick = () => fxMovFolha(null, 'entrada', { dia: CX.dia, u: null, depois: () => cxCarregar() });
+  const acha = id => (CX.d.entradas || []).find(x => x.id === +id);
+  $$('[data-cxeedit]').forEach(e => e.onclick = () => { const x = acha(e.dataset.cxeedit); if (x) fxMovFolha(x, null, { dia: x.dia, depois: () => cxCarregar() }); });
+  $$('[data-cxetira]').forEach(e => e.onclick = () => { const x = acha(e.dataset.cxetira); if (!x) return;
+    folha('Tirar esta entrada?', `<p class="dica"><b>${esc(x.item)}</b> · ${dataBR(x.dia)} · ${brl(x.ent)}. Sai do Controle de caixa, do Fluxo de caixa e do app da Duda; fica guardado quem tirou.</p>`, 'Tirar', async () => {
+      await api('fx_mov_tirar', { id: x.id, mes: x.dia.slice(0, 7), u_filtro: 'todas' }); FX.d = null; aviso('Tirado ✓'); cxCarregar(); }); });
 }
 const cxSitTexto = s => ({ ok: 'bateu', dif: 'não bateu', falta: 'falta lançar a Rede', '': 'sem movimento' })[s || ''];
 function cxCartao(U) {
@@ -154,7 +176,7 @@ function cxResHtml(s, sis, r, total) {
   return `<span class="cx-s vazio">${CX_IC.vazio}</span><span class="cx-mudo">Sem movimento</span>`;
 }
 function cxLigar() {
-  cxLigarBotoes();
+  cxLigarBotoes(); cxEntradasLigar();   /* 5.02 */
   $$('.cx-uni').forEach(card => {
     cxPinta(card);
     $$('input[data-cxinp]', card).forEach(inp => {

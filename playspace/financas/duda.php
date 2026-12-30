@@ -106,6 +106,9 @@ function dudaRel(int $ano): array {
       || ($hist !== '' && sprintf('%04d-%02d-%02d', $ano, (int)$l['m'], (int)$l['dia']) <= $hist)) $poe($l);
     $sde = $hist !== '' ? date('Y-m-d', strtotime($hist . ' 12:00:00 +1 day')) : $vde;
     if ($sde <= $ate) foreach (dudaVendas($sde, $ano) as $l) $poe($l);   /* as vendas do sistema: cada unidade, cada tipo (o evento à parte) */
+    foreach (dudaManuais($vde, $ate) as $x) { if ($x['t'] === 'festa' && $x['data'] < $sde) continue;   /* 5.02: o lançado no financeiro (a festa, como as vendas das lojas) */
+      $poe(['tipo' => 'receita', 'm' => (int)substr($x['data'], 5, 2), 'dia' => (int)substr($x['data'], 8, 2), 'filial' => $x['filial'], 'segmento' => $x['segmento'], 'd' => $x['descricao'], 'grupo' => '', 'centro' => '',
+        'v' => $x['valor'], 'n' => 1, 'qv' => 1, 'qc' => 0]); }
   }
   /* os anos: os da planilha e os do sistema depois dela */
   $A = [];
@@ -116,6 +119,26 @@ function dudaRel(int $ano): array {
   return ['ano' => $ano, 'g' => $G, 'anos' => $anos ?: [(int)date('Y')], 'base' => $B ? ['de' => (string)$B['de'], 'fim' => $fim, 'n' => (int)$B['n'], 'arquivo' => (string)($B['arquivo'] ?? ''),
     'por' => (string)($B['por'] ?? ''), 'em' => (string)($B['em'] ?? ''), 'nrec' => isset($B['nrec']) ? (int)$B['nrec'] : null, 'nrede' => isset($B['nrede']) ? (int)$B['nrede'] : null] : null, 'vivo' => $B ? $vivo : '',
     'fin' => dudaFinFim() > ($B ? $fim : '') ? dudaFinFim() : ''];
+}
+/* 5.02 (o dono: "preciso também ter como colocar o valor líquido no sistema pra Duda ver"; "não é no app da Duda: é no financeiro e tem que
+   aparecer pra Duda"): as entradas lançadas à mão no financeiro (Fluxo de caixa e Controle de caixa, "+ Entrada"; fin_eventos_mov). A festa
+   (no Play da loja dela), o bolo e os eventos contam no faturamento (o valor) e no recebido (o líquido; sem ele, o valor). A devolução de
+   adiantamento não é faturamento. Como as vendas do sistema, só depois da planilha da Duda */
+function dudaManuais(string $de, string $ate): array {
+  if ($de > $ate || !function_exists('fxPreparar')) return []; fxPreparar(); $db = db();
+  $nomes = []; foreach ($db->query('SELECT id, nome FROM unidades')->fetchAll() as $u) $nomes[(int)$u['id']] = (string)$u['nome'];
+  $q = $db->prepare("SELECT * FROM fin_eventos_mov WHERE removido_em IS NULL AND tipo = 'entrada' AND ev_t IN ('festa', 'bolo', 'prop', 'ext') AND dia >= ? AND dia <= ? ORDER BY dia, id"); $q->execute([$de, $ate]);
+  $L = [];
+  foreach ($q->fetchAll() as $m) { $t = (string)$m['ev_t'];
+    if ($t === 'ext') [$f, $sg, $d] = ['Evento Externo', 'Evento Externo', 'Evento'];
+    elseif ($t === 'prop') [$f, $sg, $d] = ['Eventos Proprietário', 'Eventos Proprietário', 'Evento'];
+    elseif ($t === 'bolo') [$f, $sg, $d] = ['Bolo', 'Bolo', 'Bolo'];
+    else { [$f] = dudaUniLoja($nomes[(int)($m['unidade_id'] ?? 0)] ?? ''); $sg = 'Play'; $d = 'Festa'; }
+    $v = round((float)$m['valor'], 2); $lq = $m['liquido'] !== null ? round((float)$m['liquido'], 2) : null; $nome = (string)$m['evento'];
+    $L[] = ['t' => $t, 'data' => (string)$m['dia'], 'descricao' => $d, 'filial' => $f, 'segmento' => $sg, 'grupo' => '', 'centro' => '', 'valor' => $v, 'liq' => $lq, 'qv' => 1, 'qc' => 0,
+      'forma' => (string)$m['forma'], 'obs' => 'lançado no financeiro' . ($nome !== '' ? ' · ' . $nome : '') . ($lq !== null ? ' · líquido ' . finBrl($lq) : ''), 'data_fech' => '', 'nome' => $nome,
+      'u' => $m['unidade_id'] === null ? null : (int)$m['unidade_id']]; }
+  return $L;
 }
 /* 4.23: as vendas do sistema de um dia em diante (até o fim do ano), somadas por dia, unidade e tipo (recreação, pacote, produto, festa...) */
 function dudaVendas(string $vde, int $ano): array {
@@ -331,10 +354,13 @@ function dudaCubo(array $in): array {
     $RC[] = [$m, (int)$l['dia'], $mf, $ix($U, $u), $fi, $v, (int)$l['n']]; };
   if ($B && $rfim !== '' && $de <= $rfim) { $q = $db->prepare(sprintf($sel, 'duda_lanc', ' AND lote = ?')); $q->execute([$de, min($ate, $rfim), (string)$B['lote']]); foreach ($q->fetchAll() as $l) $poe($l); }
   $rde = $rfim !== '' ? max($de, date('Y-m-d', strtotime($rfim . ' 12:00:00 +1 day'))) : $de;
-  if ($rde <= $ate) { $q = $db->prepare(sprintf($sel, 'fin_lanc', '')); $q->execute([$rde, $ate]); foreach ($q->fetchAll() as $l) $poe($l); }
+  if ($rde <= $ate) { $q = $db->prepare(sprintf($sel, 'fin_lanc', '')); $q->execute([$rde, $ate]); foreach ($q->fetchAll() as $l) $poe($l);
+    foreach (dudaManuais(max($rde, (string)($R['vivo'] ?: $rde)), $ate) as $x)   /* 5.02: o líquido do lançado no financeiro (sem ele, o valor) */
+      $poe(['tipo' => 'recebimento', 'm' => (int)substr($x['data'], 5, 2), 'dia' => (int)substr($x['data'], 8, 2), 'df' => '', 'filial' => $x['filial'], 'segmento' => $x['segmento'], 'forma' => $x['forma'] !== '' ? $x['forma'] : 'outra',
+        'v' => $x['liq'] ?? $x['valor'], 'n' => 1]); }
   $nomes = fn(array $T) => array_map('strval', array_keys($T));
   return ['ano' => $ano, 'anos' => $R['anos'], 'base' => $R['base'], 'vivo' => $R['vivo'], 'fin' => $R['fin'], 'rfim' => $rfim, 'gerado' => agora(),
-    'U' => $nomes($U), 'I' => $nomes($I), 'C' => $nomes($C), 'fo' => $FO, 'FO' => array_map(fn($f) => DUDA_FORMAS[$f] ?? (FL_FORMAS[$f] ?? $f), $FO),
+    'U' => $nomes($U), 'I' => $nomes($I), 'C' => $nomes($C), 'fo' => $FO, 'FO' => array_map(fn($f) => DUDA_FORMAS[$f] ?? (FL_FORMAS[$f] ?? (FX_FORMAS[$f] ?? ($f === 'outra' ? 'Outra forma' : $f))), $FO),
     'F' => $F, 'X' => $X, 'R' => $RC, 'RD' => $RD, 'tem' => array_map('intval', array_keys($tem)), 'fora' => DUDA_FORA];
 }
 /* as linhas de um número: o tipo, as unidades, os meses, os dias (a semana) e o item, o centro de custo, o fixo/variável ou a forma */
@@ -368,6 +394,7 @@ function dudaLinhas(array $in): array {
       if ($tipo === 'receita' && $sde <= $ate) foreach (dudaVendas($sde, $ano) as $x) { $dt = sprintf('%04d-%02d-%02d', $ano, $x['m'], $x['dia']); if ($dt > $ate) continue;
         $src[] = [['data' => $dt, 'descricao' => $x['d'], 'filial' => $x['filial'], 'segmento' => $x['segmento'], 'grupo' => '', 'centro' => '', 'valor' => round($x['v'], 2), 'qv' => $x['qv'], 'qc' => 0,
           'forma' => '', 'obs' => $x['n'] . ' ' . ($x['n'] === 1 ? 'venda' : 'vendas') . ' no sistema', 'data_fech' => ''], 'sistema']; }
+      if ($tipo === 'receita') foreach (dudaManuais($vde, $ate) as $x) if ($x['t'] !== 'festa' || $x['data'] >= $sde) $src[] = [$x, 'lançado no financeiro'];   /* 5.02 */
     }
   } else {
     $rfim = dudaRFim($B);
@@ -375,7 +402,10 @@ function dudaLinhas(array $in): array {
       $q->execute([(string)$B['lote'], $tipo, $de, min($ate, $rfim)]); foreach ($q->fetchAll() as $l) $src[] = [$l, 'planilha']; }
     $rde = $rfim !== '' ? max($de, date('Y-m-d', strtotime($rfim . ' 12:00:00 +1 day'))) : $de;
     if ($rde <= $ate) { $q = $db->prepare("SELECT $cols FROM fin_lanc WHERE removido_em IS NULL AND tipo = ? AND data >= ? AND data <= ? ORDER BY data, id"); $q->execute([$tipo, $rde, $ate]);
-      foreach ($q->fetchAll() as $l) $src[] = [$l, 'finanças']; }
+      foreach ($q->fetchAll() as $l) $src[] = [$l, 'finanças'];
+      if ($tipo === 'recebimento') { $vv = $B ? date('Y-m-d', strtotime((string)$B['fim'] . ' 12:00:00 +1 day')) : $rde;   /* 5.02: o líquido do lançado no financeiro */
+        foreach (dudaManuais(max($rde, $vv), $ate) as $x) $src[] = [array_merge($x, ['valor' => $x['liq'] ?? $x['valor'], 'forma' => $x['forma'] !== '' ? $x['forma'] : 'outra',
+          'obs' => $x['liq'] !== null ? 'valor ' . finBrl($x['valor']) . ' · líquido (o que caiu no banco)' . ($x['nome'] !== '' ? ' · ' . $x['nome'] : '') : 'sem o líquido: entrou o valor' . ($x['nome'] !== '' ? ' · ' . $x['nome'] : '')]), 'lançado no financeiro']; } }
   }
   $L = []; $tot = 0.0;
   foreach ($src as [$l, $fonte]) {
@@ -395,7 +425,7 @@ function dudaLinhas(array $in): array {
       } else {
         if (!$okU($u)) continue; if ($forma !== null && (string)$l['forma'] !== $forma) continue;
         if ($mf !== null) { $df = (string)$l['data_fech'] ?: $dt; if ((int)substr($df, 0, 4) !== $ano || (int)substr($df, 5, 2) !== $mf) continue; }
-        $onde = $u; $d = DUDA_FORMAS[(string)$l['forma']] ?? (string)$l['forma'];
+        $onde = $u; $d = DUDA_FORMAS[(string)$l['forma']] ?? (FX_FORMAS[(string)$l['forma']] ?? ((string)$l['forma'] === 'outra' ? 'Outra forma' : (string)$l['forma']));
         if ((string)$l['data_fech'] !== '' && (string)$l['data_fech'] !== $dt) $nota = trim('venda de ' . date('d/m/Y', strtotime((string)$l['data_fech'] . ' 12:00:00')) . ($nota !== '' ? ' · ' . $nota : ''));
       }
     }
@@ -448,7 +478,7 @@ function dudaEventos(array $in): array {
   $uniTxt = function (?int $u) use ($nomes): string { if ($u === null || !isset($nomes[$u])) return ''; [$fi, $sg] = dudaUniLoja($nomes[$u]); return in_array($fi, FL_UNIDADES, true) ? $sg . ' ' . $fi : $nomes[$u]; };
   $ev = function (int $a, string $t, string $nome, string $data, ?int $u) use (&$E, $uniTxt, $ano): ?string {
     if ($a !== $ano) return null; $k = dudaEvChave($a, $t, $nome);
-    if (!isset($E[$k])) $E[$k] = ['k' => $k, 't' => $t, 'nome' => $nome, 'data' => $data, 'ate' => $data, 'u' => [], 'fora' => ['v' => 0.0, 'n' => 0, 'liq' => 0.0, 'nl' => 0], 'conv' => ['v' => 0.0, 'n' => 0], 'vend' => ['v' => 0.0, 'n' => 0], 'desp' => []];
+    if (!isset($E[$k])) $E[$k] = ['k' => $k, 't' => $t, 'nome' => $nome, 'data' => $data, 'ate' => $data, 'u' => [], 'fora' => ['v' => 0.0, 'n' => 0, 'liq' => 0.0, 'nl' => 0], 'conv' => ['v' => 0.0, 'n' => 0], 'vend' => ['v' => 0.0, 'n' => 0], 'cx' => ['v' => 0.0, 'n' => 0, 'liq' => 0.0, 'nl' => 0], 'desp' => []];
     if ($data !== '' && ($E[$k]['data'] === '' || $data < $E[$k]['data'])) $E[$k]['data'] = $data; if ($data > $E[$k]['ate']) $E[$k]['ate'] = $data;
     $ut = $uniTxt($u); if ($ut !== '' && !in_array($ut, $E[$k]['u'], true)) $E[$k]['u'][] = $ut; return $k; };
   /* os eventos com convite: o dia da festa (sem data: o dia da primeira venda; nem isso: o ano de hoje, para lançar as despesas antes) */
@@ -473,12 +503,17 @@ function dudaEventos(array $in): array {
   foreach ($q->fetchAll() as $l) { $t = eventoDoServico((string)$l['s']) === 'ext' ? 'ext' : 'prop'; $nome = trim((string)$l['itens']) !== '' ? mb_strtoupper(trim((string)$l['itens'])) : ($t === 'ext' ? 'EVENTO EXTERNO' : 'EVENTO PROPRIETÁRIO');
     $k = $ev($ano, $t, $nome, substr((string)$l['quando'], 0, 10), $l['u'] !== null ? (int)$l['u'] : null); if (!$k) continue;
     $E[$k]['vend']['v'] = round($E[$k]['vend']['v'] + (float)$l['valor'], 2); $E[$k]['vend']['n']++; }
+  /* 5.02: as entradas dos eventos lançadas no financeiro (Fluxo de caixa e Controle de caixa), com o líquido */
+  foreach (dudaManuais('2000-01-01', '2100-12-31') as $x) { if ($x['t'] !== 'prop' && $x['t'] !== 'ext') continue;
+    $nome = $x['nome'] !== '' ? mb_strtoupper($x['nome']) : ($x['t'] === 'ext' ? 'EVENTO EXTERNO' : 'EVENTO PROPRIETÁRIO'); $d = $x['t'] === 'prop' ? $diaDe($nome, $x['data']) : $x['data'];   /* o evento com convite: o ano da festa */
+    $k = $ev((int)substr($d, 0, 4), $x['t'], $nome, $d, $x['u']); if (!$k) continue;
+    $E[$k]['cx']['v'] = round($E[$k]['cx']['v'] + $x['valor'], 2); $E[$k]['cx']['n']++; if ($x['liq'] !== null) { $E[$k]['cx']['liq'] = round($E[$k]['cx']['liq'] + $x['liq'], 2); $E[$k]['cx']['nl']++; } }
   /* as despesas lançadas aqui (o evento que só tem despesa também aparece) */
   $q = $db->prepare('SELECT * FROM duda_ev_desp WHERE ev_ano = ? AND removido_em IS NULL ORDER BY id'); $q->execute([$ano]);
   foreach ($q->fetchAll() as $x) { $k = (string)$x['ev']; if (!isset($E[$k])) $ev($ano, (string)$x['ev_t'] === 'ext' ? 'ext' : 'prop', (string)$x['ev_nome'], '', null); if (!isset($E[$k])) continue;
     $E[$k]['desp'][] = ['id' => (int)$x['id'], 'd' => (string)$x['descricao'], 'v' => round((float)$x['valor'], 2), 'em' => (string)$x['criado_em'], 'por' => (string)$x['criado_por']]; }
   $out = [];
-  foreach ($E as $e) { $e['fat'] = round($e['fora']['v'] + $e['conv']['v'] + $e['vend']['v'], 2); $e['despT'] = round(array_sum(array_column($e['desp'], 'v')), 2);
+  foreach ($E as $e) { $e['fat'] = round($e['fora']['v'] + $e['conv']['v'] + $e['vend']['v'] + $e['cx']['v'], 2); $e['despT'] = round(array_sum(array_column($e['desp'], 'v')), 2);
     $e['res'] = round($e['fat'] - $e['despT'], 2); $e['u'] = implode(' e ', $e['u']); $e['m'] = $e['data'] !== '' ? (int)substr($e['data'], 5, 2) : 0;
     $e['cv'] = isset($CV[evNorm($e['nome'])]) || $e['fora']['n'] > 0 || $e['conv']['n'] > 0; $out[] = $e; }
   usort($out, fn($a, $b) => [$a['t'] === 'ext' ? 1 : 0, $a['data'] === '' ? 1 : 0, $b['data'], $a['nome']] <=> [$b['t'] === 'ext' ? 1 : 0, $b['data'] === '' ? 1 : 0, $a['data'], $b['nome']]);

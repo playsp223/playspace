@@ -842,17 +842,18 @@ function regraDoBanco(): array {
   foreach ($r['servicos'] as $k => $x) if (is_array($x)) $r['servicos'][$k]['fora'] = array_values(array_map('intval', (array)($x['fora'] ?? [])));
   if (cfg('servuni_feito', null) === null) { $anl = unidadesDaAnalia();
     if ($anl) { foreach ($r['servicos'] as $k => $x) if (is_array($x) && !empty($x['volta'])) $r['servicos'][$k]['fora'] = array_values(array_unique(array_merge($r['servicos'][$k]['fora'], $anl)));
-      $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni']); gravarCfg('regra', $g); }
+      $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni'], $g['conv_vend']); gravarCfg('regra', $g); }
     gravarCfg('servuni_feito', date('Y-m-d H:i:s')); }
   /* 2.35 (o dono: "No Anália Franco ... tirar as opções ... de carrinho bebê, carrinho fusquinha, porque lá não tem"): de novo, uma vez, e só
      quando a Anália já existe (a 1.99 se dava por feita mesmo sem a Anália cadastrada) */
   if (cfg('servuni2_feito', null) === null) { $anl = unidadesDaAnalia();
     if ($anl) { foreach ($r['servicos'] as $k => $x) if (is_array($x) && !empty($x['volta'])) $r['servicos'][$k]['fora'] = array_values(array_unique(array_merge($r['servicos'][$k]['fora'], $anl)));
-      $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni']); gravarCfg('regra', $g); gravarCfg('servuni2_feito', date('Y-m-d H:i:s')); } }
+      $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni'], $g['conv_vend']); gravarCfg('regra', $g); gravarCfg('servuni2_feito', date('Y-m-d H:i:s')); } }
   if (!MODULO_WHATS) $r['autoMsg'] = 'nao';   // com o módulo desligado, nenhum aviso automático sai
   $r['festa'] = FESTA_DE_FABRICA;   // 1.12: a tabela da festa vai com a regra para a tela (a de fábrica: não fica gravada)
   $r['vendedoras'] = vendedoras();   /* 1.67: os nomes de quem vende (o financeiro muda nas Finanças → Comissões) */
   $r['vend_uni'] = (object)vendedorasPorUnidade();   /* 2.07: os vendedores de cada unidade (as pessoas com usuário) */
+  $r['conv_vend'] = convVendExtras();   /* 5.02 */
   return $r;
 }
 /* 1.67: as vendedoras (pedido do dono: "toda venda de pacote, selecionar o nome de quem está vendendo: Aline, Edjane, Karol e Maria Vitória").
@@ -885,9 +886,12 @@ function vendedorasTodas(): array { $o = []; foreach (vendedorasPorUnidade() as 
    cliente fecha no final, mas a comissão é de quem abre o pedido"): com a criança no espaço, a venda é de quem abriu o pedido na entrada */
 function quemAbriu(array $c): string { return !empty($c['entrou']) && empty($c['festa_id']) ? trim((string)($c['vend_abriu'] ?? '')) : ''; }
 /* o nome que a tela mandou, conferido com a lista (vazio = a tela não mandou) */
+/* 5.02 (o dono: "preciso ter como colocar no nome das meninas da Tom também a venda do convite, Rose e Duda"): quem mais vende convite. O gestor
+   muda em Ajustes, Convites das festas; sem mudar, ROSE e DUDA */
+function convVendExtras(): array { $v = cfg('conv_vend', null); return is_array($v) ? vendedorasLimpas($v) : ['ROSE', 'DUDA']; }
 function vendedoraDoPedido($n): string {
   $n = trim(preg_replace('/\s+/u', ' ', maiusculo((string)$n))); if ($n === '') return '';
-  $u = unidadeDoPedido(); foreach (array_merge($u ? vendedorasDaUnidade((int)$u) : vendedorasTodas(), vendedoras()) as $x) if ($x === $n) return $x;   /* 2.07: os vendedores da unidade */
+  $u = unidadeDoPedido(); foreach (array_merge($u ? vendedorasDaUnidade((int)$u) : vendedorasTodas(), vendedoras(), !empty($GLOBALS['PS_CONV_VEND']) ? array_merge(vendedorasTodas(), convVendExtras()) : []) as $x) if ($x === $n) return $x;   /* 5.02: o convite do gestor */   /* 2.07: os vendedores da unidade */
   falha(($u ? $n . ' não é vendedora desta unidade' : 'A vendedora ' . $n . ' não está mais na lista') . '. Escolha de novo quem está vendendo.');
 }
 function dur(int $min): string { $min = max(0, $min); return intdiv($min, 60) . 'h' . ($min % 60 ? str_pad((string)($min % 60), 2, '0', STR_PAD_LEFT) : ''); }   // sempre em horas: 0h30, 1h, 1h30 (a loja vende meia hora e hora)

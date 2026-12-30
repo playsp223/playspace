@@ -823,6 +823,35 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Convite com o dia da venda e quem vendeu, o líquido para a Duda e as Outras entradas do caixa (5.02)
+
+Pedido do dono: "na venda do convite não vi a opção de colocar a data do dia que foi feita a venda e preciso ter como colocar no nome das meninas da Tom também a venda do convite (Rose e Duda)"; "preciso também ter como colocar o valor líquido no sistema pra Duda ver"; "e ter a entrada no controle de caixa: eventos externos, eventos proprietários, festa, bolo"; "e ver de que forma eu faço a entrada do valor devolvido de adiantamento". E depois: "não é no app da Duda: é no financeiro e tem que aparecer pra Duda. No PlaySpace Sistema, só mexe para gestor, nada do operador."
+
+**1. Convite (PlaySpace, só o gestor):**
+
+- Na venda do convite (botão Convite), o gestor vê o quadro **Dia da venda · só o gestor**: escolhe o dia em que o cliente pagou (de hoje até 90 dias para trás). A venda, o pagamento e a lista do evento (Dia da venda) vão para esse dia; a hora em que foi lançado fica no histórico ("Convite lançado com o dia da venda … · vendido por … · lançado pelo gestor …"). O dia só vale quando o carrinho tem só convite (sem pacote, produto ou entrada junto).
+- **Quem vendeu o convite?**: para o gestor, a lista tem a equipe da loja, as vendedoras da Casa Tom e as **meninas que também vendem convite** (começa com ROSE e DUDA). A lista muda em Ajustes → Convites → **Também vendem convite** (nomes separados por vírgula). O servidor só aceita esses nomes na venda de convite feita pelo gestor.
+- **O operador não vê nada novo:** sem o dia da venda e sem os nomes da Casa Tom. Se tentar pelo servidor, recebe "Só o gestor escolhe o dia da venda do convite."
+
+**2. Outras entradas (Finanças):**
+
+- No **Fluxo de caixa**, o botão virou **+ Entrada**, e no **Controle de caixa** há o cartão novo **Outras entradas do dia** (com o mesmo **+ Entrada**). Os dois gravam no mesmo lugar: o que se lança num aparece no outro.
+- Tipos: **Festa** (pede a loja), **Bolo** (novo), **Evento proprietário**, **Evento externo** e **Devolução de adiantamento**. A saída continua só para os eventos.
+- Cada entrada tem **Valor** e **Valor líquido** (opcional: o que caiu no banco depois das taxas). O líquido não pode passar do valor. O Fluxo mostra o líquido embaixo do que entrou, o total "Líquido informado" e a coluna Líquido no Excel.
+- Só para o que **não foi vendido no sistema**: o que passou no caixa do sistema já entra sozinho. Essas entradas não mexem no "bateu / não bateu" com a Rede.
+
+**3. O que a Duda vê (app da Duda, só mostra):**
+
+- **Faturamento:** a festa entra no Play da loja escolhida; o bolo em Bolo; os eventos em Eventos Proprietário e Evento Externo (como as vendas do sistema, só depois da planilha). A devolução de adiantamento não é faturamento.
+- **Recebido (líquido):** o líquido de cada entrada (sem ele, o valor), na forma de pagamento escolhida. Cada lançamento aparece com a fonte "lançado no financeiro". Não lance o mesmo dinheiro também em Lançamentos → Recebimentos, senão soma duas vezes.
+- **Eventos:** na folha do evento, a linha **Lançado no financeiro** (quantas entradas e o líquido) soma no faturado.
+
+**Devolução de adiantamento: 3 jeitos (todos aparecem no Fluxo de caixa, em Devoluções de adiantamento):**
+
+1. Extras → Adiantamentos → **Recebi o Pix** (a pessoa devolveu a sobra de um adiantamento dado a ela).
+2. Festas → **retornado** (o que voltou de um adiantamento de festa).
+3. **+ Entrada** → Devolução de adiantamento (no Fluxo ou no Controle de caixa), para o que não se encaixa nos dois acima.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Ajuste do gestor no pedido: horário e valor, aberto ou finalizado (5.01)
 
 Pedido do dono: "uma opção que um gestor, depois que finaliza o pedido, ou ele ainda não foi finalizado, ele pode ajustar tanto o horário quanto o valor que vai ser cobrado. Só o gestor tem que colocar a senha para abrir essa telinha." O caso do vídeo: a tela da saída mostrava 1h07 (R$ 160); quando a saída foi dada já era 1h09, passou da tolerância e cobrou R$ 240; o cliente pagou R$ 160.

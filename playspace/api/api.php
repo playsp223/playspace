@@ -932,6 +932,11 @@ switch ($acao) {
     } catch (Throwable $e) { try { $db->exec('ROLLBACK'); } catch (Throwable $e2) { } throw $e; }
     responder(['id' => $id, 'convites' => convites(), 'ev_listas' => evListasResumo(null), 'ev_feitos' => evFeitos()]);
   }
+  case 'conv_vend_salvar': {   /* 5.02: quem mais vende convite (as meninas da Casa Tom): o gestor escolhe na venda do convite */
+    $u = exigir(['gestor']); $antes = convVendExtras(); $L = vendedorasLimpas((array)($in['nomes'] ?? []));
+    gravarCfg('conv_vend', $L); if ($L !== $antes) registrar('alt', null, 'Convites', 'Também vendem convite: ' . ($L ? implode(', ', $L) : 'ninguém além da equipe') . ' · por ' . maiusculo(primeiroNome((string)$u['nome'])));
+    responder(['conv_vend' => convVendExtras()]);
+  }
   case 'convite_encerrar': {   /* 4.58: o evento sai do botão Convite e a lista dele é encerrada (nada é apagado) */
     $u = exigir(['gestor']); $g = maiusculo(primeiroNome((string)$u['nome'])); $a = convite((int)($in['id'] ?? 0)); if (!$a || !(int)$a['ativo']) falha('Este evento já foi encerrado.', 404);
     $db->prepare('UPDATE convites SET ativo = 0, mudado_em = ?, mudado_por = ? WHERE id = ?')->execute([agora(), $g, (int)$a['id']]);
@@ -1414,8 +1419,21 @@ switch ($acao) {
         if (modoManual() && empty($in['entrar'])) falha('O voucher é dado na entrada: marque "Dar entrada agora".'); } }
     $o = (array)($in['outro'] ?? []); $on = mb_substr(maiusculo((string)($o['n'] ?? '')), 0, 60); if ($on !== '') $linhas[] = ['servico' => $on, 'min' => 0, 'valor' => round(max(0, (float)($o['v'] ?? 0)), 2), 'itens' => ''];   /* 1.91 (auditoria): 2 casas */
     if (!$linhas && !$comVoucher) falha('Escolha o serviço.');
+    /* 5.02 (o dono: "na venda do convite não vi a opção de colocar a data do dia que foi feita a venda e preciso ter como colocar no nome das
+       meninas da Tom também a venda do convite, Rose e Duda"; "o que você for mexer dentro do Play Space, você só mexe para gestor"): só o gestor.
+       O dia da venda: de hoje para trás (até 90 dias), na venda só de convites e sem entrada. A venda, o pagamento e as linhas do dia vão para esse
+       dia (a hora fica a de agora), como a festa lançada no caixa de outro dia (3.04). Quem vendeu: além da equipe da unidade, a da Casa Tom e os
+       nomes de "Também vendem convite" (Ajustes, Convites das festas) */
+    $soConv = $cvVis && !array_filter($linhas, fn($l) => empty($l['conv']));
+    $cvDia = trim((string)($in['cv_dia'] ?? '')); if ($cvDia === date('Y-m-d')) $cvDia = '';
+    if ($cvDia !== '') {
+      if (!gestorAqui()) falha('Só o gestor escolhe o dia da venda do convite.', 403);
+      if (!$soConv || $comVoucher || (!empty($in['entrar']) && empty($c['entrou']))) falha('O dia da venda é só na venda de convites (sem outro item e sem dar entrada).');
+      if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $cvDia, $mg) || !checkdate((int)$mg[2], (int)$mg[3], (int)$mg[1]) || $cvDia > date('Y-m-d') || $cvDia < date('Y-m-d', time() - 90 * 86400)) falha('Confira o dia da venda do convite: de hoje para trás (até 90 dias).');
+    }
+    if ($cvVis && gestorAqui()) $GLOBALS['PS_CONV_VEND'] = true;
     $vendTela = $festa ? '' : vendedoraDoPedido($in['vendedora'] ?? '');   /* 1.67: quem está vendendo (a tela pede em toda venda de pacote e de produto) */
-    $vend = $festa ? '' : (quemAbriu($c) ?: $vendTela);   /* 1.68: com a criança no espaço, a venda é de quem abriu o pedido na entrada */
+    $vend = $festa ? '' : ($soConv && !empty($GLOBALS['PS_CONV_VEND']) && $vendTela !== '' ? $vendTela : (quemAbriu($c) ?: $vendTela));   /* 5.02: no convite do gestor, vale quem ele escolheu */   /* 1.68: com a criança no espaço, a venda é de quem abriu o pedido na entrada */
     // a criança já teve uma venda registrada (em outro aparelho) depois que esta tela abriu o atendimento: avisa antes de cobrar de novo. "mesmo_assim" confirma
     $visto = (int)($in['visto'] ?? 0);
     if ($visto > 0 && empty($in['mesmo_assim'])) {
@@ -1503,6 +1521,14 @@ switch ($acao) {
       $ir = implode(',', array_map('intval', array_filter($regs, 'is_numeric'))); if ($ir !== '') $db->prepare("UPDATE registros SET quando = ? || substr(quando, 11) WHERE id IN ($ir)")->execute([$fgData]);
       if ($festaId && array_filter($linhas, fn($l) => (($l['festa_acao']['tipo'] ?? '') === 'nova'))) $db->prepare("UPDATE festas SET criado_em = ? || substr(criado_em, 11) WHERE id = ? AND criado_em IS NOT NULL")->execute([$fgData, $festaId]);
       $resp['lanc'] = $fgData; $resp['registros'][] = registrar('alt', (int)$c['id'], $c['nome'], 'Festa lançada no caixa de ' . $dBr . ' · senha de ' . primeiroNome($fgAut['nome']) . ' · por ' . primeiroNome($u['nome']));
+    }
+    if ($cvDia !== '' && $vendas) {   /* 5.02: o convite vendido noutro dia */
+      $iv = implode(',', array_map('intval', $vendas)); $dBr = substr($cvDia, 8, 2) . '/' . substr($cvDia, 5, 2) . '/' . substr($cvDia, 0, 4);
+      $db->prepare("UPDATE vendas SET quando = ? || substr(quando, 11) WHERE id IN ($iv)")->execute([$cvDia]);
+      $db->prepare("UPDATE pagamentos SET quando = ? || substr(quando, 11) WHERE venda_id IN ($iv)")->execute([$cvDia]);
+      $ir = implode(',', array_map('intval', array_filter($regs, 'is_numeric'))); if ($ir !== '') $db->prepare("UPDATE registros SET quando = ? || substr(quando, 11) WHERE id IN ($ir)")->execute([$cvDia]);
+      $db->prepare("UPDATE evento_lista SET dia_venda = ? WHERE conv_venda IN ($iv)")->execute([$dBr]);
+      $resp['lanc'] = $cvDia; $resp['registros'][] = registrar('alt', (int)$c['id'], $c['nome'], 'Convite lançado com o dia da venda ' . $dBr . ($vend !== '' ? ' · vendido por ' . $vend : '') . ' · lançado pelo gestor ' . maiusculo(primeiroNome((string)$u['nome'])));
     }
     if ($fgAut && $fgUpv > 0) $resp['registros'][] = registrar('alt', (int)$c['id'], $c['nome'], 'Upgrade de festa com o valor do gestor: ' . dinheiro($fgUpv) . ' · senha de ' . primeiroNome($fgAut['nome']) . ' · por ' . primeiroNome($u['nome']));   /* 3.04 */
     fecharPedidosDeDesconto($u, $c, 'venda');   // 1.23: o pedido de desconto que esperava a resposta não fica para depois
@@ -2067,7 +2093,7 @@ switch ($acao) {
       $r['extras'] = $es;
     }
     if ($rgAut) foreach ($rgTrava as $k) if ((string)($rgAntes[$k] ?? '') !== (string)($r[$k] ?? '')) registrar('alt', null, 'Regra da loja', $RG_NOMES[$k] . ': ' . (string)($rgAntes[$k] ?? '—') . ' → ' . (string)$r[$k] . ' · senha de ' . primeiroNome($rgAut['nome']) . ' · por ' . primeiroNome($u['nome']));   /* 3.02 */
-    $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni']); gravarCfg('regra', $g); responder(['regra' => $r]);   // 1.12: a tabela da festa é a de fábrica: vai para a tela, mas não fica gravada
+    $g = $r; unset($g['festa'], $g['vendedoras'], $g['vend_uni'], $g['conv_vend']); gravarCfg('regra', $g); responder(['regra' => $r]);   // 1.12: a tabela da festa é a de fábrica: vai para a tela, mas não fica gravada
   }
 
   /* ---------- produtos da loja ---------- */

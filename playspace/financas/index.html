@@ -548,6 +548,15 @@ tr.nf-canc td:nth-child(2), tr.nf-canc td:last-child { text-decoration: line-thr
 .fz-tg.sim { border-color: rgba(63, 143, 94, .4); background: var(--ok-bg, #DDEFE3); color: var(--ok); }
 /* 4.98: o Fluxo de caixa: festa (dourado), convite (verde-água), evento proprietário (azul), evento externo (roxo) */
 .fx-c-festa { --c: #C98A0B; } .fx-c-conv { --c: #0f766e; } .fx-c-prop { --c: #2563eb; } .fx-c-ext { --c: #7c3aed; } .fx-c-dev { --c: #db2777; }
+.fx-c-bolo { --c: #65a30d; }   /* 5.02: o bolo (verde-limão) */
+.fx-liq-l { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+.fxm-tipos .chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; } .fxm-tipos .chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, var(--card)); color: color-mix(in srgb, var(--c) 80%, #222); }
+.fxm-aviso { background: color-mix(in srgb, #C98A0B 10%, var(--card)); border-radius: 12px; padding: 8px 12px; margin: 0; }
+/* 5.02: Controle de caixa, as outras entradas do dia (festa, bolo, eventos, devolução de adiantamento lançados à mão) */
+.cxe-cartao { padding: 16px 18px; } .cxe-cartao .cab-cartao { align-items: center; } .cxe-tab { min-width: 640px; } .cxe-tab td.cxe-it { white-space: normal; min-width: 200px; } .cxe-it small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+.cxe-vazio { color: var(--ink-3); font-size: 13.5px; margin: 6px 0 0; } .cxe-tot td { font-weight: 800; }
+.cxe-cartao .cab-cartao > div { flex: 1 1 320px; } .cxe-cartao #cxe-nova { width: auto; height: 42px; margin: 0; padding: 0 18px; font-size: 14px; white-space: nowrap; }
+.cxe-tab .fz-x { white-space: nowrap; text-align: right; } .cxe-tab .fz-x .link { display: inline-block; margin: 0; vertical-align: middle; } .cxe-tab .fz-x .fx-ed { font-size: 12.5px; font-weight: 700; color: var(--brand); padding: 0 6px; }
 .fx-tipos { margin-top: 8px; } .fx-tipos .chip i, .fx-t i, .fx-tp i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 6px; }
 .fx-t { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c) 12%, transparent); color: color-mix(in srgb, var(--c) 80%, #222); white-space: nowrap; }
 .fx-tps { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 0 0 14px; }
@@ -900,23 +909,23 @@ body.fin-quieto .carregando { opacity: 1 !important; pointer-events: auto !impor
 </head>
 <body>
 <div id="raiz"></div>
-<script src="gestao.js?v=5.01"></script>
-<script src="gestao2.js?v=5.01"></script>
-<script src="planilhas.js?v=5.01"></script>
-<script src="caixa.js?v=5.01"></script>
-<script src="festas.js?v=5.01"></script>
-<script src="freelas.js?v=5.01"></script>
-<script src="fluxo.js?v=5.01"></script>
-<script src="adiant.js?v=5.01"></script>
-<script src="comissoes.js?v=5.01"></script>
-<script src="clientes.js?v=5.01"></script>
-<script src="comprovantes.js?v=5.01"></script>
-<script src="contas.js?v=5.01"></script>
-<script src="animacoes.js?v=5.01"></script>
-<script src="menu.js?v=5.01"></script>
-<script src="meta.js?v=5.01"></script>
-<script src="vivo.js?v=5.01"></script>
-<script src="datas.js?v=5.01"></script>
+<script src="gestao.js?v=5.02"></script>
+<script src="gestao2.js?v=5.02"></script>
+<script src="planilhas.js?v=5.02"></script>
+<script src="caixa.js?v=5.02"></script>
+<script src="festas.js?v=5.02"></script>
+<script src="freelas.js?v=5.02"></script>
+<script src="fluxo.js?v=5.02"></script>
+<script src="adiant.js?v=5.02"></script>
+<script src="comissoes.js?v=5.02"></script>
+<script src="clientes.js?v=5.02"></script>
+<script src="comprovantes.js?v=5.02"></script>
+<script src="contas.js?v=5.02"></script>
+<script src="animacoes.js?v=5.02"></script>
+<script src="menu.js?v=5.02"></script>
+<script src="meta.js?v=5.02"></script>
+<script src="vivo.js?v=5.02"></script>
+<script src="datas.js?v=5.02"></script>
 <script>
 /* 3.86: no iPhone o zoom com dois dedos é cancelado (o Safari ignora o "sem zoom" da página); o resto do toque continua igual */
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -1073,7 +1082,7 @@ function somaUni() {
 /* ---------- o app ---------- */
 /* 2.5 (1.64): a página das Finanças que ficou guardada no aparelho (a aba aberta, o app do celular ou o cache do navegador) se renova
    sozinha quando o servidor já tem outra versão. PS_PAGINA é carimbada pelo tools/build_playspace.py com a versão do Play Space. */
-const PS_PAGINA = '5.01';
+const PS_PAGINA = '5.02';
 const psMaior = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 function renovarSeVelha(v, naTela) {
   if (!v || !psMaior(v, PS_PAGINA)) return false;

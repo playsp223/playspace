@@ -971,7 +971,7 @@ html.com-gb-cheia, html.com-gb-cheia body { overflow: hidden; }
 <div id="app"><div class="carregando">Carregando…</div></div>
 <script>
 'use strict';
-const PS_PAGINA = '5.01';
+const PS_PAGINA = '5.02';
 const API = '../financas/api.php';
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AB = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -1993,7 +1993,7 @@ const evAchar = k => EVENTOS && EVENTOS.L ? EVENTOS.L.find(e => e.k === k) || nu
 const evQt = (n, um, muitos) => int(n) + ' ' + (n === 1 ? um : muitos);
 function evSub(e) {
   const n = e.fora.n + e.conv.n;
-  return [e.u, n ? evQt(n, 'convite', 'convites') : '', e.vend.n ? evQt(e.vend.n, 'venda', 'vendas') : '', e.despT > 0.004 ? 'despesas ' + brl(e.despT) : 'sem despesas lançadas'].filter(Boolean).map(esc).join(' · ');
+  return [e.u, n ? evQt(n, 'convite', 'convites') : '', e.vend.n ? evQt(e.vend.n, 'venda', 'vendas') : '', e.cx && e.cx.n ? evQt(e.cx.n, 'entrada no caixa', 'entradas no caixa') : '', e.despT > 0.004 ? 'despesas ' + brl(e.despT) : 'sem despesas lançadas'].filter(Boolean).map(esc).join(' · ');
 }
 function pEventos() {
   if (!C) return '';
@@ -2503,11 +2503,12 @@ const NIVEL = {
     const R = (n, v, sub) => `<div><span>${n}${sub ? `<small>${sub}</small>` : ''}</span><b>${brl(v)}</b></div>`;
     const fontes = (e.fora.n ? R('Planilha do evento', e.fora.v, evQt(e.fora.n, 'convidado', 'convidados') + ' · pago fora do sistema') : '')
       + (e.conv.n ? R('Convites vendidos no sistema', e.conv.v, evQt(e.conv.n, 'convite', 'convites') + ' · botão Convite') : '')
-      + (e.vend.n ? R('Vendas no atendimento', e.vend.v, evQt(e.vend.n, 'venda', 'vendas')) : '');
+      + (e.vend.n ? R('Vendas no atendimento', e.vend.v, evQt(e.vend.n, 'venda', 'vendas')) : '')
+      + (e.cx && e.cx.n ? R('Lançado no financeiro', e.cx.v, evQt(e.cx.n, 'entrada', 'entradas') + (e.cx.nl ? ' · líquido ' + brl(e.cx.liq) : '') + ' · Controle e Fluxo de caixa') : '');   /* 5.02 */
     const its = e.desp.map(x => `<div class="evd-it"><span class="evd-m"><b>${esc(x.d)}</b><small>${dBR(String(x.em).slice(0, 10))}${x.por ? ' · ' + esc(x.por) : ''}</small></span><b class="evd-v">${brl(x.v)}</b><button type="button" class="evd-tira" data-evd="tirar" data-id="${x.id}" aria-label="Tirar a despesa ${esc(x.d)}">Tirar</button></div>`).join('');
     return { t: e.nome, s: [EV_TIPO[e.t], e.data ? dBR(e.data) : 'data a definir', e.u].filter(Boolean).join(' · '),
       h: grande(e.res >= 0 ? 'Resultado do evento' : 'Prejuízo do evento', brl(Math.abs(e.res)), `faturou ${brl(e.fat)} · despesas ${brl(e.despT)}`, cls(e.res))
-        + bloco('O que faturou', fontes ? `<div class="conta">${fontes}<div class="sub"><span>= Faturado</span><b>${brl(e.fat)}</b></div></div>${e.fora.nl ? `<p class="exp">Na planilha do evento, o líquido (depois das taxas) é ${brl(e.fora.liq)}.</p>` : ''}` : '<p class="nada">Ainda não vendeu nada.</p>')
+        + bloco('O que faturou', fontes ? `<div class="conta">${fontes}<div class="sub"><span>= Faturado</span><b>${brl(e.fat)}</b></div></div>${e.fora.nl ? `<p class="exp">Na planilha do evento, o líquido (depois das taxas) é ${brl(e.fora.liq)}.</p>` : ''}${e.cx && e.cx.nl ? `<p class="exp">No lançado no financeiro, o líquido (o que caiu no banco) é ${brl(e.cx.liq)}${e.cx.nl < e.cx.n ? ` (de ${evQt(e.cx.nl, 'entrada', 'entradas')}; as outras sem o líquido)` : ''}.</p>` : ''}` : '<p class="nada">Ainda não vendeu nada.</p>')
         + bloco('Despesas do evento', `<div class="evd-lista">${its ? its + `<div class="evd-tot"><span>Total das despesas</span><b>${brl(e.despT)}</b></div>` : '<p class="nada">Nenhuma despesa lançada ainda.</p>'}</div>
           <div class="evd-form"><label class="campo"><span>Despesa</span><input class="inp" id="evd-d" maxlength="80" autocomplete="off" placeholder="ex.: decoração, buffet, personagens" value="${esc(EVD.d)}"></label>
           <label class="campo"><span>Valor (R$)</span><input class="inp" id="evd-v" inputmode="decimal" autocomplete="off" placeholder="ex.: 350" value="${esc(EVD.v)}"></label>
