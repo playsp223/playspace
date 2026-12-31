@@ -823,6 +823,30 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. WhatsApp da Duda com QR Code e a campanha do colar: Mandar 10 leads (5.03)
+
+Pedido do dono: "faça mais um campo lá, que é esse é o WhatsApp da Duda, mais um QR Code de WhatsApp para escanear... A gente tirou uma lista dos 80 clientes que compraram nos últimos 30 dias pacote e acabaram. E eu escolhi a arte que você fez, número 1. E eu queria já colocar um botão dentro lá do mandar 10 leads. Aí ele me mostra para quem ele está mandando e já dispara a mensagem com a foto."
+
+Onde fica: Insta → WhatsApp (e o botão WhatsApp do app da Duda, que abre a mesma tela). Só o gestor e a Duda.
+
+**1. O quadrinho Duda (o 5º número):**
+
+- Ao lado de Anália, Morumbi, Casa Tom e SDR há o quadrinho **Duda**. Enquanto o número da Duda não está ligado (ou caiu), a tela mostra **Ligar o WhatsApp da Duda** com os 3 passos e o botão **Mostrar o QR Code**.
+- No celular da Duda: WhatsApp → Aparelhos conectados → Conectar um aparelho → apontar para o QR Code. O QR Code se renova sozinho; quando o celular lê, aparece "WhatsApp da Duda conectado ✓" e o quadrinho fica verde. O celular continua funcionando igual.
+- Por dentro é uma conta de WhatsApp como as outras (nome **Duda**, instância `playspace-insta-duda` na Evolution). Também dá para ligar pelo Insta → Conectar → + Ligar um número, com o nome Duda.
+
+**2. A campanha Colar da Dudinha (no quadrinho Duda):**
+
+- O cartão mostra a arte nº 1, a regra e três contas: **na fila**, **já receberam**, **não deu**.
+- Regra (a mesma da lista de 27/12): a família (crianças com o mesmo CPF do responsável; sem CPF, o mesmo telefone) comprou **pacote de horas pago nos últimos 30 dias** e está com **1 hora ou menos** de saldo somando as crianças. Não contam: cortesia (valor 0), automático, voucher, produto, eventos (Mickey, Minnie, K-pop, Café da manhã, convite, evento externo e proprietário) e o "pacote do sistema anterior". Família sem telefone fica de fora.
+- Primeiro quem está com as horas zeradas, depois quem comprou mais recente.
+- **Mandar um teste:** manda a foto e a mensagem para um celular que a pessoa digita, com "(TESTE)" em cima e nomes de exemplo. Não conta na lista. Faça isto antes do primeiro envio.
+- **Mandar 10 leads:** abre a lista dos próximos 10 (nome do responsável, criança, telefone, saldo e o dia do pacote) e a mensagem pronta de cada um ("Ver como chega"). Quem for desmarcado fica na fila para depois. **Mandar para 10** dispara a foto com a mensagem, **um de cada vez, com 6 a 10 segundos entre um e outro** (para o WhatsApp não achar que é robô). Cada linha mostra Na fila / Mandando / Enviado / Não foi. **Parar** interrompe; a janela não fecha no meio do envio.
+- Cada telefone recebe **uma vez só** por campanha (mesmo que apareça em duas famílias). Quem não tem WhatsApp sai da lista ("não deu"). Se o WhatsApp da Duda cair no meio, o envio para e quem faltou continua na fila.
+- A mensagem usa o primeiro nome do responsável e da criança (duas crianças: "Alice e Pedro escolhem"). Cada envio fica na conversa do WhatsApp da Duda e no histórico da criança ("Campanha Colar da Dudinha enviada no WhatsApp").
+
+No servidor: `api/campanha-lib.php` (a regra, a mensagem e o envio), ações `camp_leads`, `camp_enviar` e `camp_teste` em `api/conversas.php` (só gestor), a tabela nova `campanha_envios` (criada sozinha; um telefone por campanha) e a arte em `insta/campanha/colar-dudinha-1.jpg` (1080×1350) com a miniatura `colar-dudinha-1-p.jpg`. A foto sai pela Evolution (`/message/sendMedia`) da conta Duda.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Convite com o dia da venda e quem vendeu, o líquido para a Duda e as Outras entradas do caixa (5.02)
 
 Pedido do dono: "na venda do convite não vi a opção de colocar a data do dia que foi feita a venda e preciso ter como colocar no nome das meninas da Tom também a venda do convite (Rose e Duda)"; "preciso também ter como colocar o valor líquido no sistema pra Duda ver"; "e ter a entrada no controle de caixa: eventos externos, eventos proprietários, festa, bolo"; "e ver de que forma eu faço a entrada do valor devolvido de adiantamento". E depois: "não é no app da Duda: é no financeiro e tem que aparecer pra Duda. No PlaySpace Sistema, só mexe para gestor, nada do operador."

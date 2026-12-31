@@ -1,5 +1,5 @@
 {
-  "versao": "5.02",
+  "versao": "5.03",
   "arquivos": [
     "Duda/convite.js",
     "Duda/cupom.js",
@@ -24,6 +24,7 @@
     "Duda/menina-q6.webp",
     "api/.htaccess",
     "api/api.php",
+    "api/campanha-lib.php",
     "api/conversas-lib.php",
     "api/conversas.php",
     "api/exemplos.php",
@@ -106,6 +107,8 @@
     "img/playspace.ico",
     "img/tom-cupom.png",
     "index.html",
+    "insta/campanha/colar-dudinha-1-p.jpg",
+    "insta/campanha/colar-dudinha-1.jpg",
     "insta/index.html",
     "insta/manifest.json",
     "manifest.json",

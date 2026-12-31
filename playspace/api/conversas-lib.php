@@ -247,7 +247,7 @@ function cvPainel(string $per, string $canal, string $conta = ''): array {   /* 
    mais recentes. "Sem resposta" é agora (o cliente escreveu nos últimos 7 dias e a loja não respondeu), como no Painel do Insta */
 function cvOrdemZap(string $nome): int {
   $n = mb_strtolower($nome);
-  foreach (['casa ?to[mn]' => 2, '\\bsdr\\b' => 3, 'an[aá]lia' => 0, 'morumbi' => 1] as $r => $i) if (preg_match('/' . $r . '/u', $n)) return $i;   /* (a Casa Tom primeiro: "Casa Tom Morumbi" é da Casa Tom) */
+  foreach (['casa ?to[mn]' => 2, '\\bsdr\\b' => 3, 'an[aá]lia' => 0, 'morumbi' => 1, '\\bduda\\b' => 4] as $r => $i) if (preg_match('/' . $r . '/u', $n)) return $i;   /* (a Casa Tom primeiro: "Casa Tom Morumbi" é da Casa Tom) */
   return 9;
 }
 function cvQuadroZap(string $per): array {

@@ -257,6 +257,36 @@ html.foco-wa .marca-ic { background: linear-gradient(135deg, #2BC163, #128C4A); 
 .zq-sec.ok { color: var(--green); } .zq-sec.ok b { background: var(--green-bg); color: var(--green); }
 .zq-lista { display: flex; flex-direction: column; gap: 2px; margin: 0 4px; padding: 6px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); }
 .zq-vazio { margin: 0; padding: 18px; text-align: center; color: var(--muted); font-size: 14.5px; } .zq-vazio.ok { color: var(--green); font-weight: 800; }
+/* 5.03: o WhatsApp da Duda (o QR Code na própria tela) e a campanha (mandar 10 leads) */
+.zq-dqr { display: flex; align-items: center; gap: 18px; margin: 0 4px 12px; padding: 18px; border-radius: 24px; border: 2px dashed var(--c); background: var(--card); }
+.zq-dqr-t { flex: 1; min-width: 0; } .zq-dqr-t > b { display: block; font: 800 19px/1.2 var(--disp); color: var(--c); margin-bottom: 8px; }
+.zq-dqr-t ol { margin: 0 0 8px; padding-left: 20px; font-size: 14.5px; line-height: 1.45; } .zq-dqr-t small { display: block; font-size: 13px; font-weight: 700; color: var(--muted); } .zq-dqr-t small.erro { color: var(--red); }
+.zq-dqr .qr { flex: none; width: 230px; height: 230px; margin: 0; }
+.zq-dqr-bt { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 0; background: rgba(31, 168, 85, .08); color: var(--green); font-weight: 800; font-size: 15px; }
+.zq-dqr-bt svg { width: 46px; height: 46px; padding: 10px; border-radius: 16px; background: var(--wa); color: #fff; box-sizing: content-box; } .zq-dqr-ger { color: var(--muted); font-weight: 700; font-size: 14px; }
+.bt.zap { background: var(--wa); color: #fff; box-shadow: 0 8px 20px rgba(31, 168, 85, .26); } .bt.zap:hover { background: #17924A; } .bt:disabled { opacity: .5; box-shadow: none; cursor: not-allowed; }
+.zq-camp { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; margin: 0 4px 12px; padding: 14px; border-radius: 24px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+.zq-camp-c { grid-column: 1 / -1; padding: 8px; color: var(--muted); font-size: 14px; } .zq-camp-c .erro { color: var(--red); font-weight: 700; }
+.zq-camp-img { width: 96px; height: 120px; object-fit: cover; border-radius: 16px; display: block; }
+.zq-camp-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; } .zq-camp-t small { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.zq-camp-t > b { font: 800 21px/1.15 var(--disp); } .zq-camp-t > span { font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+.zq-camp-n { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .zq-camp-n span { padding: 4px 10px; border-radius: 999px; background: var(--card2); font-size: 13px; font-weight: 700; } .zq-camp-n b { font-weight: 800; }
+.zq-camp-n .ok { background: var(--green-bg); color: var(--green); } .zq-camp-n .nao { background: #FCEAE6; color: var(--red); }
+.zq-camp-bts { display: flex; flex-direction: column; align-items: stretch; gap: 8px; } .zq-camp-fim { color: var(--green); font-weight: 800; font-size: 14.5px; text-align: center; }
+.zq-camp-aviso { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--amber-bg); color: #6E4600; font-size: 13.5px; font-weight: 700; }
+.zq-camp-msg { grid-column: 1 / -1; font-size: 14px; } .zq-camp-msg summary { cursor: pointer; font-weight: 800; color: var(--green); } .zq-camp-msg p { margin: 8px 0 0; padding: 12px 14px; border-radius: 16px 16px 16px 4px; background: #E9F7EE; line-height: 1.45; }
+.janela.larga { width: min(560px, 100%); }
+.camp-lista { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.camp-l { display: grid; grid-template-columns: 22px 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.camp-l input { width: 20px; height: 20px; accent-color: var(--wa); margin: 0; } .camp-l.fora { opacity: .55; }
+.camp-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--green-bg); color: var(--green); font: 800 14px var(--disp); }
+.camp-l-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; } .camp-l-t b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.camp-l-t span { font-size: 13.5px; color: var(--text); overflow-wrap: anywhere; } .camp-l-t small { font-size: 12.5px; color: var(--muted); }
+.camp-st { font-style: normal; font-size: 12.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--card2); color: var(--muted); white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.camp-st.vai { background: var(--amber-bg); color: var(--amber); } .camp-st.ok { background: var(--green-bg); color: var(--green); } .camp-st.erro { background: #FCEAE6; color: var(--red); }
+.camp-msg { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 6px; } .camp-msg img { width: 64px; border-radius: 10px; } .camp-msg p { margin: 0; padding: 10px 12px; border-radius: 14px 14px 14px 4px; background: #E9F7EE; font-size: 13.5px; line-height: 1.4; color: var(--text); }
+#camp-pe { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 10px 22px 18px; background: var(--card); border-top: 1px solid var(--line); }
+.camp-pe { margin: 6px 0 0; font-size: 14px; color: var(--muted); } .camp-pe.vivo { color: var(--amber); font-weight: 800; } .camp-pe.ok { color: var(--green); font-weight: 800; } .camp-pe.erro { color: var(--red); font-weight: 800; }
 .zq-ligar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 4px 16px; padding: 14px; border-radius: 18px; border: 1px dashed #B9D9C3; background: rgba(221, 239, 227, .5); color: var(--green); font-weight: 800; font-size: 14.5px; width: calc(100% - 8px); }
 /* "Todos": um quadro por número (tocar entra nele) */
 .zq-quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 0 4px 4px; }
@@ -537,6 +567,9 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   @media (max-width: 420px) { .zq-troca { gap: 5px; } .zq-tr { flex-basis: 52px; font-size: 11.5px; padding: 8px 1px 7px; } .zq-tr .zq-sig { width: 34px; height: 34px; font-size: 12px; } .zq-b { left: calc(50% + 5px); } }
   .zq-cab2 { margin: 0 0 10px; padding: 14px; gap: 12px; border-radius: 22px; } .zq-sig.grande { width: 52px; height: 52px; font-size: 17px; } .zq-cab2-t b { font-size: 22px; }
   .zq-res, .zq-lista, .zq-quadros { margin-left: 0; margin-right: 0; } .zq-alerta, .zq-ligar { width: 100%; margin-left: 0; margin-right: 0; }
+  .zq-dqr { flex-direction: column; align-items: stretch; margin: 0 0 10px; padding: 14px; } .zq-dqr .qr { width: min(260px, 100%); height: auto; aspect-ratio: 1; margin: 0 auto; }
+  .zq-camp { grid-template-columns: 72px minmax(0, 1fr); margin: 0 0 10px; padding: 12px; gap: 10px 12px; } .zq-camp-img { width: 72px; height: 90px; } .zq-camp-t > b { font-size: 19px; } .zq-camp-bts { grid-column: 1 / -1; }
+  .camp-l { grid-template-columns: 22px minmax(0, 1fr) auto; padding: 10px; } .camp-av { display: none; }
   .zq-lista { padding: 4px; border-radius: 20px; } .zq-sec { margin: 14px 6px 6px; }
   .zq-quadros { grid-template-columns: 1fr 1fr; gap: 8px; } .zq-q { gap: 9px; padding: 12px 8px 12px 10px; border-radius: 20px; } .zq-q .zq-sig { width: 36px; height: 36px; font-size: 12.5px; }
   .zq-q-t b { font-size: 14.5px; } .zq-q-t span { font-size: 12.5px; } .zq-q-v { display: none; }
@@ -1209,15 +1242,15 @@ function htmlPainelCorpo() {
      (quem espera há mais tempo em cima) e depois "Já respondidas";
    - em "Todos": um quadro por número (tocar entra nele) e a lista de quem espera resposta em todos, cada um com a etiqueta do número;
    - trocar de número: tocar na fileira, no quadro, ou arrastar o dedo para o lado em cima da lista. ---------- */
-const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i, 'Anália', 'AF', '#7356D8'], ['Morumbi', /morumbi/i, 'Morumbi', 'MO', '#2A78D2'], ['Casa Tom', /casa\s*to[mn]/i, 'Casa Tom', 'CT', '#0E8A86'], ['SDR', /\bsdr\b/i, 'SDR', 'SDR', '#5B6B80']];
-const ZQ_PRIO = [2, 3, 0, 1];   /* (a Casa Tom e o SDR primeiro: um número "Casa Tom Morumbi" é o da Casa Tom) */
+const ZQ_FIXOS = [['Anália Franco', /an[aá]lia/i, 'Anália', 'AF', '#7356D8'], ['Morumbi', /morumbi/i, 'Morumbi', 'MO', '#2A78D2'], ['Casa Tom', /casa\s*to[mn]/i, 'Casa Tom', 'CT', '#0E8A86'], ['SDR', /\bsdr\b/i, 'SDR', 'SDR', '#5B6B80'], ['Duda', /\bduda\b/i, 'Duda', 'DU', '#C8336A']];   /* 5.03: o WhatsApp da Duda */
+const ZQ_PRIO = [2, 3, 0, 1, 4];   /* (a Casa Tom e o SDR primeiro: um número "Casa Tom Morumbi" é o da Casa Tom) */
 const ZQ_OUTRAS = ['#96692E', '#A0559A', '#5F7A2E'];   /* (as cores dos números além dos 4, na ordem) */
 const zqCurto = t => String(t || '').replace(/^\s*play\s*space\s*/i, '').trim() || String(t || 'WhatsApp');
 const zqSigla = t => { const p = zqCurto(t).split(/\s+/).filter(Boolean); return (p.length > 1 ? p[0][0] + p[1][0] : (p[0] || 'WA').slice(0, 2)).toUpperCase(); };
 const zqTinta = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
 const zqCor = s => `--c:${s.cor};--ct:${zqTinta(s.cor, .13)}`;
 function zqSlots(N) {
-  const F = ZQ_FIXOS.map(([nome, , curto, sigla, cor]) => ({ nome, curto, sigla, cor, n: null })), extra = [];
+  const F = ZQ_FIXOS.map(([nome, , curto, sigla, cor], i) => ({ nome, curto, sigla, cor, n: null, duda: i === 4 })), extra = [];
   for (const n of N || []) { const p = ZQ_PRIO.find(i => ZQ_FIXOS[i][1].test(n.nome || '')); if (p !== undefined && !F[p].n) F[p].n = n; else extra.push(n); }
   return [...F, ...extra.map((n, i) => { const nome = zqCurto(n.nome); return { nome, curto: nome, sigla: zqSigla(nome), cor: ZQ_OUTRAS[i % ZQ_OUTRAS.length], n }; })];
 }
@@ -1236,7 +1269,7 @@ async function carregarZap() {
   catch (e) { if (n !== ZQR) return; if (e.status === 401 || e.status === 403) return semLogin(e.message); E.zqErro = e.message; }
   pintarZap();
 }
-function pintarZap() { const f = $('#zq'); if (f && E.tela === 'zap') { f.innerHTML = htmlZapCorpo(); zqMostraSel(); } }
+function pintarZap() { const f = $('#zq'); if (f && E.tela === 'zap') { f.innerHTML = htmlZapCorpo(); zqMostraSel(); if ($('#zq-camp') && !E.camp && !E.campBusca && !E.campErro) carregarCamp(); } }
 /* a fileira mostra o número escolhido (no celular ela anda para o lado) */
 function zqMostraSel() { const t = $('.zq-tr[aria-pressed="true"]'), r = $('.zq-troca'); if (t && r && r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, t.offsetLeft - (r.clientWidth - t.offsetWidth) / 2); }
 function zqEscolhe(i, d) {
@@ -1275,11 +1308,13 @@ const htmlZqSem = (sem, atr, nNum) => `<div class="zq-sem2 ${sem ? (atr ? 'atras
 const zqTag = s => `<span class="zq-tag" style="${zqCor(s)}"><span class="zq-sig p">${esc(s.sigla)}</span>${esc(s.curto)}</span>`;
 function htmlZqNum(s) {
   const n = s.n, cab = (sub, off) => `<div class="zq-cab2" style="${zqCor(s)}"><span class="zq-sig grande${off ? ' off' : ''}">${esc(s.sigla)}</span><div class="zq-cab2-t"><small>Você está no WhatsApp</small><b>${esc(s.nome)}</b><span>${sub}</span></div></div>`;
+  if (s.duda && !n) return cab('Este número ainda não foi ligado no sistema', true) + htmlDqr(null) + htmlCamp();   /* 5.03 */
   if (!n) return cab('Este número ainda não foi ligado no sistema', true) + `<button class="zq-ligar tap" data-ir="contas">${ic(IC.wa, 18, 2)}Ligar o número de ${esc(s.nome)}</button>`;
   const on = zqOn(n), A = zqEsperam(n), B = zqOutras(n), atr = A.filter(c => aguardando(c) >= 3600).length, cls = !A.length ? 'ok' : atr ? 'atraso' : 'espera';
   const sub = [zqTel(n.numero), n.nome && zqCurto(n.nome) !== s.nome ? n.nome : ''].filter(Boolean).map(esc).join(' · ');
   return cab(`${sub ? `<span>${sub}</span>` : ''}${on ? '<i class="est on">Conectado</i>' : '<i class="est off">Desconectado</i>'}`)
-    + (on ? '' : `<button class="zq-alerta tap" data-ir="contas">${ic(IC.wa, 18, 2)}<span>Este número está desconectado: as mensagens novas não chegam.</span><u>Ligar de novo</u></button>`)
+    + (on ? '' : s.duda ? htmlDqr(n) : `<button class="zq-alerta tap" data-ir="contas">${ic(IC.wa, 18, 2)}<span>Este número está desconectado: as mensagens novas não chegam.</span><u>Ligar de novo</u></button>`)
+    + (s.duda ? htmlCamp() : '')
     + `<div class="zq-res">${htmlZqSem(A.length, atr, 0)}<span class="zq-num-m"><b class="num">${n.respondidas || 0}</b> ${n.respondidas === 1 ? 'respondida' : 'respondidas'} ${perTxt()}${n.resolvidas ? ` · <b class="num">${n.resolvidas}</b> ${n.resolvidas === 1 ? 'resolvida' : 'resolvidas'}` : ''} · <b class="num">${n.chamaram || 0}</b> ${n.chamaram === 1 ? 'chamou' : 'chamaram'} · resposta em <b>${n.tempoMedio == null ? '—' : dur(n.tempoMedio)}</b></span></div>
     <div class="seg peq" role="group" aria-label="Período das respondidas">${PERIODOS.map(([k, t]) => `<button class="tap" data-zq-per="${k}" aria-pressed="${E.zqPer === k}">${t}</button>`).join('')}</div>
     <h3 class="zq-sec ${cls}">Esperando resposta<b class="num">${A.length}</b></h3>
@@ -1300,6 +1335,125 @@ function htmlZqTodos(SL) {
     <div class="zq-lista">${A.length ? A.map(([c, s]) => linhaCv(c, zqTag(s))).join('') : '<p class="zq-vazio ok">Ninguém esperando resposta ✓</p>'}</div>`;
 }
 const zqTel = t => { const d = String(t || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, ''); return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
+
+/* ---------- 5.03: o WhatsApp da Duda. O dono: "faça mais um campo lá, que é esse é o WhatsApp da Duda, mais um QR Code de WhatsApp para
+   escanear ... E nesse botão, da Duda ... um botão dentro lá do mandar 10 leads. Aí ele me mostra para quem ele está mandando e já dispara a
+   mensagem com a foto."
+   - o 5º lugar fixo da fileira é a Duda; sem número ligado, o QR Code aparece ali mesmo (tocar em "Mostrar o QR Code" cria o número "Duda"
+     no servidor do WhatsApp) e troca sozinho a cada 5 s até o celular da Duda ler;
+   - embaixo, a campanha do colar da Dudinha (a arte 1): quantos estão na fila e quantos já receberam; "Mandar 10 leads" mostra os 10
+     próximos (dá para desmarcar alguém) e manda a foto com a mensagem, um de cada vez, com uns segundos entre um e outro.
+   A lista (quem comprou pacote nos últimos 30 dias e está com 1 hora ou menos) e quem já recebeu ficam no servidor. ---------- */
+const zqDuda = () => (E.zq && zqSlots(E.zq.numeros).find(s => s.duda)) || null;
+function htmlDqr(n) {
+  const q = E.dqr && (!n || E.dqr.id === n.id) ? E.dqr : null;
+  const meio = q ? (q.qr ? `<img src="${esc(q.qr)}" alt="QR Code do WhatsApp da Duda">` : '<span class="zq-dqr-ger">Gerando o QR Code…</span>')
+    : `<button class="zq-dqr-bt tap" data-act="duda-qr">${ic(IC.wa, 26, 2)}<span>Mostrar o QR Code</span></button>`;
+  return `<div class="zq-dqr" id="dqr" style="--c:#C8336A"><div class="zq-dqr-t"><b>${n && n.numero ? 'Ligar de novo o WhatsApp da Duda' : 'Ligar o WhatsApp da Duda'}</b>
+    <ol><li>No celular da Duda, abra o <b>WhatsApp</b>.</li><li>Toque em <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b>.</li><li>Aponte o celular para o QR Code${q ? '' : ' (toque em Mostrar o QR Code)'}.</li></ol>
+    ${q ? `<small class="${q.erro ? 'erro' : ''}">${q.erro ? esc(q.erro) : q.codigo ? 'Ou use o código: ' + esc(q.codigo) : 'O QR Code troca sozinho a cada poucos segundos.'}</small>` : '<small>O celular da Duda continua funcionando igual.</small>'}</div>
+    <div class="qr">${meio}</div></div>`;
+}
+let DQR = 0;
+function dqrPinta() { const b = $('#dqr'), s = zqDuda(); if (b) b.outerHTML = htmlDqr(s && s.n); }
+async function dudaQr() {
+  const s = zqDuda(), n = s && s.n;
+  const d = n ? await api('zap_qr', { conta: n.id }) : await api('zap_novo', { nome: 'Duda' });
+  E.contas = d.contas; dqrMostra(n ? n.id : d.conta, d.qr); if (!n) carregarZap();
+}
+function dqrMostra(id, r) {
+  clearTimeout(DQR);
+  if (r.estado === 'conectado') { E.dqr = null; toast('WhatsApp da Duda conectado ✓ As conversas estão chegando.', 6000); carregarZap(); return; }
+  E.dqr = { id, qr: r.qr || '', codigo: r.codigo || '', erro: '' }; dqrPinta(); DQR = setTimeout(dqrPasso, 5000);
+}
+async function dqrPasso() {
+  if (!E.dqr) return; const id = E.dqr.id;
+  if (E.tela !== 'zap' || !$('#dqr') || document.hidden) { E.dqr = null; dqrPinta(); return; }   /* (saiu da tela: para; tocar de novo mostra outro) */
+  try { const d = await api('zap_qr', { conta: id }); if (!E.dqr || E.dqr.id !== id) return; E.contas = d.contas; dqrMostra(id, d.qr); }
+  catch (e) { if (!E.dqr) return; E.dqr.erro = e.message; dqrPinta(); DQR = setTimeout(dqrPasso, 8000); }
+}
+/* a campanha */
+const zapFmt = t => esc(t).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+const campImgP = c => c.campanha.img.replace(/\.jpg$/, '-p.jpg');
+let CAMPR = 0;
+async function carregarCamp() {
+  const k = ++CAMPR; E.campBusca = true;
+  try { const d = await api('camp_leads', { campanha: 'colar' }); if (k !== CAMPR) return; E.camp = d; E.campErro = ''; }
+  catch (e) { if (k !== CAMPR) return; if (e.status === 401 || e.status === 403) return semLogin(e.message); E.campErro = e.message; }
+  finally { if (k === CAMPR) E.campBusca = false; }
+  campPinta();
+}
+function campPinta() { const b = $('#zq-camp'); if (b) b.outerHTML = htmlCamp(); }
+function htmlCamp() {
+  const c = E.camp, s = zqDuda(), on = !!(s && zqOn(s.n));
+  if (!c) return `<div class="zq-camp" id="zq-camp"><div class="zq-camp-c">${E.campErro ? `<span class="erro">${esc(E.campErro)}</span> <button class="bt peq tap" data-act="camp-rec">Tentar de novo</button>` : 'Buscando a lista da campanha…'}</div></div>`;
+  const n = Math.min(c.lote, c.faltam);
+  return `<div class="zq-camp" id="zq-camp"><img class="zq-camp-img" src="${esc(campImgP(c))}" alt="A arte da campanha: a Dudinha com o colar">
+    <div class="zq-camp-t"><small>Campanha no WhatsApp da Duda</small><b>${esc(c.campanha.titulo)}</b><span>${esc(c.regra)}</span>
+      <div class="zq-camp-n"><span><b class="num">${c.faltam}</b> na fila</span><span class="ok"><b class="num">${c.enviados}</b> já ${c.enviados === 1 ? 'recebeu' : 'receberam'}</span>${c.naoDeu ? `<span class="nao"><b class="num">${c.naoDeu}</b> não deu</span>` : ''}</div></div>
+    <div class="zq-camp-bts">${n ? `<button class="bt zap tap" data-act="camp-10"${on ? '' : ' disabled'}>${ic(IC.wa, 18, 2.2)} Mandar ${n} ${n === 1 ? 'lead' : 'leads'}</button>` : '<span class="zq-camp-fim">✓ Todos da lista já receberam</span>'}<button class="bt peq tap" data-act="camp-teste"${on ? '' : ' disabled'}>Mandar um teste</button></div>
+    ${on ? '' : '<p class="zq-camp-aviso">Ligue o WhatsApp da Duda (o QR Code acima) para mandar.</p>'}
+    <details class="zq-camp-msg"><summary>Ver a mensagem que vai com a foto</summary><p>${zapFmt(c.campanha.texto)}</p></details></div>`;
+}
+let CAMP = null;
+const campSaldo = m => m <= 0 ? 'As horas acabaram' : 'Resta ' + (m >= 60 ? '1 hora' : m + ' min');
+const campDia = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) : '';
+const campIni = t => { const p = String(t || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+const CAMP_ST = { fila: 'Na fila', vai: 'Mandando…', ok: '✓ Enviado', pulou: 'Já tinha recebido', erro: 'Não foi', parou: 'Fica para depois' };
+function htmlCampLinha(i) {
+  const l = CAMP.L[i], st = CAMP.st[i], fora = !CAMP.sel[i], trava = CAMP.rodando || CAMP.fim;
+  return `<label class="camp-l${fora ? ' fora' : ''}" id="camp-l${i}"><input type="checkbox" data-camp-i="${i}"${fora ? '' : ' checked'}${trava ? ' disabled' : ''} aria-label="Mandar para ${esc(l.resp || 'este cliente')}">
+    <span class="camp-av" aria-hidden="true">${esc(campIni(l.resp || l.criancas[0]))}</span>
+    <span class="camp-l-t"><b>${esc(l.resp || 'Responsável sem nome')}</b><span>${esc(l.criancas.join(', ') || '—')} · ${esc(zqTel(l.tel))}</span><small>${campSaldo(l.saldo)} · pacote em ${campDia(l.ult)}${l.tentou ? ' · da outra vez não foi' : ''}</small></span>
+    ${st ? `<i class="camp-st ${st.k}" title="${esc(st.m || '')}">${esc(st.k === 'erro' && st.m ? 'Não foi: ' + st.m : CAMP_ST[st.k])}</i>` : ''}</label>`;
+}
+function htmlCampPe() {
+  const nSel = CAMP.sel.filter(Boolean).length, ok = CAMP.st.filter(x => x && x.k === 'ok').length, nao = CAMP.st.filter(x => x && x.k === 'erro').length;
+  if (CAMP.rodando) return `<p class="camp-pe vivo">${CAMP.espera ? `✓ ${ok} de ${CAMP.total} enviados · o próximo sai em ${CAMP.espera} s.` : `Mandando ${CAMP.atual + 1} de ${CAMP.total}…`} Não feche esta tela.</p><div class="janela-bts"><button class="bt tap" data-act="camp-parar"${CAMP.parar ? ' disabled' : ''}>${CAMP.parar ? 'Parando…' : 'Parar'}</button></div>`;
+  if (CAMP.fim) return `<p class="camp-pe ${CAMP.erro ? 'erro' : 'ok'}">${CAMP.erro ? esc(CAMP.erro) + ' ' : ''}Pronto: ${ok} ${ok === 1 ? 'enviado' : 'enviados'}${nao ? `, ${nao} não ${nao === 1 ? 'foi' : 'foram'}` : ''}.</p><div class="janela-bts"><button class="bt forte tap" data-act="fechar">Fechar</button></div>`;
+  return `<p class="camp-pe">Sai pelo WhatsApp da Duda${CAMP.conta.numero ? ' · ' + esc(zqTel(CAMP.conta.numero)) : ''}, um de cada vez, com uns segundos entre um e outro.</p>
+    <div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button><button class="bt zap tap" data-act="camp-ir"${nSel ? '' : ' disabled'}>${ic(IC.wa, 18, 2.2)} Mandar para ${nSel}</button></div>`;
+}
+function htmlCampJanela() {
+  const p = CAMP.L.findIndex((_, i) => CAMP.sel[i]), l = CAMP.L[p >= 0 ? p : 0];
+  return `<h3>Mandar para ${CAMP.L.length === 1 ? 'esta pessoa' : 'estes ' + CAMP.L.length}</h3><p>${esc(CAMP.c.campanha.titulo)} · a foto com a mensagem. Desmarque quem não deve receber agora (fica na fila para depois).</p>
+    <div class="camp-lista" id="camp-lista">${CAMP.L.map((_, i) => htmlCampLinha(i)).join('')}</div>
+    <details class="zq-camp-msg"><summary>Ver como chega para ${esc(l.resp ? l.resp.split(' ')[0] : 'o primeiro')}</summary><div class="camp-msg" style="margin-top:8px"><img src="${esc(campImgP(CAMP.c))}" alt=""><p>${zapFmt(l.mensagem)}</p></div></details>
+    <div id="camp-pe">${htmlCampPe()}</div>`;
+}
+const campLinhaPinta = i => { const b = $('#camp-l' + i); if (b && CAMP) b.outerHTML = htmlCampLinha(i); };
+const campPePinta = () => { const b = $('#camp-pe'); if (b && CAMP) b.innerHTML = htmlCampPe(); };
+function campTudoPinta() { if (!CAMP) return; CAMP.L.forEach((_, i) => campLinhaPinta(i)); campPePinta(); }
+async function campAbrir() {
+  const d = await api('camp_leads', { campanha: 'colar' }); E.camp = d; E.campErro = ''; campPinta();
+  if (!d.proximos.length) return toast('Todos da lista já receberam ✓');
+  if (!d.conta || !d.conta.conectado) return toast('Ligue o WhatsApp da Duda primeiro (o QR Code).');
+  const C = { c: d, conta: d.conta, L: d.proximos, sel: d.proximos.map(() => true), st: d.proximos.map(() => null), rodando: false, parar: false, fim: false, erro: '', espera: 0, atual: 0, total: 0 };
+  CAMP = C; janela(htmlCampJanela()); CAMP = C; const j = $('.janela'); if (j) j.classList.add('larga');
+}
+const campDorme = async ms => { for (let t = Math.ceil(ms / 1000); t > 0 && CAMP && !CAMP.parar; t--) { CAMP.espera = t; campPePinta(); await new Promise(r => setTimeout(r, 1000)); } if (CAMP) CAMP.espera = 0; };
+async function campIr() {
+  const C = CAMP; if (!C || C.rodando || C.fim) return;
+  const idx = C.L.map((_, i) => i).filter(i => C.sel[i]); if (!idx.length) return toast('Marque pelo menos uma pessoa.');
+  C.rodando = true; C.parar = false; C.total = idx.length; idx.forEach(i => { C.st[i] = { k: 'fila' }; }); campTudoPinta();
+  for (let j = 0; j < idx.length; j++) {
+    const i = idx[j], l = C.L[i];
+    if (C.parar) { idx.slice(j).forEach(x => { C.st[x] = { k: 'parou' }; campLinhaPinta(x); }); break; }
+    C.atual = j; C.st[i] = { k: 'vai' }; campLinhaPinta(i); campPePinta();
+    let r; try { r = await api('camp_enviar', { campanha: 'colar', k: l.k, tel: l.tel }); } catch (e) { r = { enviado: false, parar: true, erro: e.message }; }
+    C.st[i] = r.enviado ? { k: 'ok' } : r.pulou ? { k: 'pulou', m: r.motivo } : { k: 'erro', m: r.erro || '' }; campLinhaPinta(i);
+    if (r.parar) { C.erro = r.erro || 'O envio parou.'; idx.slice(j + 1).forEach(x => { C.st[x] = { k: 'parou' }; campLinhaPinta(x); }); break; }
+    if (r.enviado && j < idx.length - 1) await campDorme(6000 + Math.floor(Math.random() * 4000));
+  }
+  C.rodando = false; C.fim = true; campTudoPinta(); E.camp = null; carregarCamp(); carregarZap();
+}
+function campTesteAbrir() {
+  janela(`<h3>Mandar um teste</h3><p>A mesma foto e a mesma mensagem, com nomes de exemplo, saem pelo WhatsApp da Duda para o celular que você digitar. O teste não conta na lista.</p>
+    <div class="campo"><label for="camp-tel">Celular com DDD</label><input id="camp-tel" inputmode="tel" autocomplete="off" placeholder="(11) 90000-0000"></div>
+    <div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button><button class="bt zap tap" data-act="camp-teste-env">${ic(IC.wa, 18, 2.2)} Mandar o teste</button></div>`);
+  setTimeout(() => { const i = $('#camp-tel'); if (i) i.focus(); }, 50);
+}
+document.addEventListener('change', e => { const x = e.target.closest && e.target.closest('[data-camp-i]'); if (!x || !CAMP || CAMP.rodando || CAMP.fim) return; CAMP.sel[+x.dataset.campI] = x.checked; campLinhaPinta(+x.dataset.campI); campPePinta(); });
 
 /* ---------- as contas ---------- */
 function htmlContas() {
@@ -1406,7 +1560,7 @@ async function pushLigar(el) {
 /* ---------- o QR Code do WhatsApp ---------- */
 let QR = null;
 function janela(html) { fecharJanela(); const f = document.createElement('div'); f.className = 'fundo'; f.innerHTML = `<div class="janela" role="dialog" aria-modal="true">${html}</div>`; f.addEventListener('click', e => { if (e.target === f) fecharJanela(); }); document.body.appendChild(f); return f; }
-function fecharJanela() { const f = $('.fundo'); if (f) f.remove(); if (QR) { clearTimeout(QR.t); QR = null; } }
+function fecharJanela() { if (CAMP && CAMP.rodando) { toast('Espere terminar, ou toque em Parar.'); return; } const f = $('.fundo'); if (f) f.remove(); if (QR) { clearTimeout(QR.t); QR = null; } }   /* 5.03: no meio do envio da campanha a janela fica */
 function mostrarQr(id, r) {
   if (!QR || QR.id !== id) { janela(`<h3>Leia o QR Code</h3><p>No celular da loja: WhatsApp → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → aponte para o quadro.</p><div class="qr" id="qr"></div><p id="qr-txt" style="text-align:center;font-weight:700"></p><div class="janela-bts"><button class="bt tap" data-act="fechar">Fechar</button></div>`); QR = { id, t: 0 }; }   /* 4.66: o QR depois de abrir a janela (abrir fecha a anterior e apagava o QR: dava erro e o QR Code não se renovava) */
   const q = $('#qr'), t = $('#qr-txt'); if (!q) return;
@@ -1907,6 +2061,13 @@ document.addEventListener('click', async e => {
   if (a === 'ig-sync') return ocupado(async () => { const d = await api('ig_sincronizar', { conta: id }); E.contas = d.contas; toast(`Conferido: ${d.resultado.conversas} conversas com novidade, ${d.resultado.novas} mensagens novas`); await carregar(); });
   if (a === 'ig-sair') { if (!confirm('Desconectar esta conta do Instagram? As conversas guardadas continuam aqui.')) return; return ocupado(async () => { const d = await api('ig_sair', { conta: id }); E.contas = d.contas; desenhar(); }); }
   if (a === 'zap-salvar') return ocupado(async () => { const d = await api('zap_salvar', { url: $('#zap-url').value, chave: $('#zap-chave').value }); E.contas = d.contas; desenhar(); toast('O servidor do WhatsApp respondeu ✓ Agora toque em Conectar um número.'); });
+  if (a === 'duda-qr') return ocupado(dudaQr);   /* 5.03 */
+  if (a === 'camp-rec') { E.campErro = ''; E.camp = null; campPinta(); return carregarCamp(); }
+  if (a === 'camp-10') return ocupado(campAbrir);
+  if (a === 'camp-ir') return campIr();
+  if (a === 'camp-parar') { if (CAMP) { CAMP.parar = true; campPePinta(); } return; }
+  if (a === 'camp-teste') return campTesteAbrir();
+  if (a === 'camp-teste-env') return ocupado(async () => { const d = await api('camp_teste', { campanha: 'colar', tel: $('#camp-tel').value }); fecharJanela(); toast('Teste enviado para ' + zqTel(d.para) + ' ✓', 6000); });
   if (a === 'zap-novo') return pedirNome();
   if (a === 'zap-criar') return ocupado(async () => { const d = await api('zap_novo', { nome: $('#zap-nome').value }); E.contas = d.contas; QR = null; mostrarQr(d.conta, d.qr); });
   if (a === 'zap-qr') return ocupado(async () => { const d = await api('zap_qr', { conta: id }); E.contas = d.contas; mostrarQr(id, d.qr); });
