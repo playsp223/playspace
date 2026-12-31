@@ -823,6 +823,42 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Aviso no WhatsApp do gestor: clientes esperando resposta há 1 hora (5.04)
+
+Pedido do dono: "toda vez que tiver mais de 2 mensagens sem responder, eu quero uma notificação no WhatsApp do gestor ... meu e da Duda ... que tem clientes aguardando resposta a X tempo. Isso se o cliente ficar 1 hora sem responder. Aí você lista na notificação e apresenta, e quando eu clicar ele sobe só eles ... e usa o WhatsApp."
+
+Onde fica: Insta → WhatsApp → **Avisos** → quadro **Aviso no WhatsApp do gestor**. Só o gestor (o operador não vê nada disso).
+
+**1. Como funciona:**
+
+- Quando **mais de 2** clientes estão esperando resposta no WhatsApp da loja há **1 hora ou mais**, sai uma mensagem pelo WhatsApp da loja para os celulares escolhidos, com a lista (nome, em qual número da loja, há quanto tempo) e um link.
+- Conta só o WhatsApp (o Instagram não entra). Esperando = o cliente escreveu nos últimos 7 dias e a loja ainda não respondeu nem marcou Resolvida. A resposta dada no celular da loja também conta como respondida.
+- Ficam de fora as conversas com os próprios celulares do aviso (o "ok" que o gestor responde ao aviso) e com os números da loja entre si.
+- Não repete à toa: depois de um aviso, só manda outro quando entra **alguém novo** na lista (com pelo menos 20 min entre um e outro) ou, se continuarem esperando, a cada **1 hora** (dá para trocar ou desligar o lembrete).
+- Só no horário escolhido (padrão das **8:00 às 22:00**; horários iguais = o dia todo).
+- O aviso sai pelo número da loja escolhido (padrão: o primeiro ligado, na ordem Anália, Morumbi, Casa Tom, SDR). Se esse número estiver desconectado, tenta pelo próximo. Nunca sai do próprio celular de quem recebe.
+- Se não saiu (WhatsApp desconectado, celular sem WhatsApp), o quadro mostra "No último envio deu problema" e o sistema tenta de novo depois de 10 min.
+
+**2. Ajustar (no quadro):**
+
+- **Quem recebe:** nome e celular com DDD (até 6). Para cada um, o link abre **o Play Space** (o Insta, no navegador) ou **o app da Duda**.
+- **Quando avisar:** mais de [2] clientes esperando há [1 hora] ou mais · só entre [08:00] e [22:00] · lembrar de novo [a cada 1 hora / não].
+- **O aviso sai pelo WhatsApp da loja:** escolher o número ou deixar "o primeiro ligado".
+- **Salvar** e **Mandar um teste** (o teste vai na hora, com a lista de agora, mesmo fora do horário).
+
+**3. O link do aviso:**
+
+- `…/playspace/insta/?espera=1` abre o WhatsApp do Insta já em **Há 1 h+**: só quem espera há 1 hora ou mais, quem espera há mais tempo no alto. Tocar na conversa abre para responder.
+- `…/playspace/Duda/#zap-espera` abre o app da Duda já no WhatsApp, em Há 1 h+.
+- O link não leva senha. Se o celular pedir login, entrar uma vez como gestor (no Play Space ou no app da Duda) e voltar para a página do link: ela abre sozinha.
+- O endereço do link é o do Play Space onde o gestor tocou em Salvar (por isso salvar pelo endereço de verdade, não por um endereço de teste).
+- Na lista de Conversas também há o botão **Há 1 h+** (com o número em vermelho), e a faixa "pessoas aguardando há 1 hora ou mais → Ver quem é" abre essa lista.
+
+**4. Por dentro:**
+
+- Ajustes em `config` → `zap_alerta`; o último aviso em `zap_alerta_estado`. A conferência roda no máximo uma vez por minuto, depois da resposta: nas telas do Play Space (a cada 3 min), no Insta aberto e a cada mensagem que chega no WhatsApp (webhook). Uma trava (`zap-alerta.trava` na pasta de dados) impede dois avisos ao mesmo tempo.
+- O envio usa a Evolution (`/message/sendText`) do número da loja, como as respostas do Insta.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. WhatsApp da Duda com QR Code e a campanha do colar: Mandar 10 leads (5.03)
 
 Pedido do dono: "faça mais um campo lá, que é esse é o WhatsApp da Duda, mais um QR Code de WhatsApp para escanear... A gente tirou uma lista dos 80 clientes que compraram nos últimos 30 dias pacote e acabaram. E eu escolhi a arte que você fez, número 1. E eu queria já colocar um botão dentro lá do mandar 10 leads. Aí ele me mostra para quem ele está mandando e já dispara a mensagem com a foto."

@@ -42,12 +42,14 @@ switch ($acao) {
   case 'dados': {   /* tudo de uma vez: as conversas, as contas e os avisos; o Instagram é conferido por trás (no máximo a cada minuto) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     zapConferirDepois();   /* 4.87: e o WhatsApp (a resposta dada no celular), no máximo a cada 90 s */
+    zaDepois();   /* 5.04: e o aviso no WhatsApp dos gestores */
     $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
-    responder(['conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca(), 'excl' => cvExclConta(), 'cupom' => podeCupom($u) || (int)($u['duda'] ?? 0) === 1]);   /* 4.91: e se cria o cupom mágico */
+    $zc = zaCfg(); responder(['esperaMin' => (int)$zc['minutos'], 'esperaFora' => array_map('strval', array_keys(zaFora($zc))), 'conversas' => $lista(), 'contas' => $contas(), 'avisos' => !empty(cvCfg()['avisos']), 'marca' => $ult, 'agora' => agora(), 'eu' => (string)$u['nome'], 'agenda' => agLista(), 'ag' => agMarca(), 'excl' => cvExclConta(), 'cupom' => podeCupom($u) || (int)($u['duda'] ?? 0) === 1]);   /* 4.91: e se cria o cupom mágico */
   }
   case 'novidades': {   /* o que mudou desde a última olhada (a tela pergunta a cada 12 s) */
     if (aCada('cv_ig_tela', 60)) cvSincronizarDepois();
     zapConferirDepois((int)($in['aberta'] ?? 0));   /* 4.87 (e a conversa aberta na tela) */
+    zaDepois();   /* 5.04 */
     $marca = (int)($in['marca'] ?? 0); $q = $db->query('SELECT MAX(id) FROM cv_mensagens'); $ult = (int)$q->fetchColumn();
     /* 4.90: e as conversas em que alguém apagou ou trouxe de volta uma mensagem desde a última olhada (a tela manda a hora do servidor que recebeu) */
     $desde = preg_match('/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/', (string)($in['desde'] ?? '')) ? (string)$in['desde'] : ''; $mud = false;
@@ -129,6 +131,10 @@ switch ($acao) {
   case 'lida': {   /* marcar como lida ou não lida */
     $id = (int)($in['id'] ?? 0); $db->prepare('UPDATE cv_conversas SET nao_lidas = ? WHERE id = ?')->execute([!empty($in['naoLida']) ? 1 : 0, $id]); responder();
   }
+  /* 5.04: o aviso no WhatsApp dos gestores (clientes esperando resposta há 1 hora): ver, salvar e mandar um teste */
+  case 'za_ver': responder(['aviso' => zaPublico()]);
+  case 'za_gravar': responder(['aviso' => zaGravar($in)]);
+  case 'za_teste': responder(zaTeste());
   case 'avisos': { $c = cvCfg(); $c['avisos'] = !empty($in['ligar']); gravarCfg('conversas', $c); responder(['avisos' => $c['avisos']]); }
   case 'aviso_teste': {   /* um aviso de teste nos celulares do gestor, como o de uma conversa nova */
     require_once __DIR__ . '/push-lib.php';

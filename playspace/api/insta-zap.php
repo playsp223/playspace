@@ -15,4 +15,5 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') { echo json_encode(['ok' =
 $bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > 20000000) { http_response_code(413); exit; }
 $j = json_decode($bruto, true);
 $n = is_array($j) ? zapWebhook($conta, $j) : 0;
+try { zaDepois(); } catch (Throwable $e) { }   /* 5.04: o aviso no WhatsApp dos gestores (no máximo uma vez por minuto) */
 echo json_encode(['ok' => true, 'guardadas' => $n]);

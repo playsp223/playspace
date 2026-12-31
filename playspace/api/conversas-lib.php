@@ -1364,3 +1364,157 @@ function agGravar(string $id, string $tipo, array $dados, string $por): array {
   } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
   return ['item' => agPublico(['id' => $id, 'tipo' => $tipo, 'dados' => $j]), 'ag' => $rev];
 }
+
+/* ==========================================================
+   5.04 (o dono: "toda vez que tiver mais de 2 mensagens sem responder, eu quero uma notificação no WhatsApp do gestor ... meu e da
+   Duda ... que tem clientes aguardando resposta a X tempo. Isso se o cliente ficar 1 hora sem responder. Aí você lista na notificação
+   ... e quando eu clicar ele sobe só eles"): o aviso no WhatsApp dos gestores. Quando mais de N clientes (2) esperam resposta no WhatsApp
+   da loja há M minutos ou mais (60), sai uma mensagem pelo WhatsApp da loja para os celulares do gestor, com a lista (nome, número da
+   loja, há quanto tempo) e o link que abre só eles. Não repete à toa: de novo só quando entra alguém novo na lista (com 20 min de folga)
+   ou depois de "repetir" minutos com eles ainda esperando. Só no horário escolhido. Quem confere: as telas do Play Space (o api.php, de
+   3 em 3 min), o Insta aberto e o webhook do WhatsApp (a cada mensagem), no máximo uma vez por minuto.
+   ========================================================== */
+const ZA_PADRAO = ['ligado' => false, 'numeros' => [], 'mais_de' => 2, 'minutos' => 60, 'repetir' => 60, 'de' => '08:00', 'ate' => '22:00', 'por' => '', 'link' => ''];
+const ZA_FOLGA = 1200;   /* entre um aviso e outro, mesmo com gente nova na lista */
+function zaCfg(): array { $c = cfg('zap_alerta', null); $c = (is_array($c) ? $c : []) + ZA_PADRAO; if (!is_array($c['numeros'])) $c['numeros'] = []; return $c; }
+function zaEstado(): array { $e = cfg('zap_alerta_estado', null); return (is_array($e) ? $e : []) + ['em' => '', 'tentou_em' => '', 'chaves' => [], 'n' => 0, 'para' => 0, 'erro' => '', 'erro_em' => '', 'teste_em' => '']; }
+/* o celular digitado: só os números, com o 55 do Brasil na frente ('' = não serve) */
+function zaTel(string $t): string {
+  $d = (string)preg_replace('/\D/', '', $t); if (strlen($d) >= 12 && substr($d, 0, 2) === '55') return strlen($d) <= 13 ? $d : '';
+  return strlen($d) === 10 || strlen($d) === 11 ? '55' . $d : '';
+}
+function zaFim(string $t): string { $d = (string)preg_replace('/\D/', '', $t); return strlen($d) >= 8 ? substr($d, -8) : ''; }   /* (os 8 últimos: o 9 da frente às vezes falta no WhatsApp) */
+function zaDur(int $s): string {
+  $m = max(1, (int)round($s / 60)); if ($m < 60) return $m . ' min';
+  $h = intdiv($m, 60); $r = $m % 60; if ($h < 24) return $h . ' h' . ($r ? ' ' . $r . ' min' : '');
+  $d = intdiv($h, 24); return $d . ($d === 1 ? ' dia' : ' dias');
+}
+function zaTempo(int $min): string { return $min === 60 ? '1 hora' : ($min % 60 === 0 ? ($min / 60) . ' horas' : zaDur($min * 60)); }
+function zaNoHorario(array $c): bool {
+  $h = date('H:i', agoraTs()); $de = (string)$c['de']; $ate = (string)$c['ate'];
+  if ($de === $ate) return true;
+  return $de < $ate ? ($h >= $de && $h < $ate) : ($h >= $de || $h < $ate);   /* (das 20:00 às 02:00 passa da meia-noite) */
+}
+/* quem espera resposta no WhatsApp da loja há "minutos" ou mais, quem espera há mais tempo primeiro. Ficam de fora as conversas com os
+   próprios celulares do aviso (a resposta "ok" do gestor ao aviso) e com os números da loja entre si */
+function zaFora(array $c): array {   /* (os 8 últimos números dos celulares do aviso e dos números da loja) */
+  $fora = []; foreach ($c['numeros'] as $n) { $f = zaFim((string)$n['tel']); if ($f !== '') $fora[$f] = 1; }
+  foreach (zapCfg()['contas'] as $x) { $f = zaFim((string)($x['numero'] ?? '')); if ($f !== '') $fora[$f] = 1; }
+  return $fora;
+}
+function zaEsperando(array $c): array {
+  $fora = zaFora($c);
+  $limite = cvQuando(agoraTs() - max(1, (int)$c['minutos']) * 60);
+  return array_values(array_filter(cvAguardandoAgora('wa'), fn($x) => $x['aguarda'] !== '' && $x['aguarda'] <= $limite && !isset($fora[zaFim((string)$x['tel'])])));
+}
+function zaLink(array $c, array $n): string {
+  $base = rtrim((string)$c['link'] !== '' ? (string)$c['link'] : urlBase(), '/');
+  return ((string)($n['abre'] ?? '') === 'duda') ? $base . '/Duda/#zap-espera' : $base . '/insta/?espera=1';
+}
+function zaTexto(array $c, array $L, array $n, bool $teste): string {
+  $tempo = zaTempo((int)$c['minutos']); $agora = agoraTs(); $k = count($L);
+  $linhas = [];
+  foreach (array_slice($L, 0, 15) as $i => $x) {
+    $onde = cvContaNome('wa', (string)$x['conta']);
+    $linhas[] = ($i + 1) . '. ' . $x['nome'] . ($onde !== '' ? ' · ' . $onde : '') . ' · há ' . zaDur(max(0, $agora - (int)strtotime((string)$x['aguarda'])));
+  }
+  if ($k > 15) $linhas[] = '… e mais ' . ($k - 15) . '.';
+  $t = $teste ? "🔔 *Teste do aviso do Play Space*\n" . 'Este celular vai receber o aviso quando houver mais de ' . (int)$c['mais_de'] . ' ' . ((int)$c['mais_de'] === 1 ? 'cliente' : 'clientes') . ' esperando resposta no WhatsApp da loja há ' . $tempo . " ou mais.\n\n" : '';
+  if ($k) $t .= ($teste ? 'Agora: ' : "⏰ *Clientes esperando resposta*\n") . ($k === 1 ? '1 cliente está' : $k . ' clientes estão') . ' há ' . $tempo . " ou mais sem resposta no WhatsApp da loja:\n\n" . implode("\n", $linhas) . "\n\n👉 Toque para ver só eles:\n" . zaLink($c, $n);
+  else $t .= 'Agora ninguém está esperando há ' . $tempo . " ou mais. 👍\n\nO link do aviso abre aqui:\n" . zaLink($c, $n);
+  return $t;
+}
+/* os números da loja que podem mandar para este celular, na ordem: o escolhido, depois os outros ligados (Anália, Morumbi, Casa Tom, SDR...).
+   Nunca o próprio celular de quem recebe (a mensagem para si mesmo não apita) */
+function zaRemetentes(array $c, string $tel): array {
+  $L = array_values(array_filter(zapCfg()['contas'], fn($x) => (string)($x['conectado_em'] ?? '') !== '' && zaFim((string)($x['numero'] ?? '')) !== zaFim($tel)));
+  usort($L, fn($a, $b) => ((string)$b['id'] === (string)$c['por']) <=> ((string)$a['id'] === (string)$c['por']) ?: cvOrdemZap((string)$a['nome']) <=> cvOrdemZap((string)$b['nome']) ?: strcmp((string)$a['nome'], (string)$b['nome']));
+  return $L;
+}
+function zaMandar(array $conta, string $tel, string $texto): void {
+  $z = zapCfg(); $e = zapEvo($z, $conta);
+  [$st, $j, $raw] = http('POST', evoBase($e) . '/message/sendText/' . rawurlencode($e['instancia']), evoCab($e), ['number' => $tel, 'text' => $texto], 40);
+  if ($st >= 400 || $st === 0) zapFalha($st, $j, $raw, $conta, 'o aviso');
+}
+/* manda para todos os celulares do aviso; devolve quantos receberam e os erros, em palavras */
+function zaEnviarTodos(array $c, array $L, bool $teste): array {
+  $ok = 0; $erros = []; $por = [];
+  foreach ($c['numeros'] as $n) {
+    $nome = (string)$n['nome'] !== '' ? (string)$n['nome'] : (string)$n['tel']; $R = zaRemetentes($c, (string)$n['tel']);
+    if (!$R) { $erros[] = $nome . ': nenhum número da loja está ligado para mandar o aviso.'; continue; }
+    /* se o número da loja está desconectado, tenta pelo próximo (até 3); "este número não tem WhatsApp" é do celular: não adianta outro */
+    $falha = '';
+    foreach (array_slice($R, 0, 3) as $conta) {
+      try { zaMandar($conta, (string)$n['tel'], zaTexto($c, $L, $n, $teste)); $ok++; $por[] = (string)$conta['nome']; $falha = ''; break; }
+      catch (Throwable $e) { $falha = $e->getMessage(); if (strpos($falha, 'não tem WhatsApp') !== false || strpos($falha, 'apikey') !== false) break; }
+    }
+    if ($falha !== '') $erros[] = $nome . ': ' . $falha;
+  }
+  return ['ok' => $ok, 'erros' => $erros, 'por' => array_values(array_unique($por))];
+}
+/* a conferência: manda o aviso se for a hora (uma de cada vez: a trava num arquivo) */
+function zaConferir(): array {
+  $c = zaCfg(); if (empty($c['ligado']) || !$c['numeros']) return ['mandou' => false, 'motivo' => 'desligado'];
+  if (!zaNoHorario($c)) return ['mandou' => false, 'motivo' => 'fora do horário'];
+  $f = @fopen(pastaDados() . '/zap-alerta.trava', 'c'); if (!$f || !flock($f, LOCK_EX | LOCK_NB)) return ['mandou' => false, 'motivo' => 'ocupado'];
+  try {
+    $L = zaEsperando($c); $e = zaEstado(); $agora = agoraTs();
+    if (count($L) <= (int)$c['mais_de']) return ['mandou' => false, 'motivo' => 'poucos', 'esperando' => count($L)];
+    $chaves = array_map(fn($x) => $x['id'] . '|' . $x['aguarda'], $L);
+    $desde = $e['em'] !== '' ? $agora - (int)strtotime((string)$e['em']) : PHP_INT_MAX;
+    $novos = array_diff($chaves, (array)$e['chaves']);
+    $rep = (int)$c['repetir'];
+    $hora = $e['em'] === '' || ($novos && $desde >= ZA_FOLGA) || ($rep > 0 && $desde >= $rep * 60);
+    /* depois de uma falha (o número da loja desconectado), tenta de novo só daqui a 10 min */
+    if ($hora && $e['erro'] !== '' && $e['tentou_em'] !== '' && $e['tentou_em'] > $e['em'] && $agora - (int)strtotime((string)$e['tentou_em']) < 600) return ['mandou' => false, 'motivo' => 'esperando para tentar de novo', 'esperando' => count($L)];
+    if (!$hora) return ['mandou' => false, 'motivo' => 'já avisado', 'esperando' => count($L)];
+    $r = zaEnviarTodos($c, $L, false);
+    $e['tentou_em'] = agora(); $e['erro'] = $r['erros'] ? implode(' ', $r['erros']) : ''; $e['erro_em'] = $r['erros'] ? agora() : $e['erro_em'];
+    if ($r['ok']) { $e['em'] = agora(); $e['chaves'] = $chaves; $e['n'] = count($L); $e['para'] = $r['ok']; }
+    gravarCfg('zap_alerta_estado', $e);
+    return ['mandou' => $r['ok'] > 0, 'para' => $r['ok'], 'esperando' => count($L), 'erros' => $r['erros']];
+  } finally { flock($f, LOCK_UN); fclose($f); }
+}
+/* depois da resposta, no máximo uma vez por minuto, e só com o aviso ligado */
+function zaDepois(): void {
+  $c = cfg('zap_alerta', null); if (!is_array($c) || empty($c['ligado']) || empty($c['numeros'])) return;
+  if (!aCada('zap_alerta', 60)) return;
+  cvDepois(function () { try { cvTabelas(); zaConferir(); } catch (Throwable $e) { registrarErro('[aviso zap] ' . $e->getMessage()); } });
+}
+/* o que a tela de Avisos mostra (só o gestor) */
+function zaPublico(): array {
+  $c = zaCfg(); $e = zaEstado(); $L = [];
+  try { $L = zaEsperando($c); } catch (Throwable $x) { }
+  return ['ligado' => !empty($c['ligado']), 'numeros' => array_map(fn($n) => ['nome' => (string)$n['nome'], 'tel' => (string)$n['tel'], 'abre' => (string)($n['abre'] ?? 'ps')], $c['numeros']),
+    'maisDe' => (int)$c['mais_de'], 'minutos' => (int)$c['minutos'], 'repetir' => (int)$c['repetir'], 'de' => (string)$c['de'], 'ate' => (string)$c['ate'], 'por' => (string)$c['por'],
+    'lojas' => zapNumerosLigados(), 'esperandoAgora' => count($L), 'fora' => array_map('strval', array_keys(zaFora($c))), 'noHorario' => zaNoHorario($c),
+    'ultimo' => ['em' => (string)$e['em'], 'n' => (int)$e['n'], 'para' => (int)$e['para'], 'erro' => (string)$e['erro'], 'erroEm' => (string)$e['erro_em'], 'testeEm' => (string)$e['teste_em']]];
+}
+function zaGravar(array $in): array {
+  $c = zaCfg();
+  $hm = fn($v, $p) => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string)$v) ? (string)$v : $p;
+  $N = [];
+  foreach (array_slice(is_array($in['numeros'] ?? null) ? $in['numeros'] : [], 0, 6) as $n) {
+    if (!is_array($n)) continue; $nome = cvTxt((string)($n['nome'] ?? ''), 30); $bruto = trim((string)($n['tel'] ?? ''));
+    if ($nome === '' && $bruto === '') continue;
+    $tel = zaTel($bruto); if ($tel === '') throw new RuntimeException('Confira o celular' . ($nome !== '' ? ' de ' . $nome : '') . ': o DDD e o número, como (11) 9 8765-4321.');
+    foreach ($N as $x) if (zaFim($x['tel']) === zaFim($tel)) throw new RuntimeException('O celular ' . $bruto . ' está duas vezes.');
+    $N[] = ['nome' => $nome, 'tel' => $tel, 'abre' => (string)($n['abre'] ?? '') === 'duda' ? 'duda' : 'ps'];
+  }
+  $ligado = !empty($in['ligado']);
+  if ($ligado && !$N) throw new RuntimeException('Ponha pelo menos um celular para receber o aviso.');
+  $por = (string)($in['por'] ?? ''); if ($por !== '') { $ok = false; foreach (zapCfg()['contas'] as $x) if ((string)$x['id'] === $por) $ok = true; if (!$ok) $por = ''; }
+  $c = ['ligado' => $ligado, 'numeros' => $N, 'mais_de' => max(0, min(50, (int)($in['maisDe'] ?? 2))), 'minutos' => max(10, min(720, (int)($in['minutos'] ?? 60))),
+    'repetir' => (int)($in['repetir'] ?? 60) <= 0 ? 0 : max(15, min(720, (int)$in['repetir'])), 'de' => $hm($in['de'] ?? '', '08:00'), 'ate' => $hm($in['ate'] ?? '', '22:00'), 'por' => $por,
+    'link' => urlBase()];   /* (o endereço de quem salvou: o mesmo que abre no celular) */
+  gravarCfg('zap_alerta', $c);
+  return zaPublico();
+}
+/* "Mandar um teste": a lista de agora (ou o aviso de que ninguém espera) para todos os celulares, fora do horário também */
+function zaTeste(): array {
+  $c = zaCfg(); if (!$c['numeros']) throw new RuntimeException('Ponha um celular e toque em Salvar antes do teste.');
+  $r = zaEnviarTodos($c, zaEsperando($c), true);
+  $e = zaEstado(); $e['teste_em'] = agora(); gravarCfg('zap_alerta_estado', $e);
+  if (!$r['ok']) throw new RuntimeException($r['erros'] ? implode(' ', $r['erros']) : 'O teste não saiu.');
+  return ['para' => $r['ok'], 'erros' => $r['erros'], 'por' => $r['por'], 'aviso' => zaPublico()];
+}
