@@ -823,6 +823,10 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Botão K-pop com até 3 artes (5.07)
+
+Pedido do dono: "Pode deixar as 3 opções de arte." O botão **K-pop** da conversa (seção de baixo) guarda até 3 artes. Tocar mostra as três; quem envia toca numa, confere e manda. Cada arte tem a sua mensagem e o seu **Trocar**; o lugar vazio mostra **Subir arte**. A arte já guardada na 5.06 vira a Arte 1. Os outros botões continuam com um arquivo.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Conversas do WhatsApp: botões com arquivo, esconder mensagens, resolvida sai da lista e menu novo (5.06)
 
 Pedido do dono: "quero upload programação/mês, informativo evento K-pop e botão, PDF com todas as dudinhas e botão das atividades, opção de selecionar mensagem para esconder a mensagem marcada igual no WhatsApp, botão catálogo ... o clique verde é quando finalizado a conversa e ela só volta se o cliente manda mensagem ... esse menu, organize ele bem melhor e tire esse 51."

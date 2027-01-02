@@ -233,6 +233,9 @@ html.duda .menu-pe a { display: none; }   /* 4.29: dentro do app da Duda, quem v
 .janela .bt-velho { padding: 10px 12px; border-radius: 14px; background: #FCEAE6; color: var(--red); font-weight: 800; }
 #bt-texto { padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; outline: 0; resize: vertical; font-size: 16px; line-height: 1.4; } #bt-texto:focus { border-color: var(--brand); }
 #bt-mes { height: 46px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--line); background: #fff; }
+.bt-artes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 6px; }
+.bt-artes button { display: grid; gap: 6px; padding: 6px 6px 9px; border-radius: 18px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13.5px; text-align: center; } .bt-artes button:hover { border-color: var(--brand); }
+.bt-artes img, .bt-artes .v { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 13px; background: #fff; font-weight: 900; color: var(--muted); } .bt-artes .vazia { border-style: dashed; } .bt-artes .vazia .v { font-size: 28px; }
 .pe-ls { display: inline-flex; gap: 16px; }
 .msgs.sel .m { cursor: pointer; } .msgs.sel .m * { pointer-events: none; } .msgs.sel .m-lixo { visibility: hidden; }
 .msgs.sel .m::after { content: ''; position: absolute; top: calc(50% - 12px); width: 24px; height: 24px; border-radius: 50%; border: 2px solid #B9ADA3; background: #fff; }
@@ -908,24 +911,34 @@ let BT = null;
 const btMesTxt = m => `📅 Programação de ${BT_MES[+m.slice(5) - 1]} do Play Space.`;
 async function botaoAbrir(q) {
   const c = E.aberta; if (!c) return; const d = await api('botoes'); if (!E.aberta || E.aberta.id !== c.id) return;
-  const b = d.botoes.find(x => x.qual === q); if (!b) return; BT = { q, b, cv: c.id, chave: novaChave(), arq: null, hoje: d.agora.slice(0, 7) }; b.tem ? botaoVer() : botaoEditar();
+  const g = d.botoes.filter(x => btBase(x.qual) === q); if (!g.length) return; BT = { q: g[0].qual, b: g[0], g, cv: c.id, chave: novaChave(), arq: null, hoje: d.agora.slice(0, 7) };
+  g.some(x => x.tem) ? (g.length > 1 ? botaoEscolher() : botaoVer()) : botaoEditar();
 }
+/* 5.07 (o dono: "pode deixar as 3 opções de arte"): o K-pop guarda até 3 artes; quem envia toca na que vai mandar */
+const btBase = q => q.replace(/\d$/, '');
+function botaoEscolher() {
+  const c = E.aberta; if (!c || !BT) return;
+  janela(`<h3>${esc(BT.g[0].nome)}</h3><p>Toque na arte que vai para <b>${esc(c.nome)}</b>. Você confere antes de mandar.</p>
+    <div class="bt-artes">${BT.g.map((b, i) => `<button type="button" class="tap${b.tem ? '' : ' vazia'}" data-act="botao-arte" data-q="${b.qual}" aria-label="${b.tem ? 'Arte ' + (i + 1) : 'Subir a arte ' + (i + 1)}">${!b.tem ? '<span class="v">+</span>' : b.pdf ? '<span class="v">PDF</span>' : `<img src="../${esc(b.url)}" alt="">`}<b>${b.tem ? 'Arte ' + (i + 1) : 'Subir arte'}</b></button>`).join('')}</div>
+    <div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button></div>`);
+}
+function botaoArte(q) { const b = BT && BT.g.find(x => x.qual === q); if (!b) return; BT.q = q; BT.b = b; BT.chave = novaChave(); b.tem ? botaoVer() : botaoEditar(); }
 function botaoVer() {
   const c = E.aberta, b = BT.b; if (!c) return;
   janela(`<h3>${esc(b.titulo)}</h3><p>Vai para <b>${esc(c.nome)}</b> pelo WhatsApp de <b>${esc(contaNome(c) || 'loja')}</b>.</p>
     ${b.velho ? `<p class="bt-velho">Este arquivo é de ${BT_MES[+b.mes.slice(5) - 1]}. Troque pelo do mês antes de mandar.</p>` : ''}
     <div class="bt-card">${b.pdf ? '<div class="ico">PDF</div>' : `<img src="../${esc(b.url)}" alt="">`}<div><b>${esc(b.original || b.titulo)}</b><span>${b.pdf ? 'PDF' : 'Imagem'}${tbTam(b.tam)} · ${esc(b.por)}, ${esc(quandoCurto(b.em))}</span><a class="lnk" href="../${esc(b.url)}" target="_blank" rel="noopener">Ver</a></div></div>
     ${b.texto ? `<div class="lx-cit loja">${linkar(b.texto)}</div>` : ''}
-    <div class="janela-bts"><button class="bt tap" data-act="botao-editar">Trocar</button><button class="bt forte tap" data-act="botao-env">${ic(IC.enviar, 18)}<span>Mandar agora</span></button></div>`);
+    <div class="janela-bts">${BT.g.length > 1 ? '<button class="bt tap" data-act="botao-escolher">Voltar</button>' : ''}<button class="bt tap" data-act="botao-editar">Trocar</button><button class="bt forte tap" data-act="botao-env">${ic(IC.enviar, 18)}<span>Mandar agora</span></button></div>`);
 }
 function botaoEditar() {
-  const b = BT.b, t = BT_TELA.find(x => x[0] === BT.q), prog = BT.q === 'programacao', [a, m] = BT.hoje.split('-').map(Number), prox = m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0');
-  const mes = b.mes === prox ? prox : BT.hoje; BT.arq = null; BT.mes = mes; const texto = b.tem && !(prog && b.mes && b.texto === btMesTxt(b.mes)) ? b.texto : prog ? btMesTxt(mes) : t[3];
+  const b = BT.b, t = BT_TELA.find(x => x[0] === btBase(BT.q)), irma = BT.g.find(x => x.tem && x.texto), prog = BT.q === 'programacao', [a, m] = BT.hoje.split('-').map(Number), prox = m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0');
+  const mes = b.mes === prox ? prox : BT.hoje; BT.arq = null; BT.mes = mes; const texto = b.tem && !(prog && b.mes && b.texto === btMesTxt(b.mes)) ? b.texto : prog ? btMesTxt(mes) : irma ? irma.texto : t[3];   /* (a arte nova começa com a mensagem das outras) */
   janela(`<h3>${esc(b.nome)}</h3><p>PDF ou imagem, até 15 MB. Fica guardado para o botão até você trocar.</p>
     <label class="pl-esc tap"><input type="file" id="bt-arq" accept="application/pdf,image/*"><span id="bt-nome">${b.tem ? 'Trocar o arquivo' : 'Escolher o arquivo'}</span></label>
     ${prog ? `<div class="campo"><label for="bt-mes">Mês</label><select id="bt-mes">${[BT.hoje, prox].map(x => `<option value="${x}"${x === mes ? ' selected' : ''}>${maiuscula(BT_MES[+x.slice(5) - 1])} de ${x.slice(0, 4)}</option>`).join('')}</select></div>` : ''}
     <div class="campo"><label for="bt-texto">Mensagem que vai junto</label><textarea id="bt-texto" rows="4" maxlength="1000">${esc(texto)}</textarea></div>
-    <div class="janela-bts"><button class="bt tap" data-act="${b.tem ? 'botao-ver' : 'fechar'}">Cancelar</button><button class="bt forte tap" data-act="botao-salvar"><span>Salvar</span></button></div>`);
+    <div class="janela-bts"><button class="bt tap" data-act="${b.tem ? 'botao-ver' : BT.g.some(x => x.tem) ? 'botao-escolher' : 'fechar'}">Cancelar</button><button class="bt forte tap" data-act="botao-salvar"><span>Salvar</span></button></div>`);
 }
 document.addEventListener('change', e => { const t = e.target; if (!BT) return;
   if (t.id === 'bt-arq' && t.files && t.files[0]) { BT.arq = t.files[0]; $('#bt-nome').textContent = BT.arq.name; }
@@ -949,7 +962,7 @@ async function botaoSalvar(el) {
     if (B.arq) { const f = await botaoArq(B.arq), P = 512 * 1024; if (f.size > 15 * 1048576) throw new Error('O arquivo passa de 15 MB. Salve uma versão menor e tente de novo.');
       d.up = novaChave(); d.tam = f.size; d.original = B.arq.name;
       for (let p = 0; p < f.size; p += P) { sp.textContent = 'Subindo ' + Math.round(p / f.size * 100) + '%'; const x = { up: d.up, pos: p, dados: await b64De(f.slice(p, p + P)) }; try { await api('botao_parte', x); } catch (e) { if (e.status) throw e; await api('botao_parte', x); } } }
-    sp.textContent = 'Salvando…'; const r = await api('botao_salvar', d); if (BT !== B) return; B.b = r.botao; B.arq = null; B.chave = novaChave(); if (el.isConnected) botaoVer(); toast('Arquivo guardado no botão ✓');
+    sp.textContent = 'Salvando…'; const r = await api('botao_salvar', d); if (BT !== B) return; B.b = r.botao; B.g = B.g.map(x => x.qual === r.botao.qual ? r.botao : x); B.arq = null; B.chave = novaChave(); if (el.isConnected) botaoVer(); toast('Arquivo guardado no botão ✓');
   } finally { if (el.isConnected) sp.textContent = 'Salvar'; }
 }
 async function botaoMandar(el) {
@@ -2368,6 +2381,8 @@ document.addEventListener('click', async e => {
   if (a === 'convite-env') return ocupado(() => conviteMandar(+el.dataset.id, el));
   if (a === 'botao') return ocupado(() => botaoAbrir(el.dataset.q));   /* 5.06 */
   if (a === 'botao-ver') return botaoVer();
+  if (a === 'botao-escolher') return botaoEscolher();   /* 5.07 */
+  if (a === 'botao-arte') return botaoArte(el.dataset.q);
   if (a === 'botao-editar') return botaoEditar();
   if (a === 'botao-salvar') return ocupado(() => botaoSalvar(el));
   if (a === 'botao-env') return ocupado(() => botaoMandar(el));

@@ -6,7 +6,7 @@
    e só saem pelo endereço assinado. Trocar não apaga o arquivo anterior da pasta.
    ===================================================================== */
 declare(strict_types=1);
-const BT_BOTOES = ['programacao' => 'Programação do mês', 'kpop' => 'Informativo K-pop', 'atividades' => 'Atividades', 'catalogo' => 'Catálogo'];
+const BT_BOTOES = ['programacao' => 'Programação do mês', 'kpop' => 'Informativo K-pop', 'kpop2' => 'Informativo K-pop', 'kpop3' => 'Informativo K-pop', /* 5.07: o K-pop guarda até 3 artes */ 'atividades' => 'Atividades', 'catalogo' => 'Catálogo'];
 const BT_MAX = 15 * 1024 * 1024;
 const BT_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 function btPasta(): string { $p = pastaDados() . '/botoes'; if (!is_dir($p)) { @mkdir($p, 0700, true); @file_put_contents($p . '/index.html', ''); @file_put_contents($p . '/.htaccess', "Require all denied\n"); } return $p; }
@@ -14,7 +14,7 @@ function btQual($q): string { $q = (string)$q; if (!isset(BT_BOTOES[$q])) throw 
 /* o que está guardado num botão (null = ainda sem arquivo) */
 function btLer(string $q): ?array {
   $c = cfg('cv_botoes', null); $x = is_array($c) ? ($c[$q] ?? null) : null;
-  if (!is_array($x) || !preg_match('/^[a-z]+-[0-9a-f]{20}\.(pdf|jpg|png)$/', (string)($x['arq'] ?? '')) || !is_file(btPasta() . '/' . $x['arq'])) return null;
+  if (!is_array($x) || !preg_match('/^[a-z]+[23]?-[0-9a-f]{20}\.(pdf|jpg|png)$/', (string)($x['arq'] ?? '')) || !is_file(btPasta() . '/' . $x['arq'])) return null;
   return $x;
 }
 function btTitulo(string $q, array $x): string { return $q === 'programacao' && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', (string)($x['mes'] ?? '')) ? 'Programação de ' . BT_MESES[(int)substr($x['mes'], 5) - 1] : BT_BOTOES[$q]; }
