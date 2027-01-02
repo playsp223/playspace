@@ -823,6 +823,20 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Campanha da Duda pela planilha: os 10 disparos do dia num botão só (5.05)
+
+Pedido do dono: "quando eu te mandar uma planilha, um exemplo dos 80 clientes, você divida ela e eu só clico um botão e eu consigo fazer os 10 disparos do dia ... Ontem eu não disparei, então ele precisa ficar vermelhinho."
+
+Onde fica: Insta → WhatsApp → **Duda** → o cartão da campanha (também pelo app da Duda). Só o gestor.
+
+- **Subir planilha:** Excel (.xlsx) ou CSV, até 2.000 linhas. A tela acha as colunas do telefone, do responsável e da criança (dá para trocar) e mostra os 3 primeiros, quantos entram e em quantos grupos. Linhas com o mesmo telefone viram uma pessoa só; quem já recebeu a campanha e quem está sem telefone com DDD fica fora. O nome que faltar vem do cadastro com o mesmo telefone.
+- **Primeiro dia dos disparos:** já vem preenchido com o primeiro dia da campanha (01/01/2027 na do colar) ou com hoje.
+- **Mandar os 10 de hoje:** um toque. Abre a lista e começa sozinho depois de 5 segundos (dá para cancelar; desmarcar um nome para a contagem). Se parar no meio, o botão vira "Mandar os N que faltam hoje". Depois dos 10, só pelo "Mandar mais 10 hoje".
+- **Os dias:** verde = saiu; amarelo = saiu uma parte; **vermelho = não disparou** (e o botão fica vermelho se foi ontem). O dia perdido não soma: continuam 10 por dia e a fila anda um dia.
+- Sem planilha, continua a lista automática da 5.03, com os mesmos dias. Em Trocar a planilha dá para voltar para ela. A planilha trocada não é apagada do banco.
+
+No servidor: `api/campanha-lib.php` (tabela `campanha_lista`, ajuste `camp_colar` em `config`), ações `camp_planilha` e `camp_auto` em `api/conversas.php` (só gestor). O arquivo é lido no navegador; só nomes e telefones vão para o servidor da loja. Os dias são calculados a partir de `campanha_envios`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Aviso no WhatsApp do gestor: clientes esperando resposta há 1 hora (5.04)
 
 Pedido do dono: "toda vez que tiver mais de 2 mensagens sem responder, eu quero uma notificação no WhatsApp do gestor ... meu e da Duda ... que tem clientes aguardando resposta a X tempo. Isso se o cliente ficar 1 hora sem responder. Aí você lista na notificação e apresenta, e quando eu clicar ele sobe só eles ... e usa o WhatsApp."

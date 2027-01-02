@@ -287,6 +287,21 @@ html.foco-wa .marca-ic { background: linear-gradient(135deg, #2BC163, #128C4A); 
 .camp-msg { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 6px; } .camp-msg img { width: 64px; border-radius: 10px; } .camp-msg p { margin: 0; padding: 10px 12px; border-radius: 14px 14px 14px 4px; background: #E9F7EE; font-size: 13.5px; line-height: 1.4; color: var(--text); }
 #camp-pe { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 10px 22px 18px; background: var(--card); border-top: 1px solid var(--line); }
 .camp-pe { margin: 6px 0 0; font-size: 14px; color: var(--muted); } .camp-pe.vivo { color: var(--amber); font-weight: 800; } .camp-pe.ok { color: var(--green); font-weight: 800; } .camp-pe.erro { color: var(--red); font-weight: 800; }
+.bt.zap.atraso { background: var(--red); box-shadow: 0 8px 20px rgba(184, 64, 42, .28); } .bt.zap.atraso:hover { background: #9C3321; }
+/* 5.05: os dias da campanha e a planilha */
+.camp-ag { grid-column: 1 / -1; min-width: 0; } .camp-ag > p { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: var(--muted); } .camp-ag > p b { color: var(--text); } .camp-ag > p.erro, .camp-ag > p.erro b { color: var(--red); } .camp-ag > p.erro { font-weight: 700; }
+.camp-dias { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.camp-dia { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 9px 11px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; }
+.camp-dia small { font-size: 12.5px; font-weight: 700; color: var(--muted); } .camp-dia b { font: 800 17px/1.2 var(--disp); } .camp-dia span { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.camp-dia.perdeu { background: #FCEAE6; border-color: var(--red); } .camp-dia.perdeu * { color: var(--red); }
+.camp-dia.ok { background: var(--green-bg); border-color: transparent; } .camp-dia.ok * { color: var(--green); } .camp-dia.parte { background: var(--amber-bg); border-color: transparent; } .camp-dia.parte * { color: #6E4600; }
+.camp-dia.hoje { border-color: var(--text); } .camp-dia.hoje small { color: var(--text); }
+.camp-dia.mais { justify-content: center; border-style: dashed; }
+.pl-esc { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; margin: 4px 0 10px; border-radius: 16px; border: 1.5px dashed var(--muted); font-weight: 800; cursor: pointer; } .pl-esc:focus-within { outline: 3px solid var(--brand-soft); }
+.pl-esc input { position: absolute; opacity: 0; width: 1px; height: 1px; } .pl-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pl-cols select { width: 100%; height: 46px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 16px; color: inherit; }
+.pl-amostra { margin: 0 0 12px; padding: 4px 14px; border-radius: 16px; background: var(--card2); list-style: none; } .pl-amostra li { padding: 8px 0; font-size: 14px; overflow-wrap: anywhere; } .pl-amostra li + li { border-top: 1px solid var(--line); } .pl-amostra b { font-weight: 800; }
+.pl-conta { margin: 0 0 6px; font-size: 15.5px; } .pl-conta b { font-weight: 800; } .pl-nota { margin: 0 0 6px; font-size: 13.5px; color: var(--muted); } .pl-erro { color: var(--red); font-weight: 700; font-size: 14px; }
 .zq-ligar { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 4px 16px; padding: 14px; border-radius: 18px; border: 1px dashed #B9D9C3; background: rgba(221, 239, 227, .5); color: var(--green); font-weight: 800; font-size: 14.5px; width: calc(100% - 8px); }
 /* "Todos": um quadro por número (tocar entra nele) */
 .zq-quadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 0 4px 4px; }
@@ -581,7 +596,7 @@ details.passos ol { margin: 0 0 14px; padding-left: 20px; } details.passos li { 
   .zq-cab2 { margin: 0 0 10px; padding: 14px; gap: 12px; border-radius: 22px; } .zq-sig.grande { width: 52px; height: 52px; font-size: 17px; } .zq-cab2-t b { font-size: 22px; }
   .zq-res, .zq-lista, .zq-quadros { margin-left: 0; margin-right: 0; } .zq-alerta, .zq-ligar { width: 100%; margin-left: 0; margin-right: 0; }
   .zq-dqr { flex-direction: column; align-items: stretch; margin: 0 0 10px; padding: 14px; } .zq-dqr .qr { width: min(260px, 100%); height: auto; aspect-ratio: 1; margin: 0 auto; }
-  .zq-camp { grid-template-columns: 72px minmax(0, 1fr); margin: 0 0 10px; padding: 12px; gap: 10px 12px; } .zq-camp-img { width: 72px; height: 90px; } .zq-camp-t > b { font-size: 19px; } .zq-camp-bts { grid-column: 1 / -1; }
+  .zq-camp { grid-template-columns: 72px minmax(0, 1fr); margin: 0 0 10px; padding: 12px; gap: 10px 12px; } .zq-camp-img { width: 72px; height: 90px; } .zq-camp-t > b { font-size: 19px; } .zq-camp-bts { grid-column: 1 / -1; } .camp-dias { grid-template-columns: repeat(3, minmax(0, 1fr)); } .camp-dia { padding: 8px 9px; } .pl-cols { grid-template-columns: 1fr; gap: 0; }
   .camp-l { grid-template-columns: 22px minmax(0, 1fr) auto; padding: 10px; } .camp-av { display: none; }
   .zq-lista { padding: 4px; border-radius: 20px; } .zq-sec { margin: 14px 6px 6px; }
   .zq-quadros { grid-template-columns: 1fr 1fr; gap: 8px; } .zq-q { gap: 9px; padding: 12px 8px 12px 10px; border-radius: 20px; } .zq-q .zq-sig { width: 36px; height: 36px; font-size: 12.5px; }
@@ -1413,13 +1428,26 @@ function campPinta() { const b = $('#zq-camp'); if (b) b.outerHTML = htmlCamp();
 function htmlCamp() {
   const c = E.camp, s = zqDuda(), on = !!(s && zqOn(s.n));
   if (!c) return `<div class="zq-camp" id="zq-camp"><div class="zq-camp-c">${E.campErro ? `<span class="erro">${esc(E.campErro)}</span> <button class="bt peq tap" data-act="camp-rec">Tentar de novo</button>` : 'Buscando a lista da campanha…'}</div></div>`;
-  const n = Math.min(c.lote, c.faltam);
+  const g = c.agenda, h = g.hoje, n = h.falta, P = c.planilha, dis = on ? '' : ' disabled';
+  const principal = n ? `<button class="bt zap${g.atrasado ? ' atraso' : ''} tap" data-act="camp-hoje"${dis}>${ic(IC.wa, 18, 2.2)} ${h.feitos ? (n === 1 ? 'Mandar o que falta hoje' : `Mandar os ${n} que faltam hoje`) : n === 1 ? 'Mandar o de hoje' : `Mandar os ${n} de hoje`}</button>`
+    : !c.faltam ? '<span class="zq-camp-fim">✓ Todos da lista já receberam</span>' : h.comeca ? `<span class="zq-camp-fim">Começa em ${campDia(h.comeca)}</span>` : '<span class="zq-camp-fim">✓ Os de hoje já foram</span>';
   return `<div class="zq-camp" id="zq-camp"><img class="zq-camp-img" src="${esc(campImgP(c))}" alt="A arte da campanha: a Dudinha com o colar">
-    <div class="zq-camp-t"><small>Campanha no WhatsApp da Duda</small><b>${esc(c.campanha.titulo)}</b><span>${esc(c.regra)}</span>
+    <div class="zq-camp-t"><small>Campanha no WhatsApp da Duda</small><b>${esc(c.campanha.titulo)}</b><span>${P ? `Planilha ${esc(P.arquivo || 'enviada')} · ${P.total} ${P.total === 1 ? 'cliente' : 'clientes'}` : esc(c.regra)}</span>
       <div class="zq-camp-n"><span><b class="num">${c.faltam}</b> na fila</span><span class="ok"><b class="num">${c.enviados}</b> já ${c.enviados === 1 ? 'recebeu' : 'receberam'}</span>${c.naoDeu ? `<span class="nao"><b class="num">${c.naoDeu}</b> não deu</span>` : ''}</div></div>
-    <div class="zq-camp-bts">${n ? `<button class="bt zap tap" data-act="camp-10"${on ? '' : ' disabled'}>${ic(IC.wa, 18, 2.2)} Mandar ${n} ${n === 1 ? 'lead' : 'leads'}</button>` : '<span class="zq-camp-fim">✓ Todos da lista já receberam</span>'}<button class="bt peq tap" data-act="camp-teste"${on ? '' : ' disabled'}>Mandar um teste</button></div>
+    <div class="zq-camp-bts">${principal}<button class="bt peq tap" data-act="camp-planilha">${P ? 'Trocar a planilha' : 'Subir planilha'}</button><button class="bt peq tap" data-act="camp-teste"${dis}>Mandar um teste</button></div>
     ${on ? '' : '<p class="zq-camp-aviso">Ligue o WhatsApp da Duda (o QR Code acima) para mandar.</p>'}
-    <details class="zq-camp-msg"><summary>Ver a mensagem que vai com a foto</summary><p>${zapFmt(c.campanha.texto)}</p></details></div>`;
+    ${htmlCampDias(c)}
+    <details class="zq-camp-msg"><summary>Ver a mensagem que vai com a foto</summary><p>${zapFmt(c.campanha.texto)}</p></details>
+    ${c.faltam && !n ? `<button class="bt peq tap" style="grid-column:1/-1;justify-self:start" data-act="camp-10"${dis}>Mandar mais ${Math.min(c.lote, c.faltam)} hoje</button>` : ''}</div>`;
+}
+/* 5.05: os dias: em vermelho o que passou sem disparo, em verde o que saiu, hoje e os próximos (de 10 em 10) */
+function htmlCampDias(c) {
+  const g = c.agenda; if (!g.dias.length) return '';
+  const TX = { ok: d => d.n === 1 ? '1 foi' : d.n + ' foram', parte: d => 'só ' + d.n + (d.n === 1 ? ' foi' : ' foram'), perdeu: () => 'Não disparou', hoje: d => d.n + (d.n === 1 ? ' pessoa' : ' pessoas'), vem: d => d.n + (d.n === 1 ? ' pessoa' : ' pessoas') };
+  const ant = g.dias.filter(d => d.dia < g.hoje.dia), dep = g.dias.filter(d => d.dia >= g.hoje.dia), V = E.campTodos ? g.dias : ant.slice(-4).concat(dep.slice(0, 8)), fora = g.dias.length - V.length;
+  const nome = d => d === g.hoje.dia ? 'Hoje' : d === addDias(g.hoje.dia, -1) ? 'Ontem' : d === addDias(g.hoje.dia, 1) ? 'Amanhã' : maiuscula(SEMANA[dDia(d).getDay()]);
+  const txt = g.atrasado ? `<p class="erro">Ontem não disparou. Ninguém saiu da fila: quem era de ontem recebe hoje${g.ultimo > g.hoje.dia ? `, e o último dia ficou para ${campDia(g.ultimo)}` : ''}.</p>` : g.ultimo ? `<p>${c.lote} por dia. O último dia é <b>${campDia(g.ultimo)}</b>.</p>` : '';
+  return `<div class="camp-ag">${txt}<ul class="camp-dias">${V.map(d => `<li class="camp-dia ${d.estado}"><small>${nome(d.dia)}</small><b class="num">${campDia(d.dia)}</b><span>${TX[d.estado](d)}</span></li>`).join('')}${fora > 0 ? `<li class="camp-dia mais"><button class="bt peq tap" data-act="camp-dias">Ver os outros ${fora} dias</button></li>` : ''}</ul></div>`;
 }
 let CAMP = null;
 const campSaldo = m => m <= 0 ? 'As horas acabaram' : 'Resta ' + (m >= 60 ? '1 hora' : m + ' min');
@@ -1430,19 +1458,20 @@ function htmlCampLinha(i) {
   const l = CAMP.L[i], st = CAMP.st[i], fora = !CAMP.sel[i], trava = CAMP.rodando || CAMP.fim;
   return `<label class="camp-l${fora ? ' fora' : ''}" id="camp-l${i}"><input type="checkbox" data-camp-i="${i}"${fora ? '' : ' checked'}${trava ? ' disabled' : ''} aria-label="Mandar para ${esc(l.resp || 'este cliente')}">
     <span class="camp-av" aria-hidden="true">${esc(campIni(l.resp || l.criancas[0]))}</span>
-    <span class="camp-l-t"><b>${esc(l.resp || 'Responsável sem nome')}</b><span>${esc(l.criancas.join(', ') || '—')} · ${esc(zqTel(l.tel))}</span><small>${campSaldo(l.saldo)} · pacote em ${campDia(l.ult)}${l.tentou ? ' · da outra vez não foi' : ''}</small></span>
+    <span class="camp-l-t"><b>${esc(l.resp || 'Responsável sem nome')}</b><span>${esc(l.criancas.join(', ') || '—')} · ${esc(zqTel(l.tel))}</span><small>${l.saldo == null ? 'Da planilha' : `${campSaldo(l.saldo)} · pacote em ${campDia(l.ult)}`}${l.tentou ? ' · da outra vez não foi' : ''}</small></span>
     ${st ? `<i class="camp-st ${st.k}" title="${esc(st.m || '')}">${esc(st.k === 'erro' && st.m ? 'Não foi: ' + st.m : CAMP_ST[st.k])}</i>` : ''}</label>`;
 }
 function htmlCampPe() {
   const nSel = CAMP.sel.filter(Boolean).length, ok = CAMP.st.filter(x => x && x.k === 'ok').length, nao = CAMP.st.filter(x => x && x.k === 'erro').length;
   if (CAMP.rodando) return `<p class="camp-pe vivo">${CAMP.espera ? `✓ ${ok} de ${CAMP.total} enviados · o próximo sai em ${CAMP.espera} s.` : `Mandando ${CAMP.atual + 1} de ${CAMP.total}…`} Não feche esta tela.</p><div class="janela-bts"><button class="bt tap" data-act="camp-parar"${CAMP.parar ? ' disabled' : ''}>${CAMP.parar ? 'Parando…' : 'Parar'}</button></div>`;
   if (CAMP.fim) return `<p class="camp-pe ${CAMP.erro ? 'erro' : 'ok'}">${CAMP.erro ? esc(CAMP.erro) + ' ' : ''}Pronto: ${ok} ${ok === 1 ? 'enviado' : 'enviados'}${nao ? `, ${nao} não ${nao === 1 ? 'foi' : 'foram'}` : ''}.</p><div class="janela-bts"><button class="bt forte tap" data-act="fechar">Fechar</button></div>`;
+  if (CAMP.conta5) return `<p class="camp-pe vivo">Começa a mandar em ${CAMP.conta5} s. Para tirar alguém, desmarque o nome.</p><div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button><button class="bt zap tap" data-act="camp-ir">${ic(IC.wa, 18, 2.2)} Mandar já</button></div>`;
   return `<p class="camp-pe">Sai pelo WhatsApp da Duda${CAMP.conta.numero ? ' · ' + esc(zqTel(CAMP.conta.numero)) : ''}, um de cada vez, com uns segundos entre um e outro.</p>
     <div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button><button class="bt zap tap" data-act="camp-ir"${nSel ? '' : ' disabled'}>${ic(IC.wa, 18, 2.2)} Mandar para ${nSel}</button></div>`;
 }
 function htmlCampJanela() {
   const p = CAMP.L.findIndex((_, i) => CAMP.sel[i]), l = CAMP.L[p >= 0 ? p : 0];
-  return `<h3>Mandar para ${CAMP.L.length === 1 ? 'esta pessoa' : 'estes ' + CAMP.L.length}</h3><p>${esc(CAMP.c.campanha.titulo)} · a foto com a mensagem. Desmarque quem não deve receber agora (fica na fila para depois).</p>
+  return `<h3>${CAMP.extra ? 'Mandar mais ' + CAMP.L.length + ' hoje' : CAMP.L.length === 1 ? 'O disparo de hoje' : 'Os ' + CAMP.L.length + ' de hoje'}</h3><p>${esc(CAMP.c.campanha.titulo)} · a foto com a mensagem. Desmarque quem não deve receber agora (fica na fila para depois).</p>
     <div class="camp-lista" id="camp-lista">${CAMP.L.map((_, i) => htmlCampLinha(i)).join('')}</div>
     <details class="zq-camp-msg"><summary>Ver como chega para ${esc(l.resp ? l.resp.split(' ')[0] : 'o primeiro')}</summary><div class="camp-msg" style="margin-top:8px"><img src="${esc(campImgP(CAMP.c))}" alt=""><p>${zapFmt(l.mensagem)}</p></div></details>
     <div id="camp-pe">${htmlCampPe()}</div>`;
@@ -1450,36 +1479,161 @@ function htmlCampJanela() {
 const campLinhaPinta = i => { const b = $('#camp-l' + i); if (b && CAMP) b.outerHTML = htmlCampLinha(i); };
 const campPePinta = () => { const b = $('#camp-pe'); if (b && CAMP) b.innerHTML = htmlCampPe(); };
 function campTudoPinta() { if (!CAMP) return; CAMP.L.forEach((_, i) => campLinhaPinta(i)); campPePinta(); }
-async function campAbrir() {
+/* 5.05: extra = false são os 10 do dia: um toque só, e começa sozinho depois de 5 s (dá tempo de cancelar); extra = true (mais 10) espera o botão */
+async function campAbrir(extra) {
   const d = await api('camp_leads', { campanha: 'colar' }); E.camp = d; E.campErro = ''; campPinta();
   if (!d.proximos.length) return toast('Todos da lista já receberam ✓');
+  if (!extra && !d.agenda.hoje.falta) return toast('Os de hoje já foram ✓');
   if (!d.conta || !d.conta.conectado) return toast('Ligue o WhatsApp da Duda primeiro (o QR Code).');
-  const C = { c: d, conta: d.conta, L: d.proximos, sel: d.proximos.map(() => true), st: d.proximos.map(() => null), rodando: false, parar: false, fim: false, erro: '', espera: 0, atual: 0, total: 0 };
+  const L = extra ? d.proximos : d.proximos.slice(0, d.agenda.hoje.falta);
+  const C = { c: d, conta: d.conta, extra: !!extra, conta5: extra ? 0 : 5, L, sel: L.map(() => true), st: L.map(() => null), rodando: false, parar: false, fim: false, erro: '', espera: 0, atual: 0, total: 0 };
   CAMP = C; janela(htmlCampJanela()); CAMP = C; const j = $('.janela'); if (j) j.classList.add('larga');
+  while (C.conta5 > 0) { await new Promise(r => setTimeout(r, 1000)); if (CAMP !== C || C.rodando || C.fim || !C.conta5 || !j || !j.isConnected) return; C.conta5--; if (C.conta5) campPePinta(); }
+  if (!extra && !C.rodando && j && j.isConnected) campIr();
 }
 const campDorme = async ms => { for (let t = Math.ceil(ms / 1000); t > 0 && CAMP && !CAMP.parar; t--) { CAMP.espera = t; campPePinta(); await new Promise(r => setTimeout(r, 1000)); } if (CAMP) CAMP.espera = 0; };
 async function campIr() {
-  const C = CAMP; if (!C || C.rodando || C.fim) return;
+  const C = CAMP; if (!C || C.rodando || C.fim) return; C.conta5 = 0;
   const idx = C.L.map((_, i) => i).filter(i => C.sel[i]); if (!idx.length) return toast('Marque pelo menos uma pessoa.');
   C.rodando = true; C.parar = false; C.total = idx.length; idx.forEach(i => { C.st[i] = { k: 'fila' }; }); campTudoPinta();
   for (let j = 0; j < idx.length; j++) {
     const i = idx[j], l = C.L[i];
     if (C.parar) { idx.slice(j).forEach(x => { C.st[x] = { k: 'parou' }; campLinhaPinta(x); }); break; }
     C.atual = j; C.st[i] = { k: 'vai' }; campLinhaPinta(i); campPePinta();
-    let r; try { r = await api('camp_enviar', { campanha: 'colar', k: l.k, tel: l.tel }); } catch (e) { r = { enviado: false, parar: true, erro: e.message }; }
+    let r; try { r = await api('camp_enviar', { campanha: 'colar', k: l.k, tel: l.tel, extra: C.extra }); } catch (e) { r = { enviado: false, parar: true, erro: e.message }; }
     C.st[i] = r.enviado ? { k: 'ok' } : r.pulou ? { k: 'pulou', m: r.motivo } : { k: 'erro', m: r.erro || '' }; campLinhaPinta(i);
     if (r.parar) { C.erro = r.erro || 'O envio parou.'; idx.slice(j + 1).forEach(x => { C.st[x] = { k: 'parou' }; campLinhaPinta(x); }); break; }
     if (r.enviado && j < idx.length - 1) await campDorme(6000 + Math.floor(Math.random() * 4000));
   }
   C.rodando = false; C.fim = true; campTudoPinta(); E.camp = null; carregarCamp(); carregarZap();
 }
+/* ---------- 5.05: a fila pela planilha. O dono: "quando eu te mandar uma planilha, um exemplo dos 80 clientes, você divida ela e eu só clico
+   um botão e eu consigo fazer os 10 disparos do dia". O arquivo é lido aqui mesmo (Excel ou CSV, o mesmo leitor do Importar do Play Space) e
+   só os nomes e os telefones vão para o servidor da loja, que junta os repetidos, tira quem já recebeu e divide de 10 em 10. ---------- */
+const zqP2 = n => String(n).padStart(2, '0');
+function lerTabela(txt) {
+  txt = String(txt || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const amostra = txt.split('\n').filter(l => l.trim()).slice(0, 15);
+  const conta = sep => { let com = 0, tot = 0; for (const l of amostra) { let n = 0, asp = false; for (const ch of l) { if (ch === '"') asp = !asp; else if (ch === sep && !asp) n++; } if (n) com++; tot += n; } return com * 100000 + tot; };
+  let sep = '\t'; if (!conta('\t')) { let melhor = 0; for (const s of [';', ',', '|']) { const c = conta(s); if (c > melhor) { melhor = c; sep = s; } } }
+  const M = []; let lin = [], cel = '', asp = false;
+  const fimCel = () => { lin.push(cel.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()); cel = ''; }, fimLin = () => { fimCel(); if (lin.some(c => c !== '')) M.push(lin); lin = []; };
+  for (let i = 0; i < txt.length; i++) { const ch = txt[i];
+    if (asp) { if (ch !== '"') cel += ch; else if (txt[i + 1] === '"') { cel += '"'; i++; } else asp = false; }
+    else if (ch === '"' && !cel.trim()) { asp = true; cel = ''; }
+    else if (ch === sep) fimCel();
+    else if (ch === '\n') fimLin();
+    else cel += ch; }
+  if (cel !== '' || lin.length) fimLin();
+  return M;
+}
+async function lerXlsx(buf) {
+  const naoDeu = new Error('Não consegui abrir esse arquivo do Excel. Abra a planilha, salve como CSV e suba de novo.');
+  if (typeof DecompressionStream !== 'function') throw new Error('Este navegador não abre o arquivo do Excel direto. Abra a planilha, salve como CSV e suba de novo.');
+  const u8 = new Uint8Array(buf), dv = new DataView(buf), td = new TextDecoder();
+  let p = u8.length - 22; while (p >= 0 && dv.getUint32(p, true) !== 0x06054b50) p--; if (p < 0) throw naoDeu;
+  const total = dv.getUint16(p + 10, true), arqs = {}; let o = dv.getUint32(p + 16, true);
+  for (let i = 0; i < total && o + 46 <= u8.length && dv.getUint32(o, true) === 0x02014b50; i++) {
+    const nl = dv.getUint16(o + 28, true); arqs[td.decode(u8.subarray(o + 46, o + 46 + nl))] = { met: dv.getUint16(o + 10, true), tam: dv.getUint32(o + 20, true), ini: dv.getUint32(o + 42, true) };
+    o += 46 + nl + dv.getUint16(o + 30, true) + dv.getUint16(o + 32, true); }
+  const abrir = async nome => { const a = arqs[nome]; if (!a) return '';
+    const ini = a.ini + 30 + dv.getUint16(a.ini + 26, true) + dv.getUint16(a.ini + 28, true), dados = u8.subarray(ini, ini + a.tam);
+    if (a.met === 0) return td.decode(dados); if (a.met !== 8) throw naoDeu;
+    return await new Response(new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); };
+  const xml = t => new DOMParser().parseFromString(t || '<x/>', 'application/xml'), tag = (el, n) => Array.from(el.getElementsByTagNameNS('*', n));
+  let folha = '';
+  try { const s = tag(xml(await abrir('xl/workbook.xml')), 'sheet')[0], rid = s ? Array.from(s.attributes).filter(a => a.localName === 'id' && a.name !== 'id').map(a => a.value)[0] : '';
+    const r = tag(xml(await abrir('xl/_rels/workbook.xml.rels')), 'Relationship').find(x => x.getAttribute('Id') === rid), alvo = r ? r.getAttribute('Target') || '' : '';
+    if (alvo) folha = alvo.startsWith('/') ? alvo.slice(1) : 'xl/' + alvo.replace(/^\.\//, ''); } catch (e) { if (e === naoDeu) throw e; }
+  if (!arqs[folha]) folha = Object.keys(arqs).filter(k => /^xl\/worksheets\/[^/]+\.xml$/.test(k)).sort((a, b) => a.length - b.length || a.localeCompare(b))[0];
+  if (!folha) throw naoDeu;
+  const textos = tag(xml(await abrir('xl/sharedStrings.xml')), 'si').map(si => tag(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join(''));
+  const est = xml(await abrir('xl/styles.xml')), fmts = {}; tag(est, 'numFmt').forEach(f => { fmts[f.getAttribute('numFmtId')] = f.getAttribute('formatCode') || ''; });
+  const xfs = tag(est, 'cellXfs')[0], tipoXf = (xfs ? tag(xfs, 'xf') : []).map(x => { const id = +x.getAttribute('numFmtId') || 0, cod = fmts[id];
+    if (cod == null) return (id >= 14 && id <= 17) || id === 22 ? 'data' : (id >= 18 && id <= 21) || (id >= 45 && id <= 47) ? 'hora' : '';
+    const c = cod.replace(/"[^"]*"/g, '').replace(/\\./g, '').replace(/\[(?!h+\]|m+\]|s+\])[^\]]*\]/gi, ''); return /[dy]/i.test(c) ? 'data' : /[hs]/i.test(c) ? 'hora' : ''; });
+  const lerFolha = async caminho => { const M = [];
+  for (const row of tag(xml(await abrir(caminho)), 'row')) { const lin = []; let prox = 0;
+    for (const c of tag(row, 'c')) { const letras = ((c.getAttribute('r') || '').match(/^[A-Z]+/) || [''])[0]; let col = prox;
+      if (letras) { col = 0; for (const ch of letras) col = col * 26 + ch.charCodeAt(0) - 64; col--; } prox = col + 1;
+      const t = c.getAttribute('t') || 'n', v = tag(c, 'v')[0], bruto = v ? v.textContent : ''; let txt = '';
+      if (t === 's') txt = textos[+bruto] || ''; else if (t === 'inlineStr') txt = tag(c, 't').map(x => x.textContent).join(''); else if (t === 'str') txt = bruto; else if (t === 'b') txt = bruto === '1' ? 'SIM' : 'NÃO';
+      else if (t !== 'e' && bruto !== '') { const n = Number(bruto), k = tipoXf[+c.getAttribute('s') || 0] || '';
+        if (isNaN(n)) txt = bruto;
+        else if (k === 'hora' || (k === 'data' && n < 1)) { const min = Math.round(n * 1440); txt = Math.floor(min / 60) + ':' + zqP2(min % 60); }
+        else if (k === 'data') { const d = new Date(Math.round((n - 25569) * 86400000)); txt = zqP2(d.getUTCDate()) + '/' + zqP2(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); }
+        else txt = Number.isInteger(n) ? String(n) : String(Math.round(n * 1e6) / 1e6).replace('.', ','); }
+      while (lin.length < col) lin.push(''); lin[col] = String(txt).replace(/\s+/g, ' ').trim(); }
+    if (lin.some(Boolean)) M.push(lin); }
+  return M; };
+  return lerFolha(folha);
+}
+async function plLer(f) {
+  if (f.size > 8e6) throw new Error('Esse arquivo é grande demais.');
+  const buf = await f.arrayBuffer(), u = new Uint8Array(buf);
+  if (u[0] === 0x50 && u[1] === 0x4B) return lerXlsx(buf);
+  if (u[0] === 0xD0 && u[1] === 0xCF) throw new Error('Esse é o Excel antigo (.xls). Abra, salve como .xlsx ou CSV e suba de novo.');
+  if (u[0] === 0x25 && u[1] === 0x50) throw new Error('PDF não dá: precisa ser a planilha (Excel ou CSV).');
+  let t; if (u[0] === 0xFF && u[1] === 0xFE) t = new TextDecoder('utf-16le').decode(u); else { try { t = new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { t = new TextDecoder('windows-1252').decode(u); } }
+  return lerTabela(t);
+}
+let PL = null;
+const plNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* o primeiro telefone com DDD da célula ("(11) 90000-0000 / 11 3000-0000") */
+const plTel = s => { for (const p of String(s || '').split(/[\/;,|]|\se\s/)) { let d = p.replace(/\D/g, '').replace(/^0+/, ''); if (/^55\d{10,11}$/.test(d)) d = d.slice(2); if (/^[1-9]\d(9\d{8}|[2-9]\d{7})$/.test(d)) return '55' + d; } return ''; };
+const plKids = s => String(s || '').split(/[,;\/&+]|\se\s/i).map(x => x.trim()).filter(x => /\p{L}/u.test(x));
+function plColunas(M) {
+  const larg = Math.max(...M.map(l => l.length)), C = Array.from({ length: larg }, (_, i) => i);
+  let cab = M.slice(0, 15).findIndex(l => !l.some(x => plTel(x)) && l.some(x => /\b(telefones?|celular|fone|whatsapp|whats|contato|tel|cel)\b/.test(plNorm(x))));
+  const T = cab >= 0 ? C.map(i => plNorm(M[cab][i])) : C.map(() => ''), D = M.slice(cab + 1), doc = i => /\b(cpf|rne|rg|documento|doc)\b/.test(T[i]);
+  const nTel = C.map(i => doc(i) ? 0 : D.filter(l => plTel(l[i])).length * (/\b(telefones?|celular|fone|whatsapp|whats|contato|tel|cel)\b/.test(T[i]) ? 1000 : 1)), tel = nTel.length && Math.max(...nTel) ? nTel.indexOf(Math.max(...nTel)) : -1;
+  const acha = (re, ...fora) => C.findIndex(i => !fora.includes(i) && !nTel[i] && re.test(T[i]));
+  let cri = acha(/\b(criancas?|filh[oa]s?|alun[oa]s?|dependentes?|aniversariante)\b/, tel), resp = acha(/\b(responsavel|responsaveis|resp|pai|mae|titular|adulto)\b/, tel, cri);
+  if (resp < 0) resp = acha(/\b(clientes?|nome)\b/, tel, cri);
+  if (cab < 0) { const L = C.filter(i => i !== tel && D.filter(l => /\p{L}{2}/u.test(l[i] || '')).length > D.length / 2); resp = L.length ? L[0] : -1; cri = L.length > 1 ? L[1] : -1; }
+  return { D, tit: C.map(i => (cab >= 0 && M[cab][i]) || 'Coluna ' + (i + 1)), tel, resp, cri };
+}
+function plAbrir() {
+  const c = E.camp; PL = { arquivo: '', k: null, r: null, erro: '', n: 0, inicio: c && c.inicio && (c.faltam || c.agenda.perdidos) ? c.inicio : hojeDia() };
+  janela(`<h3>Subir a planilha</h3><p>Excel ou CSV, com o telefone com DDD, o nome do responsável e o da criança. O sistema divide de ${c ? c.lote : 10} em ${c ? c.lote : 10}, um grupo por dia.</p>
+    <label class="pl-esc tap"><input type="file" id="pl-arq" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span id="pl-nome">Escolher o arquivo</span></label><div id="pl-corpo"></div>
+    <div class="janela-bts" id="pl-pe"></div>`); $('.janela').classList.add('larga'); plPinta();
+}
+const plLinhas = () => PL.k.D.map(l => ({ tel: PL.k.tel >= 0 ? plTel(l[PL.k.tel]) : '', resp: PL.k.resp >= 0 ? l[PL.k.resp] || '' : '', criancas: PL.k.cri >= 0 ? plKids(l[PL.k.cri]) : [] })).filter(l => l.tel || l.resp || l.criancas.length);
+function plPinta() {
+  const b = $('#pl-corpo'), pe = $('#pl-pe'); if (!b || !PL) return; const K = PL.k, r = PL.r, s = (n, a, z) => n + ' ' + (n === 1 ? a : z);
+  const sel = (id, nome, v, op) => `<div class="campo"><label for="pl-${id}">${nome}</label><select id="pl-${id}" data-pl-col="${id}">${op ? `<option value="-1"${v < 0 ? ' selected' : ''}>Não tem</option>` : v < 0 ? '<option value="-1" selected>Escolha</option>' : ''}${K.tit.map((t, i) => `<option value="${i}"${i === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+  b.innerHTML = (K ? `<div class="pl-cols">${sel('tel', 'Telefone', K.tel)}${sel('resp', 'Responsável', K.resp, 1)}${sel('cri', 'Criança', K.cri, 1)}</div>
+    <ul class="pl-amostra">${plLinhas().slice(0, 3).map(l => `<li><b>${esc(l.resp || 'Sem nome')}</b> · ${esc(l.criancas.join(', ') || 'sem criança')} · ${l.tel ? esc(zqTel(l.tel)) : '<span class="pl-erro">sem telefone</span>'}</li>`).join('')}</ul>
+    <div class="campo"><label for="pl-ini">Primeiro dia dos disparos</label><input type="date" id="pl-ini" value="${esc(PL.inicio)}"></div>` : '')
+    + (PL.erro ? `<p class="pl-erro">${esc(PL.erro)}</p>` : r ? `<p class="pl-conta"><b>${s(r.naFila, 'cliente', 'clientes')}</b> em <b>${s(r.grupos, 'grupo', 'grupos')}</b>${r.grupos > 1 ? (r.ultimoGrupo === r.lote ? ` de ${r.lote}` : ` de ${r.lote} (o último com ${r.ultimoGrupo})`) : ''}, um por dia.</p>
+      ${[r.jaReceberam && s(r.jaReceberam, 'já recebeu', 'já receberam') + ' e não entra' + (r.jaReceberam === 1 ? '' : 'm') + ' de novo', r.repetidos && s(r.repetidos, 'linha com telefone repetido, juntada', 'linhas com telefone repetido, juntadas'), r.semTelefone && s(r.semTelefone, 'linha', 'linhas') + ' sem telefone com DDD, fora da fila', r.sai && `a planilha de agora sai (${s(r.sai, 'pessoa', 'pessoas')} que ainda não recebeu${r.sai === 1 ? '' : 'ram'})`].filter(Boolean).map(t => `<p class="pl-nota">${esc(maiuscula(t))}.</p>`).join('')}` : K ? '<p class="pl-nota">Conferindo…</p>' : E.camp && E.camp.planilha ? '<button class="bt peq tap" data-act="pl-auto">Voltar para a lista automática</button>' : '');
+  pe.innerHTML = `<button class="bt tap" data-act="fechar">Cancelar</button><button class="bt forte tap" data-act="pl-gravar"${r && !PL.erro ? '' : ' disabled'}>Usar esta planilha</button>`;
+}
+async function plConfere() {
+  const P = PL, n = ++P.n; P.r = null; P.erro = ''; plPinta();
+  try { const d = await api('camp_planilha', { campanha: 'colar', linhas: plLinhas(), inicio: P.inicio }); if (PL !== P || P.n !== n) return; P.r = d.planilha; } catch (e) { if (PL !== P || P.n !== n) return; P.erro = e.message; }
+  plPinta();
+}
+async function plGravar() {
+  const d = await api('camp_planilha', { campanha: 'colar', linhas: plLinhas(), inicio: PL.inicio, arquivo: PL.arquivo, gravar: true });
+  E.camp = d.camp; E.campErro = ''; E.campTodos = false; fecharJanela(); campPinta(); toast(`Planilha na fila ✓ ${d.planilha.naFila} ${d.planilha.naFila === 1 ? 'cliente' : 'clientes'}, ${d.planilha.lote} por dia.`, 6000);
+}
+document.addEventListener('change', async e => {
+  const t = e.target; if (!PL || !t) return;
+  if (t.id === 'pl-arq') { const f = t.files && t.files[0]; if (!f) return; const P = PL; P.arquivo = f.name; P.k = null; P.r = null; P.erro = ''; $('#pl-nome').textContent = f.name;
+    try { const M = await plLer(f); if (PL !== P) return; if (!M.length) throw new Error('Essa planilha está vazia.'); P.k = plColunas(M); } catch (x) { if (PL !== P) return; P.erro = x.message || 'Não consegui ler esse arquivo.'; return plPinta(); }
+    return plConfere(); }
+  if (t.id === 'pl-ini') { PL.inicio = t.value; return plConfere(); }
+  if (t.dataset && t.dataset.plCol) { PL.k[t.dataset.plCol] = +t.value; return plConfere(); }
+});
 function campTesteAbrir() {
   janela(`<h3>Mandar um teste</h3><p>A mesma foto e a mesma mensagem, com nomes de exemplo, saem pelo WhatsApp da Duda para o celular que você digitar. O teste não conta na lista.</p>
     <div class="campo"><label for="camp-tel">Celular com DDD</label><input id="camp-tel" inputmode="tel" autocomplete="off" placeholder="(11) 90000-0000"></div>
     <div class="janela-bts"><button class="bt tap" data-act="fechar">Cancelar</button><button class="bt zap tap" data-act="camp-teste-env">${ic(IC.wa, 18, 2.2)} Mandar o teste</button></div>`);
   setTimeout(() => { const i = $('#camp-tel'); if (i) i.focus(); }, 50);
 }
-document.addEventListener('change', e => { const x = e.target.closest && e.target.closest('[data-camp-i]'); if (!x || !CAMP || CAMP.rodando || CAMP.fim) return; CAMP.sel[+x.dataset.campI] = x.checked; campLinhaPinta(+x.dataset.campI); campPePinta(); });
+document.addEventListener('change', e => { const x = e.target.closest && e.target.closest('[data-camp-i]'); if (!x || !CAMP || CAMP.rodando || CAMP.fim) return; CAMP.conta5 = 0; CAMP.sel[+x.dataset.campI] = x.checked; campLinhaPinta(+x.dataset.campI); campPePinta(); });
 
 /* ---------- as contas ---------- */
 function htmlContas() {
@@ -2128,7 +2282,12 @@ document.addEventListener('click', async e => {
   if (a === 'zap-salvar') return ocupado(async () => { const d = await api('zap_salvar', { url: $('#zap-url').value, chave: $('#zap-chave').value }); E.contas = d.contas; desenhar(); toast('O servidor do WhatsApp respondeu ✓ Agora toque em Conectar um número.'); });
   if (a === 'duda-qr') return ocupado(dudaQr);   /* 5.03 */
   if (a === 'camp-rec') { E.campErro = ''; E.camp = null; campPinta(); return carregarCamp(); }
-  if (a === 'camp-10') return ocupado(campAbrir);
+  if (a === 'camp-10') return ocupado(() => campAbrir(true));
+  if (a === 'camp-hoje') { if (E.campIndo) return; E.campIndo = true; campAbrir(false).catch(e => toast(e.message)).finally(() => { E.campIndo = false; }); return; }   /* 5.05 */
+  if (a === 'camp-dias') { E.campTodos = true; return campPinta(); }
+  if (a === 'camp-planilha') return plAbrir();
+  if (a === 'pl-gravar') return ocupado(plGravar);
+  if (a === 'pl-auto') return ocupado(async () => { const d = await api('camp_auto', { campanha: 'colar' }); E.camp = d.camp; fecharJanela(); campPinta(); toast('A fila voltou para a lista automática ✓'); });
   if (a === 'camp-ir') return campIr();
   if (a === 'camp-parar') { if (CAMP) { CAMP.parar = true; campPePinta(); } return; }
   if (a === 'camp-teste') return campTesteAbrir();

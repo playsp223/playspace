@@ -10,7 +10,7 @@ require __DIR__ . '/conversas-lib.php';
 set_exception_handler(function (Throwable $e) { registrarErro('[insta] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); if ($e instanceof RuntimeException) falha($e->getMessage(), 400); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') falha('Use a tela do Insta.', 405);
-$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"zap_enviar_img"/', $bruto) ? 12 * 1024 * 1024 : 200000)) falha('Envio grande demais.', 413);   /* 4.88: a imagem do convite */
+$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"zap_enviar_img"/', $bruto) ? 12 * 1024 * 1024 : (preg_match('/^\{\s*"acao"\s*:\s*"camp_planilha"/', $bruto) ? 1024 * 1024 : 200000))) falha('Envio grande demais.', 413);   /* 4.88: a imagem do convite */
 $in = json_decode($bruto, true); if (!is_array($in)) $in = [];
 if (($_SERVER['HTTP_X_PLAY'] ?? '') !== '1') falha('Pedido sem o cabeçalho do app.', 403);
 $acao = (string)($in['acao'] ?? '');
@@ -225,7 +225,10 @@ switch ($acao) {
   case 'zap_novo': { $c = zapNovo((string)($in['nome'] ?? '')); $r = zapQr((string)$c['id']); responder(['conta' => (string)$c['id'], 'qr' => $r, 'contas' => $contas()]); }
   /* 5.03: a campanha pelo WhatsApp da Duda (o colar da Dudinha): o resumo com os próximos 10, mandar para um de cada vez, e o teste */
   case 'camp_leads': { require_once __DIR__ . '/campanha-lib.php'; responder(campResumo((string)($in['campanha'] ?? 'colar'))); }
-  case 'camp_enviar': { require_once __DIR__ . '/campanha-lib.php'; responder(campEnviar((string)($in['campanha'] ?? 'colar'), (string)($in['k'] ?? ''), (string)($in['tel'] ?? ''), $u)); }
+  case 'camp_enviar': { require_once __DIR__ . '/campanha-lib.php'; responder(campEnviar((string)($in['campanha'] ?? 'colar'), (string)($in['k'] ?? ''), (string)($in['tel'] ?? ''), $u, !empty($in['extra']))); }
+  /* 5.05: a fila pela planilha (conferir, gravar) e a volta para a lista automática */
+  case 'camp_planilha': { require_once __DIR__ . '/campanha-lib.php'; $k = (string)($in['campanha'] ?? 'colar'); $r = campPlanilha($k, $in, $u, !empty($in['gravar'])); responder(['planilha' => $r] + (!empty($in['gravar']) ? ['camp' => campResumo($k)] : [])); }
+  case 'camp_auto': { require_once __DIR__ . '/campanha-lib.php'; $k = (string)($in['campanha'] ?? 'colar'); campAuto($k); responder(['camp' => campResumo($k)]); }
   case 'camp_teste': { require_once __DIR__ . '/campanha-lib.php'; responder(campTeste((string)($in['campanha'] ?? 'colar'), (string)($in['tel'] ?? ''))); }
   case 'zap_qr': { $id = (string)($in['conta'] ?? ''); $r = zapQr($id); responder(['qr' => $r, 'contas' => $contas()]); }
   case 'zap_estado': { $id = (string)($in['conta'] ?? ''); $e = zapEstado($id); responder(['estado' => $e, 'contas' => $contas()]); }

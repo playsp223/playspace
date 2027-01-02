@@ -11,6 +11,11 @@
    - Um telefone recebe uma vez só por campanha (duas famílias com o mesmo telefone: uma mensagem). Quem já recebeu não volta para a lista.
    - Sai pelo WhatsApp da Duda (o número do Insta com "Duda" no nome), um de cada vez: a tela espera uns segundos entre um e outro.
    - O número que não tem WhatsApp sai da lista; um erro do servidor do WhatsApp para o envio e a pessoa continua na fila.
+   Play Space 5.05 (o dono, 02/01): "quando eu te mandar uma planilha, um exemplo dos 80 clientes, você divida ela e eu só clico um botão e
+   eu consigo fazer os 10 disparos do dia ... Ontem eu não disparei, então ele precisa ficar vermelhinho."
+   - A fila pode vir de uma planilha (campanha_lista), na ordem dela, no lugar da lista automática. A lista trocada fica guardada (ativo = 0).
+   - Os dias não ficam gravados: o dia que passou vale pelo que saiu nele (nada = "não disparou"); o que falta é dividido de 10 em 10 a
+     partir de hoje. Dia perdido não soma com o de hoje: a fila anda um dia.
    ===================================================================== */
 declare(strict_types=1);
 require_once __DIR__ . '/conversas-lib.php';
@@ -19,7 +24,7 @@ const CAMP_LIM_MIN = 60;    /* o saldo da família: 1 hora ou menos */
 const CAMP_DIAS = 30;       /* comprou pacote nos últimos 30 dias */
 const CAMP_LOTE = 10;       /* "mandar 10 leads" */
 const CAMPANHAS = [
-  'colar' => ['titulo' => 'Colar da Dudinha', 'img' => 'campanha/colar-dudinha-1.jpg', 'arquivo' => 'Play Space - colar da Dudinha.jpg',
+  'colar' => ['titulo' => 'Colar da Dudinha', 'img' => 'campanha/colar-dudinha-1.jpg', 'arquivo' => 'Play Space - colar da Dudinha.jpg', 'inicio' => '2027-01-01',   /* 5.05: o primeiro dia dos disparos */
     'texto' => "Oi, {responsavel}! 💛\nAqui é da Play Space. A Dudinha separou *um presente para {crianca}*: um colar para retirar aqui na recepção. 🎁\nTem chave com coroa, chave com coração e cerejinha, e {crianca} escolhe o preferido.\nÉ só passar na Play Space e falar que veio buscar o colar da Dudinha. Esperamos vocês! ✨"],
 ];
 function campDe(string $k): array { if (!isset(CAMPANHAS[$k])) throw new RuntimeException('Campanha não encontrada.'); return ['id' => $k] + CAMPANHAS[$k]; }
@@ -29,6 +34,20 @@ function campTabela(): void {
     resp TEXT NOT NULL DEFAULT '', conta TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT 'mandando', erro TEXT NOT NULL DEFAULT '', tentativas INTEGER NOT NULL DEFAULT 0,
     quando TEXT NOT NULL, por TEXT NOT NULL DEFAULT '', conversa_id INTEGER)");
   db()->exec('CREATE UNIQUE INDEX IF NOT EXISTS campanha_envios_tel ON campanha_envios (campanha, tel)');
+  db()->exec("CREATE TABLE IF NOT EXISTS campanha_lista (id INTEGER PRIMARY KEY, campanha TEXT NOT NULL, lote INTEGER NOT NULL, ordem INTEGER NOT NULL, tel TEXT NOT NULL, resp TEXT NOT NULL DEFAULT '',
+    criancas TEXT NOT NULL DEFAULT '[]', crianca_id INTEGER, ativo INTEGER NOT NULL DEFAULT 1, criado_em TEXT NOT NULL, por TEXT NOT NULL DEFAULT '')");   /* 5.05 */
+  db()->exec('CREATE INDEX IF NOT EXISTS campanha_lista_camp ON campanha_lista (campanha, ativo, ordem)');
+}
+/* 5.05: de onde vem a fila ('auto' ou 'planilha'), o primeiro dia dos disparos e o dia em que a fila acabou */
+function campAjuste(string $k): array { $c = cfg('camp_' . $k, null); return (is_array($c) ? $c : []) + ['fonte' => 'auto', 'inicio' => (string)(CAMPANHAS[$k]['inicio'] ?? date('Y-m-d', agoraTs())), 'fim' => '', 'arquivo' => '', 'total' => 0, 'em' => '', 'por' => '']; }
+/* o mesmo telefone com ou sem o 9: o DDD e os 8 últimos números */
+function campTelChave(string $tel): string { return substr($tel, 2, 2) . substr($tel, -8); }
+/* a fila da planilha, na ordem dela */
+function campDaPlanilha(string $k): array {
+  campTabela(); $q = db()->prepare('SELECT * FROM campanha_lista WHERE campanha = ? AND ativo = 1 ORDER BY ordem, id'); $q->execute([$k]);
+  return array_map(function ($r) { $cr = json_decode((string)$r['criancas'], true); $cr = is_array($cr) ? $cr : [];
+    return ['k' => 'pl:' . (int)$r['id'], 'tel' => (string)$r['tel'], 'resp' => (string)$r['resp'], 'nomeResp' => campNome((string)$r['resp']), 'criancas' => $cr, 'crianca_id' => $r['crianca_id'] === null ? null : (int)$r['crianca_id'],
+      'nomeCri' => (string)($cr[0] ?? $r['resp']), 'saldo' => null, 'ult' => '']; }, $q->fetchAll());
 }
 /* o WhatsApp da Duda: o número do Insta com "Duda" no nome */
 function campConta(): ?array { foreach (zapCfg()['contas'] as $c) if (preg_match('/\bduda\b/iu', (string)$c['nome'])) return $c; return null; }
@@ -80,16 +99,91 @@ function campTodos(): array {
 /* a fila da campanha: sem quem já recebeu (ou está recebendo), sem telefone repetido; quem deu erro uma vez vai para o fim */
 function campFila(string $camp): array {
   campTabela(); $env = [];
-  $q = db()->prepare('SELECT tel, estado, tentativas, erro FROM campanha_envios WHERE campanha = ?'); $q->execute([$camp]); foreach ($q->fetchAll() as $r) $env[(string)$r['tel']] = $r;
+  $q = db()->prepare('SELECT tel, estado, tentativas, erro FROM campanha_envios WHERE campanha = ?'); $q->execute([$camp]);
+  foreach ($q->fetchAll() as $r) { $c = campTelChave((string)$r['tel']); if (!isset($env[$c]) || (string)$env[$c]['estado'] === 'erro') $env[$c] = $r; }
   $fila = []; $erro1 = []; $vistos = []; $semTel = 0;
-  foreach (campTodos() as $l) {
+  foreach (campAjuste($camp)['fonte'] === 'planilha' ? campDaPlanilha($camp) : campTodos() as $l) {
     if ($l['tel'] === '') { $semTel++; continue; }
-    if (isset($vistos[$l['tel']])) continue; $vistos[$l['tel']] = 1;
-    $e = $env[$l['tel']] ?? null;
+    $c = campTelChave($l['tel']); if (isset($vistos[$c])) continue; $vistos[$c] = 1;
+    $e = $env[$c] ?? null;
     if ($e && ((string)$e['estado'] !== 'erro' || (int)$e['tentativas'] >= 2)) continue;
-    if ($e) { $l['tentou'] = (string)$e['erro']; $erro1[] = $l; } else $fila[] = $l;
+    if ($e) { $l['tel'] = (string)$e['tel']; $l['tentou'] = (string)$e['erro']; $erro1[] = $l; } else $fila[] = $l;
   }
   return ['fila' => array_merge($fila, $erro1), 'semTel' => $semTel];
+}
+/* 5.05: quantos foram num dia (o número sem WhatsApp também conta: foi a vez dele) */
+function campDoDia(string $k, string $dia): int {
+  campTabela(); $q = db()->prepare("SELECT COUNT(*) FROM campanha_envios WHERE campanha = ? AND substr(quando, 1, 10) = ? AND (estado IN ('ok', 'mandando') OR tentativas >= 2)"); $q->execute([$k, $dia]); return (int)$q->fetchColumn();
+}
+/* 5.05: os dias da campanha. Os que passaram (foi, foi uma parte, não disparou), hoje e os próximos, de 10 em 10 */
+function campDias(string $k, int $naFila): array {
+  $aj = campAjuste($k); $hoje = date('Y-m-d', agoraTs()); $mais = fn(string $d, int $n) => date('Y-m-d', strtotime($d . ' 12:00:00 ' . ($n < 0 ? '-' : '+') . abs($n) . ' days'));
+  $ini = (string)$aj['inicio']; $fim = (string)$aj['fim']; $L = []; $perdidos = 0; $d = max($ini, $mais($hoje, -60));
+  for (; $d < $hoje; $d = $mais($d, 1)) {
+    if ($fim !== '' && $d > $fim) break;
+    $n = campDoDia($k, $d); $st = $n >= CAMP_LOTE || ($n > 0 && $d === $fim) ? 'ok' : ($n > 0 ? 'parte' : 'perdeu'); if ($st === 'perdeu') $perdidos++;
+    $L[] = ['dia' => $d, 'estado' => $st, 'n' => $n];
+  }
+  $ontem = $L ? $L[count($L) - 1] : null; $atrasado = $naFila > 0 && $ontem && $ontem['dia'] === $mais($hoje, -1) && $ontem['estado'] === 'perdeu';
+  $feitos = campDoDia($k, $hoje); $falta = $ini > $hoje ? 0 : min($naFila, max(0, CAMP_LOTE - $feitos));
+  if ($ini <= $hoje && ($feitos > 0 || $falta > 0)) $L[] = ['dia' => $hoje, 'estado' => $falta > 0 ? 'hoje' : 'ok', 'n' => $falta > 0 ? $feitos + $falta : $feitos];
+  $resta = $naFila - $falta; $d = max($mais($hoje, 1), $ini); $prox = 0; $ultimo = $falta > 0 ? $hoje : '';
+  while ($resta > 0) { $n = min(CAMP_LOTE, $resta); if ($prox < 60) $L[] = ['dia' => $d, 'estado' => 'vem', 'n' => $n]; $ultimo = $d; $resta -= $n; $prox++; $d = $mais($d, 1); }
+  return ['dias' => $L, 'perdidos' => $perdidos, 'atrasado' => $atrasado && $falta > 0, 'ultimo' => $ultimo, 'hoje' => ['dia' => $hoje, 'feitos' => $feitos, 'falta' => $falta, 'comeca' => $ini > $hoje ? $ini : '']];
+}
+/* 5.05: depois de cada envio: a fila acabou hoje; ou ela tinha acabado e entrou gente nova (os dias voltam a contar de hoje) */
+function campMarcaDia(string $k): void {
+  $aj = campAjuste($k); $hoje = date('Y-m-d', agoraTs()); $antes = $aj;
+  if ((string)$aj['fim'] !== '' && (string)$aj['fim'] < $hoje) { $aj['inicio'] = $hoje; $aj['fim'] = ''; }
+  $aj['fim'] = campFila($k)['fila'] ? '' : $hoje;
+  if ($aj !== $antes) gravarCfg('camp_' . $k, $aj);
+}
+/* 5.05: a planilha. $gravar = false só confere e conta. Uma linha por telefone (os filhos de linhas com o mesmo telefone ficam juntos);
+   o que a planilha não diz (o nome do responsável ou da criança) vem do cadastro com o mesmo telefone */
+function campPlanilha(string $k, array $in, array $u, bool $gravar): array {
+  campDe($k); campTabela(); $db = db(); $hoje = date('Y-m-d', agoraTs());
+  $linhas = is_array($in['linhas'] ?? null) ? array_values($in['linhas']) : []; if (!$linhas) throw new RuntimeException('Não achei clientes nessa planilha.');
+  if (count($linhas) > 2000) throw new RuntimeException('Essa planilha tem linhas demais. Mande até 2.000 de cada vez.');
+  $ini = (string)($in['inicio'] ?? ''); if (!preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $ini, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1])) throw new RuntimeException('Confira o primeiro dia dos disparos.');
+  if ($ini < date('Y-m-d', agoraTs() - 31 * 86400) || $ini > date('Y-m-d', agoraTs() + 92 * 86400)) throw new RuntimeException('O primeiro dia fica entre 1 mês atrás e 3 meses para a frente.');
+  $G = []; $semTel = 0; $rep = 0;
+  foreach ($linhas as $l) {
+    $tel = campTel(is_scalar($l['tel'] ?? '') ? (string)($l['tel'] ?? '') : ''); if ($tel === '') { $semTel++; continue; }
+    $c = campTelChave($tel); $resp = mb_substr(trim((string)preg_replace('/\s+/u', ' ', is_scalar($l['resp'] ?? '') ? (string)($l['resp'] ?? '') : '')), 0, 80);
+    if (isset($G[$c])) $rep++; else $G[$c] = ['tel' => $tel, 'resp' => '', 'criancas' => [], 'crianca_id' => null];
+    if ($G[$c]['resp'] === '' && $resp !== '') $G[$c]['resp'] = mb_convert_case(mb_strtolower($resp), MB_CASE_TITLE);
+    foreach (is_array($l['criancas'] ?? null) ? $l['criancas'] : [] as $n) { $n = is_scalar($n) ? mb_substr(campNome((string)$n), 0, 40) : ''; if ($n !== '' && !in_array($n, $G[$c]['criancas'], true) && count($G[$c]['criancas']) < 8) $G[$c]['criancas'][] = $n; }
+  }
+  if (!$G) throw new RuntimeException('Nenhum telefone com DDD nessa planilha. Confira a coluna do telefone.');
+  $cad = [];
+  foreach ($db->query("SELECT id, nome, resp, tel, tel2 FROM criancas WHERE ativo = 1 AND lote != 'balcao' ORDER BY id") as $x) foreach (array_unique(array_filter([campTel((string)$x['tel']), campTel((string)($x['tel2'] ?? ''))])) as $t) { $c = campTelChave($t); if (isset($G[$c])) $cad[$c][] = $x; }
+  foreach ($G as $c => &$g) { $C = $cad[$c] ?? []; if (!$C) continue;
+    $g['crianca_id'] = (int)$C[0]['id'];
+    foreach ($C as $x) if ($g['criancas'] && campNome((string)$x['nome']) === $g['criancas'][0]) { $g['crianca_id'] = (int)$x['id']; break; }
+    if ($g['resp'] === '') $g['resp'] = mb_convert_case(mb_strtolower(trim((string)$C[0]['resp'])), MB_CASE_TITLE);
+    if (!$g['criancas']) foreach ($C as $x) { $n = campNome((string)$x['nome']); if ($n !== '' && !in_array($n, $g['criancas'], true)) $g['criancas'][] = $n; }
+  } unset($g);
+  $q = $db->prepare("SELECT tel FROM campanha_envios WHERE campanha = ? AND (estado != 'erro' OR tentativas >= 2)"); $q->execute([$k]); $foi = []; foreach ($q->fetchAll(PDO::FETCH_COLUMN) as $t) $foi[campTelChave((string)$t)] = 1;
+  $ja = count(array_intersect_key($G, $foi)); $nova = count($G) - $ja; if ($nova <= 0) throw new RuntimeException('Todos dessa planilha já receberam esta campanha.');
+  $r = ['total' => count($G), 'naFila' => $nova, 'jaReceberam' => $ja, 'semTelefone' => $semTel, 'repetidos' => $rep, 'grupos' => (int)ceil($nova / CAMP_LOTE), 'ultimoGrupo' => $nova % CAMP_LOTE ?: CAMP_LOTE, 'lote' => CAMP_LOTE,
+    'sai' => campAjuste($k)['fonte'] === 'planilha' ? count(campFila($k)['fila']) : 0];
+  if (!$gravar) return $r;
+  $arq = mb_substr(trim((string)preg_replace('/[\x00-\x1F]+/u', ' ', is_scalar($in['arquivo'] ?? '') ? (string)($in['arquivo'] ?? '') : '')), 0, 80); $por = (string)($u['nome'] ?? '');
+  $db->beginTransaction();
+  try {
+    $q = $db->prepare('SELECT COALESCE(MAX(lote), 0) + 1 FROM campanha_lista WHERE campanha = ?'); $q->execute([$k]); $lote = (int)$q->fetchColumn();
+    $db->prepare('UPDATE campanha_lista SET ativo = 0 WHERE campanha = ? AND ativo = 1')->execute([$k]);
+    $ins = $db->prepare('INSERT INTO campanha_lista (campanha, lote, ordem, tel, resp, criancas, crianca_id, criado_em, por) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'); $o = 0;
+    foreach ($G as $g) $ins->execute([$k, $lote, ++$o, $g['tel'], $g['resp'], json_encode($g['criancas'], JSON_UNESCAPED_UNICODE), $g['crianca_id'], agora(), $por]);
+    gravarCfg('camp_' . $k, ['fonte' => 'planilha', 'inicio' => $ini, 'fim' => '', 'arquivo' => $arq, 'total' => count($G), 'em' => agora(), 'por' => $por]);
+    $db->commit();
+  } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
+  return $r;
+}
+/* 5.05: de volta para a lista automática (a planilha sai da fila e fica guardada) */
+function campAuto(string $k): void {
+  campDe($k); campTabela(); db()->prepare('UPDATE campanha_lista SET ativo = 0 WHERE campanha = ? AND ativo = 1')->execute([$k]);
+  gravarCfg('camp_' . $k, ['fonte' => 'auto', 'arquivo' => '', 'total' => 0, 'em' => agora(), 'fim' => ''] + campAjuste($k));
 }
 function campContagem(string $camp): array {
   campTabela(); $q = db()->prepare("SELECT SUM(estado = 'ok'), SUM(estado = 'mandando'), SUM(estado = 'erro' AND tentativas >= 2) FROM campanha_envios WHERE campanha = ?"); $q->execute([$camp]); $r = $q->fetch(PDO::FETCH_NUM);
@@ -98,10 +192,11 @@ function campContagem(string $camp): array {
 function campContaPublica(?array $c): ?array { return $c ? ['id' => (string)$c['id'], 'nome' => (string)$c['nome'], 'numero' => (string)($c['numero'] ?? ''), 'conectado' => (string)($c['conectado_em'] ?? '') !== ''] : null; }
 /* o resumo da campanha e os próximos 10, com a mensagem de cada um */
 function campResumo(string $k): array {
-  $camp = campDe($k); $f = campFila($k); $n = campContagem($k);
+  $camp = campDe($k); $f = campFila($k); $n = campContagem($k); $aj = campAjuste($k); $pl = $aj['fonte'] === 'planilha';
   $prox = array_map(fn($l) => ['k' => $l['k'], 'tel' => $l['tel'], 'resp' => $l['resp'], 'criancas' => $l['criancas'], 'saldo' => $l['saldo'], 'ult' => $l['ult'], 'tentou' => (string)($l['tentou'] ?? ''),
     'mensagem' => campMensagem($camp, $l['nomeResp'], $l['criancas'])], array_slice($f['fila'], 0, CAMP_LOTE));
-  return ['campanha' => ['id' => $k, 'titulo' => $camp['titulo'], 'img' => $camp['img'], 'texto' => $camp['texto']], 'regra' => 'Compraram pacote de horas nos últimos ' . CAMP_DIAS . ' dias e estão com 1 hora ou menos',
+  return ['campanha' => ['id' => $k, 'titulo' => $camp['titulo'], 'img' => $camp['img'], 'texto' => $camp['texto']], 'regra' => $pl ? '' : 'Compraram pacote de horas nos últimos ' . CAMP_DIAS . ' dias e estão com 1 hora ou menos',
+    'planilha' => $pl ? ['arquivo' => (string)$aj['arquivo'], 'total' => (int)$aj['total'], 'em' => (string)$aj['em'], 'por' => (string)$aj['por']] : null, 'inicio' => (string)$aj['inicio'], 'agenda' => campDias($k, count($f['fila'])),
     'faltam' => count($f['fila']), 'enviados' => $n['enviados'], 'naoDeu' => $n['naoDeu'], 'semTelefone' => $f['semTel'], 'lote' => CAMP_LOTE, 'proximos' => $prox, 'conta' => campContaPublica(campConta())];
 }
 function campImagem(array $camp): string {
@@ -115,8 +210,9 @@ function campContaPronta(): array {
   return $c;
 }
 /* manda para um lead da fila (a tela chama um de cada vez). "pulou": já recebeu ou saiu da lista; "parar": o problema é do WhatsApp da Duda */
-function campEnviar(string $k, string $chave, string $tel, array $u): array {
+function campEnviar(string $k, string $chave, string $tel, array $u, bool $extra = false): array {
   $camp = campDe($k); $conta = campContaPronta(); campTabela(); $db = db();
+  if (!$extra && campDoDia($k, date('Y-m-d', agoraTs())) >= CAMP_LOTE) return ['enviado' => false, 'parar' => true, 'erro' => 'Os ' . CAMP_LOTE . ' de hoje já foram.'];   /* 5.05: dois aparelhos ao mesmo tempo não passam dos 10 */
   $l = null; foreach (campFila($k)['fila'] as $x) if ($x['k'] === $chave) { $l = $x; break; }
   if (!$l || ($tel !== '' && $l['tel'] !== $tel)) return ['enviado' => false, 'pulou' => true, 'motivo' => 'Já recebeu ou saiu da lista.'];
   $img = campImagem($camp); $msg = campMensagem($camp, $l['nomeResp'], $l['criancas']);
@@ -130,7 +226,7 @@ function campEnviar(string $k, string $chave, string $tel, array $u): array {
   catch (Throwable $e) {
     $m = $e->getMessage();
     if (preg_match('/não tem WhatsApp|WhatsApp do cliente/u', $m)) {   /* o número da pessoa: sai da fila */
-      $db->prepare("UPDATE campanha_envios SET estado = 'erro', erro = ?, tentativas = 2 WHERE campanha = ? AND tel = ?")->execute([mb_substr($m, 0, 300), $k, $l['tel']]);
+      $db->prepare("UPDATE campanha_envios SET estado = 'erro', erro = ?, tentativas = 2 WHERE campanha = ? AND tel = ?")->execute([mb_substr($m, 0, 300), $k, $l['tel']]); campMarcaDia($k);
       return ['enviado' => false, 'erro' => $m]; }
     if ($antes) $db->prepare("UPDATE campanha_envios SET estado = 'erro' WHERE id = ?")->execute([(int)$antes['id']]);   /* o WhatsApp da Duda: a pessoa volta como estava */
     else $db->prepare("DELETE FROM campanha_envios WHERE campanha = ? AND tel = ? AND estado = 'mandando'")->execute([$k, $l['tel']]);
@@ -138,6 +234,7 @@ function campEnviar(string $k, string $chave, string $tel, array $u): array {
     return ['enviado' => false, 'parar' => true, 'erro' => $m];
   }
   $db->prepare("UPDATE campanha_envios SET estado = 'ok', erro = '', tentativas = tentativas + 1, conversa_id = ?, conta = ? WHERE campanha = ? AND tel = ?")->execute([(int)$r['conversa'] ?: null, (string)$conta['id'], $k, $l['tel']]);
+  campMarcaDia($k);
   registrar('alt', $l['crianca_id'], $l['nomeCri'], 'Campanha ' . $camp['titulo'] . ' enviada no WhatsApp ' . $conta['nome'] . ' para ' . $l['tel']);
   return ['enviado' => true, 'conversa' => (int)$r['conversa']];
 }
