@@ -118,6 +118,8 @@ function cvGuardar(string $canal, string $conta, string $contato, array $m, arra
   if ($de === 'cliente') {
     if ($cv['cliente_em'] === null || $quando > (string)$cv['cliente_em']) { $sets[] = 'cliente_em = ?'; $vals[] = $quando; }
     if ($aovivo) { $sets[] = 'nao_lidas = nao_lidas + 1';
+      /* 5.06: a Resolvida some da lista; a mensagem escrita antes do check, mas que só chegou depois dele, traz a conversa de volta (ninguém a viu) */
+      if (($cv['resolvida_em'] ?? null) !== null && $quando <= (string)$cv['resolvida_em']) { $sets[] = 'resolvida_em = NULL'; $sets[] = "resolvida_por = ''"; }
       /* o aviso: conversa nova (nunca falou) ou a primeira mensagem depois de um dia sem falar; só da mensagem que acabou de chegar (até 2 h) */
       $antes = $cv['cliente_em'] === null ? 0 : (int)strtotime((string)$cv['cliente_em']);
       if ((!$antes || $ts - $antes >= CV_UM_DIA) && agoraTs() - $ts < 7200) $GLOBALS['CV_AVISOS'][] = ['id' => (int)$cv['id'], 'nova' => !$antes, 'resumo' => $resumo];
@@ -257,7 +259,7 @@ function cvQuadroZap(string $per): array {
   foreach ($C as $x) { $id = (string)$x['id']; $p = cvPainel($per, 'wa', $id);
     $ag = $p['aguardando']; $hora = cvQuando(agoraTs() - 3600);
     $q = $db->prepare("SELECT * FROM cv_conversas WHERE canal = 'wa' AND conta = ? ORDER BY COALESCE(ultima_em, criado_em) DESC, id DESC LIMIT 80"); $q->execute([$id]);
-    $vistos = array_flip(array_map(fn($c) => (int)$c['id'], $ag)); $resto = array_values(array_filter(cvComEspera($q->fetchAll()), fn($c) => !isset($vistos[(int)$c['id']])));
+    $vistos = array_flip(array_map(fn($c) => (int)$c['id'], $ag)); $resto = array_values(array_filter(cvComEspera($q->fetchAll()), fn($c) => !isset($vistos[(int)$c['id']]) && !$c['resolvida']));   /* 5.06: sem as resolvidas */
     $Q[] = ['id' => $id, 'nome' => (string)$x['nome'], 'numero' => (string)($x['numero'] ?? ''), 'conectado' => (string)($x['conectado_em'] ?? '') !== '', 'erro' => (string)($x['erro'] ?? ''),
       'semResposta' => count($ag), 'atrasadas' => count(array_filter($ag, fn($c) => $c['aguarda'] !== '' && $c['aguarda'] <= $hora)),
       'chamaram' => (int)$p['total']['chamaram'], 'respondidas' => (int)$p['total']['respondidas'], 'resolvidas' => (int)$p['total']['resolvidas'], 'tempoMedio' => $p['total']['tempoMedio'],
@@ -860,7 +862,7 @@ function zapEnviarTabela(int $id, string $arq, string $chave = ''): array {
   cvTabelas(); $db = db(); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $cv = $q->fetch();
   if (!$cv || (string)$cv['canal'] !== 'wa') throw new RuntimeException('Conversa do WhatsApp não encontrada.');
   $r = cvPodeResponder($cv); if (empty($r['pode'])) throw new RuntimeException((string)$r['motivo']);
-  $t = null; foreach (tabelasLista() as $x) if ($x['arq'] === $arq) $t = $x;
+  $t = null; if (strncmp($arq, 'botao:', 6) === 0) $t = btTabela(substr($arq, 6)); else foreach (tabelasLista() as $x) if ($x['arq'] === $arq) $t = $x;   /* 5.06: e o PDF dos botões (botoes-lib.php) */
   if (!$t) throw new RuntimeException('Esta tabela não está mais no sistema. Feche e abra as tabelas de novo.');
   $pega = function (string $onde, array $par) use ($db) { $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE ' . $onde . ' ORDER BY id DESC LIMIT 1'); $m->execute($par); $x = $m->fetch();
     return $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null; };
@@ -868,7 +870,7 @@ function zapEnviarTabela(int $id, string $arq, string $chave = ''): array {
   $arqK = preg_match('/^[A-Za-z0-9-]{8,64}$/', $chave) ? pastaDados() . '/zap-env-' . $chave : '';
   if ($arqK !== '' && is_file($arqK) && ($ja = $pega('id = ? AND conversa_id = ?', [(int)@file_get_contents($arqK), $id]))) return $ja;
   @ini_set('memory_limit', '256M'); @set_time_limit(180);
-  $pdf = @file_get_contents(tabelasPasta() . '/' . $arq); if ($pdf === false || strncmp($pdf, '%PDF', 4) !== 0) throw new RuntimeException('Não deu para abrir o PDF desta tabela.');
+  $pdf = @file_get_contents($t['caminho'] ?? tabelasPasta() . '/' . $arq); if ($pdf === false || strncmp($pdf, '%PDF', 4) !== 0) throw new RuntimeException('Não deu para abrir o PDF desta tabela.');
   $b64 = base64_encode($pdf); unset($pdf);
   $z = zapCfg(); $conta = zapConta($z, (string)$cv['conta']); $e = zapEvo($z, $conta);
   $para = (string)$cv['tel'] !== '' ? (string)$cv['tel'] : (string)$cv['contato'];
@@ -945,6 +947,16 @@ function cvMsgVoltar(int $id): array {
   $m = cvMsgAcha($id);
   if ($m['apagada_em'] !== null) { db()->prepare("UPDATE cv_mensagens SET apagada_em = NULL, apagada_por = '', mudou_em = ? WHERE id = ?")->execute([agora(), $id]); cvRefazResumo((int)$m['conversa_id']); }
   return cvMsgAcha($id);
+}
+/* 5.06 (o dono: "opção de selecionar mensagem para esconder a mensagem marcada igual no wpp"): várias de uma vez, só daqui (o WhatsApp do
+   cliente não muda). Vão para Excluídas; devolve as que mudaram, para o "Desfazer" trazer de volta só elas */
+function cvMsgEsconder(int $cv, array $ids, bool $volta, string $por): array {
+  cvTabelas(); $ids = array_slice(array_values(array_unique(array_filter(array_map('intval', $ids), fn($i) => $i > 0))), 0, 400); if (!$ids) throw new RuntimeException('Marque pelo menos uma mensagem.');
+  $ph = implode(',', array_fill(0, count($ids), '?')); $db = db();
+  $q = $db->prepare("SELECT id FROM cv_mensagens WHERE conversa_id = ? AND id IN ($ph) AND apagada_em IS " . ($volta ? 'NOT NULL' : 'NULL')); $q->execute([$cv, ...$ids]); $ok = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+  if ($ok) { $ph = implode(',', array_fill(0, count($ok), '?'));
+    $db->prepare("UPDATE cv_mensagens SET apagada_em = ?, apagada_por = ?, mudou_em = ? WHERE id IN ($ph)")->execute([$volta ? null : agora(), $volta ? '' : cvTxt($por, 80), agora(), ...$ok]); cvRefazResumo($cv); }
+  return $ok;
 }
 /* a aba Excluídas: as mensagens apagadas (as mais novas primeiro), com a conversa de cada uma */
 function cvExcluidas(string $canal = ''): array {

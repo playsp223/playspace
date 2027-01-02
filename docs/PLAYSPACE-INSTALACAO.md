@@ -823,6 +823,19 @@ O extrato do cliente, no jeito do relatório do sistema anterior: o que ele comp
 
 No servidor: o relatório usa a ação `historico` com `tudo: 1`, que manda todas as vendas e visitas do cliente (até 5 mil de cada), a hora completa da entrada e a unidade de cada visita, a unidade de cada venda e as ocorrências (`ocorr`).
 
+## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Conversas do WhatsApp: botões com arquivo, esconder mensagens, resolvida sai da lista e menu novo (5.06)
+
+Pedido do dono: "quero upload programação/mês, informativo evento K-pop e botão, PDF com todas as dudinhas e botão das atividades, opção de selecionar mensagem para esconder a mensagem marcada igual no WhatsApp, botão catálogo ... o clique verde é quando finalizado a conversa e ela só volta se o cliente manda mensagem ... esse menu, organize ele bem melhor e tire esse 51."
+
+Onde fica: Insta → WhatsApp → Conversas (também pelo app da Duda). Só o gestor.
+
+- **Programação, K-pop, Atividades e Catálogo:** quatro botões na conversa. O primeiro toque pede o arquivo (PDF ou imagem, até 15 MB; a imagem, até 6 MB depois de reduzida) e a mensagem; depois o botão mostra o arquivo e **Mandar agora** envia pelo número da conversa. **Trocar** muda o arquivo ou a mensagem para todos os números. A programação guarda o mês e avisa em vermelho quando o mês já passou.
+- **Selecionar mensagens:** embaixo da conversa (ou na lixeirinha). As marcadas somem só do sistema; no WhatsApp do cliente continuam. Ficam em Mais filtros → Mensagens excluídas, e o aviso tem **Desfazer**.
+- **Check verde:** aparece em toda conversa. A resolvida sai de todas as listas, fica em Resolvidas (e na busca) e volta quando o cliente escrever. Mensagem da loja não traz de volta.
+- **Menu:** Todas, Aguardando, Não lidas e Resolvidas numa linha; a conta e os outros filtros em duas caixas de escolher. Novas ficou sem número.
+
+No servidor: `botoes-lib.php` guarda os arquivos na pasta de dados, em `botoes/` (o arquivo trocado continua na pasta), e a lista na configuração `cv_botoes`. Ações novas: `botoes`, `botao_parte`, `botao_salvar`, `zap_botao` e `msg_esconder`.
+
 ## 6zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz. Campanha da Duda pela planilha: os 10 disparos do dia num botão só (5.05)
 
 Pedido do dono: "quando eu te mandar uma planilha, um exemplo dos 80 clientes, você divida ela e eu só clico um botão e eu consigo fazer os 10 disparos do dia ... Ontem eu não disparei, então ele precisa ficar vermelhinho."

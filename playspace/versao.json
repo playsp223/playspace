@@ -1,5 +1,5 @@
 {
-  "versao": "5.05",
+  "versao": "5.06",
   "arquivos": [
     "Duda/convite.js",
     "Duda/cupom.js",
@@ -24,6 +24,7 @@
     "Duda/menina-q6.webp",
     "api/.htaccess",
     "api/api.php",
+    "api/botoes-lib.php",
     "api/campanha-lib.php",
     "api/conversas-lib.php",
     "api/conversas.php",

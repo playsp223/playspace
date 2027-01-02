@@ -7,10 +7,11 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/conversas-lib.php';
+require __DIR__ . '/botoes-lib.php';
 set_exception_handler(function (Throwable $e) { registrarErro('[insta] ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine()); if ($e instanceof RuntimeException) falha($e->getMessage(), 400); falha('Algo deu errado. Tente de novo em instantes.', 500); });
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') falha('Use a tela do Insta.', 405);
-$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"zap_enviar_img"/', $bruto) ? 12 * 1024 * 1024 : (preg_match('/^\{\s*"acao"\s*:\s*"camp_planilha"/', $bruto) ? 1024 * 1024 : 200000))) falha('Envio grande demais.', 413);   /* 4.88: a imagem do convite */
+$bruto = file_get_contents('php://input') ?: ''; if (strlen($bruto) > (preg_match('/^\{\s*"acao"\s*:\s*"zap_enviar_img"/', $bruto) ? 12 * 1024 * 1024 : (preg_match('/^\{\s*"acao"\s*:\s*"(?:camp_planilha|botao_parte)"/', $bruto) ? 1024 * 1024 : 200000))) falha('Envio grande demais.', 413);   /* 4.88: a imagem do convite */
 $in = json_decode($bruto, true); if (!is_array($in)) $in = [];
 if (($_SERVER['HTTP_X_PLAY'] ?? '') !== '1') falha('Pedido sem o cabeçalho do app.', 403);
 $acao = (string)($in['acao'] ?? '');
@@ -106,14 +107,30 @@ switch ($acao) {
   /* 4.88 (o dono: "coloca do lado desse dia de princesa o convite do K-pop ... ela seleciona K-pop e já manda automaticamente na conversa"):
      as festas com convite (as do botão Convite da recepção) e a imagem do convite, desenhada na tela, saindo pelo WhatsApp da loja na conversa */
   case 'festas_convite': { responder(['convites' => convitesAbertos()]); }
-  case 'zap_enviar_img': {
+  case 'zap_enviar_img': case 'zap_botao': {   /* 5.06: e o arquivo de um botão (programação, K-pop, atividades, catálogo) */
     $id = (int)($in['id'] ?? 0); $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c0 = $q->fetch();
     if (!$c0) falha('Conversa não encontrada.', 404); $pr = cvPodeResponder($c0); if (empty($pr['pode'])) falha((string)$pr['motivo']);
-    $r = cvEnviarImagem($id, '', '', (string)($in['imagem'] ?? ''), (string)($in['legenda'] ?? ''), (string)($in['arquivo'] ?? ''), (string)($in['chave'] ?? ''));
+    $img = (string)($in['imagem'] ?? ''); $leg = (string)($in['legenda'] ?? ''); $nomeArq = (string)($in['arquivo'] ?? '');
+    if ($acao === 'zap_botao') {
+      $bq = btQual($in['qual'] ?? ''); $b = btLer($bq); if (!$b) falha('Este botão ainda não tem arquivo.');
+      if ((string)$b['em'] !== (string)($in['em'] ?? '')) falha('O arquivo deste botão acabou de ser trocado. Feche e abra de novo para conferir.');
+      if (substr((string)$b['arq'], -4) === '.pdf') { $m = zapEnviarTabela($id, 'botao:' . $bq, (string)($in['chave'] ?? '')); $q->execute([$id]); $c = $q->fetch(); responder(['mensagem' => $m, 'linha' => cvComEspera([$c])[0], 'resp' => cvPodeResponder($c)]); }
+      $img = 'data:image/' . (substr((string)$b['arq'], -4) === '.png' ? 'png' : 'jpeg') . ';base64,' . base64_encode((string)file_get_contents(btPasta() . '/' . $b['arq'])); $leg = (string)$b['texto']; $nomeArq = btNomeEnvio($bq, $b);
+    }
+    $r = cvEnviarImagem($id, '', '', $img, $leg, $nomeArq, (string)($in['chave'] ?? ''));
     $q->execute([$r['conversa']]); $c = $q->fetch();
     $m = $db->prepare('SELECT id, de, texto, tipo, midia, quando FROM cv_mensagens WHERE conversa_id = ? ORDER BY id DESC LIMIT 1'); $m->execute([(int)$r['conversa']]); $x = $m->fetch();
     responder(['linha' => $c ? cvComEspera([$c])[0] : null, 'conta' => $r['conta'], 'ja' => !empty($r['ja']), 'resp' => $c ? cvPodeResponder($c) : null,
       'mensagem' => $x ? ['id' => (int)$x['id'], 'de' => (string)$x['de'], 'texto' => (string)$x['texto'], 'tipo' => (string)$x['tipo'], 'midia' => (string)$x['midia'], 'em' => (string)$x['quando']] : null]);
+  }
+  /* 5.06: os botões com arquivo: ver, subir em partes e salvar (arquivo, mensagem e mês) */
+  case 'botoes': responder(['botoes' => btLista(), 'agora' => agora()]);
+  case 'botao_parte': responder(['pos' => btParte((string)($in['up'] ?? ''), (int)($in['pos'] ?? -1), (string)($in['dados'] ?? ''))]);
+  case 'botao_salvar': responder(['botao' => btSalvar(btQual($in['qual'] ?? ''), $in, (string)$u['nome'])]);
+  case 'msg_esconder': {   /* 5.06: as mensagens marcadas somem só daqui (voltar = o Desfazer) */
+    $id = (int)($in['id'] ?? 0); $ids = cvMsgEsconder($id, is_array($in['ids'] ?? null) ? $in['ids'] : [], !empty($in['voltar']), (string)$u['nome']);
+    $q = $db->prepare('SELECT * FROM cv_conversas WHERE id = ?'); $q->execute([$id]); $c = $q->fetch();
+    responder(['ids' => $ids, 'linha' => $c ? cvComEspera([$c])[0] : null, 'excl' => cvExclConta()]);
   }
   /* 4.91 (o dono: "coloca o cupom mágico ao lado de tabela no wpp"): o Cupom mágico na conversa do WhatsApp. Cria o cupom (o mesmo da recepção
      e do app da Duda, com o telefone da conversa) e a tela desenha o bilhete e manda pela conversa (zap_enviar_img). Só quem cria cupom:
