@@ -833,7 +833,7 @@ Pedido do dono: "quero upload programação/mês, informativo evento K-pop e bot
 
 Onde fica: Insta → WhatsApp → Conversas (também pelo app da Duda). Só o gestor.
 
-- **Programação, K-pop, Atividades e Catálogo:** quatro botões na conversa. O primeiro toque pede o arquivo (PDF ou imagem, até 15 MB; a imagem, até 6 MB depois de reduzida) e a mensagem; depois o botão mostra o arquivo e **Mandar agora** envia pelo número da conversa. **Trocar** muda o arquivo ou a mensagem para todos os números. A programação guarda o mês e avisa em vermelho quando o mês já passou.
+- **Programação, K-pop, Atividades e Catálogo:** quatro botões na conversa. O primeiro toque pede o arquivo (PDF ou imagem, até 15 MB; a imagem, até 6 MB depois de reduzida) e a mensagem; depois o botão mostra o arquivo e **Mandar** envia pelo número da conversa. **Trocar** muda o arquivo ou a mensagem para todos os números. A programação guarda o mês e avisa em vermelho quando o mês já passou.
 - **Selecionar mensagens:** embaixo da conversa (ou na lixeirinha). As marcadas somem só do sistema; no WhatsApp do cliente continuam. Ficam em Mais filtros → Mensagens excluídas, e o aviso tem **Desfazer**.
 - **Check verde:** aparece em toda conversa. A resolvida sai de todas as listas, fica em Resolvidas (e na busca) e volta quando o cliente escrever. Mensagem da loja não traz de volta.
 - **Menu:** Todas, Aguardando, Não lidas e Resolvidas numa linha; a conta e os outros filtros em duas caixas de escolher. Novas ficou sem número.

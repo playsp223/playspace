@@ -929,7 +929,7 @@ function botaoVer() {
     ${b.velho ? `<p class="bt-velho">Este arquivo é de ${BT_MES[+b.mes.slice(5) - 1]}. Troque pelo do mês antes de mandar.</p>` : ''}
     <div class="bt-card">${b.pdf ? '<div class="ico">PDF</div>' : `<img src="../${esc(b.url)}" alt="">`}<div><b>${esc(b.original || b.titulo)}</b><span>${b.pdf ? 'PDF' : 'Imagem'}${tbTam(b.tam)} · ${esc(b.por)}, ${esc(quandoCurto(b.em))}</span><a class="lnk" href="../${esc(b.url)}" target="_blank" rel="noopener">Ver</a></div></div>
     ${b.texto ? `<div class="lx-cit loja">${linkar(b.texto)}</div>` : ''}
-    <div class="janela-bts">${BT.g.length > 1 ? '<button class="bt tap" data-act="botao-escolher">Voltar</button>' : ''}<button class="bt tap" data-act="botao-editar">Trocar</button><button class="bt forte tap" data-act="botao-env">${ic(IC.enviar, 18)}<span>Mandar agora</span></button></div>`);
+    <div class="janela-bts">${BT.g.length > 1 ? '<button class="bt tap" data-act="botao-escolher">Voltar</button>' : ''}<button class="bt tap" data-act="botao-editar">Trocar</button><button class="bt forte tap" data-act="botao-env">${ic(IC.enviar, 18)}<span>Mandar</span></button></div>`);
 }
 function botaoEditar() {
   const b = BT.b, t = BT_TELA.find(x => x[0] === btBase(BT.q)), irma = BT.g.find(x => x.tem && x.texto), prog = BT.q === 'programacao', [a, m] = BT.hoje.split('-').map(Number), prox = m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0');
@@ -968,7 +968,7 @@ async function botaoSalvar(el) {
 async function botaoMandar(el) {
   const c = E.aberta, B = BT; if (!c || !B || B.cv !== c.id) return fecharJanela(); const sp = el.querySelector('span'); sp.textContent = 'Enviando…';
   try { const d = await api('zap_botao', { id: c.id, qual: B.q, em: B.b.em, chave: B.chave }); fecharJanela(); posEnvio(c, d); toast(B.b.titulo + ' · enviado ✓'); }
-  finally { if (el.isConnected) sp.textContent = 'Mandar agora'; }
+  finally { if (el.isConnected) sp.textContent = 'Mandar'; }
 }
 /* 5.06 (o dono: "opção de selecionar mensagem para esconder a mensagem marcada igual no wpp"): "Selecionar mensagens" embaixo da conversa (ou na
    lixeirinha). Tocar marca e desmarca; "Esconder" tira as marcadas só daqui, de uma vez. Ficam em Excluídas; o aviso tem "Desfazer" */
